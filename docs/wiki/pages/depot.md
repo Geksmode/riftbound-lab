@@ -32,7 +32,7 @@ python3 ../decks/check_raw.py ../decks/raw/<fichier>.txt   # valide un deck brut
 ../../rust/target/release/sprt <graine0> <A> <B>   # test séquentiel (en-tête de rust/src/bin/*.rs pour les options)
 cd ../train && bash fetch_vendor.sh && bash build.sh   # table dans train/build/ (moteur Rust en WebAssembly : cargo + cible wasm32-unknown-unknown)
 ```
-Binaires disponibles : `rust/src/bin/` (`exp`, `exp_search`, `sprt`, `compare`, `banc`, `banc_cout`, `banc_humain`, `texel_gen`, `texel_fit`, `run_session`, `train_games`, `add_replays`...) ; options en tête de chaque `rust/src/bin/*.rs` et `rust/src/outils/*.rs`.
+Profil de jeu (Python, lit les journaux de la table) : `python3 riftbound/tools/profil_jeu.py` (aide en tête du fichier). Binaires disponibles : `rust/src/bin/` (`exp`, `exp_search`, `sprt`, `compare`, `banc`, `banc_cout`, `banc_humain`, `texel_gen`, `texel_fit`, `run_session`, `train_games`, `add_replays`...) ; options en tête de chaque `rust/src/bin/*.rs` et `rust/src/outils/*.rs`.
 
 Après une modification du moteur : `cargo test --release`, `fuzz_cards` sur les paquets touchés, 30 parties `t_rand`, puis la
 table dans un navigateur (robot Playwright `train/dk2.py`) avant de publier. Jamais d'ordre de `set`/`HashMap` qui compte

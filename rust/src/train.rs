@@ -624,6 +624,20 @@ fn presets() -> Vec<(&'static str, &'static str, TDeck)> {
 }
 /// Harnais différentiel seulement (natif, `RB_TABLE_AI=random`) : l IA de la table est un RandomAgent et aucun plan
 /// n est utilisé, des deux côtés (rust/diff/table.py fait de même en Python), tant que l IA n est pas portée.
+/// `RB_TABLE_ME=ia` (outils natifs seulement, `riftbound/tools/profil_jeu.py`) : la place du joueur est tenue par l'IA
+/// de la table (même niveau, plan de sa légende). Sert à obtenir des journaux de table où l'IA joue TON deck, pour
+/// comparer son comportement au tien. Jamais actif dans la page (WebAssembly).
+fn me_ai() -> bool {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::env::var("RB_TABLE_ME").is_ok_and(|v| v == "ia")
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        false
+    }
+}
+
 fn stub_ai() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -855,7 +869,11 @@ fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Json, opp: &Js
         names[1] = format!("{}{}", names[1], tr(" (IA)", " (AI)"));
     }
     rp::set_names(names.clone());
-    let hu: Box<dyn Agent> = Box::new(Human::default());
+    let hu: Box<dyn Agent> = if me_ai() && level > 0 {
+        Box::new(plans::plan_agent((seed + 700000) as i128, Some(pa.clone()), Some(pl.clone()), crate::ai::level_opts(level)))
+    } else {
+        Box::new(Human::default())
+    };
     // level 0 : IA débutante du tutoriel (Gentle) ; sinon niveau 1 à 10 (`ai::level_opts` ; 6, 7, 8 = anciens Normal,
     // Fort, Très fort). L'IA de la table cherche le tour entier (search="turn").
     let mut ai_meta: Option<Json> = None;
@@ -1466,7 +1484,7 @@ fn tick(w: &mut St) {
         let d = w.g().advance(false);
         w.d = d;
         if let Some(d) = &w.d {
-            if d.player == me || duel {
+            if (d.player == me && !me_ai()) || duel {
                 // en duel : mêmes options chez les deux joueurs
                 let mut d = d.clone();
                 if expand(w.g(), &mut d).is_ok() {
@@ -1482,6 +1500,26 @@ fn tick(w: &mut St) {
         // rien à choisir (seulement passer) : on passe pour l'humain
         w.g().apply(&opts[0]);
         w.d = None;
+        return;
+    }
+    if d.player == me && !duel && me_ai() {
+        // RB_TABLE_ME=ia : l'IA joue à la place du joueur (rien n'est noté dans le journal de l'IA adverse)
+        let g = w.g();
+        let ph = g.agents.0[me].clone_box();
+        let mut agent = std::mem::replace(&mut g.agents.0[me], ph);
+        let r = agent.decide(g, &d);
+        g.agents.0[me] = agent;
+        match r {
+            Ok(a) => {
+                w.g().apply(&a);
+                w.d = None;
+            }
+            Err(_) => {
+                if PENDING.with(|p| p.borrow().is_none()) {
+                    PENDING.with(|p| *p.borrow_mut() = Some(Interrupt::Err("GameOver".into())));
+                }
+            }
+        }
         return;
     }
     if d.player == ai && !duel {

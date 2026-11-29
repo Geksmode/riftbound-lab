@@ -17,3 +17,4 @@ riftbound/train/node_modules/
 riftbound/engine/*.log
 riftbound/decks/riftatlas/ra/
 riftbound/decks/riftatlas/*.json
+riftbound/train/profil/*/parties_ia.json

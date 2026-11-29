@@ -430,3 +430,6 @@ Bug signalé par l'utilisateur : Charm (et tout sort « cible + destination ») 
 ## [2026-11-29] decision | Table : Resonating Strike, le battlefield se choisit d'abord
 Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (clé `bf` du coup ni montrée ni libellée : deux coups au même libellé, la table prenait le premier). Le moteur était juste (battlefield contrôlé, unité à un autre endroit). Correctif : `info()` expose `bf` dans `loc` avec le drapeau `bfc`, `describe` le nomme ; « Cibler » demande d'abord le battlefield (mode `bf` de `train/src.html`), glisser sur un battlefield le choisit. Vaut pour les autres coups « cible + `bf` ». Robot `train/verif_resonating.mjs` (toucher simulé ; pas essayé sur un vrai téléphone).
 
+
+## [2026-11-29] ingest | Profil de jeu humain contre IA, pistes pour l'IA
+Outil `riftbound/tools/profil_jeu.py` et `RB_TABLE_ME=ia` (l'IA tient la place du joueur sur la table, natif). 24 parties de l'utilisateur contre 192 de l'IA (graines 7100000+ et 7200000+) : 8 écarts au-delà de 3 erreurs types sur les deux lots, 7 pistes, aucun réglage changé. Page `docs/memoire/ia-profil-humain.md`.

@@ -1,7 +1,7 @@
 ---
 titre: Boucle des parties de l'utilisateur
 resume: comment une partie jouée sur la table est gardée, déposée, rejouée fidèlement et analysée
-maj: 2026-11-24
+maj: 2026-11-29
 sources: riftbound/train/src.html, rust/src/outils/train_games.rs, .github/workflows/apprentissage.yml
 ---
 1. **Jouer** : sur claude.ai la table enregistre dans sa base (collection `games`) ; ailleurs (GitHub Pages) elle garde les parties
@@ -12,6 +12,9 @@ sources: riftbound/train/src.html, rust/src/outils/train_games.rs, .github/workf
 4. **Bilan** : `bilan_parties` → `train/analyses/BILAN.md` (résultats avec intervalle de Wilson, parties inachevées et biais de
    sélection, décisions comparées au coach, rythme).
 5. **CI** : le workflow « Apprentissage » fait 3 et 4 à chaque dépôt de parties et publie le bilan dans le résumé du run (artefact `analyses-parties`).
+6. **Profil** : `python3 riftbound/tools/profil_jeu.py gen|compare` compare ta façon de jouer (lue dans les journaux, sans rejeu)
+   à celle de l'IA de la table mise à ta place sur les mêmes decks ; résultats dans `train/profil/`, lecture et pistes :
+   [mémoire](../../memoire/ia-profil-humain.md).
 
 Vérifié le 2026-10-08 : les 17 parties d'avant se rejouent toutes fidèlement (moteurs figés v10, v11, v12) ; une partie jouée
 dans Chromium sur la table sans base, téléchargée puis rejouée : fidèle avec le moteur du commit `b2cbe283361d`.

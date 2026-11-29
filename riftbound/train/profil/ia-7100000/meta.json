@@ -1,0 +1,33 @@
+{
+ "graine0": 7100000,
+ "par": 4,
+ "jouees": 96,
+ "echecs": 0,
+ "moteur": "bc70d451e4-rust",
+ "modeles": [
+  "riftbound/train/games/games/mux3tx4f-453115.json",
+  "riftbound/train/games/games/mux3y0d5-657954.json",
+  "riftbound/train/games/games/mux3zg8g-485206.json",
+  "riftbound/train/games/games/mux447tz-131451.json",
+  "riftbound/train/games/games/mux4bcf7-906371.json",
+  "riftbound/train/games/games/mux4kez1-289275.json",
+  "riftbound/train/games/games/mux504ms-877311.json",
+  "riftbound/train/games/games/mux54vvi-358664.json",
+  "riftbound/train/games/games/mux5gqdx-465513.json",
+  "riftbound/train/games/games/muxuo4i8-305351.json",
+  "riftbound/train/games/games/muxvq59l-402584.json",
+  "riftbound/train/games/games/muxxe4dy-760746.json",
+  "riftbound/train/games/games/muxxnpae-938140.json",
+  "riftbound/train/games/games/muxxw54w-590659.json",
+  "riftbound/train/games/games/muxyubv8-5519.json",
+  "riftbound/train/games/games/muybn9am-726738.json",
+  "riftbound/train/games/games/muydgio0-765606.json",
+  "riftbound/train/games/games/mvs66s5l-337391.json",
+  "riftbound/train/games/games/mvs6ec7i-337392.json",
+  "riftbound/train/games/games/mvs72lil-6407821.json",
+  "riftbound/train/games/games/mvs7c7uv-6407822.json",
+  "riftbound/train/games/games/mvs7kory-6407823.json",
+  "riftbound/train/games/games/mvs7vuq9-4496341.json",
+  "riftbound/train/games/games/mvs86066-4496342.json"
+ ]
+}
