@@ -2198,12 +2198,17 @@ fn info(a: &Value, g: Option<&mut Game>) -> Json {
                 Some(v) => v.clone(),
                 None => ch.g("dest"),
             };
+            // `dst` : `loc` est la destination d'une cible (Charm : « Move an enemy unit. »), pas la zone où la carte se joue
+            let dst = ch.get("loc").is_none() && !ch.g("dest").is_none();
             let mut out = jo! {
                 "t1" => Json::Arr(seq(&ch.g("tg")).iter().map(val_json).collect()),
                 "t2" => Json::Arr(t2.iter().map(val_json).collect()),
                 "loc" => val_json(&loc), "mover" => val_json(&ch.g("mover")), "acc" => ch.g("acc").truthy(),
                 "rep" => nrep, "from_" => val_json(&l[2]),
             };
+            if dst {
+                out.set("dst", true);
+            }
             if let Some(g) = g {
                 if nrep > 0 && !t2.is_empty() {
                     let ns: Vec<String> = t2.iter().filter(|u| matches!(u, Value::Int(_))).map(|u| tname(g, u, me, None)).collect();
@@ -2240,7 +2245,7 @@ fn info(a: &Value, g: Option<&mut Game>) -> Json {
             };
             jo! {
                 "t1" => Json::Arr(seq(&ch.g("tg")).iter().map(val_json).collect()), "loc" => val_json(&ch.g("dest")),
-                "exh" => val_json(&ch.g("exh")),
+                "exh" => val_json(&ch.g("exh")), "dst" => !ch.g("dest").is_none(),
             }
         }
         "hide" | "move" => jo! { "loc" => val_json(&l[2]) },
