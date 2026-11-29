@@ -75,7 +75,7 @@
     ["Valider la cible", "Confirm the target"], ["touche la destination", "tap the destination"],
     ["${} unité${} → ${}", "${} unit${} → ${}"], ["Ces unités ne peuvent pas partir ensemble vers cette zone.", "These units can't go to this zone together."],
     ["⚔ Lancer le combat", "⚔ Start the combat"], ["Lancer le déplacement", "Start the move"],
-    ["${}. Touche d'autres unités pour les ajouter.", "${}. Tap other units to add them."], ["comment le jouer ?", "how do you play it?"], ["où va la cible ?", "where does the target go?"],
+    ["${}. Touche d'autres unités pour les ajouter.", "${}. Tap other units to add them."], ["comment le jouer ?", "how do you play it?"], ["où va la cible ?", "where does the target go?"], ["quel battlefield ?", "which battlefield?"], ["Choisis d'abord le battlefield.", "Choose the battlefield first."],
     ["Pas d'ennemi", "No enemy"], ["meilleur", "best"], ["(ton coup)", "(your move)"],
     // ---------------------------------------------------------------- conseil, défausse, dessus connu
     ["Conseil de l'IA", "AI hint"], ["Calcul…", "Thinking…"], ["Conseil impossible : ${}", "Hint impossible: ${}"],

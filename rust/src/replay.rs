@@ -334,6 +334,11 @@ pub fn describe(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> S
                                 None => tr("la base", "base"),
                             },
                     );
+                } else if kk == "bf" && !ch.contains("loc") && ch.g("dest").is_none() {
+                    // battlefield choisi par le coup (Resonating Strike : « Choose a battlefield you control… »)
+                    if let Some(i) = bf_of(v) {
+                        extra.push(tr("battlefield ", "battlefield ") + &g.bfs[i].name);
+                    }
                 } else if (kk == "accelerate" || kk == "repeat") && v.truthy() {
                     extra.push(kk.to_string());
                 }
