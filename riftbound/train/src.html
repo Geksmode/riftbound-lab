@@ -699,6 +699,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .sbch select { background: var(--chrome); border: 1px solid var(--line); border-radius: 8px; padding: 8px; color: var(--ink); font: inherit; min-height: 44px; }
 .sbhead { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding-right: 40px; }
 .sbhead h3 { margin: 0; letter-spacing: .14em; text-transform: uppercase; font-size: 18px; }
+.sbchx { color: var(--ink-2); }
 .sbch1 { font-size: 13px; color: var(--ink-2); } .sbch1 b { color: var(--ink); font-weight: 600; }
 .sbcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 230px; gap: 12px; align-items: start; }
 .sbcol { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
@@ -1435,7 +1436,8 @@ function prepRender() {
   $("bLaunch").onclick = () => { if (!$("bLaunch").disabled) { closeModal(); launchGame(nx, P.bf, P.first); } };
 }
 
-// Sideboard entre deux manches : échanges 1 pour 1 (403.4), changement de Chosen Champion permis (601.1.c.4).
+// Sideboard entre deux manches : échanges 1 pour 1 (403.4), changement de Chosen Champion permis (601.1.c.4) : l'ancien
+// va au sideboard ; si le nouveau vient du Main Deck, une carte de plus doit entrer pour garder sa taille (403.4.c).
 let SB = null;
 // ctx : deck de départ, manche, score affiché et suite (done(deck modifié ou null, résumé)) ; par défaut le match contre l'IA.
 function sbOpen(ctx) {
@@ -1455,7 +1457,8 @@ function sbRender() {
   const main = tally(d.main), side = tally(d.sideboard || []);
   const no = cnt(SB.out), ni = cnt(SB.inn);
   const lt = (CAT.by[d.legend] || {}).tg || [];
-  const champs = [d.champion, ...[...new Set([...d.main, ...(d.sideboard || [])])].filter(n => n !== d.champion && (c => c && c.t === "Unit" && c.s === "Champion" && c.tg.some(t => lt.includes(t)))(CAT.by[n]))];
+  // un champion du Main Deck exige une entrée de plus (403.4.c) : impossible sans sideboard
+  const champs = [d.champion, ...[...new Set([...((d.sideboard || []).length ? d.main : []), ...(d.sideboard || [])])].filter(n => n !== d.champion && (c => c && c.t === "Unit" && c.s === "Champion" && c.tg.some(t => lt.includes(t)))(CAT.by[n]))];
   const C = n => CAT.by[n] || {};
   // une ligne : quantité restante, miniature, nom, coût ; − annule, la flèche fait sortir (→) ou entrer (←)
   const row = (n, q, k) => { const v = SB[k][n] || 0, c = C(n), a = esc(n);
@@ -1463,17 +1466,21 @@ function sbRender() {
     const go = `<button class="go" data-sbp="${k}" data-n="${a}" aria-label="${k === "out" ? "Sortir" : "Faire entrer"} ${a}" title="${k === "out" ? "Sortir vers le sideboard" : "Faire entrer dans le deck"}"${v < q ? "" : " disabled"}>${k === "out" ? "→" : "←"}</button>`;
     return `<div class="sbr ${v ? "on" : ""} ${SB.pv === n ? "pv" : ""}" data-pv="${a}">${k === "inn" ? go : ""}<span class="qb">×${q - v}</span>${thumb(n)}<span class="nm">${a}</span>${v ? `<i class="dl">${k === "out" ? "−" : "+"}${v}</i>` : ""}<span class="e">${c.e || ""}</span>${undo}${k === "out" ? go : ""}</div>`; };
   const sortN = o => Object.entries(o).sort((a, b) => ((+C(a[0]).e || 0) - (+C(b[0]).e || 0)) || a[0].localeCompare(b[0]));
-  const changed = no || SB.champ !== d.champion;
+  const chg = SB.champ !== d.champion;
+  // nouveau champion pris dans le Main Deck (après échanges, comme le moteur) : il faut une entrée de plus
+  const fromMain = chg && (main[SB.champ] || 0) - (SB.out[SB.champ] || 0) + (SB.inn[SB.champ] || 0) > 0;
+  const need = no + (fromMain ? 1 : 0), bal = ni === need, changed = no || chg;
   const pv = SB.pv && (main[SB.pv] || side[SB.pv] || SB.pv === SB.champ) ? SB.pv : (sortN(side)[0] || sortN(main)[0] || [null])[0];
   const prev = pv ? `<aside class="sbp" id="sbPrev">${sbPrevHTML(pv)}</aside>` : "";
   openModal(`<div class="sbhead"><h3>Sideboard</h3><span class="mscore">Manche ${SB.ctx.game} · Match : ${SB.ctx.score}</span></div>
     ${champs.length > 1 ? `<label class="sbch" for="sbChamp">Chosen Champion (règle 601.1.c.4)<select id="sbChamp">${champs.map(n => `<option${n === SB.champ ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : `<div class="sbch1">Champion : <b>${esc(SB.champ)}</b></div>`}
+    ${chg ? `<div class="small sbchx">${esc(d.champion)} va au sideboard ; ${esc(SB.champ)} vient du ${fromMain ? "Main Deck : fais entrer une carte de plus qu'il n'en sort (403.4.c)" : "sideboard"}.</div>` : ""}
     ${SB.err ? `<div class="small flash">${esc(SB.err)}</div>` : ""}
-    <div class="sbcols"><div class="sbcol"><div class="grp">Main Deck<b>${d.main.length - no + ni}/${d.main.length}</b></div>${sortN(main).map(([n, q]) => row(n, q, "out")).join("")}</div>
-    <div class="sbcol"><div class="grp">Sideboard<b>${(d.sideboard || []).length - ni + no}/${(d.sideboard || []).length}</b></div>${sortN(side).map(([n, q]) => row(n, q, "inn")).join("") || `<div class="small">Sideboard vide.</div>`}</div>${prev}</div>
+    <div class="sbcols"><div class="sbcol"><div class="grp">Main Deck<b>${d.main.length - no + ni - (fromMain ? 1 : 0)}/${d.main.length}</b></div>${sortN(main).map(([n, q]) => row(n, q, "out")).join("")}</div>
+    <div class="sbcol"><div class="grp">Sideboard<b>${(d.sideboard || []).length - ni + no + (fromMain ? 1 : 0)}/${(d.sideboard || []).length}</b></div>${sortN(side).map(([n, q]) => row(n, q, "inn")).join("") || `<div class="small">Sideboard vide.</div>`}</div>${prev}</div>
     <div class="small rule">Échanges 1 pour 1 entre ton Main Deck et ton sideboard (règle 403.4) : → fait sortir une carte, ← en fait entrer une. Runes, légende et battlefields ne changent pas (403.4.b). Seul ce match est concerné : ton deck enregistré ne change pas (403.8).</div>
-    <div class="sbbar"><div class="sbstat ${no === ni ? "ok" : "ko"}" id="sbStat">Sortent <b>${no}</b> · entrent <b>${ni}</b>${no === ni ? "" : " : il en faut autant de chaque côté (403.4)"}</div>
-    <div class="big"><button id="sbKeep">Garder le deck</button><button class="main" id="sbOk"${changed && no === ni ? "" : " disabled"}>Valider les échanges</button></div></div>`, true);
+    <div class="sbbar"><div class="sbstat ${bal ? "ok" : "ko"}" id="sbStat">Sortent <b>${no}</b>${fromMain ? " + champion" : ""} · entrent <b>${ni}</b>${bal ? "" : fromMain ? ` : il en faut ${need} qui entrent (403.4.c)` : " : il en faut autant de chaque côté (403.4)"}</div>
+    <div class="big"><button id="sbKeep">Garder le deck</button><button class="main" id="sbOk"${changed && bal ? "" : " disabled"}>Valider les échanges</button></div></div>`, true);
   $("mbox").classList.add("wide", "sbbox");
   // aperçu : survol à la souris, toucher la ligne (hors boutons) sur téléphone
   $("mbox").querySelectorAll("[data-pv]").forEach(r => {
@@ -1494,7 +1501,7 @@ function sbRender() {
     const ex = o => Object.entries(o).flatMap(([n, q]) => Array(q).fill(n));
     try {
       const nd = await J(T.match_swap(JSON.stringify(d), JSON.stringify(ex(SB.out)), JSON.stringify(ex(SB.inn)), SB.champ !== d.champion ? SB.champ : null));
-      const txt = `${no} échange${no > 1 ? "s" : ""}${SB.champ !== d.champion ? ", champion : " + SB.champ : ""}`;
+      const txt = `${ni} échange${ni > 1 ? "s" : ""}${SB.champ !== d.champion ? ", champion : " + SB.champ : ""}`;
       toast("Deck modifié pour ce match : " + txt + ".");
       SB.ctx.done(nd, txt);
     } catch (err) { SB.err = String(err.message || err).split("\n").filter(Boolean).slice(-1)[0]; sbRender(); }

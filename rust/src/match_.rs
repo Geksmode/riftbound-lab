@@ -182,17 +182,10 @@ fn remove_one(v: &mut Vec<String>, n: &str) -> Result<(), String> {
 
 /// `sideboard_swap(deck, out_cards, in_cards, champion)` : échange 1 pour 1 (403.4) : out_cards quittent le Main Deck
 /// pour le sideboard, in_cards font l'inverse. Le Chosen Champion peut être changé pour une unité Champion du Main Deck
-/// ou du sideboard (601.1.c.4).
+/// ou du sideboard (601.1.c.4) ; l'ancien va alors au sideboard. Venu du sideboard, c'est un échange 1 pour 1 ; venu du
+/// Main Deck, il faut faire entrer une carte de plus qu'il n'en sort pour garder la taille du Main Deck (403.4.c).
 pub fn sideboard_swap(deck: &Json, out_cards: &[String], in_cards: &[String], champion: Option<&str>) -> Result<Json, String> {
-    if out_cards.len() != in_cards.len() {
-        return Err(format!(
-            "ValueError: {}",
-            tr(
-                "échange 1 pour 1 : autant de cartes sortent que de cartes entrent (règle 403.4)",
-                "1-for-1 swap: as many cards go out as come in (rule 403.4)"
-            )
-        ));
-    }
+    let n_main = strs(deck.g("main")).len();
     let mut main = strs(deck.g("main"));
     let mut side = strs(deck.g("sideboard"));
     for n in out_cards {
@@ -204,8 +197,6 @@ pub fn sideboard_swap(deck: &Json, out_cards: &[String], in_cards: &[String], ch
     main.extend(in_cards.iter().cloned());
     side.extend(out_cards.iter().cloned());
     let mut d = deck.clone();
-    d.set("main", main.clone());
-    d.set("sideboard", side.clone());
     let cur = deck.g("champion").str().map(|s| s.to_string());
     if let Some(champion) = champion.filter(|c| !c.is_empty()) {
         if Some(champion) != cur.as_deref() {
@@ -224,16 +215,56 @@ pub fn sideboard_swap(deck: &Json, out_cards: &[String], in_cards: &[String], ch
             } else {
                 remove_one(&mut side, champion)?;
             }
-            // l'ancien champion retourne dans le Main Deck (deck["champion"] : KeyError s'il manque)
+            // l'ancien champion va au sideboard (deck["champion"] : KeyError s'il manque)
             match deck.get("champion") {
-                Some(Json::Str(c)) => main.push(c.clone()),
+                Some(Json::Str(c)) => side.push(c.clone()),
                 Some(_) => return Err("TypeError: champion".into()),
                 None => return Err("KeyError: 'champion'".into()),
             }
-            d.set("main", main);
-            d.set("sideboard", side);
             d.set("champion", champion);
         }
     }
+    if main.len() != n_main {
+        return Err(format!(
+            "ValueError: {}",
+            tr(
+                "échange 1 pour 1 : autant de cartes sortent que de cartes entrent, le Main Deck garde sa taille (règles 403.4, 403.4.c)",
+                "1-for-1 swap: as many cards go out as come in, the Main Deck keeps its size (rules 403.4, 403.4.c)"
+            )
+        ));
+    }
+    d.set("main", main);
+    d.set("sideboard", side);
     Ok(d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn deck() -> Json {
+        crate::json::parse(r#"{"champion":"A","main":["A2","x","y"],"sideboard":["B","z"]}"#).unwrap()
+    }
+    fn s(v: &[&str]) -> Vec<String> {
+        v.iter().map(|x| x.to_string()).collect()
+    }
+
+    // 601.1.c.4 : l'ancien Chosen Champion va au sideboard
+    #[test]
+    fn champion_du_sideboard() {
+        let d = sideboard_swap(&deck(), &[], &[], Some("B")).unwrap();
+        assert_eq!(d.g("champion").str(), Some("B"));
+        assert_eq!(strs(d.g("main")), s(&["A2", "x", "y"]));
+        assert_eq!(strs(d.g("sideboard")), s(&["z", "A"]));
+    }
+
+    // venu du Main Deck : une entrée de plus est exigée (403.4.c)
+    #[test]
+    fn champion_du_main_deck() {
+        assert!(sideboard_swap(&deck(), &[], &[], Some("A2")).is_err());
+        let d = sideboard_swap(&deck(), &[], &s(&["z"]), Some("A2")).unwrap();
+        assert_eq!(d.g("champion").str(), Some("A2"));
+        assert_eq!(strs(d.g("main")), s(&["x", "y", "z"]));
+        assert_eq!(strs(d.g("sideboard")), s(&["B", "A"]));
+    }
 }
