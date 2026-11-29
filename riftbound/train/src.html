@@ -2161,10 +2161,21 @@ function startTarget(cands, P = []) {
   const src = sel; setHandOpen(false);
   cands = cands.filter(needs);
   if (!cands.length) return;
+  // « Choose a battlefield you control and a unit… » (Resonating Strike) : le battlefield se choisit d'abord, comme sur la
+  // carte, puis seules les unités permises pour ce battlefield sont proposées.
+  if (!P.length && bfFirst(cands)) { mode = { type: "bf", src, cands }; return decorate(); }
   mode = { type: "target", src, cands, P: [], skip: false, M: null, D: null, X: null };
   P.forEach(u => addTarget(u, true));
   decorate();
 }
+// Vrai choix de battlefield : une même cible existe avec plusieurs battlefields (sinon le battlefield découle de la cible).
+function bfFirst(cands) {
+  if (!cands.every(o => o.bfc && hasT(o))) return false;
+  const by = {}; cands.forEach(o => { const k = JSON.stringify(o.t1.map(String).sort()); (by[k] = by[k] || new Set()).add(S(o.loc)); });
+  return Object.values(by).some(z => z.size > 1);
+}
+const bfSet = () => new Set(mode.cands.map(o => S(o.loc)));
+function pickBf(z) { const m = mode; SFX.play("target"); sel = m.src; mode = null; startTarget(m.cands.filter(o => S(o.loc) === z).map(o => ({ ...o, bfc: false }))); }
 const targetable = () => { const u = new Set(); mode.cands.filter(o => contains(o.t1, mode.P)).forEach(o => rest(o.t1, mode.P).forEach(x => u.add(x))); return u; };
 function addTarget(u, quiet) {
   u = String(u);
@@ -2431,6 +2442,8 @@ function fbarHTML() {
   if (!mode && !working && V && V.seen && V.seen.length && SEENX !== JSON.stringify(V.seen)) return seenHTML();
   if (!mode || working) return "";
   if (mode.type === "ask") return askHTML();
+  if (mode.type === "bf") return `<span class="ft"><b>${esc(cname(mode.src))}</b> · Choisis d'abord le battlefield.</span>
+      <div class="prow col">${[...bfSet()].map(z => `<button class="go" data-bf="${esc(z)}">${esc(cap(locName(z)))}</button>`).join("")}<button id="fNo">Annuler</button></div>`;
   if (mode.type === "target" && mvMode()) {
     const ph = tPhase(), ok = exactT().length > 0;
     const steps = [["1", "Ennemi", mode.P.length ? cname(mode.P[0]) : mode.skip ? "aucun" : null, ph === "t1"],
@@ -2466,7 +2479,7 @@ function fbarHTML() {
   if (mode.type === "list" && mode.cands.some(o => o.show !== undefined)) return showHTML();
   if (mode.type === "list") {
     const nmx = (srcEl(sel) || {}).dataset;
-    return `<span class="ft">${nmx && nmx.card ? `<b>${esc(nmx.card)}</b> : ` : ""}comment le jouer ?</span><div class="prow col">${mode.cands.map(o => `<button class="go" data-i="${o.i}">${esc(variantLabel(o, mode.cands))}</button>`).join("")}<button id="fNo">Annuler</button></div>`;
+    return `<span class="ft">${nmx && nmx.card ? `<b>${esc(nmx.card)}</b> : ` : ""}${mode.cands.every(o => o.dst && hasT(o)) && new Set(mode.cands.map(o => S(o.loc))).size > 1 ? "où va la cible ?" : mode.cands.every(o => o.bfc) && new Set(mode.cands.map(o => S(o.loc))).size > 1 ? "quel battlefield ?" : "comment le jouer ?"}</span><div class="prow col">${mode.cands.map(o => `<button class="go" data-i="${o.i}">${esc(variantLabel(o, mode.cands))}</button>`).join("")}<button id="fNo">Annuler</button></div>`;
   }
   return "";
 }
@@ -2505,6 +2518,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "fOk" && mode.type === "ask") return answer(mode.pick);
   if (b.id === "fNo") { if (mode && mode.multi) { mode.P = []; return decorate(); } if (mode && mode.ans) return unpick(); reset(); return decorate(); }
   if (b.id === "fSkip" && mode && mode.type === "target") { mode.skip = true; return decorate(); }
+  if (b.dataset.bf !== undefined && mode && mode.type === "bf") return pickBf(b.dataset.bf);
   if (b.dataset.i) return pickI(+b.dataset.i);
   if (b.id === "fOk" && mode.type === "target") return run(exactT());
   if (b.id === "fOk" && mode.type === "move") { const o = moveOpt(); if (o) choose(o.i); }
@@ -2558,6 +2572,7 @@ function decorate() {
     mode.P.forEach((u, k) => { const x = unitEl(u); if (x) { x.classList.add("picked"); x.dataset.n = (x.dataset.n ? x.dataset.n + "+" : "") + (k + 1); } });
     const se = srcEl(mode.src); if (se) se.classList.add("isel");
   }
+  if (mode && mode.type === "bf") { bfSet().forEach(z => { const x = zoneEl(z); if (x) x.classList.add("drop-ok"); }); const se = srcEl(mode.src); if (se) se.classList.add("isel"); }
   if (mode && mode.type === "ask") {
     (mode.a.uids || []).forEach((u, i) => { if (u === null) return; const x = srcEl(u); if (x) { x.classList.add(i === mode.pick ? "picked" : "drop-ok"); if (i === mode.pick) x.dataset.n = "✓"; } });
     (mode.a.zs || []).forEach((z, i) => { if (z === null) return; const x = zoneEl(z); if (x) x.classList.add(i === mode.pick ? "drop-hover" : "drop-ok"); });
@@ -2634,6 +2649,7 @@ document.addEventListener("click", e => {
   }
   if (V && (V.dec || (V.ask && mode && mode.ans)) && !working && e.target.closest("#board")) {
     const u = e.target.closest("#board [data-uid]"), z = e.target.closest("#board [data-drop]");
+    if (mode && mode.type === "bf") { if (z && bfSet().has(z.dataset.drop)) pickBf(z.dataset.drop); return; }
     if (mode && mode.type === "target") {
       const ph = tPhase(), drop = id => { SFX.play("untick"); mode.P.splice(mode.P.lastIndexOf(id), 1); mode.M = mode.D = mode.X = null; mode.skip = false; decorate(); };
       if (ph === "exh" && u && exhVals().has(u.dataset.uid)) { SFX.play(mode.X === u.dataset.uid ? "untick" : "target"); mode.X = mode.X === u.dataset.uid ? null : u.dataset.uid; decorate(); return; }
@@ -2726,9 +2742,12 @@ function dropAt(src, t) {
   }
   // 3. carte jouée sur une zone. Les coups qui visent exactement cette zone passent d'abord : une carte Hidden lâchée
   // sur un battlefield est cachée (règle 421), même si elle pourrait aussi être jouée tout de suite avec une cible (Back Off).
-  const exact = ops.filter(o => o.k !== "move" && o.loc !== null && o.loc !== undefined && String(o.loc) === zone);
+  // Sort qui déplace sa cible (Charm : `loc` = destination de la cible, `dst`) : la zone du lâcher ne choisit ni la cible
+  // ni la destination. On choisit la cible, puis la bulle demande où elle va.
+  const toDst = o => !!o.dst && hasT(o);
+  const exact = ops.filter(o => o.k !== "move" && !toDst(o) && o.loc !== null && o.loc !== undefined && String(o.loc) === zone);
   if (ops.some(hasMv) && !exact.some(o => o.k === "hide")) { sel = src; return startTarget(ops.filter(needs)); }
-  const m = exact.length ? exact : ops.filter(o => o.k !== "move" && (o.loc === null || o.loc === undefined));
+  const m = exact.length ? exact : ops.filter(o => o.k !== "move" && (toDst(o) || o.loc === null || o.loc === undefined));
   if (m.some(needs)) { sel = src; return startTarget(m); }
   sel = null; run(m);
 }

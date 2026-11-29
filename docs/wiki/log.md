@@ -423,3 +423,10 @@ Demande de l'utilisateur après le constat du bruit : « Conseil » (en partie) 
 
 ## [2026-11-25] decision | Table : quatre lots d'après le simulateur Rift Atlas
 Choisis par l'utilisateur (les quatre proposés) : total de Might par battlefield, journal condensé, taille des cartes ; sauts du replay par tour et par point, partie rouverte depuis un fichier ; versions d'un deck, colonne des stats cliquable ; « À toi » dans l'onglet, vibration, écran allumé. Robot `verif_atlas2.mjs`. Hôtes `play.riftatlas.com` et `assets.riftatlas-workers.com` ajoutés à l'environnement cloud ; une partie du simulateur demande un compte (non ouvert). Détail : `pages/etat.md`.
+
+## [2026-11-29] decision | Table : Charm, la destination se choisit toujours
+Bug signalé par l'utilisateur : Charm (et tout sort « cible + destination ») glissé sur une zone prenait cette zone pour destination sans rien demander, et l'unité adverse de cette zone n'était plus ciblable. Cause : `info()` (`rust/src/train.rs`) range la destination de la cible dans `loc`, que `dropAt` (`train/src.html`) lisait comme « zone où la carte se joue ». Correctif : drapeau `dst` ; la zone du lâcher ne filtre plus ces coups, la bulle demande « où va la cible ? ». Robot `train/verif_charm.mjs` (ordinateur et format téléphone, toucher simulé ; pas essayé sur un vrai téléphone).
+
+## [2026-11-29] decision | Table : Resonating Strike, le battlefield se choisit d'abord
+Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (clé `bf` du coup ni montrée ni libellée : deux coups au même libellé, la table prenait le premier). Le moteur était juste (battlefield contrôlé, unité à un autre endroit). Correctif : `info()` expose `bf` dans `loc` avec le drapeau `bfc`, `describe` le nomme ; « Cibler » demande d'abord le battlefield (mode `bf` de `train/src.html`), glisser sur un battlefield le choisit. Vaut pour les autres coups « cible + `bf` ». Robot `train/verif_resonating.mjs` (toucher simulé ; pas essayé sur un vrai téléphone).
+

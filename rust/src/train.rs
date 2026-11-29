@@ -2194,16 +2194,28 @@ fn info(a: &Value, g: Option<&mut Game>) -> Json {
             for r in &reps {
                 t2.extend(seq(&r.map().g("tg")));
             }
+            // `bfc` : le coup choisit un battlefield (clé `bf` : Resonating Strike, « Choose a battlefield you control and
+            // a unit you control at a different location. ») ; la table le montre dans `loc` comme une zone à choisir.
+            let bfc = ch.get("loc").is_none() && ch.g("dest").is_none() && crate::replay::bf_of(&ch.g("bf")).is_some();
             let loc = match ch.get("loc") {
                 Some(v) => v.clone(),
+                None if bfc => ch.g("bf"),
                 None => ch.g("dest"),
             };
+            // `dst` : `loc` est la destination d'une cible (Charm : « Move an enemy unit. »), pas la zone où la carte se joue
+            let dst = ch.get("loc").is_none() && !ch.g("dest").is_none();
             let mut out = jo! {
                 "t1" => Json::Arr(seq(&ch.g("tg")).iter().map(val_json).collect()),
                 "t2" => Json::Arr(t2.iter().map(val_json).collect()),
                 "loc" => val_json(&loc), "mover" => val_json(&ch.g("mover")), "acc" => ch.g("acc").truthy(),
                 "rep" => nrep, "from_" => val_json(&l[2]),
             };
+            if dst {
+                out.set("dst", true);
+            }
+            if bfc {
+                out.set("bfc", true);
+            }
             if let Some(g) = g {
                 if nrep > 0 && !t2.is_empty() {
                     let ns: Vec<String> = t2.iter().filter(|u| matches!(u, Value::Int(_))).map(|u| tname(g, u, me, None)).collect();
@@ -2238,9 +2250,11 @@ fn info(a: &Value, g: Option<&mut Game>) -> Json {
                 Some(Value::Map(m)) => m.clone(),
                 _ => Map::new(),
             };
+            let bfc = ch.g("dest").is_none() && crate::replay::bf_of(&ch.g("bf")).is_some();
             jo! {
-                "t1" => Json::Arr(seq(&ch.g("tg")).iter().map(val_json).collect()), "loc" => val_json(&ch.g("dest")),
-                "exh" => val_json(&ch.g("exh")),
+                "t1" => Json::Arr(seq(&ch.g("tg")).iter().map(val_json).collect()),
+                "loc" => val_json(&if bfc { ch.g("bf") } else { ch.g("dest") }),
+                "exh" => val_json(&ch.g("exh")), "dst" => !ch.g("dest").is_none(), "bfc" => bfc,
             }
         }
         "hide" | "move" => jo! { "loc" => val_json(&l[2]) },
