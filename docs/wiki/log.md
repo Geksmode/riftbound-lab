@@ -432,3 +432,8 @@ Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (
 
 ## [2026-11-29] decision | Sideboard : l'ancien Chosen Champion va au sideboard
 `match_::sideboard_swap` et fenêtre de sideboard : l'ancien champion va au sideboard ; un champion pris dans le Main Deck exige une carte entrante de plus (403.4.c). Tests unitaires `match_::tests`.
+
+## [2026-11-30] ingest | Table : base qui rognait des unités, carte injouable muette, barre du haut
+Ordinateur : la base ne défile plus, ses unités se chevauchent (une 4e unité sortait du cadre) ; colonnes runes / base en 2/5 - 3/5.
+Glisser une carte injouable de ta main dit pourquoi (timing sûr, règle 310.1.a ; sinon « coût, cible ou condition ») au lieu de ne rien faire (« mon deuxième Jhin n'apparaît pas » : Jhin n'était pas jouable pendant le tour d'Ekko).
+Barre du haut sur une ligne : score du match et résultat ne rétrécissent plus ; sous 1240 px, titre réduit au logo, donne et sauvegarde masquées.

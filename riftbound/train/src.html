@@ -759,7 +759,9 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .hand.top .card { --cw: 34px; --chh: 48px; width: 34px; height: 48px; margin-inline: -5px; }
   /* moitié d'un joueur en grille : runes à gauche sur toute la hauteur, base au centre (main dessous pour toi, dessus
      pour l'adversaire), légende + champion choisi à droite en grand, nom / score / deck / défausse sous la légende. */
-  .half { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 262px; }
+  /* la base (unités, 96 px) a plus de place que les runes (elles se chevauchent tôt) : 2/5 runes, 3/5 base (2026-11-30) */
+  .half { display: grid; gap: 6px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 262px; }
+  .half.p1 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 262px; }
   .half .zrow { display: contents; }
   .half.p0 { grid-template-rows: calc(150px * var(--cs, 1)) 100px 60px; grid-template-areas: "runes base leg" "hand hand leg" "hand hand pile"; }
   .half.p1 { grid-template-rows: 52px calc(150px * var(--cs, 1)); grid-template-areas: "ohand ohand pile" "base runes leg"; }
@@ -773,7 +775,11 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .zrow > .zone:nth-child(2) > .res-line { position: absolute; left: 10px; top: 2px; width: auto; font-size: 11px; white-space: nowrap; }
   .zrow > .zone:nth-child(2) > .floatpool { position: absolute; right: 8px; top: 1px; z-index: 2; width: auto; margin: 0; }
   .zrow > .zone:nth-child(2) > .label { display: none; }
-  .zrow > .zone:nth-child(3) { grid-area: base; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  /* base : jamais de défilement ni de carte rognée ; beaucoup d'unités → elles se chevauchent (comme les battlefields).
+     Avant le 2026-11-30, la 4e unité sortait du cadre, cachée (« mon deuxième Jhin n'apparaît pas »). */
+  .zrow > .zone:nth-child(3) { grid-area: base; flex-wrap: nowrap; overflow: hidden; justify-content: safe center; container-type: inline-size; gap: 0; }
+  .zrow > .zone:nth-child(3) > .slot ~ .slot { margin-left: min(6px, calc((100cqw - (var(--n) - var(--nx, 0)) * var(--cw) - var(--nx, 0) * var(--chh)) / max(1, var(--n) - 1))); }
+  .zrow > .zone:nth-child(3) > .slot.geared ~ .slot.geared, .zrow > .zone:nth-child(3) > .slot ~ .slot.geared { margin-left: calc(var(--gn) * 16px + min(6px, calc((100cqw - (var(--n) - var(--nx, 0)) * var(--cw) - var(--nx, 0) * var(--chh)) / max(1, var(--n) - 1)))); }
   .zone.legend { grid-area: leg; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; padding-bottom: 18px; --cw: 116px; --chh: 162px; }
   .half.p1 .zone.legend { --cw: calc(92px * min(1, var(--cs, 1))); --chh: calc(128px * min(1, var(--cs, 1))); }   /* légende adverse : une seule rangée (150 px) */
   .zone.pile { grid-area: pile; flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px; }
@@ -809,6 +815,25 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .topbar #gmeta { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
   .topbar .savechip { flex: none; white-space: nowrap; }
   .topbar .tbtns { flex: none; margin-left: auto; display: flex; gap: 6px; }
+  /* barre du haut sur une ligne (2026-11-30, « la zone Manche 1 · toi 1 – 0 IA est mal sizée ») : titre, score du match,
+     résultat de la manche, donne (raccourcie s'il le faut), sauvegarde, boutons. Les pastilles de score ne rétrécissent
+     jamais (avant : 70 px de large, texte sur quatre lignes qui sortait de la barre). */
+  .topbar { align-items: center; }
+  .topbar .res { flex: none; white-space: nowrap; font-size: 12.5px; line-height: 1.3; padding: 4px 10px; border-radius: 20px; }
+  .topbar .res.mchip { order: 1; } .topbar #gres { order: 2; } .topbar #gtuto { order: 2; }
+  .topbar #gmeta { order: 3; min-width: 80px; }
+  .topbar .savechip { order: 4; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .tbtns { order: 5; }
+}
+/* écran d'ordinateur étroit : boutons plus compacts ; sous 1240 px, titre réduit au logo (comme sur téléphone),
+   donne et sauvegarde masquées (la donne reste dans le menu et le journal), les scores restent entiers */
+@media (min-width: 1000px) and (max-width: 1399px) {
+  .topbar .tbtns { gap: 4px; } .topbar .tbtns button { padding: 6px 11px; font-size: 13.5px; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .topbar h1 { font-size: 0 !important; width: 26px; overflow: hidden; }
+  .topbar h1::before { width: 26px !important; height: 26px !important; margin: 0 !important; }
+  .topbar #gmeta, .topbar .savechip:not(.netchip) { display: none !important; }
 }
 /* liste des choix possibles dans la bulle (ciblage, question pendant un effet) */
 .pick-strip { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 4px 2px 8px; scrollbar-width: none; touch-action: pan-x; }
@@ -1748,7 +1773,7 @@ const PAGE_VER = "v11";
 const BUILD = /*BUILD*/{ commit: null, engine: null };
 let REC = null, recT = 0, DBP = null;
 function dbh() { if (!DBP) DBP = (window.claude && claude.use ? claude.use("db") : Promise.resolve(null)).catch(() => null); return DBP; }
-function chip(txt, cls) { const c = $("saveChip"); c.hidden = !txt; c.textContent = txt || ""; c.className = "savechip " + (cls || ""); }
+function chip(txt, cls) { const c = $("saveChip"); c.hidden = !txt; c.textContent = txt || ""; c.title = txt || ""; c.className = "savechip " + (cls || ""); }
 let lastAIlab = null;   // dernier coup de l'IA (texte), gardé jusqu'au suivant : c'est lui que « Erreur de l'IA » marque
 function recStart(meta, bf, first, lvl, mine, opp) {
   lastAIlab = null;
@@ -2155,6 +2180,14 @@ const srcEl = u => document.querySelector(`#board [data-uid="${u}"]`);
 const zoneEl = z => document.querySelector(`#board [data-drop="${z}"]`);
 function uniq(m) { const seen = new Set(); return m.filter(o => { const k = JSON.stringify([o.k, o.label.replace(/cible .*/, ""), [...(o.t1 || [])].map(String).sort(), o.t2 || [], o.acc, o.rep, o.repc || "", S(o.show), S(o.loc)]); if (seen.has(k)) return false; seen.add(k); return true; }); }
 function flash(msg) { SFX.play("nope"); toast(msg, "flash"); }
+// Pourquoi une carte de ta main n'a aucun coup possible. Seul le timing est sûr côté page : par défaut une carte se joue
+// seulement pendant ton tour, en état ouvert neutre (règle 310.1.a) ; Action et Reaction élargissent ce timing (806, 813).
+// Sinon le moteur n'a trouvé aucun coup légal (coût, cible ou condition), sans dire lequel.
+function whyNot(n) {
+  const tx = (CARDS[n] || {}).tx || "", fast = /\[(Action|Reaction)\](?!\[>\])|\[Ambush\]/.test(tx);   // « [Action][>] » : capacité, pas le timing de la carte
+  if (V && V.dec && V.dec.kind !== "main" && !fast) return `${n} ne se joue pas maintenant : hors de ton tour, pendant un showdown ou une chaîne, seules les cartes Action ou Reaction se jouent.`;
+  return `${n} ne se joue pas maintenant : pas assez de ressources, aucune cible permise ou condition non remplie.`;
+}
 function reset() { sel = null; mode = null; }
 function run(m) {
   m = uniq(m);
@@ -2687,6 +2720,10 @@ document.addEventListener("click", e => {
 document.addEventListener("pointerdown", e => {
   if (!V || !V.dec || working || e.button > 0) return;
   const c = e.target.closest("#board [data-uid].can");
+  // carte de ta main sans coup possible : elle se glisse quand même, et le lâcher dit pourquoi elle ne se joue pas
+  // (avant le 2026-11-30 elle ne bougeait pas, sans message : « mon deuxième Jhin n'apparaît pas »)
+  const dead = !c && !mode ? e.target.closest("#board .half.p0 .hand > [data-uid]:not(.can)") : null;
+  if (dead) { e.preventDefault(); drag = { src: dead.dataset.uid, el: dead, x0: e.clientX, y0: e.clientY, on: false, dead: true }; return; }   // preventDefault : pas de sélection de texte en glissant
   if (!c || (mode && mode.type === "target")) return;
   drag = { src: c.dataset.uid, el: c, x0: e.clientX, y0: e.clientY, on: false };
 });
@@ -2698,7 +2735,8 @@ document.addEventListener("pointermove", e => {
     if (drag.el.closest(".hand.open, .zbase.open") && Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0)) { drag = null; return; }
     drag.on = true; Z.hidden = true; $("pop").hidden = true; SFX.play("lift");
     document.querySelectorAll(".drop-hover").forEach(x => x.classList.remove("drop-hover"));
-    if (!(mode && mode.type === "move")) { mode = null; sel = drag.src; }
+    if (drag.dead) { if (sel !== null) { sel = null; decorate(); } }
+    else if (!(mode && mode.type === "move")) { mode = null; sel = drag.src; }
     const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
     g.classList.add("ghost"); g.classList.remove("isel"); g.style.width = r.width + "px"; g.style.height = r.height + "px";
     document.body.appendChild(g); drag.g = g; drag.w = r.width; drag.h = r.height;
@@ -2730,6 +2768,7 @@ document.addEventListener("pointerup", e => {
   d.g.remove();
   document.querySelectorAll(".drop-hover").forEach(x => x.classList.remove("drop-hover"));
   const over = document.elementFromPoint(e.clientX, e.clientY);
+  if (d.dead) { if (over && over.closest("#board [data-drop], #board [data-uid]") && !over.closest(".half.p0 .hand")) flash(whyNot(d.el.dataset.card)); return; }
   dropAt(d.src, over && over.closest("#board [data-uid], #board [data-drop]"));
 });
 document.addEventListener("pointercancel", () => { if (drag && drag.g) drag.g.remove(); drag = null; });
