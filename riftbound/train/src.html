@@ -824,16 +824,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .topbar #gmeta { order: 3; min-width: 80px; }
   .topbar .savechip { order: 4; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .topbar .tbtns { order: 5; }
-  /* délimitations façon RiftAtlas : pas d'espace entre les zones, un trait fin entre elles (cadres pleins retirés, da.css) */
-  .half { gap: 0; }
-  .half.p0 .zrow > .zone:nth-child(2) { border-right-width: 1px !important; border-bottom-width: 1px !important; }
-  .half.p0 .zrow > .zone:nth-child(3) { border-bottom-width: 1px !important; }
-  .half.p1 .zrow > .zone:nth-child(3) { border-top-width: 1px !important; border-right-width: 1px !important; }
-  .half.p1 .zrow > .zone:nth-child(2) { border-top-width: 1px !important; }
-  .zrow > .zone.legend { border-left-width: 1px !important; }
-  .zrow > .zone.pile { border-left-width: 1px !important; }
-  .half.p0 .zrow > .zone.pile { border-top-width: 1px !important; }
-  .half.p1 .zrow > .zone.pile { border-bottom-width: 1px !important; }
+}
 }
 /* écran d'ordinateur étroit : boutons plus compacts ; sous 1240 px, titre réduit au logo (comme sur téléphone),
    donne et sauvegarde masquées (la donne reste dans le menu et le journal), les scores restent entiers */
@@ -888,13 +879,6 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .half.p0 { grid-template-rows: 34px 82px 96px; grid-template-areas: "runes runes runes" "pile base leg" "hand hand hand"; }
   .half.p1 .hand { grid-area: ohand; } .half.p0 .hand { grid-area: hand; }
   .zrow > .zone { min-height: 0; overflow: hidden; }
-  /* délimitations façon RiftAtlas (2026-11-30) : traits fins entre pile | base | légende, et entre runes et le reste */
-  .half { gap: 0; }
-  .zrow > .zone.pile, .zrow > .zone:nth-child(3) { border-right-width: 1px !important; }
-  .half.p0 .zrow > .zone:nth-child(2) { border-bottom-width: 1px !important; }
-  .half.p1 .zrow > .zone:nth-child(2) { border-top-width: 1px !important; }
-  .half.p0 .zrow > .zone.pile, .half.p0 .zrow > .zone:nth-child(3), .half.p0 .zrow > .zone.legend { border-bottom-width: 1px !important; }
-  .half.p1 .zrow > .zone.pile, .half.p1 .zrow > .zone:nth-child(3), .half.p1 .zrow > .zone.legend { border-top-width: 1px !important; }
   .zrow > .zone.pile { grid-area: pile; padding: 3px; gap: 2px; justify-content: space-between; }
   .zrow > .zone:nth-child(2) { grid-area: runes; flex-wrap: nowrap; align-items: center; gap: 3px; padding: 3px 6px; --rw: 22px; --rh: 30px; }
   .zrow > .zone:nth-child(3) { grid-area: base; flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }

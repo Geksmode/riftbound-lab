@@ -80,21 +80,26 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 
 /* ---------- plateau : carte du ciel, astres arrondis */
 .boardgrid { background: rgba(21,26,62,.80) !important; border: 1px solid var(--trait) !important; border-radius: 28px; box-shadow: none !important; }
-/* Zones délimitées par des traits fins, pas par des cadres pleins (demande du 2026-11-30 : « au lieu de mettre des gros
-   carrés, mets des délimitations comme sur RiftAtlas »). Les traits de chaque zone sont posés selon la disposition
-   (ordinateur / téléphone) dans src.html ; ici, le fond et le cadre disparaissent. */
-.zone { background: transparent !important; border: 0 solid var(--trait) !important; border-radius: 0 !important; }
-.bf { background: transparent !important; border: 0 solid var(--trait) !important; border-radius: 0 !important; overflow: hidden; }
-.bfrow > .bf + .bf { border-left-width: 1px !important; }
-/* battlefield contrôlé : un liseré de couleur sur la bande du nom et une lueur très légère, pas de cadre */
-.bf.c0 { background: linear-gradient(180deg, transparent, rgba(114,226,188,.06) 50%, transparent) !important; }
-.bf.c1 { background: linear-gradient(180deg, transparent, rgba(255,143,126,.06) 50%, transparent) !important; }
-.bf .mid { background: rgba(14,18,48,.35) !important; border-block: 1px solid var(--trait); }
-.bf.c0 .mid { border-color: rgba(114,226,188,.55); } .bf.c1 .mid { border-color: rgba(255,143,126,.55); }
+/* Zones et battlefields délimités par leurs seuls coins (demandes du 2026-11-30 : « au lieu de mettre des gros carrés,
+   mets des délimitations comme sur RiftAtlas », puis « mets que les coins des cadres ») : ni fond, ni cadre, quatre
+   équerres dessinées par ::after (couleur --k). Battlefield contrôlé : équerres à la couleur du joueur ; showdown : or. */
+.zone { background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+.bf { position: relative; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: hidden; }
+.zone::after, .bf::after { content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 0; --k: var(--trait-2); --l: 16px; --e: 1.5px;
+  background:
+    linear-gradient(var(--k), var(--k)) top left / var(--l) var(--e), linear-gradient(var(--k), var(--k)) top left / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) top right / var(--l) var(--e), linear-gradient(var(--k), var(--k)) top right / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) bottom left / var(--l) var(--e), linear-gradient(var(--k), var(--k)) bottom left / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) bottom right / var(--l) var(--e), linear-gradient(var(--k), var(--k)) bottom right / var(--e) var(--l);
+  background-repeat: no-repeat; }
+.bf::after { --l: 22px; --e: 2px; }
+.bf.c0::after { --k: var(--akali); } .bf.c1::after { --k: var(--leblanc); } .bf.sd::after { --k: var(--gold); }
+.bf.c0 { background: radial-gradient(ellipse at 50% 50%, rgba(114,226,188,.07), transparent 70%) !important; }
+.bf.c1 { background: radial-gradient(ellipse at 50% 50%, rgba(255,143,126,.07), transparent 70%) !important; }
+.bf.sd { background: radial-gradient(ellipse at 50% 50%, rgba(243,213,138,.09), transparent 70%) !important; }
+.bf .mid { background: rgba(14,18,48,.35) !important; border-block: 0 !important; }
 .bf .bname { font-family: var(--f-display); font-size: 1.15em; color: var(--moon); }
-.bf.sd { background: linear-gradient(180deg, transparent, rgba(243,213,138,.08) 50%, transparent) !important; }
-.bf.sd .mid { border-color: var(--gold); box-shadow: 0 0 18px rgba(243,213,138,.3); }
-.bfrow { border-block: 1px solid var(--trait); }
+.zone.zbase.open::after { display: none; }
 /* base ouverte en grand sur téléphone : panneau plein au-dessus du plateau */
 .zone.zbase.open { background: rgba(14,18,48,.97) !important; }
 .half.p0 .zone.zbase.open { border-top: 1px solid rgba(243,213,138,.6) !important; }
@@ -221,3 +226,6 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 
 /* zone ou battlefield survolé pendant un glisser : le fond se teinte malgré le fond transparent des zones */
 .zone.drop-hover, .bf.drop-hover { background-color: rgba(214,178,94,.12) !important; }
+/* libellés décalés pour ne pas toucher les équerres des coins */
+.zone > .label { left: 16px !important; }
+.zrow > .zone:nth-child(2) > .res-line { left: 18px !important; }
