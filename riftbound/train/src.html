@@ -769,9 +769,13 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .zrow > .zone { min-height: 0; }
   /* runes en rangée de vraies cartes, à côté de la base (comme RiftAtlas, demande du 2026-11-24) ; épuisées = couchées ;
      beaucoup de runes : elles se chevauchent */
-  .zrow > .zone:nth-child(2) { grid-area: runes; flex-wrap: nowrap; align-items: center; align-content: center; justify-content: safe center; gap: 0;
+  /* runes alignées à gauche (2026-11-30, « je préfère que les cartes se chevauchent plutôt que le plateau bouge ») : une
+     rune canalisée s'ajoute à droite sans déplacer les autres ; zone pleine → elles se chevauchent */
+  .zrow > .zone:nth-child(2) { grid-area: runes; flex-wrap: nowrap; align-items: center; align-content: center; justify-content: flex-start; gap: 0;
     padding: 18px 8px 4px; overflow: hidden; container-type: inline-size; --rw: calc(88px * var(--cs, 1)); --rh: calc(123px * var(--cs, 1)); }
-  .zrow > .zone:nth-child(2) > .runeslot ~ .runeslot { margin-left: min(6px, calc((100cqw - (var(--n) - var(--nx, 0)) * var(--rw) - var(--nx, 0) * var(--rh)) / max(1, var(--n) - 1))); }
+  /* chaque rune a la même place, prête ou épuisée (largeur d'une rune couchée) : épuiser une rune ne pousse pas ses voisines */
+  .zrow > .zone:nth-child(2) > .runeslot, .zrow > .zone:nth-child(2) > .runeslot.x { width: var(--rh); height: var(--rh); }
+  .zrow > .zone:nth-child(2) > .runeslot ~ .runeslot { margin-left: min(0px, calc((100cqw - var(--n) * var(--rh)) / max(1, var(--n) - 1))); }
   .zrow > .zone:nth-child(2) > .res-line { position: absolute; left: 10px; top: 2px; width: auto; font-size: 11px; white-space: nowrap; }
   .zrow > .zone:nth-child(2) > .floatpool { position: absolute; right: 8px; top: 1px; z-index: 2; width: auto; margin: 0; }
   .zrow > .zone:nth-child(2) > .label { display: none; }
