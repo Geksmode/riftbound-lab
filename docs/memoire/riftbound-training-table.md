@@ -193,3 +193,6 @@ aucune partie ouverte chez eux. Tout est dans `train/src.html`, moteur inchangé
   *Pourquoi :* `I18N.t` traduit même en français ; le robot a vu « ● Your move » sur la page française.
 - Pas repris : goldfish sur le plateau, suggestions de cartes, export vidéo, arrêts de phase (le moteur demande déjà
   chaque décision). Robot `train/verif_atlas2.mjs` (porte, partie 3).
+
+## Base, carte injouable, barre du haut (2026-11-30)
+Ordinateur : base en chevauchement (règle CSS des battlefields, `--n`/`--nx`, conteneur `inline-size`), jamais de défilement ; `.half` en `2fr 3fr` (p1 : `3fr 2fr`). Carte de ta main sans coup : elle se glisse (`drag.dead`) et le lâcher affiche `whyNot(n)`. Barre du haut : `order` des pastilles, `.res` en `nowrap`, compactage sous 1400 et 1240 px. Vérifié par robot (souris simulée, 1000 à 1920 px), pas sur l'écran de l'utilisateur.

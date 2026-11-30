@@ -80,19 +80,39 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 
 /* ---------- plateau : carte du ciel, astres arrondis */
 .boardgrid { background: rgba(21,26,62,.80) !important; border: 1px solid var(--trait) !important; border-radius: 28px; box-shadow: none !important; }
-.zone { background: var(--relief) !important; border: 1px solid var(--trait) !important; border-radius: 20px !important; }
-.bf { background: var(--relief) !important; border: 1px solid var(--trait-2) !important; border-radius: 24px !important; overflow: hidden; }
-.bf.c0 { border-color: var(--akali) !important; box-shadow: 0 0 36px rgba(114,226,188,.25), inset 0 0 50px rgba(114,226,188,.08) !important; }
-.bf.c1 { border-color: var(--leblanc) !important; box-shadow: 0 0 36px rgba(255,143,126,.22), inset 0 0 50px rgba(255,143,126,.07) !important; }
-.bf .mid { background: rgba(14,18,48,.55) !important; border-block: 1px solid var(--trait); }
+/* Zones et battlefields délimités par leurs seuls coins (demandes du 2026-11-30 : « au lieu de mettre des gros carrés,
+   mets des délimitations comme sur RiftAtlas », puis « mets que les coins des cadres ») : ni fond, ni cadre, quatre
+   équerres dessinées par ::after (couleur --k). Battlefield contrôlé : équerres à la couleur du joueur ; showdown : or. */
+.zone { background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+.bf { position: relative; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: hidden; }
+.zone::after, .bf::after { content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 0; --k: var(--trait-2); --l: 16px; --e: 1.5px;
+  background:
+    linear-gradient(var(--k), var(--k)) top left / var(--l) var(--e), linear-gradient(var(--k), var(--k)) top left / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) top right / var(--l) var(--e), linear-gradient(var(--k), var(--k)) top right / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) bottom left / var(--l) var(--e), linear-gradient(var(--k), var(--k)) bottom left / var(--e) var(--l),
+    linear-gradient(var(--k), var(--k)) bottom right / var(--l) var(--e), linear-gradient(var(--k), var(--k)) bottom right / var(--e) var(--l);
+  background-repeat: no-repeat; }
+.bf::after { --l: 22px; --e: 2px; }
+.bf.c0::after { --k: var(--akali); } .bf.c1::after { --k: var(--leblanc); } .bf.sd::after { --k: var(--gold); }
+.bf.c0 { background: radial-gradient(ellipse at 50% 50%, rgba(114,226,188,.07), transparent 70%) !important; }
+.bf.c1 { background: radial-gradient(ellipse at 50% 50%, rgba(255,143,126,.07), transparent 70%) !important; }
+.bf.sd { background: radial-gradient(ellipse at 50% 50%, rgba(243,213,138,.09), transparent 70%) !important; }
+.bf .mid { background: rgba(14,18,48,.35) !important; border-block: 0 !important; }
 .bf .bname { font-family: var(--f-display); font-size: 1.15em; color: var(--moon); }
-.bf.sd { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(243,213,138,.2), 0 0 40px rgba(243,213,138,.35) !important; }
+.zone.zbase.open::after { display: none; }
+/* base ouverte en grand sur téléphone : panneau plein au-dessus du plateau */
+.zone.zbase.open { background: rgba(14,18,48,.97) !important; }
+.half.p0 .zone.zbase.open { border-top: 1px solid rgba(243,213,138,.6) !important; }
+.half.p1 .zone.zbase.open { border-bottom: 1px solid rgba(243,213,138,.6) !important; }
 .bfcard { border: 1px solid var(--trait-2); border-radius: 10px; }
 .ctrl { border-radius: 999px; padding: 1px 9px; font-weight: 500; }
 .ctrl.n { background: var(--night); color: var(--moon-3); }
 .ctrl.c0 { background: rgba(114,226,188,.15); color: var(--akali); } .ctrl.c1 { background: rgba(255,143,126,.15); color: var(--leblanc); }
 .half { border-color: transparent !important; }
-.half.active { border-color: rgba(243,213,138,.55) !important; box-shadow: 0 0 30px rgba(243,213,138,.12) !important; border-radius: 22px; }
+/* moitié du joueur actif : un trait doré sur son bord extérieur, pas un cadre (2026-11-30) */
+.half.active { border-color: transparent !important; border-radius: 0; }
+.half.p0.active { box-shadow: inset 0 -2px 0 rgba(243,213,138,.7), 0 14px 30px -24px rgba(243,213,138,.5) !important; }
+.half.p1.active { box-shadow: inset 0 2px 0 rgba(243,213,138,.7), 0 -14px 30px -24px rgba(243,213,138,.5) !important; }
 .stackcol { border: 1px dashed var(--trait-2) !important; background: rgba(14,18,48,.5) !important; border-radius: 22px !important; }
 .score { background: var(--night); color: var(--moon); font-family: var(--f-display); border-radius: 14px; }
 .who-hand { color: var(--moon-2); }
@@ -204,3 +224,8 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 .hand .card.flow { outline: 2px dashed var(--gold); outline-offset: 2px; }
 .hand .card.flow .tags b { background: var(--gold); color: var(--gold-ink); }
 
+/* zone ou battlefield survolé pendant un glisser : le fond se teinte malgré le fond transparent des zones */
+.zone.drop-hover, .bf.drop-hover { background-color: rgba(214,178,94,.12) !important; }
+/* libellés décalés pour ne pas toucher les équerres des coins */
+.zone > .label { left: 16px !important; }
+.zrow > .zone:nth-child(2) > .res-line { left: 18px !important; }
