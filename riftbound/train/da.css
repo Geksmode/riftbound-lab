@@ -80,19 +80,34 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 
 /* ---------- plateau : carte du ciel, astres arrondis */
 .boardgrid { background: rgba(21,26,62,.80) !important; border: 1px solid var(--trait) !important; border-radius: 28px; box-shadow: none !important; }
-.zone { background: var(--relief) !important; border: 1px solid var(--trait) !important; border-radius: 20px !important; }
-.bf { background: var(--relief) !important; border: 1px solid var(--trait-2) !important; border-radius: 24px !important; overflow: hidden; }
-.bf.c0 { border-color: var(--akali) !important; box-shadow: 0 0 36px rgba(114,226,188,.25), inset 0 0 50px rgba(114,226,188,.08) !important; }
-.bf.c1 { border-color: var(--leblanc) !important; box-shadow: 0 0 36px rgba(255,143,126,.22), inset 0 0 50px rgba(255,143,126,.07) !important; }
-.bf .mid { background: rgba(14,18,48,.55) !important; border-block: 1px solid var(--trait); }
+/* Zones délimitées par des traits fins, pas par des cadres pleins (demande du 2026-11-30 : « au lieu de mettre des gros
+   carrés, mets des délimitations comme sur RiftAtlas »). Les traits de chaque zone sont posés selon la disposition
+   (ordinateur / téléphone) dans src.html ; ici, le fond et le cadre disparaissent. */
+.zone { background: transparent !important; border: 0 solid var(--trait) !important; border-radius: 0 !important; }
+.bf { background: transparent !important; border: 0 solid var(--trait) !important; border-radius: 0 !important; overflow: hidden; }
+.bfrow > .bf + .bf { border-left-width: 1px !important; }
+/* battlefield contrôlé : un liseré de couleur sur la bande du nom et une lueur très légère, pas de cadre */
+.bf.c0 { background: linear-gradient(180deg, transparent, rgba(114,226,188,.06) 50%, transparent) !important; }
+.bf.c1 { background: linear-gradient(180deg, transparent, rgba(255,143,126,.06) 50%, transparent) !important; }
+.bf .mid { background: rgba(14,18,48,.35) !important; border-block: 1px solid var(--trait); }
+.bf.c0 .mid { border-color: rgba(114,226,188,.55); } .bf.c1 .mid { border-color: rgba(255,143,126,.55); }
 .bf .bname { font-family: var(--f-display); font-size: 1.15em; color: var(--moon); }
-.bf.sd { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(243,213,138,.2), 0 0 40px rgba(243,213,138,.35) !important; }
+.bf.sd { background: linear-gradient(180deg, transparent, rgba(243,213,138,.08) 50%, transparent) !important; }
+.bf.sd .mid { border-color: var(--gold); box-shadow: 0 0 18px rgba(243,213,138,.3); }
+.bfrow { border-block: 1px solid var(--trait); }
+/* base ouverte en grand sur téléphone : panneau plein au-dessus du plateau */
+.zone.zbase.open { background: rgba(14,18,48,.97) !important; }
+.half.p0 .zone.zbase.open { border-top: 1px solid rgba(243,213,138,.6) !important; }
+.half.p1 .zone.zbase.open { border-bottom: 1px solid rgba(243,213,138,.6) !important; }
 .bfcard { border: 1px solid var(--trait-2); border-radius: 10px; }
 .ctrl { border-radius: 999px; padding: 1px 9px; font-weight: 500; }
 .ctrl.n { background: var(--night); color: var(--moon-3); }
 .ctrl.c0 { background: rgba(114,226,188,.15); color: var(--akali); } .ctrl.c1 { background: rgba(255,143,126,.15); color: var(--leblanc); }
 .half { border-color: transparent !important; }
-.half.active { border-color: rgba(243,213,138,.55) !important; box-shadow: 0 0 30px rgba(243,213,138,.12) !important; border-radius: 22px; }
+/* moitié du joueur actif : un trait doré sur son bord extérieur, pas un cadre (2026-11-30) */
+.half.active { border-color: transparent !important; border-radius: 0; }
+.half.p0.active { box-shadow: inset 0 -2px 0 rgba(243,213,138,.7), 0 14px 30px -24px rgba(243,213,138,.5) !important; }
+.half.p1.active { box-shadow: inset 0 2px 0 rgba(243,213,138,.7), 0 -14px 30px -24px rgba(243,213,138,.5) !important; }
 .stackcol { border: 1px dashed var(--trait-2) !important; background: rgba(14,18,48,.5) !important; border-radius: 22px !important; }
 .score { background: var(--night); color: var(--moon); font-family: var(--f-display); border-radius: 14px; }
 .who-hand { color: var(--moon-2); }
@@ -204,3 +219,5 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 .hand .card.flow { outline: 2px dashed var(--gold); outline-offset: 2px; }
 .hand .card.flow .tags b { background: var(--gold); color: var(--gold-ink); }
 
+/* zone ou battlefield survolé pendant un glisser : le fond se teinte malgré le fond transparent des zones */
+.zone.drop-hover, .bf.drop-hover { background-color: rgba(214,178,94,.12) !important; }

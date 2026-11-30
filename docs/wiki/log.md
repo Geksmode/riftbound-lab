@@ -437,3 +437,6 @@ Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (
 Ordinateur : la base ne défile plus, ses unités se chevauchent (une 4e unité sortait du cadre) ; colonnes runes / base en 2/5 - 3/5.
 Glisser une carte injouable de ta main dit pourquoi (timing sûr, règle 310.1.a ; sinon « coût, cible ou condition ») au lieu de ne rien faire (« mon deuxième Jhin n'apparaît pas » : Jhin n'était pas jouable pendant le tour d'Ekko).
 Barre du haut sur une ligne : score du match et résultat ne rétrécissent plus ; sous 1240 px, titre réduit au logo, donne et sauvegarde masquées.
+
+## [2026-11-30] decision | Table : zones délimitées par des traits (comme RiftAtlas)
+Demande de l'utilisateur : plus de gros cadres arrondis pleins. Zones et battlefields sans fond ni cadre (`da.css`), traits fins entre zones selon la disposition (`src.html`, ordinateur et téléphone), battlefield contrôlé = liseré de couleur sur la bande du nom, joueur actif = trait doré au bord de sa moitié.
