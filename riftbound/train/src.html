@@ -759,9 +759,9 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .hand.top .card { --cw: 34px; --chh: 48px; width: 34px; height: 48px; margin-inline: -5px; }
   /* moitié d'un joueur en grille : runes à gauche sur toute la hauteur, base au centre (main dessous pour toi, dessus
      pour l'adversaire), légende + champion choisi à droite en grand, nom / score / deck / défausse sous la légende. */
-  /* la base (unités, 96 px) a plus de place que les runes (elles se chevauchent tôt) : 2/5 runes, 3/5 base (2026-11-30) */
-  .half { display: grid; gap: 6px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 262px; }
-  .half.p1 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 262px; }
+  /* runes et base à parts égales (2026-11-30 : les runes ont chacune la place d'une rune couchée, l'utilisateur veut une
+     zone des runes plus grande ; la base resserre ses unités quand elle est pleine) */
+  .half { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 262px; }
   .half .zrow { display: contents; }
   .half.p0 { grid-template-rows: calc(150px * var(--cs, 1)) 100px 60px; grid-template-areas: "runes base leg" "hand hand leg" "hand hand pile"; }
   .half.p1 { grid-template-rows: 52px calc(150px * var(--cs, 1)); grid-template-areas: "ohand ohand pile" "base runes leg"; }
