@@ -71,8 +71,17 @@ pub fn version(v: &str) -> Ver {
     let (nm, opts) = v.split_once('@').unwrap_or((v, ""));
     if let Some(l) = nm.strip_prefix("niv").and_then(|x| x.parse::<i64>().ok()) {
         // « niv7 » : l'IA de la table au niveau 7 (`ai::level_opts`), sans plan de légende
-        assert!(opts.is_empty(), "nivN ne prend pas de réglages");
-        let o = crate::ai::level_opts(l);
+        // « niv8@voit=1 » : réglages de cfg ajoutés au niveau (nombres entiers seulement, pas de poids d'évaluation)
+        let mut o = crate::ai::level_opts(l);
+        for kv in opts.split(',').filter(|s| !s.is_empty()) {
+            let (k, x) = kv.split_once('=').unwrap_or((kv, ""));
+            assert!(num_like(x) && crate::ai::ev().get(k).is_none(), "nivN : réglage {kv:?} non pris en charge");
+            if k == "h" {
+                o.horizon = x.parse().unwrap(); // « niv8@h=0 » : pas de simulation après le tour cherché
+                continue;
+            }
+            o.cfg.set(k, CfgV::Num(x.parse().unwrap()));
+        }
         return (o.search.unwrap(), o.samples, 1.0, o.horizon, o.cfg);
     }
     let &(_, sm, n, ex) =

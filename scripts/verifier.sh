@@ -21,6 +21,29 @@ E="$ROOT/riftbound/engine"; TR="$ROOT/riftbound/train"
 QUOI="${1:-tout}"; FUZZ="${RB_FUZZ:-200}"; RAND="${RB_RAND:-30}"; PORT="${RB_PORT:-8771}"
 LOG="$(mktemp -d)"; RES=(); ECHEC=0; JOBS="${RB_JOBS:-$(nproc 2>/dev/null || echo 2)}"
 
+# Windows (Git Bash), 2026-11-29. Rien de ceci ne s'applique sous Linux (CI, sessions cloud).
+PEERHOST=127.0.0.1
+case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*)
+  # `python3` est souvent le raccourci vide du Microsoft Store : on le remplace par `python` pour cette porte
+  # (wiki_lint, build.sh, serveur des robots).
+  if ! python3 -c "" >/dev/null 2>&1 && python -c "" >/dev/null 2>&1; then
+    mkdir -p "$LOG/bin"; printf '#!/usr/bin/env bash\nexec python "$@"\n' > "$LOG/bin/python3"; chmod +x "$LOG/bin/python3"
+    export PATH="$LOG/bin:$PATH"
+  fi
+  # cargo installé par rustup mais absent du PATH de ce terminal
+  command -v cargo >/dev/null 2>&1 || { [ -x "$HOME/.cargo/bin/cargo.exe" ] && export PATH="$HOME/.cargo/bin:$PATH"; }
+  # chaîne GNU de rustup : son propre éditeur de liens, sinon un vieux gcc du PATH est pris et l'édition de liens échoue
+  SC="$HOME/.rustup/toolchains/stable-x86_64-pc-windows-gnu/lib/rustlib/x86_64-pc-windows-gnu/bin/self-contained/x86_64-w64-mingw32-gcc.exe"
+  if [ -z "${CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER:-}" ] && [ -f "$SC" ]; then
+    export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER="$(cygpath -w "$SC")"
+  fi
+  # Git Bash réécrit un argument qui commence par « / » en chemin Windows : `--path /myapp` du serveur PeerJS
+  # devenait C:/Program Files/Git/myapp (poignée de main WebSocket refusée, code 400)
+  export MSYS2_ARG_CONV_EXCL="/myapp"
+  PEERHOST="::"   # `localhost` est d'abord essayé en IPv6 ; « :: » écoute en IPv6 et en IPv4
+  ;;
+esac
+
 # Répartition des robots navigateur en 4 parties de durée voisine (secondes mesurées ici le 2026-10-27, machine 4 cœurs)
 #   1 : anglais 138, tuto 60, charge 26, son 14, hidden 10, vs 8                        ≈ 256 s
 #   2 : replay 119, nashor 72, espace 42, dash 11, flow 9, cibles 7 (+ drapeau, 2026-10-28, non mesuré)  ≈ 260 s
@@ -121,9 +144,10 @@ robots() {   # lance tous les robots qui tournent ici, NROB à la fois ; le bila
   local x g r t afaire=() psrv="" srv
   for x in $ROBOTS; do IFS=: read -r g r t <<<"$x"; [ -z "$(saute "$g" "$r")" ] && afaire+=("$x"); done
   [ ${#afaire[@]} = 0 ] && { echo "aucun robot navigateur à lancer ici"; return 0; }
-  (cd "$TR/build" && exec python3 -m http.server "$PORT" >/dev/null 2>&1) & srv=$!
+  # serveur_statique.py et non `python3 -m http.server` : file d'attente de 5 connexions, refus sous Windows
+  (exec python3 "$ROOT/scripts/serveur_statique.py" "$PORT" "$TR/build" >/dev/null 2>&1) & srv=$!
   if printf '%s\n' "${afaire[@]}" | grep -q "^duel:"; then
-    "$(peerjs)" --port "$((PORT + 3))" --host 127.0.0.1 --path /myapp >/dev/null 2>&1 & psrv=$!
+    "$(peerjs)" --port "$((PORT + 3))" --host "$PEERHOST" --path /myapp >/dev/null 2>&1 & psrv=$!
   fi
   sleep 2
   for x in "${afaire[@]}"; do   # NROB robots à la fois : dès qu'un finit, le suivant part

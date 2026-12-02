@@ -1,7 +1,7 @@
 ---
 titre: État du travail
 resume: où en est le projet aujourd'hui, ce qui est fait, en cours, à faire
-maj: 2026-11-25
+maj: 2026-11-29
 sources: docs/REPRISE.md, git log, CI
 ---
 **Fait et vérifié**
@@ -59,7 +59,7 @@ sources: docs/REPRISE.md, git log, CI
 
 **Dégâts de combat (2026-10-08)** : à la fin d'un showdown de combat, le joueur humain choisit une à une l'unité qui reçoit ses dégâts mortels (465.2.c.3), parmi celles que les règles permettent (Tank d'abord 815, Backline en dernier 826), excédent sur la dernière (465.2.c.4) ; l'IA garde son ordre. Tests `cardsets/test_degats_combat.py` ; vérifié dans Chromium 1400×900 sur une partie réelle (graine 0) : clic sur l'unité puis Valider.
 
-**Décision en attente** : branchement de `plans_general` dans `train.py`.
+**Décision en attente** : branchement de `plans_general` dans `train.py`. **Décision en attente (2026-11-29), jeu humain d'après Rift Atlas** : 50 replays publics mesurés tour par tour et comparés à l'IA de niveau 8 (100 parties, decks par défaut). Écarts au-delà de 2 erreurs types : l'IA garde moins de runes aux tours 2 à 5, avance moins sans adversaire en face, tient plus. Essai du poids `open` (3 et 6) : effet partiel sur les runes gardées, victoires non mesurées. Une boucle de l'IA trouvée (graine 920045, 658 attaques identiques dans un tour), cause non cherchée. **Rien n'est changé dans l'IA** ; choix de l'écart à corriger attendu de l'utilisateur. Nouvel outil `rust/target/release/mesures` (parties IA contre IA enregistrées) et `riftbound/replays/riftatlas/mesures.js`. Détail : [jeu-humain.md](jeu-humain.md). Session locale sous Windows : Rust installé (chaîne GNU), dépôt en fins de ligne LF (`core.autocrlf false`, réglage local), sans quoi un test du moteur échoue.
 
 **Plans par légende (2026-10-11)** : un plan sourcé pour chacune des 49 légendes par défaut ([mémoire](../../memoire/plans-par-legende.md), `riftbound/gameplans/legendes.md`), non mesuré ; à mesurer en local par l'utilisateur (`exp_search.py ... "sh@plan=leg" sh defaut`) avant tout branchement dans la table.
 

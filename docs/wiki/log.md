@@ -430,3 +430,48 @@ Bug signalé par l'utilisateur : Charm (et tout sort « cible + destination ») 
 ## [2026-11-29] decision | Table : Resonating Strike, le battlefield se choisit d'abord
 Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (clé `bf` du coup ni montrée ni libellée : deux coups au même libellé, la table prenait le premier). Le moteur était juste (battlefield contrôlé, unité à un autre endroit). Correctif : `info()` expose `bf` dans `loc` avec le drapeau `bfc`, `describe` le nomme ; « Cibler » demande d'abord le battlefield (mode `bf` de `train/src.html`), glisser sur un battlefield le choisit. Vaut pour les autres coups « cible + `bf` ». Robot `train/verif_resonating.mjs` (toucher simulé ; pas essayé sur un vrai téléphone).
 
+
+## [2026-11-29] ingest | Jeu humain d'après 50 replays publics de Rift Atlas
+Mesures tour par tour (avancées, énergie gardée, réactions, tours vides) : `docs/wiki/pages/jeu-humain.md`, script `riftbound/replays/riftatlas/extract.js`. IA pas encore mesurée, rien de changé dans l'IA. (Claude, session locale)
+
+## [2026-11-29] decision | Anti-boucle de l'IA
+Graine 920045 : 658 attaques identiques dans un tour (combo d'énergie Jhin, Murderous Artist + Fiora, Worthy). `SearchAgent::no_repeat` retire un coup répété depuis le même état quand la main ne peut plus dépenser l'énergie flottante. Test `rust/tests/boucle.rs`. (Claude, session locale)
+
+## [2026-11-29] decision | Sideboard : l'ancien Chosen Champion va au sideboard
+`match_::sideboard_swap` et fenêtre de sideboard : l'ancien champion va au sideboard ; un champion pris dans le Main Deck exige une carte entrante de plus (403.4.c). Tests unitaires `match_::tests`.
+
+## [2026-11-29] ingest | Tenir ses runes pour réagir
+62 replays bruts de Rift Atlas (main, runes, plateau) : les humains gardent plus avec une réaction en main et quand l'adversaire peut attaquer ; un battlefield attaqué est moins souvent perdu avec une réaction payable. `open=12` rejeté par sprt, réglage `react_utile` en test. Page `docs/wiki/pages/tenir-runes.md`. (Claude, session locale)
+
+## [2026-11-30] decision | Anti-boucle étendu aux états strictement répétés
+Graine 970085 : `sprt` bloqué 2 h 30 par une partie sans fin (deux unités déplacées à tour de rôle). `no_repeat` retire désormais un coup déjà joué ce tour depuis le même état exact ; test `rust/tests/boucle.rs`. Voir `pages/tenir-runes.md`.
+
+## [2026-12-01] ingest | Décisions d'attaque des humains (69 replays)
+`attaques.js` : renforts, choix libre / attaque, unités laissées à la base à 6-7 points, replis, cible la plus faible, comparés au niveau 8. Voir `pages/jeu-humain.md`. Deuxième boucle de l'IA (graine 980078) non corrigée : test de victoires toujours sans verdict.
+
+## [2026-12-01] decision | Simulations de l'IA : même déplacement borné à 3 par tour simulé
+Graine 980078 : le combo Jhin + Fiora occupait les 600 coups de chaque simulation (`rollout_policy`), une décision durait des minutes. Borne ajoutée, test `rust/tests/boucle.rs`. Voir `pages/tenir-runes.md`.
+
+## [2026-12-01] ingest | 8 replays Rift Atlas neufs : contrôle des écarts humains / IA
+77 replays bruts au total (8 nouveaux, hors Git). Sur les 8 neufs : renforts plus fréquents chez les humains confirmés (2,9 σ), « attaque plutôt que battlefield libre » même sens ; « unité laissée à la base à 6-7 points » non confirmé ; « les gagnants gardent plus souvent une réaction payable » inversé, 1,2 σ sur les 77 : abandonné. Voir `pages/attaques-humaines.md` et `pages/tenir-runes.md`. (Claude, session locale)
+
+## [2026-12-01] decision | IA : réglage `renfort` (désactivé par défaut) et mesure « attaque seule » corrigée
+`renfort=x` (`ai.rs`, `extra_defenders`) : bonus de fin de tour par unité en plus de la première sur un battlefield tenu seul ; `renfort=4` amène les renforts au niveau humain (0,37 par tour). Test de victoires en cours. « Attaque seule » était faussée (défenseur tué par un sort puis battlefield repris) : `attaques.js` mesure aussi l'issue en fin de tour ; l'IA prend le battlefield adverse plus souvent que les humains (≈ 38 % contre 23 % ± 3), cause inconnue. Voir `pages/attaques-humaines.md`. (Claude, session locale)
+
+## [2026-12-01] decision | Plan : IA par apprentissage
+Constat : plus de calcul ne rapporte presque plus (niv10 contre niv9 52,5 % ± 2,9) ; seule la connaissance apprise (Texel) a rapporté. Plan en 4 étapes (diagnostic, réseau de valeur, politique apprise, boucle), chacune gardée seulement par `sprt`. Rien de commencé. Voir `pages/ia-apprentissage.md`. (Claude, session locale)
+
+## [2026-12-01] resultat | IA par apprentissage : étape 0, critère non atteint
+8 000 parties `turn`, 107 501 positions, contrôle par partie. Un modèle sur l'état complet prédit mieux le gagnant (log-loss -0,056 ± 0,006), mais -0,047 vient des seules légendes en présence, inutiles pour choisir un coup ; gain utile -0,009 ± 0,003 (seuil 0,02). Réseau de valeur non lancé. Voir `pages/ia-apprentissage.md`. (Claude, session locale)
+
+## [2026-12-01] resultat | IA : test « voit tout » (information cachée)
+Réglage diagnostic `voit=1` (`ai.rs`, désactivé par défaut) et `niv8@réglage` accepté par `exp_search`. 80 paires niv8 qui voit la main adverse et l'ordre des decks contre niv8 : 52,5 % ± 3,4, on ne sait pas ; gain au plus ≈ +9 points. Voir `pages/ia-apprentissage.md`. (Claude, session locale)
+
+## [2026-12-02] resultat | IA : test « sans simulation » (horizon 0)
+`niv8@h=0` (`exp_search` accepte `h` sur un niveau) contre niv8 : 58,1 % ± 3,4 puis 53,8 % ± 3,3 sur graines neuves (on ne sait pas), 2,8 fois plus rapide. Les simulations de 2 tours n'apportent rien de mesurable. Voir `pages/ia-apprentissage.md`. (Claude, session locale)
+
+## [2026-12-02] resultat | IA : sans simulation, niv8 est plus fort (sprt gardé deux fois)
+`niv8@h=0` contre niv8 : non-infériorité gardée (136 paires, graines 4600000, 62,9 % ± 2,5), puis test de gain H0 50 % / H1 52 % gardé sur graines neuves (360 paires, 4700000, 54,4 % ± 1,5), 2,8 fois plus rapide. Pas encore appliqué aux niveaux de la table. Voir `pages/ia-apprentissage.md`. (Claude, session locale)
+
+## [2026-12-03] decision | Table : niveaux 9 et 10 sans simulation
+Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 paires, graines 4800000). Décision de l'utilisateur : seuls les niveaux 9 et 10 passent à horizon 0 (`level_opts`), 1 à 8 inchangés. Ordre niv9 > niv8 avec ce réglage non encore mesuré. (Claude, session locale)

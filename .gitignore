@@ -17,3 +17,6 @@ riftbound/train/node_modules/
 riftbound/engine/*.log
 riftbound/decks/riftatlas/ra/
 riftbound/decks/riftatlas/*.json
+
+# replays bruts Rift Atlas (~600 Ko chacun, noms de joueurs) : jamais dans Git
+riftbound/replays/riftatlas/raw/

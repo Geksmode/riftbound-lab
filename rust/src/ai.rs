@@ -458,6 +458,60 @@ pub fn open_count(g: &Game, pid: usize) -> i64 {
     n
 }
 
+/// `pid` a une unité sur un battlefield, et l'adversaire a `n` unités ou plus hors des battlefields où `pid` en a
+/// (à sa base ou sur un autre battlefield) : de quoi l'attaquer à son tour. Voir cfg `open_ctx`.
+pub fn held_and_threatened(g: &Game, pid: usize, n: usize) -> bool {
+    let mut held: Vec<usize> = vec![];
+    for &o in &g.board {
+        if g.o(o).ctrl == pid && is_unit_spec(g, o) {
+            if let Some(Loc::Bf(b)) = g.o(o).loc {
+                if !held.contains(&b) {
+                    held.push(b);
+                }
+            }
+        }
+    }
+    if held.is_empty() {
+        return false;
+    }
+    let foes = g
+        .board
+        .iter()
+        .filter(|&&o| {
+            g.o(o).ctrl != pid
+                && is_unit_spec(g, o)
+                && match g.o(o).loc {
+                    Some(Loc::Bf(b)) => !held.contains(&b),
+                    Some(Loc::Base) => true,
+                    None => false,
+                }
+        })
+        .count();
+    foes >= n
+}
+
+/// Unités de `pid` en plus de la première sur chaque battlefield où `pid` a des unités et l'adversaire aucune
+/// (renforts d'un battlefield tenu). Voir cfg `renfort`.
+pub fn extra_defenders(g: &Game, pid: usize) -> usize {
+    let mut mine = vec![0usize; g.bfs.len()];
+    let mut foe = vec![false; g.bfs.len()];
+    for &o in &g.board {
+        if !is_unit_spec(g, o) {
+            continue;
+        }
+        if let Some(Loc::Bf(b)) = g.o(o).loc {
+            if b < mine.len() {
+                if g.o(o).ctrl == pid {
+                    mine[b] += 1;
+                } else {
+                    foe[b] = true;
+                }
+            }
+        }
+    }
+    (0..mine.len()).filter(|&b| !foe[b] && mine[b] > 1).map(|b| mine[b] - 1).sum()
+}
+
 /// `is_trick(spec)` : sort [Action]/[Reaction] dont le texte change la Might « this turn ».
 pub fn is_trick(spec: &Spec) -> bool {
     spec.type_ == "Spell"
@@ -1119,6 +1173,8 @@ pub struct SearchAgent {
     pub opp_plan: Option<Arc<dyn Plan>>,
     /// niveaux 1 à 5 de la table (cfg `wild`) : générateur des coups pris au hasard, séparé de celui de la recherche
     pub wrng: PyRandom,
+    /// anti-boucle (2026-11-29) : (tour, joueur) et, pour ce tour, (état visible, coup joué) à chaque décision « main »
+    pub seen: ((i64, usize), Vec<(String, Value)>),
 }
 
 /// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
@@ -1176,7 +1232,47 @@ impl SearchAgent {
             plan: None,
             opp_plan: None,
             wrng: PyRandom::new(seed * 31 + 7),
+            seen: ((0, 0), vec![]),
         }
+    }
+
+    /// Anti-boucle (2026-11-29). Un coup déjà joué ce tour depuis le même état visible, à l'énergie flottante près, y
+    /// a ramené : le rejouer n'apporte que de l'énergie flottante. Il reste permis tant que la main peut la dépenser
+    /// (énergie flottante < coût en énergie de toute la main + `LOOP_MARGIN` pour les capacités), puis il est retiré.
+    /// Vu sur la graine 920045 (niv8, decks par défaut), combo légal : Jhin, Murderous Artist (« When I move, [Add] 1
+    /// energy and 1 rune of any type ») devient [Mighty] sur Packed Amphitheater, Fiora, Worthy le redresse pour cette
+    /// rune, le combat ne tue rien, il rentre à la base : 658 attaques dans le tour, 1 énergie flottante de plus à
+    /// chacune, jamais dépensée. Renvoie la décision privée de ces coups (None : rien à retirer, ou il ne resterait
+    /// aucun coup) et l'état visible à noter.
+    fn no_repeat(&mut self, g: &mut Game, d: &Decision) -> (Option<Decision>, Vec<String>) {
+        const LOOP_MARGIN: i64 = 4;
+        let Some(all) = d.options.as_ref().filter(|o| o.len() > 1 && d.kind == "main") else {
+            return (None, vec![]);
+        };
+        let me = d.player;
+        if self.seen.0 != (g.turn_no, me) {
+            self.seen = ((g.turn_no, me), vec![]);
+        }
+        let mut st = crate::replay::snap(g);
+        // État strictement identique (énergie comprise) : rejouer le même coup est une boucle pure, quelle que soit
+        // l'énergie (graine 970085 : deux unités déplacées à tour de rôle sans fin, 2026-11-30).
+        let exact = format!("={}", st.dump());
+        if let Some(p) = st.get_mut("p") {
+            p.arr_mut()[me].set("pe", 0);
+        }
+        let sig = st.dump();
+        let hand_e: i64 = g.p[me].hand.iter().map(|&c| g.spec(c).e as i64).sum();
+        let rich = g.p[me].pool_e >= hand_e + LOOP_MARGIN;
+        let left: Vec<Value> = all
+            .iter()
+            .filter(|a| !self.seen.1.iter().any(|(s, b)| b == *a && (*s == exact || (rich && *s == sig))))
+            .cloned()
+            .collect();
+        if left.is_empty() || left.len() == all.len() {
+            return (None, vec![sig, exact]);
+        }
+        self.tplan = None; // la suite prévue du tour passait par le coup retiré
+        (Some(Decision { kind: d.kind, player: d.player, options: Some(left) }), vec![sig, exact])
     }
 
     /// Niveaux faibles de la table (cfg `wild` = p) : avec la probabilité p, la décision est prise au hasard parmi
@@ -1225,7 +1321,9 @@ impl SearchAgent {
                 set_counters(g, (on, inn));
                 let mut c = pre.clone_game();
                 let own: Vec<(u32, usize)> = c.p[pid].deck.iter().enumerate().map(|(k, &x)| (c.o(x).uid, k)).collect();
-                determinize(&mut c, pid, &mut PyRandom::new(w));
+                if !self.cfg.truthy("voit", false) {
+                    determinize(&mut c, pid, &mut PyRandom::new(w));
+                }
                 let nown = own.len();
                 let key = |c: &Game, x: O| own.iter().find(|e| e.0 == c.o(x).uid).map(|e| e.1).unwrap_or(nown);
                 let mut deck = std::mem::take(&mut c.p[pid].deck);
@@ -1326,7 +1424,9 @@ impl SearchAgent {
     pub fn one(&self, g: &Game, me: usize, a: &Value, rng: &mut PyRandom, world: Option<i128>) -> Res<f64> {
         let n0 = counters(g);
         let mut c = g.clone_game();
-        determinize(&mut c, me, rng);
+        if !self.cfg.truthy("voit", false) {
+            determinize(&mut c, me, rng);
+        }
         if let Some(w) = world {
             c.rng = PyRandom::new(w * 2 + 1);
         }
@@ -1545,7 +1645,10 @@ impl SearchAgent {
         for &w in worlds {
             let mut c = g.clone_game();
             set_ags(&mut c);
-            determinize(&mut c, me, &mut PyRandom::new(w));
+            // `voit=1` (diagnostic seulement, ia-apprentissage.md) : l'IA voit la vraie main adverse et l'ordre des decks
+            if !self.cfg.truthy("voit", false) {
+                determinize(&mut c, me, &mut PyRandom::new(w));
+            }
             c.rng = PyRandom::new(w * 2 + 1);
             roots.push(c);
         }
@@ -1569,14 +1672,27 @@ impl SearchAgent {
         };
 
         let w_open = self.ev.as_ref().unwrap_or(&conf().ev).open;
+        // cfg `open_ctx` = n (2026-11-29, `docs/wiki/pages/tenir-runes.md`) : le bonus des runes gardées ne vaut que
+        // si `me` tient un battlefield et que l'adversaire a n unités ou plus ailleurs pour l'attaquer. Dans 69
+        // replays humains, la réaction payable est gardée dans 61 % ± 4 des tours quand l'adversaire a 2 unités ou
+        // plus pour attaquer, 50 % ± 3 sinon ; un battlefield attaqué est perdu 74 % ± 5 contre 88 % ± 3 sans elle.
+        let open_ctx = self.cfg.num("open_ctx", 0.0) as usize;
+        // cfg `renfort` = x (2026-12-01, `docs/wiki/pages/attaques-humaines.md`) : bonus de fin de tour par unité en
+        // plus de la première sur un battlefield tenu seul. Les humains renforcent 0,37 ± 0,03 fois par tour (77
+        // replays ; 0,49 ± 0,09 sur 8 replays neufs), le niveau 8 0,22 ± 0,02 : avec `on_bf` = -4,6 (Texel), une
+        // seconde unité sur un battlefield déjà tenu ne rapporte rien à l'évaluation.
+        let w_renfort = self.cfg.num("renfort", 0.0);
         let end = tup(&["end"]);
         let value = |s: &SearchAgent, st: &Game, a: &Value| -> Res<f64> {
-            let bonus = if *a == end && w_open != 0.0 {
+            let mut bonus = if *a == end && w_open != 0.0 && (open_ctx == 0 || held_and_threatened(st, me, open_ctx)) {
                 // fin du tour : bonus des runes laissées prêtes pour les sorts [Action]/[Reaction] en main
                 w_open * open_count(st, me) as f64
             } else {
                 0.0
             };
+            if *a == end && w_renfort != 0.0 {
+                bonus += w_renfort * extra_defenders(st, me) as f64;
+            }
             let mut c = st.clone_game();
             set_ags(&mut c);
             c.apply(a);
@@ -1696,6 +1812,91 @@ impl SearchAgent {
         Ok((best.expect("turn_search : aucune suite"), best_v, scored))
     }
 
+    /// Réactions utiles (cfg `react_utile`, 2026-11-29). Sur 99 parties avec `open=12` (graines 920000-920099,
+    /// `riftbound/replays/riftatlas/reactions_detail.js`), l'IA jouait des sorts de combat pour rien : Stupefy ou
+    /// Discipline sans showdown ouvert, En Garde à 2 de Might contre 6. Hors décision « main », on retire :
+    /// 1. un sort de combat de la main (Might « this turn », ou « stun ») quand aucun showdown n'est ouvert ;
+    /// 2. un sort de combat quand, après lui, l'écart de Might au battlefield reste négatif pour `me`
+    ///    (`PolicyAgent::react_margin` : la carte jouée sur une copie, chaîne résolue) ;
+    /// 3. un sort de combat dans un showdown où `me` n'a aucune unité sur le battlefield.
+    /// Une carte qui n'est pas dans la main (carte cachée révélée) et « pass » restent toujours.
+    fn useful_reactions(&self, g: &mut Game, me: usize, opts: Vec<Value>) -> Res<Vec<Value>> {
+        let open_bf = match &g.sd {
+            Some(sd) if sd.stage == "open" => Some(sd.bf),
+            _ => None,
+        };
+        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        let mut out = vec![];
+        for a in opts {
+            let card = if kind_of(&a) == "play" {
+                let uid = a.list()[1].clone();
+                g.p[me].hand.iter().copied().find(|&x| Value::from(g.o(x).uid) == uid)
+            } else {
+                None
+            };
+            let Some(c) = card else {
+                out.push(a);
+                continue;
+            };
+            // règle 4 (demande de l'utilisateur, 2026-11-29 : « régler le problème des réactions sans unité à
+            // défendre, c'est-à-dire des sorts jetés dans le vent »). Showdown ouvert à un battlefield où `me` n'a
+            // aucune unité, chaîne vide (on ne répond pas à une carte) : un sort n'est gardé que s'il empêche la
+            // conquête, c'est-à-dire si l'adversaire n'a plus d'unité sur ce battlefield une fois le sort résolu.
+            // Vu avec les règles 1 à 3 : 27 sorts joués ainsi sans empêcher la conquête (Hidden Blade, Wages of
+            // Pain, Star-Crossed, Show of Strength, Block sur une unité ailleurs…).
+            if let Some(bf) = open_bf {
+                if g.spec(c).type_ == "Spell" && g.chain.is_empty() && g.units(Some(me), Some(Loc::Bf(bf))).is_empty() {
+                    if pol.denies_conquest(g, me, bf, &a)? {
+                        out.push(a);
+                    }
+                    continue;
+                }
+            }
+            let (trick, stun) = {
+                let sp = g.spec(c);
+                (is_trick(sp), sp.type_ == "Spell" && sp.text.to_lowercase().contains("stun"))
+            };
+            if !trick && !stun {
+                out.push(a);
+                continue;
+            }
+            match open_bf {
+                None => {
+                    // règle 1, avec l'exception donnée par l'utilisateur (2026-11-29) : « on utilise Discipline avant
+                    // tout pour la Might, c'est + la draw ; cependant quand on n'a pas de play, on peut utiliser
+                    // Discipline pour draw pour trouver des solutions ». Pas de play = aucune autre carte de la main
+                    // payable avec toutes ses runes, sorts de combat mis à part.
+                    let draws = g.spec(c).text.to_lowercase().contains("draw");
+                    let runes = g.p[me].runes.len() as i64;
+                    let other_play = g.p[me].hand.iter().any(|&x| {
+                        let sp = g.spec(x);
+                        x != c
+                            && (sp.e + sp.p) as i64 <= runes
+                            && !(is_trick(sp) || sp.type_ == "Spell" && sp.text.to_lowercase().contains("stun"))
+                    });
+                    if draws && !other_play {
+                        out.push(a);
+                    }
+                    continue;
+                }
+                Some(bf) => {
+                    // règle 3 (même jour, après 100 parties avec les règles 1 et 2 : Stupefy ×23 et Discipline ×11
+                    // joués dans un showdown perdu quand même, la moitié sans unité à soi sur le battlefield) : un
+                    // sort de combat ne sert à rien là où `me` n'a aucune unité.
+                    if g.units(Some(me), Some(Loc::Bf(bf))).is_empty() {
+                        continue;
+                    }
+                    // règle 2, étendue à l'étourdissement
+                    if pol.react_margin(g, me, bf, &a)?.is_some_and(|m| m < 0.0) {
+                        continue;
+                    }
+                    out.push(a);
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// `decide(g, d)` de SearchAgent / PlanAgent.
     fn decide_search(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
         let all = d.options.as_ref().expect("décision sans options");
@@ -1704,6 +1905,15 @@ impl SearchAgent {
         }
         let mut opts = all.clone();
         let me = d.player;
+        if d.kind != "main" && self.cfg.truthy("react_utile", false) {
+            let f = self.useful_reactions(g, me, opts.clone())?;
+            if !f.is_empty() {
+                opts = f;
+            }
+            if opts.len() == 1 {
+                return Ok(opts[0].clone());
+            }
+        }
         if self.ask_sim_on() {
             g.ck.on = true; // point de reprise de la partie réelle pour ask_sim (Game.apply)
         }
@@ -1723,7 +1933,7 @@ impl SearchAgent {
         }
         if self.cfg.truthy("spell_pre", conf().spell_pre) {
             let seed = self.rng.getrandbits(30) as i128;
-            opts = spell_prefilter(g, me, &opts, seed, true, self.ev.as_ref());
+            opts = spell_prefilter(g, me, &opts, seed, !self.cfg.truthy("voit", false), self.ev.as_ref());
             if opts.len() == 1 {
                 return Ok(opts[0].clone());
             }
@@ -1769,10 +1979,16 @@ impl Agent for SearchAgent {
         Ok(base)
     }
     fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
-        if let Some(a) = self.wild_move(d) {
-            return Ok(a);
+        let (cut, sig) = self.no_repeat(g, d);
+        let d = cut.as_ref().unwrap_or(d);
+        let a = match self.wild_move(d) {
+            Some(a) => a,
+            None => self.decide_search(g, d)?,
+        };
+        for s in sig {
+            self.seen.1.push((s, a.clone()));
         }
-        self.decide_search(g, d)
+        Ok(a)
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
@@ -1813,7 +2029,12 @@ pub fn level_opts(level: i64) -> SearchOpts {
     if wild > 0.0 {
         c.set("wild", CfgV::Num(wild));
     }
-    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, ..SearchOpts::default() }
+    // Niveaux 9 et 10 : horizon 0, la fin du tour cherché est notée sans simulation de la suite (demande de
+    // l'utilisateur, 2026-12-03). Mesuré au niveau 8 : niv8 sans simulation bat niv8 à 54,4 % ± 1,5 (deux `sprt`) et
+    // décide 2,8 fois plus vite ; sans simulation, niv9 ne bat plus niv8 (48,1 % ± 2,4), d'où 1 à 8 inchangés
+    // (`docs/wiki/pages/ia-apprentissage.md`).
+    let horizon = if level >= 9 { 0 } else { SearchOpts::default().horizon };
+    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, horizon, ..SearchOpts::default() }
 }
 
 /// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le
@@ -2162,6 +2383,32 @@ impl PolicyAgent {
         Ok(mine - theirs)
     }
 
+    /// Après `a` et la résolution de la chaîne (sur une copie, comme `react_margin`), l'adversaire de `pid` n'a plus
+    /// aucune unité à `bf` (ou `pid` a gagné) : la conquête est empêchée.
+    pub fn denies_conquest(&self, g: &mut Game, pid: usize, bf: usize, a: &Value) -> Res<bool> {
+        let n0 = counters(g);
+        let r = (|| {
+            let mut c = g.clone_game();
+            c.agents = Agents(g.agents.0.iter().map(|x| x.clone_box()).collect());
+            c.apply(a);
+            for _ in 0..80 {
+                if c.chain.is_empty() && c.chain_origin.is_none() && c.trigq.is_empty() {
+                    break;
+                }
+                let Some(dd) = c.advance(true) else {
+                    return Ok(c.winner == Some(pid as i64));
+                };
+                if dd.kind != "priority" {
+                    break;
+                }
+                c.apply(&tup(&["pass"]));
+            }
+            Ok(c.units(Some(1 - pid), Some(Loc::Bf(bf))).is_empty())
+        })();
+        set_counters(g, n0);
+        r
+    }
+
     /// `react_margin(g, pid, bf, a)` : écart de Might à bf pour pid après a et la résolution de la chaîne (copie ;
     /// compteurs d'objets restaurés). +1000 / −1000 si la partie finit ; None si a n'a pas pu être joué.
     pub fn react_margin(&self, g: &mut Game, pid: usize, bf: usize, a: &Value) -> Res<Option<f64>> {
@@ -2216,13 +2463,30 @@ impl Agent for PolicyAgent {
 pub fn rollout_policy(g: &mut Game, horizon: i64, max_steps: usize, cfg: Option<&Arc<Cfg>>) {
     let pol = PolicyAgent { cfg: cfg.cloned().unwrap_or_default(), plan: None };
     let stop = g.turn_no + horizon;
+    // Même déplacement refait plus de `SAME_MOVE` fois dans un tour simulé : le tour est terminé à la place. Sans cela,
+    // un combo qui redresse une unité à volonté (Jhin, Murderous Artist + Fiora, Worthy : graines 920045 et 980078)
+    // occupe les `max_steps` coups de chaque simulation et une seule décision de l'IA dure des minutes (2026-12-01).
+    const SAME_MOVE: usize = 3;
+    let mut moves: (i64, Vec<Value>) = (g.turn_no, vec![]);
     for _ in 0..max_steps {
         let Some(d) = g.advance(true) else { return }; // coups générés par la politique, selon son besoin
         if d.kind == "main" && g.turn_no > stop {
             return;
         }
         match pol.decide_pol(g, &d) {
-            Ok(a) => g.apply(&a),
+            Ok(mut a) => {
+                if d.kind == "main" && kind_of(&a) == "move" {
+                    if moves.0 != g.turn_no {
+                        moves = (g.turn_no, vec![]);
+                    }
+                    if moves.1.iter().filter(|m| **m == a).count() >= SAME_MOVE {
+                        a = tup(&["end"]);
+                    } else {
+                        moves.1.push(a.clone());
+                    }
+                }
+                g.apply(&a)
+            }
             Err(_) => return,
         }
     }

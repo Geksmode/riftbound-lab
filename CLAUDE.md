@@ -61,6 +61,10 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
   repartir de `origin/main` (une PR fusionnée ne reçoit plus rien).
 - Travail en équipe (chef + agents tmux) : `docs/wiki/pages/equipe.md`, missions : `docs/MISSIONS.md`.
 
+- Partie ou test `sprt` qui n'avance plus : rejouer les graines une par une avec une limite de temps pour isoler la
+  fautive, puis chronométrer chaque décision avant de corriger (coup répété sans fin, ou une seule décision très lente :
+  les deux ont existé, `rust/tests/boucle.rs`). Ajouter la graine à ce test (retex 2026-12-01).
+
 ## Garde-fous (hooks de `.claude/`, détail : `docs/wiki/pages/harness.md`)
 - Un `git push` de code est refusé tant que `scripts/verifier.sh` n'est pas vert sur ce code ; en fin de session avec du
   code non vérifié, tu seras relancé une fois : lance la porte, ou dis clairement ce qui n'est pas vérifié.

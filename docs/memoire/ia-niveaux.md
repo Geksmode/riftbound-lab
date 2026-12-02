@@ -68,4 +68,8 @@ l'ancien nombre de mondes (1, 3, 6) et se lit comme niveau 6, 7, 8 (`ai::level_f
 **Ce qui reste inconnu** : la force face à un humain (tout est mesuré IA contre IA) ; l'effet avec les plans de légende de la
 table (Akali, LeBlanc) ; le temps réel dans un navigateur et sur téléphone ; la marche 10 contre 9.
 
+**2026-12-03 : niveaux 9 et 10 sans simulation** (horizon 0 dans `level_opts`, décision de l'utilisateur) : niv8 sans
+simulation bat niv8 à 54,4 % ± 1,5 (deux `sprt`), 2,8 fois plus rapide ; avec tous les niveaux sans simulation, niv9 ne
+battait plus niv8 (48,1 % ± 2,4). Les temps par décision et la marche 9 contre 8 ci-dessus datent d'avant ce changement.
+
 Related: [[riftbound-search-ai]], [[ia-sprt]], [[riftbound-training-table]].

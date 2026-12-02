@@ -32,6 +32,10 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Boucle des parties](pages/parties.md) : garder, déposer, rejouer fidèlement, analyser tes parties
 - [Version anglaise de la table](pages/anglais.md) : bouton English / Français, `i18n.js` (page), `lang.rs` (moteur), robot `verif_anglais.mjs`
 - [Porte d'intégration](pages/porte.md) : `scripts/verifier.sh`, ce qu'il vérifie, CI
+- [Jeu humain (replays Rift Atlas)](pages/jeu-humain.md) : 50 replays publics mesurés tour par tour (avancées, énergie gardée, réactions), écarts avec l'IA de niveau 8, outil `mesures`
+- [Tenir ses runes pour réagir](pages/tenir-runes.md) : quand les humains gardent des runes pour une réaction et si cela paie (62 replays bruts), réglages `open` et `react_utile` de l'IA
+- [Attaques et placement des humains](pages/attaques-humaines.md) : 69 replays, renforts, libre ou attaque, unités laissées à la base, cible la plus faible, comparés au niveau 8 (`attaques.js`)
+- [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 166/167 cartes modélisées, Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source, Neeko bloquée
 
 ## Mémoire des agents (`docs/memoire/`, index [MEMORY.md](../memoire/MEMORY.md))

@@ -124,7 +124,47 @@ pub fn linear(cst: f64, f: &[f64; 17], w: &dyn Fn(&str) -> f64) -> f64 {
 }
 
 // ------------------------------------------------------------------------------------------------------- gen
+/// État complet d'une position vue par `me` (2026-12-01, `docs/wiki/pages/ia-apprentissage.md`, étape 0) : de quoi
+/// apprendre une évaluation plus riche que les 17 critères. Joueurs relatifs (0 = `me`, 1 = l'adversaire) ; mains
+/// réelles des deux joueurs (la recherche évalue des mondes complets). Écrit seulement avec `RB_TEXEL_STATE=1`.
+fn state_dump(g: &mut Game, me: usize) -> Json {
+    let rel = |pid: usize| if pid == me { 0i64 } else { 1 };
+    let mut units: Vec<Json> = vec![];
+    for o in g.board.clone() {
+        if g.spec(o).type_ != "Unit" {
+            continue;
+        }
+        let loc = match g.o(o).loc {
+            Some(crate::value::Loc::Bf(b)) => 1 + b as i64,
+            _ => 0,
+        };
+        let m = g.might(o).unwrap_or(0);
+        let ob = g.o(o);
+        units.push(Json::Arr(vec![
+            Json::Str(g.cname(o).to_string()),
+            Json::Int(rel(ob.ctrl)),
+            Json::Int(loc),
+            Json::Int(m),
+            Json::Int(ob.exh as i64),
+        ]));
+    }
+    let mut pl: Vec<Json> = vec![];
+    for pid in [me, 1 - me] {
+        let p = &g.p[pid];
+        let ready = p.runes.iter().filter(|&&r| !g.r(r).exhausted).count() as i64;
+        let hand: Vec<Json> = p.hand.iter().map(|&c| Json::Str(g.cname(c).to_string())).collect();
+        pl.push(jo! {
+            "pts" => p.points, "runes" => p.runes.len() as i64, "ready" => ready, "deck" => p.deck.len() as i64,
+            "xp" => p.xp, "leg" => p.legend_name.clone(), "emp" => g.o(p.legend).empowered, "hand" => Json::Arr(hand),
+        });
+    }
+    let bfc: Vec<Json> = g.bfs.iter().map(|b| match b.ctrl { Some(c) => Json::Int(rel(c)), None => Json::Null }).collect();
+    jo! { "p" => Json::Arr(pl), "u" => Json::Arr(units), "bfc" => Json::Arr(bfc), "vic" => g.victory }
+}
+
 fn play(seed: i64, mode: &str) -> Json {
+    let dump_state = std::env::var("RB_TEXEL_STATE").as_deref() == Ok("1");
+    let mut states: Vec<Json> = vec![];
     let s = setup(seed, "defaut");
     let ag: Vec<Box<dyn Agent>> = if mode == "sh" || mode == "turn" {
         agents(seed, &s, mode, mode).into_iter().map(|a| Box::new(a) as Box<dyn Agent>).collect()
@@ -147,6 +187,9 @@ fn play(seed: i64, mode: &str) -> Json {
             let mut r = vec![Json::Int(g.turn_no), Json::Int(d.player as i64), Json::Float(py::round_n(c, 6))];
             r.extend(fv.iter().map(|x| Json::Float(py::round_n(*x, 6))));
             rows.push(Json::Arr(r));
+            if dump_state {
+                states.push(state_dump(&mut g, d.player));
+            }
         }
         let ph = g.agents[d.player].clone_box();
         let mut a = std::mem::replace(&mut g.agents[d.player], ph);
@@ -157,10 +200,14 @@ fn play(seed: i64, mode: &str) -> Json {
             Err(_) => break,
         }
     }
-    jo! {
+    let mut out = jo! {
         "seed" => seed, "mode" => mode, "legends" => vec![s.decks[0].legend.clone(), s.decks[1].legend.clone()], "first" => s.first,
         "winner" => g.winner, "turns" => g.turn_no, "rows" => Json::Arr(rows),
+    };
+    if dump_state {
+        out.set("states", Json::Arr(states));
     }
+    out
 }
 
 /// `gen.py <parties> <graine0> <sh|turn|pol> <sortie.jsonl> [processus]`

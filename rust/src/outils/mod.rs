@@ -14,6 +14,7 @@ pub mod exp_temps;
 pub mod fuzz;
 pub mod humain;
 pub mod md5;
+pub mod mesures;
 pub mod pool;
 pub mod replays;
 pub mod run_session;
