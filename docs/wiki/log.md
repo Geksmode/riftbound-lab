@@ -475,3 +475,17 @@ Réglage diagnostic `voit=1` (`ai.rs`, désactivé par défaut) et `niv8@réglag
 
 ## [2026-12-03] decision | Table : niveaux 9 et 10 sans simulation
 Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 paires, graines 4800000). Décision de l'utilisateur : seuls les niveaux 9 et 10 passent à horizon 0 (`level_opts`), 1 à 8 inchangés. Ordre niv9 > niv8 avec ce réglage non encore mesuré. (Claude, session locale)
+
+## [2026-11-29] decision | Sideboard : l'ancien Chosen Champion va au sideboard
+`match_::sideboard_swap` et fenêtre de sideboard : l'ancien champion va au sideboard ; un champion pris dans le Main Deck exige une carte entrante de plus (403.4.c). Tests unitaires `match_::tests`.
+
+## [2026-11-30] ingest | Table : base qui rognait des unités, carte injouable muette, barre du haut
+Ordinateur : la base ne défile plus, ses unités se chevauchent (une 4e unité sortait du cadre) ; colonnes runes / base en 2/5 - 3/5.
+Glisser une carte injouable de ta main dit pourquoi (timing sûr, règle 310.1.a ; sinon « coût, cible ou condition ») au lieu de ne rien faire (« mon deuxième Jhin n'apparaît pas » : Jhin n'était pas jouable pendant le tour d'Ekko).
+Barre du haut sur une ligne : score du match et résultat ne rétrécissent plus ; sous 1240 px, titre réduit au logo, donne et sauvegarde masquées.
+
+## [2026-11-30] decision | Table : zones délimitées par leurs seuls coins
+Demandes de l'utilisateur : « au lieu de mettre des gros carrés, mets des délimitations comme sur RiftAtlas », puis « mets que les coins des cadres ». Zones et battlefields sans fond ni cadre ; quatre équerres par `::after` (`da.css`, couleur `--k`) ; battlefield contrôlé : équerres et lueur à la couleur du joueur, showdown en or ; joueur actif : trait doré au bord de sa moitié.
+
+## [2026-11-30] decision | Table : les runes ne bougent plus
+Demande : « je préfère que les cartes se chevauchent plutôt que le plateau bouge ». Mesure : la zone des runes a déjà une taille fixe (0 à 12 runes) ; ce qui bougeait, ce sont les runes (centrées, et une rune épuisée prenait plus de place). Runes alignées à gauche, même place pour une rune prête ou épuisée (largeur d'une rune couchée), chevauchement quand la zone est pleine (ordinateur). Puis, à la demande, zone des runes agrandie : runes et base à parts égales.
