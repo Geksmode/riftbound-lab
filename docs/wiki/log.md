@@ -112,7 +112,6 @@ Duel entre amis : fonctionne en réseau réel (page `duel.md`). Ciblage par list
 ## [2026-10-09] ingest | Flow jouable depuis la défausse dans la table
 Le moteur appliquait Flow (829) : les 15 sorts se jouent depuis la défausse au coût de Flow imprimé puis sont bannis (`cardsets/test_flow_auto.py`, 3 tests : coût exact lu sur le texte, pas sans les ressources, pas sans Flow). Mais la table ne montrait aucune carte de la défausse portant ce coup : impossible de jouer Flow à la main. Maintenant un sort jouable avec Flow s'affiche au bout de ta main (marqué FLOW, bord pointillé or) et se joue comme une carte de la main (`train` exporte `trashu`). Robot `verif_flow.mjs` (ordinateur et téléphone) dans la porte.
 
-
 ## [2026-10-09] ingest | Écran de sélection contre l'IA à la Smash Bros, deck par défaut par légende
 Demande : un deck par défaut par légende pour l'IA (meilleures listes du web, avec sideboard, même deck en BO1 et BO3) et un menu de sélection comme Smash Bros. Fait : `train.default_decks()` (liste jouable avec sideboard d'abord, puis meilleur classement), `catalog()` exporte les 49 légendes et les infos des listes (joueur, événement, place), écran « Contre l'IA » (grille, panneaux Toi / IA, « ? », niveau, BO1/BO3, options repliées). `decks/check_raw.py` valide un fichier de deck brut. Robot `verif_vs.mjs` (18 contrôles) dans la porte. Limites : seules Akali et LeBlanc ont une liste jouable (les sites de decks sont bloqués depuis le conteneur, la collecte par recherche web a été arrêtée par l'utilisateur) ; l'IA ne sideboarde pas.
 
@@ -221,7 +220,6 @@ Correction de l'utilisateur : le raccourci « Reprendre » est Retour arrière ;
 - Signalé par l'utilisateur (capture) : Defy, Not So Fast et Discipline jouables pendant le tour de LeBlanc sans rune prête. Cause : la réduction d'Astral Heron non utilisée dans son tour attendait la carte suivante, même au tour adverse (texte imprimé sans « this turn »). L'errata du 2026-08-03 (riftbound.gg, FAQ Vendetta du 2026-08-14 ; signalé par l'utilisateur) dit « the next card you play this turn » : la réduction finit avec le tour.
 - Même errata : Gangplank, Naval (+3 « this turn », avant permanent), et 6 reformulations sans effet sur le moteur (Resonating Strike, déjà [Reaction] ; Stalking Wolf, déjà [Ambush] ; Draven Vanquisher, Emperor's Dais, Fizz Trickster, Diana Lunari). Textes de la base corrigés par `cards/errata.py` (la source rifthunt ne les avait pas). Tests `heron_discount_ends_with_the_turn` et `gangplank_naval_turns_choosing_effects_into_might`.
 
-
 ## [2026-10-11] table | Mes parties : télécharger une partie seule
 - Demande de l'utilisateur : en plus de « Tout télécharger », un bouton ⤓ sur chaque partie télécharge cette partie seule (même format : liste JSON d'une partie, lue telle quelle par `bilan_parties.py`, dédoublonnée par id).
 - Vérifié par robot (`verif_replay.mjs`, ordinateur et toucher simulé 393 px) : le fichier ⤓ contient la seule partie visée avec ses coups, « Tout télécharger » les contient toutes. Pas encore essayé sur un vrai téléphone.
@@ -263,6 +261,7 @@ Sur téléphone, le titre, le type et le texte de la fiche (`#zoom`, table et re
 
 ## [2026-10-19] decision | Paiement : choisir entre un Gold et le recyclage d'une rune
 Demande de l'utilisateur (« il faut faire le choix », pas de priorité automatique). Quand un Gold prêt (non épuisé) peut payer une puissance à la place d'une rune recyclée, `Game.pay` pose la question `pay_gold` (règle 429.3) : « recycler 1 rune(s) (Fury) » ou « utiliser 1 Gold » (avec 2 Gold et 2 puissances, aussi 2 Gold). L'IA répond la première option, le paiement d'avant. Tests `gold_or_rune_is_the_players_choice` et `cardsets/test_paiement_gold.py` (par la table).
+
 ## [2026-10-19] decision | Baron Nashor, Baron Pit et point final à 3 battlefields
 Demande de l'utilisateur. `g.bfs` devient une liste de taille variable (`is_bf(loc)`, `g.bf_locs`, `g.locs()`, `Game.add_battlefield` ; test-garde contre `loc in (0, 1)`), Nashor ajoute le Baron Pit et y entre (369.3) ; point final par conquête = tous les battlefields marqués ce tour, 3 avec le Baron Pit (471.1.b.1), sinon pioche. Parties sans Nashor identiques coup pour coup (25 graines). Table : `train/verif_nashor.mjs`.
 
@@ -430,7 +429,6 @@ Bug signalé par l'utilisateur : Charm (et tout sort « cible + destination ») 
 ## [2026-11-29] decision | Table : Resonating Strike, le battlefield se choisit d'abord
 Bug signalé par l'utilisateur : le choix du battlefield n'apparaissait jamais (clé `bf` du coup ni montrée ni libellée : deux coups au même libellé, la table prenait le premier). Le moteur était juste (battlefield contrôlé, unité à un autre endroit). Correctif : `info()` expose `bf` dans `loc` avec le drapeau `bfc`, `describe` le nomme ; « Cibler » demande d'abord le battlefield (mode `bf` de `train/src.html`), glisser sur un battlefield le choisit. Vaut pour les autres coups « cible + `bf` ». Robot `train/verif_resonating.mjs` (toucher simulé ; pas essayé sur un vrai téléphone).
 
-
 ## [2026-11-29] ingest | Jeu humain d'après 50 replays publics de Rift Atlas
 Mesures tour par tour (avancées, énergie gardée, réactions, tours vides) : `docs/wiki/pages/jeu-humain.md`, script `riftbound/replays/riftatlas/extract.js`. IA pas encore mesurée, rien de changé dans l'IA. (Claude, session locale)
 
@@ -443,8 +441,22 @@ Graine 920045 : 658 attaques identiques dans un tour (combo d'énergie Jhin, Mur
 ## [2026-11-29] ingest | Tenir ses runes pour réagir
 62 replays bruts de Rift Atlas (main, runes, plateau) : les humains gardent plus avec une réaction en main et quand l'adversaire peut attaquer ; un battlefield attaqué est moins souvent perdu avec une réaction payable. `open=12` rejeté par sprt, réglage `react_utile` en test. Page `docs/wiki/pages/tenir-runes.md`. (Claude, session locale)
 
+## [2026-11-29] decision | Sideboard : l'ancien Chosen Champion va au sideboard
+`match_::sideboard_swap` et fenêtre de sideboard : l'ancien champion va au sideboard ; un champion pris dans le Main Deck exige une carte entrante de plus (403.4.c). Tests unitaires `match_::tests`.
+
 ## [2026-11-30] decision | Anti-boucle étendu aux états strictement répétés
 Graine 970085 : `sprt` bloqué 2 h 30 par une partie sans fin (deux unités déplacées à tour de rôle). `no_repeat` retire désormais un coup déjà joué ce tour depuis le même état exact ; test `rust/tests/boucle.rs`. Voir `pages/tenir-runes.md`.
+
+## [2026-11-30] ingest | Table : base qui rognait des unités, carte injouable muette, barre du haut
+Ordinateur : la base ne défile plus, ses unités se chevauchent (une 4e unité sortait du cadre) ; colonnes runes / base en 2/5 - 3/5.
+Glisser une carte injouable de ta main dit pourquoi (timing sûr, règle 310.1.a ; sinon « coût, cible ou condition ») au lieu de ne rien faire (« mon deuxième Jhin n'apparaît pas » : Jhin n'était pas jouable pendant le tour d'Ekko).
+Barre du haut sur une ligne : score du match et résultat ne rétrécissent plus ; sous 1240 px, titre réduit au logo, donne et sauvegarde masquées.
+
+## [2026-11-30] decision | Table : zones délimitées par leurs seuls coins
+Demandes de l'utilisateur : « au lieu de mettre des gros carrés, mets des délimitations comme sur RiftAtlas », puis « mets que les coins des cadres ». Zones et battlefields sans fond ni cadre ; quatre équerres par `::after` (`da.css`, couleur `--k`) ; battlefield contrôlé : équerres et lueur à la couleur du joueur, showdown en or ; joueur actif : trait doré au bord de sa moitié.
+
+## [2026-11-30] decision | Table : les runes ne bougent plus
+Demande : « je préfère que les cartes se chevauchent plutôt que le plateau bouge ». Mesure : la zone des runes a déjà une taille fixe (0 à 12 runes) ; ce qui bougeait, ce sont les runes (centrées, et une rune épuisée prenait plus de place). Runes alignées à gauche, même place pour une rune prête ou épuisée (largeur d'une rune couchée), chevauchement quand la zone est pleine (ordinateur). Puis, à la demande, zone des runes agrandie : runes et base à parts égales.
 
 ## [2026-12-01] ingest | Décisions d'attaque des humains (69 replays)
 `attaques.js` : renforts, choix libre / attaque, unités laissées à la base à 6-7 points, replis, cible la plus faible, comparés au niveau 8. Voir `pages/jeu-humain.md`. Deuxième boucle de l'IA (graine 980078) non corrigée : test de victoires toujours sans verdict.
@@ -475,17 +487,3 @@ Réglage diagnostic `voit=1` (`ai.rs`, désactivé par défaut) et `niv8@réglag
 
 ## [2026-12-03] decision | Table : niveaux 9 et 10 sans simulation
 Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 paires, graines 4800000). Décision de l'utilisateur : seuls les niveaux 9 et 10 passent à horizon 0 (`level_opts`), 1 à 8 inchangés. Ordre niv9 > niv8 avec ce réglage non encore mesuré. (Claude, session locale)
-
-## [2026-11-29] decision | Sideboard : l'ancien Chosen Champion va au sideboard
-`match_::sideboard_swap` et fenêtre de sideboard : l'ancien champion va au sideboard ; un champion pris dans le Main Deck exige une carte entrante de plus (403.4.c). Tests unitaires `match_::tests`.
-
-## [2026-11-30] ingest | Table : base qui rognait des unités, carte injouable muette, barre du haut
-Ordinateur : la base ne défile plus, ses unités se chevauchent (une 4e unité sortait du cadre) ; colonnes runes / base en 2/5 - 3/5.
-Glisser une carte injouable de ta main dit pourquoi (timing sûr, règle 310.1.a ; sinon « coût, cible ou condition ») au lieu de ne rien faire (« mon deuxième Jhin n'apparaît pas » : Jhin n'était pas jouable pendant le tour d'Ekko).
-Barre du haut sur une ligne : score du match et résultat ne rétrécissent plus ; sous 1240 px, titre réduit au logo, donne et sauvegarde masquées.
-
-## [2026-11-30] decision | Table : zones délimitées par leurs seuls coins
-Demandes de l'utilisateur : « au lieu de mettre des gros carrés, mets des délimitations comme sur RiftAtlas », puis « mets que les coins des cadres ». Zones et battlefields sans fond ni cadre ; quatre équerres par `::after` (`da.css`, couleur `--k`) ; battlefield contrôlé : équerres et lueur à la couleur du joueur, showdown en or ; joueur actif : trait doré au bord de sa moitié.
-
-## [2026-11-30] decision | Table : les runes ne bougent plus
-Demande : « je préfère que les cartes se chevauchent plutôt que le plateau bouge ». Mesure : la zone des runes a déjà une taille fixe (0 à 12 runes) ; ce qui bougeait, ce sont les runes (centrées, et une rune épuisée prenait plus de place). Runes alignées à gauche, même place pour une rune prête ou épuisée (largeur d'une rune couchée), chevauchement quand la zone est pleine (ordinateur). Puis, à la demande, zone des runes agrandie : runes et base à parts égales.
