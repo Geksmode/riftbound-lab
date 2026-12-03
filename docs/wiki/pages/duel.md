@@ -1,7 +1,7 @@
 ---
 titre: Duel entre amis (room avec code, PeerJS)
 resume: état du duel à deux humains (moteur fait et testé, interface à faire) et spécification complète de l'interface
-maj: 2026-11-06
+maj: 2026-12-03
 sources: rust/src/train.rs (duel_new, match_duel_next), riftbound/train/fetch_vendor.sh, build.sh
 ---
 **Décidé avec l'utilisateur (2026-10-08)** : connexion WebRTC via PeerJS (serveur public de mise en relation 0.peerjs.com, sans compte),
@@ -48,3 +48,20 @@ dans PeerJS 1.5.5) ne répond pas. **Non confirmé** : le journal de l'invité m
 Changements : les deux côtés journalisent l'état ICE (`iceStateChanged`) ; l'invité affiche au bout de 20 s sans canal un message clair
 (même Wi-Fi ou partage de connexion) au lieu de rester sur « Connexion… ». Pas de nouveau relais TURN : les relais gratuits sans compte
 ne sont pas fiables ; un relais sûr demande un compte (Cloudflare, Metered…), à décider avec l'utilisateur.
+
+**2026-12-03 (même problème signalé : « pas sur le bon réseau, elle ne peut pas se connecter »)** : décision de corriger par un relais TURN
+configurable. Le relais par défaut de PeerJS 1.5.5 est `turn:{eu-0,us-0}.turn.peerjs.com:3478` en UDP seulement (vérifié dans
+`peerjs.min.js`) ; les réseaux mobiles et d'entreprise laissent presque toujours passer un relais en TCP / TLS sur le port 443.
+- « Jouer avec un ami » > **Relais réseau** : on colle une fois soit l'adresse https:// des identifiants TURN d'un compte relais
+  (Metered : `https://<app>.metered.live/api/v1/turn/credentials?apiKey=…`, téléchargée à chaque room), soit la liste JSON des serveurs
+  (`[{urls, username, credential}]`, ex. Cloudflare). Gardé sur l'appareil (`localStorage`, clé `rbt-relay`). Un seul des deux joueurs suffit :
+  ses adresses « relay » sont joignables par l'autre.
+- Les serveurs ajoutés s'ajoutent à ceux de PeerJS (`PEERJS_ICE`), ils ne les remplacent pas. Relais illisible ou injoignable : la
+  connexion se fait sans lui (journal « relais : inutilisable »).
+- « Enregistrer et tester le relais » : connexion WebRTC forcée par le relais (`iceTransportPolicy: "relay"`) ; « Relais OK (TCP/UDP) » si une
+  adresse « relay » arrive en 10 s, sinon un message d'échec. Le message des 20 s sans canal renvoie vers « Relais réseau ».
+- **Vérifié par robot** `train/verif_relais.mjs` (porte, groupe duel) : format refusé, relais injoignable (échec en ~10 s), adresse https://
+  simulée, serveurs ICE transmis à PeerJS, canal ouvert et match préparé avec relais chez l'invité seulement, relais gardé après rechargement,
+  « Effacer ». **Pas testé** : un vrai relais (aucun serveur TURN dans le conteneur, réseau filtré) ni deux téléphones sur des réseaux
+  différents. **À faire par l'utilisateur** : créer un compte relais gratuit (Metered ou Cloudflare), coller l'adresse, puis essayer.
+

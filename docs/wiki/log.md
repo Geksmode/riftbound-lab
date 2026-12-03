@@ -490,3 +490,7 @@ Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 pair
 
 ## [2026-12-03] resultat | Table : niv9 sans simulation contre niv8
 80 paires, graines 5000000 : 51,9 % ± 3,1, on ne sait pas si le niveau 9 reste plus fort que le 8 ; niv9 décide désormais un peu plus vite que niv8. Voir `docs/memoire/ia-niveaux.md`. (Claude, session locale)
+
+## [2026-12-03] decision | Duel : relais TURN configurable
+Connexion impossible entre deux réseaux différents : le relais de PeerJS est en UDP seulement. Ajout de « Relais réseau » (adresse des identifiants
+Metered ou JSON des serveurs, testé dans la page), robot `verif_relais.mjs`. Vrai relais non essayé : compte à créer par l'utilisateur. Voir `pages/duel.md`.

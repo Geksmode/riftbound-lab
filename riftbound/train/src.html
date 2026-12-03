@@ -110,7 +110,7 @@ svg#arrows { position: fixed; inset: 0; width: 100%; height: 100%; pointer-event
 .pl span { position: absolute; right: -7px; bottom: -6px; min-width: 20px; padding: 1px 4px; border-radius: 9px; background: #0e1220; border: 1px solid var(--line); font: 600 11px/1.3 var(--f-mono); text-align: center; color: var(--ink); }
 .pl i { position: absolute; left: 0; right: 0; top: -13px; font: normal 9px/1 var(--f-mono); color: var(--ink-3); text-align: center; text-transform: uppercase; letter-spacing: .05em; }
 details.diag { margin: 6px 0; } details.diag summary { cursor: pointer; min-height: 32px; }
-details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; font-size: 11px; background: #0e1220; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+details.diag textarea { width: 100%; box-sizing: border-box; font: 12px monospace; margin: 6px 0; } details.diag .acts { display: flex; gap: 6px; flex-wrap: wrap; } details.diag button { min-height: 44px; padding: 8px 14px; border-radius: 10px; } details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; font-size: 11px; background: #0e1220; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .floatpool { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 4px; }
 .floatpool > span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-family: var(--f-mono); }
 .floatpool .fl-e { background: #3a3110; border: 1px solid #e3b341; color: #ffd76a; box-shadow: 0 0 10px rgba(227,179,65,.35); }
@@ -3577,11 +3577,54 @@ $("bDecks").onclick = () => { if (T && !working) openDecks(); };
 const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // sans I, L, O, 0, 1 (ambigus à l'oral et à l'écrit)
 let DU = null, DMODE = store.get("rbt-duel-mode") === "bo1" ? "bo1" : "bo3";
 const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
-function peerOpts() {
+// Relais TURN : quand les deux réseaux bloquent la liaison directe (NAT des réseaux mobiles, Wi-Fi d'entreprise), WebRTC
+// passe par un relais. Celui de PeerJS (turn:*.turn.peerjs.com:3478) n'existe qu'en UDP et ne répond souvent pas ; un relais
+// en TCP / TLS sur le port 443 passe presque partout. Il faut un compte (Metered, Cloudflare…) : l'utilisateur colle une fois
+// l'adresse de ses identifiants (ou la liste JSON des serveurs) dans « Relais réseau ». Un seul des deux joueurs suffit.
+const PEERJS_ICE = [{ urls: "stun:stun.l.google.com:19302" },
+  { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" }];
+const relayGet = () => (store.get("rbt-relay") || "").trim();
+function relayParse(t) {   // liste de serveurs ICE, ou null si t est une adresse https:// (à télécharger)
+  if (/^https:\/\//i.test(t)) return null;
+  let v; try { v = JSON.parse(t); } catch (e) { throw new Error("ni une adresse https:// ni du JSON valide"); }
+  const a = Array.isArray(v) ? v : v && (v.iceServers || (v.urls ? [v] : null));
+  if (!Array.isArray(a) || !a.length || !a.every(x => x && x.urls)) throw new Error("JSON sans serveurs (champ urls attendu)");
+  return a;
+}
+async function relayServers(t) {
+  let a = relayParse(t);
+  if (!a) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(t, { signal: ctl.signal }); if (!r.ok) throw new Error("HTTP " + r.status); a = relayParse(JSON.stringify(await r.json())); }
+    finally { clearTimeout(to); }
+  }
+  return a;
+}
+async function peerOpts() {
   const m = /[?&]peer=([^&#]+)/.exec(location.search);
-  if (!m) return { debug: 0 };   // serveur public de mise en relation 0.peerjs.com
-  const [host, port] = decodeURIComponent(m[1]).split(":");
-  return { host, port: +port || 9000, path: "/myapp", secure: false, debug: 0 };
+  let o = { debug: 0 };   // serveur public de mise en relation 0.peerjs.com
+  if (m) { const [host, port] = decodeURIComponent(m[1]).split(":"); o = { host, port: +port || 9000, path: "/myapp", secure: false, debug: 0 }; }
+  const t = relayGet();
+  if (!t) { diag("relais : aucun (relais UDP de PeerJS seulement)"); return o; }
+  try {
+    const a = await relayServers(t);
+    diag("relais : " + a.length + " serveur(s) ajouté(s) (" + a.flatMap(x => [].concat(x.urls)).map(u => u.split("?")[0].split(":")[0] + (/transport=tcp/.test(u) ? "/tcp" : "")).join(", ") + ")");
+    return { ...o, config: { iceServers: [...PEERJS_ICE, ...a], sdpSemantics: "unified-plan" } };
+  } catch (e) { diag("relais : inutilisable (" + errTxt(e) + "), connexion sans lui"); return o; }
+}
+// Test du relais : une connexion WebRTC forcée à passer par le relais doit obtenir une adresse « relay ».
+async function relayTest(t) {
+  const a = await relayServers(t);
+  const pc = new RTCPeerConnection({ iceServers: a, iceTransportPolicy: "relay" });
+  try {
+    pc.createDataChannel("t");
+    const got = new Promise(res => { const to = setTimeout(() => res(null), 10000);
+      pc.onicecandidate = e => { if (e.candidate && / typ relay /.test(e.candidate.candidate)) { clearTimeout(to); res(e.candidate.candidate); } else if (!e.candidate) { clearTimeout(to); res(null); } }; });
+    await pc.setLocalDescription(await pc.createOffer());
+    const c = await got;
+    if (!c) throw new Error("aucune adresse de relais obtenue en 10 s (identifiants refusés ou serveur injoignable)");
+    return / (udp|tcp) /i.exec(c)[1].toUpperCase();
+  } finally { pc.close(); }
 }
 const newCode = () => Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join("");
 const cleanCode = s => { const t = String(s || "").trim(), m = /room=([A-Za-z0-9]+)/i.exec(t); return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); };
@@ -3626,6 +3669,11 @@ function friendHTML(back) {
       <label class="fl" for="dDeck">Ton deck<select id="dDeck">${deckOptions(dk)}</select></label></div>
     ${room}
     <div class="mstat ${st[1]}" id="duelStat" aria-live="polite">${esc(st[0])}</div>
+    <details class="small diag" id="relayBox"><summary>${relayGet() ? "Relais réseau (configuré)" : "Relais réseau (si vous n'êtes pas sur le même réseau)"}</summary>
+      <div>Sans relais, deux appareils sur des réseaux différents (4G, Wi-Fi d'entreprise) ne se relient souvent pas. Colle ici l'adresse des identifiants TURN de ton compte relais (ex. Metered : <code>https://…metered.live/api/v1/turn/credentials?apiKey=…</code>) ou la liste JSON des serveurs. Enregistré sur cet appareil ; un seul des deux joueurs suffit.</div>
+      <textarea id="dRelay" rows="3" spellcheck="false" autocomplete="off" aria-label="Relais TURN">${esc(relayGet())}</textarea>
+      <div class="acts"><button id="bRelaySave">Enregistrer et tester le relais</button><button id="bRelayDel">Effacer</button></div>
+      <div class="mstat" id="relayStat" aria-live="polite"></div></details>
     <details class="small diag"><summary>Journal de connexion</summary><pre id="duelDiag">${esc(DIAG.join("\n"))}</pre>
       <button id="bDiag">Copier le diagnostic</button></details>
     <div class="fgrid"${room ? " hidden" : ""}>
@@ -3641,6 +3689,16 @@ function friendWire() {
   if (!CAT && T) { loadCatalog().then(() => { if (MENUV === "friend" && !$("menu").hidden) { const v = $("dName") && $("dName").value, c = $("dCode") && $("dCode").value; menuRender("friend"); if (v && $("dName")) $("dName").value = v; if (c && $("dCode")) $("dCode").value = c; } }); }
   const bd = $("bDiag");
   if (bd) bd.onclick = () => { const t = diagText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Diagnostic copié : colle-le à Claude."), () => { const pre = $("duelDiag"); if (pre) { pre.textContent = t; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } toast("Copie refusée : le texte est sélectionné, copie-le à la main."); }); };
+  const rs = (t, c = "") => { const e = $("relayStat"); if (e) { e.className = "mstat " + c; e.textContent = t; } };
+  if ($("bRelaySave")) $("bRelaySave").onclick = async () => {
+    const t = $("dRelay").value.trim();
+    if (!t) return rs("Colle d'abord l'adresse ou le JSON du relais.", "err");
+    try { relayParse(t); } catch (e) { return rs("Format refusé : " + errTxt(e) + ".", "err"); }
+    store.set("rbt-relay", t); rs("Enregistré. Test du relais…");
+    try { const via = await relayTest(t); diag("relais : test réussi (" + via + ")"); rs("Relais OK (" + via + ") : il sera utilisé à la prochaine room.", "ok"); }
+    catch (e) { diag("relais : test échoué : " + errTxt(e)); rs("Enregistré, mais le test échoue : " + errTxt(e) + ".", "err"); }
+  };
+  if ($("bRelayDel")) $("bRelayDel").onclick = () => { store.set("rbt-relay", ""); $("dRelay").value = ""; rs("Relais effacé.", "ok"); };
   const nm = $("dName"), dk = $("dDeck");
   if (dk && dk.selectedOptions[0] && dk.selectedOptions[0].disabled) dk.value = "akali-g2";
   if (nm) nm.onchange = () => store.set("rbt-pseudo", nm.value.trim());
@@ -3688,8 +3746,9 @@ async function duelCreate() {
   duelStat("Ouverture de la room…");
   hostPeer(0);
 }
-function hostPeer(tries) {
-  const d = DU, p = new Peer("rbl-" + d.code, peerOpts()); d.peer = p;
+async function hostPeer(tries) {
+  const d = DU, o = await peerOpts(); if (DU !== d) return;
+  const p = new Peer("rbl-" + d.code, o); d.peer = p;
   p.on("open", id => { if (DU !== d) return; diag("hôte : room ouverte (" + id + ")"); duelStat("Room ouverte : en attente de ton ami…", "ok"); if (MENUV === "friend" && !$("menu").hidden) menuRender("friend"); });
   p.on("connection", c => {
     if (DU !== d) return c.close();
@@ -3736,7 +3795,7 @@ const duelResumeMsg = () => ({ t: "resume", st: DU.st, decks: DU.decks, names: D
   game: DU.game && !DU.game.done ? { no: DU.game.no, args: DU.game.args, inputs: DU.game.inputs } : null });
 
 // ---------- invité : rejoindre (aussi après un rechargement : même jeton, gardé dans la session de l'onglet)
-function duelJoin(code, name, deck, token) {
+async function duelJoin(code, name, deck, token) {
   if (typeof Peer === "undefined") return duelStat("PeerJS n'a pas pu se charger (vendor/peerjs.min.js).", "err");
   const back = DU && DU.role === "guest" && DU.token === token ? DU : null;
   if (DU && !back) duelLeave();
@@ -3745,7 +3804,8 @@ function duelJoin(code, name, deck, token) {
   d.token = token; DU = d;
   sess.set("rbt-duel", JSON.stringify({ code, name, deck, token }));
   duelStat(`Connexion à la room ${code}…`);
-  const p = new Peer(peerOpts()); d.peer = p;
+  const o = await peerOpts(); if (DU !== d) return;
+  const p = new Peer(o); d.peer = p;
   p.on("open", () => {
     if (DU !== d) return;
     diag("invité : connecté au serveur, appel de la room " + code);
@@ -3759,7 +3819,8 @@ function duelJoin(code, name, deck, token) {
       if (DU !== d || d.conn === c || d.st) return;
       diag("invité : canal direct toujours fermé après 20 s");
       duelStat("La room est trouvée mais vos deux appareils n'arrivent pas à se relier directement (réseau qui bloque la connexion directe). "
-        + "Essayez tous les deux sur le même Wi-Fi, ou l'un en partage de connexion de l'autre, puis « Rejoindre » à nouveau.", "err");
+        + (relayGet() ? "Le relais configuré n'a pas suffi : touche « Enregistrer et tester le relais » dans « Relais réseau ». Sinon, essayez tous les deux sur le même Wi-Fi, puis « Rejoindre » à nouveau."
+          : "Solution durable : configure un relais dans « Relais réseau » (un seul de vous deux suffit). Sinon, essayez tous les deux sur le même Wi-Fi, ou l'un en partage de connexion de l'autre, puis « Rejoindre » à nouveau."), "err");
     }, 20000);
     c.on("open", () => {
       if (DU !== d) return; d.conn = c; netChip(); diag("invité : canal ouvert, envoi du hello");
