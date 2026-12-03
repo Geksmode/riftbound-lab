@@ -3671,7 +3671,7 @@ function friendHTML(back) {
     <div class="mstat ${st[1]}" id="duelStat" aria-live="polite">${esc(st[0])}</div>
     <details class="small diag" id="relayBox"><summary>${relayGet() ? "Relais réseau (configuré)" : "Relais réseau (si vous n'êtes pas sur le même réseau)"}</summary>
       <div>Sans relais, deux appareils sur des réseaux différents (4G, Wi-Fi d'entreprise) ne se relient souvent pas. Colle ici l'adresse des identifiants TURN de ton compte relais (ex. Metered : <code>https://…metered.live/api/v1/turn/credentials?apiKey=…</code>) ou la liste JSON des serveurs. Enregistré sur cet appareil ; un seul des deux joueurs suffit.</div>
-      <textarea id="dRelay" rows="3" spellcheck="false" autocomplete="off" aria-label="Relais TURN">${esc(relayGet())}</textarea>
+      <label class="fl" for="dRelay">Relais TURN</label><textarea id="dRelay" rows="3" spellcheck="false" autocomplete="off">${esc(relayGet())}</textarea>
       <div class="acts"><button id="bRelaySave">Enregistrer et tester le relais</button><button id="bRelayDel">Effacer</button></div>
       <div class="mstat" id="relayStat" aria-live="polite"></div></details>
     <details class="small diag"><summary>Journal de connexion</summary><pre id="duelDiag">${esc(DIAG.join("\n"))}</pre>

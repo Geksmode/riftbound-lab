@@ -12,7 +12,7 @@ const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW)
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
 const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8");
 // textes identiques en français et en anglais (mots du jeu, sigles)
-const OK = ["Mulligan", "Sideboard", "Battlefield", "Battlefields", "Combat", "Showdown", "Replay", "Room", "Duel", "Normal",
+const OK = ["https://…metered.live/api/v1/turn/credentials?apiKey=…", "Mulligan", "Sideboard", "Battlefield", "Battlefields", "Combat", "Showdown", "Replay", "Room", "Duel", "Normal",
   "Mode", "Volume", "Studio", "Zen", "Base", "Runes", "Rune", "Decks", "Deck", "Match", "Main Deck", "Chosen Champion", "Rune Pool",
   "Legend", "Champion", "Signature", "Unit", "Spell", "Gear", "Token", "Fury", "Calm", "Mind", "Body", "Chaos", "Order",
   "Accelerate", "Hidden", "Tank", "Backline", "Ganking", "Deflect", "Assault", "Shield", "Temporary", "Empower", "Flow", "Repeat",
