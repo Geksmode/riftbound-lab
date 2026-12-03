@@ -487,3 +487,6 @@ Réglage diagnostic `voit=1` (`ai.rs`, désactivé par défaut) et `niv8@réglag
 
 ## [2026-12-03] decision | Table : niveaux 9 et 10 sans simulation
 Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 paires, graines 4800000). Décision de l'utilisateur : seuls les niveaux 9 et 10 passent à horizon 0 (`level_opts`), 1 à 8 inchangés. Ordre niv9 > niv8 avec ce réglage non encore mesuré. (Claude, session locale)
+
+## [2026-12-03] resultat | Table : niv9 sans simulation contre niv8
+80 paires, graines 5000000 : 51,9 % ± 3,1, on ne sait pas si le niveau 9 reste plus fort que le 8 ; niv9 décide désormais un peu plus vite que niv8. Voir `docs/memoire/ia-niveaux.md`. (Claude, session locale)

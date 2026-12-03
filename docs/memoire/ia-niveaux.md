@@ -70,6 +70,8 @@ table (Akali, LeBlanc) ; le temps réel dans un navigateur et sur téléphone ; 
 
 **2026-12-03 : niveaux 9 et 10 sans simulation** (horizon 0 dans `level_opts`, décision de l'utilisateur) : niv8 sans
 simulation bat niv8 à 54,4 % ± 1,5 (deux `sprt`), 2,8 fois plus rapide ; avec tous les niveaux sans simulation, niv9 ne
-battait plus niv8 (48,1 % ± 2,4). Les temps par décision et la marche 9 contre 8 ci-dessus datent d'avant ce changement.
+battait plus niv8 (48,1 % ± 2,4). Après le changement (9 sans simulation, 8 avec) : niv9 contre niv8 **51,9 % ± 3,1**
+(80 paires, graines 5000000) : on ne sait pas si 9 reste plus fort ; niv9 est désormais un peu plus rapide que niv8
+(0,37 s contre 0,41 s par décision). Les temps et la marche 9 contre 8 ci-dessus datent d'avant ce changement.
 
 Related: [[riftbound-search-ai]], [[ia-sprt]], [[riftbound-training-table]].
