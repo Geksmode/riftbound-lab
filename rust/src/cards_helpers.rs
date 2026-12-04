@@ -1026,9 +1026,8 @@ pub fn empower_ability(cost: Cost, timing: &'static str, exhaust: bool) -> Map {
         let it = a[0].item();
         let src = g.it(it).src;
         let mut o = src.and_then(|s| g.obj(s));
-        let leg = g.p[g.it(it).ctrl].legend;
-        if o.is_none() && Some(g.o(leg).uid) == src {
-            o = Some(leg); // capacités de légende : item.src est l'uid de la légende
+        if o.is_none() {
+            o = g.item_legend(it); // capacités de légende : item.src est l'uid de la légende
         }
         if let Some(o) = o {
             g.empower(Some(o), None)?;

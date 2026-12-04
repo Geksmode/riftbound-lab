@@ -788,8 +788,9 @@ impl Game {
                 for r in self.p[tp].runes.clone() {
                     self.r_mut(r).exhausted = false;
                 }
-                let l = self.p[tp].legend;
-                self.set_exhausted(l, false);
+                for l in self.legends(tp) {
+                    self.set_exhausted(l, false);
+                }
                 self.stage = "beginning";
             }
             "beginning" => {

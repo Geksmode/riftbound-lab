@@ -1,7 +1,7 @@
 ---
 titre: État du travail
 resume: où en est le projet aujourd'hui, ce qui est fait, en cours, à faire
-maj: 2026-11-29
+maj: 2026-12-04
 sources: docs/REPRISE.md, git log, CI
 ---
 **Fait et vérifié**
@@ -40,7 +40,7 @@ sources: docs/REPRISE.md, git log, CI
 - **[Show Off] sur la table (2026-10-30)** : le joueur choisit la carte montrée (main ou en jeu) ou « Sans Show Off » ; avant, la page fusionnait ces choix. Vérifié par robot (`train/verif_showoff.mjs`), pas sur un vrai téléphone. Voir [radiance.md](radiance.md).
 - **Baron Nashor et Baron Pit (2026-10-19)** : modélisés. Les battlefields sont une liste de taille variable (`g.bfs`, `is_bf`, `g.bf_locs`) ; Nashor ajoute le jeton Baron Pit (3e battlefield, règle 187.9) et y entre (369.3) ; le point final par conquête exige alors les 3 battlefields marqués dans le tour (471.1.b.1), sinon on pioche. Unités vers le Baron Pit depuis n'importe où (sans Ganking). Les jetons ne peuvent plus être un battlefield de départ (Brush compris). Table et lecteur de replays : 3 battlefields côte à côte. Détail : `cardsets/NEEDS_chaos.md`, `NEEDS_battlefields.md`.
 - **Decks par défaut des 9 légendes de Radiance (2026-11-06)** : les 58 légendes ont un deck (listes des Showdowns Sacramento et Orlando, reconstituées par recherche web, doutes notés : `riftbound/decks/README.md`). 54 parties de contrôle, 0 erreur. Pas encore de plan par légende pour elles. Le tirage du mode `defaut` d'`exp_search.py` passe de 49 à 58 decks : chiffres d'avant non regroupables avec ceux d'après.
-- **Radiance (2026-10-19)** : 166 des 167 cartes de l'extension modélisées (Neeko bloquée), voir [radiance.md](radiance.md).
+- **Radiance (2026-10-19)** : 167 cartes de l'extension modélisées (Neeko depuis le 2026-12-04 : plusieurs légendes par joueur), voir [radiance.md](radiance.md).
 - Moteur (2026-10-07) : 917 cartes jouables sur 919 à cette date ; Baron Nashor et Baron Pit débloqués le 2026-10-19 (ci-dessus).
 - CI GitHub Actions sur `main` : tests et build de la table, tous verts ; publication sur Pages configurée (adresse attendue https://geksmode.github.io/riftbound-lab/, ouverture de la page **non vérifiée**).
 - Équipe d'agents en place ([equipe.md](equipe.md)).

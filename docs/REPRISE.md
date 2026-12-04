@@ -4,7 +4,7 @@ Ce document dit où en est le travail, ce qui restait lié à l'ancien compte Cl
 
 ## 1. État du travail
 - **Moteur** : Baron Nashor et le jeton Baron Pit sont modélisés depuis le 2026-10-19 (battlefields en liste de taille
-  variable : `is_bf`, `g.bf_locs`). Encore bloquées : Neeko, Blending In (voir `docs/wiki/pages/radiance.md`). Suite (au 2026-10-07, moteur Python) : `test_all.py` = 968/968 ; depuis le 2026-11-24 : `cd rust && cargo test --release`.
+  variable : `is_bf`, `g.bf_locs`). Neeko, Blending In modélisée le 2026-12-04 (voir `docs/wiki/pages/radiance.md`). Suite (au 2026-10-07, moteur Python) : `test_all.py` = 968/968 ; depuis le 2026-11-24 : `cd rust && cargo test --release`.
   Détails et décisions de règles par paquet : `riftbound/engine/cardsets/NEEDS_*.md`, guide `cardsets/GUIDE.md`.
 - **Table d'entraînement** : dernière version publiée = v12 (768 cartes jouables à ce moment). Le moteur du dépôt
   (917 cartes) **n'a pas encore été publié** dans la page : refaire `bash build.sh` puis publier (§3).

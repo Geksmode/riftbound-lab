@@ -196,6 +196,8 @@ pub const ASK_EN: &[(&str, &str)] = &[
     ("zed_discard", "Zed: which card do you discard?"),
     ("zilean_copy", "Zilean: play an extra copy of the token?"),
     ("deploy_location", "On which battlefield do you play this gear?"),
+    ("neeko_legend", "Neeko: which legend do you add to your Legend Zone?"),
+    ("which_legend", "Which legend?"),
     ("move_destination", "Move this unit to which other battlefield?"),
     ("disarm_target", "Disarm: which enemy unit do you weaken?"),
     ("token_swap", "Play a Mech token instead?"),

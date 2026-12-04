@@ -376,7 +376,10 @@ pub fn describe(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> S
         "act" => {
             let src = &l[1];
             let n = match src {
-                Value::Tuple(t) | Value::List(t) => g.p[t[1].int() as usize].legend_name.clone(),
+                Value::Tuple(t) | Value::List(t) => match t.get(2).and_then(|u| g.legend_by_uid(u.int() as u32)) {
+                    Some(l) => g.cname(l).to_string(), // légende ajoutée (Neeko)
+                    None => g.p[t[1].int() as usize].legend_name.clone(),
+                },
                 v => match uid_of(v).and_then(|u| g.obj(u)) {
                     Some(o) => g.cname(o).to_string(),
                     None => "?".into(),
@@ -543,6 +546,21 @@ pub fn snap(g: &mut Game) -> Json {
             "xp" => p.xp, "pe" => p.pool_e,
             "pp" => Json::Obj(pp.into_iter().map(|(k, v)| (k, Json::Int(v))).collect()), // Rune Pool : flottante
         });
+        if !p.extra_legends.is_empty() {
+            // légendes ajoutées par Neeko (107.4.d.1) : nom, épuisée, empowered, uid
+            let xl = Json::Arr(
+                p.extra_legends
+                    .iter()
+                    .map(|&l| {
+                        let o = g.o(l);
+                        jo! { "n" => g.cname(l), "x" => if o.exh { 1 } else { 0 }, "e" => if o.empowered { 1 } else { 0 }, "u" => o.uid }
+                    })
+                    .collect(),
+            );
+            if let Some(Json::Obj(v)) = pl.last_mut() {
+                v.push(("xleg".to_string(), xl));
+            }
+        }
     }
     st.set("p", Json::Arr(pl));
     // fd : la première carte cachée (anciens replays) ; fds : toutes, une par carte (Bandle Tree en autorise deux)

@@ -1410,9 +1410,11 @@ fn profiteer() -> Impl {
             let pid = ctrl(g_, it);
             let mut srcs: Vec<O> =
                 g_.board.iter().copied().filter(|&x| g_.o(x).ctrl == pid && g_.o(x).empowered).collect();
-            let leg = g_.p[pid].legend;
-            if g_.o(leg).empowered {
-                srcs.push(leg);
+            // ses légendes (plusieurs avec Neeko, 107.4.d.1)
+            for leg in g_.legends(pid) {
+                if g_.o(leg).empowered {
+                    srcs.push(leg);
+                }
             }
             if srcs.is_empty() {
                 return Ok(Value::Bool(false));
@@ -1432,7 +1434,7 @@ fn profiteer() -> Impl {
                 keys.push(vec![bk(g_.o(x).ctrl != pid), -value(g_, x)?]);
             }
             let dsts = sort_keyed(dsts, keys);
-            let legs: Vec<O> = g_.p.iter().map(|pl| pl.legend).filter(|&x| !g_.o(x).empowered).collect();
+            let legs: Vec<O> = g_.all_legends().into_iter().filter(|&x| !g_.o(x).empowered).collect();
             let lkeys = legs.iter().map(|&x| vec![bk(g_.o(x).owner != pid)]).collect();
             let legs = sort_keyed(legs, lkeys);
             let mut all: Vec<O> = dsts.iter().copied().filter(|&x| g_.o(x).ctrl == pid).collect();
@@ -1455,9 +1457,13 @@ fn profiteer() -> Impl {
                     return Ok(Value::Bool(false));
                 }
                 g_.add_target(it, d, Value::None);
-            } else {
+            } else if d == g_.p[g_.o(d).owner].legend {
                 let ow = g_.o(d).owner;
                 g_.it_mut(it).data.set("legend", ow);
+            } else {
+                // légende ajoutée par Neeko : visée par (uid, oid)
+                let r = g_.legend_ref(d);
+                g_.it_mut(it).data.set("xlegend", r);
             }
             g_.disempower(Some(s));
             Ok(Value::Bool(true))
@@ -1468,6 +1474,8 @@ fn profiteer() -> Impl {
                 g_.legal(it, 0)?
             } else if !g_.it(it).data.g("legend").is_none() {
                 Some(g_.p[g_.it(it).data.g("legend").int() as usize].legend)
+            } else if !g_.it(it).data.g("xlegend").is_none() {
+                g_.legend_of_ref(&g_.it(it).data.g("xlegend"))
             } else {
                 None
             };
@@ -3980,7 +3988,7 @@ mod avec_attrs {
                     .map(|&x| vec![bk(g_.o(x).ctrl != pid), bk(g_.spec(x).type_ != "Gear"), g_.o(x).uid as f64])
                     .collect();
                 let other = sort_keyed(other, okeys);
-                let legs: Vec<O> = g_.p.iter().map(|pl| pl.legend).filter(|&x| g_.exhausted(x)).collect();
+                let legs: Vec<O> = g_.all_legends().into_iter().filter(|&x| g_.exhausted(x)).collect();
                 let lkeys = legs.iter().map(|&x| vec![bk(g_.o(x).owner != pid)]).collect();
                 let legs = sort_keyed(legs, lkeys);
                 let er0: Vec<_> = g_.p[1 - pid].runes.iter().copied().filter(|&r| g_.r(r).exhausted).collect();
@@ -4015,7 +4023,9 @@ mod avec_attrs {
                 } else if g_.it(it).data.g("thing").truthy() {
                     match g_.it(it).data.g("thing").list()[1].clone() {
                         Value::Rune(r) => g_.r_mut(r).exhausted = false,
-                        Value::Obj(x) => g_.set_exhausted(x, false),
+                        // une légende (seul objet gardé ainsi) : encore dans sa Legend Zone (Neeko peut l'avoir
+                        // retirée)
+                        Value::Obj(x) if g_.o(x).zone == Some(Zone::Legend) => g_.set_exhausted(x, false),
                         _ => {}
                     }
                 }

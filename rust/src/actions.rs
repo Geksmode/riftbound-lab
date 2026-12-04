@@ -301,7 +301,8 @@ pub fn repeat_instances(g: &mut Game, pid: usize, card: O) -> Res<Vec<(Value, i6
 }
 
 fn doms_or_any(doms: &[String]) -> Req {
-    if doms.is_empty() {
+    if doms.iter().all(|d| d == "Colorless") {
+        // vide, ou Neutral (« Colorless » dans la base, 103.2.b.5)
         any_req()
     } else {
         doms.iter().cloned().collect()
@@ -1104,7 +1105,7 @@ pub fn play_options(g: &mut Game, pid: usize, closed: bool, showdown: bool, ever
 /// objets, texte copié). Les indices sont stables pour un état donné.
 pub fn abilities_of(g: &mut Game, obj: O) -> Res<Vec<Map>> {
     let leg = g.o(obj).zone == Some(Zone::Legend);
-    let im = if leg { g.impl_n(&g.p[g.o(obj).ctrl].legend_name) } else { g.impl_o(obj) };
+    let im = g.impl_o(obj);
     let mut out: Vec<Map> = im.map(|im| im.abilities.clone()).unwrap_or_default();
     if !leg && g.o(obj).attached_to.is_some() {
         // 434.1.e : une carte attachée a son texte de règles inactif tant qu'elle reste attachée
@@ -1139,10 +1140,29 @@ pub fn ability_options(g: &mut Game, pid: usize, closed: bool, showdown: bool, m
 
 fn ability_options_inner(g: &mut Game, pid: usize, closed: bool, showdown: bool, main: bool, every: bool) -> Res<Vec<Value>> {
     let mut opts = vec![];
-    let mut srcs: Vec<Option<O>> = g.board.iter().copied().filter(|&o| g.o(o).ctrl == pid).map(Some).collect();
-    srcs.push(None); // "legend"
-    for o in srcs {
-        let obj = o.unwrap_or(g.p[pid].legend);
+    let mut srcs: Vec<(Option<O>, O)> = g.board.iter().copied().filter(|&o| g.o(o).ctrl == pid).map(|o| (Some(o), o)).collect();
+    // ses légendes (107.4) : la Champion Legend, puis celles ajoutées (Neeko)
+    srcs.extend(g.legends(pid).into_iter().map(|l| (None, l)));
+    let prev_leg = g.leg_ctx;
+    let r = ability_options_srcs(g, pid, closed, showdown, main, every, srcs, &mut opts);
+    g.leg_ctx = prev_leg;
+    r?;
+    Ok(opts)
+}
+
+fn ability_options_srcs(
+    g: &mut Game,
+    pid: usize,
+    closed: bool,
+    showdown: bool,
+    main: bool,
+    every: bool,
+    srcs: Vec<(Option<O>, O)>,
+    opts: &mut Vec<Value>,
+) -> Res<()> {
+    for (o, obj) in srcs {
+        // texte d'une légende : « me » = cette légende (`cur_leg`)
+        g.leg_ctx = if o.is_none() { Some(obj) } else { None };
         for (i, ab) in abilities_of(g, obj)?.into_iter().enumerate() {
             let t = match ab.get("timing") {
                 None => "main".to_string(),
@@ -1182,7 +1202,9 @@ fn ability_options_inner(g: &mut Game, pid: usize, closed: bool, showdown: bool,
                 let (e, reqs) = ability_cost(g, pid, obj, &ab, &ch)?;
                 if g.can_pay(pid, e, &reqs, &crate::map! { kind = "ability", obj = obj }.into())? {
                     let src = match o {
-                        None => Value::Tuple(vec!["legend".into(), pid.into()]),
+                        None if obj == g.p[pid].legend => Value::Tuple(vec!["legend".into(), pid.into()]),
+                        // légende ajoutée : ('legend', pid, uid)
+                        None => Value::Tuple(vec!["legend".into(), pid.into(), g.o(obj).uid.into()]),
                         Some(o) => g.o(o).uid.into(),
                     };
                     opts.push(Value::Tuple(vec!["act".into(), src, i.into(), ch.into()]));
@@ -1190,7 +1212,7 @@ fn ability_options_inner(g: &mut Game, pid: usize, closed: bool, showdown: bool,
             }
         }
     }
-    Ok(opts)
+    Ok(())
 }
 
 /// `ability_cost(g, pid, obj, ab, ch)` : son coût, plus Deflect (809), puis les modificateurs (cost_mods 'ability').
@@ -1955,11 +1977,29 @@ pub fn attach(g: &mut Game, gear: O, unit: O) -> Res<()> {
 /// `activate(g, src, i, ch)` (376) : les capacités [Add] et Equip passent aussi par la chaîne. src : uid de l'objet
 /// (`Value::Int`) ou `('legend', pid)`.
 pub fn activate(g: &mut Game, src: &Value, i: usize, ch: Map) -> Res<()> {
+    // capacité d'une légende : « me » = cette légende pendant le paiement et la mise sur la chaîne (`cur_leg`)
+    let l = match src {
+        Value::Tuple(t) => {
+            let pid = t[1].int() as usize;
+            Some(match t.get(2) {
+                Some(u) => g.legend_by_uid(u.int() as u32).expect("légende absente"),
+                None => g.p[pid].legend,
+            })
+        }
+        _ => None,
+    };
+    g.with_leg(l, |g| activate_inner(g, src, i, ch))
+}
+
+fn activate_inner(g: &mut Game, src: &Value, i: usize, ch: Map) -> Res<()> {
     let mut ch = ch;
     let (pid, obj) = match src {
         Value::Tuple(t) => {
             let pid = t[1].int() as usize;
-            (pid, g.p[pid].legend)
+            match t.get(2) {
+                Some(u) => (pid, g.legend_by_uid(u.int() as u32).expect("légende absente")),
+                None => (pid, g.p[pid].legend),
+            }
         }
         v => {
             let o = g.obj(as_uid(v).unwrap()).expect("source de capacité absente");

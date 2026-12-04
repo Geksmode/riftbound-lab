@@ -806,6 +806,12 @@ fn jayce_choose(g: &mut Game, a: &[Value]) -> Res<Value> {
     if g.exhausted(g.p[pid].legend) {
         opts.push(pair("legend", pid.into()));
     }
+    // légendes ajoutées par Neeko (107.4.d.1) : (uid, oid)
+    for &l in &g.p[pid].extra_legends.clone() {
+        if g.exhausted(l) {
+            opts.push(pair("xlegend", g.legend_ref(l)));
+        }
+    }
     opts.extend(g.p[pid].runes.iter().filter(|&&r| g.r(r).exhausted).map(|&r| pair("rune", g.r(r).uid.into())));
     if opts.is_empty() {
         return Ok(false.into());
@@ -834,6 +840,10 @@ fn jayce_res(g: &mut Game, a: &[Value]) -> Res<Value> {
     } else if kind == "legend" {
         let leg = g.p[x.int() as usize].legend;
         g.set_exhausted(leg, false);
+    } else if kind == "xlegend" {
+        if let Some(leg) = g.legend_of_ref(&x) {
+            g.set_exhausted(leg, false);
+        }
     } else if let Some(r) = rune_of(g, x.int()) {
         if g.r(r).exhausted {
             g.r_mut(r).exhausted = false;
@@ -1991,7 +2001,7 @@ fn barrage_choices(g: &mut Game, a: &[Value]) -> Res<Value> {
 // Shock Blast — "[Action] This costs 2 energy less if you control something that's [Empowered]. Deal 4 to a unit at
 // a battlefield."
 fn empowered_any(g: &Game, pid: usize) -> bool {
-    g.o(g.p[pid].legend).empowered || g.board.iter().any(|&o| g.o(o).empowered && g.o(o).ctrl == pid)
+    g.legends(pid).iter().any(|&l| g.o(l).empowered) || g.board.iter().any(|&o| g.o(o).empowered && g.o(o).ctrl == pid)
 }
 
 // Singularity — "Deal 6 to each of up to two units."
@@ -2495,7 +2505,8 @@ enum AbId {
 
 fn heimer_others(g: &Game, src: O) -> Vec<(O, Option<&'static Impl>)> {
     let pid = g.o(src).ctrl;
-    let mut out = vec![(g.p[pid].legend, g.impl_n(&g.p[pid].legend_name))];
+    // toutes ses légendes (plusieurs avec Neeko, 107.4.d.1)
+    let mut out: Vec<(O, Option<&'static Impl>)> = g.legends(pid).into_iter().map(|l| (l, g.impl_o(l))).collect();
     for &x in &g.board {
         if x != src && g.o(x).ctrl == pid && matches!(ty(g, x), "Unit" | "Gear") && g.o(x).attached_to.is_none() {
             out.push((x, g.impl_o(x)));
@@ -2635,13 +2646,28 @@ pub fn register(r: &mut Registry) {
             if !g.exhausted(g.p[pid].legend) {
                 v.push(map! { bard = true }.into());
             }
+            // « exhaust your legend » ne cible pas (355.10.g) : avec plusieurs légendes (Neeko), le joueur choisit
+            // laquelle en payant ; une légende ajoutée s'écrit par son uid
+            for &l in &g.p[pid].extra_legends.clone() {
+                if !g.exhausted(l) {
+                    v.push(map! { bard = g.o(l).uid }.into());
+                }
+            }
             Ok(Value::List(v))
         }),
         pay_extra: f("_bard.pay_extra", |g, a| {
             let (pid, ch) = (a[0].int() as usize, a[2].map());
-            if ch.g("bard").truthy() {
-                let leg = g.p[pid].legend;
-                g.set_exhausted(leg, true);
+            match ch.g("bard") {
+                Value::Int(u) => {
+                    if let Some(leg) = g.legend_by_uid(u as u32) {
+                        g.set_exhausted(leg, true);
+                    }
+                }
+                b if b.truthy() => {
+                    let leg = g.p[pid].legend;
+                    g.set_exhausted(leg, true);
+                }
+                _ => {}
             }
             Ok(Value::None)
         }),

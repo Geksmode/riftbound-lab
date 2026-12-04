@@ -405,13 +405,14 @@ impl Game {
         }
         let mut srcs: Vec<O> =
             self.board.iter().copied().filter(|&o| self.o(o).ctrl == pid && names.contains(self.cname(o))).collect();
-        let legend = self.p[pid].legend;
-        if names.contains(&self.p[pid].legend_name) {
-            srcs.push(legend);
+        for l in self.legends(pid) {
+            if names.contains(self.cname(l)) {
+                srcs.push(l);
+            }
         }
         let mut pairs = vec![];
         for o in srcs {
-            let im = if o != legend { self.impl_o(o) } else { self.impl_n(&self.p[pid].legend_name) }.unwrap();
+            let im = self.impl_o(o).unwrap();
             pairs.extend(im.add.iter().map(|ad| (o, ad.clone())));
         }
         if grants.is_some() {
@@ -966,7 +967,10 @@ impl Game {
 
     /// `power_reqs(card_domains, n)`
     pub fn power_reqs(&self, card_domains: &[String], n: usize) -> Vec<Req> {
-        let doms: Req = if card_domains.is_empty() { any_req() } else { card_domains.iter().cloned().collect() };
+        // 103.2.b.5 : une carte sans domaine (Neutral ; « Colorless » dans la base : Neeko) se paie avec un Power de
+        // n'importe quel domaine
+        let neutral = card_domains.iter().all(|d| d == "Colorless");
+        let doms: Req = if neutral { any_req() } else { card_domains.iter().cloned().collect() };
         vec![doms; n]
     }
 }

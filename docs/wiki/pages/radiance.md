@@ -55,8 +55,21 @@ d'après celles du 2026-07-16 ; seules les règles nouvelles utiles à Radiance 
   deck vide = rien de banni. Sur la table : pile « Bann. » (Banishment publique, 108.6.e) et carte BANNIE au bout de
   la main (2026-10-21, robot `train/verif_banish.mjs`).
 
-**Bloquée** : Neeko, Blending In (plusieurs légendes en jeu et choix à la construction du deck ; le moteur n'a
-qu'une légende par joueur) : `cardsets/NEEDS_radiance.md`.
+**Neeko, Blending In** (modélisée le 2026-12-04 ; Core Rules du 2026-10-09) :
+- Deck : avec Neeko dans le deck (ou le sideboard), 3 légendes en plus de la légende de départ, toutes de noms
+  différents (103.1), enregistrées avec la liste (`extra_legends`, section « Légendes de Neeko » à l'export). Éditeur :
+  3 listes à choisir sous la légende ; sans les 3, le deck est refusé. Neeko est Neutral (« Colorless ») : elle va dans
+  n'importe quel deck (103.2.b.5) et son Power se paie avec n'importe quelle rune (bug corrigé : le moteur exigeait une
+  rune « Colorless », introuvable, et Neeko n'était presque jamais jouable).
+- Jouée : elle choisit une des 3 légendes du deck de son **propriétaire** qui n'est pas déjà dans la Legend Zone de son
+  contrôleur, et l'ajoute à la Legend Zone de ce **contrôleur**, prête, non Champion (107.4.d.1). Quand cette Neeko
+  quitte le plateau, la légende va en Banishment (107.4.d.2) ; une nouvelle Neeko peut la ré-ajouter (nouvel objet).
+- Chaque légende ajoutée a toutes ses capacités : « [E] » incline **cette** légende, ses déclenchements partent, elle
+  est redressée à l'Awaken. « your legend » (non ciblé) : avec plusieurs légendes, on choisit à la résolution (355.10.g) ;
+  « a friendly legend » (ciblé, Royal Entourage...) : toutes sont des cibles.
+- Code : `Player.extra_legends`, `Game.cur_leg` (« me » d'une légende = celle qui agit), `pick_your_legend`.
+
+**Vérifié** (2026-12-04, Neeko) : `rust/tests/neeko.rs` (400 parties aléatoires, Neeko dans les deux decks : 2149 ajouts, 1040 retraits, 716 activations, 991 déclenchements ; invariants ci-dessus, même graine = même partie) ; fuzz 300 parties : 0 exception ; golden inchangé. Robot `train/verif_neeko.mjs` (souris et toucher simulé, 1400 et 393 px ; pas essayé sur un vrai téléphone) : éditeur, export/import, Neeko jouée contre l'IA, légende NEEKO affichée, son [E] touchable, partie finie. Retrait de la légende vu dans le moteur seulement, pas sur la table. L'IA n'a pas de plan pour choisir la légende.
 
 **Vérifié** (2026-10-19) : `cardsets/test_radiance.py` 181/181 sur le moteur Python (tests de scénario supprimés à la bascule du 2026-11-24, **non portés en Rust** ; le moteur Rust est vérifié par le différentiel et `rust/tests/golden.rs`) (au moins un test par carte, plus les mots-clés) ;
 `fuzz_cards 300 --module radiance` : 0 exception (144 cartes jouées au moins une fois). Robot `train/verif_deploy.mjs` (vérifié par robot, glisser à la souris et toucher simulé ;

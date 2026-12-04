@@ -1278,16 +1278,20 @@ fn entourage() -> Value {
         let choose = Value::func("_entourage.choose", |g, a| {
             let it = a[0].item();
             let c = ctrl(g, it);
-            let mut opts: Vec<(i64, usize, &str)> = vec![];
+            // « a legend » vise une légende (355.10.g) : chaque légende des deux Legend Zones (plusieurs avec Neeko) ;
+            // la Champion Legend s'écrit par son joueur (q), une légende ajoutée par (uid, oid) (`legend_ref`)
+            let mut opts: Vec<(i64, usize, usize, &str, Value)> = vec![];
             for q in [c, 1 - c] {
-                let leg = g.p[q].legend;
-                let (good, bad) = if q == c { ("ready", "exhaust") } else { ("exhaust", "ready") };
-                opts.push((if (good == "ready") == g.exhausted(leg) { 0 } else { 1 }, q, good));
-                opts.push((2, q, bad));
+                for (k, leg) in g.legends(q).into_iter().enumerate() {
+                    let lv = if k == 0 { Value::from(q) } else { g.legend_ref(leg) };
+                    let (good, bad) = if q == c { ("ready", "exhaust") } else { ("exhaust", "ready") };
+                    opts.push((if (good == "ready") == g.exhausted(leg) { 0 } else { 1 }, q, k, good, lv.clone()));
+                    opts.push((2, q, k, bad, lv));
+                }
             }
-            opts.sort();
+            opts.sort_by(|a, b| (a.0, a.1, a.2, a.3).cmp(&(b.0, b.1, b.2, b.3)));
             let vals: Vec<Value> =
-                opts.iter().map(|&(_, q, act)| Value::Tuple(vec![Value::from(q), Value::from(act)])).collect();
+                opts.iter().map(|(_, _, _, act, lv)| Value::Tuple(vec![lv.clone(), Value::from(*act)])).collect();
             let pick = g.ask(c, "entourage", vals, Map::new())?;
             let pv = pick.list();
             let (l, ac) = (pv[0].clone(), pv[1].clone());
@@ -1297,7 +1301,14 @@ fn entourage() -> Value {
         });
         let res = Value::func("_entourage.res", |g, a| {
             let it = a[0].item();
-            let leg = g.p[pid_of(&data(g, it, "leg"))].legend;
+            let lv = data(g, it, "leg");
+            let leg = match &lv {
+                Value::Tuple(_) | Value::List(_) => match g.legend_of_ref(&lv) {
+                    Some(l) => l,
+                    None => return none(), // la légende visée a quitté la Legend Zone
+                },
+                _ => g.p[pid_of(&lv)].legend,
+            };
             if data(g, it, "act").opt_str() == Some("ready") {
                 g.ready_obj(leg, None, None)?;
             } else {

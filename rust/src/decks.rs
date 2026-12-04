@@ -33,6 +33,7 @@ pub fn load(key: &str, battlefield: Option<&str>) -> LoadedDeck {
     let d = decks().get(key).unwrap_or_else(|| panic!("paquet inconnu : {key}"));
     let (mut legend, mut champion) = (None, None);
     let (mut main, mut runes, mut bfs, mut side) = (vec![], vec![], vec![], vec![]);
+    let mut extra = vec![];
     for c in d.get("cards").map(|c| c.arr()).unwrap_or(&[]) {
         let n = c
             .get("name_db")
@@ -49,13 +50,15 @@ pub fn load(key: &str, battlefield: Option<&str>) -> LoadedDeck {
             "runes" => runes.extend(std::iter::repeat_n(n.replace(" Rune", ""), q)),
             "battlefields" => bfs.push(n),
             "sideboard" => side.extend(std::iter::repeat_n(n, q)),
+            // 103.1 : légendes choisies à la construction (Neeko, Blending In)
+            "extra_legend" => extra.push(n),
             _ => {}
         }
     }
     let bf = battlefield.map(|b| b.to_string()).unwrap_or_else(|| bfs[0].clone());
     LoadedDeck {
         key: key.to_string(),
-        deck: DeckList { legend: legend.expect("paquet sans légende"), champion, main, runes, battlefield: bf },
+        deck: DeckList { legend: legend.expect("paquet sans légende"), champion, main, runes, battlefield: bf, extra_legends: extra },
         battlefields: bfs,
         sideboard: side,
     }

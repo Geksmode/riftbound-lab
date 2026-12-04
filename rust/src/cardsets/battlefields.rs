@@ -275,7 +275,8 @@ fn hall() -> Value {
         if ev == "conquer" && info.g("bf").int() as usize == b {
             let res = Value::func("res", |g_, a_| {
                 let c = g_.it(a_[0].item()).ctrl;
-                let leg = g_.p[c].legend;
+                // « your legend » ne cible pas : avec plusieurs légendes (Neeko), choisie à la résolution (355.10.g)
+                let leg = g_.pick_your_legend(c, Some(true))?;
                 g_.ready_obj(leg, None, None)?;
                 nil()
             });

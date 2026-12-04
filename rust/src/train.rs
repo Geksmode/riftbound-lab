@@ -548,6 +548,8 @@ pub struct TDeck {
     pub battlefield: String,
     pub sideboard: Vec<String>,
     pub key: String,
+    /// 103.1 : les 3 légendes choisies pour Neeko, Blending In (vide sinon)
+    pub extra_legends: Vec<String>,
 }
 
 impl TDeck {
@@ -558,6 +560,7 @@ impl TDeck {
             main: self.main.clone(),
             runes: self.runes.clone(),
             battlefield: self.battlefield.clone(),
+            extra_legends: self.extra_legends.clone(),
         }
     }
     pub fn with_bf(&self, bf: &str) -> TDeck {
@@ -571,6 +574,7 @@ impl TDeck {
             "legend" => self.legend.clone(), "champion" => self.champion.clone(), "main" => self.main.clone(),
             "runes" => self.runes.clone(), "battlefields" => self.battlefields.clone(), "sideboard" => self.sideboard.clone(),
             "battlefield" => self.battlefield.clone(), "key" => self.key.clone(),
+            "extra_legends" => self.extra_legends.clone(),
         }
     }
 }
@@ -586,6 +590,7 @@ pub fn tload(key: &str) -> TDeck {
         battlefield: l.deck.battlefield,
         sideboard: l.sideboard,
         key: l.key,
+        extra_legends: l.deck.extra_legends,
     }
 }
 
@@ -694,6 +699,7 @@ pub fn deck_arg(x: &Json, default: fn() -> TDeck) -> Result<TDeck, String> {
         battlefields: bfs,
         sideboard: strs(d.g("sideboard")),
         key: if name.truthy() { name.str().unwrap_or("perso").to_string() } else { "perso".into() },
+        extra_legends: names_of(&d, "extra_legends"),
     })
 }
 
@@ -1245,6 +1251,7 @@ fn export(d: &TDeck) -> Json {
         "legend" => d.legend.clone(), "champion" => d.champion.clone(), "main" => d.main.clone(),
         "runes" => d.runes.iter().map(|r| if r.ends_with(" Rune") { r.clone() } else { format!("{r} Rune") }).collect::<Vec<_>>(),
         "battlefields" => d.battlefields.clone(), "sideboard" => d.sideboard.clone(),
+        "extra_legends" => d.extra_legends.clone(),
     }
 }
 
@@ -1252,6 +1259,9 @@ fn export(d: &TDeck) -> Json {
 fn names_of(d: &Json, k: &str) -> Vec<String> {
     d.g(k).arr().iter().filter_map(|x| x.str().map(|s| s.to_string())).collect()
 }
+
+/// La carte qui demande des légendes en plus à la construction (103.1).
+pub const NEEKO: &str = "Neeko, Blending In";
 
 /// `validate(d)` : règles de construction (103) et cartes non modélisées. Renvoie la liste des problèmes (vide =
 /// jouable).
@@ -1340,7 +1350,8 @@ pub fn validate(d: &Json) -> Vec<String> {
                     format!("{n} can't go in the main deck{}", if ins { " or the sideboard" } else { "" }),
                 ));
             }
-            if !sp.domains.iter().all(|x| ident.contains(x)) {
+            // 103.2.b.5 : une carte sans domaine (Neutral, « Colorless » dans la base : Neeko) va dans tout deck
+            if !sp.domains.iter().all(|x| x == "Colorless" || ident.contains(x)) {
                 err.push(tr(format!("{n} est hors des domaines de la légende"), format!("{n} is outside the legend's domains")));
             }
             if sp.super_ == "Signature" && sp.tags.intersection(&ltags).next().is_none() {
@@ -1370,9 +1381,37 @@ pub fn validate(d: &Json) -> Vec<String> {
             err.push(tr(format!("{b} est un jeton : on ne peut pas commencer la partie avec"), format!("{b} is a token: you can't start the game with it")));
         }
     }
+    // 103.1 : « If Neeko is in your deck, choose 3 different legends in addition to your starting legend. (Different
+    // means none match names.) » ; choix fait à la construction (sideboard compris : il peut entrer en BO3).
+    let extra = names_of(d, "extra_legends");
+    let neeko = cnt.iter().any(|x| x.0 == NEEKO) || side.iter().any(|x| x == NEEKO);
+    if neeko {
+        let ux: BTreeSet<&String> = extra.iter().collect();
+        if extra.len() != 3 || ux.len() != 3 {
+            err.push(tr(
+                format!("{NEEKO} : choisis 3 légendes différentes en plus de ta légende ({}/3)", ux.len()),
+                format!("{NEEKO}: choose 3 different legends in addition to your legend ({}/3)", ux.len()),
+            ));
+        }
+        for x in &ux {
+            if !is_type(x, "Legend") {
+                err.push(tr(format!("{x} n'est pas une légende"), format!("{x} is not a legend")));
+            } else if lg.as_deref() == Some(x.as_str()) {
+                err.push(tr(format!("{x} est déjà ta légende de départ"), format!("{x} is already your starting legend")));
+            }
+        }
+    } else if !extra.is_empty() {
+        err.push(tr(
+            format!("⚠ légendes supplémentaires sans {NEEKO} : elles ne serviront pas"),
+            format!("⚠ extra legends without {NEEKO}: they won't be used"),
+        ));
+    }
     let mut every: BTreeSet<&String> = cnt.iter().map(|x| &x.0).chain(side.iter()).chain(bfs.iter()).collect();
     if let Some(l) = &lg {
         every.insert(l);
+    }
+    if neeko {
+        every.extend(extra.iter());
     }
     let todo: Vec<&str> = every.iter().filter(|n| s.contains_key(n.as_str()) && !modeled(n)).map(|n| n.as_str()).collect();
     if !todo.is_empty() {
@@ -2056,8 +2095,16 @@ fn alabel_try(g: &Game, ask: &Need, i: usize, o: &Value) -> Option<String> {
     }
     if k == "entourage" {
         let p = o.list();
-        let q = p.first()?.opt_int()?;
         let a = p.get(1)?.opt_str()?;
+        if let Value::Tuple(r) = p.first()? {
+            // légende ajoutée par Neeko : (uid, oid)
+            let l = src.legend_by_uid(r.first()?.int() as u32)?;
+            let mine = src.o(l).owner == me;
+            let n = src.cname(l);
+            let suffix = if mine { String::new() } else { tr(" (adverse)", " (opponent's)") };
+            return Some(format!("{} {n}{suffix}", word(a)));
+        }
+        let q = p.first()?.opt_int()?;
         return Some(format!(
             "{} {}",
             word(a),
@@ -2083,6 +2130,11 @@ fn alabel_try(g: &Game, ask: &Need, i: usize, o: &Value) -> Option<String> {
         return Some(parts.join(", "));
     }
     if (k == "mf_ready" || k == "ready_pick") && matches!(o, Value::Tuple(_)) {
+        if o.list().first()?.opt_str() == Some("xlegend") {
+            // légende ajoutée par Neeko : (uid, oid)
+            let l = src.legend_by_uid(o.list().get(1)?.list().first()?.int() as u32)?;
+            return Some(src.cname(l).to_string());
+        }
         return Some(olabel(g, src, false, o.list().get(1)?));
     }
     if k == "bard_move" {
@@ -2145,6 +2197,8 @@ fn src(a: &Value) -> Json {
     match l[0].str() {
         "play" | "hide" => val_json(&l[1]),
         "act" => match &l[1] {
+            // légende ajoutée par Neeko : son uid (la page la dessine avec cet uid, `xleg`)
+            Value::Tuple(t) | Value::List(t) if t.len() > 2 => val_json(&t[2]),
             Value::Tuple(_) | Value::List(_) => "legend".into(),
             v => val_json(v),
         },
@@ -2297,8 +2351,13 @@ fn act_label(g: &mut Game, a: &Value) -> String {
     let (obj, name, im) = match &l[1] {
         Value::Tuple(t) | Value::List(t) => {
             let p = t[1].int() as usize;
-            let n = g.p[p].legend_name.clone();
-            (Some(g.p[p].legend), n.clone(), impl_of(&n))
+            // ('legend', pid) : Champion Legend ; ('legend', pid, uid) : légende ajoutée (Neeko)
+            let lo = match t.get(2) {
+                Some(u) => g.legend_by_uid(u.int() as u32).unwrap_or(g.p[p].legend),
+                None => g.p[p].legend,
+            };
+            let n = g.cname(lo).to_string();
+            (Some(lo), n.clone(), impl_of(&n))
         }
         v => {
             let o = v.opt_int().and_then(|u| g.obj(u as u32));

@@ -70,6 +70,57 @@ impl Game {
         it
     }
 
+    /// Un déclenchement en attente : cibles, coût optionnel, « may », choix, coût, puis sur la chaîne.
+    fn flush_one(&mut self, pid: usize, it: ItemId) -> Res<()> {
+        let ch = self.it(it).data.g("_choose");
+        let name = self.it(it).name.clone();
+        let opts = ch.attr("options");
+        if !ch.is_none() && !opts.is_none() && !opts.call(self, &[it.into()])?.truthy() {
+            // aucune cible légale : la capacité est retirée (402.4), sans question « utiliser l'effet ? »
+            self.log(|| {
+                tr(
+                    format!("  {name} : aucune cible possible, l'effet ne s'applique pas"),
+                    format!("  {name}: no possible target, the effect doesn't apply"),
+                )
+            });
+            return Ok(());
+        }
+        let c = self.it(it).data.g("_cost");
+        let may = self.it(it).data.g("_may").truthy();
+        if !c.is_none() && may && !self.cost_payable(it, &c)? {
+            // coût optionnel impayable (Valley of Idols sans énergie) : ni question ni effet
+            let lab = if en() { c.attr("label_en") } else { Value::None };
+            let lab = if lab.truthy() { lab } else { c.attr("label") };
+            let lab = if lab.truthy() { lab.str().to_string() } else { tr("le coût", "the cost") };
+            self.log(|| {
+                tr(
+                    format!("  {name} : pas de quoi payer ({lab}), l'effet ne s'applique pas"),
+                    format!("  {name}: can't pay ({lab}), the effect doesn't apply"),
+                )
+            });
+            return Ok(());
+        }
+        if may && !self.ask(pid, "may", vec![true.into(), false.into()], crate::map! { item = it })?.truthy() {
+            return Ok(());
+        }
+        if !ch.is_none() && !ch.call(self, &[it.into()])?.truthy() {
+            return Ok(());
+        }
+        if !c.is_none() && !c.call(self, &[it.into()])?.truthy() {
+            self.log(|| {
+                tr(
+                    format!("  {name} : coût non payé, l'effet ne s'applique pas"),
+                    format!("  {name}: cost not paid, the effect doesn't apply"),
+                )
+            });
+            return Ok(());
+        }
+        self.chain.push(it);
+        self.log(|| format!("  trigger on chain: {name}"));
+        self.on_finalize(it)?;
+        Ok(())
+    }
+
     /// `flush_triggers` : met les déclenchements en attente sur la chaîne, joueur du tour d'abord (383.3.d.1).
     pub fn flush_triggers(&mut self) -> Res<()> {
         let q = std::mem::take(&mut self.trigq);
@@ -79,52 +130,9 @@ impl Game {
         for pid in [self.tp, 1 - self.tp] {
             let mine: Vec<ItemId> = q.iter().copied().filter(|&t| self.it(t).ctrl == pid).collect();
             for it in mine {
-                let ch = self.it(it).data.g("_choose");
-                let name = self.it(it).name.clone();
-                let opts = ch.attr("options");
-                if !ch.is_none() && !opts.is_none() && !opts.call(self, &[it.into()])?.truthy() {
-                    // aucune cible légale : la capacité est retirée (402.4), sans question « utiliser l'effet ? »
-                    self.log(|| {
-                        tr(
-                            format!("  {name} : aucune cible possible, l'effet ne s'applique pas"),
-                            format!("  {name}: no possible target, the effect doesn't apply"),
-                        )
-                    });
-                    continue;
-                }
-                let c = self.it(it).data.g("_cost");
-                let may = self.it(it).data.g("_may").truthy();
-                if !c.is_none() && may && !self.cost_payable(it, &c)? {
-                    // coût optionnel impayable (Valley of Idols sans énergie) : ni question ni effet
-                    let lab = if en() { c.attr("label_en") } else { Value::None };
-                    let lab = if lab.truthy() { lab } else { c.attr("label") };
-                    let lab = if lab.truthy() { lab.str().to_string() } else { tr("le coût", "the cost") };
-                    self.log(|| {
-                        tr(
-                            format!("  {name} : pas de quoi payer ({lab}), l'effet ne s'applique pas"),
-                            format!("  {name}: can't pay ({lab}), the effect doesn't apply"),
-                        )
-                    });
-                    continue;
-                }
-                if may && !self.ask(pid, "may", vec![true.into(), false.into()], crate::map! { item = it })?.truthy() {
-                    continue;
-                }
-                if !ch.is_none() && !ch.call(self, &[it.into()])?.truthy() {
-                    continue;
-                }
-                if !c.is_none() && !c.call(self, &[it.into()])?.truthy() {
-                    self.log(|| {
-                        tr(
-                            format!("  {name} : coût non payé, l'effet ne s'applique pas"),
-                            format!("  {name}: cost not paid, the effect doesn't apply"),
-                        )
-                    });
-                    continue;
-                }
-                self.chain.push(it);
-                self.log(|| format!("  trigger on chain: {name}"));
-                self.on_finalize(it)?;
+                // déclenchement d'une légende : « me » = cette légende (`cur_leg`) pour son choix et son coût
+                let l = self.item_legend(it);
+                self.with_leg(l, |g| g.flush_one(pid, it))?;
             }
         }
         if let Some(&top) = self.chain.last() {
@@ -250,10 +258,15 @@ impl Game {
             }
         }
         for pid in 0..2 {
-            let ln = self.p[pid].legend_name.clone();
-            if let Some(im) = self.impl_n(&ln) {
-                if !im.legend_event.is_none() {
-                    im.legend_event.call(self, &[pid.into(), evv.clone(), infov.clone()])?;
+            // chaque légende de la Legend Zone (107.4.d.1) ; « me » dans son texte = cette légende (`cur_leg`)
+            for l in self.legends(pid) {
+                if self.o(l).zone != Some(Zone::Legend) {
+                    continue;
+                }
+                if let Some(im) = self.impl_o(l) {
+                    if !im.legend_event.is_none() {
+                        self.with_leg(Some(l), |g| im.legend_event.call(g, &[pid.into(), evv.clone(), infov.clone()]))?;
+                    }
                 }
             }
         }
@@ -440,7 +453,9 @@ impl Game {
                 }
             } else {
                 let f = self.it(it).fn_.clone();
-                f.call(self, &[it.into()])?;
+                // item mis sur la chaîne par une légende (déclenchement, capacité) : « me » = cette légende
+                let l = self.item_legend(it);
+                self.with_leg(l, |g| f.call(g, &[it.into()]))?;
             }
             Ok(())
         })();

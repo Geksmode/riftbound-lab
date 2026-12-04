@@ -58,9 +58,9 @@ l'étiquette git `moteur-python-final`. Dans ce dossier restent les données (`r
   mots-clés dépendants (`kw_if`, `might_if`), auras (`aura_kw`, `aura_might`).
 - **Cartes « mots-clés seulement »** (texte = mots-clés + texte de rappel : unités vanilla, tokens Recruit/Sprite/
   Bird/Sand Soldier/Tentacle, Sunlit Guardian, Shen Kinkou...) : modélisées automatiquement (`cards::AUTO`).
-- **Lots de cartes** (`cardsets/`) : 1084 des 1086 cartes jouables (hors runes et tokens) sont modélisées, dont 166
-  des 167 de Radiance (`rust/src/cardsets/radiance.rs`, mots-clés des Core Rules du 2026-10-09 : Deploy, Disarm, Show Off,
-  jeton Bomb ; bloquées : Neeko, Blending In) ; Baron Nashor et le jeton Baron Pit (troisième battlefield,
+- **Lots de cartes** (`cardsets/`) : 1085 des 1086 cartes jouables (hors runes et tokens) sont modélisées, dont les 167
+  de Radiance (`rust/src/cardsets/radiance.rs`, mots-clés des Core Rules du 2026-10-09 : Deploy, Disarm, Show Off,
+  jeton Bomb ; Neeko, Blending In et plusieurs légendes par joueur depuis le 2026-12-04) ; Baron Nashor et le jeton Baron Pit (troisième battlefield,
   `Game.add_battlefield`, règles 187.9 et 471.1.b) ; crochets
   partagés (remplacements de mort, de point, de révélation, coûts alternatifs, permissions de jouer
   `play_perm`, capacités et [Add] donnés par d'autres objets, battlefield remplacé `replace_battlefield` — règle

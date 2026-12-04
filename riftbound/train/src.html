@@ -325,6 +325,8 @@ body.dkopen { overflow: hidden; }
 .dkst.ok { color: var(--akali); } .dkst.ko { color: #f0a35b; }
 .dkerr { margin: 0; padding-left: 18px; font-size: 12px; color: var(--ink-2); display: grid; gap: 2px; }
 .dkerr[hidden] { display: none; }
+.dkneeko { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line, #8884); border-radius: 8px; font-size: 13px; }
+.dkneeko select { width: 100%; }
 .dkact { display: flex; flex-wrap: wrap; gap: 6px; }
 .dkact button.main { background: #2a3b38; border-color: var(--akali); color: var(--akali); }
 .dkh { font-family: var(--f-display); font-size: 13.5px; color: var(--brass); margin-top: 8px; display: flex; gap: 6px; align-items: baseline; }
@@ -784,8 +786,9 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .zrow > .zone:nth-child(3) { grid-area: base; flex-wrap: nowrap; overflow: hidden; justify-content: safe center; container-type: inline-size; gap: 0; }
   .zrow > .zone:nth-child(3) > .slot ~ .slot { margin-left: min(6px, calc((100cqw - (var(--n) - var(--nx, 0)) * var(--cw) - var(--nx, 0) * var(--chh)) / max(1, var(--n) - 1))); }
   .zrow > .zone:nth-child(3) > .slot.geared ~ .slot.geared, .zrow > .zone:nth-child(3) > .slot ~ .slot.geared { margin-left: calc(var(--gn) * 16px + min(6px, calc((100cqw - (var(--n) - var(--nx, 0)) * var(--cw) - var(--nx, 0) * var(--chh)) / max(1, var(--n) - 1)))); }
-  .zone.legend { grid-area: leg; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; padding-bottom: 18px; --cw: 116px; --chh: 162px; }
-  .half.p1 .zone.legend { --cw: calc(92px * min(1, var(--cs, 1))); --chh: calc(128px * min(1, var(--cs, 1))); }   /* légende adverse : une seule rangée (150 px) */
+  /* --nl : cartes de la zone (champion, légende, légendes ajoutées par Neeko) ; au-delà de 2, elles rétrécissent */
+  .zone.legend { grid-area: leg; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; padding-bottom: 18px; --lf: min(1, 2.4 / var(--nl, 2)); --cw: calc(116px * var(--lf)); --chh: calc(162px * var(--lf)); }
+  .half.p1 .zone.legend { --cw: calc(92px * min(1, var(--cs, 1)) * var(--lf)); --chh: calc(128px * min(1, var(--cs, 1)) * var(--lf)); }   /* légende adverse : une seule rangée (150 px) */
   .zone.pile { grid-area: pile; flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px; }
   .zone.pile .who { flex: 1 1 auto; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .zone.pile .score { order: 2; font-size: 22px; padding: 2px 10px; flex: none; }
@@ -886,7 +889,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .zrow > .zone.pile { grid-area: pile; padding: 3px; gap: 2px; justify-content: space-between; }
   .zrow > .zone:nth-child(2) { grid-area: runes; flex-wrap: nowrap; align-items: center; gap: 3px; padding: 3px 6px; --rw: 22px; --rh: 30px; }
   .zrow > .zone:nth-child(3) { grid-area: base; flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-  .zone.legend { grid-area: leg; flex-wrap: nowrap; align-items: center; gap: 4px; --cw: 50px; --chh: 70px; }
+  .zone.legend { grid-area: leg; flex-wrap: nowrap; align-items: center; gap: 4px; --lf: min(1, 3 / var(--nl, 2)); --cw: calc(50px * var(--lf)); --chh: calc(70px * var(--lf)); }
   .rune, .runeslot { width: var(--rw); height: var(--rh); font-size: 9px; }
   .runeslot.x { width: var(--rh); height: var(--rw); }
   .res-line { margin-left: auto; font-size: 10px; white-space: nowrap; }
@@ -2063,7 +2066,9 @@ function rowHTML(st, pid, srcs) {
   const ready = p.runes.filter(r => !r.endsWith("x")).length;
   const base = p.base.map(u => unitCard(u, srcs)).join("") + p.gear.map(g => card(g.n, { p: vp(pid), x: g.x, uid: g.u, can: can(srcs, g.u) })).join("");
   const champ = p.champ.map((n, k) => { const u = pid === MEP && p.champu ? p.champu[k] : undefined; return card(n, { p: vp(pid), uid: u, can: u !== undefined && can(srcs, u), sel: u !== undefined && sel === String(u) }); }).join("");
-  const leg = champ + card(p.leg.n, { p: vp(pid), x: p.leg.x, tags: p.leg.e ? ["EMP"] : [], uid: pid === MEP ? "legend" : undefined, can: pid === MEP && srcs.has("legend"), sel: pid === MEP && sel === "legend" });
+  const leg = champ + card(p.leg.n, { p: vp(pid), x: p.leg.x, tags: p.leg.e ? ["EMP"] : [], uid: pid === MEP ? "legend" : undefined, can: pid === MEP && srcs.has("legend"), sel: pid === MEP && sel === "legend" })
+    // légendes ajoutées par Neeko, Blending In (107.4.d.1) : chacune avec son uid
+    + (p.xleg || []).map(l => card(l.n, { p: vp(pid), x: l.x, tags: l.e ? ["EMP", "NEEKO"] : ["NEEKO"], uid: pid === MEP ? l.u : undefined, can: pid === MEP && can(srcs, l.u), sel: pid === MEP && sel === String(l.u) })).join("");
   return `<div class="zrow">
     <div class="zone pile">
       <div class="who">${pid !== MEP ? esc(PN[pid]) : "Toi (" + esc(PN[pid]) + ")"}</div>
@@ -2076,7 +2081,7 @@ function rowHTML(st, pid, srcs) {
     <div class="zone zrunes" style="--n:${p.runes.length};--nx:${p.runes.length - ready}">${runes}<div class="res-line"><span>Prêtes <b>${ready}</b>/${p.runes.length}</span><span>Réserve ${p.rdeck}</span></div>${floatHTML(p)}<span class="label">Runes</span></div>
     <div class="zone zbase${BASEOPEN === pid && MOBILE.matches ? " open" : ""}" data-bz="${pid}" style="--n:${p.base.length + p.gear.length};--nx:${p.base.filter(u => u.x).length + p.gear.filter(g => g.x).length}" ${pid === MEP ? 'data-drop="base"' : ""}>${base}<span class="label">Base</span></div>
     ${BASEOPEN === pid && MOBILE.matches ? bheadHTML(pid, p.base.length + p.gear.length) : ""}
-    <div class="zone legend">${leg}<span class="label">Légende</span></div>
+    <div class="zone legend" style="--nl:${p.champ.length + 1 + (p.xleg || []).length}">${leg}<span class="label">Légende</span></div>
   </div>`;
 }
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(PN[pid])}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
@@ -3059,7 +3064,7 @@ let MYDECKS = {}, DK = null, DKF = { q: "", dom: [], type: "", set: "", cost: ""
 // Regroupement de la liste du deck (type, énergie, domaine), gardé dans le navigateur ; et état du deck au dernier
 // enregistrement / chargement (DKSNAP), pour prévenir avant d'écraser un deck modifié (Nouveau, Ouvrir, Importer).
 let DKG = ["e", "dom"].includes(store.get("rbt-dkgroup")) ? store.get("rbt-dkgroup") : "type", DKSNAP = "";
-const dkSig = d => d ? JSON.stringify([d.name || "", d.legend, d.champion, d.main, d.sideboard || {}, d.runes, d.battlefields]) : "";
+const dkSig = d => d ? JSON.stringify([d.name || "", d.legend, d.champion, d.main, d.sideboard || {}, d.runes, d.battlefields, d.xlegends || []]) : "";
 const dkMark = () => { DKSNAP = dkSig(DK); };
 const dkDirty = () => !!DK && dkSig(DK) !== DKSNAP;
 const dkLose = () => !dkDirty() || confirm("Ce deck a des modifications non enregistrées. Les abandonner ?");
@@ -3087,13 +3092,14 @@ function toEngine(d) {
   const main = []; for (const [n, q] of Object.entries(d.main)) for (let i = 0; i < q; i++) main.push(n);
   const runes = []; for (const [r, q] of Object.entries(d.runes)) for (let i = 0; i < q; i++) runes.push(r + " Rune");
   const sideboard = []; for (const [n, q] of Object.entries(d.sideboard || {})) for (let i = 0; i < q; i++) sideboard.push(n);
-  return { name: d.name, legend: d.legend, champion: d.champion, main, runes, battlefields: d.battlefields, sideboard };
+  return { name: d.name, legend: d.legend, champion: d.champion, main, runes, battlefields: d.battlefields, sideboard, extra_legends: [...(d.xlegends || [])] };
 }
 function fromEngine(x, name) {
   const d = { id: slug(name), name, legend: x.legend, champion: x.champion, main: {}, sideboard: {}, runes: {}, battlefields: [...(x.battlefields || [])].slice(0, 3) };
   for (const n of x.main) d.main[n] = (d.main[n] || 0) + 1;
   for (const n of x.sideboard || []) d.sideboard[n] = (d.sideboard[n] || 0) + 1;
   for (const r of x.runes) { const k = r.replace(" Rune", ""); d.runes[k] = (d.runes[k] || 0) + 1; }
+  if ((x.extra_legends || []).length) d.xlegends = [...x.extra_legends];
   return d;
 }
 const slug = s => (String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "deck").slice(0, 60);
@@ -3122,8 +3128,8 @@ function persist() { store.set("rbt-decks", JSON.stringify(MYDECKS)); }
 // restore ») : chaque « Enregistrer » qui change la liste garde la liste enregistrée, la plus récente d'abord, 30 au plus,
 // dans ce navigateur seulement (clé rbt-dkhist : { id du deck: [{ t: date, d: liste }] }).
 const DKH_MAX = 30, dkhAll = () => { try { return JSON.parse(store.get("rbt-dkhist") || "{}") || {}; } catch (e) { return {}; } };
-const dkhBody = d => ({ legend: d.legend || "", champion: d.champion || "", main: { ...d.main }, sideboard: { ...(d.sideboard || {}) }, runes: { ...d.runes }, battlefields: [...(d.battlefields || [])] });
-const dkhSig = b => JSON.stringify([b.legend, b.champion, ...[b.main, b.sideboard, b.runes].map(o => Object.keys(o).filter(k => o[k] > 0).sort().map(k => [k, o[k]])), [...b.battlefields].sort()]);
+const dkhBody = d => ({ legend: d.legend || "", champion: d.champion || "", main: { ...d.main }, sideboard: { ...(d.sideboard || {}) }, runes: { ...d.runes }, battlefields: [...(d.battlefields || [])], xlegends: [...(d.xlegends || [])] });
+const dkhSig = b => JSON.stringify([b.legend, b.champion, ...[b.main, b.sideboard, b.runes].map(o => Object.keys(o).filter(k => o[k] > 0).sort().map(k => [k, o[k]])), [...b.battlefields].sort(), [...(b.xlegends || [])].sort()]);
 function dkhPush(id, d, oldId) {
   const all = dkhAll();
   if (oldId && oldId !== id && all[oldId]) { all[id] = [...all[oldId], ...(all[id] || [])].slice(0, DKH_MAX); delete all[oldId]; }   // deck renommé : son historique le suit
@@ -3262,7 +3268,7 @@ function dkFiltered() {
     if (DKF.set && c.set !== DKF.set) return false;
     if (DKF.cost !== "" && (c.e === "" || c.e === undefined || ["Legend", "Battlefield", "Rune"].includes(c.t) || (DKF.cost === "7" ? +c.e < 7 : +c.e !== +DKF.cost))) return false;
     if (DKF.dom.length && !c.d.some(d => DKF.dom.includes(d))) return false;
-    if (DKF.mine && DK.legend && !["Legend", "Battlefield"].includes(c.t) && c.d.length && !c.d.every(d => id.includes(d))) return false;
+    if (DKF.mine && DK.legend && !["Legend", "Battlefield"].includes(c.t) && c.d.length && !c.d.every(d => d === "Colorless" || id.includes(d))) return false;   // Neutral (103.2.b.5)
     if (DKF.mine && DK.legend && c.s === "Signature" && !c.tg.some(t => ltags().includes(t))) return false;
     if (q && !(c.n.toLowerCase().includes(q) || c.tx.toLowerCase().includes(q) || c.tg.join(" ").toLowerCase().includes(q) || c.k.toLowerCase().includes(q))) return false;
     return true;
@@ -3458,6 +3464,7 @@ function dkRender() {
         <input id="dkName" placeholder="Nom du deck" value="${esc(DK.name)}">
         <div class="dkst ${ok ? "ok" : "ko"}">${ok ? "Deck jouable ✓" : "Pas encore jouable"}</div>
         <ul class="dkerr"${DKERR.length ? "" : " hidden"}>${DKERR.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+        ${dkNeekoHTML()}
         <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button><button id="dkHand">Tester la main</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
         <div class="dkvw" role="group" aria-label="Affichage du deck"><button id="dkVList" aria-pressed="${DKV === "list"}">Liste</button><button id="dkVImg" aria-pressed="${DKV === "img"}">Images</button><button id="dkVStat" aria-pressed="${DKV === "stats"}">Stats</button>${DKV === "img" ? `<button id="dkCatT" aria-pressed="${!DKCAT}">${DKCAT ? "Masquer le catalogue" : "Afficher le catalogue"}</button>` : ""}${DKV === "list" ? `<select id="dkGrp" aria-label="Grouper le deck">${[["type", "Groupes : type"], ["e", "Groupes : énergie"], ["dom", "Groupes : domaine"]].map(([v, l]) => `<option value="${v}"${DKG === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
         <div class="dklist">${DKV === "img" ? dkVisual() : DKV === "stats" ? dkStats() : dkList()}</div>
@@ -3470,6 +3477,7 @@ function dkRender() {
   for (const ty of ["wheel", "touchmove"]) V_.querySelector(".dkdeck").addEventListener(ty, () => { if (DKPOP) { Z.hidden = true; closeDkPop(); } }, { passive: true });
   if (DKPOP) dkPop();
   $("dkHand").onclick = () => htOpen();
+  for (const el of V_.querySelectorAll("[data-xleg]")) el.onchange = e => { const i = +el.dataset.xleg, x = [...(DK.xlegends || ["", "", ""])]; while (x.length < 3) x.push(""); x[i] = e.target.value; DK.xlegends = x; dkRender(); };
   if ($("dkVers")) $("dkVers").onclick = () => dkhOpen();
   $("dkVList").onclick = () => { DKV = "list"; store.set("rbt-dkview", DKV); DKPOP = null; dkRender(); };
   $("dkVImg").onclick = () => { DKV = "img"; store.set("rbt-dkview", DKV); dkRender(); };
@@ -3510,9 +3518,21 @@ function dkRender() {
     $("dkGo").onclick = () => { const r = importText($("dkTxt").value); closeModal(); if (r.miss.length) toast("Cartes inconnues : " + r.miss.slice(0, 4).join(", ") + (r.miss.length > 4 ? "…" : "")); else toast("Deck importé."); DK = r.deck; dkRender(); };
   };
 }
+// Neeko, Blending In (règle 103.1) : « If Neeko is in your deck, choose 3 different legends in addition to your
+// starting legend. » Le choix se fait à la construction du deck : 3 menus, sans la légende de départ ni de doublon.
+const NEEKO = "Neeko, Blending In";
+const hasNeeko = d => !!((d.main || {})[NEEKO] || (d.sideboard || {})[NEEKO] || d.champion === NEEKO);
+function dkNeekoHTML() {
+  if (!hasNeeko(DK)) return "";
+  const x = [...(DK.xlegends || [])]; while (x.length < 3) x.push("");
+  const legs = CAT.cards.filter(c => c.t === "Legend").map(c => c.n).sort();
+  const sel = i => `<select data-xleg="${i}" aria-label="Légende ${i + 1} de Neeko"><option value="">Légende ${i + 1}…</option>${legs.filter(n => n !== DK.legend && (n === x[i] || !x.includes(n))).map(n => `<option${n === x[i] ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  return `<div class="dkneeko"><b>Neeko : 3 légendes en plus</b><div class="small">Choisies à la construction du deck (règle 103.1). Quand tu joues Neeko, tu en ajoutes une à ta Legend Zone tant qu'elle reste en jeu.</div>${[0, 1, 2].map(sel).join("")}</div>`;
+}
 function exportText(d) {
   const L = [];
   if (d.legend) L.push("Légende :", "1 " + d.legend);
+  if ((d.xlegends || []).filter(Boolean).length) { L.push("Légendes de Neeko :"); for (const n of d.xlegends.filter(Boolean)) L.push("1 " + n); }
   if (d.champion) L.push("Champion :", "1 " + d.champion);
   L.push("Deck principal :"); for (const [n, q] of Object.entries(d.main).sort()) L.push(q + " " + n);
   L.push("Battlefields :"); for (const b of d.battlefields) L.push("1 " + b);
@@ -3528,11 +3548,13 @@ function importText(txt) {
     line = line.trim(); if (!line) continue;
     if (/^(champion|chosen champion)\s*:?$/i.test(line)) { sec = "champ"; continue; }
     if (/^side\s*-?\s*board\s*:?$/i.test(line)) { sec = "side"; continue; }
+    if (/^l[ée]gendes? de neeko\s*:?$/i.test(line)) { sec = "neeko"; continue; }
     if (/:$/.test(line) || /^#/.test(line)) { sec = ""; continue; }
     const m = line.match(/^(\d+)\s*x?\s+(.+)$/i); const q = m ? +m[1] : 1; let n = (m ? m[2] : line).trim();
     const c = by[n.toLowerCase()] || by[(n + " rune").toLowerCase()];
     if (!c) { miss.push(n); continue; }
-    if (c.t === "Legend") d.legend = c.n;
+    // la première légende est celle de départ ; les suivantes (ou la section « Légendes de Neeko ») : règle 103.1
+    if (c.t === "Legend") { if (sec === "neeko" || d.legend) { d.xlegends = [...(d.xlegends || []), c.n]; } else d.legend = c.n; }
     else if (c.t === "Battlefield") { if (!d.battlefields.includes(c.n) && d.battlefields.length < 3) d.battlefields.push(c.n); }
     else if (c.t === "Rune") d.runes[c.d[0]] = (d.runes[c.d[0]] || 0) + q;
     else if (sec === "champ") d.champion = c.n;

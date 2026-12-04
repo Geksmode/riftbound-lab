@@ -184,7 +184,7 @@ fn akali_retreat() -> Value {
         }
         g.move_(&[u], Loc::Base, Some(c), false)?;
         let me = src_obj(g, it); // "if I'm [Empowered]": the ability's source (Heimerdinger may have it)
-        let leg = me.unwrap_or(g.p[c].legend);
+        let leg = me.or_else(|| g.item_legend(it)).unwrap_or(g.cur_leg(c));
         if g.o(leg).empowered {
             g.ready_obj(u, None, None)?;
         }
@@ -218,7 +218,7 @@ fn akali_rogue_assassin() -> Impl {
         "resolve",
         Value::func("resolve", |g, a| {
             let c = ctrl(g, a[0].item());
-            let leg = g.p[c].legend;
+            let leg = g.cur_leg(c); // la légende dont c'est la capacité (Neeko : plusieurs légendes)
             g.empower(Some(leg), None)?;
             none()
         }),
@@ -268,7 +268,7 @@ fn leblanc_legend() -> Value {
         let cost = Value::func("cost", |g_, a| {
             let it = a[0].item();
             let c = ctrl(g_, it);
-            let leg = g_.p[c].legend;
+            let leg = g_.cur_leg(c); // « exhaust me » : cette légende (Neeko : plusieurs légendes)
             if g_.exhausted(leg) || g_.p[c].hand.is_empty() {
                 return Ok(false.into());
             }
@@ -297,7 +297,8 @@ fn leblanc_legend() -> Value {
             reflection(g_, c, Loc::Bf(bf), model)?;
             none()
         });
-        qt(g, pid, "LeBlanc, Deceiver", res, map! { bf = bf }, None, true, choose, cost);
+        let src = Some(g.o(g.cur_leg(pid)).uid); // source : cette légende (`item_legend`)
+        qt(g, pid, "LeBlanc, Deceiver", res, map! { bf = bf }, src, true, choose, cost);
         none()
     })
 }

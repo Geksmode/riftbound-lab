@@ -276,6 +276,13 @@ pub struct Player {
     pub pid: usize,
     pub legend_name: String,
     pub legend: O,
+    /// légendes ajoutées à la Legend Zone par un effet (107.4.d.1 : pas des Champion Legends), dans l'ordre d'ajout
+    pub extra_legends: Vec<O>,
+    /// légendes choisies à la construction du deck (103.1, Neeko, Blending In)
+    pub deck_legends: Vec<String>,
+    /// légendes ajoutées puis retirées de la Legend Zone (107.4.d.2) : un déclenchement déjà sur la chaîne garde sa
+    /// source
+    pub gone_legends: Vec<O>,
     pub deck: Vec<O>,
     pub champ: Vec<O>,
     pub hand: Vec<O>,
@@ -534,6 +541,8 @@ pub struct Game {
     pub history: Vec<Value>,
     pub dep_guard: BTreeSet<u32>,
     pub resolving: Option<ItemId>,
+    /// légende dont le texte s'exécute (déclenchement, capacité, item qu'elle a mis sur la chaîne) : `cur_leg`
+    pub leg_ctx: Option<O>,
     pub dying: Vec<O>,
     pub phase: Option<&'static str>,
     pub zone_listen: bool,
@@ -578,6 +587,8 @@ pub struct DeckList {
     pub main: Vec<String>,
     pub runes: Vec<String>,
     pub battlefield: String,
+    /// choix faits à la construction du deck (103.1) : les 3 légendes de Neeko, Blending In ; vide sinon
+    pub extra_legends: Vec<String>,
 }
 
 fn str_is(v: &Value, s: &str) -> bool {
@@ -634,6 +645,7 @@ impl Game {
             history: vec![],
             dep_guard: BTreeSet::new(),
             resolving: None,
+            leg_ctx: None,
             dying: vec![],
             phase: None,
             zone_listen: true,
@@ -725,6 +737,9 @@ impl Game {
             pid,
             legend_name: d.legend.clone(),
             legend,
+            extra_legends: vec![],
+            deck_legends: d.extra_legends.clone(),
+            gone_legends: vec![],
             deck,
             champ,
             hand: vec![],
@@ -996,6 +1011,78 @@ impl Game {
         impl_of(name)
     }
 
+    // ------------------------------------------------------------------ légendes (107.4)
+    /// Les légendes du joueur dans sa Legend Zone : sa Champion Legend, puis celles ajoutées par un effet (107.4.d.1).
+    pub fn legends(&self, pid: usize) -> Vec<O> {
+        let mut v = Vec::with_capacity(1 + self.p[pid].extra_legends.len());
+        v.push(self.p[pid].legend);
+        v.extend(self.p[pid].extra_legends.iter().copied());
+        v
+    }
+
+    /// Toutes les légendes en jeu, joueur 0 puis joueur 1 (ordre fixe).
+    pub fn all_legends(&self) -> Vec<O> {
+        (0..self.p.len()).flat_map(|pid| self.legends(pid)).collect()
+    }
+
+    /// La légende de cet uid (dans une Legend Zone, ou retirée de la Legend Zone : 107.4.d.2).
+    pub fn legend_by_uid(&self, uid: u32) -> Option<O> {
+        self.all_legends()
+            .into_iter()
+            .chain(self.p.iter().flat_map(|pl| pl.gone_legends.iter().copied()))
+            .find(|&o| self.o(o).uid == uid)
+    }
+
+    /// « me » pour le texte d'une légende du joueur pid : la légende dont le texte s'exécute (`leg_ctx`), sinon sa
+    /// Champion Legend (seule légende hors Neeko).
+    pub fn cur_leg(&self, pid: usize) -> O {
+        match self.leg_ctx {
+            Some(o) if self.o(o).owner == pid => o,
+            _ => self.p[pid].legend,
+        }
+    }
+
+    /// Exécute f avec `leg_ctx = o` (restauré après).
+    pub fn with_leg<T>(&mut self, o: Option<O>, f: impl FnOnce(&mut Game) -> T) -> T {
+        let prev = std::mem::replace(&mut self.leg_ctx, o);
+        let r = f(self);
+        self.leg_ctx = prev;
+        r
+    }
+
+    /// 355.10.g : « your legend » ne cible pas ; si le joueur contrôle plusieurs légendes, il en choisit une à la
+    /// résolution (question `which_legend`, celles qui conviennent à `want_exhausted` d'abord). Une seule : pas de
+    /// question.
+    pub fn pick_your_legend(&mut self, pid: usize, want_exhausted: Option<bool>) -> Res<O> {
+        let mut ls = self.legends(pid);
+        if ls.len() == 1 {
+            return Ok(ls[0]);
+        }
+        if let Some(e) = want_exhausted {
+            ls.sort_by_key(|&l| self.exhausted(l) != e); // tri stable
+        }
+        let v = self.ask(pid, "which_legend", ls.iter().map(|&l| Value::Obj(l)).collect(), Map::new())?;
+        Ok(v.obj())
+    }
+
+    /// Une légende visée, gardée par (uid, oid) dans les données d'un item.
+    pub fn legend_ref(&self, l: O) -> Value {
+        Value::Tuple(vec![self.o(l).uid.into(), self.o(l).oid.into()])
+    }
+
+    /// La légende visée par `legend_ref` si elle est encore dans une Legend Zone (sinon la cible est illégale).
+    pub fn legend_of_ref(&self, v: &Value) -> Option<O> {
+        let t = v.list();
+        let l = self.legend_by_uid(t[0].int() as u32)?;
+        (self.o(l).zone == Some(Zone::Legend) && self.o(l).oid == t[1].int()).then_some(l)
+    }
+
+    /// La légende source d'un item (uid de son `src`), s'il en a une.
+    pub fn item_legend(&self, it: ItemId) -> Option<O> {
+        let u = self.it(it).src?;
+        self.legend_by_uid(u)
+    }
+
     pub fn has_kw(&mut self, o: O, kw: &str) -> Res<bool> {
         Ok(self.kw_value(o, kw)? > 0)
     }
@@ -1112,9 +1199,9 @@ impl Game {
                 }
             }
         }
-        for pl in &self.p {
-            if names.contains(&pl.legend_name) {
-                out.push((Value::Obj(pl.legend), self.impl_n(&pl.legend_name).unwrap()));
+        for l in self.all_legends() {
+            if names.contains(self.cname(l)) {
+                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
             }
         }
         for b in &self.bfs {
@@ -1229,9 +1316,9 @@ impl Game {
                 out.push((Value::Obj(x), self.impl_o(x).unwrap()));
             }
         }
-        for pl in &self.p {
-            if names.contains(&pl.legend_name) {
-                out.push((Value::Obj(pl.legend), self.impl_n(&pl.legend_name).unwrap()));
+        for l in self.all_legends() {
+            if names.contains(self.cname(l)) {
+                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
             }
         }
         for b in &self.bfs {

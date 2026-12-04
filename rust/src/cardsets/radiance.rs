@@ -2062,20 +2062,40 @@ fn calm(r: &mut Registry) {
     // this turn.""
     r.card(Impl {
         on_play: on_play_fn("Heartening Soul.on_play", |g, o, _ctx| {
-            q0(
-                g,
-                o,
-                "Heartening Soul",
-                res_fn("_soul_ready", |g, it| {
+            // « ready a friendly legend » vise une légende (355.10.g) : avec plusieurs légendes (Neeko), elle est
+            // choisie quand le déclenchement va sur la chaîne, et doit encore être là à la résolution.
+            let c = g.o(o).ctrl;
+            let choose = if g.legends(c).len() > 1 {
+                bool_fn("_soul_choose", |g, it| {
                     let c = ctrl(g, it);
-                    let leg = g.p[c].legend;
-                    if g.exhausted(leg) {
-                        g.set_exhausted(leg, false);
-                        g.emit("ready", crate::map! { obj = leg, by = c })?;
+                    let mut ls = g.legends(c);
+                    ls.sort_by_key(|&l| !g.exhausted(l));
+                    let l = g.ask_obj(c, "which_legend", &ls, crate::map! { item = it })?.unwrap();
+                    let r = g.legend_ref(l);
+                    g.it_mut(it).data.set("leg", r);
+                    Ok(true)
+                })
+            } else {
+                Value::None
+            };
+            let res = res_fn("_soul_ready", |g, it| {
+                let c = ctrl(g, it);
+                let r = dg(g, it, "leg");
+                let leg = if r.is_none() {
+                    g.p[c].legend
+                } else {
+                    match g.legend_of_ref(&r) {
+                        Some(l) => l,
+                        None => return Ok(()), // la légende visée a quitté la Legend Zone
                     }
-                    Ok(())
-                }),
-            );
+                };
+                if g.exhausted(leg) {
+                    g.set_exhausted(leg, false);
+                    g.emit("ready", crate::map! { obj = leg, by = c })?;
+                }
+                Ok(())
+            });
+            q(g, o, "Heartening Soul", res, Map::new(), false, choose, Value::None);
             Ok(())
         }),
         hooks: mk(&[(
@@ -5366,12 +5386,12 @@ fn legends(r: &mut Registry) {
             let Some(dest) = g.o(x).loc.filter(|l| l.is_bf()) else { return Ok(()) };
             let can = Value::func("_jarvan_ex.can", |g, a| {
                 let c = ctrl(g, a[0].item());
-                let leg = g.p[c].legend;
+                let leg = g.cur_leg(c); // « exhaust me » : cette légende (Neeko : plusieurs légendes)
                 Ok(Value::Bool(!g.exhausted(leg) && g.can_pay(c, 0, &[any_req()], &Value::None)?))
             });
             let cost = Value::func_attrs("_jarvan_ex.cost", crate::map! { can = can }, |g, a| {
                 let c = ctrl(g, a[0].item());
-                let leg = g.p[c].legend;
+                let leg = g.cur_leg(c);
                 if g.exhausted(leg) || !g.can_pay(c, 0, &[any_req()], &Value::None)? {
                     return Ok(Value::Bool(false));
                 }
@@ -5392,12 +5412,13 @@ fn legends(r: &mut Registry) {
                 Ok(friends(g, c, false, None)?.into_iter().filter(|&u| g.o(u).loc != Some(dest)).collect())
             });
             let pred = pred_fn("_jarvan_ex.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it)));
+            let src = Some(g.o(g.cur_leg(pid)).uid); // source : cette légende (`item_legend`)
             g.queue_trigger(
                 pid,
                 "Jarvan IV, Exemplar of Demacia",
                 res,
                 Map::new(),
-                None,
+                src,
                 true,
                 trig_target(opts, pred, "target", false, true),
                 cost,
@@ -5707,8 +5728,106 @@ fn battlefields(r: &mut Registry) {
         ..imp("Ruined Monastery")
     });
 
-    // Neeko, Blending In : non modélisée (plusieurs légendes dans la Legend Zone, choix à la construction du deck) :
-    // NEEDS_radiance.md.
+    // Neeko, Blending In — "If Neeko is in your deck, choose 3 different legends in addition to your starting legend.
+    // (Different means none match names.) When you play me, choose one of those legends and add it to your Legend Zone
+    // while I'm on the board."
+    // Les 3 légendes sont choisies à la construction du deck (103.1 : `DeckList.extra_legends`, contrôlées par
+    // `train::validate`). La légende ajoutée n'est pas une Champion Legend (107.4.d.1) : elle agit sur son propre objet
+    // (`Game::cur_leg`). « while I'm on the board » est une durée, pas un déclenchement : quand Neeko quitte le plateau
+    // la légende est retirée tout de suite (107.4.d.2 : elle ne peut exister qu'en Legend Zone ou en Banishment, elle
+    // va donc en Banishment, sans évènement de bannissement). Un autre Neeko peut la rajouter plus tard ; une légende
+    // déjà dans ta Legend Zone ne peut pas être ajoutée une seconde fois (c'est la même carte).
+    r.card(Impl {
+        on_play: on_play_fn("Neeko, Blending In.on_play", |g, o, _ctx| {
+            let res = res_fn("_neeko_res", |g, it| {
+                // « while I'm on the board » : si Neeko n'y est plus à la résolution, la durée est déjà finie
+                let Some(n) = me(g, it) else { return Ok(()) };
+                neeko_add(g, n)
+            });
+            q0(g, o, "Neeko, Blending In", res);
+            Ok(())
+        }),
+        on_leave: Value::func("_neeko_leave", |g, a| {
+            let info = ctx_of(&a[1]);
+            let lb = info.g("info").map().clone();
+            neeko_remove(g, lb.g("uid").int(), lb.g("oid").int());
+            Ok(Value::None)
+        }),
+        ..imp("Neeko, Blending In")
+    });
+}
+
+/// Neeko : choisit une des légendes du deck de son propriétaire (103.1) qui n'est pas déjà dans la Legend Zone de son
+/// contrôleur et l'y ajoute, liée à cette incarnation de Neeko (uid, oid).
+fn neeko_add(g: &mut Game, n: O) -> Res<()> {
+    let (c, owner) = (g.o(n).ctrl, g.o(n).owner);
+    let here: Vec<String> = g.legends(c).iter().map(|&l| g.cname(l).to_string()).collect();
+    let names: Vec<String> = g.p[owner].deck_legends.iter().filter(|x| !here.contains(x)).cloned().collect();
+    if names.is_empty() {
+        return Ok(()); // 055 : rien de possible
+    }
+    let pick = g.ask(c, "neeko_legend", names.iter().map(|x| Value::from(x.as_str())).collect(), Map::new())?;
+    let name = pick.str().to_string();
+    // la même carte si elle a déjà servi (en Banishment), sinon un nouvel objet
+    let old = g.p.iter().flat_map(|pl| pl.gone_legends.iter().copied()).find(|&l| g.o(l).name == name && g.o(l).attrs.g("neeko_owner") == Value::from(owner));
+    let l = match old {
+        Some(l) => {
+            for pl in g.p.iter_mut() {
+                pl.gone_legends.retain(|&x| x != l);
+                pl.banish.retain(|&x| x != l);
+            }
+            l
+        }
+        None => {
+            let l = g.new_obj(&name, c, false);
+            g.o_mut(l).attrs.set("neeko_owner", owner);
+            l
+        }
+    };
+    {
+        let ob = g.o_mut(l);
+        ob.owner = c;
+        ob.ctrl = c;
+        ob.zone = Some(Zone::Legend);
+        ob.exh = false;
+        ob.empowered = false;
+        ob.oid += 1;
+    }
+    let (nu, no) = (g.o(n).uid, g.o(n).oid);
+    g.o_mut(l).attrs.set("neeko_uid", nu);
+    g.o_mut(l).attrs.set("neeko_oid", no);
+    g.p[c].extra_legends.push(l);
+    g.log(|| format!("  {name} added to P{c}'s Legend Zone (Neeko)"));
+    Ok(())
+}
+
+/// Neeko quitte le plateau : la légende qu'elle a ajoutée quitte la Legend Zone (107.4.d.2), vers la Banishment.
+fn neeko_remove(g: &mut Game, uid: i64, oid: i64) {
+    for pid in 0..g.p.len() {
+        let found: Vec<O> = g.p[pid]
+            .extra_legends
+            .iter()
+            .copied()
+            .filter(|&l| g.o(l).attrs.g("neeko_uid") == Value::from(uid) && g.o(l).attrs.g("neeko_oid") == Value::from(oid))
+            .collect();
+        for l in found {
+            g.p[pid].extra_legends.retain(|&x| x != l);
+            let name = g.cname(l).to_string();
+            let owner = g.o(l).attrs.g("neeko_owner").int() as usize;
+            {
+                let ob = g.o_mut(l);
+                ob.zone = Some(Zone::Banish);
+                ob.exh = false;
+                ob.empowered = false;
+                ob.oid += 1;
+            }
+            g.o_mut(l).owner = owner;
+            g.o_mut(l).ctrl = owner;
+            g.p[owner].banish.push(l);
+            g.p[pid].gone_legends.push(l);
+            g.log(|| format!("  {name} leaves P{pid}'s Legend Zone (Neeko left the board)"));
+        }
+    }
 }
 
 /// Enregistre les cartes du module, dans l'ordre de `radiance.py`.
@@ -5744,6 +5863,8 @@ pub fn register(r: &mut Registry) {
         ("chrono_order", "Quelle unité rejouer maintenant ?"),
         ("orianna_gear", "Quel équipement devient une unité ?"),
         ("ball_mode", "The Ball : quel effet ?"),
+        ("neeko_legend", "Neeko : quelle légende ajouter à ta Legend Zone ?"),
+        ("which_legend", "Quelle légende ?"),
     ]);
     // Staunch Survivor — "[Assault 2], [Shield 2]" (seulement des mots-clés, mais la virgule la tient hors de
     // cards.auto_keywords)

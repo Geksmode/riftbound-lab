@@ -85,9 +85,10 @@ fn tgs(g: &Game, us: &[O]) -> Value {
     maps(tg_choices(g, us))
 }
 
-/// `_leg(g, pid)`
+/// `_leg(g, pid)` : « me » dans le texte d'une légende du joueur pid : la légende dont le texte s'exécute
+/// (`Game::cur_leg` ; plusieurs légendes avec Neeko, 107.4.d.1), sinon sa Champion Legend.
 fn leg(g: &Game, pid: usize) -> O {
-    g.p[pid].legend
+    g.cur_leg(pid)
 }
 
 fn leg_uid(g: &Game, pid: usize) -> Option<u32> {
@@ -1225,7 +1226,7 @@ fn sett_rep() -> Value {
             return nil();
         }
         let cost = Value::func("cost", move |g_, _a| {
-            let l = leg(g_, pid);
+            let l = src; // cette légende (le crochet est appelé hors de `cur_leg`)
             if g_.exhausted(l) || !g_.pay(pid, 0, &[any_req()], &Value::None)? {
                 return Ok(false.into());
             }

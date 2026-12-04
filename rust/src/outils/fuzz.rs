@@ -72,6 +72,18 @@ pub fn build(base_key: &str, names: &[String], rng: &mut crate::pyrandom::PyRand
             d.runes[i] = doms[i % doms.len()].to_string();
         }
     }
+    // Neeko, Blending In (103.1) : 3 légendes différentes de celle de départ, tirées au hasard (seulement si Neeko
+    // est dans le paquet : les autres parties ne changent pas)
+    if d.main.iter().any(|n| n == crate::train::NEEKO) && d.extra_legends.is_empty() {
+        let mut legs: Vec<&String> =
+            specs().iter().filter(|(n, sp)| sp.type_ == "Legend" && **n != d.legend && registry().impls.contains_key(*n)).map(|(n, _)| n).collect();
+        legs.sort();
+        for _ in 0..3 {
+            let k = rng.choice(&legs).to_string();
+            legs.retain(|x| **x != k);
+            d.extra_legends.push(k);
+        }
+    }
     d
 }
 
