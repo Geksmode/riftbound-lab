@@ -7,7 +7,7 @@
 # record: 2-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAUYAQAAIBAAAAOAADAMAAADA5XEAQCBIAMMAQMADLAQCAGAADDGIQDFIBAMCAAAUAAGLACAQFABUHEAIGABVAIAIAACVAEAQDACEADDABAQCABDYBSEA3SAOWAEBAMAANTUAQCAIFAAHQCAQFABSWMAQCAAABNOYBAECAAHABAQAJCAI&name=Nizmosity+%C2%B7+LDXP+Sacramento+-+Nexus+Night+Constructed&event=ldxp-sacramento-nexus-night-constructed&rank=19
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Pyke, Bloodharbor Ripper
 [champion]

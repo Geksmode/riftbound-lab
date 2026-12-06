@@ -652,6 +652,11 @@ fn plan_for(legend: &str) -> Arc<dyn Plan> {
     if legend.starts_with("LeBlanc") {
         return plans::plans("Hook tempo").unwrap();
     }
+    // Légendes méta d'après ban (2026-12-06) : plan par légende, gardé par deux tests séquentiels en mode `meta`
+    // (52,9 % ± 1,1 sur 504 paires, graines 12100000 ; 53,0 % ± 1,1 sur 448 paires, graines 12200000).
+    if crate::plans_legendes::META.contains(&legend) {
+        return Arc::new(crate::plans_legendes::LegendPlan::new(legend));
+    }
     Arc::new(NoPlan)
 }
 

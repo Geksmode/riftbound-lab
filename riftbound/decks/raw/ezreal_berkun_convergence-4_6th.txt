@@ -7,7 +7,7 @@
 # record: 6-1-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAABM2MAIAAABQGAAAL6UQDNIBAMBQARSQRQAQGBAAJGFADFQBAMBAAADUXIAQEBAAPGAACAIGABSQGAYAABUZ6AVIAIBQGAEIAGKQDRYBAECABVABAAAAIAQAAB2MAAICAMAEVCABAUCAATTZQAAYIAMPAEAQMADFAEBQBFIB&name=Berkun+%C2%B7+Convergence+IV&event=convergence-4&rank=6
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Ezreal, Prodigal Explorer
 [champion]

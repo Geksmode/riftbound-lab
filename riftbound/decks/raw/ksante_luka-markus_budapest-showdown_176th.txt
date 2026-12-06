@@ -1,0 +1,45 @@
+# legend: K'Sante, Pride of Nazumah
+# player: Luka Markuš
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 176
+# players: 545
+# record: 4-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAVH4AAAAUBQAABNHKEACAIDABQQCBAAGUBAKABGWMAQEBQAI6KACAYDAAACWOMEAEAQGADJAICAAJBKAQAQAAEYAIAQGAGZAEAQIAGPAEBAMABNSMAQAAQCAUACQVICAYAFGVICAEBQALIBAYACSAIGAAWQ&name=Luka+Marku%C5%A1+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=176
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 K'Sante, Pride of Nazumah
+[champion]
+1 K'Sante, Dauntless
+[main]
+3 Defy
+3 Discipline
+3 Pit Rookie
+3 Punch First
+3 Scuttle Crab
+3 Akali, Silent
+3 Rengar, Trophy Hunter
+3 Nazuman Ntofo
+3 Ntofo Strikes
+2 Charm
+2 Block
+2 First Mate
+2 Ruin Runner
+2 Mutated Mouser
+2 Back Off
+[runes]
+6 Calm Rune
+6 Body Rune
+[battlefields]
+1 Grove of the God-Willow
+1 Seat of Power
+1 Amateur Recital
+[sideboard]
+2 Decree of Focus
+2 Decree of Strength
+2 Stalwart Goatherd
+2 Graves, Blasting Through
+1 Not So Fast
+1 Hush

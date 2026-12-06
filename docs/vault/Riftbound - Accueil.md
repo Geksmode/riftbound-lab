@@ -16,6 +16,7 @@ Tout ce que le projet Riftbound LAB a appris jusqu'au 2026-10-02. Les chiffres d
 - [[Ban list]] : cartes bannies en Standard au 2026-10-02
 
 ## Méta et decks
+- [[Méta après ban (décembre 2026)]] : 1 177 listes des Showdowns de Budapest et Manille, parts, listes types, plans des 16 decks méta, Châteauroux
 - [[Méta Vendetta (septembre 2026)]] : qui gagne, tier list, tendances
 - [[Akali, Rogue Assassin]] : ma légende, cœur des listes, cartes clés
 - [[Akali Heron (Gorica)]] : **ma liste**, et son plan de side contre LeBlanc

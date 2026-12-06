@@ -4,7 +4,7 @@
 # date: 2026-11-16
 # url: https://riftatlas.com/decks/community/01a1bbc8338776d89b0b71371e0f58fc
 # source: riftatlas.com, code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: aucune liste de tournoi de cette légende n'est légale avec la ban list du 2026-11-23 (tournois du 2026-09-19 au 2026-11-22). Deck communautaire modifié après l'annonce des bans, 205 copies, 7 j'aime : jamais classé en tournoi.
 [legend]
 1 Akali, Rogue Assassin

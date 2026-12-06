@@ -1,7 +1,7 @@
 {
- "engine_md5": "579dcdb4af-rust",
+ "engine_md5": "1fb7c2134c-rust",
  "rust": "0.1.0",
- "seconds": 7.8,
+ "seconds": 5.1,
  "games": [
   {
    "seed": 910001,
@@ -10,11 +10,11 @@
     "Draven, Glorious Executioner",
     "Miss Fortune, Bounty Hunter"
    ],
-   "decisions": 126,
-   "winner": 0,
-   "turns": 16,
-   "md5": "31b45b53d9936ae5d75c6bbd3efdef9f",
-   "s": 1.7
+   "decisions": 219,
+   "winner": 1,
+   "turns": 17,
+   "md5": "2fd1c4c496ca5ea28257c631a30640ce",
+   "s": 2.1
   },
   {
    "seed": 910002,
@@ -23,11 +23,11 @@
     "Vi, Piltover Enforcer",
     "Azir, Emperor of the Sands"
    ],
-   "decisions": 168,
-   "winner": 1,
-   "turns": 17,
-   "md5": "823761f8933aa0f81fdc8b1fec8b3729",
-   "s": 3.8
+   "decisions": 140,
+   "winner": 0,
+   "turns": 16,
+   "md5": "97930d30094af17c15882ef2cded8fc7",
+   "s": 5.1
   },
   {
    "seed": 910003,
@@ -36,11 +36,11 @@
     "Jarvan IV, Exemplar of Demacia",
     "Vi, Piltover Enforcer"
    ],
-   "decisions": 160,
+   "decisions": 82,
    "winner": 1,
-   "turns": 14,
-   "md5": "93683dd3071c32a1ce775c5359cb71a4",
-   "s": 2.7
+   "turns": 12,
+   "md5": "bbbe92d79e9c0f32238d34acaa998212",
+   "s": 0.4
   },
   {
    "seed": 910004,
@@ -49,11 +49,11 @@
     "K'Sante, Pride of Nazumah",
     "Lucian, Purifier"
    ],
-   "decisions": 172,
+   "decisions": 152,
    "winner": 1,
-   "turns": 17,
-   "md5": "75f20ca51a3d508a1e8cd15821f056d9",
-   "s": 4.2
+   "turns": 15,
+   "md5": "f14ea2f692c434dce1d73016c95f4388",
+   "s": 1.4
   },
   {
    "seed": 910005,
@@ -62,11 +62,11 @@
     "Poppy, Keeper of the Hammer",
     "Master Yi, Wuju Master"
    ],
-   "decisions": 176,
+   "decisions": 179,
    "winner": 0,
    "turns": 16,
-   "md5": "3dbcb890b3940279c6c032e84c07fd0d",
-   "s": 6.0
+   "md5": "d57476e4ad714076f616f9399df91a28",
+   "s": 3.9
   }
  ]
 }

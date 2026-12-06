@@ -1,0 +1,50 @@
+# legend: Riven, The Exile
+# player: Rey Andrian Perez
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 4
+# players: 512
+# record: 10-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAVKMAIAAACACAAAHIAQIAEWAEAQKABMAQDAA2LKNOLACAQFAAAC2Q5JAG4QDRYBAEBQBEIBAUAQAAFMAEBQGABNHHIACAIEACJQCAIFAAPQKBQAMVZJKANDAGSQCAADAECABAABAECQAKABAYACSAYBAAADQAQDAAWTSAIEAA6ACBQAOI&name=Rey+Andrian+Perez+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=4
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Riven, The Exile
+[champion]
+1 Riven, Deserter
+[main]
+3 Discipline
+3 Vex, Apathetic
+3 Astral Heron
+3 Reckless Innovator
+3 The Good Stuff
+3 Bedeviling Stranger
+3 Blade of the Exile
+2 Defy
+2 Blitzcrank, Impassive
+2 Gust
+2 Traveling Merchant
+2 Tideturner
+2 Switcheroo
+1 Rebuke
+1 Not So Fast
+1 Irelia, Fervent
+1 Baron Nashor
+1 Twilight Shroud
+1 An Offer You Can't Refuse
+[runes]
+6 Calm Rune
+6 Chaos Rune
+[battlefields]
+1 Forge of the Fluft
+1 Hunters' Circle
+1 Rakelstake
+[sideboard]
+2 Star-Crossed
+2 Decree of Focus
+2 Hush
+1 Adaptatron
+1 Not So Fast
+1 Irelia, Fervent
+1 Vilemaw

@@ -1,0 +1,47 @@
+# legend: Orianna, Lady of Clockwork
+# player: AKB HAVATITE
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 51
+# players: 512
+# record: 7-3-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAFIAACAIAABMQABAFAAAC2OSTL5TQCAYAFIAQIACKAIDAAIESAEBAEAAAFN2AGAYAHFAFAAYDAMAC3VIB3UAQEBAAFLGQCAQGAAVJCAIAAIAQGABAAICQAKB5AQAQAADJAEBQALIBAUAB6AIGAAUQCBQAFI&name=AKB+HAVATITE+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=51
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Orianna, Lady of Clockwork
+[champion]
+1 Orianna, Exquisite
+[main]
+3 Defy
+3 Discipline
+3 Consult the Past
+3 Stupefy
+3 Ravenbloom Student
+3 Brutalizer
+3 Frigid Jewel
+3 Battle Preparations
+3 The Ball
+2 Charm
+2 Thousand-Tailed Watcher
+2 Irelia, Fervent
+2 Cloth Armor
+2 Bellows Breath
+1 Not So Fast
+1 Back Off
+[runes]
+7 Calm Rune
+5 Mind Rune
+[battlefields]
+1 Ornn's Forge
+1 Veiled Temple
+1 Abandoned Hall
+[sideboard]
+2 Disarming Rake
+2 Decree of Focus
+2 Decree of Insight
+1 Singularity
+1 Not So Fast
+1 Twilight Shroud
+1 Hush

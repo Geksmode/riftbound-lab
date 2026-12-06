@@ -1,0 +1,52 @@
+# legend: Pyke, Bloodharbor Ripper
+# player: James Feliciano
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 56
+# players: 512
+# record: 7-4
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAA4AACAIAACTACAADAIAAAHNVAEBAIADZRIAQEBQAAMHAIAQAACUQDOQBAIBQBDABSUAQEBAAQAAZMAICAYAACDIFAMAAAGGAAGUAEAIDACJQCBAEAAOLSAOUAHLACAIFAAGACBQAAUAACAIFABTAIAIAADAACAQDAAKZGAIEAQAIGAMEAGDADDYBAECQAEIBAQABY&name=James+Feliciano+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=56
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Pyke, Bloodharbor Ripper
+[champion]
+1 Pyke, Dockside Butcher
+[main]
+3 Falling Star
+3 Pack of Wonders
+3 Bewitching Spirit
+3 The List
+3 Bilgewater Tracker
+3 Shimmering Swimmer
+2 Gust
+2 Treasure Trove
+2 Fizz, Trickster
+2 Ezreal, Prodigy
+2 Star-Crossed
+2 Vex, Apathetic
+2 Amateur Demolitionist
+2 Lost to the Sands
+1 Void Seeker
+1 Mindsplitter
+1 Downwell
+1 Perfect Execution
+1 Lingering Animus
+[runes]
+7 Fury Rune
+5 Chaos Rune
+[battlefields]
+1 Void Gate
+1 Frozen Fortress
+1 Ripper's Bay
+[sideboard]
+2 Ravenbloom Prefect
+1 Mindsplitter
+1 Ferrous Forerunner
+1 Downwell
+1 Abandon
+1 Angler Beast
+1 Existential Dread
+1 Kha'Zix, Mutating Horror
+1 Morgana, Vindictive

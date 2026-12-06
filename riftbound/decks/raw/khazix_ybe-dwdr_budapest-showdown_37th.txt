@@ -1,0 +1,52 @@
+# legend: Kha'Zix, Voidreaver
+# player: YBE dwdr
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 37
+# players: 545
+# record: 8-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAB7KMAIAAABQCAYAMEBAIADQZIAQCBIAL4CQEAAAVEA3SAIBAMAIYAICAQAIAAMWAECAKACTMRYLGAIBAYAGSBICAAAJYANNAEAQGAERAECQIAENAGHQDEIBZEA5EAICAUAFDJABAIDAA2VEAEAAGAIAACOACAIDABUQCBQAMUBQCAAASEAQEBAAQMAYIAIBAUAFKAIEACHQC&name=YBE+dwdr+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=37
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Kha'Zix, Voidreaver
+[champion]
+1 Kha'Zix, Mutating Horror
+[main]
+3 Punch First
+3 Irresistible Faefolk
+3 Void Assault
+3 Shadow Order Disciple
+2 Gust
+2 Traveling Merchant
+2 Fizz, Trickster
+2 Star-Crossed
+2 Vex, Apathetic
+2 Rampage
+2 Up from the Deep
+2 Zed, Without a Sound
+2 Rengar, Trophy Hunter
+2 Reckless Innovator
+1 Sabotage
+1 Ride The Wind
+1 Switcheroo
+1 Evelynn, Entrancing
+1 Pyke, Returned
+1 Onslaught
+1 The Good Stuff
+[runes]
+6 Body Rune
+6 Chaos Rune
+[battlefields]
+1 Forbidding Waste
+1 Sandswept Tomb
+1 Packed Amphitheater
+[sideboard]
+2 Sabotage
+2 Ruin Runner
+2 An Offer You Can't Refuse
+1 Unyielding Spirit
+1 Abandon
+1 Angler Beast
+1 Decree of Strength

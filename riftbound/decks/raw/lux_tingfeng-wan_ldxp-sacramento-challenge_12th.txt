@@ -7,7 +7,7 @@
 # record: 3-2
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAALEAACAIAADLACAAEAQAAAX3YPLKQCAQDABDJWAIBAQAEKAQGAA6ICAIDAEAAA2IBAMAEKAQEABHLIAIEAMAAA4U7AKTQEAQBAAHBKAYDABFKAAOYAEAQKACCAABACAAA2EAQCAYAJICAEAAAPPQACAQDACQADJABAECAASIBAUAEEAIBAAHA&name=Tingfeng+Wan+%C2%B7+LDXP+Sacramento+-+Riftbound+Challenge&event=ldxp-sacramento-riftbound-challenge&rank=12
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Lux, Lady of Luminosity
 [champion]

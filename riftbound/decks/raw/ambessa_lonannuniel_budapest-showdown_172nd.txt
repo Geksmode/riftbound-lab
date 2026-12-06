@@ -1,0 +1,45 @@
+# legend: Ambessa, Matriarch of War
+# player: Lonannuniel
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 172
+# players: 545
+# record: 4-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAPYAACAIAADLACAAEAMAABCABZ4A6QAIBAMAGCAQFABFLGAICAYAETAIBAUAQAAEEAEAQGADJAICAAYNPAEBAKACTQYAQCBQAREAQGAIEADJACBAFABIVJGIBUMAQCBQAUQAQABABAAAOAAIBAQAGUAQFABKYOAIBAYAFKAABAUAFI&name=Lonannuniel+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=172
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Ambessa, Matriarch of War
+[champion]
+1 Ambessa, The Wolf
+[main]
+3 Pit Rookie
+3 Call to Glory
+3 Fiora, Victorious
+3 Punch First
+3 Legion Marauder
+3 Rengar, Trophy Hunter
+3 Pillaged Armory
+3 Trifarian Captain
+2 First Mate
+2 Ruin Runner
+2 Kinkou Initiate
+2 Tactical Retreat
+2 Rampage
+2 Kayle, Justified
+2 Mordekaiser, Dominating
+1 Onslaught
+[runes]
+7 Body Rune
+5 Order Rune
+[battlefields]
+1 Forbidding Waste
+1 Risen Altar
+1 Packed Amphitheater
+[sideboard]
+2 Salvage
+2 Repulse
+2 Decree of Strength
+2 Kennen, Keeper of Balance
+2 Graves, Blasting Through

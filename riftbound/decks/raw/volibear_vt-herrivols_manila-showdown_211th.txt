@@ -1,0 +1,48 @@
+# legend: Volibear, Relentless Storm
+# player: VT Herrivols
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 211
+# players: 512
+# record: 4-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAADX4AAAAQCAAAABBYTIGAIDAQAGC2DWAECQBMYBAIDAAA24AIBAAAEAAGGACAIGABLQIBAAAAOST6IBT4BAEAYAB3IQCAIFACOQCAIGABHQAAQBAAAJCAIBAQAGUAYEAAABMHMAAGOACAIDABQQCBIAKUAQAABJ&name=VT+Herrivols+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=211
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Volibear, Relentless Storm
+[champion]
+1 Volibear, Furious
+[main]
+3 Blazing Scorcher
+3 Sky Splitter
+3 Kadregrin the Infernal
+3 Dune Drake
+3 Kinkou Initiate
+3 Gentle Gemdragon
+3 Elder Dragon
+3 Rengar, Trophy Hunter
+3 Bilgewater Tracker
+3 Seraphic Wyvern
+2 Challenge
+2 Herald of Scales
+2 Portable Portal
+1 Falling Star
+1 Minotaur Reckoner
+1 Avalanche
+[runes]
+6 Fury Rune
+6 Body Rune
+[battlefields]
+1 Sigil of the Storm
+1 Forgotten Monument
+1 Dragon Roost
+[sideboard]
+2 Unyielding Spirit
+2 Repulse
+1 Thermo Beam
+1 Falling Star
+1 Challenge
+1 Sabotage
+1 Punch First
+1 Decree of Strength

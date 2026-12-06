@@ -7,7 +7,7 @@
 # record: 7-3
 # url: https://riftatlas.com/decks/view?code=CMAAAAABAEAAAKQAAAAAAAAEAUAAALBNKFMVWAYDAAVC4OACAQADKTQBAUADUAQBAAACWAIDABAAGAIAAA6AOAYAGM5D3PIB2UA5SAO5AEBAKACAIIAAEAIDAAQACBIAHUCAEAAAFZ2ACAYAFUBAKABIIIAQMABJAEBQAOQ&name=Anthony+brienzo+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=88
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Ornn, Fire Below the Mountain
 [champion]

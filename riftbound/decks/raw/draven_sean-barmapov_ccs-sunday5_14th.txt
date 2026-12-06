@@ -7,7 +7,7 @@
 # record: 5-2
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAD2MAIAAABQGAAAE64QDRYBAEBQBOQBAECAAHADAMAAAG5JAGWQCAYDAAKYEAMRAEBQIAATQAAZMAIEAQAAADI4DWWACAIBAAFQIAYARQA3SAOQAHOACAQEACBQDUQBAAAQGBIAAMHWIAQBAAAB2AYDAAARLEYBAEAAAHA&name=Sean+Barmapov+%C2%B7+CCS+Sunday+%245%2C000+Riftbound+Event+%235&event=ccs-sunday-5000-riftbound-event-5&rank=14
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: format Vendetta (avant Radiance) : aucune liste de cette légende dans la première moitié d'un tournoi Radiance n'est légale avec la ban list du 2026-11-23.
 [legend]
 1 Draven, Glorious Executioner

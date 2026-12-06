@@ -1,0 +1,46 @@
+# legend: Nasus, Curator of the Sands
+# player: wojtek
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 6
+# players: 545
+# record: 9-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAACZAAAAAAIBAAACUBIFAAAC2LZ2NB2AEAYAERIACBAAGUBAKABLIIBAMAA5HQAAIAYAAAVXVHYCAIBQBUIB3AAQCBAAFIBAKABOSEAQAAQBAMAC2AQFAAST2BABAAAHWAIEAA6ACBIAD4AQMABJAECQALQ&name=wojtek+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=6
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Nasus, Curator of the Sands
+[champion]
+1 Nasus, Ascended
+[main]
+3 Defy
+3 Find Your Center
+3 Discipline
+3 Retreat
+3 Thousand-Tailed Watcher
+3 Lonely Poro
+3 Bellows Breath
+3 Scuttle Crab
+3 Steel Paws
+3 Temporal Breach
+3 Life from Stone
+3 The Empyrean
+1 Charm
+1 Time Warp
+1 Back Off
+[runes]
+8 Mind Rune
+4 Calm Rune
+[battlefields]
+1 Sigil of the Storm
+1 Forgotten Monument
+1 Rockfall Path
+[sideboard]
+2 Not So Fast
+2 Tomb-Raider Barbara
+2 Decree of Insight
+1 Unchecked Power
+1 Vilemaw
+1 Twilight Shroud
+1 Hush

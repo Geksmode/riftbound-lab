@@ -493,3 +493,6 @@ Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 pair
 
 ## [2026-12-04] ingest | Neeko, Blending In modélisée
 Plusieurs légendes par joueur (107.4.d.1-2), 3 légendes choisies à la construction (103.1), éditeur et table ; Power Neutral payable avec n'importe quelle rune (bug). Détail : `pages/radiance.md`.
+
+## [2026-12-06] resultat | Méta d'après ban, decks par défaut et plans des légendes méta
+1 177 listes de 5 tournois d'après ban (riftatlas.com : Budapest, Manille) : `docs/vault/Méta après ban (décembre 2026).md`. 42 decks par défaut remplacés. 14 plans par légende refaits d'après les listes, mode `meta`, sprt gardé deux fois (52,9 % ± 1,1, 504 paires, graines 12100000 ; 53,0 % ± 1,1, 448 paires, graines 12200000), branchés dans la table pour les 16 légendes méta. Voir `docs/memoire/plans-par-legende.md`, `pages/etat.md`.

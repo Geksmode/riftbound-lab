@@ -80,12 +80,14 @@ fn partie(seed: i64, bilan: &mut Bilan) -> String {
                 vus.push(nm.clone());
                 let ow = g.o(l).attrs.g("neeko_owner").int() as usize;
                 assert!(g.p[ow].deck_legends.contains(&nm), "graine {seed} : {nm} n'est pas une légende du deck");
-                // la Neeko qui l'a ajoutée est sur le plateau, même incarnation
+                // la Neeko qui l'a ajoutée est sur le plateau, même incarnation. On suit l'objet, pas son nom : « add it
+                // to your Legend Zone while I'm on the board » ; une Neeko devenue la copie d'une autre unité (Shady
+                // Spectacles, graine 266 avec les decks du 2026-12-06) est toujours le même objet sur le plateau.
                 let nu = g.o(l).attrs.g("neeko_uid").int() as u32;
                 let no = g.o(l).attrs.g("neeko_oid").int();
                 let n = g.obj(nu);
                 assert!(
-                    n.is_some_and(|n| g.o(n).oid == no && g.cname(n) == NEEKO),
+                    n.is_some_and(|n| g.o(n).oid == no),
                     "graine {seed} : {nm} en Legend Zone sans sa Neeko\n{}",
                     g.lines[g.lines.len().saturating_sub(30)..].join("\n")
                 );

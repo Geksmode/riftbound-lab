@@ -7,7 +7,7 @@
 # record: 4-3
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAB7NMAIAAABQEAYAMGNQCAIEACYACBQFABFFG7UAAGDADMYBAQAQAAE4AEBAIAFNAGXQCAIFABIQCBQAKUCAEAAA4AA2SAQBAMANUAIBAQAGUAYFABKJSANDAEAAGAIAADQACAIDABUQCBAAM4BQCAAATQAQCBAANIBAKACVRAAQCBIAKQ&name=Jamen+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=221
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Ambessa, Matriarch of War
 [champion]

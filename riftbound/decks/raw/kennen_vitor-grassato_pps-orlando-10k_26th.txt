@@ -7,7 +7,7 @@
 # record: 4-3
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAUYAQAAIBAAANMAIAAMBQAAFNAG2QDOIBAICAA6NUAEAQKAE4AECAIAAAVEA3UAOMAHQACAIBAAFAEAYARQAZKAICAQAIAAMTAECACAAAYYAQGAYASYA2QAORAEBAIAGSAHKACAQFABYZWAIAAEAQKADFAQBAAAGJAHOQCAQDACJQDFQBAECABAABAMCQAZUDAGCQCAIFABYQ&name=Vitor+Grassato+%C2%B7+Riftbound+%2410%2C000+Cash+Tournament+%40+Pro-Play+Summit%3A+Orlando&event=riftbound-10000-cash-tournament-pro-play-summit-orlando&rank=26
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: format Vendetta (avant Radiance) : aucune liste de cette légende dans la première moitié d'un tournoi Radiance n'est légale avec la ban list du 2026-11-23.
 [legend]
 1 Kennen, Heart of the Tempest

@@ -7,7 +7,7 @@
 # record: 8-2-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAA2YAQAAIBAAAFSAAEAQAAAX6RAHKQDXIBAIBQARSQAQCAARKOTEA2KAIBAYAHIAAEAUAAA5G4AHQAD5QBREBAIAYAUEA2EAOXAHMACAIEADJACAIFACDQCAQBAMAEUAIFAA6QCAIAADQACAQBAQAKIAIBAUAIGAIBAAAPMAI&name=Calvin+Jin+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=5
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Viktor, Herald of the Arcane
 [champion]

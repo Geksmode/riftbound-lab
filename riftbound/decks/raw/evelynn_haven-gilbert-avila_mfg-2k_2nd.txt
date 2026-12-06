@@ -7,7 +7,7 @@
 # record: 5-2-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAB7KMAIAAABAEBAAMGIQCAYFABRWRMYBAUAQAAFJAEBAGADBRMAQEBAAQAAZMAIBAUAFGBAGABDGO2LLAQAQAAFAAICAGAEFAGGADEIBSUAQCBAARUAQGBQATEAZ2ANDAEAACAIDABUQIAIAACIQCAQDACEADDABAICQAUKTAMDAAVLFNIAQIAENAE&name=Haven+Gilbert-Avila+%C2%B7+MFG%27s+Riftbound+%242k&event=the-rune-wars-riftbound-2k&rank=2
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Evelynn, Agony's Embrace
 [champion]

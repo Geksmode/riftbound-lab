@@ -1,12 +1,12 @@
 ---
 titre: Plans de jeu par légende
 resume: un plan sourcé pour chaque légende des decks par défaut, hypothèses non mesurées, codées dans engine/plans_legendes.py
-maj: 2026-10-11
+maj: 2026-12-06
 sources: riftbound.gg (guides de Den), mobalytics, cardsrealm ; voir chaque fiche
 ---
 # Plans de jeu par légende (49 decks par défaut)
 
-Fichier généré par `python3 riftbound/engine/plans_legendes.py` depuis la table `LEG` : ne pas l'éditer à la main.
+Fichier généré le 2026-10-11 par l'ancien moteur Python depuis la table `LEG` (aujourd'hui `rust/src/plans_legendes.rs`, le générateur n'est pas porté). **Les 14 fiches des légendes méta ont été refaites le 2026-12-06** d'après 1 177 listes de tournoi d'après ban (`docs/vault/Méta après ban (décembre 2026).md`) : elles sont remplacées ci-dessous à la main, à l'identique de la table.
 
 **Ce sont des hypothèses, pas des résultats.** Aucun plan n'est mesuré. Mesure proposée (en local) :
 `python3 exp_search.py 80 <graines neuves> "sh@plan=leg" sh defaut` (A = plans par légende, B = IA sans plan),
@@ -54,10 +54,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Aggro / tempo pressé : développer au maximum tôt (Legion plus fort tôt), Baited Hook sacrifie une petite unité pour en poser une plus grosse en base ; removal Order. Peu de retour possible : ne pas prendre de retard.
 
 ## Diana, Scorn of the Moon
-- Source : [riftbound.gg](https://riftbound.gg/diana-scorn-of-the-moon-guide/) (maj 2026-09-14) ; confiance : guide lu en entier.
-- Deck par défaut : `diana_asc-nalkpas_rq-los-angeles_22nd` ; champion Diana, Lunari ; courbe 1:6, 2:19, 3:8, 4:3, 5:3.
-- Plan codé : axe C, style tempo ; garde : Ravenbloom Student, Traveling Merchant ; clés : Ravenbloom Student, Hwei, Brooding Painter.
-- Résumé : Rapide : dominer les showdowns tôt (Ravenbloom Student, sorts pas chers payés par la légende), removal contre les grosses unités au milieu, Ride The Wind pour finir (marque aussi au tour adverse).
+- **Axe** : conquérant · **style** : tempo · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Ravenbloom Student, Tideturner, Traveling Merchant, Diana, Lunari
+- **Cartes clés** : Ravenbloom Student, Hwei, Brooding Painter, Vex, Apathetic, Diana, Lunari
+- **Plan** : 50 listes (4,2 %, 52,4 %). Mind / Chaos : gagner les showdowns avec des sorts pas chers (Stupefy, Gust, Moonfall, Eclipse), Ravenbloom Student grossit à chaque sort ; Ride The Wind et Hwei pour bouger et marquer ; Star-Crossed et Hard Bargain en réponse.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Draven, Glorious Executioner
 - Source : [riftbound.gg](https://riftbound.gg/draven-glorious-executioner-guide/) (maj 2026-09-14) ; confiance : guide lu en entier.
@@ -84,10 +85,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Le guide (ancien) parle de jetons ; les listes compétitives jouent Dazzling Aurora, comme le deck par défaut : monter en runes, Aurora, dragons, Vanguard Armory pour les jetons. Légende la plus faible selon le guide.
 
 ## Irelia, Blade Dancer
-- Source : [riftbound.gg](https://riftbound.gg/irelia-blade-dancer-guide/) (maj 2026-09-08) ; confiance : guide lu en entier.
-- Deck par défaut : `irelia_tm2_rq-los-angeles_5th` ; champion Irelia, Fervent ; courbe 1:8, 2:18, 3:6, 4:4, 7+:3.
-- Plan codé : axe T, style controle ; garde : Stellacorn Herder, Astral Heron ; clés : Stellacorn Herder, Astral Heron, Irelia, Fervent.
-- Résumé : Contrôle : se développer sans pousser trop tôt, la légende pousse les points au milieu ; Astral Heron tient en fin de partie ; les autres unités clés rentrent en base en fin de tour ; pas de showdown contre une grosse unité Body / Fury sans réponse.
+- **Axe** : tenant · **style** : controle · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Scuttle Crab, Lonely Poro, Reckless Innovator, Tideturner, Boots of Swiftness
+- **Cartes clés** : Irelia, Fervent, Vex, Apathetic, Guardian Angel, Boots of Swiftness
+- **Plan** : 34 listes (2,9 %, 59,3 %), 3 des 8 premiers de Budapest. Calm / Chaos sans Stellacorn Herder ni Astral Heron : Irelia, Fervent (Deflect, +1 quand on la choisit ou la redresse) équipée de Guardian Angel et Boots of Swiftness ; la légende la redresse ; Defiant Dance, Discipline, Defy, Charm, Ride The Wind en réaction ; The Good Stuff pour la pioche.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Ivern, Green Father
 - Source : [mobalytics.gg](https://mobalytics.gg/riftbound/decks/ivern-green-father-barcelona-regional-qualifier-best-of-aserty) (maj 2026-08) ; confiance : résumés de recherche et listes, pas de guide lisible.
@@ -120,16 +122,18 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Aggro défausse : la légende pioche 2 quand la main a 1 carte ou moins, donc défausser sans retenue et vider sa main ; pression constante contre un deck lent ; contre un deck aussi rapide, dépenser moins de cartes.
 
 ## Kai'Sa, Daughter of the Void
-- Source : [riftbound.gg](https://riftbound.gg/kaisa-daughter-of-the-void-guide/) (maj 2026-07-13) ; confiance : guide lu en entier.
-- Deck par défaut : `kaisa_william-n_rq-los-angeles_9th` ; champion Kai'Sa, Survivor ; courbe 1:7, 2:14, 3:4, 4:4, 6:5, 7+:5.
-- Plan codé : axe C, style midrange ; garde : Watchful Sentry, Lecturing Yordle, Plundering Poro ; clés : Thousand-Tailed Watcher, Kai'Sa, Survivor.
-- Résumé : Midrange proactif : coller des unités au plateau, puis sorts et pioche pour prendre les battlefields ; la légende ignore un coût de puissance par tour, surtout utile une fois une unité posée (removal = conquête).
+- **Axe** : conquérant · **style** : midrange · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Plundering Poro, Lecturing Yordle, Noxus Hopeful, Bilgewater Tracker, Kai'Sa, Survivor
+- **Cartes clés** : Kai'Sa, Survivor, Thousand-Tailed Watcher, The Empyrean
+- **Plan** : 55 listes (4,7 %, 57,0 %). Fury / Mind : unités au plateau puis removal payé par la légende (Hextech Ray, Falling Star, Bellows Breath, Sky Splitter) pour vider le battlefield et conquérir ; Thousand-Tailed Watcher, The Empyrean et Time Warp (tour supplémentaire) finissent. Stupefy et Smoke Screen en réaction.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Kennen, Heart of the Tempest
-- Source : [riftbound.gg](https://riftbound.gg/playing-building-kennen-in-the-post-ban-metagame/) (maj 2026-10-07) ; confiance : guide lu en entier.
-- Deck par défaut : `kennen_dsg-awesumrosum_rq-los-angeles_13th` ; champion Kennen, Storm of Shuriken ; courbe 0:3, 1:5, 2:16, 3:9, 4:3, 7+:3.
-- Plan codé : axe T, style controle ; garde : Traveling Merchant, Shadow Order Disciple, Lightning Rush ; clés : Rhasa the Sunderer, Kennen, Storm of Shuriken.
-- Résumé : Midrange / contrôle : respecter le début adverse, contrôler la vitesse du score, remplir la défausse pour un gros tour (Rhasa the Sunderer) ; ne pas faire la course. Mauvais contre Rengar et Master Yi.
+- **Axe** : conquérant · **style** : tempo · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Trifarian Captain, Traveling Merchant, Lightning Rush, Reckless Innovator, Kennen, Storm of Shuriken
+- **Cartes clés** : Kennen, Storm of Shuriken, Tail-Cloaked Matriarch, Tornado Warrior, Fizz, Trickster
+- **Plan** : 32 listes (2,7 %, 57,3 %). Chaos / Order sans Rhasa the Sunderer (bannie) : cartes jouées hors de la main (Flow de Lightning Rush, cartes cachées, Fizz, Tail-Cloaked Matriarch) pour renforcer la légende, qui donne Assault 2 ; Gust, Star-Crossed, Switcheroo ; Kennen, Storm of Shuriken rejoue un sort de la défausse en conquérant.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Kha'Zix, Voidreaver
 - Source : [riftbound.gg](https://riftbound.gg/khazix-voidreaver-guide/) (maj 2026-07-05) ; confiance : guide lu en entier.
@@ -156,10 +160,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Showdowns : étourdir les unités adverses pour buffer les siennes (légende) ; se développer une fois un battlefield contrôlé ; protéger les unités clés. Faiblesse : les unités dans la base adverse.
 
 ## Lillia, Bashful Bloom
-- Source : [riftbound.gg](https://riftbound.gg/lillia-bashful-bloom-guide/) (maj 2026-07-12) ; confiance : guide lu en entier.
-- Deck par défaut : `lillia_duncan_rq-sydney_33rd` ; champion Lillia, Fae Fawn ; courbe 1:7, 2:18, 3:3, 5:3, 7+:8.
-- Plan codé : axe T, style controle ; garde : Sprite Fountain, Ravenbloom Student, Plundering Poro ; clés : Thousand-Tailed Watcher.
-- Résumé : Valeur : échanger les Sprites temporaires contre les vraies unités adverses, puis les grosses cartes de fin.
+- **Axe** : tenant · **style** : controle · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Ravenbloom Student, Sprite Fountain, Lillia, Fae Fawn, Mask of Foresight
+- **Cartes clés** : Lillia, Fae Fawn, Mask of Foresight, Ravenbloom Student
+- **Plan** : 46 listes (3,9 %, 57,0 %). Calm / Mind : jetons Sprite temporaires (légende, Sprite Fountain, Sprite Burst, Lillia, Fae Fawn) qui attaquent ou défendent seuls avec Mask of Foresight et Brutalizer ; Smoke and Mirrors échange les places et pioche ; Defy, Discipline, Stupefy, Charm en réponse. Plus de Thousand-Tailed Watcher dans les listes.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Lucian, Purifier
 - Source : [riftbound.gg](https://riftbound.gg/lucian-purifier-guide/) (maj 2026-02-14) ; confiance : guide lu en entier.
@@ -174,10 +179,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Combo contrôle : piocher, removal pour ralentir l'adversaire, puis la boucle d'énergie et Time Warp.
 
 ## Master Yi, Wuju Bladesman
-- Source : [riftbound.gg](https://riftbound.gg/master-yi-wuju-bladesman-guide/) (maj 2026-08-20) ; confiance : guide lu en entier.
-- Deck par défaut : `yi-bladesman_swagalisk_rq-la_6th` ; champion Master Yi, Tempered ; courbe 1:14, 2:14, 3:5, 4:2, 5:3, 6:1.
-- Plan codé : axe T, style tempo ; garde : Pit Rookie, Scuttle Crab, First Mate ; clés : Master Yi, Tempered, Rengar, Trophy Hunter.
-- Résumé : Tenir ou conquérir avec des unités et des sorts pas chers ; la légende donne +2 might au défenseur seul. Tôt : peu de sorts, garder ses runes pour se développer, 1 rune ouverte au tour 3 si besoin ; pas de removal sur les petites unités adverses tôt.
+- **Axe** : tenant · **style** : tempo · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Lonely Poro, Scuttle Crab, Pit Rookie, First Mate, Master Yi, Tempered
+- **Cartes clés** : Master Yi, Tempered, Rengar, Trophy Hunter, Ruin Runner
+- **Plan** : 23 listes (2,0 %, 60,8 %), 3e à Budapest. Body / Calm : une seule unité tient un battlefield (la légende lui donne +2 en défense), Master Yi, Tempered gagne de l'XP en tenant ; Defy, Discipline, En Garde, Charm en réaction ; Punch First, Rengar (embuscade), Ruin Runner (non ciblable), Onslaught pour conquérir.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Master Yi, Wuju Master
 - Source : [riftbound.gg](https://riftbound.gg/master-yi-wuju-master-guide/) (maj 2026-07-17) ; confiance : guide lu en entier.
@@ -198,16 +204,18 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Ramp (Dazzling Aurora) : défendre tôt et limiter les points adverses, attaquer tard avec les grosses unités, conquérir les deux battlefields le même tour grâce à [Ganking] (légende).
 
 ## Nasus, Curator of the Sands
-- Source : [riftbound.gg](https://riftbound.gg/nasus-curator-of-the-sands-guide/) (maj 2026-08-20) ; confiance : guide lu en entier.
-- Deck par défaut : `nasus_drinkmaker888_rq-barcelona_80th` ; champion Nasus, Ascended ; courbe 1:14, 2:13, 3:5, 7+:7.
-- Plan codé : axe T, style ramp ; garde : Clockwork Keeper, Ravenbloom Student, Find Your Center ; clés : Thousand-Tailed Watcher, Sprite Queen, Nasus, Ascended.
-- Résumé : Fin de partie : contester tôt (Ravenbloom Student), monter à 7 runes vers le tour 3, puis grosse unité + sort pas cher (la légende prépare 2 runes). N'a pas peur d'être derrière.
+- **Axe** : tenant · **style** : ramp · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Ravenbloom Student, Scuttle Crab, Lonely Poro, Find Your Center
+- **Cartes clés** : Thousand-Tailed Watcher, The Empyrean, Nasus, Ascended
+- **Plan** : 58 listes (4,9 %, 54,6 %). Fin de partie : tenir tôt avec Ravenbloom Student, Scuttle Crab, Defy, Discipline, Stupefy ; Find Your Center pour les runes ; puis une unité à 7 ou plus (la légende prépare 2 runes) : Thousand-Tailed Watcher, The Empyrean, et Temporal Breach pour rejouer le Watcher sans payer.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Ornn, Fire Below the Mountain
-- Source : [riftbound.gg](https://riftbound.gg/ornn-fire-below-the-mountain-guide/) (maj 2026-08-30) ; confiance : guide lu en entier.
-- Deck par défaut : `ornn_mice-themanland_rq-barcelona_1st` ; champion Ornn, Blacksmith ; courbe 0:3, 1:9, 2:17, 3:9, 4:1.
-- Plan codé : axe C, style tempo ; garde : Pit Crew, Seal of Focus, Clockwork Keeper ; clés : Ornn, Blacksmith, Pit Crew.
-- Résumé : Équipements, très rapide : utiliser la légende chaque tour pour se développer en gardant des runes, ne pas seulement réagir ; faible contre les adversaires qui ferment le jeu tôt. Vainqueur du RQ de Barcelone.
+- **Axe** : conquérant · **style** : tempo · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Pit Crew, Seal of Focus, Clockwork Keeper, Patched Porobot, Scuttle Crab, Poro Snax
+- **Cartes clés** : Ornn, Blacksmith, Pit Crew, Sterak's Gage, Brutalizer
+- **Plan** : 18 listes (1,5 %, 55,7 %), vainqueur de Budapest (12-0-2). Calm / Mind, équipements : Pit Crew se redresse à chaque équipement, Patched Porobot et Poro Snax piochent, Brutalizer, Sterak's Gage et Guardian Angel sur l'unité qui attaque ; Ornn, Blacksmith cherche un équipement ; Sprite Fountain, Defy, Charm.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Poppy, Keeper of the Hammer
 - Source : [mobalytics.gg](https://mobalytics.gg/riftbound/decks/poppy-keeper-of-the-hammer-sydney-regional-qualifier-best-of-rowanno1) (maj date inconnue) ; confiance : résumés de recherche et listes, pas de guide lisible.
@@ -240,10 +248,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Pas de guide de tournoi lisible. Légende [Reaction] : énergie pour les unités ; « nourrir le moteur, inonder le plateau » ; une unité au tour 1 puis les grosses.
 
 ## Rengar, Pridestalker
-- Source : [riftbound.gg](https://riftbound.gg/rengar-pridestalker-guide/) (maj 2026-08-30) ; confiance : guide lu en entier.
-- Deck par défaut : `rengar_dsg-prismaticism_rq-los-angeles_1st` ; champion Rengar, Trophy Hunter ; courbe 1:6, 2:11, 3:14, 4:6, 5:1, 6:1.
-- Plan codé : axe C, style aggro ; garde : Inferna, Pit Rookie, Irresistible Faefolk, Kinkou Initiate ; clés : Kai'Sa, Survivor, Rengar, Trophy Hunter.
-- Résumé : Aggro Body / Fury : prendre l'avance vite et rester devant, gagner les premiers showdowns ; peu de retour possible.
+- **Axe** : conquérant · **style** : aggro · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Pit Rookie, Irresistible Faefolk, Inferna, Kinkou Initiate, Noxus Hopeful
+- **Cartes clés** : Kai'Sa, Survivor, Rengar, Trophy Hunter, Nidalee, Cat Form
+- **Plan** : 58 listes (4,9 %, 54,7 %). Aggro Body / Fury : une unité par tour (la légende donne +1 might), gagner les premiers showdowns avec Punch First, Rampage et les unités en embuscade (Inferna, Nidalee, Grim Apothecary, Rengar) ; Kai'Sa, Survivor pioche en conquérant ; Thrill of the Hunt rejoue une unité sur un autre battlefield.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Rumble, Mechanized Menace
 - Source : [riftbound.gg](https://riftbound.gg/rumble-mechanized-menace-guide/) (maj 2026-03-19) ; confiance : guide lu en entier.
@@ -276,10 +285,11 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Résumé : Contrôle à cartes cachées : tenir les battlefields, cacher une carte chaque tour une fois devant, marquer chaque tour et retirer les unités qui menacent un retour ; ne pas s'épuiser trop tôt.
 
 ## Vex, Gloomist
-- Source : [riftbound.gg](https://riftbound.gg/vex-gloomist-guide/) (maj 2026-09-14) ; confiance : guide lu en entier.
-- Deck par défaut : `vex_eep-bonk-repeat_rq-sydney_4th` ; champion Vex, Apathetic ; courbe 1:6, 2:18, 3:9, 4:6.
-- Plan codé : axe T, style controle ; garde : Mutated Mouser, Evelynn, Entrancing, Teemo, Scout ; clés : Vex, Apathetic, Evelynn, Entrancing.
-- Résumé : Contrôle de tenue : plateau solide, contester un battlefield tôt, puis refuser les retours adverses (stuns, contres) ; Vex, Apathetic à poser tôt et protéger.
+- **Axe** : tenant · **style** : controle · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Steel Paws, Bedeviling Stranger, Tornado Warrior, Vex, Apathetic
+- **Cartes clés** : Vex, Apathetic, Astral Heron, Evelynn, Entrancing, Tornado Warrior
+- **Plan** : 75 listes (6,4 %, 57,3 % de victoires). Tenue : poser tôt une ancre sur un battlefield (Steel Paws, Bedeviling Stranger, Vex, Apathetic qui étourdit chaque unité jouée en face), garder des runes pour les réponses cachées ou en réaction (Defy, Switcheroo, Back Off, Gust, Star-Crossed) ; Astral Heron et Baron Nashor en fin de partie. Guide riftbound.gg « Post-Ban Update » (résumé de recherche, page non lue) : défendre avec peu de runes ; mauvais contre Rek'Sai.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
 
 ## Vi, Piltover Enforcer
 - Source : [mobalytics.gg](https://mobalytics.gg/riftbound/decks/vi-piltover-enforcer-sydney-regional-qualifier-best-of-sirieous) (maj date inconnue) ; confiance : résumés de recherche et listes, pas de guide lisible.
@@ -311,3 +321,30 @@ Ce que l'IA en fait : `axe` C (conquérant : valorise la might sur les battlefie
 - Plan codé : axe C, style tempo ; garde : Traveling Merchant, Death Mark, Noxus Hopeful ; clés : Zed, Without a Sound, Kharox.
 - Résumé : Pas de guide de tournoi. Revue d'avant la sortie : jetons Shadow Clone (Death Mark) renforcés en bannissant des unités de la défausse ; Fury / Chaos.
 
+## Evelynn, Agony's Embrace
+- **Axe** : tenant · **style** : midrange · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Evelynn, Entrancing, Gutter Guardian, Pyke, Returned, Reckless Innovator
+- **Cartes clés** : Vex, Apathetic, Pyke, Returned, Rengar, Trophy Hunter, K'Sante, Courageous
+- **Plan** : 73 listes (6,2 %, 50,3 %), vainqueur de Manille. Body / Chaos : cartes cachées jouées face cachée puis retournées (la légende pioche à chaque fois), Vex, Apathetic ou K'Sante tenus sur un battlefield et protégés par Edge of Night, Switcheroo ; Rampage, Punch First, Hold 'Em et Rengar gagnent les showdowns. Guide riftbound.gg « Post-Ban Update » (résumé de recherche, page non lue).
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
+
+## Mordekaiser, Iron Revenant
+- **Axe** : conquérant · **style** : midrange · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Carrion Dredger, Trifarian Captain, Honest Broker, Long Sword
+- **Cartes clés** : Kai'Sa, Survivor, Mordekaiser, Dominating, Mordekaiser, Twice Slain, Shen, Kinkou
+- **Plan** : 43 listes (3,7 %, 48,3 %). Fury / Order : petites unités qui meurent et nourrissent la légende (bannir de la défausse = 1 rune pour une unité ou un équipement), Realm of Death et Falling Star comme removal, Kai'Sa, Survivor pour piocher ; Mordekaiser, Dominating (9) ou Twice Slain en fin de partie.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
+
+## Orianna, Lady of Clockwork
+- **Axe** : tenant · **style** : controle · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Cloth Armor, Patched Porobot, Pit Crew, Orianna, Exquisite, Mask of Foresight
+- **Cartes clés** : Orianna, Exquisite, Pit Crew, The Ball, Blossoming Dreamroot
+- **Plan** : 43 listes (3,7 %, 44,6 % : sous la moyenne). Calm / Mind, équipements : la légende change un équipement en unité ; Orianna, Exquisite ne frappe qu'avec un équipement à côté ; Pit Crew se redresse à chaque équipement ; Mask of Foresight, Brutalizer, Sterak's Gage pour tenir seul ; Defy, Discipline, Charm.
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)
+
+## Riven, The Exile
+- **Axe** : tenant · **style** : tempo · **confiance** : listes de tournoi (2026-12-06)
+- **Mulligan, à garder** : Reckless Innovator, Bedeviling Stranger, Scuttle Crab, Traveling Merchant, Tideturner
+- **Cartes clés** : Riven, Deserter, Vex, Apathetic, Astral Heron, Blade of the Exile
+- **Plan** : 39 listes (3,3 %, 52,5 %). Calm / Chaos : tenir un battlefield puis y jouer des unités qui arrivent prêtes (légende) ; Blade of the Exile, Riven, Deserter (redresse une unité) ; Vex, Apathetic, Astral Heron et Baron Nashor en fin ; Defy, Gust, Switcheroo, Rebuke. A perdu Riven, Broken Blade (bannie).
+- Source : https://riftatlas.com/events (Budapest 2026-11-28, Manila 2026-11-27 : 1 177 listes d'après ban)

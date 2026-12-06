@@ -1,0 +1,50 @@
+# legend: Kennen, Heart of the Tempest
+# player: Lorenzo Dyogi
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 3
+# players: 512
+# record: 10-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAUYAQAAIBAAANMAIAAQBQAAFVAG5ADRYBAECABMYBAECQBHABAEDABAIBAQCAAAFJAGWQDWAB3IAQEAYARQA2GAICAQAJGANNAEAQMAEJAECQGAAAYYAZ6AVKAIAQGAERAEAQIAEAAEBAKADRTMAQCBQAUYAQAAQBAQAJMAIBAYAGKAYBAAAMIAIEAQAIAAMDAGCADNABAECQBAYBAECQA4I&name=Lorenzo+Dyogi+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=3
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Kennen, Heart of the Tempest
+[champion]
+1 Kennen, Storm of Shuriken
+[main]
+3 Pack of Wonders
+3 Treasure Trove
+3 Tideturner
+3 Rift Herald
+3 Lightning Rush
+3 Trifarian Captain
+2 Gust
+2 Ride The Wind
+2 Soaring Scout
+2 Vanguard Captain
+2 Fizz, Trickster
+2 Deathgrip
+2 Baron Nashor
+2 Sacrifice
+2 Mordekaiser, Dominating
+1 The Harrowing
+1 Switcheroo
+1 Star-Crossed
+[runes]
+7 Chaos Rune
+5 Order Rune
+[battlefields]
+1 Sigil of the Storm
+1 Zaun Warrens
+1 Ruined Monastery
+[sideboard]
+2 Vex, Apathetic
+2 An Offer You Can't Refuse
+1 Soulgorger
+1 Star-Crossed
+1 Abandon
+1 Angler Beast
+1 The Ruination
+1 Decree of Unity
