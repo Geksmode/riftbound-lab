@@ -7,7 +7,7 @@
 # record: 3-4
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAADVSAAAAMCAAAAME5LV6AIDABCQCBAAAIBQMAAAAQOSGYDUPMAQKAB3AIDAAAYVAQBAAAA3PIAQGAGZAEBQIAA42IA5MAICAYAD3CYBAEAQKAADAIAQGACKAECQAPIBAMAAAHLIPMAQMAB5&name=Eric+Zhang+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=430
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Ekko, Boy Who Shattered Time
 [champion]

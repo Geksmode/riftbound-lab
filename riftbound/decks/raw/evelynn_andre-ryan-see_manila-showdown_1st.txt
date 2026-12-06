@@ -1,0 +1,49 @@
+# legend: Evelynn, Agony's Embrace
+# player: Andre Ryan See
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 1
+# players: 512
+# record: 11-1-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAB7KMAIAAABQEBAASEAZMAIBAUALGAICAYAEMZYFAIAABJYBVEAQIAYAMGCQDCYBSEAQCBAAQAAQCBIAKMBQMACWNJVQIAIAACQAEAIDACKQCAIEACGQCBAGABPZSAM5AGSACAACAECQAVICAYAFGVIEAEAABEIBAEBQA2IBAQAIGAIBAYAGKAIEACGQC&name=Andre+Ryan+See+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=1
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Evelynn, Agony's Embrace
+[champion]
+1 Evelynn, Entrancing
+[main]
+3 Pyke, Returned
+3 Vex, Apathetic
+3 Rengar, Trophy Hunter
+3 Hold 'Em
+3 Gutter Guardian
+2 Ember Monk
+2 Gust
+2 Punch First
+2 Boots of Swiftness
+2 Edge of Night
+2 Switcheroo
+2 Star-Crossed
+2 Rampage
+2 K'Sante, Courageous
+2 The Good Stuff
+2 Bedeviling Stranger
+1 Ezreal, Prodigy
+1 Momentary Companion
+[runes]
+6 Body Rune
+6 Chaos Rune
+[battlefields]
+1 Startipped Peak
+1 Bandle Scouts' Academy
+1 Packed Amphitheater
+[sideboard]
+2 Decree of Strength
+2 Stalwart Goatherd
+2 Graves, Blasting Through
+1 Unyielding Spirit
+1 Ruin Runner
+1 Abandon
+1 An Offer You Can't Refuse

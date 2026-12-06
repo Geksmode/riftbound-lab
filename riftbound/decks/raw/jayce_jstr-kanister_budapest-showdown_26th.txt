@@ -1,0 +1,49 @@
+# legend: Jayce, Defender of Tomorrow
+# player: JSTR kanister
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 26
+# players: 545
+# record: 8-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAABMX4AAAAQBQAAEDAGFADDABAECAA2AEAUADAMKCJMAQMAB4AIBAAADCNAAQKAEWAECAGAAAMOOADHYCAQBQAV3K2EA5WAIBAQAHMAYFAA4EJFIBAABAEAAASEAZYAIBAUADKAQDAAAGG4T2AEBQAWABAUAEI&name=JSTR+kanister+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=26
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Jayce, Defender of Tomorrow
+[champion]
+1 Jayce, Brilliant Inventor
+[main]
+3 Dune Drake
+3 Catalyst of Aeons
+3 Herald of Scales
+3 Gentle Gemdragon
+3 Cloud Drake
+3 Dredge Up
+3 Temporal Breach
+3 Platewyrm Egg
+3 The Empyrean
+2 Energy Conduit
+2 Retreat
+2 Acceleration Gate
+1 Garbage Grabber
+1 Sabotage
+1 Premonition
+1 Show of Strength
+1 Elder Dragon
+1 Clairvoyance
+[runes]
+6 Mind Rune
+6 Body Rune
+[battlefields]
+1 Sigil of the Storm
+1 Forgotten Monument
+1 The Papertree
+[sideboard]
+2 Unyielding Spirit
+2 Sabotage
+2 Otterpus
+1 Garbage Grabber
+1 Progress Day
+1 Time Warp
+1 Renata Glasc, Mastermind

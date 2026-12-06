@@ -1,0 +1,19 @@
+TITLE: Riven, The Exile Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-30T19:57:07+00:00', '2026-11-30T19:57:08+00:00', '2026-11-30T19:57:07+00:00', '2026-11-30T19:57:08+00:00']
+URL: https://riftbound.gg/riven-the-exile-guide/
+## Play Style 
+Riven looks to leverage her ability to keep her units safe in base and have complete control over the early showdowns. Typically, she will look to play safe, keeping her units in base as much as possible thanks to her ability to move them back if played on a battlefield. While it might look similar to playing a unit directly in base, most units in a Riven deck will feature an ability rewarding them for moving, such as RAD-105 . 
+This will go on until Riven reaches seven runes. Then, VEN-044 can be played to switch to a hold oriented play style backed up by a hidden card plus the cost reduction allowed by the 7-cost's ability. The other way to score for the win is to use RAD-150 in order to gank the other battlefield with the units we played ready on the battlefield we control. 
+Following the bans and the loss of RAD-043 and OGN-077 , Riven feels weaker at both building an early position and holding later in the match. Yet, the deck stills plays a similar strategy, with UNL-150 in the 4-cost slot while there are still enough hidden cards for VEN-044 to trigger its ability. 
+## Key Cards 
+ UNL-150 requires to be on a battlefield for its ability, which doesn't synergize with Riven's ability very well. Yet, the 4-cost unit is so strong it is fine to support it when the chance to sit it at a battlefield arises.
+Plus, Riven can still get the benefits of playing a unit on RAD-165 or RAD-163 while sending that unit back to base to keep it safe. In some situations, we will return UNL-150 to our base, and send it back to a battlefield the following turn, when we can keep enough runes open to protect it from opposing cards. 
+This is a more complex way to play the early turn, and UNL-150 not being next to our deck means we can miss it at times. Even with those obstacles, this has become the new foundational mid-game card for Riven. 
+ RAD-105 synergizes much better with Riven and represents a lot of value if we can keep it alive. However, 3 Might is much easier to take out with damage spells and this unit does not impact our opponent's play patterns. 
+Later in the match, VEN-044 remains the king of the late game, and presses us to pack hidden cards to trigger its ability as soon as we play it on a battlefield. SFD-145 , OGN-199 and RAD-107 are all key cards simply due to their ability to gain us energy if VEN-044 is at a battlefield.
+The 7-cost is flanked by OGN-067 , another Calm card rewarding us for controling a battlefield. 
+When it comes to support cards, Riven can count on the fantastic tools available in both the Calm and Chaos domain. OGN-058 and RAD-106 take care of drawing cards while RAD-150 means we can contest the battlefield we don't control at all times. The other cards aren't played in three copies, but also feel key based on their sheer power. OGN-045 , OGN-172 or OGN-169 rarely disappoint. 
+## Key Metrics 
+Following the bans, Riven doesn't look like a metagame juggernaut anymore. She remains a solid legend sporting a 53% win rate over the first week in the new metagame. However, she also has a few match-ups she needs to solve among popular legends.
+There aren't a ton of game to look at for now, but The Exile is off to a bad start against Evelynn, Rengar, Diana or Kai'sa, each being the most popular legend of its color combination. Vex seems to be a balanced encounter, so edging this one could be a great step towards Riven finding a spot in the metagame. 
+On the other hand, her best match-ups are against Jhin, Kha'Zix or Lillia. The Bashful Bloom had promising results so far, but isn't popular enough for Riven to be able to capitalize on that particular match-up. 

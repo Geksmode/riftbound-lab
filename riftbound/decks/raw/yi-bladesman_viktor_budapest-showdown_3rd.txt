@@ -1,0 +1,48 @@
+# legend: Master Yi, Wuju Bladesman
+# player: Viktor
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 3
+# players: 545
+# record: 10-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAPYAACAIAAAVAABIFAAACWLJ2QQAYQAICAMACIYIBAQADKAIFACZQCAIGABIQEAIAAAXACAYANECQCAAATABACAIACMCAGABNHDLADWIBAICAA4OAAEBAKACRKMAQCBAAGQAQCBAAYAAQGAQDAAWWSAQFAAPSQAIGAAUQCBAAOE&name=Viktor+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=3
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Master Yi, Wuju Bladesman
+[champion]
+1 Master Yi, Tempered
+[main]
+3 Charm
+3 Defy
+3 Discipline
+3 First Mate
+3 Pit Rookie
+3 Lonely Poro
+3 Punch First
+3 Scuttle Crab
+3 Rengar, Trophy Hunter
+3 Elnuk Herd
+2 En Garde
+2 Ruin Runner
+1 Not So Fast
+1 Sterak's Gage
+1 Alpha Strike
+1 Onslaught
+1 Rampage
+[runes]
+7 Body Rune
+5 Calm Rune
+[battlefields]
+1 Grove of the God-Willow
+1 Power Nexus
+1 Seat of Power
+[sideboard]
+3 Nami, Headstrong
+2 Alpha Strike
+1 Not So Fast
+1 Ruin Runner
+1 Twilight Shroud
+1 Decree of Focus
+1 Hush

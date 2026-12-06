@@ -1,0 +1,19 @@
+TITLE: Orianna, Lady of Clockwork Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-28T09:42:55+00:00', '2026-11-28T09:42:56+00:00', '2026-11-28T09:42:55+00:00', '2026-11-28T09:42:56+00:00']
+URL: https://riftbound.gg/orianna-lady-of-clockwork-guide/
+## Play Style 
+The Lady of Clockwork followed in Ornn's footsteps, building around OGN-091 plus cheap gears rather than focus on her legend ability as a primary win condition.
+Compared to Ornn, Orianna plays a bit slower. First, she needs a bit more time to develop early on since she can't protect her runes from power costs with her ability. Going for broke early would be a disaster if the opponent was capable of answering her early threats and prevent her from mounting a big lead on the scoreboard. Then, Her own ability lets Oriannan create units as long as she has gears available to transform, making this legend a lot harder to run out of units compared to Ornn. 
+Overall, although both legends aim to accomplish the same thing, Orianna isn't in as much of a rush to score and close the match. Especially against reactive legends designed to answer their opponent's board and win through card advantage, Orianna is able to present small threats she can equip or buff for a very long time. 
+## Key Cards 
+ OGN-091 is the key card in the deck, one the opponent must answer quickly at the risk of watching Orianna score two points per turn while a 3-cost card grew out of control. RAD-042 is another important unit, guaranteeing Orianna will always have a solid turn one play when going second. The condition have a gear on her battlefield practically doesn't exist with this deck considering the amount of gears we have available.
+Last, VEN-058 will represent a draw almost everytime except when played on turn two, so it is another unit we can't pass on. 
+Among those, the key ones are spread across three areas : buffs, card draw and scoring points.
+Equipment cards are key to grow our unit's might and keep up with opposing threats growing as the match progresses. SFD-042 is the crucial one in my opinion since Orianna is able to create new units with her ability. However, SFD-056 or SFD-064 have the ability to be played reactively and sometimes crush our opponent's attempt at a comeback.
+ UNL-078 and RAD-024 are key due to their contribution in the other two categories. 
+Spells follow the same logic as gears, with OGN-058 in the buff and draw categories, OGN-043 and UNL-069 to help with scoring, and OGN-045 as the inevitable card for a Calm legend. 
+Overall, Orianna plays a super synergistic deck with very little flexibility. Except for OGN-043 combining very well with RAD-024 , most cards are enough on their own, but they all pull towards the same goal. 
+## Key Metrics 
+Orianna surprised everyone when she almost made it to the top 64 of the European Championship, with a deck using no banned cards. Prior to that event, the Lady of Clockwork featured a catastrophic match-up table, with only Mordekaise reported as a favourable match-up.
+However, it is important to keep in mind most Orianna decks were built around a much slower strategy designed to turn RAD-146 and such-priced gears into units. 
+With that in mind, most of the data available about Orianna is probably wrong about its true potential. After the bans, most players consider Ornn the better legend to play an aggressive strategy designed around gear, mostly due to its ability to alleviate power-costs. Yet, Orianna should be able to post similar results, especially if the metagame features reactive, slow-paced legends. 

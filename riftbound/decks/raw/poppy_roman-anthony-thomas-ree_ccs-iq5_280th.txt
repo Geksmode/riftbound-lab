@@ -7,7 +7,7 @@
 # record: 4-6
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAD6AAAAAAIBAAANMAIDAEAABBABAEBQAYIEAQAFYX3BUIAQGAQAACAADCABAQCAA4M6AGYADTABAICQAU5TAEBQGAAA4AA6QAM6AIDAIADUTMA26AOLAHHQDVIBAECQAVAAAIAQGADJAECQAVIEAIAABEIB4AAQCAYAUMAQEBAATMA3AAIBAUAH4AIEAB2A&name=Roman-Anthony+Thomas+Reece+%C2%B7+CCS+%2425%2C000+Showdown+Series+Event+-+Riftbound+Invit&event=25000-houston-invitational-qualifier-5&rank=280
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: format Vendetta (avant Radiance) : aucune liste de cette légende dans la première moitié d'un tournoi Radiance n'est légale avec la ban list du 2026-11-23.
 [legend]
 1 Poppy, Keeper of the Hammer

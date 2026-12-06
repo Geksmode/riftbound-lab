@@ -7,7 +7,7 @@
 # record: 5-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAAHAAAAAAIBAAANMAIEAMAAADA52EAQEAYADGXQCAQEAABJSAIEAYAAGDTUQEAQCAIAADJQCBABAAAKGAQDAMAB3JABXMAQCBIAP4CAMAACO6RQDJQBAABQCAAA3UAQCAYAXQAQEBIAB6BQCAQBAUAAGAIGACEQCAIDAAOQ&name=funnyanger+%C2%B7+Convergence+IV&event=convergence-4&rank=18
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Rek'sai, Void Burrower
 [champion]

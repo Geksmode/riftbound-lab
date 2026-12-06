@@ -1,0 +1,19 @@
+TITLE: Akali, Rogue Assassin Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-30T19:57:14+00:00', '2026-11-30T19:57:15+00:00', '2026-11-30T19:57:14+00:00', '2026-11-30T19:57:15+00:00']
+URL: https://riftbound.gg/akali-rogue-assassin-guide/
+## Play Style 
+Akali plays a tempo oriented play style designed to keep her opponent's in check early on. Her goal is to have room to develop her key units : OGN-039 , VEN-021 and UNL-022 .
+These need to demand our opponent's full attention and affect the way they design their turn. If they already have units on the board and can focus on removing our units, it is unlikely we'll have enough runes available to defend our unit against multiple removal spells.
+On the other hand, if their board is empty and we make them pick to either develop their side or focus on controling ours, Akali ends up in a powerful position. Indeed, managing to protect our unit means we are ahead on board and will both score and get value from our unit's ability. If our unit is removed, we have the opportunity to develop another one without feeling pressured to answer our opponent's units first. 
+To reach that situation, removal and support cards are key to interact with both ours and our opponents units. These cheap cards will edge early showdowns and interactions, give us the lead we require to develop our key units in the right setup, and then scale to our bigger threats. 
+If we manage to follow this progression, Akali will extract enough from her unit's ability to have enough runes and cards to stay afloat, even against opponent's with a lot more potential value in their deck. 
+## Key Cards 
+ OGN-039 , VEN-021 and UNL-022 represent the backbone of the deck, those units we want to keep alive once we summoned them onto the board.
+Prior to these three, we find UNL-053 and SFD-036 as value oriented turn one plays. On the other side of the curve SFD-021 represents a unit most opponents should struggle to deal with cleanly. 
+Most of our support cards are designed to be playable for cheap. The earlier we build our lead and the sooner we can develop our key units in a proactive situation. This is precisely why Akali uses VEN-166 and OGN-289 as battlefields, these two improve her ability to react during showdowns or her opponent's turn. 
+ VEN-140 is a fantastic flexible spell, able to serve as both a removal, but also a way to move our key units to trigger their ability.
+ OGN-045 and OGN-058 are here, just like in most Calm decks. On the Fury side, OGN-029 is our most powerful removal while SFD-022 gives us a permanent yet reactive buff. 
+Around this core, we can either build to improve the later stages of a match or bolster our early game and support arsenal even more. The best performing Akali since the bans chose the late game option, with UNL-060 and OGN-067 allowing to switch to a hold oriented plan down the line. Yet, there are other scoring opportunities to consider, as long as Akali is able to create that small tempo gap with her opponent in the mid-game. 
+## Key Metrics 
+Akali sports a 51% win rate overall, but with 194 matches recorded, it is difficult to put a ton of trust in that number. Plus, this legend got severaly hit by the bans, with many players believing she wasn't playable anymore. Now that a list managed to reach a large tournament's top cut, we might see more of The Rogue Assassin and get a better idea of her true power level. 
+The few match-ups we have information about don't look so bad. Akali is reported as favourable into Diana and Vex, two popular legends in the first week after the bans. However, she struggles against LeBlanc and Mordekaiser, also the most played legends within their domain combinations. 

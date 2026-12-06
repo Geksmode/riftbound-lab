@@ -1,0 +1,21 @@
+TITLE: Master Yi, Wuju Bladesman – Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-28T09:42:52+00:00', '2026-11-28T09:42:53+00:00', '2026-11-28T09:42:52+00:00', '2026-11-28T09:42:53+00:00']
+URL: https://riftbound.gg/master-yi-wuju-bladesman-guide/
+## Play Style 
+Master Yi leverages its legend ability to seize a commanding position on the board early on. Once set on a battlefield, the bonus +2 might our sole defender receives can lead to one of three possibilities: 
+The opponent lets us hold and get ahead on the scoreboard. 
+The opponent attacks with a unit of similar cost plus a support spell to make up for the extra might granted by our legend ability. This builds our card advantage early on. 
+The opponent attacks with a larger, more important unit for their mid-game development, giving us the opportunity to be far ahead if we can win that showdown. 
+The way to play around it is to rely on spells to remove Master Yi's units. However, not only using spells on early units is spending removal one might need for future threats, it also requires to spend runes one needs to summon units. 
+Then, if the opponent was spending resources early on to prevent a hold and a quick lead on the scoreboard, they likely would not develop a lot of their own board. In that scenario, Master Yi can develop proactively, presenting units increasingly harder to deal with. Once at 6 runes, protective spells will also become much easier to use, adding another layer the opponent has to work around. 
+This simple recipe worked wonderfully for Master Yi in Riftbound over the first year, and kept the Wuju Bladesman a competitive legend to this day. 
+## Key Cards 
+The key card in the deck is UNL-113 . The champion unit makes sure we will always have a solid turn two available, while also guaranteeing we don't have to recycle any runes for it. With the 4-cost in the champion slot, Master Yi is certain to get to six runes while presenting at least one problem to its opponent.
+One there, UNL-120 and SFD-105 will take over as the big units we build around. 
+Supporting those units is a plethora of cards designed to keep them alive against removal, improve their might for showdowns or help them conquer through moving them or opposing units to and from battlefields. 
+Typically, a Master Yi deck will feature 22 to 25 support cards for 15 to 18 units. As for the battlefields, the Wuju Bladesman will pick amount those rewarding or helping a hold oriented strategy. Among those, we mostly find strong standalone cards from the Body and Calm domain. Master Yi rarely builds around synergistic combinations, as this legend doesn't draw a ton so cards needs to be able to contribute on their own to be valuable additions. This also means cards like OGN-058 , UNL-053 or SFD-036 are premium due to their draw effect.
+ OGN-280 when going first solves one of Master Yi's issue of drawing enough cards to close a match. When going second, we can't give this type of battlefield to our opponent, so a more neutral pick is prefered, such as OGN-295 to prevent the opponent from returning units to their base and avoiding showdowns. 
+## Key Metrics 
+Both Riven and Jayce were among Master Yi's worst match-ups. Aurora decks in particular were very difficult for this legend to overcome with very few ways to deal with large late-game threats.
+With the bans, Rengar seems to be the main obstacle Master Yi has to overcome, with a match-up reported around 40% prior to the bans. 
+An improved match-up table coupled with this legend historically being one of the easiest to pick-up makes Master Yi a logical pick to do very well early after the bans. Most likely, he will remain a top 10 competitor even once the metagame starts to gel. 

@@ -7,7 +7,7 @@
 # record: 6-0-2
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAVKMAIAAACACAAAFUAQIAERAEBAKABLFQAQMADLAUBAAAB2VQAQEAYAQUAZCAICAQACVDIBAECQAYYBAYAGUAYGAAACWQ5JAGWQDRYBUABAKBAAQAAYGAMPAGLADQIBAIDABHIBUQAQAAIBAUACKBIBAAAKSAIBAMAC2AIEAA6AGBIAD4UGGAQGAAUWKAIEACLAC&name=Michael+Chapman+%C2%B7+MFG%27s+Riftbound+%242k&event=the-rune-wars-riftbound-2k&rank=1
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Vex, Gloomist
 [champion]

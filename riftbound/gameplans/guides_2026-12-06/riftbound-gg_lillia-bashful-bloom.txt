@@ -1,0 +1,20 @@
+TITLE: Lillia, Bashful Bloom Guide - Best Decks & Cards - Riftbound TCG
+DATES: ['2026-07-12T12:09:44+00:00', '2026-07-12T12:09:44+00:00']
+URL: https://riftbound.gg/lillia-bashful-bloom-guide/
+## Play Style 
+Lillia is playing a value oriented play style, designed to trade OGN-274 against our opponent's real units. Ideally, those 3-might disposable units will tie with our opponent, so one of our real units can conquer. 
+If they chose to avoid those showdown against our temporary units, Lillia will have an easy time scoring points through free conquers, quickly progressing towards 8 points. However, if they chose to sacrifice their units against an army of Sprites, Lillia will scale towards her endgame cards, and keep generating temporary units on top. 
+As Unleashed progressed, Lillia built towards more reactive, or interactive cards. Indeed, the best legends in Riftbound are almost impossible to run out of gas, or pack units too big to tie with a Sprite. As a result, Lillia has been forced to adapt to the metagame, with more support spells and gear removal. 
+## Key Cards 
+Obviously, cards able to generate some 3-might temporary Sprites, such as UNL-078 or UNL-069 , will serve as the backbone of any Lillia deck. Then, we'll also find OGN-060 or SFD-052 in order to grown our Sprites and match mid-game units at 4 to 6 might. 
+Last, UNL-083 provides some flexibility to protect our important units, while matching our Sprites with enemies at the same time. 
+Past this package, Lillia will mostly build around your typical strong card from the Mind or Calm domains. The usual green trio of support spells OGN-046 , OOGN-045 and OGN-058 is there, as well as the usual Mind trio OGN-095 , OGN-103 and OGN-116 . 
+Overall, Lillia mixes her signature play style with the most powerful standalone cards from both her domains. 
+## Competitive Status 
+Lillia is a decent legend, tied with Draven at five top 64 finishes However, while the Chaos - Fury legend managed to progress further in some tournaments, it feels like top 64 is as high as Lillia can go in this metagame. 
+Indeed, she did win a City Challenge early on in the set, but has been posting fewer and fewer performances as time passed. 
+Most likely, her temporary synergy led to a fairly obvious deck to build, but not a very flexible one once other legends also refined their strategy. Historically, Calm - Mind legend always lacked that raw power able to manhandle their opponent through sheer Might or explosive play patterns. Lillia followed in Ahri's footsteps, as a solid synergistic legend able to aim for a top cut spot outside regional tournaments, but lacking some firepower to beat the top performers. Low Tier 2 at best, Tier 3 legend most of the time. 
+## Best Performances in Unleashed 
+ Chinese Regionals: Top 32 / Top 64 / Top 64 / Top 64 
+ Western Regionals: Top 64 / Top 128 / Top 64 / Top 128 
+ 64+ Players tournaments: 1 Win / 3 Top 8 

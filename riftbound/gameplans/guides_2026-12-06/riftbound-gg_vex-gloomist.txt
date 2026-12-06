@@ -1,0 +1,20 @@
+TITLE: Vex - Gloomist Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-18T20:54:17+00:00', '2026-11-18T20:54:18+00:00', '2026-11-18T20:54:17+00:00', '2026-11-18T20:54:18+00:00']
+URL: https://riftbound.gg/vex-gloomist-guide/
+## Play Style 
+Vex is playing a hold oriented, control play style designed to get set on a location and handle whatever unit the opponent might develop to contest it. To do so, Vex can bring a unit in for a showdown, send it back its owner's hand or stun it. 
+Every time Vex successfully manages to hold a battlefield, she gets to draw a card with her ability. Compared to other legends designed to hold, this massively helps to keep hiding cards, or spend support spells without worrying about running out of resources. 
+Typically, a Vex deck will feature a lot of strong standalone cards from the Calm and Chaos domain.
+As a hold oriented legend, Vex needs to defend incoming attacks with a limited amount of runes. Thus, the Gloomist will rely on the Hidden synergy, or look for cards able to deal with a unit for 2 to 3 runes at most. 
+Cards requiring more to be played will typically impair our ability to develop units during our turn. Holding can only happen once we have conquered, so Vex needs to develop its side of the board before aiming to lock it down. 
+## Key Cards 
+ UNL-150 is the key unit to develop early, and keep as safe as possible. In the later stages, VEN-044 is a fantastic card for a hold oriented deck, allowing to play two support cards as long as you can pay for the first one. Revealing a hidden card will count as playing a card, so Vex decks will typically feature a good amount of those as a way to activate the 7-cost ability for the cost of recycling a rune. This way, we can benefit from the ability as soon as we reach 7 runes, as long as we can play VEN-044 on a battlefield. 
+Early on, the deck will use units rather weak in showdowns, but with strong abilities we can use to hold later on. 
+ VEN-043 can be empowered with VEN-099 to turn it into a beefy unit able to hold against large attackers. To give our 3-cost another Empower target, Vex typically runs a copy of VEN-114 . 
+ OGN-199 and RAD-107 are just 2-might units when played on turn one, but the Hidden keyword and their abilities make them very flexible cards during the entire match. 
+A few spells also look important, especially those able to contain large threats. UNL-042 , SFD-145 and UNL-128 vary in quantity, but always make it into the deck. OGN-172 is a regular 1-off inclusion. Alongside these, we will find the usual Calm stapes, OGN-058 and OGN-045 , plus some sort of gear removal. 
+ SFD-133 brings some flexibility to the deck's scoring ability, allowing Vex to threaten the other battlefield without a pit stop at the base first. 
+Two battlefields are staple in a Vex deck, RAD-157 and OGN-288 , both helping us alleviate the power cost associated with hiding a card. Vex will hide card every turn if possible, which can quickly add up to a lot of runes being recycled. 
+## Key Metrics 
+The terrible match-up against Rek'Sai, a 17-83 encounter in the first half of Radiance, will remain Vex's biggest struggle after the bans. However, the 28% match-up against Kennen should improve significantly, and turn Vex from a legend with a glaring hole in its strategy into a more well-rounded pick. Indeed, apart from these two, and one could pack three copies of SFD-145 in the side to help against Rek'Sai, Vex was sporting a lot of match-ups in the 45 to 55% range before the bans. 
+One unfortunable thing to note is the 80% match-up against Jayce being gone with the Aurora ban. Otherwise, Vex looks like a very capable legend in the upcoming metagame. 

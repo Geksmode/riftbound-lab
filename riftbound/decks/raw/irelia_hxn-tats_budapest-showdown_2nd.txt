@@ -1,0 +1,50 @@
+# legend: Irelia, Blade Dancer
+# player: HXN Tats
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 2
+# players: 545
+# record: 11-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAVKMAIAAABQGAAAFUXTUAYDAAZYKAOEAEAQIABVAQBAAABLY4AQCAYARMAQCBAASYAQEBQAEJVAMAQAACWQDIICAEAQACYDAMADTQYB3IAQEBAARUA42AIBAUAB6AQGAAQCUAIBAAADQAIBAQAIAAIEAEBQALIBAQAIGAIBAUAB6AQGAAVGUAIDAA4Q&name=HXN+Tats+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=2
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Irelia, Blade Dancer
+[champion]
+1 Irelia, Fervent
+[main]
+3 Defy
+3 Find Your Center
+3 Discipline
+3 Guardian Angel
+3 Boots of Swiftness
+3 Defiant Dance
+3 Scuttle Crab
+2 Charm
+2 Tideturner
+2 Edge of Night
+2 Vex, Apathetic
+2 Hunker Down
+2 The Good Stuff
+1 Ride The Wind
+1 Flash
+1 Evelynn, Entrancing
+1 Twilight Shroud
+1 Battle Preparations
+1 Orianna, Exquisite
+[runes]
+6 Calm Rune
+6 Chaos Rune
+[battlefields]
+1 Targon's Peak
+1 Sunken Temple
+1 Abandoned Hall
+[sideboard]
+3 Adaptatron
+2 Star-Crossed
+1 Not So Fast
+1 Abandon
+1 Twilight Shroud
+1 Orianna, Exquisite
+1 The Good Stuff

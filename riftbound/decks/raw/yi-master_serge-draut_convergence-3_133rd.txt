@@ -7,7 +7,7 @@
 # record: 2-3
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAVH4AAAAQBQAABNHI6ACAYAMEBAIABIGUAQKAFTAEBQCAAAF4DQIAB3LNPF6ZDRYAAQCBIAKMBQCAAATYBACAYA3EAQGBAAOG7QDVIBAABQEAAAHCOACAIEAB2QCBIAEUBACAYAFUAQKACQAECAA4I&name=Serge+DRAUT+%C2%B7+Convergence+%233&event=convergence-3&rank=133
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: format Vendetta (avant Radiance) : aucune liste de cette légende dans la première moitié d'un tournoi Radiance n'est légale avec la ban list du 2026-11-23.
 [legend]
 1 Master Yi, Wuju Master

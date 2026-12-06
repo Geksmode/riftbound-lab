@@ -1,0 +1,50 @@
+# legend: LeBlanc, Deceiver
+# player: MtyAlley Angelo
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 15
+# players: 512
+# record: 7-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAGWAEAAAAABAEAAAWIDAQAAAYGRAHMAD3ABAIBQBIYBUUAQCBAAIMBQEAAAOTKQCAIDACNQCAYEACWQDMABZAAQIAIAACUQEAIDACQQCBYEABDU5GABVQA4OAORAHJACAQFAB7IOAIAAIAQIACJAICQAPMDAEBAEAAANF5QEBAALKMACAIEACWAC&name=MtyAlley+Angelo+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=15
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 LeBlanc, Deceiver
+[champion]
+1 LeBlanc, Fragmented
+[main]
+3 Watchful Sentry
+3 Cull the Weak
+3 Soaring Scout
+3 Karthus, Eternal
+3 Deathgrip
+3 Glasc Mixologist
+3 Ruined Rex
+2 Thousand-Tailed Watcher
+2 Hidden Blade
+2 Honest Broker
+2 Sacrifice
+2 Vi, Peacekeeper
+2 Mirror Image
+1 B.F. Sword
+1 Chakram Dancer
+1 Sprite Fountain
+1 Black Rose Dignitary
+1 Ki Barrier
+1 Kennen, Keeper of Balance
+[runes]
+8 Order Rune
+4 Mind Rune
+[battlefields]
+1 Windswept Hillock
+1 Dusk Rose Lab
+1 Forbidding Waste
+[sideboard]
+2 Deadly Flourish
+2 Decree of Insight
+2 Decree of Unity
+1 Singularity
+1 Unchecked Power
+1 LeBlanc, Everywhere At Once
+1 Black Rose Dignitary

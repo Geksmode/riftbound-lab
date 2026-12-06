@@ -1,0 +1,54 @@
+# legend: Poppy, Keeper of the Hammer
+# player: Bryan Pocholo Miguel Illana
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 63
+# players: 512
+# record: 6-4
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAD6AAAAAAIBAAANMAIEAEAAB2ABAEBQAYICAQAJ4ANCAEAQMAEBAECACAAA2UAQGBAAMBY4YAICAUAFHBYBAEDAAUIEAUAABBAB4AA7CAMXAKTAEBYEABOF4YLKOSYADSYBAICQBBQBWMAQCBQAUQAQCAIGABJQAAYBAAAJCAIEAQAGU25QAHGACAQFACDADMYBAECAA5A&name=Bryan+Pocholo+Miguel+Illana+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=63
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Poppy, Keeper of the Hammer
+[champion]
+1 Poppy, Paragon
+[main]
+3 Fiora, Victorious
+3 Punch First
+3 Shepherd's Heirloom
+3 Enthralling Protector
+3 Trifarian Captain
+2 Hidden Blade
+2 Hunter's Machete
+2 Master Yi, Tempered
+2 Keeper's Verdict
+2 Rampage
+2 Kennen, Keeper of Balance
+2 Elnuk Herd
+1 First Mate
+1 Salvage
+1 Shen, Kinkou
+1 Demacian Diplomat
+1 Gemhand Hunter
+1 Kinkou Initiate
+1 Repulse
+1 Vi, Peacekeeper
+1 Kayle, Justified
+1 Rengar, Trophy Hunter
+[runes]
+8 Body Rune
+4 Order Rune
+[battlefields]
+1 Fortified Position
+1 Trifarian War Camp
+1 Packed Amphitheater
+[sideboard]
+3 Stalwart Goatherd
+1 Unyielding Spirit
+1 Repulse
+1 Stare Down
+1 Vi, Peacekeeper
+1 Keeper's Verdict
+1 Kayle, Justified
+1 Rengar, Trophy Hunter

@@ -7,7 +7,7 @@
 # record: 5-4
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAB7KMAIAAABQCAAAXEAQEAYAMGGACAYEABYIAAOKAEBQEAAATQA22AIDAQAGDCABSYAQKBIAKNPWI4FTAEBQCAAAVIBAGBAAR4A4SAOSAEBAKACRUQAQAAYBAAAKSAIBAMAIQAIBAQAIIAIDAIAABHABWMAQCAYASEAQCBIAMYAQIAEPAE&name=Mingrui+Li+%C2%B7+CCS+%2425%2C000+Showdown+Series+Event+-+Riftbound+Invitational+Qualifie&event=25000-houston-invitational-qualifier-5&rank=195
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 # note: format Vendetta (avant Radiance) : aucune liste de cette légende dans la première moitié d'un tournoi Radiance n'est légale avec la ban list du 2026-11-23.
 [legend]
 1 Kha'Zix, Voidreaver

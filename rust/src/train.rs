@@ -383,7 +383,7 @@ pub fn current_decks() -> Vec<TDeck> {
 
 /// `_plan_for(deck)` : plan de jeu de la table pour la légende de ce deck.
 pub fn table_plan_for(d: &TDeck) -> Arc<dyn Plan> {
-    plan_for(&d.legend)
+    plan_for(d)
 }
 
 impl ScriptAI {
@@ -642,15 +642,16 @@ fn stub_ai() -> bool {
 
 
 /// `_plan_for(deck)` : plan de jeu connu pour la légende du deck, sinon l'IA générique (aucun plan).
-fn plan_for(legend: &str) -> Arc<dyn Plan> {
+/// Légendes méta d'après ban (`plans_legendes::META`) : plans mesurés (`plan_mesure` : Gorica pour Akali, Hook tempo pour
+/// LeBlanc, fiches tirées des listes de tournoi pour les autres), gardés par deux tests séquentiels en mode `meta`
+/// (52,9 % ± 1,1 sur 504 paires, graines 12100000 ; 53,0 % ± 1,1 sur 448 paires, graines 12200000). Les fiches tirées
+/// des guides ne sont pas branchées (aucun gain démontré) : `docs/memoire/plans-par-legende.md`.
+fn plan_for(d: &TDeck) -> Arc<dyn Plan> {
     if stub_ai() {
         return Arc::new(NoPlan);
     }
-    if legend.starts_with("Akali") {
-        return plans::plans("Gorica").unwrap();
-    }
-    if legend.starts_with("LeBlanc") {
-        return plans::plans("Hook tempo").unwrap();
+    if crate::plans_legendes::META.contains(&d.legend.as_str()) {
+        return crate::plans_legendes::plan_mesure(&d.list());
     }
     Arc::new(NoPlan)
 }
@@ -840,7 +841,7 @@ fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Json, opp: &Js
     let level = if level.is_null() { 6 } else { jint(level)?.clamp(0, crate::ai::LEVELS) };
     let md = deck_arg(mine, g2)?;
     let od = deck_arg(opp, leblanc)?;
-    let (pa, pl) = (plan_for(&md.legend), plan_for(&od.legend));
+    let (pa, pl) = (plan_for(&md), plan_for(&od));
     let lbf = match obf.str() {
         Some(b) if od.battlefields.iter().any(|x| x == b) => b.to_string(),
         _ => match pl.battlefield(&od.battlefields, f == 1, None).filter(|b| !b.is_empty()) {
@@ -887,8 +888,8 @@ fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Json, opp: &Js
     };
     let coach = if stub_ai() { None } else { Some(plans::plan_agent(
         (seed + 900000) as i128,
-        Some(plan_for(&md.legend)),
-        Some(plan_for(&od.legend)),
+        Some(plan_for(&md)),
+        Some(plan_for(&od)),
         SearchOpts::default(),
     )) };
     let g = tgame([&a, &b], vec![hu, ai], seed, f);
@@ -996,8 +997,8 @@ fn duel_new(seed: &Json, bf0: &Json, bf1: &Json, first: &Json, deck0: &Json, dec
     let ab = [&a, &b];
     let coach = if stub_ai() { None } else { Some(plans::plan_agent(
         (seed + 900000) as i128,
-        Some(plan_for(&ab[me].legend)),
-        Some(plan_for(&ab[1 - me].legend)),
+        Some(plan_for(&ab[me])),
+        Some(plan_for(&ab[1 - me])),
         SearchOpts::default(),
     )) };
     let first = jint(first)? as usize;
@@ -1057,7 +1058,7 @@ fn match_next(state: &Json, mine: &Json, opp: &Json, human_bf: &Json) -> Result<
     if first.is_none() && ch == Some(m::AI as i64) {
         first = Some(m::ai_first(&st));
     }
-    let pl = plan_for(&od.legend);
+    let pl = plan_for(&od);
     let f1 = first == Some(1);
     let choose = |ok: &[String]| -> Option<String> { pl.battlefield(ok, f1, None).filter(|b| ok.contains(b)) };
     let bfs = m::pick_bfs(&st, Some(&choose), human_bf.str());

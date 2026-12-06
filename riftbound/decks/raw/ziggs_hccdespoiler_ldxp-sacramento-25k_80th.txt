@@ -7,7 +7,7 @@
 # record: 7-4
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAAHAAAAAAIBAAAKMAICAQAAAHNTAG2QDOQBAMDAAAIDBYCACAAAFABQGAAFRQAZKAICAQAHTCQBAEDAAFIFAEAABKACAEBQAFYCAQAJMAOSAEAQKAARAQDAAFTQRUA2KAIAAMBAGAAOSMAQCBAAQAAQCBIAB4BACBAASYAQCBQAMUAQMADQ&name=HccDespoiler+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=80
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Ziggs, Hexplosives Expert
 [champion]

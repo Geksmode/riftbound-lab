@@ -30,3 +30,26 @@ fn legaux_et_complets() {
     assert!(pb.is_empty(), "decks par défaut à corriger :\n{}", pb.join("\n"));
     assert_eq!(dflt.len(), legendes.len());
 }
+
+/// Légendes méta (`plans_legendes::META`, mode `meta` d'`exp_search`) : chacune a un deck par défaut, et un plan par
+/// légende ; les cartes (`garde`, `cles`) des fiches refaites le 2026-12-06 (listes de tournoi, guides) existent et
+/// sont modélisées.
+#[test]
+fn legendes_meta_ont_deck_et_plan() {
+    use riftbound::plans_legendes::{leg, plan_for, META};
+    let dflt = train::default_decks();
+    let cat = riftbound::json::parse(&train::catalog()).expect("catalogue illisible");
+    let noms: std::collections::BTreeSet<String> =
+        cat.g("cards").arr().iter().filter(|c| c.g("m").truthy()).map(|c| c.g("n").str().unwrap().to_string()).collect();
+    for lg in META {
+        let k = dflt.get(lg).unwrap_or_else(|| panic!("{lg} : pas de deck par défaut"));
+        let d = train::tload(k);
+        assert_ne!(plan_for(&d.list()).name(), "", "{lg}");
+        let fiche = &leg().iter().find(|x| x.0 == lg).unwrap_or_else(|| panic!("{lg} : pas de fiche")).1;
+        for c in fiche.garde.iter().chain(fiche.cles.iter()) {
+            if fiche.maj == "2026-12-06" || fiche.conf == "guide" {
+                assert!(noms.contains(*c), "{lg} : carte de plan inconnue ou non modélisée : {c}");
+            }
+        }
+    }
+}

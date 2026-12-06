@@ -1,0 +1,50 @@
+# legend: Vi, Piltover Enforcer
+# player: Dionne Pascua
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 53
+# players: 512
+# record: 7-4
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAA4AACAIAADLACAADAEBQBGYBAECABPABAEDABAIBAQDAAAAEBQOSOKGVAEBAGAAHCYBQIAAWDAOACBIAQ4AQKAQAADYQDJYCAQBQAGNDAHIADWIBAICABMABXMAQCBIAPYBAMAADBUAAIAQAADOQDYABAEBQAFIBAUAIGAIBAYAAGAABAQALAAI&name=Dionne+Pascua+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=53
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Vi, Piltover Enforcer
+[champion]
+1 Vi, Peacekeeper
+[main]
+3 Honest Broker
+3 Hextech Gauntlets
+3 Trifarian Captain
+2 Cleave
+2 Noxus Hopeful
+2 Falling Star
+2 Kai'Sa, Survivor
+2 Seal of Rage
+2 Hidden Blade
+2 Gem Jammer
+2 Long Sword
+2 Jhin, Murderous Artist
+2 Rengar, Unseen
+2 Pyke, Dockside Butcher
+2 Kennen, Keeper of Balance
+1 Shen, Kinkou
+1 Rengar, Pouncing
+1 Deathgrip
+1 Ki Barrier
+1 Bilgewater Tracker
+1 Lost to the Sands
+[runes]
+7 Fury Rune
+5 Order Rune
+[battlefields]
+1 Vilemaw's Lair
+1 Forge of the Fluft
+1 Seat of Power
+[sideboard]
+2 Imperial Decree
+2 Salvage
+2 Ferrous Forerunner
+2 Decree of Unity
+2 Bilgewater Tracker

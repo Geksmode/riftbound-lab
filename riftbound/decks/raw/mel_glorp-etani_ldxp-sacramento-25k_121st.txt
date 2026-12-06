@@ -7,7 +7,7 @@
 # record: 6-5
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAALEAACAIAACTACAACAQAAAX3HPK4QCBIFAAYTOO3ETAAQEAQAABUXIAIEACLACBADAAAFOXNJAEBQGACQSEA5OAICAQAIAAOSAEBQKADOS4A2MAIAAEAQKAB5AUBQAAD3VEA3GAICAMAFBDABAECABAABAECQARIBAYAGKAIFABXA&name=GLORP+etani+%C2%B7+LDXP+Sacramento+-+Riftbound+Showdown+25k&event=ldxp-sacramento-riftbound-showdown-25k&rank=121
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Mel, Soul's Reflection
 [champion]

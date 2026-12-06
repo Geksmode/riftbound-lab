@@ -1,0 +1,48 @@
+# legend: Rengar, Pridestalker
+# player: Justin Cu
+# event: Riftbound Showdown Manila 2026
+# date: 2026-11-27
+# placement: 10
+# players: 512
+# record: 9-2
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAD6AAAAAAIBAAAAOBADAAAAYJ4IAEAQGADBAMCAAFLBOAAQMACRAMBAAAEEAGOACAYEAABHFOABAECQAUYEAEAAAGYEAMAAOFOZAHNACAIEAC3QCAQFACSADMYBAABAEAYACVUQCBQAKMBACBAAXAAQGBIAKFJVKAIFACZQC&name=Justin+Cu+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=10
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Rengar, Pridestalker
+[champion]
+1 Rengar, Trophy Hunter
+[main]
+3 Noxus Hopeful
+3 Kai'Sa, Survivor
+3 Pit Rookie
+3 Punch First
+3 Grim Apothecary
+3 Kinkou Initiate
+3 Irresistible Faefolk
+3 Elnuk Herd
+2 First Mate
+2 Sabotage
+2 Inferna
+2 Nidalee, Cat Form
+2 Thrill of the Hunt
+2 Rampage
+1 Darius, Trifarian
+1 Gem Jammer
+1 Ferrous Forerunner
+[runes]
+8 Body Rune
+4 Fury Rune
+[battlefields]
+1 Seat of Power
+1 Sunken Temple
+1 Sandswept Tomb
+[sideboard]
+2 Ferrous Forerunner
+2 Ruin Runner
+2 Stalwart Goatherd
+1 Thrill of the Hunt
+1 Onslaught
+1 Rampage
+1 Decree of Strength

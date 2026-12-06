@@ -1,16 +1,18 @@
 //! `exp_search.py` : recherche de l'IA (`ai::SearchAgent::pick`), version A contre version B, parties appariées.
 //!
 //! ```text
-//!   exp_search <paires> <graine0> <A> <B> <akali|miroir|defaut> [processus]
+//!   exp_search <paires> <graine0> <A> <B> <akali|miroir|defaut|meta> [processus]
 //! ```
 //! Une paire = une graine g jouée DEUX fois, mêmes decks, même premier joueur, mêmes battlefields : partie 1, A tient
 //! le joueur 0 ; partie 2, B tient le joueur 0 (places échangées). Score de A pour la paire = moyenne des deux
 //! parties ; l'écart-type est celui de la moyenne sur les paires. Graines des agents liées au siège (g et g+500000).
 //!   akali  : Akali G2 (plan Gorica) contre LeBlanc IQ#5 (plan Hook tempo) ;
 //!   defaut : deux decks par défaut (train.default_decks) tirés au hasard, IA générique des deux côtés ;
+//!   meta : comme defaut, mais tirés parmi les decks des légendes méta (plans_legendes::META) ;
 //!   miroir : un deck légal au hasard (exp_general.rdeck) des deux côtés, IA générique.
 //! Versions : VERSIONS (nom -> (mode de recherche, samples, sh_extra)), réglages après @ (`version`) ;
-//! « @plan=leg » : plans par légende (plans_legendes.plan_for). Résultats : results_search.json (`stamp`, version du
+//! « @plan=leg » : plans par légende d'après les guides (plans_legendes.plan_for) ; « @plan=leg1 » : plans mesurés de la
+//! table (plans_legendes.plan_mesure). Résultats : results_search.json (`stamp`, version du
 //! moteur Rust « -rust »). Temps par décision : moyenne et p95 des decide() à plus d'une option, par version.
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -49,6 +51,18 @@ pub fn defaults() -> &'static Vec<String> {
     static D: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     D.get_or_init(|| {
         let mut v: Vec<String> = crate::train::default_decks().into_values().collect();
+        v.sort();
+        v
+    })
+}
+
+/// Decks par défaut des légendes méta (`plans_legendes::META`, tournois d'après la ban list du 2026-11-23), triés :
+/// tirage du mode `meta`.
+pub fn meta_defaults() -> &'static Vec<String> {
+    static D: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    D.get_or_init(|| {
+        let dd = crate::train::default_decks();
+        let mut v: Vec<String> = crate::plans_legendes::META.iter().map(|lg| dd[*lg].clone()).collect();
         v.sort();
         v
     })
@@ -208,8 +222,8 @@ pub fn setup(seed: i64, mode: &str) -> Setup {
         return Setup { decks: [g2.with_bf(&abf), l.with_bf(&lbf)], plans: [pa, pl], first: f };
     }
     let np = || -> Arc<dyn Plan> { Arc::new(NoPlan) };
-    if mode == "defaut" {
-        let dd = defaults();
+    if mode == "defaut" || mode == "meta" {
+        let dd = if mode == "meta" { meta_defaults() } else { defaults() };
         let (ka, kb) = (r.choice(dd).clone(), r.choice(dd).clone());
         let (da, db) = (crate::train::tload(&ka), crate::train::tload(&kb));
         let f = r.randrange(2) as usize;
@@ -238,10 +252,16 @@ pub fn agents(seed: i64, s: &Setup, v0: &str, v1: &str) -> Vec<crate::ai::Search
         let (sm, n, ex, h, mut cfg) = version(v);
         let (mut pl, mut op) = (s.plans[i].clone(), s.plans[1 - i].clone());
         let leg = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg");
+        let leg1 = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg1");
         cfg.0.retain(|(k, _)| k != "plan");
         if leg {
             pl = crate::plans_legendes::plan_for(&s.decks[i].list());
             op = crate::plans_legendes::plan_for(&s.decks[1 - i].list());
+        }
+        if leg1 {
+            // plans mesurés, ceux de la table
+            pl = crate::plans_legendes::plan_mesure(&s.decks[i].list());
+            op = crate::plans_legendes::plan_mesure(&s.decks[1 - i].list());
         }
         let o = SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() };
         ag.push(plan_agent(seed as i128 + 500000 * i as i128, Some(pl), Some(op), o));
@@ -454,7 +474,7 @@ fn fz(v: Option<&PyVal>) -> String {
 /// Ligne de ligne de commande (`__main__`).
 pub fn main(a: &[String]) -> i32 {
     if a.len() < 5 {
-        eprintln!("exp_search <paires> <graine0> <A> <B> <akali|miroir|defaut> [processus]");
+        eprintln!("exp_search <paires> <graine0> <A> <B> <akali|miroir|defaut|meta> [processus]");
         return 2;
     }
     let (n, seed0): (i64, i64) = (a[0].parse().unwrap(), a[1].parse().unwrap());

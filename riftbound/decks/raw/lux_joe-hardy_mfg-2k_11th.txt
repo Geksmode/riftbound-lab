@@ -1,0 +1,43 @@
+# legend: Lux, Lady of Luminosity
+# player: Joe Hardy
+# event: MFG's Riftbound $2k
+# date: 2026-11-22
+# placement: 11
+# players: 28
+# record: 3-2
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAABM5MAIAAACAIAAAKVP5CAPVAECAGACGKCSADKABAICAARNUAEAQMAEJAEBQCAAA3UAQCBIAIIAQMAB4AMBAAAE7AKTQEAQBAAHBKAIEADKACAQBAAAOAAIBAMAKEAIBAECABKIBAIAQAADSAEDAAPABAEAA4&name=Joe+Hardy+%C2%B7+MFG%27s+Riftbound+%242k&event=the-rune-wars-riftbound-2k&rank=11
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Lux, Lady of Luminosity
+[champion]
+1 Lux, Crownguard
+[main]
+3 Falling Comet
+3 Stupefy
+3 Cull the Weak
+3 Seal of Unity
+3 Wages of Pain
+3 Bellows Breath
+3 Drag Under
+3 Vanguard Armory
+3 Sprite Burst
+3 The Ruination
+3 Mordekaiser, Dominating
+2 Imperial Decree
+2 Temporal Breach
+2 The Empyrean
+[runes]
+6 Mind Rune
+6 Order Rune
+[battlefields]
+1 Sigil of the Storm
+1 Vilemaw's Lair
+1 Frozen Fortress
+[sideboard]
+3 Salvage
+3 Blood Money
+2 Ashe, Focused
+1 Progress Day
+1 The Empyrean

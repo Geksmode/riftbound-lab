@@ -1,0 +1,23 @@
+TITLE: Kennen, Heart of the Tempest Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-28T09:42:43+00:00', '2026-11-30T11:49:33+00:00', '2026-11-28T09:42:43+00:00', '2026-11-30T11:49:33+00:00']
+URL: https://riftbound.gg/kennen-heart-of-the-tempest-guide/
+## Play Style 
+With OGN-194 and OGN-195 banned, Kennen cannot build around its explosive play-patterns like he did for Vendetta and the first half of Radiance. Without these two in the mix, the Heart of the Tempest is now forced to rely on tempo and value a lot more, since explosiveness isn't available anymore. 
+Tempo is achieved thanks to a legend ability allowing to buff one attacker per turn to support a conquer oriented playstyle. Coupled with the great amount of cards draw available in the Chaos domain and specific Order cards it is very difficult to run Kennen out of resources.
+Value still comes from playing cards from the trash. SFD-140 , SFD-150 , VEN-114 and VEN-104 allow to both empower our legend, but also make sure we won't run out of units our opponent has to deal with. 
+It is too early to say whether Kennen can still compete in this new metagame. The deck is worse than it was for sure, but there are still powerful building blocks to rely on, while a metagame focusing on sheer value could play to Kennen's strenghts.
+Also, a build similar to how Ezreal plays, designed around running the opponent out of cards with UNL-121 and OGN-181 while the Order domain deals with the board is another direction Kennen can explore. 
+## Key Cards 
+## Midrange Kennen 
+Pretty close to the list Kennen used before the bans, this deck is designed to empower our legend every turn to support a conquer oriented gameplan. To do so, we need to play card from outside our hand so the Flow keyword, cards interacting with our trash or with the Hidden keyword are key. Among those, VEN-099 and VEN-104 form a fantastic duo embodying perfectly what this deck looks to accomplish : small burst of tempo to stay ahead of our opponent, and making sure we cannot run out of ressources.
+Alongside plenty of draw or ways to play cards from our trash, OGN-204 is the key card making sure we don't burn all our runes hiding cards or paying power costs. 
+Thanks to its ability, Kennen is able to turn a frail unit into a decent attacker. Thus, the likes of RAD-129 are great inclusions although their might is worse than most 2-cost units. 
+In its current form, the deck doesn't play any big unit. The largest threat in the deck is VEN-114 at 5-might. The goal isn't to dominate through sheer power, but to mix strong abilities with lots of support cards.
+To help these units, SFD-145 or UNL-128 will take care of threats we can't defeat through a fair showdown. 
+## Ruination Kennen 
+The concept of this deck is much simpler than the midrange built described above. This one aims to win through card advantage, using VEN-156 SFD-149 , OGN-181 or RAD-105 to make sure we won't run out while UNL-121 and a mix of removals from the Chaos and Order domain slowly eat away our opponent's hand and board. 
+ OGN-169 , OGN-209 , UNL-128 and UNL-180 represent a great group deal with almost any type of threat at various stages of a match. These four give Kennen a solid foundation, but specific removal will likely be added once the metagame starts to gel around specific legends. 
+## Key Metrics 
+For now, we don't have enough information to know how good or bad Kennen has become following the bans. Across the few tournaments held in the post ban metagame, the Heart of the Tempest has not looking like a powerhouse. So far, its two best results have been a top 8 in a 30 players tournament with the Ruination list and a Top 16 in a 400 players field in Italy with the midrange build. 
+Before the update, there were very few legends considered a bad match-up for Kennen. Master YI and Rek'Sai were both around the 45% mark, but Kennen probably featured the most balance match-up table in Riftbound at the time.
+Without the ability to develop the board explosively, several match-ups, especially reactive or midrange legends unable to answer multiple mid-sized threats in the same turn, have become a lot worse for Kennen. 

@@ -7,7 +7,7 @@
 # record: 4-1
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAUYAQAAIBAAAFSAACAUAAAX3HVUA3SAOHAEBQIACQSYA4MAIEAEAABKIBAEAQACYBAMAIQAIBAQAIAAIEAMAAAXNTAGQQEAYDACGADEIBSIAQKBAAH5HYGAOFAHGQCAIGACSACAACAECQAPIBAYAGKAQCAAAKSANTAECAIAEAAGBQDBABSMAQCBAAJ4&name=David+Penaloza+%C2%B7+LDXP+Sacramento+-+Riftbound+Challenge&event=ldxp-sacramento-riftbound-challenge&rank=3
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
-# defaut: 2026-11-24
+# ancien-defaut: 2026-11-24 (remplacé le 2026-12-06)
 [legend]
 1 Diana, Scorn of the Moon
 [champion]

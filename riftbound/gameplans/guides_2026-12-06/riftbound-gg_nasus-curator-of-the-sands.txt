@@ -1,0 +1,22 @@
+TITLE: Nasus, Curator of the Sands - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-12-04T06:53:34+00:00', '2026-12-04T06:53:34+00:00']
+URL: https://riftbound.gg/nasus-curator-of-the-sands-guide/
+## Play Style 
+Although Nasus' ability does nothing until turn three or four, the Curator of the Sands doesn't fear playing from behind. Indeed, once we have seven runes to work with, Nasus will turn the tables around and ask the opponent if they can answer large units backed up by cheap support spells. 
+For any other legend in the game, the way Nasus plays is impossible. It takes the mix of the Calm and Mind domains providing a ton of cheap support spells and an ability allowing Nasus to ready two runes after we played a large unit for this to gel. 
+When going first, Nasus will typically gain the extra rune needed to get to seven by turn three on the second turn. OGN-047 is slow, but granting +1 might to OGN-103 makes up for it, while OGN-104 on UNL-053 opens for another draw. 
+Once at seven runes, the goal is to pair a big unit, RAD-060 for value or OGN-116 for board control with a cheap spell to start getting set. 
+By that point, we will likely be trailing on the scoreboard. Yet, our large units are difficult to conquer against, while VEN-046 is able to score two points per conquer if empowered. 
+## Key Cards 
+Two battlefields are set for Nasus : SFD-216  and OGN-287 . The first prevents our opponent from stacking too many units on a battlefield, and is pretty annoying for hidden or ambush units. The other one is just a battlefield we happily let our opponent conquer early on, since we can't really do much about it anyway. 
+Early on, Nasus will rely on OGN-103 to fight for the board and hopefully slow down the opponent. Some decks play SFD-036 instead to draw rather than try to contain an opponent they know is more suited for this stage of a match. 
+When going first, we have to channel one rune in order to reach seven on turn three, so we aim to play OGN-047 on turn two. The other way to channel a rune is with OGN-104 , typically played on UNL-053 or VEN-043 . 
+Once at seven runes, the states of the scoreboard will dictate if we can focus on value or should deal with the board immediately. RAD-060 and OGN-116 will split that responsibility. 
+To support our units, Nasus packs a ton of cheap spells we can use to support OGN-103 early on, or with the two runes we ready later on. Among those, we find OGN-045 , OGN-095 or OGN-058 , staples for any Calm or Mind legend. They are joined by VEN-066 to both protect our big units from hard removal, or simply to get their on-play ability once more. 
+Speaking of our big units, OGN-116 makes SFD-080 anoter staple inclusion. 
+Last, most lists of Nasus will pack a copy of OGN-122 to speed up scoring once the board is back under control. 
+## Key Metrics 
+Overall, Nasus looks pretty good after the bans. The Curator of the Sands is the only legend to make it to both Budapest and Manila Showdowns top 8 brackets. Its overall 55% win rate ties him with Kai'Sa and Rengar for fifth overall place. Last, Nasus also won a city challenge, meaning he is doing well both in the Western and Chinese metagame. 
+One thing to note is the match-up table featuring a few difficult match-ups. Irelia and Kennen in particular, look like tough opponents for Nasus and might gain some momentum in the future after doing surprisingly well after the bans. Among the most popular legends, Vex is another one to keep an eye on, as the Gloomist sports a 21-13 record against Nasus in tournaments so far.
+On the bright side, Kai'Sa, Diana, Lillia or LeBlanc, also popular legends are reported as favourable match-ups for Nasus. 
+Look for the Mind domain, avoid Chaos when possible. 

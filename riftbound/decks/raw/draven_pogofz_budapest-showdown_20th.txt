@@ -1,0 +1,44 @@
+# legend: Draven, Glorious Executioner
+# player: POGOFz
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 20
+# players: 545
+# record: 8-3
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAEAQAAFGAEAAAAABAEAAABYEAQAAAJ5JAGWADMABAIBQBBIBXIAQGBAARUAZCAMWAEAQMADLAIBQGAEAAGFQDEIBAEDAA2IDAMAAAHA5TABACAYAXEAQEBQATUA2GAIBAICABAABQMAQCAIDAAKQEAIAAAOQCAYAQAAQCAAADQ&name=POGOFz+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=20
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Draven, Glorious Executioner
+[champion]
+1 Draven, Showboat
+[main]
+3 Kai'Sa, Survivor
+3 Gust
+3 Rebuke
+3 Sneaky Deckhand
+3 Boots of Swiftness
+3 Spinning Axe
+3 Evelynn, Entrancing
+3 Pyke, Returned
+3 Vex, Apathetic
+3 Bedeviling Stranger
+2 Overzealous Fan
+2 Edge of Night
+2 Switcheroo
+2 Reckless Innovator
+1 Falling Star
+[runes]
+8 Chaos Rune
+4 Fury Rune
+[battlefields]
+1 Grove of the God-Willow
+1 Bandle Scouts' Academy
+1 Hunters' Circle
+[sideboard]
+3 Star-Crossed
+3 Abandon
+2 Ferrous Forerunner
+1 Falling Star
+1 Overzealous Fan

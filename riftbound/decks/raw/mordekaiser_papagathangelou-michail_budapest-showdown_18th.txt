@@ -1,0 +1,52 @@
+# legend: Mordekaiser, Iron Revenant
+# player: Papagathangelou Michail
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 18
+# players: 545
+# record: 8-2-1
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAD5MAIAAABQCAAAE4AQGAE3AEBAMAEBAGIACBABAAAOUAIDAMABKFQ5AQCAAGFNAGYADMYBAIDAA6EFAECQEAAA6EA2UAQCAMAKGAOUAEBAIAAZUEAQCBIAREAQKBQABEFISAMPAGTACAADAEAABYABAEBQAAIBAYAAGAYCAAAB3XIBAECQBAYBAEDAACIBAYAISAI&name=Papagathangelou+Michail+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=18
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Mordekaiser, Iron Revenant
+[champion]
+1 Mordekaiser, Dominating
+[main]
+3 Kai'Sa, Survivor
+3 Honest Broker
+3 Trifarian Captain
+3 Realm of Death
+2 Harnessed Dragon
+2 Ferrous Forerunner
+2 Long Sword
+2 Rek'Sai, Breacher
+2 Rengar, Unseen
+2 Sacrifice
+2 Vi, Peacekeeper
+2 Rift Herald
+2 Meticulous Restorationist
+2 Jarvan IV, Royal Heir
+1 Shen, Kinkou
+1 Deathgrip
+1 Undying Legion
+1 Divining Shells
+1 Shady Spectacles
+1 Antagonistic Apparatus
+1 Forbidden Technique
+[runes]
+6 Fury Rune
+6 Order Rune
+[battlefields]
+1 Zaun Warrens
+1 Minefield
+1 Ruined Monastery
+[sideboard]
+2 Salvage
+2 Against the Odds
+2 Bilgewater Tracker
+1 Falling Star
+1 Imperial Decree
+1 Decree of Unity
+1 Antagonistic Apparatus

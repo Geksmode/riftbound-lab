@@ -175,3 +175,67 @@ chaque deck des deux côtés), 0 erreur, 0 partie sans fin.
   Jayce, Miss Fortune, Poppy, Rengar, Teemo : versions Dazzling Aurora ou Stellacorn Herder, bannies). À refaire.
 - Les chiffres de `exp_search … defaut` d'avant le 2026-11-24 portent sur les anciens decks par défaut : ne pas les
   regrouper avec de nouveaux.
+
+## Decks par défaut refaits d'après les tournois de la nouvelle ban list (2026-12-06)
+
+Demande de l'utilisateur : « avec les derniers tournois, trouve les decks qui sont méta ». Cinq tournois joués avec la ban
+list du 2026-11-23 sont publiés sur riftatlas.com : Showdown de Budapest (545 joueurs), Showdown de Manille (512), Budapest
+Lunar Revel Challenge (80), Open the Vault $5k (42), MFG's $2k (28) ; **1 177 listes** décodées, aucune avec une carte bannie
+(3 codes illisibles). Parts de méta, listes types et plans : `docs/vault/Méta après ban (décembre 2026).md`.
+
+**Piège** : la liste de la page `/events` ne montre pas les grands tournois mis en avant en haut de page (Budapest, Manille,
+Sacramento) dans ses lignes ; chercher aussi les liens `/events/<slug>` des cartes du haut.
+
+**Règle de choix**, par légende : liste valide pour le moteur (`check_decks`), sideboard d'au moins 8 cartes ; d'abord une
+liste de la première moitié d'un des deux Showdowns, puis le meilleur rang relatif. Une liste de la seconde moitié de son
+tournoi ne remplace pas le deck d'avant. Résultat : **42 decks remplacés** (en-tête `# defaut: 2026-12-06` ; l'ancien fichier
+garde `# ancien-defaut:`), 16 inchangés faute de liste dans la première moitié d'un de ces tournois (Ahri, Annie, Darius,
+Fiora, Garen, Jax, Jinx, Lee Sin, Leona, Lucian, Miss Fortune, Renata Glasc, Rumble, Sivir, Teemo, Yasuo). Les 42 listes sont
+identiques à leur page (`verifier_pages.py` : 42 / 42). **Akali a maintenant une vraie liste de tournoi** (6e de Manille).
+Le tirage des modes `defaut` et `meta` d'`exp_search` change donc : chiffres d'avant le 2026-12-06 non regroupables avec
+ceux d'après.
+
+| Légende | Joueur | Tournoi | Place | Score | Sideboard |
+|---|---|---|---|---|---|
+| Akali, Rogue Assassin | lovestorm | Manila Showdown (2026-11-27) | 6 / 512 | 9-2-1 | 10 |
+| Ambessa, Matriarch of War | Lonannuniel | Budapest Showdown (2026-11-28) | 172 / 545 | 4-3 | 10 |
+| Azir, Emperor of the Sands | Patrizio Spadoni | Budapest Showdown (2026-11-28) | 34 / 545 | 8-3 | 10 |
+| Diana, Scorn of the Moon | Matteo Scian | Budapest Showdown (2026-11-28) | 16 / 545 | 8-1-2 | 10 |
+| Draven, Glorious Executioner | POGOFz | Budapest Showdown (2026-11-28) | 20 / 545 | 8-3 | 10 |
+| Ekko, Boy Who Shattered Time | Moses Addai | Budapest Showdown (2026-11-28) | 109 / 545 | 5-4 | 10 |
+| Evelynn, Agony's Embrace | Andre Ryan See | Manila Showdown (2026-11-27) | 1 / 512 | 11-1-1 | 10 |
+| Ezreal, Prodigal Explorer | Mateusz Gadzina | Budapest Showdown (2026-11-28) | 51 / 545 | 7-4 | 10 |
+| Irelia, Blade Dancer | HXN Tats | Budapest Showdown (2026-11-28) | 2 / 545 | 11-2-1 | 10 |
+| Ivern, Green Father | Richard Nagy | Budapest Showdown (2026-11-28) | 127 / 545 | 4-2-1 | 10 |
+| Jarvan IV, Exemplar of Demacia | Rodrich Rebollos | Manila Showdown (2026-11-27) | 75 / 512 | 6-4-1 | 10 |
+| Jayce, Defender of Tomorrow | JSTR kanister | Budapest Showdown (2026-11-28) | 26 / 545 | 8-3 | 10 |
+| Jhin, Virtuoso | Kevin Puzon | Manila Showdown (2026-11-27) | 25 / 512 | 8-3 | 10 |
+| K'Sante, Pride of Nazumah | Luka Markuš | Budapest Showdown (2026-11-28) | 176 / 545 | 4-3 | 10 |
+| Kai'Sa, Daughter of the Void | CC Jey | Budapest Showdown (2026-11-28) | 8 / 545 | 9-3 | 10 |
+| Kennen, Heart of the Tempest | Lorenzo Dyogi | Manila Showdown (2026-11-27) | 3 / 512 | 10-2-1 | 10 |
+| Kha'Zix, Voidreaver | YBE dwdr | Budapest Showdown (2026-11-28) | 37 / 545 | 8-3 | 10 |
+| LeBlanc, Deceiver | MtyAlley Angelo | Manila Showdown (2026-11-27) | 15 / 512 | 7-2-1 | 10 |
+| Lillia, Bashful Bloom | Redik | Budapest Showdown (2026-11-28) | 5 / 545 | 9-2-1 | 10 |
+| Lux, Lady of Luminosity | Joe Hardy | MFG's $2k (2026-11-22) | 11 / 28 | 3-2 | 10 |
+| Master Yi, Wuju Bladesman | Viktor | Budapest Showdown (2026-11-28) | 3 / 545 | 10-2-1 | 10 |
+| Master Yi, Wuju Master | Aleksandar Gavric | Budapest Showdown (2026-11-28) | 120 / 545 | 4-2-1 | 10 |
+| Mel, Soul's Reflection | 69F jeffloldee | Manila Showdown (2026-11-27) | 52 / 512 | 7-4 | 10 |
+| Mordekaiser, Iron Revenant | Papagathangelou Michail | Budapest Showdown (2026-11-28) | 18 / 545 | 8-2-1 | 10 |
+| Nasus, Curator of the Sands | wojtek | Budapest Showdown (2026-11-28) | 6 / 545 | 9-2-1 | 10 |
+| Orianna, Lady of Clockwork | AKB HAVATITE | Manila Showdown (2026-11-27) | 51 / 512 | 7-3-1 | 10 |
+| Ornn, Fire Below the Mountain | PoW Kapi | Budapest Showdown (2026-11-28) | 1 / 545 | 12-0-2 | 10 |
+| Poppy, Keeper of the Hammer | Bryan Pocholo Miguel Illana | Manila Showdown (2026-11-27) | 63 / 512 | 6-4 | 10 |
+| Pyke, Bloodharbor Ripper | James Feliciano | Manila Showdown (2026-11-27) | 56 / 512 | 7-4 | 10 |
+| Rek'sai, Void Burrower | TD YouJulzz | Manila Showdown (2026-11-27) | 28 / 512 | 8-3 | 10 |
+| Renekton, Butcher of the Sands | Ludwig BB | Budapest Showdown (2026-11-28) | 177 / 545 | 4-3 | 10 |
+| Rengar, Pridestalker | Justin Cu | Manila Showdown (2026-11-27) | 10 / 512 | 9-2 | 10 |
+| Riven, The Exile | Rey Andrian Perez | Manila Showdown (2026-11-27) | 4 / 512 | 10-2-1 | 10 |
+| Seraphine, Starry-Eyed Songstress | Robert Keglevic | Budapest Showdown (2026-11-28) | 100 / 545 | 6-5 | 10 |
+| Sett, The Boss | JSTR Batz | Budapest Showdown (2026-11-28) | 23 / 545 | 8-3 | 10 |
+| Shen, Eye of Twilight | Maciej Bereza | Budapest Showdown (2026-11-28) | 240 / 545 | 3-3-1 | 10 |
+| Vex, Gloomist | Arcturus Gabriel Mendenilla | Manila Showdown (2026-11-27) | 5 / 512 | 9-1-2 | 10 |
+| Vi, Piltover Enforcer | Dionne Pascua | Manila Showdown (2026-11-27) | 53 / 512 | 7-4 | 10 |
+| Viktor, Herald of the Arcane | Luneil Garcia Bayawa | Manila Showdown (2026-11-27) | 83 / 512 | 6-4-1 | 10 |
+| Volibear, Relentless Storm | VT Herrivols | Manila Showdown (2026-11-27) | 211 / 512 | 4-3 | 10 |
+| Zed, Master of Shadows | TDG PoroSnax | Manila Showdown (2026-11-27) | 27 / 512 | 8-3 | 10 |
+| Ziggs, Hexplosives Expert | Adam Hagara | Budapest Showdown (2026-11-28) | 169 / 545 | 4-3 | 10 |

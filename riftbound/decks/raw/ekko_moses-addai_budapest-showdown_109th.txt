@@ -1,0 +1,50 @@
+# legend: Ekko, Boy Who Shattered Time
+# player: Moses Addai
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 109
+# players: 545
+# record: 5-4
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAA4AACAIAABMQAAYDAAACOX3UAIBQAQKFAEDAACYFAIAAADA5AEBQAAYCAQAAEHACAUADAOYCAYAAGCIFAIAAAI32AEBQBWIBAECABVQBAECQBHQBAMDAAPB5RMAQAAQBAMAEUAIFAA6QGAQAAAOXWAQFAABTWAQGAABRKAIGAA6Q&name=Moses+Addai+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=109
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Ekko, Boy Who Shattered Time
+[champion]
+1 Ekko, Ingenious
+[main]
+3 Kai'Sa, Survivor
+3 Stupefy
+3 Thousand-Tailed Watcher
+3 Forecaster
+3 Plundering Poro
+3 Incorrigible Construct
+2 Noxus Hopeful
+2 Falling Star
+2 Blood Rush
+2 Inferna
+2 Pyke, Dockside Butcher
+2 Cloud Drake
+2 Shock Blast
+2 Bilgewater Tracker
+2 Antagonistic Apparatus
+1 Vayne, Hunter
+1 Time Warp
+1 The Empyrean
+[runes]
+7 Fury Rune
+5 Mind Rune
+[battlefields]
+1 Seat of Power
+1 Ripper's Bay
+1 Heisho, Shell of the World
+[sideboard]
+2 Pickpocket
+2 Decree of Insight
+1 Falling Star
+1 Unchecked Power
+1 Brittle Steel
+1 Shock Blast
+1 Bilgewater Tracker
+1 Ekko, Revolutionary

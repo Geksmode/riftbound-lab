@@ -1,0 +1,50 @@
+# legend: Seraphine, Starry-Eyed Songstress
+# player: Robert Keglevic
+# event: Budapest Showdown - Main Event
+# date: 2026-11-28
+# placement: 100
+# players: 545
+# record: 6-5
+# url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAABM5MAIAAABQCAAAL4BQGACFKSUACAQGAB2JQAIEAMAAA6WTAHOQCAIDABIAEBAAJGSQCAQGAB7YMAIDAUAAA5D32QA2KAVGAIBAIACF2IAQGBQAHRAZOAIAAIBAKAB5Q4AQCBQAPUBAGAAAPPIQDYABAEBQBIABAEDAAQI&name=Robert+Keglevic+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=100
+# source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-06
+[legend]
+1 Seraphine, Starry-Eyed Songstress
+[champion]
+1 Seraphine, Inspiring
+[main]
+3 Stupefy
+3 Plundering Poro
+3 Jayce, Man of Progress
+3 Vanguard Armory
+3 Concert Poster
+3 Encore
+2 Time Warp
+2 Faithful Manufactor
+2 Imperial Decree
+2 Bellows Breath
+2 Deadly Flourish
+2 Shadow's Call
+2 Rousing Display
+2 Raucous Anthem
+1 Thousand-Tailed Watcher
+1 Unchecked Power
+1 Forge of the Future
+1 Sprite Burst
+1 The Empyrean
+[runes]
+6 Mind Rune
+6 Order Rune
+[battlefields]
+1 The Grand Plaza
+1 Trifarian War Camp
+1 Forbidding Waste
+[sideboard]
+2 Decree of Insight
+2 Kennen, Keeper of Balance
+2 Dune Devourer
+1 Unchecked Power
+1 Cull the Weak
+1 Salvage
+1 Zaun Punk
