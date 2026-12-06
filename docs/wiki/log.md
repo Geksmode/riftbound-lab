@@ -493,3 +493,6 @@ Tous les niveaux sans simulation : niv9 ne bat plus niv8 (48,1 % ± 2,4, 80 pair
 
 ## [2026-12-04] ingest | Neeko, Blending In modélisée
 Plusieurs légendes par joueur (107.4.d.1-2), 3 légendes choisies à la construction (103.1), éditeur et table ; Power Neutral payable avec n'importe quelle rune (bug). Détail : `pages/radiance.md`.
+
+## [2026-12-06] decision | Porte plus rapide
+`verifier.sh tout` à froid 616 s → 503 s : natif et WebAssembly compilés ensemble (`rust/target/wasm`), cibles de test et contrôles du moteur en parallèle, robots 1,5 par cœur. Mêmes contrôles. [porte.md](pages/porte.md).

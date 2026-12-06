@@ -10,7 +10,7 @@
 #             RB_DUEL=0 pour sauter le robot du duel entre amis (serveur PeerJS local : paquet npm peer@1.0.2),
 #             RB_EN=0 pour sauter le robot de la version anglaise (~10 min),
 #             RB_PORT (défaut 8771), RB_JOBS (processus en parallèle pour tests, fuzz et t_rand : défaut, un par cœur),
-#             RB_ROBOTS (robots navigateur lancés en même temps : défaut, un par cœur ; 1 = en série comme avant),
+#             RB_ROBOTS (robots navigateur lancés en même temps : défaut, 1,5 par cœur ; 1 = en série comme avant),
 #             RB_PART=k/4 : seulement la k-ième des 4 parties des robots navigateur (CI : une machine par partie,
 #             répartition dans PARTIE ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
 # Code de sortie 0 seulement si tout passe ; un résumé est imprimé à la fin.
@@ -59,23 +59,62 @@ PART="${RB_PART:-}"
 if [ -n "$PART" ] && ! [[ "$PART" =~ ^[1-4]/4$ ]]; then echo "RB_PART doit valoir 1/4, 2/4, 3/4 ou 4/4" >&2; exit 2; fi
 mine() { [ -z "$PART" ] || [ "${PARTIE[$1]:-1}" = "${PART%/*}" ]; }   # ce robot tourne-t-il dans cette partie ?
 
+note() {    # note <nom> <code> <durée> : ligne OK / ÉCHEC du résumé d'après la sortie gardée dans $LOG/<nom>.txt
+  if [ "$2" = 0 ]; then RES+=("OK     $1 ($3 s) : $(tail -1 "$LOG/$1.txt")")
+  else RES+=("ÉCHEC  $1 ($3 s) : voir $LOG/$1.txt"); ECHEC=1
+    grep -E "ÉCHEC|FAIL|Traceback|Error" "$LOG/$1.txt" | head -30 >&2   # les contrôles ratés, même loin de la fin
+    tail -15 "$LOG/$1.txt" >&2; fi
+}
 etape() {   # etape <nom> <commande...> : lance, garde la sortie, note OK / ÉCHEC
   local nom="$1"; shift
-  local t0=$SECONDS
-  if "$@" > "$LOG/$nom.txt" 2>&1; then RES+=("OK     $nom ($((SECONDS - t0)) s) : $(tail -1 "$LOG/$nom.txt")")
-  else RES+=("ÉCHEC  $nom ($((SECONDS - t0)) s) : voir $LOG/$nom.txt"); ECHEC=1
-    grep -E "ÉCHEC|FAIL|Traceback|Error" "$LOG/$nom.txt" | head -30 >&2   # les contrôles ratés, même loin de la fin
-    tail -15 "$LOG/$nom.txt" >&2; fi
+  local t0=$SECONDS rc
+  "$@" > "$LOG/$nom.txt" 2>&1; rc=$?
+  note "$nom" "$rc" "$((SECONDS - t0))"
+}
+ensemble() {   # ensemble <étape>... : étapes indépendantes lancées en même temps ; résumé dans l'ordre donné
+  local n
+  for n in "$@"; do ( t0=$SECONDS; "$n" > "$LOG/$n.txt" 2>&1; echo "$? $((SECONDS - t0))" > "$LOG/$n.rc" ) & done
+  wait
+  for n in "$@"; do local rc=99 d=0; [ -f "$LOG/$n.rc" ] && read -r rc d < "$LOG/$n.rc"; note "$n" "$rc" "$d"; done
 }
 
 wiki()   { python3 "$ROOT/scripts/wiki_lint.py"; }
 RS="$ROOT/rust"; BIN="$RS/target/release"
 # Moteur Rust (bascule du 2026-11-24 : plus de moteur Python). Les tests comprennent la non-régression contre le
 # moteur Python de référence (rust/tests/golden.rs : 300 parties aux journaux identiques, MD5 figés avant sa suppression).
+WASM="$RS/target/wasm"   # dossier de compilation du WebAssembly, le même dans riftbound/train/build.sh
+# Compilation : natif (outils + cibles de test) et WebAssembly EN MÊME TEMPS (2026-12-06). Deux dossiers de compilation,
+# car cargo verrouille tout le dossier `target` : dans le même, le second attendait le premier. Les 30 outils ne sont
+# pas compilés une seconde fois en mode test (ils n'ont aucun test). À froid, 4 cœurs : 208 s en série → ≈ 160 s.
+compil() {
+  cd "$RS" || return 1
+  # même RB_ENGINE que build.sh, sinon cargo recompile le WebAssembly à l'étape table (≈ 70 s)
+  RB_ENGINE="$(bash "$TR/engine_id.sh")" CARGO_TARGET_DIR="$WASM" \
+    cargo build --release -q --lib --target wasm32-unknown-unknown > "$LOG/wasm.txt" 2>&1 & local w=$! rc=0
+  cargo test --release --no-run --lib --test '*' --message-format=json > "$LOG/cibles.json" 2> "$LOG/natif.txt" \
+    && cargo build --release -q >> "$LOG/natif.txt" 2>&1 || rc=1
+  wait $w || { echo "WebAssembly :"; tail -30 "$LOG/wasm.txt"; rc=1; }
+  # en cas d'erreur, la redemander lisible (le format JSON la met dans cibles.json)
+  [ $rc = 0 ] || { cargo test --release --no-run --lib --test '*' 2>&1 | tail -40; return 1; }
+  python3 -c '
+import sys, json
+for l in open(sys.argv[1]):
+    m = json.loads(l)
+    if m.get("reason") == "compiler-artifact" and m.get("executable") and m["profile"]["test"]:
+        print(m["target"]["name"], m["executable"])' "$LOG/cibles.json" > "$LOG/cibles.txt" || return 1
+  echo "compilé : moteur natif et outils, $(wc -l < "$LOG/cibles.txt") cibles de test, WebAssembly"
+}
+# Les cibles de test toutes en même temps : `cargo test` les lançait l'une après l'autre (boucle.rs 42 s, puis
+# golden.rs 16 s, etc.). Mêmes binaires, mêmes tests, même dossier courant que cargo ; doc-tests compris.
 tests()  { cd "$RS" || return 1
-           # WebAssembly : même RB_ENGINE que build.sh, sinon cargo le recompile une seconde fois à l'étape table (≈ 70 s)
-           cargo build --release -q && RB_ENGINE="$(bash "$TR/engine_id.sh")" cargo build --release -q --lib --target wasm32-unknown-unknown || return 1
-           RB_GOLDEN_IA=1 cargo test --release -q > "$LOG/cargo.txt" 2>&1; local rc=$?
+           mkdir -p "$LOG/ct"; local nom bin rc=0
+           while read -r nom bin; do
+             ( RB_GOLDEN_IA=1 "$bin" > "$LOG/ct/$nom.txt" 2>&1; echo $? > "$LOG/ct/$nom.rc" ) &
+           done < "$LOG/cibles.txt"
+           ( RB_GOLDEN_IA=1 cargo test --release -q --doc > "$LOG/ct/doc.txt" 2>&1; echo $? > "$LOG/ct/doc.rc" ) &
+           wait
+           cat "$LOG"/ct/*.txt > "$LOG/cargo.txt"
+           for f in "$LOG"/ct/*.rc; do [ "$(cat "$f")" = 0 ] || { rc=1; echo "$(basename "$f" .rc) : code $(cat "$f")"; }; done
            grep -E "FAILED|panicked" "$LOG/cargo.txt" | head -20
            local ok ko; ok=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$4} END {print s+0}')
            ko=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$6} END {print s+0}')
@@ -117,7 +156,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_mulligan:600 cache:verif_vs:600 cache:verif_revele:600 cache:verif_cibles:600 cache:verif_charm:600 cache:verif_resonating:600 cache:verif_drapeau:900
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200"
-NROB="${RB_ROBOTS:-$JOBS}"
+NROB="${RB_ROBOTS:-$(( JOBS * 3 / 2 ))}"   # 1,5 par cœur (2026-12-06 : 4 cœurs, 4 à la fois 309 s, 6 à la fois 251 s)
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
 saute() {   # saute <groupe> <robot> : pourquoi ce robot ne tourne pas ici (rien = il tourne)
@@ -185,9 +224,10 @@ navig() {   # tous les robots, puis une ligne de résumé par étape, comme quan
 }
 
 case "$QUOI" in
-  moteur) etape wiki wiki; etape tests tests; etape empreinte empreinte; etape fuzz fuzz; etape hasard hasard ;;
+  # tests, empreinte, fuzz et hasard ne dépendent que des binaires compilés : lancés ensemble (2026-12-06)
+  moteur) etape wiki wiki; etape compil compil; [ $ECHEC = 0 ] && ensemble tests empreinte fuzz hasard ;;
   table)  etape table table; navig ;;
-  tout)   etape wiki wiki; etape tests tests; etape empreinte empreinte; etape fuzz fuzz; etape hasard hasard; etape table table; navig ;;
+  tout)   etape wiki wiki; etape compil compil; [ $ECHEC = 0 ] && ensemble tests empreinte fuzz hasard; etape table table; navig ;;
   *) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 

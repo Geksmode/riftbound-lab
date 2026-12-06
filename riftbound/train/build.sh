@@ -11,9 +11,10 @@ B=build
 [ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || { echo "Lance d'abord : bash fetch_vendor.sh"; exit 1; }
 # version du moteur : empreinte des sources du crate (engine_id.sh)
 ENGINE=$(bash engine_id.sh)
-(cd "$R" && RB_ENGINE="$ENGINE" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
+# dossier de compilation à part (rust/target/wasm) : scripts/verifier.sh le compile en même temps que le moteur natif
+(cd "$R" && RB_ENGINE="$ENGINE" CARGO_TARGET_DIR="$R/target/wasm" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
 rm -rf $B && mkdir -p $B/img $B/atlas
-cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
+cp "$R/target/wasm/wasm32-unknown-unknown/release/riftbound.wasm" $B/
 ENGINE="$ENGINE" python3 - <<'P'
 import os, json, subprocess
 s = open('src.html').read().replace('/*BASE_CSS*/', open('base.css').read()).replace('/*DA_CSS*/', open('da.css').read())
