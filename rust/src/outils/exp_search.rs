@@ -11,7 +11,8 @@
 //!   meta : comme defaut, mais tirés parmi les decks des légendes méta (plans_legendes::META) ;
 //!   miroir : un deck légal au hasard (exp_general.rdeck) des deux côtés, IA générique.
 //! Versions : VERSIONS (nom -> (mode de recherche, samples, sh_extra)), réglages après @ (`version`) ;
-//! « @plan=leg » : plans par légende (plans_legendes.plan_for). Résultats : results_search.json (`stamp`, version du
+//! « @plan=leg » : plans par légende d'après les guides (plans_legendes.plan_for) ; « @plan=leg1 » : plans mesurés de la
+//! table (plans_legendes.plan_mesure). Résultats : results_search.json (`stamp`, version du
 //! moteur Rust « -rust »). Temps par décision : moyenne et p95 des decide() à plus d'une option, par version.
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -251,10 +252,16 @@ pub fn agents(seed: i64, s: &Setup, v0: &str, v1: &str) -> Vec<crate::ai::Search
         let (sm, n, ex, h, mut cfg) = version(v);
         let (mut pl, mut op) = (s.plans[i].clone(), s.plans[1 - i].clone());
         let leg = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg");
+        let leg1 = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg1");
         cfg.0.retain(|(k, _)| k != "plan");
         if leg {
             pl = crate::plans_legendes::plan_for(&s.decks[i].list());
             op = crate::plans_legendes::plan_for(&s.decks[1 - i].list());
+        }
+        if leg1 {
+            // plans mesurés, ceux de la table
+            pl = crate::plans_legendes::plan_mesure(&s.decks[i].list());
+            op = crate::plans_legendes::plan_mesure(&s.decks[1 - i].list());
         }
         let o = SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() };
         ag.push(plan_agent(seed as i128 + 500000 * i as i128, Some(pl), Some(op), o));

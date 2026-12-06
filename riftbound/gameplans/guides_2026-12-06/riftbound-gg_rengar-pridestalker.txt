@@ -1,0 +1,17 @@
+TITLE: Rengar - Pridestalker Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-20T22:25:25+00:00', '2026-11-20T22:25:25+00:00']
+URL: https://riftbound.gg/rengar-pridestalker-guide/
+## Play Style 
+Rengar builds to play a very proactive game plan, designed to quickly seize the lead and pilot the game from that commanding position. The Body - Fury tandem features a ton of great units, which Rengar is more than happy to build around to present threats early in a match. Once the opponent is forced to take risks, the Ambush keyword is perfect to keep them guessing about the real might we have available, or the amount of units truly defending a battlefield. 
+In order to seize the lead, the Pridestalker will look to win the first showdowns. UNL-002 is a 3-might unit when attacking, enough to beat all the 2-might early units in Riftbound. UNL-112 will lose the 1-on-1 with those same units, but can drag them to a battlefield, and receive help from an Ambush or support card. 
+From there, the goal is grow the problems our opponent has to answer every turn. Either they fail to solve one and let us take a commanding lead on the scoreboard. Or they eventually run out of removals and have to face us with units, a way to play Riftbound the Fury - Body tandem is a master at. 
+The other key to that proactive play style is to draw enough cards to never run out of gas. On that front, the Pridestalker combines OGN-039 , UNL-097 , and UNL-114 , alongside UNL-021 to return units to its hand. 
+## Key Cards 
+Most of the top performing lists for Rengar share the same early game, with UNL-112 , UNL-002 and OGN-136 . They also play the same spells, with SFD-097 , OGN-156 , UNL-184 and VEN-083 featured in different amounts. 
+Combined, these two packages are in charge of grabbing a commanding position early on, and providing support tools for cheap at various stages of the match. When both factors are under control, the mid-game units can shine. 
+That last portion of the deck will combine two types of units, those designed for showdowns we will build around, and those with a great ability but less might acting as the supporting cast. 
+ UNL-120 and OGN-012 are the perfect example of the first category, alongside UNL-028 as a one-time burst of might. 
+These three and our early plays need to force the opponent on the back foot. Once done, our other units have a much better shot at surviving, so we can aim to get value from OGN-039 , UNL-097 , and UNL-114 . 
+## Key Metrics 
+Rengar has a decent match-up table featuring only four legend as difficult opponents. Among these four were Jayce at 35%, Riven at 40% and Kai'Sa at 42%. All three have been directly or indirectly hit by the bans, which should solve a large part of Rengar's issues. Plus, fast-paced proactive legends tend to shine early on in a new metagame, as they punish legends focused on their own synergy and unable to prevent their opponent from scoring. 
+So far, the post-ban list look extremely similar to the way Rengar was playing back in Unleashed, when it was considered a real threat. Vendetta only added VEN-083 while Radiance provided RAD-081 . With that in mind, Rengar should be very simple to pick up and play for those with past experience on this legend. 

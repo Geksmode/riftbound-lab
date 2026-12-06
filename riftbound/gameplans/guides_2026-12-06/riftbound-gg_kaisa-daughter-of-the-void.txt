@@ -1,0 +1,22 @@
+TITLE: Kai'Sa, Daughter of the Void Guide - Best Decks & Cards: Radiance Update - Riftbound TCG
+DATES: ['2026-11-09T21:29:39+00:00', '2026-11-09T21:29:40+00:00', '2026-11-09T21:29:39+00:00', '2026-11-09T21:29:40+00:00']
+URL: https://riftbound.gg/kaisa-daughter-of-the-void-guide/
+## Play Style 
+Kai'Sa plays a tempo oriented strategy, leaning on removal spells to help her units conquer without having to brute force their way into a battlefield. Thanks to her spells, Kai'Sa is able to run units with a low might for their cost, but a strong ability attached. 
+If the early game goes her way, Kai'Sa is able to play at a fast-pace, conquering battlefields every turn to progress on the scoreboard. OGN-116 or OGN-039 can be accelerated to conquer immediately while OGN-122 turns a hold into multiple points. 
+It can be a bit trickier if the opponent is able to keep Kai'Sa from scoring with her weaker units. OGN-096 or OGN-087 will lose a one-on-one against most units with the same cost, while they are also quite simple to remove. However, their draw ability means Kai'Sa will not run out of those if these fail to score. Instead, the Daughter of the Void will play a bit slower, and rely on her ability to remove opposing units to play for value. 
+With Radiance, three cards joined the party without changing the way Kai'Sa plays. RAD-003 looks like a new staple early unit. Then, RAD-060 joined the mix to provide yet another way to draw, but the core strategy is still built around the same cards. RAD-013 sits in the side deck for now, but Riftbound has so many strong 4-might units this should find value in several match-ups. 
+## Key Cards 
+Kai'Sa still uses a lot of cards from the first Riftbound set: Origins. 
+ OGN-116 is the late game enforcer, both for its ability to conquer on its own but also to act as a fantastic enabler to our damage spells. Typically, OGN-026 and SFD-021 will split the other spots atop the curve, with a different balance depending on the metagame. 
+Before these, we find OGN-039 and OGN-012 , representing this deck's first sizeable units the opponent needs to deal with. 
+Among our arsenal of spells, OGN-029 , OGN-009 and OGN-095 are our bread and butter. This trio is great to grab initiative early on, remove small units or help one of our weaker combatant tie with a mid-sized threat. 
+Typically, at least a copy of OGN-122 will find its way into the deck, although a fast-paced, aggressive metagame might keep that one in our side-deck. 
+The other important part of the deck is to draw cards, as casting spells every turn can empty our hand quite quickly. Thus, OGN-096 and OGN-087 are just as important to fuel our engine, on top of our fantastic chosen champion OGN-039 . Plus, low might units can conquer empty battlefields once we got rid of enemies through spells. 
+In Vendetta, VEN-066 became a new staple in the deck, allowing to both protect our units from a removal spell, but also get another trigger of those useful abilities ability. 
+## Key Metrics 
+Meta Share : 16% 
+Win Rate : 52% 
+Good match-up into Rek'Sai (57%) and Kennen (52%). Slightly behind against Riven (48%) and up-hill battle against Jayce (41%) 
+## Performance 
+Top 8 at the European Regional Championship 

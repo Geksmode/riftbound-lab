@@ -1,0 +1,16 @@
+TITLE: Diana, Scorn of the Moon Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-20T22:25:38+00:00', '2026-11-20T22:25:39+00:00', '2026-11-20T22:25:38+00:00', '2026-11-20T22:25:39+00:00']
+URL: https://riftbound.gg/diana-scorn-of-the-moon-guide/
+## Play Style 
+Diana aims to control the pace of a match through showdown domination early on. However, the Scorn of the Moon is not winning through brute force like Fury or Body legends can. Instead, Diana leverages a mix of cheap support spells like OGN-169 or OGN-095 , which she pays for with her legend's ability. 
+Once ahead on the scoreboard, Diana can either try to score aggressively using the Chaos domain to move her cards around, or play around opposing comeback attempts though sending units or spells back to their owner's hand. 
+## Key Cards 
+ OGN-103 early on, followed by UNL-080 in the mid-game are the key units Diana will look to keep alive and build around. 
+Paired with the legend ability, OGN-103 is a showdown winning machine against other cheap cards. As for the 5-cost, UNL-080 represent a flexible ability we can manipulate depending on the game state, able to dig through our deck or grow to 8-might for conquers. If you discard VEN-058 , you get to ready 2 runes and grant +3 might to Hwei. 
+Other unit to expect in a Diana deck are SFD-140 and OGN-199 due to their ability. There is one more in the mix but that one seems flexible, although we always find a powerful mid-game unit to complement UNL-080 . UNL-150 is a fantastic standalone to fill that role although it doesn't represent a synergistic unit. 
+The other crucial part of the deck are support spells. Early on, they help us seize imitative or are simply free due to our legend ability, such as OGN-169 or OGN-095 . Later on, UNL-128 or UNL-198 keep the opponent at bay through dealing with their sizeable units we'd like to keep far from showdowns. 
+Last, OGN-173 is another crucial piece of the puzzle. It is a key card to push for the win before the opponent can stabilize, or take the game to an attrition war. Early on, we will use OGS-011 to keep our units safe, but OGN-173 is much more versatile, especially in its ability to score during the opponent's turn. 
+Radiance did not bring many new cards for Diana, at least based on the lists shared recently. Every deck wants a gear removal and RAD-101 has become a staple in that regard due to its ability to be played during showdowns. Yet, it is more of a utility card rather than a key one. 
+## Key Metrics 
+Just like most legends, Diana was struggling to compete with Riven or Kennen prior to the bans. However, Diana also featured a difficult match-up against several other legends, such as a 25% win rate against Kai'sa or 21% against Akali. 
+In that context, it can be difficult to picture Diana as a contender after the bans. Yet, her ability to deal very well with fast-paced decks alongside VEN-061 to edge against Body legends give Diana a shot, at least early on when legends with a simpler gameplay tend to thrive. 

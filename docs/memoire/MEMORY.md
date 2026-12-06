@@ -1,4 +1,4 @@
-- [riftbound-sources](riftbound-sources.md) — rules/cards files, official URLs, card APIs, network gaps
+- [riftbound-sources](riftbound-sources.md) — rules/cards files, official URLs, card APIs, network gaps ; guides de decks lisibles avec curl (riftbound.gg, shonentcg), pas avec WebFetch
 - [riftbound-lab-goal](riftbound-lab-goal.md) — project goal, French-speaking user
 - [riftbound-decklists](riftbound-decklists.md) — parsed tournament decklists in riftbound/decks, deck sites blocked, WebSearch workaround ; 2026-11-24 : riftatlas.com lisible directement (scripts riftbound/decks/riftatlas/), decks par défaut refaits pour la ban list du 2026-11-23
 - [akali-vs-leblanc](akali-vs-leblanc.md) — user plays Akali; matchup vs LeBlanc ~35%, plan file
@@ -15,7 +15,7 @@
 - [ia-banc-erreurs](ia-banc-erreurs.md) — 2026-10-28 : banc d'erreurs de cible et de timing (engine/banc/), juge à deux jeux de poids ; IA Normal 3,4 % ± 0,4 de choix nettement mauvais, 11 % de sorts sans effet visible ; ask_sim rejeté, spell_pre « on ne sait pas » ; coût moyen d'une erreur −0,8 ± 2,4 points de victoire
 - [ia-realisme](ia-realisme.md) — règle 2026-10-29 : réglage qui corrige des erreurs marquées par l'utilisateur gardé s'il ne fait pas perdre (deux tests de non-infériorité 48,5/50 %)
 - [ia-tests-decks-varies](ia-tests-decks-varies.md) — règle 2026-10-10 : tester l'IA sur des decks variés (exp_search defaut, ~80 paires), plus d'Akali contre LeBlanc par défaut
-- [plans-par-legende](plans-par-legende.md) — plans par légende (plans_legendes.rs) ; 2026-12-06 : 14 légendes méta refaites d'après 1 177 listes d'après ban, sprt gardé deux fois en mode meta, branchées dans la table ; le reste non mesuré
+- [plans-par-legende](plans-par-legende.md) — plans par légende (plans_legendes.rs) ; 2026-12-06 : légendes méta, fiches des listes dans la table (51,1 % ± 0,6 contre sans plan, 1 600 paires), fiches des guides codées mais non branchées (aucun gain) ; le reste non mesuré
 - [riftbound-tempo-ai](riftbound-tempo-ai.md) — "win at all costs" AI flag ai.TEMPO, paired effects, Akali-at-7 passivity left
 - [leblanc-real-play](leblanc-real-play.md) — LeBlanc keeps Reflection on battlefield, hides more, video rules; flags RB_REFL/RB_VIDEO, no measurable effect
 - [akali-vs-yi-coaching](akali-vs-yi-coaching.md) — 0-2 vs Yi Bladesman/Azir, Yi fiche, carnet de parties, puzzles artifact

@@ -496,3 +496,6 @@ Plusieurs légendes par joueur (107.4.d.1-2), 3 légendes choisies à la constru
 
 ## [2026-12-06] resultat | Méta d'après ban, decks par défaut et plans des légendes méta
 1 177 listes de 5 tournois d'après ban (riftatlas.com : Budapest, Manille) : `docs/vault/Méta après ban (décembre 2026).md`. 42 decks par défaut remplacés. 14 plans par légende refaits d'après les listes, mode `meta`, sprt gardé deux fois (52,9 % ± 1,1, 504 paires, graines 12100000 ; 53,0 % ± 1,1, 448 paires, graines 12200000), branchés dans la table pour les 16 légendes méta. Voir `docs/memoire/plans-par-legende.md`, `pages/etat.md`.
+
+## [2026-12-06] resultat | Plans des guides : codés, non branchés ; gain des plans de la table revu à la baisse
+Guides riftbound.gg et shonentcg lus en entier (`riftbound/gameplans/guides_2026-12-06/`). Plans des guides (« @plan=leg ») : 50,9 % ± 0,6 contre l'IA sans plan (1 600 paires, graines 12700000), 50,4 % ± 0,6 contre les plans des listes (1 264 paires, 12600000) : non branchés. Plans de la table à taille fixe : 51,1 % ± 0,6 (1 600 paires, 12900000), loin des 53 % des deux sprt. Voir `docs/memoire/plans-par-legende.md`, `docs/memoire/ia-sprt.md`.

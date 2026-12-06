@@ -1,0 +1,16 @@
+TITLE: LeBlanc, Deceiver Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-20T22:24:35+00:00', '2026-11-20T22:24:36+00:00', '2026-11-20T22:24:35+00:00', '2026-11-20T22:24:36+00:00']
+URL: https://riftbound.gg/leblanc-deceiver-guide/
+## Play Style 
+Leblanc builds around the Deathknell keyword first and foremost, as the temporary reflections she creates are meant to die. Drawing cards, channeling runes, summoning friendly units or removing opposing ones, LeBlanc will look for any valuable Deathknell she can leverage. In that context, the Deceiver is a synergistic legend, aimed at extracting as much value as possible from the gimmick she builds around. 
+Once you have that Deathknell core with UNL-172 and OGN-236 at the helm, LeBlanc can be played with the intent to snowball in the mid game or out value her opponent.
+With OGN-242 out of the picture, the Deceiver is sort of forced to pick the second option going forward. Thus, she will build around deathknells granting her extra cards or runes early on, and powerful cards able to anchor the board later on. 
+## Key Cards 
+ UNL-172 and OGN-236 are the backbone of LeBlanc's strategy. The first will make sure you never run out of resources, while the other basically has to be removed before any Deathknell is triggered. Combined, they give LeBlanc a ton of freedom to play cards, as the Deceiver is extremely difficult to out value when she finds these two. Add UNL-200 to that mix, a versatile spell one can use on their own units, or as a removal through copying an opposing unit and pitting the original against its reflection. 
+As for valuable deathknells we want to pack in our deck, OGN-096 , OGN-216 and UNL-152 are the common early game trio, while SFD-165 , UNL-067 and UNL-179 take care of the later stages of a match.
+These will be joined by strong standalone units such as OGN-116 
+Spells typically split across two categories, those synergizing with our deathknells and strong cards from the Order or Calm domain. UNL-173 , OGN-209 and SFD-163 lead the way. 
+## Key Metrics 
+Riven and Kennen were LeBlanc two worst match-up before the ban, respectively at 28 and 32%. Jayce wasn't great either, at 35%. These three were the main targets of the update so LeBlanc can only be glad to see them at least reduce in popularity. 
+However, this doesn't ensure the Deceiver to become a powerhouse in the upcoming metagame. Indeed, Vex, Rengar and Rek'sai are also expected to rise in the near future, and those three are also difficult opponents for LeBlanc in the 30 to 40% win rate range. 
+Overall, less of the Chaos domain means the Deathknell units will die rather than go back to our hand. Yet, this doesn't automatically makes LeBlanc a top tier legend, partly because she also lost a key card in OGN-242 . 

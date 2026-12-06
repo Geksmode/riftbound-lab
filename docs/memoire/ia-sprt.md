@@ -24,4 +24,9 @@ quand l'issue est claire.
   2026-10-20 une entrée y a été écrite en cp1252 (fichier illisible en UTF-8, réparé). Les binaires Rust écrivent en UTF-8 ; `sprt` aussi.
 - Les chiffres mesurés avec le moteur Python ne se regroupent pas avec ceux du moteur Rust (version `-rust`, `compare` refuse) : un nouveau test avec `sprt` repart de zéro.
 
+- **Le pourcentage affiché par un sprt « garde » est surestimé** (2026-12-06) : plans des légendes méta, 52,9 % ± 1,1 puis
+  53,0 % ± 1,1 sur deux sprt gardés, mais 51,1 % ± 0,6 sur 1 600 paires à taille fixe (graines neuves). Le test s'arrête
+  quand le score est haut. Pour **citer un gain**, refaire une mesure à taille fixe (`exp_search <paires>`), pas le
+  pourcentage du sprt ; le sprt ne dit que « garde / rejette ».
+
 Related: [[ia-tests-decks-varies]], [[retex-method]].

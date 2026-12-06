@@ -1,0 +1,16 @@
+TITLE: Ornn, Fire Below the Mountain Guide - Best Decks & Cards: Radiance Post-Ban Update - Riftbound TCG
+DATES: ['2026-11-28T09:42:47+00:00', '2026-11-28T09:42:48+00:00', '2026-11-28T09:42:47+00:00', '2026-11-28T09:42:48+00:00']
+URL: https://riftbound.gg/ornn-fire-below-the-mountain-guide/
+## Play Style 
+In Spiritforged and Unleashed, Ornn was playing a midrange type of strategy, building his deck around SFD-085 . That strategy failed to produce great results in those expansion, so the Fire Below the Mountain took a drastic turn in Vendetta. For this fourth Riftbound set, Ornn played a super fast-paced strategy designed to support OGN-091 through playing all sorts of gears. This remains the best way to play Ornn in Radiance. 
+This route leads to a more fragile deck against opponent capable of closing the door early and slowing down Ornn before it can snowball. However, with a lot of draw and strong support cards, this deck is more difficult to contain than it seems. Indeed, OGN-091 rarely remains a 3-might unit thanks to equipment cards being gears. Plus, removal cards can be denied with the likes of OGN-045 , SFD-045 or VEN-031 . 
+The deck clearly is a one-trick-poney type of strategy. Yet, it is a pretty effective one. Plus, Ornn has access to a good amount of draw while cards summoning Sprites can help with scoring the last points needed for the win. 
+## Key Cards 
+Ornn builds almost exclusively around gear oriented synergies, backed up by a few strong standalone cards such as OGN-045 . The goal is to use the legends ability every turn to develop while keeping our runes. In doing so, we don't simply work to move OGN-091 around the board and score, we also increase the amount of resources we have available, and can grow the problems we present our opponent with over time. 
+The average cost in the deck isn't high but there is a good amount of draw in the deck, so Ornn will typically play multiple cards in a turn once in the mid game. 
+At the core of that strategy, we find three types of gear : OGN-081 to help with power costs, SFD-046 to draw, or SFD-056 to buff our units.
+ SFD-221 and SFD-213 aren't battlefields all legends can leverage. Many have an equipment in their deck or a strong standalone such as UNL-078 but still won't be able to use those battlefields every turn like Ornn is able to. 
+Radiance didn't bring a ton of support although Orianna builds around gears as well. Yet, except for RAD-042 Ornn easily pairs with a gear, there aren't any cards from the new set in the main deck, and just one copy of RAD-041 in some side decks. 
+## Key Metrics 
+Ornn isn't a legend to pick in a diverse metagame featuring many legends and various strategies. Instead, this legend does its best work in an environment with a rather slow pace early in a match, allowing Ornn to play with the lead.
+Kai'Sa is an opponent Ornn has done very well against since switching to its current play style. Irelia or Vex are also favourable match-ups for Ornn. 

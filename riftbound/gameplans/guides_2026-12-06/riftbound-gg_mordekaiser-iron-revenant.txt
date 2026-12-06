@@ -1,0 +1,24 @@
+TITLE: Mordekaiser, Iron Revenant Guide - Best Decks & Cards: Radiance Theorycraft - Riftbound TCG
+DATES: ['2026-10-13T01:28:57+00:00', '2026-10-15T10:34:24+00:00', '2026-10-13T01:28:57+00:00', '2026-10-15T10:34:24+00:00']
+URL: https://riftbound.gg/mordekaiser-iron-revenant-guide/
+## Play Style 
+In true Fury - Order fashion, Mordekaiser looks to win Riftbound matches through brute force.
+To do so, the legend will use its ability to alleviate power costs, as long as it can fill its trash with units or gear. 
+Protecting its runes will be crucial for this legend, as its champion units are 7 and 9-cost cards. Fortunately, there is a way to cheat at least one of these two to the battlefield with OGN-242 . 
+I can't see how Mordekaiser doesn't end up building around the 3-cost gear, which looks just perfect to get RAD-020 out on the field early on while send units to our trash to feed the legend's ability. 
+## Synergistic Cards 
+ This section is just a scan through the collection to get a better idea of the support Riot gave to this legend until the first competitive lists are shared. See these as notes I would use to create a deck. 
+ Staple cards we see in most legends from a domain won't be included. 
+## Radiance Cards 
+ RAD-129 is able to fetch a card I expect Mordekaiser to build around, OGN-242 . In that same vein, RAD-009 looks like a great card within that synergy. 
+ RAD-119 synergizes with RAD-020 , providing two units we can use to keep the champion unit alive. In that same idea to sacrifice a unit to help another one, RAD-125 is a 5-cost. 
+We can pay for RAD-120 with our legend's ability to bring it back from the trash. 
+## Other Cards 
+I can't help but think Mordekaiser will build around OGN-242 early on, at least until Best-of-Three tournaments make strategies focused on gears riskier to run. However, I also feel like a deck designed to sacrifice disposable units to support our bigger ones is a valid direction as well, so I'm primarily digging in those two directions. 
+ UNL-153 , VEN-128 , OGN-218 … There is a multitude of cards in Riftbound to summon tokens, especially in the Order domain. The same applies for cards requiring to sacrifice a unit, with VEN-124 as a staple inclusion in those decks during Vendetta. 
+Considering RAD-020 possesses 5-might and an ability to keep him alive once per turn, cards with 4 and 6 should be excellent in a Baited Hook deck. This, I have my eyes on OGN-012 , SFD-176 or OGN-226 for the first group and OGN-234 , SFD-179 or SFD-021 for more expensive units. 
+Spell wise, the logic will be the same, with OGN-221 , SFD-166 or VEN-116 representing solid support in a token oriented synergy. 
+## Matchup Table 
+ This section will be updated with the first Radiance tournaments 
+## Performance 
+ This section will be updated with the first Radiance tournaments 
