@@ -9,6 +9,7 @@ const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW)
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
 const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
 const pg = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
+await pg.addInitScript(() => { try { localStorage.setItem("rbt-one", "0"); } catch (e) {} });   // ce robot teste le menu d'une carte : « jouer en un clic » coupé (verif_unclic le teste)
 await pg.addInitScript(() => {
   window.__snd = 0;
   for (const C of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode, window.OscillatorNode]) {
