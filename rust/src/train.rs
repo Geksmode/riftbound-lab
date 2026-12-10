@@ -336,6 +336,9 @@ impl Agent for Gentle {
         }
         self.inner.decide(g, d)
     }
+    fn wide_choice(&self, card: &str) -> bool {
+        self.inner.wide_choice(card)
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }
@@ -863,7 +866,7 @@ fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Json, opp: &Js
     }
     rp::set_names(names.clone());
     let hu: Box<dyn Agent> = Box::new(Human::default());
-    // level 0 : IA débutante du tutoriel (Gentle) ; sinon niveau 1 à 10 (`ai::level_opts` ; 6, 7, 8 = anciens Normal,
+    // level 0 : IA débutante du tutoriel (Gentle) ; sinon niveau 1 à 8 (`ai::level_opts` ; 6, 7, 8 = anciens Normal,
     // Fort, Très fort). L'IA de la table cherche le tour entier (search="turn").
     let mut ai_meta: Option<Json> = None;
     let ai: Box<dyn Agent> = if stub_ai() {
