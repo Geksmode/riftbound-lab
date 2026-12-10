@@ -613,7 +613,9 @@
       "Finished games against the AI; each game of a BO3 counts as one game, duels do not count. The bar shows the 95% interval of the win rate (gold mark: observed rate, thin mark: 50%). As long as the interval contains 50%, we don't know whether the matchup is favourable: more games are needed."],
     // ---------------------------------------------------------------- ajouts du 2026-11-25 (d'après le simulateur Rift Atlas)
     ["Might totale : ${}", "Total Might: ${}"], ["Affichage", "Display"], ["Taille des cartes en jeu", "In-play card size"],
-    ["Total de Might par battlefield", "Total Might per battlefield"], ["Me prévenir quand c'est à moi", "Alert me when it's my move"],
+    ["Total de Might par battlefield", "Total Might per battlefield"],
+    // indications façon Rift Duels (2026-12-10)
+    ["Unité · Action", "Unit · Action"], ["Unité · Reaction", "Unit · Reaction"], ["Champion · Action", "Champion · Action"], ["Champion · Reaction", "Champion · Reaction"], ["Sort · Action", "Spell · Action"], ["Sort · Reaction", "Spell · Reaction"], ["Équipement · Action", "Gear · Action"], ["Équipement · Reaction", "Gear · Reaction"], ["Animations des cartes", "Card animations"], ["Se résout en premier", "Resolves first"], ["Cible", "Target"], ["Cibles", "Targets"], ["Attaquant", "Attacker"], ["Défenseur", "Defender"], ["Capacité", "Ability"], ["Effet", "Effect"], ["Action", "Action"], ["Reaction", "Reaction"], ["Me prévenir quand c'est à moi", "Alert me when it's my move"],
     ["Garder l'écran allumé en partie", "Keep the screen on during a game"],
     ["◀ Tour", "◀ Turn"], ["Tour ▶", "Turn ▶"], ["◀ Point", "◀ Score"], ["Point ▶", "Score ▶"], ["Sauts du replay", "Replay jumps"],
     ["Tour précédent", "Previous turn"], ["Point marqué précédent", "Previous point scored"], ["Point marqué suivant", "Next point scored"],

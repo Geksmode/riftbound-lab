@@ -985,6 +985,86 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .main > .ctrlcol .stackcol .sitem.old { display: flex; }
 }
 /*DA_CSS*/
+/* ---------------------------------------------------- indications et animations (d'après Rift Duels, 2026-12-10) */
+/* pastilles de type (unité, champion, sort, équipement) et de timing (Action, Reaction), en bas à gauche */
+.card .ty { position: absolute; left: -5px; bottom: -5px; display: flex; gap: 2px; z-index: 2; pointer-events: none; }
+.card .tyi { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 1.5px solid rgba(255,255,255,.85); box-shadow: 0 1px 4px rgba(0,0,0,.55); }
+.card .tyi svg { width: 11px; height: 11px; }
+.tyi.unit { background: #3f7fd8; } .tyi.champ { background: #c9962e; } .tyi.spell { background: #8a5ce6; } .tyi.gear { background: #e0792f; }
+.tyi.action { background: #e8b923; color: #2a1d00; } .tyi.react { background: #22a7b8; }
+.zone .card .ty, .bf .card .ty { left: -3px; bottom: -3px; }
+.zone .card .tyi, .bf .card .tyi { width: 15px; height: 15px; border-width: 1px; } .zone .card .tyi svg, .bf .card .tyi svg { width: 9px; height: 9px; }
+.slot.x .card .ty { display: none; }
+/* combat : épée (attaquant) et bouclier (défenseur) au-dessus de chaque unité */
+.card .role { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; z-index: 3; pointer-events: none; border: 1.5px solid rgba(255,255,255,.9); box-shadow: 0 1px 5px rgba(0,0,0,.6); }
+.card .role svg { width: 11px; height: 11px; }
+.card .role.atk { background: #d8434f; } .card .role.def { background: #2f74d0; }
+.slot.x .card .role { top: 50%; left: -9px; transform: translateY(-50%) rotate(-90deg); }   /* carte tournée : son bord gauche est en haut, la pastille reste au-dessus sans dépasser de la rangée */
+.bf.cbt { box-shadow: 0 0 0 2px #d8434f, 0 0 26px rgba(216,67,79,.45) !important; }
+.sdtag.cb { background: #d8434f !important; color: #fff !important; display: inline-flex; align-items: center; gap: 3px; }
+.sdtag svg { width: 11px; height: 11px; }
+/* Might : petite épée devant le nombre (ordinateur) */
+@media (min-width: 1000px) {
+  .mt { display: inline-flex; align-items: center; gap: 1px; }
+  .half.p0 .hand .card .tyi { width: 23px; height: 23px; } .half.p0 .hand .card .tyi svg { width: 13px; height: 13px; }
+  .mt::before { content: ""; width: 9px; height: 9px; background: currentColor; opacity: .8;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
+/* chaîne en liste (#1 = haut de la chaîne, se résout en premier) */
+#stack.stackcol { justify-content: flex-start; gap: 6px; }
+#stack .chhead { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--moon-2, #b9bfe6); padding: 0 2px; flex: none; }
+#stack .chhead .chn { min-width: 18px; text-align: center; border-radius: 999px; background: var(--relief, #252a4a); color: var(--moon, #fff); font-size: 10px; padding: 1px 5px; letter-spacing: 0; }
+#stack .chhead + .empty { margin: auto; }
+#stack .sitem { display: flex !important; flex-direction: column; gap: 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--trait-2, rgba(255,255,255,.15)); padding: 6px; flex: none; opacity: 1; }
+#stack .sitem.old { opacity: .72; }
+#stack .sitem.top.c0 { border-color: var(--akali); } #stack .sitem.top.c1 { border-color: var(--leblanc); }
+#stack .sitem.foc { opacity: 1; background: rgba(255,255,255,.08); }
+#stack .chrow { display: flex; align-items: flex-start; gap: 8px; position: relative; min-width: 0; }
+#stack .sitem .card { --cw: 56px; --chh: 78px; width: 56px !important; height: 78px !important; margin: 0 !important; clip-path: none !important; flex: none; border-radius: 7px; }
+#stack .chno { position: absolute; left: 3px; top: 3px; background: rgba(5,7,20,.85); color: #fff; font-size: 10px; font-weight: 700; border-radius: 6px; padding: 0 4px; pointer-events: none; }
+#stack .chtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 11px; }
+#stack .chname { font-size: 13px; color: var(--moon, #fff); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+#stack .chk { color: var(--moon-3, #8a90be); }
+#stack .chwho { display: inline-flex; align-items: center; gap: 4px; color: var(--moon-2, #b9bfe6); }
+#stack .chwho i { width: 8px; height: 8px; border-radius: 50%; background: var(--akali); } #stack .chwho.c1 i { background: var(--leblanc); }
+#stack .chtg { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+#stack .tgm { width: 20px; height: 28px; border-radius: 3px; background: #142036 center / cover no-repeat; border: 1px solid rgba(255,255,255,.5); cursor: pointer; }
+#stack .chfoot { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--trait-2, rgba(255,255,255,.12)); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--moon-3, #8a90be); }
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  #stack.stackcol { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  #stack .chhead { display: none; }
+  #stack .sitem { padding: 3px 5px; }
+  #stack .sitem .card { --cw: 40px; --chh: 56px; width: 40px !important; height: 56px !important; }
+  #stack .chfoot { display: none; }
+  #stack .chname { font-size: 12px; -webkit-line-clamp: 1; }
+  #stack .card .ty { display: none; }
+}
+/* animations : propriétés individuelles (translate, scale, rotate) pour ne pas écraser le transform des cartes */
+@keyframes fxIn { from { opacity: 0; scale: .6; translate: 0 -18px; filter: brightness(2); } 70% { opacity: 1; filter: brightness(1.5); } to { scale: 1; translate: 0 0; filter: none; } }
+@keyframes fxDraw { from { opacity: 0; translate: 0 70px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fxMv { from { scale: .8; opacity: .4; filter: brightness(1.6); } to { scale: 1; opacity: 1; filter: none; } }
+@keyframes fxHit { 0%, 100% { translate: 0 0; filter: none; } 15% { translate: 0 -5px; filter: drop-shadow(0 0 10px #ff3b3b) brightness(1.4); } 35% { translate: 0 4px; } 55% { translate: 0 -3px; } 75% { translate: 0 2px; } }
+@keyframes fxPop { 0% { scale: 1; } 40% { scale: 1.45; } 100% { scale: 1; } }
+@keyframes fxExh { from { filter: brightness(1.9); } to { filter: none; } }   /* pas de rotation : en diagonale, la carte déborde de sa rangée */
+@keyframes fxRdy { from { filter: brightness(1.9) drop-shadow(0 0 8px #72e2bc); } to { filter: none; } }
+@keyframes fxScore { 0% { scale: 1; } 35% { scale: 1.45; filter: drop-shadow(0 0 12px var(--gold, #f3d58a)); } 100% { scale: 1; } }
+@keyframes fxConq { 0% { box-shadow: 0 0 0 0 rgba(243,213,138,.95), inset 0 0 0 0 rgba(243,213,138,.5); } 40% { box-shadow: 0 0 0 6px rgba(243,213,138,.6), inset 0 0 60px rgba(243,213,138,.35); } 100% { box-shadow: 0 0 0 14px rgba(243,213,138,0), inset 0 0 0 rgba(243,213,138,0); } }
+@keyframes fxFloat { from { opacity: 0; translate: -50% 0; scale: .7; } 15% { opacity: 1; scale: 1.15; } 70% { opacity: 1; } to { opacity: 0; translate: -50% -46px; scale: 1; } }
+.fx-in { animation: fxIn .45s cubic-bezier(.2,.8,.3,1) both; }
+.fx-draw { animation: fxDraw .42s cubic-bezier(.2,.8,.3,1) both; }
+.fx-mv { animation: fxMv .35s ease-out; }
+.fx-hit { animation: fxHit .45s ease-out; }
+.fx-pop { animation: fxPop .45s ease-out; }
+.fx-exh { animation: fxExh .3s ease-out; }
+.fx-rdy { animation: fxRdy .3s ease-out; }
+.fx-score { animation: fxScore .6s ease-out; }
+@keyframes fxChIn { from { opacity: 0; filter: brightness(2); } to { opacity: 1; filter: none; } }
+.fx-chin { animation: fxChIn .4s ease-out; }
+.bf.fx-conq { animation: fxConq .9s ease-out; }
+.fxf { position: fixed; z-index: 60; pointer-events: none; font: 800 20px/1 var(--f-body, system-ui); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); animation: fxFloat 1.05s ease-out forwards; translate: -50% 0; }
+.fxf.hit { color: #ff5a5a; } .fxf.up { color: #72e2bc; } .fxf.dn { color: #ff8f7e; } .fxf.pt { color: var(--gold, #f3d58a); font-size: 26px; }
+@media (prefers-reduced-motion: reduce) { .fx-in, .fx-draw, .fx-mv, .fx-hit, .fx-pop, .fx-exh, .fx-rdy, .fx-score, .fx-conq, .fx-chin, .fxf { animation: none !important; } .fxf { display: none; } }
 </style>
 
 <div class="shell">
@@ -1048,7 +1128,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 // (70 à 130 %, clé rbt-cs), totaux de Might par battlefield (rbt-might), « préviens-moi quand c'est à moi » (titre de
 // l'onglet et vibration, rbt-alert), écran maintenu allumé pendant une partie (rbt-wake). Tout est activé par défaut.
 const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 100)), might: store.get("rbt-might") !== "0",
-  alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0" };
+  alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0" };
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
 setApply();
 // ------------------------------------------------------------ sons
@@ -1655,6 +1735,7 @@ function sonPop(open) {
     `<label class="sonvol csrow"><span class="small">Taille des cartes en jeu</span><input type="range" id="setCs" min="70" max="130" step="5" value="${SET.cs}" aria-label="Taille des cartes en jeu"><b id="setCsN">${SET.cs} %</b></label>` +
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
     `<label class="setrow"><input type="checkbox" id="setAlert"${SET.alert ? " checked" : ""}>Me prévenir quand c'est à moi</label>` +
+    `<label class="setrow"><input type="checkbox" id="setAnim"${SET.anim ? " checked" : ""}>Animations des cartes</label>` +
     `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`;
   const r = $("bSon").getBoundingClientRect();
   P.style.left = Math.max(8, Math.min(innerWidth - P.offsetWidth - 8, r.right - P.offsetWidth)) + "px"; P.style.top = (r.bottom + 6) + "px";
@@ -1664,7 +1745,7 @@ $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 $("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
-  const k = { setMight: "might", setAlert: "alert", setWake: "wake" }[e.target.id]; if (!k) return;
+  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if (k === "might" && V) show(V);
   if (k === "alert" || k === "wake") nudge(V); });
@@ -1726,7 +1807,7 @@ function show(v) {
   }
   ALIAS = v.alias || {};
   V = v;
-  const st = v.st;
+  const st = v.st, fxPrev = FXP;
   const srcs = new Set();
   if (v.dec) for (const o of v.dec.options) { if (o.src !== null) srcs.add(String(o.src)); if (o.us) o.us.forEach(u => srcs.add(String(u))); }
   for (const [k, t] of Object.entries(v.alias || {})) if (srcs.has(String(t))) srcs.add(k);
@@ -1735,13 +1816,127 @@ function show(v) {
     `<div class="bfrow${st.bfs.length > 2 ? " n3" : ""}" style="--nb:${st.bfs.length}">${st.bfs.map((_, i) => bfHTML(st, i, srcs)).join("")}</div>` +   // 3 avec le Baron Pit (Baron Nashor)
     `<div class="half p0 ${st.tp === MEP ? "active" : ""}">${rowHTML(st, MEP, srcs)}${handHTML(st, MEP, srcs)}</div>`;
   chainFocus = null;   // la chaîne change : on revient à ses cibles du haut
-  $("stack").innerHTML = st.chain.length ? st.chain.slice().reverse().map((c, j) => `<div class="sitem c${vp(c.c)} ${j ? "old" : ""}" data-ch="${st.chain.length - 1 - j}"><div class="shead"><span class="k">${c.k === "trigger" ? "Déclenchement" : "Sur la chaîne"} · ${PN[c.c]}</span></div>${card(cardFor(c.n) || c.n, { raw: true })}<div class="stgt">${esc(c.n)}</div></div>`).join("") : `<div class="empty">Chaîne vide</div>`;
+  $("stack").innerHTML = chainHTML(st);
   renderTrack(st);
   fitBoard();
   renderCtrl(v);
   decorate();
+  fxRun(fxPrev, v);
   tutoCheck(v);
   nudge(v);
+}
+// ------------------------------------------------------------ indications et animations (d'après Rift Duels, 2026-12-10)
+// Demande de l'utilisateur (captures de Rift Duels) : « les petites indications de sort, gear, unit, les animations », et
+// « la chaîne à droite elle est top ». Rien ne change dans le moteur : tout se lit dans la vue (CARDS, st).
+// - Pastille de type en bas à gauche des cartes de ta main, de la chaîne et des équipements : unité, champion, sort,
+//   équipement ; une seconde pastille pour le timing (Action, Reaction : règles 806 et 813).
+// - En combat, une épée sur chaque attaquant et un bouclier sur chaque défenseur.
+// - Chaîne en liste : n° (#1 = le haut, qui se résout en premier), nom, type, joueur, vignettes des cibles.
+// - Animations (réglage « Animations des cartes », clé rbt-anim ; coupées par prefers-reduced-motion) : carte qui arrive
+//   en jeu, carte piochée, unité déplacée, dégâts (secousse et « −N »), Might qui change (« +N »), épuisée / redressée,
+//   point marqué, battlefield conquis, nouvel élément sur la chaîne. Seulement des informations publiques : la main de
+//   l'adversaire et les cartes cachées n'ont pas d'uid dans la vue, elles ne s'animent pas.
+const ICO = (() => {
+  const sv = (d, f) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${f ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+  return {
+    sword: sv('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/>'),
+    shield: sv('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+    unit: sv('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/>'),
+    champ: sv('<path d="M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z"/>'),
+    spell: sv('<path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/>', true),
+    gear: sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>'),
+    action: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', true),
+    react: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  };
+})();
+const TYL = { unit: "Unité", champ: "Champion", spell: "Sort", gear: "Équipement", action: "Action", react: "Reaction" };
+// type et timing d'une carte, d'après le catalogue ; « [Action][>] » est une capacité, pas le timing de la carte (cf. whyNot)
+function tyOf(n) {
+  const c = CARDS[n] || (typeof CAT !== "undefined" && CAT && CAT.by && CAT.by[n]) || {};
+  const t = c.t === "Unit" ? (c.s === "Champion" ? "champ" : "unit") : c.t === "Spell" ? "spell" : c.t === "Gear" ? "gear" : null;
+  const tx = c.tx || "", tm = /\[Reaction\](?!\[>\])/.test(tx) ? "react" : /\[Action\](?!\[>\])/.test(tx) ? "action" : null;
+  return { t, tm };
+}
+function tyLabel(n) { const { t, tm } = tyOf(n); return [t && TYL[t], tm && TYL[tm]].filter(Boolean).join(" · "); }
+function tyHTML(n) {
+  const { t, tm } = tyOf(n);
+  if (!t) return "";
+  const lab = tyLabel(n);
+  return `<span class="ty" title="${esc(lab)}" aria-label="${esc(lab)}"><i class="tyi ${t}">${ICO[t]}</i>${tm ? `<i class="tyi ${tm}">${ICO[tm]}</i>` : ""}</span>`;
+}
+// nom d'un objet du plateau par son uid (cibles de la chaîne)
+function nameOfUid(st, u) {
+  const k = String(u);
+  for (const b of st.bfs) for (const x of [...b.u, ...(b.g || [])]) if (String(x.u) === k) return x.n;
+  for (const p of st.p) for (const x of [...p.base, ...p.gear]) if (String(x.u) === k) return x.n;
+  return null;
+}
+const CHKIND = { spell: "Sort", trigger: "Déclenchement", ability: "Capacité" };
+function chainHTML(st) {
+  const ch = st.chain;
+  if (!ch.length) return `<div class="chhead"><b>Chaîne</b><span class="chn">0</span></div><div class="empty">Chaîne vide</div>`;
+  return `<div class="chhead"><b>Chaîne</b><span class="chn">${ch.length}</span></div>` + ch.slice().reverse().map((c, j) => {
+    const k = ch.length - 1 - j, cn = cardFor(c.n) || c.n;
+    const sub = c.k === "spell" ? (tyLabel(cn) || "Sort") : (CHKIND[c.k] || "Effet");
+    const tg = [...new Set((c.tg || []).map(String))].map(u => nameOfUid(st, u)).filter(Boolean);
+    const tgs = tg.length ? `<span class="chtg"><span class="small">Cible${tg.length > 1 ? "s" : ""}</span>${tg.slice(0, 4).map(n => `<span class="tgm" data-card="${esc(n)}" title="${esc(n)}" style="${art(n)}"></span>`).join("")}</span>` : "";
+    return `<div class="sitem c${vp(c.c)} ${j ? "old" : "top"}" data-ch="${k}"><div class="chrow">${card(cn, { raw: true, ty: true })}<span class="chno">#${j + 1}</span>` +
+      `<div class="chtx"><b class="chname">${esc(c.n)}</b><span class="chk">${esc(sub)}</span><span class="chwho c${vp(c.c)}"><i></i>${esc(PN[c.c])}</span>${tgs}</div></div>` +
+      `${j === 0 ? `<div class="chfoot">Se résout en premier</div>` : ""}</div>`;
+  }).join("");
+}
+// --- animations : on compare la vue avec l'instantané du rendu précédent
+const FXRM = matchMedia("(prefers-reduced-motion: reduce)");
+let FXP = null;
+function fxSnap(v) {
+  const st = v.st, u = new Map(), add = (x, z) => u.set(String(x.u), { m: x.m, d: x.d || 0, x: !!x.x, z });
+  st.bfs.forEach((b, i) => { b.u.forEach(x => add(x, "b" + i)); (b.g || []).forEach(x => add(x, "b" + i)); });
+  st.p.forEach((p, k) => { p.base.forEach(x => add(x, "p" + k)); p.gear.forEach(x => add(x, "p" + k)); });
+  return { t: st.t, u, hand: new Set(st.p[MEP].hand.map(([h]) => String(h))), pts: st.pts.slice(), ctrl: st.bfs.map(b => b.c), nb: st.bfs.length, ch: st.chain.length };
+}
+function fxCls(el, c) {
+  if (!el) return;
+  el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+  el.addEventListener("animationend", () => { el.classList.remove(c); fxArrows(); }, { once: true });
+}
+// une carte qui bouge pendant son animation déplace le bout des flèches : on les redessine une fois l'animation finie
+function fxArrows() { if (fxArrows.t) return; fxArrows.t = requestAnimationFrame(() => { fxArrows.t = 0; if (typeof drawArrows === "function") drawArrows(); }); }
+// petit nombre qui monte au-dessus d'une carte (« −2 », « +1 ») ; en position fixe : le plateau est mis à l'échelle
+function fxFloat(el, txt, cls) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  const f = document.createElement("div");
+  f.className = "fxf " + cls; f.textContent = txt; f.setAttribute("aria-hidden", "true");
+  f.style.left = (r.left + r.width / 2) + "px"; f.style.top = (r.top + r.height * .35) + "px";
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1100);
+}
+function fxRun(prev, v) {
+  const now = fxSnap(v); FXP = now;
+  const skip = fxRun.skip; fxRun.skip = false;
+  if (!prev || skip || !SET.anim || FXRM.matches) return;
+  // nouvelle partie, coup repris, saut dans un replay : pas d'animation à rebours
+  if (now.t < prev.t || now.nb !== prev.nb || now.pts.some((p, k) => p < prev.pts[k])) return;
+  const B = $("board"), q = u => B.querySelector(`.bf [data-uid="${CSS.escape(u)}"], .zone [data-uid="${CSS.escape(u)}"]`);
+  const fresh = [...now.u.keys()].filter(k => !prev.u.has(k));
+  if (fresh.length && fresh.length <= 8) fresh.forEach(k => fxCls(q(k), "fx-in"));
+  for (const [k, a] of now.u) {
+    const b = prev.u.get(k), el = b && q(k); if (!el) continue;
+    if (a.z !== b.z) fxCls(el, "fx-mv");
+    if (a.d > b.d) { fxCls(el, "fx-hit"); fxFloat(el, "−" + (a.d - b.d), "hit"); }
+    if (a.m != null && b.m != null && a.m !== b.m) { fxCls(el.querySelector(".mt"), "fx-pop"); fxFloat(el, (a.m > b.m ? "+" : "−") + Math.abs(a.m - b.m), a.m > b.m ? "up" : "dn"); }
+    else if (a.x !== b.x && a.z === b.z) fxCls(el, a.x ? "fx-exh" : "fx-rdy");
+  }
+  const drawn = [...now.hand].filter(k => !prev.hand.has(k));
+  if (drawn.length && drawn.length <= 7) drawn.forEach((k, i) => { const el = B.querySelector(`.half.p0 .hand [data-uid="${CSS.escape(k)}"]`); if (el) { el.style.animationDelay = (i * 70) + "ms"; fxCls(el, "fx-draw"); } });
+  now.pts.forEach((p, k) => {
+    if (p <= prev.pts[k]) return;
+    const sc = B.querySelector(`.half.${k === MEP ? "p0" : "p1"} .score`); fxCls(sc, "fx-score"); fxFloat(sc, "+" + (p - prev.pts[k]), "pt c" + vp(k));
+    fxCls(document.querySelector(`#track .trk.p${vp(k)} .on`), "fx-score");
+  });
+  const bfs = B.querySelectorAll(".bfrow > .bf");
+  now.ctrl.forEach((c, i) => { if (c !== prev.ctrl[i] && c !== null && c !== undefined) fxCls(bfs[i], "fx-conq"); });
+  if (now.ch > prev.ch) fxCls(document.querySelector("#stack .sitem.top"), "fx-chin");   // sans changer sa taille : les flèches partent de la carte
 }
 // Pendant que l'IA (ou l'adversaire d'un duel) réfléchit, comme Rift Atlas : dès que c'est à toi, le titre de l'onglet
 // commence par « ● À toi » ; si l'attente a duré (2 s ou plus) ou si la page n'est pas à l'écran, le téléphone vibre
@@ -2002,6 +2197,7 @@ $("bUndo").onclick = async () => {
   try { v = await J(T.undo()); } catch (err) { working = false; console.error(err); toast("Reprise impossible : " + errTxt(err), "flash"); return; }
   working = false;
   const n = LOGSTACK.length ? LOGSTACK.pop() : LOG.length;
+  fxRun.skip = true;   // reprendre un coup : pas d'animation à rebours
   LOG = LOG.slice(0, n);
   SFX.play("undo");
   recMove(["undo"]);
@@ -2023,6 +2219,8 @@ function card(name, o = {}) {
   if (o.d) extra += `<span class="dmg">${o.d}</span>`;
   if (o.dn) extra += `<span class="dupn" aria-hidden="true">#${o.dn}</span>`;   // homonymes (Game.dup_no)
   if (o.cost && !o.back) { const c = CARDS[name] || {}; if (c.e !== undefined) extra += `<span class="cost">${c.e}${c.p ? "+" + c.p : ""}</span>`; }
+  if (o.ty && !o.back) extra += tyHTML(name);
+  if (o.role) extra += `<span class="role ${o.role}" title="${o.role === "atk" ? "Attaquant" : "Défenseur"}" aria-label="${o.role === "atk" ? "Attaquant" : "Défenseur"}">${ICO[o.role === "atk" ? "sword" : "shield"]}</span>`;
   if (o.tags && o.tags.length) extra += `<span class="tags">${o.tags.map(t => `<b>${t}</b>`).join("")}</span>`;
   // équipement attaché : cartes réelles posées derrière l'unité, décalées vers la gauche (une bande par équipement)
   let behind = "";
@@ -2036,9 +2234,9 @@ function card(name, o = {}) {
   return behind ? `<div class="slot geared ${o.x ? "x" : ""}" style="--gn:${o.gear.length}">${behind}${c}</div>` : `<div class="slot ${o.x ? "x" : ""}">${c}</div>`;
 }
 const can = (srcs, u) => srcs.has(String(u));
-function unitCard(u, srcs) {
+function unitCard(u, srcs, role) {
   const tags = []; if (u.s) tags.push("ST"); if (u.k && u.k.includes("Temporary")) tags.push("TEMP"); if (u.e) tags.push("EMP"); if (u.bf) tags.push("+" + u.bf); if (u.cp) tags.push("COPIE"); else if (u.t) tags.push("JETON");
-  return card(u.n, { p: vp(u.c), m: u.m, base: u.b, d: u.d, x: u.x, gear: u.g, tags, dn: u.dn, uid: u.u, can: can(srcs, u.u), sel: sel === String(u.u) });
+  return card(u.n, { p: vp(u.c), m: u.m, base: u.b, d: u.d, x: u.x, gear: u.g, tags, dn: u.dn, uid: u.u, can: can(srcs, u.u), sel: sel === String(u.u), role });
 }
 function handHTML(st, pid, srcs) {
   const p = st.p[pid], n = p.hand.length, top = pid !== MEP;
@@ -2047,15 +2245,15 @@ function handHTML(st, pid, srcs) {
     const off = i - (n - 1) / 2;
     const rot = (top ? -1 : 1) * off * 4, lift = off * off * 1.6 * (top ? -1 : 1);
     const shown = !vis && nm && nm !== "?";            // carte de l'adversaire révélée par un effet (Sabotage, Scuttle Crab…)
-    return card(nm, { p: vp(pid), back: !vis && !shown, cost: true, raw: true, style: `--rot:${rot}deg;--lift:${lift}px;`, uid: vis ? uid : undefined, can: vis && can(srcs, uid), sel: vis && sel === String(uid) });
+    return card(nm, { p: vp(pid), back: !vis && !shown, cost: true, ty: true, raw: true, style: `--rot:${rot}deg;--lift:${lift}px;`, uid: vis ? uid : undefined, can: vis && can(srcs, uid), sel: vis && sel === String(uid) });
   }).join("");
   // Flow (règle 829) : un sort de ta défausse jouable pour son coût de Flow s'affiche au bout de ta main (marqué FLOW),
   // pour le jouer comme une carte de la main (toucher, glisser, cibler) ; il est banni après.
   const flow = vis ? (p.trashu || []).filter(([uid]) => can(srcs, uid)) : [];
   // Bannie jouable (Runeblade Anvil, Akali, Brash : « you may play that card », en payant son coût) : idem, marquée BANNIE.
   const ban = vis ? (p.banu || []).filter(([uid]) => can(srcs, uid)) : [];
-  const fc = flow.map(([uid, nm]) => card(nm, { p: vp(pid), raw: true, tags: ["FLOW"], style: "--rot:0deg;--lift:0px;", uid, can: true, sel: sel === String(uid), cls: "flow" })).join("")
-    + ban.map(([uid, nm]) => card(nm, { p: vp(pid), raw: true, tags: ["BANNIE"], style: "--rot:0deg;--lift:0px;", uid, can: true, sel: sel === String(uid), cls: "flow ban" })).join("");
+  const fc = flow.map(([uid, nm]) => card(nm, { p: vp(pid), raw: true, ty: true, tags: ["FLOW"], style: "--rot:0deg;--lift:0px;", uid, can: true, sel: sel === String(uid), cls: "flow" })).join("")
+    + ban.map(([uid, nm]) => card(nm, { p: vp(pid), raw: true, ty: true, tags: ["BANNIE"], style: "--rot:0deg;--lift:0px;", uid, can: true, sel: sel === String(uid), cls: "flow ban" })).join("");
   const rv = p.rv ? ` · <b class="rvtag">${top ? "révélée" : "révélée à l'adversaire"}</b>` : "";
   return `<div class="hand ${top ? "top" : ""} ${p.rv ? "rv" : ""} ${!top && HANDOPEN ? "open" : ""}" style="--n:${n + flow.length + ban.length}"><span class="who-hand">${top ? "Main de " + esc(PN[pid]) : "Ta main"} (${n})${rv}</span>${cards || (fc ? "" : `<span class="small">main vide</span>`)}${fc}</div>`;
 }
@@ -2064,7 +2262,7 @@ function rowHTML(st, pid, srcs) {
   const askU = new Set(pid === MEP && V && V.ask ? (V.ask.uids || []).filter(u => u !== null).map(String) : []);   // runes à toucher pour répondre
   const runes = p.runes.map((r, ri) => { const d = RUNE[r.slice(0, 2)] || "", x = r.endsWith("x"), ru = pid === MEP && p.runeu ? String(p.runeu[ri]) : null, du = ru !== null && askU.has(ru) ? ` data-uid="${ru}"` : ""; return `<div class="runeslot ${x ? "x" : ""}">${(IMG[d + " Rune"] || ATL[d + " Rune"]) ? `<div class="rune img"${du} data-card="${d} Rune" title="${d}${x ? " (épuisée)" : ""}" style="${art(d + " Rune")}"></div>` : `<div class="rune"${du} title="${d}${x ? " (épuisée)" : ""}" style="background:var(--${DOMC[d] || "ink-3"})">${GLYPH[d] || "?"}</div>`}</div>`; }).join("");
   const ready = p.runes.filter(r => !r.endsWith("x")).length;
-  const base = p.base.map(u => unitCard(u, srcs)).join("") + p.gear.map(g => card(g.n, { p: vp(pid), x: g.x, uid: g.u, can: can(srcs, g.u) })).join("");
+  const base = p.base.map(u => unitCard(u, srcs)).join("") + p.gear.map(g => card(g.n, { p: vp(pid), x: g.x, uid: g.u, can: can(srcs, g.u), ty: true })).join("");
   const champ = p.champ.map((n, k) => { const u = pid === MEP && p.champu ? p.champu[k] : undefined; return card(n, { p: vp(pid), uid: u, can: u !== undefined && can(srcs, u), sel: u !== undefined && sel === String(u) }); }).join("");
   const leg = champ + card(p.leg.n, { p: vp(pid), x: p.leg.x, tags: p.leg.e ? ["EMP"] : [], uid: pid === MEP ? "legend" : undefined, can: pid === MEP && srcs.has("legend"), sel: pid === MEP && sel === "legend" })
     // légendes ajoutées par Neeko, Blending In (107.4.d.1) : chacune avec son uid
@@ -2088,11 +2286,13 @@ const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === 
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i;
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
-  const bg = b.g || [], gearC = (mine) => bg.filter(x => (x.c === MEP) === mine).map(x => card(x.n, { p: vp(x.c), x: x.x, uid: x.u, can: can(srcs, x.u), sel: sel === String(x.u) })).join("");
+  const bg = b.g || [], gearC = (mine) => bg.filter(x => (x.c === MEP) === mine).map(x => card(x.n, { p: vp(x.c), x: x.x, uid: x.u, can: can(srcs, x.u), sel: sel === String(x.u), ty: true })).join("");
   const nT = b.u.filter(u => u.c !== MEP).length + bg.filter(x => x.c !== MEP).length, nB = b.u.filter(u => u.c === MEP).length + bg.filter(x => x.c === MEP).length;
   const xT = b.u.filter(u => u.c !== MEP && u.x).length + bg.filter(x => x.c !== MEP && x.x).length, xB = b.u.filter(u => u.c === MEP && u.x).length + bg.filter(x => x.c === MEP && x.x).length;
-  const top = b.u.filter(u => u.c !== MEP).map(u => unitCard(u, srcs)).join("") + gearC(false);
-  const bot = b.u.filter(u => u.c === MEP).map(u => unitCard(u, srcs)).join("") + gearC(true);
+  // combat (règle 455) : chaque unité du battlefield porte son rôle, épée pour l'attaquant, bouclier pour le défenseur
+  const role = u => sd && st.sd.combat ? (u.c === st.sd.a ? "atk" : "def") : undefined;
+  const top = b.u.filter(u => u.c !== MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(false);
+  const bot = b.u.filter(u => u.c === MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(true);
   const ctrl = b.c === null || b.c === undefined ? `<span class="ctrl n">libre</span>` : `<span class="ctrl c${vp(b.c)}">${esc(PN[b.c])}</span>`;
   // Total de Might de chaque camp (comme Rift Atlas) : somme des Might affichées sur les cartes (calculées par le moteur,
   // bonus compris ; Assault et Shield dès que l'unité est désignée attaquante ou défenseuse, Game::might). Toujours montré,
@@ -2105,10 +2305,10 @@ function bfHTML(st, i, srcs) {
   if (fds.length) {
     fd = `<span class="fd">${fds.map((f, k) => { const mine = f[0] === MEP, seen = mine || (f[1] && f[1] !== "?"), u = fdus[k];   // Scuttle Crab : cartes cachées adverses visibles ce tour
       return card(seen ? f[1] : "", { back: !seen, raw: true, style: "width:22px;height:31px;", uid: mine ? u : undefined, can: mine && can(srcs, u) }); }).join("")}${fds.length > 1 ? fds.length + " cachées" : "cachée"}</span>`; }
-  return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" : ""}" data-drop="${i}">
+  return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}">
     <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
     <div class="mid"><div class="bfcard" data-card="${esc(b.n)}" tabindex="0" style="${IMG[b.n] ? art(b.n) : ""}">${!IMG[b.n] && ATL[b.n] ? `<span class="bfrot" style="${art(b.n)}"></span>` : ""}</div>
-      <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag">${st.sd.combat ? "Combat" : "Showdown"}</span>` : ""}${fd}${ctrl}</div>
+      <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${fd}${ctrl}</div>
     <div class="side" style="--n:${nB};--nx:${xB}">${bot}</div>${sums}
   </div>`;
 }
@@ -2885,6 +3085,7 @@ document.addEventListener("pointerdown", e => { const it = chainItem(e); if (it)
 document.addEventListener("click", e => { const it = chainItem(e); if (it) setChainFocus(+it.dataset.ch); }, true);
 const redraw = () => { cancelAnimationFrame(rafA); rafA = requestAnimationFrame(() => { drawArrows(); placeFloat(); if (!$("pop").hidden) placePop(); if (!$("hpop").hidden) placeHint(); if (!$("fpop").hidden) placeHint($("fpop"), $("bFlag")); }); };
 addEventListener("scroll", redraw, { passive: true }); addEventListener("resize", redraw);
+$("stack").addEventListener("scroll", redraw, { passive: true });   // chaîne en liste qui défile : les flèches suivent ses cartes
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.closest && e.target.closest("[data-trash]")) return openTrash(+e.target.dataset.trash);
   if (e.key === "Enter" && e.target.closest && e.target.closest("[data-ban]")) return openBanish(+e.target.dataset.ban);
@@ -4025,6 +4226,7 @@ async function duelUndoApply(j, msg) {
   const g = DU.game;
   g.inputs.length = j;
   if (REC && REC.inputs) { REC.inputs.length = Math.min(REC.inputs.length, j); recSave(false); }
+  fxRun.skip = true;
   const n = LOGSTACK.length ? LOGSTACK.pop() : LOG.length;
   LOG = LOG.slice(0, n);
   working = true;

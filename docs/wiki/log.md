@@ -499,3 +499,6 @@ Plusieurs légendes par joueur (107.4.d.1-2), 3 légendes choisies à la constru
 
 ## [2026-12-06] resultat | Plans des guides : codés, non branchés ; gain des plans de la table revu à la baisse
 Guides riftbound.gg et shonentcg lus en entier (`riftbound/gameplans/guides_2026-12-06/`). Plans des guides (« @plan=leg ») : 50,9 % ± 0,6 contre l'IA sans plan (1 600 paires, graines 12700000), 50,4 % ± 0,6 contre les plans des listes (1 264 paires, 12600000) : non branchés. Plans de la table à taille fixe : 51,1 % ± 0,6 (1 600 paires, 12900000), loin des 53 % des deux sprt. Voir `docs/memoire/plans-par-legende.md`, `docs/memoire/ia-sprt.md`.
+
+## [2026-12-10] ingest | Table : indications et animations d'après Rift Duels
+Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (réglage `rbt-anim`) ; robot `train/verif_riftduels.mjs`. Détail : `pages/etat.md`, mémoire de la table.
