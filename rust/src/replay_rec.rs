@@ -208,6 +208,9 @@ impl Agent for RecAgent {
     fn every_choice(&self) -> bool {
         false
     }
+    fn wide_choice(&self, card: &str) -> bool {
+        self.inner.wide_choice(card)
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }

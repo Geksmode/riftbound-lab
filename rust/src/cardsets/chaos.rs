@@ -2958,11 +2958,14 @@ fn c_star_crossed() -> Impl {
             let pid = pid_of(&a[0]);
             let es = en(g, pid)?;
             let es = cap(g, es, 4, Some(pid));
+            // règle `vod_sc` (VOD humaines, 2026-12-09) : l'IA qui l'active voit tous ses alliés
+            let wide = g.agents.get(pid).is_some_and(|a| a.wide_choice("Star-Crossed"));
             let mut out = vec![];
             for &e in &es {
                 let us = g.units(Some(pid), None);
                 let us = by_value(g, us)?;
-                for x in cap(g, us, 2, Some(pid)) {
+                let us = if wide { us } else { cap(g, us, 2, Some(pid)) };
+                for x in us {
                     out.push(map! { tg = uids_t(g, &[x, e]) });
                 }
             }

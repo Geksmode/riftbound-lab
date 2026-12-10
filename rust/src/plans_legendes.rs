@@ -194,6 +194,14 @@ pub const META: [&str; 16] = [
 /// `EXISTING`
 pub const EXISTING: [(&str, &str); 2] = [("Akali, Rogue Assassin", "Gorica"), ("LeBlanc, Deceiver", "Hook tempo")];
 
+/// Unités clés d'une légende, comme les plans de la table (`LEG_LISTES`, sinon `leg()`) ; vide sans fiche.
+pub fn cles_table(legend: &str) -> &'static [&'static str] {
+    match LEG_LISTES.iter().find(|x| x.0 == legend) {
+        Some(x) => x.1.cles,
+        None => leg().iter().find(|x| x.0 == legend).map(|x| x.1.cles).unwrap_or(&[]),
+    }
+}
+
 /// `LegendPlan(legend)`
 #[derive(Clone, Debug)]
 pub struct LegendPlan {

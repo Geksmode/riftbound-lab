@@ -30,5 +30,6 @@ pub mod trace;
 pub mod train;
 pub mod train_dbg;
 pub mod value;
+pub mod vod;
 #[cfg(target_arch = "wasm32")]
 pub mod wasm;

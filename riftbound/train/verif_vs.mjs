@@ -47,9 +47,9 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   await pg.screenshot({ path: `${OUT}/vs_${w}.png` });
   await tap('.vtile[data-leg="?"]');
   ok(`${w} px : « ? » met l'IA au hasard`, await ev("document.querySelector('.vpad.cpu .vlg').textContent") === "Au hasard");
-  if (mob) { await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="-1"]'); } else await tap('[data-lvl="8"]');
+  if (mob) { await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="-1"]'); await tap('[data-lvs="1"]'); } else await tap('[data-lvl="8"]');
   ok(`${w} px : le bouton « Commencer » est à l'écran sans défiler`, await ev("(()=>{const r=$('bStart').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));
-  ok(`${w} px : dix niveaux, le niveau 8 « Très fort » se choisit (${await ev("$('sLvl').value")})`, await ev("document.querySelectorAll('.vpad.cpu [data-lvl]').length") === 10 && await ev("$('sLvl').value") === "8" && await ev("document.querySelector('[data-lvl=\"8\"]').getAttribute('aria-checked')") === "true" && await ev("$('sLvlName').textContent") === "Très fort");
+  ok(`${w} px : huit niveaux, le niveau 8 « Très fort » se choisit (${await ev("$('sLvl').value")})`, await ev("document.querySelectorAll('.vpad.cpu [data-lvl]').length") === 8 && await ev("$('sLvl').value") === "8" && await ev("document.querySelector('[data-lvl=\"8\"]').getAttribute('aria-checked')") === "true" && await ev("$('sLvlName').textContent") === "Très fort");
   await ev("$('sSeed').value='7'"); await tap("#bStart");
   await waitFor("!!(V && !working)");
   const lg = await ev("pyExec(JSON.stringify([{ as: 'LG', op: ['legends'] }]), 'LG')");
