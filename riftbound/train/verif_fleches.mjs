@@ -39,6 +39,7 @@ async function chainTest(pg, ev, phone, tag) {
   await pg.screenshot({ path: `${OUT}/chaine_${tag}_defaut.png` });
   // point de la partie VISIBLE de la carte (en ordinateur, les éléments anciens sont rognés : leur centre est caché)
   const at = async k => { await ev(`document.querySelector('#stack [data-ch="${k}"]').scrollIntoView({ block: 'nearest' })`);
+    await pg.waitForTimeout(120);   // la chaîne qui défile redessine ses flèches à l'image suivante (2026-12-10 : chaîne en liste)
     // premier point de la carte (de haut en bas) qui touche vraiment cet élément : sur téléphone, le haut de la carte
     // peut passer sous la main de l'adversaire
     return ev(`(()=>{ const r = document.querySelector('#stack [data-ch="${k}"] .card').getBoundingClientRect(), x = r.left + r.width / 2;

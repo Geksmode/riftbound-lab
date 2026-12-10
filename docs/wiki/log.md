@@ -505,3 +505,6 @@ Guides riftbound.gg et shonentcg lus en entier (`riftbound/gameplans/guides_2026
 
 ## [2026-12-10] decision | Table : niveaux 9 et 10 supprimés
 Demande de l'utilisateur, sans nouveau test (niv9 contre niv8 51,9 % ± 3,1 sur 80 paires, niv10 non mesuré). `LEVELS` = 8, huit boutons. Voir `docs/memoire/ia-niveaux.md`. (Claude, session locale)
+
+## [2026-12-10] ingest | Table : indications et animations d'après Rift Duels
+Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (réglage `rbt-anim`) ; robot `train/verif_riftduels.mjs`. Détail : `pages/etat.md`, mémoire de la table.

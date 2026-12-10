@@ -196,3 +196,10 @@ aucune partie ouverte chez eux. Tout est dans `train/src.html`, moteur inchangé
 
 ## Base, carte injouable, barre du haut (2026-11-30)
 Ordinateur : base en chevauchement (règle CSS des battlefields, `--n`/`--nx`, conteneur `inline-size`), jamais de défilement ; `.half` en `2fr 3fr` (p1 : `3fr 2fr`). Carte de ta main sans coup : elle se glisse (`drag.dead`) et le lâcher affiche `whyNot(n)`. Barre du haut : `order` des pastilles, `.res` en `nowrap`, compactage sous 1400 et 1240 px. Vérifié par robot (souris simulée, 1000 à 1920 px), pas sur l'écran de l'utilisateur.
+
+## Indications et animations d'après Rift Duels (2026-12-10)
+Demande (deux captures de Rift Duels, site non ouvert) : « les petites indications de sort, gear, unit, les animations », « la chaîne à droite elle est top ». Bloc « indications et animations » de `src.html` (après `show`), CSS après `/*DA_CSS*/`, traductions dans `i18n.js`.
+- `tyHTML(n)` (option `ty` de `card()`) : type d'après `CARDS[n].t` / `.s` et timing par la même regex que `whyNot` (`[Action][>]` = capacité). Option `role` (`atk` / `def`) posée par `bfHTML` pendant un combat (`st.sd.a` = joueur attaquant). Icônes SVG dans `ICO`.
+- `chainHTML(st)` remplace l'ancien rendu de `#stack` ; garde `.sitem[data-ch]` et la `.card` en premier enfant (flèches, `verif_fleches`) ; les vignettes de cibles sont des `.tgm`, pas des `.card`. #1 = dernier ajouté.
+- Animations : `fxRun(prev, v)` à la fin de `show`, compare `fxSnap` (uid → Might, dégâts, épuisée, zone ; main ; points ; contrôleurs) ; propriétés CSS individuelles (`translate`, `scale`, `rotate`) pour ne pas écraser le `transform` des cartes. Rien après un coup repris (`fxRun.skip`), un tour ou des points qui reculent, plus de 8 entrées d'un coup. Les nombres flottants (`.fxf`) sont en position fixe.
+- **Piège** (robot) : la conquête et les dégâts arrivent après les passes de priorité, pas au retour du coup ; un contrôle d'animation attend la fin de la séquence.
