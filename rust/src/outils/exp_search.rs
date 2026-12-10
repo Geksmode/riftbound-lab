@@ -89,6 +89,10 @@ pub fn version(v: &str) -> Ver {
         let mut o = crate::ai::level_opts(l);
         for kv in opts.split(',').filter(|s| !s.is_empty()) {
             let (k, x) = kv.split_once('=').unwrap_or((kv, ""));
+            if k == "plan" {
+                o.cfg.set(k, CfgV::Str(x.to_string())); // « niv8@plan=leg1 » : plans de la table
+                continue;
+            }
             assert!(num_like(x) && crate::ai::ev().get(k).is_none(), "nivN : réglage {kv:?} non pris en charge");
             if k == "h" {
                 o.horizon = x.parse().unwrap(); // « niv8@h=0 » : pas de simulation après le tour cherché
@@ -296,6 +300,9 @@ impl Agent for Timed {
     }
     fn every_choice(&self) -> bool {
         self.inner.every_choice()
+    }
+    fn wide_choice(&self, card: &str) -> bool {
+        self.inner.wide_choice(card)
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())

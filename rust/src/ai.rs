@@ -1411,12 +1411,17 @@ impl SearchAgent {
 
     /// `prior_of(g, me, a)` (PlanAgent : `plan.prior`, annulé s'il est négatif à portée de défaite)
     pub fn prior_of(&self, g: &mut Game, me: usize, a: &Value) -> Res<f64> {
-        let Some(p) = &self.plan else { return Ok(0.0) };
+        // règles tirées des VOD humaines (`vod.rs`, interrupteurs vod_*), annulées comme le plan à portée de défaite
+        let mut v = crate::vod::prior(&self.cfg, g, me, a)?;
+        if v < 0.0 && danger(g, me) {
+            v = 0.0;
+        }
+        let Some(p) = &self.plan else { return Ok(v) };
         let mut pr = p.prior(g, me, a)?;
         if conf().tempo && pr < 0.0 && danger(g, me) {
             pr = 0.0; // à portée de défaite, les principes du plan ne tiennent plus
         }
-        Ok(pr)
+        Ok(pr + v)
     }
 
     /// `one(g, me, a, rng, world)` : valeur d'un rollout. `world` (graine) : le monde caché et l'aléa du jeu sont
@@ -1914,6 +1919,12 @@ impl SearchAgent {
                 return Ok(opts[0].clone());
             }
         }
+        if d.kind != "main" {
+            opts = crate::vod::filtre_reactions(&self.cfg, g, me, opts);
+            if opts.len() == 1 {
+                return Ok(opts[0].clone());
+            }
+        }
         if self.ask_sim_on() {
             g.ck.on = true; // point de reprise de la partie réelle pour ask_sim (Game.apply)
         }
@@ -1972,6 +1983,12 @@ impl Agent for SearchAgent {
                 return Ok(r);
             }
         }
+        if crate::vod::log_on() {
+            crate::vod::log_choose(g, kind, options);
+        }
+        if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
+            return Ok(i);
+        }
         let base = heur_choose(g, pid, kind, options, ctx)?;
         if self.ask_sim_on() {
             return self.ask_sim(g, pid, kind, options, base);
@@ -1985,6 +2002,11 @@ impl Agent for SearchAgent {
             Some(a) => a,
             None => self.decide_search(g, d)?,
         };
+        if crate::vod::log_on() {
+            if let Some(o) = d.options.as_ref().filter(|o| o.len() > 1) {
+                crate::vod::log_decision(g, d.player, &d.kind, o, &a)?;
+            }
+        }
         for s in sig {
             self.seen.1.push((s, a.clone()));
         }
@@ -1993,16 +2015,21 @@ impl Agent for SearchAgent {
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }
+    fn wide_choice(&self, card: &str) -> bool {
+        card == "Star-Crossed" && self.cfg.truthy("vod_sc", false)
+    }
 }
 
 /// Nombre de niveaux de l'IA de la table (1 = le plus faible, `LEVELS` = le plus fort).
-pub const LEVELS: i64 = 10;
+pub const LEVELS: i64 = 8;
 
-/// Niveau 1 à 10 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash ») :
+/// Niveau 1 à 8 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash » ; 9 et 10
+/// supprimés le 2026-12-10 à sa demande, sans test de plus : niv9 sans simulation contre niv8, 51,9 % ± 3,1 sur 80
+/// paires, on ne sait pas s'il était plus fort ; niv10 jamais mesuré dans cette configuration) :
 /// (probabilité d'un coup au hasard, mondes tirés, largeur du faisceau, mondes hors « main »). Niveaux 1 à 5 : l'IA du
-/// niveau 6 qui se trompe de moins en moins ; 6, 7, 8 = anciens Normal, Fort, Très fort ; 9 et 10 : plus de calcul.
+/// niveau 6 qui se trompe de moins en moins ; 6, 7, 8 = anciens Normal, Fort, Très fort.
 /// Mesures : `docs/memoire/ia-niveaux.md`.
-pub const LEVEL_TABLE: [(f64, usize, usize, usize); 10] = [
+pub const LEVEL_TABLE: [(f64, usize, usize, usize); 8] = [
     (0.70, 1, 0, 0),
     (0.50, 1, 0, 0),
     (0.35, 1, 0, 0),
@@ -2011,8 +2038,6 @@ pub const LEVEL_TABLE: [(f64, usize, usize, usize); 10] = [
     (0.0, 1, 0, 0),
     (0.0, 3, 0, 0),
     (0.0, 6, 6, 3),
-    (0.0, 12, 8, 6),
-    (0.0, 24, 12, 12),
 ];
 
 /// Réglages de l'IA de la table au niveau `level` (borné à 1..=LEVELS) : recherche du tour entier, réglages de
@@ -2029,12 +2054,15 @@ pub fn level_opts(level: i64) -> SearchOpts {
     if wild > 0.0 {
         c.set("wild", CfgV::Num(wild));
     }
-    // Niveaux 9 et 10 : horizon 0, la fin du tour cherché est notée sans simulation de la suite (demande de
-    // l'utilisateur, 2026-12-03). Mesuré au niveau 8 : niv8 sans simulation bat niv8 à 54,4 % ± 1,5 (deux `sprt`) et
-    // décide 2,8 fois plus vite ; sans simulation, niv9 ne bat plus niv8 (48,1 % ± 2,4), d'où 1 à 8 inchangés
-    // (`docs/wiki/pages/ia-apprentissage.md`).
-    let horizon = if level >= 9 { 0 } else { SearchOpts::default().horizon };
-    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, horizon, ..SearchOpts::default() }
+    // Règles tirées des VOD de joueurs humains (`vod.rs`, règle 10) : non-infériorité gardée deux fois au niveau 8
+    // (graines 9300000 et 9400000, `docs/wiki/pages/vod-humains.md`). `vod_sab` reste éteinte (trop rare).
+    for k in ["vod_dk", "vod_nu", "vod_moteur", "vod_sc", "vod_lache"] {
+        c.set(k, CfgV::Num(1.0));
+    }
+    // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
+    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8 ; « niv8@h=0 » garde
+    // l'essai sans simulation (`docs/wiki/pages/ia-apprentissage.md`).
+    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, ..SearchOpts::default() }
 }
 
 /// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le
@@ -2444,6 +2472,9 @@ impl Agent for PolicyAgent {
             if let Some(r) = p.choose(g, pid, kind, options, ctx)? {
                 return Ok(r);
             }
+        }
+        if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
+            return Ok(i);
         }
         heur_choose(g, pid, kind, options, ctx)
     }

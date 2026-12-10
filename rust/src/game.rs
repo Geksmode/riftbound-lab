@@ -427,6 +427,10 @@ pub trait Agent: Send + Sync {
     fn every_choice(&self) -> bool {
         false
     }
+    /// tous les choix d'une carte précise (règle `vod_sc` : Star-Crossed propose tous ses alliés)
+    fn wide_choice(&self, _card: &str) -> bool {
+        false
+    }
     fn clone_box(&self) -> Box<dyn Agent>;
     /// accès à l'agent concret (la table lit et règle l'état de son agent humain, `train.Human`)
     fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {

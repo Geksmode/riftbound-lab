@@ -35,6 +35,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Jeu humain (replays Rift Atlas)](pages/jeu-humain.md) : 50 replays publics mesurés tour par tour (avancées, énergie gardée, réactions), écarts avec l'IA de niveau 8, outil `mesures`
 - [Tenir ses runes pour réagir](pages/tenir-runes.md) : quand les humains gardent des runes pour une réaction et si cela paie (62 replays bruts), réglages `open` et `react_utile` de l'IA
 - [Attaques et placement des humains](pages/attaques-humaines.md) : 69 replays, renforts, libre ou attaque, unités laissées à la base, cible la plus faible, comparés au niveau 8 (`attaques.js`)
+- [Jeu humain dans les VOD](pages/vod-humains.md) : fiches tirées de VOD de tournois sur simulateur (1 072 fiches, 48 parties), 6 règles codées dans `vod.rs` (interrupteurs `vod_*`), comptage et tests
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 167/167 cartes modélisées (Neeko et ses légendes ajoutées depuis le 2026-12-04), Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source
 
