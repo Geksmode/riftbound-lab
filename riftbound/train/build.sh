@@ -23,6 +23,9 @@ s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=
 open('build/train.html', 'w').write(s)
 P
 cp engine.worker.js $B/
+# page « preuve » : chiffres lus dans le dépôt (scripts/preuve.py) ; les cartes, la page les demande au moteur
+cp preuve.html $B/
+python3 ../../scripts/preuve.py $B/preuve.json "$(git rev-parse --short=12 HEAD 2>/dev/null)" "$ENGINE" >/dev/null
 cp $E/replays/img/* $B/img/
 cp atlas/* $B/atlas/
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)

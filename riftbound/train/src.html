@@ -5250,6 +5250,7 @@ function menuRender(view) {
       ${item("bilan", "▥", "Bilan", "Tes résultats par adversaire, par niveau, selon qui commence.")}
       ${item("puz", "◎", "Exercices", "Rejoue les positions de tes parties où ton coup s'écartait du conseil.")}
       ${item("help", "?", "Aide", "Règles de la table.")}
+      ${item("preuve", "✓", "Ce que vérifie le moteur", "Cartes jouées ou bloquées, tests, parties de référence : chiffres produits par le moteur.")}
       </div></div>`;
   } else if (MENUV === "pick") {
     h = pickHTML(back);
@@ -5372,6 +5373,7 @@ $("menu").addEventListener("click", async e => {
   else if (m === "resume") { if (RP) await exitReplay(); hideMenu(); }
   else if (m === "duel") { hideMenu(); if (!(DU.game && !DU.game.done)) duelPrepUI(true); }
   else if (m === "deck") { hideMenu(); openDecks(); }
+  else if (m === "preuve") { location.href = "preuve.html" + (I18N.lang === "en" ? "?lang=en" : ""); }
   else if (m === "learn") { if (RP) await exitReplay(); hideMenu(); tutoIntro(0); }
   else menuRender(m);
 });

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce que vérifie le moteur · Riftbound Observatory</title>
+<!-- Page « preuve » (2026-12-10, idée d'UltraRift) : chaque chiffre est produit par ce qu'il décrit, jamais tapé à la
+     main. Cartes : demandées au moteur lui-même (riftbound.wasm, fonction catalog, dans engine.worker.js). Le reste :
+     preuve.json, écrit au build par scripts/preuve.py à partir du dépôt. Français / anglais : ?lang=en ou rbt-lang. -->
+<style>
+  :root { --bg: #0d1226; --card: #151b36; --line: #2a3360; --ink: #e9ecf7; --ink-2: #aab2d4; --ink-3: #7a83a8; --gold: #d6b25e; --ok: #7fd1a2; --ko: #f08a7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 26px; margin: 8px 0 4px; font-weight: 600; }
+  h2 { font-size: 18px; margin: 0 0 6px; color: var(--gold); font-weight: 600; }
+  a { color: var(--gold); }
+  .lead { color: var(--ink-2); margin: 4px 0 18px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .big { font-size: 28px; font-weight: 700; margin-right: 6px; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; margin: 6px 0; }
+  .num { min-width: 150px; }
+  .num span { color: var(--ink-2); }
+  code, pre { font: 12.5px/1.45 ui-monospace, Consolas, monospace; background: #0a0e1e; border: 1px solid var(--line); border-radius: 6px; }
+  code { padding: 1px 5px; }
+  pre { padding: 8px 10px; overflow-x: auto; margin: 8px 0 0; color: var(--ink-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  td, th { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-3); font-weight: 500; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--ok); } .ko { color: var(--ko); } .small { color: var(--ink-3); font-size: 13px; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chips span { background: #0a0e1e; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font: 12px ui-monospace, Consolas, monospace; color: var(--ink-2); }
+  button.lang, a.back { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; text-decoration: none; }
+  #err { color: var(--ko); }
+</style>
+</head>
+<body>
+<main>
+  <header><a class="back" id="back" href="train.html">← Table</a><button class="lang" id="lang"></button></header>
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <div id="err"></div>
+  <section id="sCards"><h2 data-t="cards_h"></h2><div id="cards" class="small" data-t="loading"></div></section>
+  <section id="sGolden"><h2 data-t="golden_h"></h2><div id="golden"></div></section>
+  <section id="sTests"><h2 data-t="tests_h"></h2><div id="tests"></div></section>
+  <section id="sFuzz"><h2 data-t="fuzz_h"></h2><div id="fuzz"></div></section>
+  <section id="sRobots"><h2 data-t="robots_h"></h2><div id="robots"></div></section>
+  <section id="sRules"><h2 data-t="rules_h"></h2><div id="rules"></div></section>
+  <section id="sSame"><h2 data-t="same_h"></h2><div id="same"></div></section>
+  <section id="sNot"><h2 data-t="not_h"></h2><div id="not"></div></section>
+  <section id="sVer"><h2 data-t="ver_h"></h2><div id="ver"></div></section>
+</main>
+<script>
+const LANG = (() => { const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "fr") return q; try { return localStorage.getItem("rbt-lang") === "en" ? "en" : "fr"; } catch (e) { return "fr"; } })();
+const TX = {
+  fr: {
+    title: "Ce que vérifie le moteur · Riftbound Observatory", h1: "Ce que vérifie le moteur, et comment on le sait",
+    lead: "Chaque chiffre de cette page est produit par ce qu'il décrit : les cartes sont demandées au moteur que la table fait tourner, le reste est lu dans le dépôt au moment de la construction de la page. Aucun n'est tapé à la main. La commande qui le produit est écrite à côté.",
+    loading: "Le moteur se charge…", lang: "English", back: "← Table",
+    cards_h: "Cartes : jouées par le moteur, ou bloquées par leur nom",
+    cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>cartes jouables</span></div><div class="num"><b class="big">${b}</b><span>cartes bloquées</span></div><div class="num"><b class="big">${t}</b><span>cartes au catalogue (hors jetons)</span></div></div>
+      <p>Une carte est soit modélisée (le moteur applique son texte), soit <b>bloquée</b> : l'éditeur refuse de la mettre dans un deck. Il n'y a pas de troisième état : jamais une carte qui fait « à peu près » ce qu'elle dit. Une carte bloquée vaut mieux qu'une carte fausse.</p>`,
+    blocked_none: "Aucune carte bloquée.", blocked_h: "Cartes bloquées, par leur nom :", by_set: "Par extension", set: "Extension", playable: "jouables", total: "total",
+    cards_cmd: "Calculé à l'instant par le moteur de cette page (riftbound.wasm, fonction catalog).",
+    golden_h: "Non-régression : parties identiques à la référence",
+    golden_txt: (n, a, i) => `<div class="row"><div class="num"><b class="big">${n}</b><span>parties de référence</span></div></div><p>${a} parties au hasard et ${i} parties entre IA, rejouées à chaque vérification : leur journal complet doit être identique, au caractère près (empreinte MD5), à celui du moteur Python d'origine, figé avant sa suppression. Un changement qui modifie une seule décision les fait échouer.</p>`,
+    tests_h: "Tests du moteur",
+    tests_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>fonctions de test Rust</span></div></div><p class="small">Certaines testent beaucoup de cas à elles seules (les parties de référence ci-dessus, les decks par défaut).</p>`,
+    per_file: "Détail par fichier", file: "Fichier", tests: "tests",
+    fuzz_h: "Fuzz et parties aléatoires",
+    fuzz_txt: (f, p, r) => `<div class="row"><div class="num"><b class="big">${f * p.length}</b><span>parties de fuzz (${f} par paquet × ${p.length} paquets)</span></div><div class="num"><b class="big">${r}</b><span>parties aléatoires complètes</span></div></div><p>Chaque paquet de cartes est joué dans des parties tirées au hasard ; une seule exception (erreur du moteur) fait échouer la vérification. Paquets : ${p.map(x => `<code>${x}</code>`).join(" ")}.</p>`,
+    robots_h: "Robots de la table",
+    robots_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>robots navigateur</span></div></div><p>Chaque robot joue de vraies parties dans un navigateur (souris sur ordinateur, toucher simulé sur téléphone, version anglaise) et vérifie ce qui s'affiche. Toucher simulé n'est pas un vrai téléphone.</p>`,
+    rules_h: "Règles citées",
+    rules_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>numéros de règle distincts cités dans le code des cartes</span></div></div><p class="small">Chaque effet cite la règle des Core Rules qu'il applique (par exemple 355.8 : deux cibles obligatoires). En cas de doute, la lecture la plus fidèle aux règles est retenue.</p>`,
+    rules_list: "Voir la liste",
+    same_h: "Une partie se rejoue à l'identique",
+    same_txt: "<p>Même graine et mêmes réponses = même partie, coup pour coup : aucun ordre aléatoire caché (pas d'ordre de table de hachage qui compte). C'est ce qui permet de revoir une partie, de la partager par un lien, ou d'en tirer un exercice. Si le moteur a changé depuis, le replay le dit et s'arrête au dernier coup fidèle au lieu d'inventer la suite.</p>",
+    not_h: "Ce que cette page ne prouve pas",
+    not_txt: "<ul><li>Qu'une carte modélisée est juste : les tests vérifient des cas choisis, pas toutes les situations. Une erreur se signale, se corrige, et reçoit son test.</li><li>Qu'un test échouerait si la carte était fausse : il n'y a pas encore de tests de mutation (abîmer une carte et vérifier que son test casse).</li><li>Qu'un juge a validé les décisions : aucun recueil de décisions arbitrales n'est rejoué.</li></ul>",
+    ver_h: "Version",
+    ver_txt: (c, e) => `<p>Moteur <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">Voir les vérifications de ce commit</a>.` : ""}</p><p>La table publiée ne l'est que si toutes ces vérifications passent dans l'intégration continue.</p>`,
+    cmd: "Commande :", err: "Chiffres du dépôt introuvables (preuve.json) : ", eng_err: "Le moteur n'a pas pu se charger : ",
+  },
+  en: {
+    title: "What the engine checks · Riftbound Observatory", h1: "What the engine checks, and how we know",
+    lead: "Every figure on this page is produced by what it describes: cards are asked of the engine the table runs, the rest is read from the repository when the page is built. None is typed by hand. The command that produces it is written beside it.",
+    loading: "Loading the engine…", lang: "Français", back: "← Table",
+    cards_h: "Cards: played by the engine, or blocked by name",
+    cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>playable cards</span></div><div class="num"><b class="big">${b}</b><span>blocked cards</span></div><div class="num"><b class="big">${t}</b><span>cards in the catalogue (tokens aside)</span></div></div>
+      <p>A card is either modelled (the engine applies its text) or <b>blocked</b>: the deck editor refuses it. There is no third state: never a card that does “roughly” what it says. A blocked card is better than a wrong one.</p>`,
+    blocked_none: "No blocked card.", blocked_h: "Blocked cards, by name:", by_set: "By set", set: "Set", playable: "playable", total: "total",
+    cards_cmd: "Computed just now by this page's engine (riftbound.wasm, catalog function).",
+    golden_h: "Non-regression: games identical to the reference",
+    golden_txt: (n, a, i) => `<div class="row"><div class="num"><b class="big">${n}</b><span>reference games</span></div></div><p>${a} random games and ${i} AI-vs-AI games, replayed at every check: their full log must match, character for character (MD5 fingerprint), the one of the original Python engine, frozen before it was removed. A change to a single decision makes them fail.</p>`,
+    tests_h: "Engine tests",
+    tests_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>Rust test functions</span></div></div><p class="small">Some cover many cases on their own (the reference games above, the default decks).</p>`,
+    per_file: "Per file", file: "File", tests: "tests",
+    fuzz_h: "Fuzzing and random games",
+    fuzz_txt: (f, p, r) => `<div class="row"><div class="num"><b class="big">${f * p.length}</b><span>fuzz games (${f} per pack × ${p.length} packs)</span></div><div class="num"><b class="big">${r}</b><span>full random games</span></div></div><p>Each card pack is played in random games; a single exception (engine error) fails the check. Packs: ${p.map(x => `<code>${x}</code>`).join(" ")}.</p>`,
+    robots_h: "Table robots",
+    robots_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>browser robots</span></div></div><p>Each robot plays real games in a browser (mouse on a computer, simulated touch on a phone, English version) and checks what is shown. Simulated touch is not a real phone.</p>`,
+    rules_h: "Rules cited",
+    rules_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>distinct rule numbers cited in the card code</span></div></div><p class="small">Each effect cites the Core Rules rule it applies (for example 355.8: two required targets). When in doubt, the reading closest to the rules is kept.</p>`,
+    rules_list: "See the list",
+    same_h: "A game replays identically",
+    same_txt: "<p>Same seed and same answers = same game, move for move: no hidden random order (no hash-table order that matters). That is what lets you review a game, share it by link, or turn it into an exercise. If the engine has changed since, the replay says so and stops at the last faithful move instead of inventing the rest.</p>",
+    not_h: "What this page does not prove",
+    not_txt: "<ul><li>That a modelled card is right: tests check chosen cases, not every situation. An error gets reported, fixed, and gets its test.</li><li>That a test would fail if the card were wrong: there are no mutation tests yet (damaging a card and checking that its test breaks).</li><li>That a judge validated the rulings: no set of judge rulings is replayed.</li></ul>",
+    ver_h: "Version",
+    ver_txt: (c, e) => `<p>Engine <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">See this commit's checks</a>.` : ""}</p><p>The published table is published only if all these checks pass in continuous integration.</p>`,
+    cmd: "Command:", err: "Repository figures not found (preuve.json): ", eng_err: "The engine could not load: ",
+  },
+}[LANG];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cmd = c => `<pre>${esc(TX.cmd)} ${esc(c)}</pre>`;
+document.documentElement.lang = LANG; document.title = TX.title;
+$("h1").textContent = TX.h1; $("lead").textContent = TX.lead; $("back").textContent = TX.back;
+$("back").href = "train.html" + (LANG === "en" ? "?lang=en" : "");
+$("lang").textContent = TX.lang;
+$("lang").onclick = () => { const l = LANG === "en" ? "fr" : "en"; try { localStorage.setItem("rbt-lang", l); } catch (e) {} location.replace(location.pathname + "?lang=" + l); };
+for (const el of document.querySelectorAll("[data-t]")) el.textContent = TX[el.dataset.t];
+
+// chiffres du dépôt (build)
+fetch("preuve.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(P => {
+  const g = P.golden || {}, ng = Object.values(g).reduce((a, b) => a + b, 0);
+  $("golden").innerHTML = TX.golden_txt(ng, g.alea || 0, g.ia || 0) + cmd("cd rust && RB_GOLDEN_IA=1 cargo test --release --test golden");
+  $("tests").innerHTML = TX.tests_txt(P.tests.total) + `<details><summary>${esc(TX.per_file)}</summary><table><tr><th>${esc(TX.file)}</th><th class="n">${esc(TX.tests)}</th></tr>${Object.entries(P.tests.par_fichier).map(([f, n]) => `<tr><td><code>${esc(f)}</code></td><td class="n">${n}</td></tr>`).join("")}</table></details>` + cmd("cd rust && cargo test --release");
+  const po = P.porte;
+  $("fuzz").innerHTML = TX.fuzz_txt(po.fuzz_par_paquet, po.paquets, po.parties_aleatoires) + cmd("bash scripts/verifier.sh moteur");
+  $("robots").innerHTML = TX.robots_txt(po.robots.length) + `<div class="chips">${po.robots.map(r => `<span>${esc(r)}</span>`).join("")}</div>` + cmd("bash scripts/verifier.sh table");
+  $("rules").innerHTML = TX.rules_txt(P.regles.total) + `<details><summary>${esc(TX.rules_list)}</summary><div class="chips">${P.regles.liste.map(r => `<span>${esc(r)}</span>`).join("")}</div></details>` + cmd("python3 scripts/preuve.py preuve.json");
+  $("same").innerHTML = TX.same_txt;
+  $("not").innerHTML = TX.not_txt;
+  $("ver").innerHTML = TX.ver_txt(P.commit, P.moteur);
+  window.__P = P;
+}).catch(e => { $("err").textContent = TX.err + (e.message || e); });
+
+// cartes : demandées au moteur (même worker et même WebAssembly que la table)
+(async () => {
+  try {
+    const W = new Worker("engine.worker.js?v=" + Date.now());
+    const call = (() => { let n = 0; const q = new Map(); W.onmessage = e => { const m = e.data; if (m.ready) return q.get(0).res(); if (m.fatal) return q.get(0).rej(new Error(m.fatal)); const x = q.get(m.id); if (!x) return; q.delete(m.id); m.err !== undefined ? x.rej(new Error(m.err)) : x.res(m.r); };
+      return { init: () => new Promise((res, rej) => { q.set(0, { res, rej }); W.postMessage({ init: { ver: String(Date.now()) } }); }),
+               fn: (fn, ...args) => new Promise((res, rej) => { const id = ++n; q.set(id, { res, rej }); W.postMessage({ id, fn, args }); }) }; })();
+    await call.init();
+    const cat = JSON.parse(await call.fn("catalog"));
+    const cards = cat.cards || cat, t = cards.length, blocked = cards.filter(c => !c.m), m = t - blocked.length;
+    const sets = {}; for (const c of cards) { const s = sets[c.set || "?"] = sets[c.set || "?"] || { t: 0, m: 0 }; s.t++; if (c.m) s.m++; }
+    $("cards").className = "";
+    $("cards").innerHTML = TX.cards_txt(t, m, blocked.length)
+      + (blocked.length ? `<p>${esc(TX.blocked_h)}</p><table>${blocked.map(c => `<tr><td class="ko">${esc(c.n)}</td><td>${esc(c.t)}</td><td>${esc(c.set || "")}</td></tr>`).join("")}</table>` : `<p class="ok">${esc(TX.blocked_none)}</p>`)
+      + `<details><summary>${esc(TX.by_set)}</summary><table><tr><th>${esc(TX.set)}</th><th class="n">${esc(TX.playable)}</th><th class="n">${esc(TX.total)}</th></tr>${Object.entries(sets).sort().map(([s, x]) => `<tr><td>${esc(s)}</td><td class="n">${x.m}</td><td class="n">${x.t}</td></tr>`).join("")}</table></details>`
+      + `<p class="small">${esc(TX.cards_cmd)}</p>`;
+    window.__CARDS = { t, m, blocked: blocked.map(c => c.n) };
+    W.terminate();
+  } catch (e) { $("cards").innerHTML = `<span class="ko">${esc(TX.eng_err + (e.message || e))}</span>`; window.__CARDS = { err: String(e.message || e) }; }
+})();
+</script>
+</body>
+</html>
