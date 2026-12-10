@@ -1128,7 +1128,8 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 // (70 à 130 %, clé rbt-cs), totaux de Might par battlefield (rbt-might), « préviens-moi quand c'est à moi » (titre de
 // l'onglet et vibration, rbt-alert), écran maintenu allumé pendant une partie (rbt-wake). Tout est activé par défaut.
 const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 100)), might: store.get("rbt-might") !== "0",
-  alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0" };
+  alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0",
+  one: store.get("rbt-one") !== "0" };   // jouer en un clic une carte qui n'a qu'une façon d'être jouée (rbt-one, 2026-12-10)
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
 setApply();
 // ------------------------------------------------------------ sons
@@ -1737,6 +1738,7 @@ function sonPop(open) {
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
     `<label class="setrow"><input type="checkbox" id="setAlert"${SET.alert ? " checked" : ""}>Me prévenir quand c'est à moi</label>` +
     `<label class="setrow"><input type="checkbox" id="setAnim"${SET.anim ? " checked" : ""}>Animations des cartes</label>` +
+    `<label class="setrow"><input type="checkbox" id="setOne"${SET.one ? " checked" : ""}>Jouer en un clic (carte à un seul coup)</label>` +
     `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`;
   const r = $("bSon").getBoundingClientRect();
   P.style.left = Math.max(8, Math.min(innerWidth - P.offsetWidth - 8, r.right - P.offsetWidth)) + "px"; P.style.top = (r.bottom + 6) + "px";
@@ -1746,7 +1748,7 @@ $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 $("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
-  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim" }[e.target.id]; if (!k) return;
+  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setOne: "one" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if (k === "might" && V) show(V);
   if (k === "alert" || k === "wake") nudge(V); });
@@ -2501,6 +2503,19 @@ function startMove(u, dest = null) {
 }
 const canMove = u => optsFor(u).some(o => o.k === "move");
 
+// Jouer en un clic (comme Rift Duels, réglage « Affichage », rbt-one) : une carte de ta main qui n'a qu'un seul coup
+// possible (jouer à un seul endroit, sans cible, sans Accelerate ni Repeat ni Show Off à choisir, pas de déplacement) se joue
+// au premier toucher. Le paiement reste celui du moteur : s'il y a plusieurs runes possibles, il pose sa question comme avant.
+// Un clic de travers se rattrape avec « Reprendre mon coup ».
+function oneClick(src) {
+  if (!SET.one || !V || !V.dec) return null;
+  const el = srcEl(src); if (!el || !el.closest(".hand")) return null;
+  if (canMove(src)) return null;
+  const ops = uniq(optsFor(src));
+  if (ops.length !== 1) return null;
+  const o = ops[0];
+  return o.k === "play" && !needs(o) && o.show === undefined && !o.acc && !o.rep && !o.xc ? o : null;
+}
 // ---------- menu d'une carte
 let popLists = {};   // menu de la carte → variantes à choisir dans la bulle ([Show Off])
 function popHTML() {
@@ -2920,7 +2935,10 @@ document.addEventListener("click", e => {
       }
       if (z && z.classList.contains("drop-ok")) { SFX.play("target"); mode.dest = z.dataset.drop; decorate(); return; }
     } else if (u && u.classList.contains("can")) {
-      mode = null; sel = sel === u.dataset.uid ? null : u.dataset.uid; Z.hidden = true; SFX.play(sel === null ? "untick" : "tick");
+      mode = null; sel = sel === u.dataset.uid ? null : u.dataset.uid; Z.hidden = true;
+      const one = sel !== null && oneClick(sel);
+      if (one) { sel = null; $("pop").hidden = true; choose(one.i); return; }
+      SFX.play(sel === null ? "untick" : "tick");
       decorate(); return;
     } else if (sel !== null) { sel = null; decorate(); }
   } else if (sel !== null && !e.target.closest("#ctrl")) { sel = null; if (V) decorate(); }

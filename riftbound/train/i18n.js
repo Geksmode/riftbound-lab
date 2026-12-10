@@ -617,6 +617,7 @@
     // indications façon Rift Duels (2026-12-10)
     ["Unité · Action", "Unit · Action"], ["Unité · Reaction", "Unit · Reaction"], ["Champion · Action", "Champion · Action"], ["Champion · Reaction", "Champion · Reaction"], ["Sort · Action", "Spell · Action"], ["Sort · Reaction", "Spell · Reaction"], ["Équipement · Action", "Gear · Action"], ["Équipement · Reaction", "Gear · Reaction"], ["Animations des cartes", "Card animations"], ["Se résout en premier", "Resolves first"], ["Cible", "Target"], ["Cibles", "Targets"], ["Attaquant", "Attacker"], ["Défenseur", "Defender"], ["Capacité", "Ability"], ["Effet", "Effect"], ["Action", "Action"], ["Reaction", "Reaction"], ["Me prévenir quand c'est à moi", "Alert me when it's my move"],
     ["Garder l'écran allumé en partie", "Keep the screen on during a game"],
+    ["Jouer en un clic (carte à un seul coup)", "One-click play (card with a single move)"],
     ["◀ Tour", "◀ Turn"], ["Tour ▶", "Turn ▶"], ["◀ Point", "◀ Score"], ["Point ▶", "Score ▶"], ["Sauts du replay", "Replay jumps"],
     ["Tour précédent", "Previous turn"], ["Point marqué précédent", "Previous point scored"], ["Point marqué suivant", "Next point scored"],
     ["Rouvrir une partie téléchargée", "Reopen a downloaded game"], ["Ouvrir un fichier", "Open a file"], ["· importée", "· imported"],
