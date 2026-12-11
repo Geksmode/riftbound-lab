@@ -508,3 +508,6 @@ Demande de l'utilisateur, sans nouveau test (niv9 contre niv8 51,9 % ± 3,1 sur 
 
 ## [2026-12-10] ingest | Table : indications et animations d'après Rift Duels
 Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (réglage `rbt-anim`) ; robot `train/verif_riftduels.mjs`. Détail : `pages/etat.md`, mémoire de la table.
+
+## [2026-12-11] ingest | Table : cinq outils d'après UltraRift et Rift Duels
+Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac_new`, tests `rust/tests/bac.rs`), robots `verif_unclic`, `verif_liens`, `verif_preuve`, `verif_bac`. Porte : 312 parties de référence (300 + 12), pas 300. Détail : `pages/etat.md`, mémoire de la table. (Claude, session locale)
