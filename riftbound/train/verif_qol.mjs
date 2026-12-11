@@ -14,6 +14,7 @@ const errs = [];
 let pg, ev, waitFor;
 async function open(ctxOpts, url = "train.html") {
   pg = await (await b.newContext(ctxOpts)).newPage();
+  await pg.addInitScript(() => { try { localStorage.setItem("rbt-one", "0"); } catch (e) {} });   // ce robot teste le menu d'une carte : « jouer en un clic » coupé (verif_unclic le teste)
   pg.on("pageerror", e => errs.push(String(e)));
   ev = s => pg.evaluate(s);
   waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error("attente : " + s); };

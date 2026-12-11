@@ -203,3 +203,32 @@ Demande (deux captures de Rift Duels, site non ouvert) : « les petites indicati
 - `chainHTML(st)` remplace l'ancien rendu de `#stack` ; garde `.sitem[data-ch]` et la `.card` en premier enfant (flèches, `verif_fleches`) ; les vignettes de cibles sont des `.tgm`, pas des `.card`. #1 = dernier ajouté.
 - Animations : `fxRun(prev, v)` à la fin de `show`, compare `fxSnap` (uid → Might, dégâts, épuisée, zone ; main ; points ; contrôleurs) ; propriétés CSS individuelles (`translate`, `scale`, `rotate`) pour ne pas écraser le `transform` des cartes. Rien après un coup repris (`fxRun.skip`), un tour ou des points qui reculent, plus de 8 entrées d'un coup. Les nombres flottants (`.fxf`) sont en position fixe.
 - **Piège** (robot) : la conquête et les dégâts arrivent après les passes de priorité, pas au retour du coup ; un contrôle d'animation attend la fin de la séquence.
+
+## Cinq outils d'après UltraRift et Rift Duels (2026-12-10)
+Demande de l'utilisateur (comparaison avec ultrarift.com et riftduels.com, puis « fait les 5 sans bug »), décisions prises
+en deux séries de questions (contrat `docs/contrats/2026-12-10-cinq-outils.md`).
+- **Jouer en un clic** (réglage « Affichage », clé `rbt-one`, activé par défaut) : une carte de la main qui n'a qu'un seul
+  coup, sans cible, sans coût en puissance (sinon le moteur demanderait quelle rune recycler), ni jouée depuis la défausse
+  ou les cartes bannies, part au premier clic ; sinon le menu. `oneClick` ; robot `verif_unclic`. Les robots qui testent le
+  menu d'une carte coupent le réglage.
+- **Liens de partage** (`#deck=`, `#replay=`, `#pz=`, `#pos=`) : tout le contenu dans l'adresse, compressé (deflate-raw,
+  base64url, préfixe de version) ; au-delà de 8 000 caractères, le fichier est proposé. Deck reçu : ouvert dans l'éditeur
+  sans être enregistré, nom « (lien) » si le nom est pris, cartes inconnues retirées et nommées, question avant d'écraser.
+  Partie : decks recopiés (les tiens et ceux de référence), ajoutée à « Mes parties » comme importée ; autre moteur =
+  avertissement, coup qui ne passe plus = le rejeu s'arrête et le dit. Exercice : partie + décision, verdict recalculé chez
+  celui qui l'ouvre, champs vérifiés. Robot `verif_liens`.
+- **Page « preuve »** (`train/preuve.html`, entrée du menu) : cartes jouables et bloquées demandées au moteur dans la page ;
+  tests écrits, parties de référence (312 = 300 au hasard + 12 IA), fuzz, robots, règles citées comptés dans le dépôt au
+  build (`scripts/preuve.py` → `build/preuve.json`). Ce sont les vérifications écrites, pas leur résultat : le résultat est
+  la règle de publication (CI verte). Buff et XP Tracker = aide-mémoire imprimés (`NOT_CARDS`). Robot `verif_preuve`
+  (chiffres recomptés à part).
+- **Bac à sable** (menu, `train::bac_new`) : position posée par camp (main, dessus du deck, base, unités par battlefield,
+  runes prêtes ou épuisées, défausse, points), chaque camp Humain ou IA 1 à 8, joueur actif en phase principale. Le moteur
+  démarre la partie normalement (mulligans au hasard) jusqu'à cette phase, puis pose la position ; il refuse carte inconnue,
+  non modélisée, mauvaise zone, points ≥ victoire, deux camps sur un battlefield (190.3.a, 344.1). La vue suit la place
+  humaine qui décide (`v.me` ; le plateau se retourne quand la main passe), rien de caché ; « Reprendre », « Conseil » et le
+  jeu en un clic sont ceux de cette place. Rien dans « Mes parties ». « Partager cette position » (`#pos=`, rouvre le
+  formulaire) ; « En faire un exercice » : le joueur actif est jugé sur son premier coup (8 calculs, ± erreur type),
+  Réessayer ou Continuer. Hors périmètre : dégâts et bonus posés, équipements attachés. Tests `rust/tests/bac.rs`, robot
+  `verif_bac`.
+- Vérifié par robot (souris 1400×900, toucher simulé 393×851, anglais), **pas sur le PC ni le téléphone de l'utilisateur**.
