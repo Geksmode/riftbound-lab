@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 // Robot du « jouer en un clic » (2026-12-10, d'après Rift Duels ; réglage « Affichage », clé rbt-one, activé par défaut).
 // 1. Ordinateur, souris (1400×900) : une unité sans cible, à un seul endroit, payée en énergie seule, se joue au premier clic
 //    (aucun menu), puis « Reprendre » la remet en main.
-// 2. Carte à paiement à choisir (Staunch Survivor, 3 runes Body) : le clic la joue et le moteur pose sa question
-//    « quelle rune recycler ? » (choix de la rune gardé, demande du 2026-11-06).
+// 2. Carte avec coût en puissance (Staunch Survivor, 3 runes Body : le moteur demanderait quelle rune recycler) : le
+//    menu s'ouvre, rien n'est joué (contrat 2026-12-10 : « sans question de paiement »).
 // 3. Carte à deux façons d'être jouée (Accelerate) : le menu s'ouvre, rien n'est joué.
 // 4. Réglage décoché : la carte simple ouvre le menu, comme avant.
 // 5. Téléphone, toucher simulé (393×851) : même carte simple jouée au toucher.
@@ -84,10 +84,13 @@ if (name) {
 // ---------- 2. paiement à choisir : la question du moteur reste
 {
   const u = await S.fresh("Staunch Survivor");
-  ok("Staunch Survivor : un seul coup (oneClick)", await S.ev(`!!oneClick(${JSON.stringify(u)})`));
-  await S.tap(u); await S.waitFor("!!(V && !working && V.ask)");
-  const k = await S.ev("V.ask.kind");
-  ok(`1 clic sur Staunch Survivor : le moteur demande quelle rune recycler (${k})`, k === "pay_rune");
+  ok("Staunch Survivor : un seul coup, mais coût en puissance : pas de jeu en un clic", await S.ev(`uniq(optsFor(${JSON.stringify(u)})).length === 1 && !oneClick(${JSON.stringify(u)})`));
+  await S.tap(u); await S.pg.waitForTimeout(300);
+  ok("1 clic sur Staunch Survivor : le menu s'ouvre, la carte reste en main", await S.ev(`!$('pop').hidden && !!$('pop').querySelector('button[data-i]') && V.st.p.some(p => (p.hand || []).some(x => String(x[0]) === ${JSON.stringify(String(u))}))`));
+  // le menu choisi, le moteur pose bien sa question de paiement
+  await S.ev("$('pop').querySelector('button[data-i]').click()"); await S.waitFor("!!(V && !working && V.ask)");
+  ok(`choix dans le menu : le moteur demande quelle rune recycler (${await S.ev("V.ask.kind")})`, (await S.ev("V.ask.kind")) === "pay_rune");
+  await S.ev("$('pop').hidden = true; sel = null");
 }
 // ---------- 3. deux façons de jouer (Accelerate) : menu
 {

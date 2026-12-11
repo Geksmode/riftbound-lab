@@ -58,12 +58,12 @@ const LANG = (() => { const q = new URLSearchParams(location.search).get("lang")
 const TX = {
   fr: {
     title: "Ce que vérifie le moteur · Riftbound Observatory", h1: "Ce que vérifie le moteur, et comment on le sait",
-    lead: "Chaque chiffre de cette page est produit par ce qu'il décrit : les cartes sont demandées au moteur que la table fait tourner, le reste est lu dans le dépôt au moment de la construction de la page. Aucun n'est tapé à la main. La commande qui le produit est écrite à côté.",
+    lead: "Aucun chiffre de cette page n'est tapé à la main. Les cartes sont demandées à l'instant au moteur que la table fait tourner. Le reste est compté dans le dépôt quand la page est construite : ce sont les vérifications écrites et réglées (tests, parties, robots), pas leur résultat. Le résultat, c'est la règle de publication : cette table n'est mise en ligne que si toutes ces vérifications passent. La commande de chaque vérification est écrite à côté.",
     loading: "Le moteur se charge…", lang: "English", back: "← Table",
     cards_h: "Cartes : jouées par le moteur, ou bloquées par leur nom",
     cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>cartes jouables</span></div><div class="num"><b class="big">${b}</b><span>cartes bloquées</span></div><div class="num"><b class="big">${t}</b><span>cartes au catalogue (hors jetons)</span></div></div>
       <p>Une carte est soit modélisée (le moteur applique son texte), soit <b>bloquée</b> : l'éditeur refuse de la mettre dans un deck. Il n'y a pas de troisième état : jamais une carte qui fait « à peu près » ce qu'elle dit. Une carte bloquée vaut mieux qu'une carte fausse.</p>`,
-    blocked_none: "Aucune carte bloquée.", blocked_h: "Cartes bloquées, par leur nom :", by_set: "Par extension", set: "Extension", playable: "jouables", total: "total",
+    blocked_none: "Aucune carte bloquée.", blocked_h: "Cartes bloquées, par leur nom :", marker: "aide-mémoire imprimé (pas une carte de deck)", by_set: "Par extension", set: "Extension", playable: "jouables", total: "total",
     cards_cmd: "Calculé à l'instant par le moteur de cette page (riftbound.wasm, fonction catalog).",
     golden_h: "Non-régression : parties identiques à la référence",
     golden_txt: (n, a, i) => `<div class="row"><div class="num"><b class="big">${n}</b><span>parties de référence</span></div></div><p>${a} parties au hasard et ${i} parties entre IA, rejouées à chaque vérification : leur journal complet doit être identique, au caractère près (empreinte MD5), à celui du moteur Python d'origine, figé avant sa suppression. Un changement qui modifie une seule décision les fait échouer.</p>`,
@@ -87,12 +87,12 @@ const TX = {
   },
   en: {
     title: "What the engine checks · Riftbound Observatory", h1: "What the engine checks, and how we know",
-    lead: "Every figure on this page is produced by what it describes: cards are asked of the engine the table runs, the rest is read from the repository when the page is built. None is typed by hand. The command that produces it is written beside it.",
+    lead: "No figure on this page is typed by hand. Cards are asked right now of the engine the table runs. The rest is counted in the repository when the page is built: these are the checks as written and configured (tests, games, robots), not their outcome. The outcome is the publishing rule: this table goes online only if all these checks pass. Each check's command is written beside it.",
     loading: "Loading the engine…", lang: "Français", back: "← Table",
     cards_h: "Cards: played by the engine, or blocked by name",
     cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>playable cards</span></div><div class="num"><b class="big">${b}</b><span>blocked cards</span></div><div class="num"><b class="big">${t}</b><span>cards in the catalogue (tokens aside)</span></div></div>
       <p>A card is either modelled (the engine applies its text) or <b>blocked</b>: the deck editor refuses it. There is no third state: never a card that does “roughly” what it says. A blocked card is better than a wrong one.</p>`,
-    blocked_none: "No blocked card.", blocked_h: "Blocked cards, by name:", by_set: "By set", set: "Set", playable: "playable", total: "total",
+    blocked_none: "No blocked card.", blocked_h: "Blocked cards, by name:", marker: "printed reminder (not a deck card)", by_set: "By set", set: "Set", playable: "playable", total: "total",
     cards_cmd: "Computed just now by this page's engine (riftbound.wasm, catalog function).",
     golden_h: "Non-regression: games identical to the reference",
     golden_txt: (n, a, i) => `<div class="row"><div class="num"><b class="big">${n}</b><span>reference games</span></div></div><p>${a} random games and ${i} AI-vs-AI games, replayed at every check: their full log must match, character for character (MD5 fingerprint), the one of the original Python engine, frozen before it was removed. A change to a single decision makes them fail.</p>`,
@@ -140,6 +140,9 @@ fetch("preuve.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Err
   window.__P = P;
 }).catch(e => { $("err").textContent = TX.err + (e.message || e); });
 
+// cartes imprimées qui ne se mettent pas dans un deck (NOT_CARDS de rust/src/cards_helpers.rs) : Buff = jeton de bonus,
+// XP Tracker = compteur d'expérience
+const MARK = ["Buff", "XP Tracker"];
 // cartes : demandées au moteur (même worker et même WebAssembly que la table)
 (async () => {
   try {
@@ -153,7 +156,7 @@ fetch("preuve.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Err
     const sets = {}; for (const c of cards) { const s = sets[c.set || "?"] = sets[c.set || "?"] || { t: 0, m: 0 }; s.t++; if (c.m) s.m++; }
     $("cards").className = "";
     $("cards").innerHTML = TX.cards_txt(t, m, blocked.length)
-      + (blocked.length ? `<p>${esc(TX.blocked_h)}</p><table>${blocked.map(c => `<tr><td class="ko">${esc(c.n)}</td><td>${esc(c.t)}</td><td>${esc(c.set || "")}</td></tr>`).join("")}</table>` : `<p class="ok">${esc(TX.blocked_none)}</p>`)
+      + (blocked.length ? `<p>${esc(TX.blocked_h)}</p><table>${blocked.map(c => `<tr><td class="ko">${esc(c.n)}</td><td>${esc(MARK.includes(c.n) ? TX.marker : c.t)}</td><td>${esc(c.set || "")}</td></tr>`).join("")}</table>` : `<p class="ok">${esc(TX.blocked_none)}</p>`)
       + `<details><summary>${esc(TX.by_set)}</summary><table><tr><th>${esc(TX.set)}</th><th class="n">${esc(TX.playable)}</th><th class="n">${esc(TX.total)}</th></tr>${Object.entries(sets).sort().map(([s, x]) => `<tr><td>${esc(s)}</td><td class="n">${x.m}</td><td class="n">${x.t}</td></tr>`).join("")}</table></details>`
       + `<p class="small">${esc(TX.cards_cmd)}</p>`;
     window.__CARDS = { t, m, blocked: blocked.map(c => c.n) };

@@ -1090,7 +1090,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
         <div class="stackcol" id="stack" aria-label="Chaîne en cours"></div>
       </div>
     </div></div>
-    <p class="small" id="boardHelp" style="margin:0">Touche une carte à cadre vert pour voir ce qu'elle peut faire, ou glisse-la vers sa zone ou sa cible. Les choix (cibles, effets optionnels) se font sur la table, la question s'affiche au milieu du plateau. Touche une défausse pour voir son contenu. Flèches corail : coups de l'IA.</p>
+    <p class="small" id="boardHelp" style="margin:0">Touche une carte à cadre vert pour voir ce qu'elle peut faire (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les choix (cibles, effets optionnels) se font sur la table, la question s'affiche au milieu du plateau. Touche une défausse pour voir son contenu. Flèches corail : coups de l'IA.</p>
   </div>
 
   <aside class="panel drawer" id="drawer" aria-label="Journal de la partie">
@@ -2083,12 +2083,24 @@ function deckFromLink(o) {
   // jamais d'écrasement : un deck de même nom existe déjà → « (lien) », « (lien 2) »…
   const base = d.name; for (let i = 1; MYDECKS[slug(d.name)]; i++) d.name = `${base} (lien${i > 1 ? " " + i : ""})`;
   const miss = [d.legend, d.champion, ...(d.xlegends || []), ...Object.keys(d.main), ...Object.keys(d.sideboard), ...d.battlefields].filter(n => n && !CAT.by[n]);
+  // cartes inconnues de cette table : retirées du deck, nommées dans le message (comme l'import de texte)
+  if (miss.length) {
+    const bad = n => miss.includes(n);
+    if (bad(d.legend)) d.legend = ""; if (bad(d.champion)) d.champion = "";
+    if (d.xlegends) d.xlegends = d.xlegends.filter(n => !bad(n));
+    for (const k of ["main", "sideboard"]) for (const n of Object.keys(d[k])) if (bad(n)) delete d[k][n];
+    d.battlefields = d.battlefields.filter(n => !bad(n));
+  }
   return { deck: d, miss };
 }
 // partie à partager : decks compris (« my:… » remplacé par le deck lui-même), sans le journal (le moteur le refait)
 function gameForLink(g) {
   const o = { ...g }; delete o.log; delete o.imp;
-  for (const k of ["mine", "opp"]) if (typeof o[k] === "string" && o[k].startsWith("my:")) { const d = MYDECKS[o[k].slice(3)]; o[k] = d ? JSON.stringify(toEngine(d)) : o[k]; }
+  for (const k of ["mine", "opp"]) {
+    if (typeof o[k] !== "string") continue;
+    if (o[k].startsWith("my:")) { const d = MYDECKS[o[k].slice(3)]; o[k] = d ? JSON.stringify(toEngine(d)) : o[k]; }
+    else if (!o[k].startsWith("{")) { const p = CAT && CAT.presets.find(x => x.key === o[k]); if (p) o[k] = JSON.stringify(p.deck); }   // deck de référence : recopié, il peut changer d'une version à l'autre
+  }
   return o;
 }
 const gameLinkOK = g => !["mine", "opp"].some(k => typeof g[k] === "string" && g[k].startsWith("my:"));
@@ -2605,6 +2617,10 @@ function oneClick(src) {
   const ops = uniq(optsFor(src));
   if (ops.length !== 1) return null;
   const o = ops[0];
+  // coût en puissance : le moteur demande quelle rune recycler dès que plusieurs peuvent payer (game_costs, pay_rune) ;
+  // contrat 2026-12-10 : une carte avec choix de rune garde le menu. Catalogue absent : menu, par prudence.
+  const h = V.st.p.flatMap(p => p.hand || []).find(x => String(x[0]) === String(src)), c = h && CAT && CAT.by[h[1]];
+  if (!c || +c.p > 0) return null;
   // jouée depuis la défausse (Flow) ou les cartes bannies : menu, pour voir d'où elle part
   return o.k === "play" && !needs(o) && o.show === undefined && !o.acc && !o.rep && !o.xc && o.from_ !== "trash" && o.from_ !== "banish" ? o : null;
 }
@@ -3482,16 +3498,17 @@ async function saveDeck() {
   const d = DK; d.name = ($("dkName").value || "").trim() || "Mon deck";
   const old = d.id, nid = slug(d.name);
   // jamais d'écrasement silencieux : un autre deck porte déjà ce nom (2026-12-10)
-  if (nid !== old && MYDECKS[nid] && !confirm(window.I18N ? I18N.t(`Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`) : `Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`)) { toast("Rien n'est enregistré : change le nom du deck."); return; }
+  if (nid !== old && MYDECKS[nid] && !confirm(window.I18N ? I18N.t(`Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`) : `Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`)) { toast("Rien n'est enregistré : change le nom du deck."); return false; }
   d.id = nid; d.updated = new Date().toISOString();
   if (old && old !== d.id && MYDECKS[old] && MYDECKS[old] === d) delete MYDECKS[old];
   MYDECKS[d.id] = JSON.parse(JSON.stringify(d)); persist(); dkMark(); dkhPush(d.id, d, old);
   await checkAsync(toEngine(MYDECKS[d.id]));
   const db = await dbh();
-  if (!db) { toast("Deck gardé sur cet appareil (table indisponible)."); return dkRender(); }
+  if (!db) { toast("Deck gardé sur cet appareil (table indisponible)."); dkRender(); return true; }
   try { await db.collection("decks").doc(d.id).set(MYDECKS[d.id]); toast("Deck enregistré."); }
   catch (e) { toast("Deck gardé sur cet appareil seulement."); }
   dkRender();
+  return true;
 }
 async function deleteDeck() {
   const d = DK; if (!d.id || !MYDECKS[d.id]) return;
@@ -3814,7 +3831,7 @@ function dkRender() {
   $("dkNew").onclick = () => { if (!dkLose()) return; DK = blankDeck(); dkMark(); dkRender(); };
   $("dkSave").onclick = saveDeck;
   if ($("dkDel")) $("dkDel").onclick = deleteDeck;
-  $("dkPlay").onclick = async () => { await saveDeck(); store.set("rbt-mine", "my:" + DK.id); closeDecks(); setupForm(); };
+  $("dkPlay").onclick = async () => { if (!(await saveDeck())) return; store.set("rbt-mine", "my:" + DK.id); closeDecks(); setupForm(); };
   $("dkLoad").onchange = e => {
     const v = e.target.value; if (!v) return;
     if (!dkLose()) { e.target.value = ""; return; }
@@ -4784,10 +4801,12 @@ function pzShare(gid, k) {
     () => downloadGames([gl], `partie-riftbound-donne-${g.seed}`.replace(/[^\w.-]+/g, "_")));
 }
 async function pzFromLink(o) {
-  if (!o || typeof o.k !== "number" || !o.it || o.it.k !== o.k) throw new Error("ce lien ne contient pas d'exercice");
+  const num = x => typeof x === "number" && isFinite(x), txt = x => typeof x === "string" ? x.slice(0, 200) : "";
+  if (!o || !num(o.k) || !o.it || o.it.k !== o.k || !num(o.it.gap) || !num(o.it.mi)) throw new Error("ce lien ne contient pas d'exercice");
   const g = await keepLinkedGame(o.g);
   const all = pzStore(), s = all[g.id] || { at: new Date().toISOString(), n: 0, total: 0, part: true, names: o.names || g.names || null, date: g.updated || g.started || "", items: [], done: {} };
-  if (!s.items.some(x => x.k === o.k)) s.items.push({ ...o.it, shared: 1 });
+  const it = o.it;
+  if (!s.items.some(x => x.k === o.k)) s.items.push({ k: o.k, t: num(it.t) ? it.t : null, mi: it.mi, mine: txt(it.mine), gap: it.gap, se: num(it.se) ? it.se : null, lose: !!it.lose, shared: 1 });
   s.done = s.done || {}; all[g.id] = s; pzSave(all);
   await pzStart(g.id, o.k);
 }
@@ -5258,7 +5277,7 @@ function menuRender(view) {
     h = `<div class="menuin msub">${back}<h2>Aide : règles de la table</h2><div class="mcard"><ol class="mhelp">
       <li><b>Débutant ?</b> « Apprendre à jouer » (menu) : une partie guidée en 6 défis.</li>
       <li><b>But.</b> Marquer les points de victoire avant l'IA en contrôlant les battlefields. Le moteur applique les Core Rules complètes ; une même donne donne toujours la même partie.</li>
-      <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions, ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
+      <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
       <li><b>Fin de tour.</b> Le gros bouton vert termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
       <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué.</li>
       <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 simulations de deux tours : l'écart est en points (7 vaut environ un point), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>

@@ -63,6 +63,7 @@ ok(`lien de deck : ${deckUrl.length} caractères, bouton « Copier le lien »`, 
   await B.pg.goto(BASE + "#deck=" + bad); await B.waitFor("READY && !$('deckView').hidden && DK && DK.name.startsWith('Mauvais')");
   await B.pg.waitForTimeout(300);
   ok(`carte inconnue signalée (« ${await toastTxt(B)} »)`, /Carte Qui N'Existe Pas/.test(await toastTxt(B)));
+  ok("carte inconnue retirée du deck reçu", await B.ev("!(\"Carte Qui N'Existe Pas\" in DK.main)"));
   // carte bloquée (non modélisée), si le catalogue en a une : l'éditeur la signale comme d'habitude
   const blk = await B.ev("(CAT.cards.find(c => c.todo && !['Legend','Battlefield','Rune'].includes(c.t)) || {}).n || ''");
   if (blk) {
@@ -117,8 +118,24 @@ await A.ev("closeModal(true)");
   // ---------------------------------------------------------------- 3. exercice ouvert sans la partie (navigateur C, vide)
   const k = await B.ev("(RP.r.mine.find(x => /^(Tu joues|You play)/.test(x[1])) || [null])[0]");
   const lab = await B.ev(`(RP.r.mine.find(x => x[0] === ${k}) || [0, ''])[1]`);
-  const pzc = await B.ev(`packLink({ v: 1, g: ${JSON.stringify({ ...o, engine: undefined, id: o.id + "-pz" })}, k: ${k}, it: { k: ${k}, t: null, mi: null, mine: ${JSON.stringify(lab)}.replace(/^Tu joues : /, ''), gap: -5.2, se: 1.1, lose: false } })`);
+  const pzc = await B.ev(`packLink({ v: 1, g: ${JSON.stringify({ ...o, engine: undefined, id: o.id + "-pz" })}, k: ${k}, it: { k: ${k}, t: null, mi: 0, mine: ${JSON.stringify(lab)}.replace(/^Tu joues : /, ''), gap: -5.2, se: 1.1, lose: false } })`);
+  const pzBad = await B.ev(`packLink({ v: 1, g: ${JSON.stringify({ ...o, engine: undefined, id: o.id + "-pzb" })}, k: ${k}, it: { k: ${k}, mine: 'x' } })`);
+  // coup du joueur abîmé (indice hors des choix) : le rejeu s'arrête à cette décision et le dit
+  {
+    const t = JSON.parse(JSON.stringify(o)); t.id = o.id + "-d"; t.engine = undefined;
+    const j = t.moves.findIndex(m => m[0] === "act"); t.moves[j][1] = 999;
+    const tl = await B.ev(`packLink(${JSON.stringify(t)})`);
+    await B.ev("exitReplay()"); await B.pg.goto(BASE + "#replay=" + tl);
+    await B.waitFor("READY && !!RP && RP.shown !== undefined", 240000);
+    ok(`coup abîmé : « ${await B.ev("RP.warn.join(' / ')")} »`, await B.ev("RP.warn.some(w => /s'arrête à ta décision/.test(w))"));
+  }
   await B.ctx.close();
+  // exercice mal formé (sans écart chiffré) : refusé, la liste des exercices reste lisible
+  {
+    const D = await open(BASE + "#pz=" + pzBad); await D.waitFor("READY"); await D.pg.waitForTimeout(800);
+    ok(`exercice mal formé refusé (« ${await toastTxt(D)} »)`, /exercice/.test(await toastTxt(D)) && await D.ev("Object.values(pzStore()).every(s => s.items.every(x => typeof x.gap === 'number'))"));
+    await D.ctx.close();
+  }
   const C = await open(BASE + "#pz=" + pzc);
   await C.waitFor("!!RP && !!RP.pz && RP.shown === RP.pz.k && !!document.getElementById('pzAsk')", 240000);
   ok("exercice ouvert sans la partie dans ce navigateur : la position se joue", await C.ev("pzLive() && !!V.dec"));
