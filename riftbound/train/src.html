@@ -1123,16 +1123,12 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 
 <script>/*I18N_JS*/</script>
 <script src="vendor/peerjs.min.js"></script>
+<script>/*SHARED_DOM_JS*/</script>
+<script>/*SHARED_CARDS_JS*/</script>
 <script>
-const DOMC = { Fury: "fury", Calm: "calm", Mind: "mind", Body: "body", Chaos: "chaos", Order: "order" };
-const RUNE = { Fu: "Fury", Ca: "Calm", Mi: "Mind", Bo: "Body", Ch: "Chaos", Or: "Order" };
-const GLYPH = { Fury: "F", Calm: "Ca", Mind: "Mi", Body: "B", Chaos: "Ch", Order: "O" };
 let PN = ["Akali", "LeBlanc"];
 const PY = ["game.py", "actions.py", "cards.py", "ai.py", "plans.py", "decks.py", "replay.py", "train.py", "match.py", "version.py", "lang.py", "pool.txt"/*CARDSETS*/];
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // Réglages d'affichage (menu ♪, section « Affichage »), gardés dans le navigateur : taille des cartes en jeu sur ordinateur
 // (70 à 130 %, clé rbt-cs), totaux de Might par battlefield (rbt-might), « préviens-moi quand c'est à moi » (titre de
 // l'onglet et vibration, rbt-alert), écran maintenu allumé pendant une partie (rbt-wake). Tout est activé par défaut.

@@ -511,3 +511,6 @@ Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (
 
 ## [2026-12-11] ingest | Table : cinq outils d'après UltraRift et Rift Duels
 Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac_new`, tests `rust/tests/bac.rs`), robots `verif_unclic`, `verif_liens`, `verif_preuve`, `verif_bac`. Porte : 312 parties de référence (300 + 12), pas 300. Détail : `pages/etat.md`, mémoire de la table. (Claude, session locale)
+
+## [2026-12-18] ingest | Front : modules partagés, i18n chargé à la demande, CSS minifié
+`riftbound/web/shared/` (`dom.js`, `cards.js`) inliné par `build.sh` dans la table (marqueurs `/*SHARED_DOM_JS*/`, `/*SHARED_CARDS_JS*/`) et dans `replays.html` ; `i18n.js` (116 Ko) chargé seulement en anglais (amorce `i18n-boot.js`) ; CSS de `base.css`/`da.css` minifié. `build/train.html` : 639 861 → 518 992 octets.
