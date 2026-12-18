@@ -18,6 +18,7 @@ use crate::actions::{
 use super::common::combinations;
 use super::common::ctrl;
 use super::common::turn;
+use super::common::maps_v;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
@@ -47,10 +48,6 @@ fn req(ds: &[&str]) -> Req {
 
 fn objs_v(xs: &[O]) -> Value {
     Value::List(xs.iter().map(|&o| Value::Obj(o)).collect())
-}
-
-fn maps_v(xs: Vec<Map>) -> Value {
-    Value::List(xs.into_iter().map(Value::Map).collect())
 }
 
 fn maps_of(v: &Value) -> Vec<Map> {

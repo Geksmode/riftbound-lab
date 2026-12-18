@@ -3,7 +3,7 @@
 //! leurs noms de callback (`Value::func("_nom")`) et leur ordre d'évaluation ne sont pas interchangeables.
 
 use crate::game::{Game, ItemId};
-use crate::value::Value;
+use crate::value::{Map, Value};
 
 /// `itertools.combinations(range(n), k)` : indices dans l'ordre lexicographique de Python.
 pub(super) fn combinations_idx(n: usize, k: usize) -> Vec<Vec<usize>> {
@@ -49,4 +49,18 @@ pub(super) fn ctrl(g: &Game, it: ItemId) -> usize {
 /// La valeur `"turn"` (durée « ce tour »).
 pub(super) fn turn() -> Value {
     Value::from("turn")
+}
+
+/// `dict(k=v, ...)` dans l'ordre donné (les clés comme `fn` ne passent pas par `map!`).
+pub(super) fn mk(pairs: Vec<(&str, Value)>) -> Map {
+    let mut m = Map::new();
+    for (k, v) in pairs {
+        m.set(k, v);
+    }
+    m
+}
+
+/// Liste de dicts sous forme de valeur.
+pub(super) fn maps_v(v: Vec<Map>) -> Value {
+    Value::List(v.into_iter().map(Value::Map).collect())
 }

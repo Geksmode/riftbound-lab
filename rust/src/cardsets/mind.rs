@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
 use super::common::combinations_idx as combinations;
 use super::common::turn;
+use super::common::mk;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
@@ -226,15 +227,6 @@ fn imp(name: &str) -> Impl {
     let mut im = Impl::new(name);
     im.module = Some("mind");
     im
-}
-
-/// `dict(k=v, ...)` dans l'ordre donné (clés qui ne sont pas des identifiants Rust : `fn`)
-fn mk(pairs: Vec<(&str, Value)>) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, v);
-    }
-    m
 }
 
 fn kw1(k: &str, v: i64) -> Map {

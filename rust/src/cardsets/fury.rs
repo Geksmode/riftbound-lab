@@ -7,6 +7,8 @@ use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, spe
 use super::common::combinations_idx as combinations;
 use super::common::ctrl;
 use super::common::turn;
+use super::common::mk;
+use super::common::maps_v;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
@@ -23,20 +25,8 @@ use crate::value::{is_bf, Loc, Map, Value};
 const MODULE: &str = "cardsets.fury";
 
 // ====================================================================== petites aides privées de traduction
-fn mk(pairs: Vec<(&str, Value)>) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, v);
-    }
-    m
-}
-
 fn ov(v: &[O]) -> Vec<Value> {
     v.iter().map(|&o| Value::Obj(o)).collect()
-}
-
-fn maps_v(v: Vec<Map>) -> Value {
-    Value::List(v.into_iter().map(Value::Map).collect())
 }
 
 fn maps_of(v: &Value) -> Vec<Map> {
