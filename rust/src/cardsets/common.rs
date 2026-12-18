@@ -2,6 +2,9 @@
 //! Les helpers qui touchent au jeu (`sorted_by`, `gold`, `trig`, `draw1`...) restent dans chaque module :
 //! leurs noms de callback (`Value::func("_nom")`) et leur ordre d'évaluation ne sont pas interchangeables.
 
+use crate::game::{Game, ItemId};
+use crate::value::Value;
+
 /// `itertools.combinations(range(n), k)` : indices dans l'ordre lexicographique de Python.
 pub(super) fn combinations_idx(n: usize, k: usize) -> Vec<Vec<usize>> {
     let mut out = vec![];
@@ -36,4 +39,14 @@ pub(super) fn combinations<T: Clone>(seq: &[T], k: usize) -> Vec<Vec<T>> {
         .into_iter()
         .map(|c| c.into_iter().map(|i| seq[i].clone()).collect())
         .collect()
+}
+
+/// `g.it(it).ctrl` : contrôleur de l'objet d'effet.
+pub(super) fn ctrl(g: &Game, it: ItemId) -> usize {
+    g.it(it).ctrl
+}
+
+/// La valeur `"turn"` (durée « ce tour »).
+pub(super) fn turn() -> Value {
+    Value::from("turn")
 }

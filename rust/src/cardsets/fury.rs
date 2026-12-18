@@ -5,6 +5,8 @@ use std::sync::OnceLock;
 
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, spell_variants, total_cost};
 use super::common::combinations_idx as combinations;
+use super::common::ctrl;
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
@@ -27,14 +29,6 @@ fn mk(pairs: Vec<(&str, Value)>) -> Map {
         m.set(k, v);
     }
     m
-}
-
-fn turn() -> Value {
-    Value::from("turn")
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn ov(v: &[O]) -> Vec<Value> {

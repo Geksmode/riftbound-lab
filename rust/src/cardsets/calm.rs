@@ -16,6 +16,7 @@ use std::collections::BTreeSet;
 
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, total_cost};
 use super::common::combinations;
+use super::common::ctrl;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, gain_control_item, hb_ok, impl_empower,
@@ -60,10 +61,6 @@ fn uid(g: &Game, o: O) -> u32 {
 
 fn oid(g: &Game, o: O) -> i64 {
     g.o(o).oid
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn data(g: &Game, it: ItemId, k: &str) -> Value {

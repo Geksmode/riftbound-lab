@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 
 use crate::actions::full_choices;
 use super::common::combinations_idx as combinations;
+use super::common::ctrl;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     all_units, cap, enemies, equip_ability, friends, item_by_id, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
@@ -99,10 +100,6 @@ fn req(d: &str) -> Req {
 
 fn src_obj(g: &Game, it: ItemId) -> Option<O> {
     g.it(it).src.and_then(|u| g.obj(u))
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn has_domain(g: &Game, o: O, d: &str) -> bool {

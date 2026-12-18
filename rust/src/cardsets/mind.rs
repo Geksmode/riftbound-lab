@@ -7,6 +7,7 @@ use std::cmp::Ordering;
 
 use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
 use super::common::combinations_idx as combinations;
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
@@ -28,10 +29,6 @@ fn mind() -> Req {
 // ====================================================================== aides de traduction (privées)
 fn f(name: &'static str, fun: impl Fn(&mut Game, &[Value]) -> Res<Value> + Send + Sync + 'static) -> Value {
     Value::func(name, fun)
-}
-
-fn turn() -> Value {
-    Value::from("turn")
 }
 
 fn ty(g: &Game, o: O) -> &'static str {

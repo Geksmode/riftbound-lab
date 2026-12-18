@@ -16,6 +16,8 @@ use crate::actions::{
     show_options, spell_variants, total_cost,
 };
 use super::common::combinations;
+use super::common::ctrl;
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
@@ -138,10 +140,6 @@ fn deck_remove(g: &mut Game, pid: usize, c: O) {
     if let Some(i) = g.p[pid].deck.iter().position(|&x| x == c) {
         g.p[pid].deck.remove(i);
     }
-}
-
-fn turn() -> Value {
-    Value::from("turn")
 }
 
 // ====================================================================== fonctions rangées dans des valeurs
@@ -300,10 +298,6 @@ fn me(g: &Game, it: ItemId) -> Option<O> {
         return None;
     }
     Some(o)
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn dg(g: &Game, it: ItemId, k: &str) -> Value {

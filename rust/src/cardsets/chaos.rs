@@ -17,6 +17,7 @@ use std::collections::BTreeSet;
 
 use crate::actions::{affordable, attach, deflect_reqs, flow_of, full_choices, open_bf, play_card, total_cost};
 use super::common::combinations;
+use super::common::ctrl;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, cap, enemies, equip_ability_cost, flow_cost, friends, impl_empower, impl_equip, item_by_id,
@@ -48,10 +49,6 @@ fn objv(v: &[O]) -> Vec<Value> {
 
 fn pid_of(v: &Value) -> usize {
     v.int() as usize
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn dget(g: &Game, it: ItemId, k: &str) -> Value {
