@@ -23,7 +23,7 @@ sources: docs/REPRISE.md, git log, CI
   Python ; référence figée dans `rust/tests/golden.rs` (300 parties). La version du moteur porte le suffixe `-rust` : `compare`
   refuse d'agréger ses chiffres avec ceux du Python ([chiffres versionnés](resultats.md)) ; les chiffres d'avant la bascule
   sont à remesurer avant de les mêler à de nouveaux. Commandes : [depot.md](depot.md), porte : [porte.md](porte.md).
-  Restent en Python : `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/`, `riftbound/sim/`
+  Restent en Python : `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/`
   et les scripts Playwright de `riftbound/train/`. Les entrées plus bas qui citent des fichiers `.py` du moteur sont datées
   d'avant la bascule (historique).
 - **Table sur le moteur Rust en WebAssembly (2026-11-24)** : Pyodide retiré de la

@@ -17,11 +17,10 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
 | `riftbound/puzzles/` | puzzles Akali vs Yi |
 | `riftbound/retex/` | retex écrits |
-| `riftbound/sim/` | ancien simulateur simplifié (Python), **périmé**, gardé pour l'historique |
 | `docs/` | `wiki/` (ce wiki), `memoire/`, `vault/`, `REPRISE.md`, `MISSIONS.md` |
 | `.claude/`, `scripts/`, `.github/` | rôles des agents, outils d'équipe et de contrôle, CI |
 
-Commandes (le moteur est en Rust : `cd rust && cargo build --release` ; seuls `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/`, `riftbound/sim/` et les scripts Playwright de `riftbound/train/` restent en Python). Les outils lisent et écrivent leurs fichiers (`results*.json`, `empreinte.json`) à côté : les lancer depuis `riftbound/engine` :
+Commandes (le moteur est en Rust : `cd rust && cargo build --release` ; seuls `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/` et les scripts Playwright de `riftbound/train/` restent en Python). Les outils lisent et écrivent leurs fichiers (`results*.json`, `empreinte.json`) à côté : les lancer depuis `riftbound/engine` :
 ```bash
 cd rust && cargo test --release          # toute la suite, dont 300 parties identiques à la référence Python (tests/golden.rs)
 cd ../riftbound/engine

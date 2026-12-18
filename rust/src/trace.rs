@@ -1,4 +1,4 @@
-//! Journal du test différentiel (même écriture que `rust/diff/trace.py`).
+//! Journal du test différentiel (même écriture que `rust/diff/trace.py`, supprimé : étiquette git `moteur-python-final`).
 use std::sync::{Arc, Mutex};
 
 use crate::game::{Agent, Decision, Game, Res, O};

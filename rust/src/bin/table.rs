@@ -1,4 +1,4 @@
-//! `table` : la table d'entraînement en ligne de commande (test différentiel, `rust/diff/table.py`). Chaque ligne lue
+//! `table` : la table d'entraînement en ligne de commande (test différentiel, `rust/diff/table.py`, supprimé : étiquette git `moteur-python-final`). Chaque ligne lue
 //! est un appel `[fonction, [arguments...]]` (JSON) ; chaque réponse est une ligne JSON `{"r": texte}` ou
 //! `{"err": texte}`, comme les messages du Web Worker de la page.
 use std::io::{BufRead, Write};

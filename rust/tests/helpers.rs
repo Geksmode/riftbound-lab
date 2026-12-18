@@ -1,4 +1,4 @@
-//! Aides pures de cards.py et actions.py contre Python (tests/data/helpers.txt, produit par tests/gen_helpers.py) :
+//! Aides pures de cards.py et actions.py contre Python (tests/data/helpers.txt, produit par tests/gen_helpers.py, supprimé : étiquette git `moteur-python-final`) :
 //! parse_cost, power_list, repeat_cost, flow_cost sur le texte de chaque carte, keywords_of et parse_keywords sur
 //! chaque carte, auto_keywords et is_token, _drop_reqs et _flex sur des cas tirés au hasard.
 use riftbound::actions::{drop_reqs, flex};
