@@ -11,7 +11,9 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use super::exp_search::{here, setup};
+use super::commun::partie::{demarrer_agents, jouer, nouvelle};
+use super::commun::resultats::here;
+use super::exp_search::setup;
 use super::md5::Md5;
 use super::pool;
 use super::py::{self, PyVal};
@@ -81,32 +83,13 @@ pub fn partie(seed: i64, search: &str) -> Partie {
                 as Box<dyn Agent>
         })
         .collect();
-    let mut g = Game::new(
-        &[s.decks[0].list(), s.decks[1].list()],
-        ag,
-        Some(s.first),
-        seed as i128,
-        false,
-        crate::spec::VICTORY as i64,
-        Arc::new(Counters::default()),
-    );
-    for pid in 0..2 {
-        let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));
-        a.start(&mut g);
-        g.agents[pid] = a;
-    }
+    let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), seed as i128, Arc::new(Counters::default()));
+    demarrer_agents(&mut g);
     let (mut h, mut n) = (Md5::new(), 0i64);
-    loop {
-        let Some(d) = g.advance(false) else { break };
-        let ph = g.agents[d.player].clone_box();
-        let mut a = std::mem::replace(&mut g.agents[d.player], ph);
-        let r = a.decide(&mut g, &d);
-        g.agents[d.player] = a;
-        let Ok(act) = r else { break };
-        h.update(format!("({}, {}, {})", d.player, PyVal::Str(d.kind.to_string()).py_repr(), repr_value(&g, &act)).as_bytes());
-        g.apply(&act);
+    jouer(&mut g, usize::MAX, |_, _| true, |g, d, act| {
+        h.update(format!("({}, {}, {})", d.player, PyVal::Str(d.kind.to_string()).py_repr(), repr_value(g, act)).as_bytes());
         n += 1;
-    }
+    });
     let w = match g.winner {
         Some(w) => w.to_string(),
         None => "None".into(),

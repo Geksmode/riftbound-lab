@@ -11,6 +11,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use super::commun::partie::{demarrer_agents, jouer, nouvelle};
 use super::exp_search::{setup, version};
 use crate::ai::{counters, set_counters, SearchOpts};
 use crate::game::{Agent, Counters, Decision, Game};
@@ -28,34 +29,19 @@ pub fn positions(seeds: &[i64]) -> Vec<(Game, Decision, (u32, u32))> {
                     as Box<dyn Agent>
             })
             .collect();
-        let mut g = Game::new(
-            &[s.decks[0].list(), s.decks[1].list()],
-            ag,
-            Some(s.first),
-            seed as i128,
-            false,
-            crate::spec::VICTORY as i64,
-            Arc::new(Counters::default()),
+        let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), seed as i128, Arc::new(Counters::default()));
+        demarrer_agents(&mut g);
+        jouer(
+            &mut g,
+            usize::MAX,
+            |g, d| {
+                if d.options.as_ref().is_some_and(|o| o.len() > 1) {
+                    pos.push((g.clone_game(), d.clone(), counters(g)));
+                }
+                true
+            },
+            |_, _, _| {},
         );
-        for pid in 0..2 {
-            let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));
-            a.start(&mut g);
-            g.agents[pid] = a;
-        }
-        loop {
-            let Some(d) = g.advance(false) else { break };
-            if d.options.as_ref().is_some_and(|o| o.len() > 1) {
-                pos.push((g.clone_game(), d.clone(), counters(&g)));
-            }
-            let ph = g.agents[d.player].clone_box();
-            let mut a = std::mem::replace(&mut g.agents[d.player], ph);
-            let r = a.decide(&mut g, &d);
-            g.agents[d.player] = a;
-            match r {
-                Ok(act) => g.apply(&act),
-                Err(_) => break,
-            }
-        }
     }
     pos
 }

@@ -6,6 +6,7 @@
 pub mod banc;
 pub mod banc_test;
 pub mod combats;
+pub mod commun;
 pub mod compare;
 pub mod empreinte;
 pub mod exp;

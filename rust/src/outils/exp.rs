@@ -10,7 +10,11 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use super::exp_search::{append_result, here, pct, rdeck, sc, Timed};
+use super::commun::args::{arg, arg_ou, procs};
+use super::commun::partie::{demarrer_agents, jouer_simple, nouvelle};
+use super::commun::resultats::{append_result, dump_compact, here, ms_per_decision, sc, temps_ab, z_score};
+use super::commun::stats::mean_se_paires;
+use super::exp_search::{rdeck, Timed};
 use super::pool;
 use super::py::{self, PyVal};
 use crate::ai::{Cfg, CfgV, SearchAgent, SearchOpts};
@@ -22,23 +26,9 @@ use crate::train::{edit, tload, TDeck};
 /// Boucle de partie des scripts (`while True: d = g.advance() ... g.apply(ag[d.player].decide(g, d))`), compteurs
 /// d'objets donnés (`Obj._n`, `Item._n`).
 pub fn play_with(decks: [DeckList; 2], agents: Vec<Box<dyn Agent>>, seed: i64, first: Option<usize>, counters: Arc<Counters>) -> Game {
-    let mut g = Game::new(&decks, agents, first, seed as i128, false, crate::spec::VICTORY as i64, counters);
-    for pid in 0..2 {
-        let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));
-        a.start(&mut g);
-        g.agents[pid] = a;
-    }
-    loop {
-        let Some(d) = g.advance(false) else { break };
-        let ph = g.agents[d.player].clone_box();
-        let mut a = std::mem::replace(&mut g.agents[d.player], ph);
-        let r = a.decide(&mut g, &d);
-        g.agents[d.player] = a;
-        match r {
-            Ok(act) => g.apply(&act),
-            Err(_) => break,
-        }
-    }
+    let mut g = nouvelle(&decks, agents, first, seed as i128, counters);
+    demarrer_agents(&mut g);
+    jouer_simple(&mut g);
     g
 }
 
@@ -252,8 +242,8 @@ pub fn run_job(j: &Job, n: i64, offset: i64, games: i64) -> PyVal {
 /// `__main__` d'`exp.py` (`results.json`, largeur 42) et d'`exp_gorica.py` (`results_gorica.json`, largeur 44) :
 /// suite reprenable, configurations déjà faites (même label, même N) sautées.
 pub fn suite_main(a: &[String], jobs: Vec<Job>, file: &str, width: usize) -> i32 {
-    let n: i64 = a.first().map(|x| x.parse().unwrap()).unwrap_or(160);
-    let budget: f64 = a.get(1).map(|x| x.parse().unwrap()).unwrap_or(480.0);
+    let n: i64 = arg_ou(a, 0, "n", 160);
+    let budget: f64 = arg_ou(a, 1, "budget", 480.0);
     let f = here().join(file);
     let mut done = if f.exists() { py::load_file(&f).unwrap() } else { PyVal::List(vec![]) };
     let labels: Vec<String> = done
@@ -378,9 +368,9 @@ pub fn plans_run(job: &(String, TDeck, Option<&str>, Option<&str>), n: i64, seed
 
 /// `__main__` d'`exp_plans.py <parties> [graine0] [budget]` (variable ONLY : indices de JOBS à jouer).
 pub fn plans_main(a: &[String]) -> i32 {
-    let n: i64 = a.first().map(|x| x.parse().unwrap()).unwrap_or(400);
-    let seed0: i64 = a.get(1).map(|x| x.parse().unwrap()).unwrap_or(70000);
-    let budget: f64 = a.get(2).map(|x| x.parse().unwrap()).unwrap_or(1e9);
+    let n: i64 = arg_ou(a, 0, "n", 400);
+    let seed0: i64 = arg_ou(a, 1, "seed0", 70000);
+    let budget: f64 = arg_ou(a, 2, "budget", 1e9);
     let f = here().join("results_plans.json");
     let mut done = if f.exists() { py::load_file(&f).unwrap() } else { PyVal::List(vec![]) };
     let have: Vec<(String, i64)> = done
@@ -461,10 +451,7 @@ pub fn general_pair(gs: i64, va: &str, vb: &str) -> (i64, Result<(f64, f64, f64,
         gs,
         r.map(|((w1, t1, tm1), (w2, t2, tm2))| {
             let (a1, a2) = (sc(w1, 0), sc(w2, 1));
-            let mut ta = tm1[0].clone();
-            ta.extend(&tm2[1]);
-            let mut tb = tm1[1].clone();
-            tb.extend(&tm2[0]);
+            let (ta, tb) = temps_ab(&tm1, &tm2);
             (a1, a2, (a1 + a2) / 2.0, [t1, t2], ta, tb)
         }),
     )
@@ -479,14 +466,10 @@ pub fn general_run(n: i64, seed0: i64, va: &str, vb: &str, procs: usize) -> PyVa
         out.iter().filter_map(|(s, r)| r.as_ref().ok().map(|x| (*s, x))).collect();
     let errs: Vec<&String> = out.iter().filter_map(|(_, r)| r.as_ref().err()).collect();
     let sc: Vec<f64> = good.iter().map(|o| o.1 .2).collect();
-    let len = sc.len();
-    let m = py::sum(sc.iter().copied()) / len.max(1) as f64;
-    let var = py::sum(sc.iter().map(|x| (x - m).powi(2))) / (len as i64 - 1).max(1) as f64;
-    let se = (var / len.max(1) as f64).sqrt();
+    let (m, se) = mean_se_paires(&sc);
     let ta: Vec<f64> = good.iter().flat_map(|o| o.1 .4.iter().copied()).collect();
     let tb: Vec<f64> = good.iter().flat_map(|o| o.1 .5.iter().copied()).collect();
     let ng = good.len().max(1) as f64;
-    let mean_ms = |t: &[f64]| py::round_n(1000.0 * py::sum(t.iter().copied()) / t.len().max(1) as f64, 1);
     let turns: i64 = good.iter().map(|o| o.1 .3[0] + o.1 .3[1]).sum();
     let engine = std::process::Command::new("git")
         .args(["-C", &here().to_string_lossy(), "rev-parse", "--short", "HEAD"])
@@ -495,13 +478,10 @@ pub fn general_run(n: i64, seed0: i64, va: &str, vb: &str, procs: usize) -> PyVa
         .unwrap_or_default();
     let mut res = crate::pydict! {
         "A" => va, "B" => vb, "pairs" => good.len() as i64, "seed0" => seed0, "score_A" => py::round_n(m, 4),
-        "se" => py::round_n(se, 4), "z" => if se > 0.0 { Some(py::round_n((m - 0.5) / se, 2)) } else { None },
+        "se" => py::round_n(se, 4), "z" => z_score(m, se),
         "A_as_player0" => py::round_n(py::sum(good.iter().map(|o| o.1 .0)) / ng, 4),
         "A_as_player1" => py::round_n(py::sum(good.iter().map(|o| o.1 .1)) / ng, 4),
-        "ms_per_decision" => crate::pydict! {
-            "A_mean" => mean_ms(&ta), "A_p95" => py::round_n(1000.0 * pct(&ta, 0.95), 1),
-            "B_mean" => mean_ms(&tb), "B_p95" => py::round_n(1000.0 * pct(&tb, 0.95), 1),
-        },
+        "ms_per_decision" => ms_per_decision(&ta, &tb),
         "turns_mean" => py::round_n(turns as f64 / (2 * good.len()).max(1) as f64, 1), "errors" => errs.len() as i64,
         "err" => errs.first().map(|e| e.to_string()), "seconds" => py::round0(t0.elapsed().as_secs_f64()),
         "per_pair" => PyVal::List(good.iter().map(|o| PyVal::List(vec![o.0.into(), o.1 .2.into()])).collect()),
@@ -513,13 +493,13 @@ pub fn general_run(n: i64, seed0: i64, va: &str, vb: &str, procs: usize) -> PyVa
 
 /// `__main__` d'`exp_general.py [paires] [graine0] [A] [B] [processus]`
 pub fn general_main(a: &[String]) -> i32 {
-    let n: i64 = a.first().map(|x| x.parse().unwrap()).unwrap_or(20);
-    let seed0: i64 = a.get(1).map(|x| x.parse().unwrap()).unwrap_or(100000);
+    let n: i64 = arg_ou(a, 0, "paires", 20);
+    let seed0: i64 = arg_ou(a, 1, "graine0", 100000);
     let va = a.get(2).cloned().unwrap_or("base".into());
     let vb = a.get(3).cloned().unwrap_or("base2".into());
-    let procs = a.get(4).map(|x| x.parse().unwrap()).unwrap_or(2);
+    let procs = procs(a, 4, 2);
     let r = general_run(n, seed0, &va, &vb, procs);
-    append_result(&here().join("results_general.json"), &r, py::Dump { indent: None, ensure_ascii: false });
+    append_result(&here().join("results_general.json"), &r, dump_compact());
     let g = |k: &str| r.get(k).unwrap();
     println!(
         "{va} contre {vb}: {} ± {:.3} (z={}) sur {} paires, joueur0 {:.2} / joueur1 {:.2}, ms/coup {}, erreurs {}, {}s",
@@ -595,7 +575,7 @@ pub fn run_play(n: i64, a_deck: &TDeck, l_deck: &TDeck, a_bfs: Option<Vec<String
 pub fn quick_main(a: &[String]) -> i32 {
     let ad = tload("akali_dongdong_wuhan-open_5th").with_bf("Void Gate");
     let ld = deck_l().with_bf("Star Spring");
-    let n: i64 = a[0].parse().unwrap();
+    let n: i64 = arg(a, 0, "n");
     let mode = a[1].as_str();
     let counters = fresh();
     let mut res: Vec<(Option<i64>, i64)> = vec![];

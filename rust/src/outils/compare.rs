@@ -11,6 +11,7 @@
 //! - les graines se recouvrent en partie (ni appariées, ni indépendantes) ;
 //! - `--pool` sur des blocs qui partagent des graines (ce ne sont pas des parties indépendantes).
 //! Verdict « on ne sait pas » sous 2 écarts-types.
+use super::commun::stats::mean_se;
 use super::py::{self, PyVal};
 use super::version::{is_rust, scores};
 
@@ -120,14 +121,6 @@ pub fn check_version(es: &[Entree]) -> Result<String, Exit> {
         )));
     }
     Ok(u.pop().unwrap())
-}
-
-/// `mean_se(xs)`
-pub fn mean_se(xs: &[f64]) -> (f64, f64) {
-    let n = xs.len() as f64;
-    let m = py::sum(xs.iter().copied()) / n;
-    let sd = if xs.len() > 1 { (py::sum(xs.iter().map(|x| (x - m).powi(2))) / (n - 1.0)).sqrt() } else { 0.0 };
-    (m, sd / n.sqrt())
 }
 
 /// `verdict(d, se)`

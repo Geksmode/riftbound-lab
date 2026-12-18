@@ -11,6 +11,7 @@
 //! fixe), la position est copiée et chaque version de l'IA (« table », « table@réglages » ou une version d'`exp_search`)
 //! y choisit son coup, avec un agent neuf. Sortie : résumé (proportions, intervalle de Wilson à 95 %) et
 //! `banc/data/humain.jsonl` (une ligne par position).
+use super::commun::stats::wilson;
 use super::exp_search::version;
 use super::train_games::{load_games, replay};
 use crate::ai::{set_counters, Cfg, SearchOpts};
@@ -30,19 +31,6 @@ fn reason_text(r: &Json) -> String {
         Some("autre") => "autre".into(),
         _ => py_str_json(r),
     }
-}
-
-/// `wilson(k, n, z)` : (proportion, borne basse, borne haute)
-pub fn wilson(k: usize, n: usize) -> (f64, f64, f64) {
-    if n == 0 {
-        return (0.0, 0.0, 0.0);
-    }
-    let (k, n, z) = (k as f64, n as f64, 1.96f64);
-    let p = k / n;
-    let d = 1.0 + z * z / n;
-    let c = (p + z * z / (2.0 * n)) / d;
-    let h = z * (p * (1.0 - p) / n + z * z / (4.0 * n * n)).sqrt() / d;
-    (p, (c - h).max(0.0), (c + h).min(1.0))
 }
 
 /// Une position retrouvée : (type, indice du coup de l'IA, marque, partie copiée, compteurs, décision)

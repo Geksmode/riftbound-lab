@@ -15,6 +15,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+use super::commun::args::{arg, arg_ou, cpu, procs};
+use super::commun::partie::{demarrer_agents, jouer, nouvelle};
+use super::commun::stats::{sd_autour, se_autour};
 use super::exp_search::{agents, setup};
 use super::pool;
 use super::py::{self, Dump, PyVal};
@@ -171,35 +174,28 @@ fn play(seed: i64, mode: &str) -> Json {
     } else {
         vec![Box::new(ai::PolicyAgent::new()), Box::new(ai::PolicyAgent::new())]
     };
-    let mut g = Game::new(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), seed as i128, false, crate::spec::VICTORY as i64, Arc::new(Counters::default()));
-    for pid in 0..2 {
-        let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));
-        a.start(&mut g);
-        g.agents[pid] = a;
-    }
+    let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), seed as i128, Arc::new(Counters::default()));
+    demarrer_agents(&mut g);
     let mut rows: Vec<Json> = vec![];
     let mut last: Option<i64> = None;
-    loop {
-        let Some(d) = g.advance(false) else { break };
-        if d.kind == "main" && Some(g.turn_no) != last && g.winner.is_none() {
-            last = Some(g.turn_no);
-            let (c, fv) = features(&mut g, d.player);
-            let mut r = vec![Json::Int(g.turn_no), Json::Int(d.player as i64), Json::Float(py::round_n(c, 6))];
-            r.extend(fv.iter().map(|x| Json::Float(py::round_n(*x, 6))));
-            rows.push(Json::Arr(r));
-            if dump_state {
-                states.push(state_dump(&mut g, d.player));
+    jouer(
+        &mut g,
+        usize::MAX,
+        |g, d| {
+            if d.kind == "main" && Some(g.turn_no) != last && g.winner.is_none() {
+                last = Some(g.turn_no);
+                let (c, fv) = features(g, d.player);
+                let mut r = vec![Json::Int(g.turn_no), Json::Int(d.player as i64), Json::Float(py::round_n(c, 6))];
+                r.extend(fv.iter().map(|x| Json::Float(py::round_n(*x, 6))));
+                rows.push(Json::Arr(r));
+                if dump_state {
+                    states.push(state_dump(g, d.player));
+                }
             }
-        }
-        let ph = g.agents[d.player].clone_box();
-        let mut a = std::mem::replace(&mut g.agents[d.player], ph);
-        let r = a.decide(&mut g, &d);
-        g.agents[d.player] = a;
-        match r {
-            Ok(act) => g.apply(&act),
-            Err(_) => break,
-        }
-    }
+            true
+        },
+        |_, _, _| {},
+    );
     let mut out = jo! {
         "seed" => seed, "mode" => mode, "legends" => vec![s.decks[0].legend.clone(), s.decks[1].legend.clone()], "first" => s.first,
         "winner" => g.winner, "turns" => g.turn_no, "rows" => Json::Arr(rows),
@@ -216,8 +212,8 @@ pub fn gen_main(a: &[String]) -> i32 {
         eprintln!("texel_gen <parties> <graine0> <sh|turn|pol> <sortie.jsonl> [processus]");
         return 2;
     }
-    let (n, seed0, mode, out): (i64, i64, String, PathBuf) = (a[0].parse().unwrap(), a[1].parse().unwrap(), a[2].clone(), PathBuf::from(&a[3]));
-    let procs: usize = a.get(4).map(|x| x.parse().unwrap()).unwrap_or_else(|| (pool::cpu_count().saturating_sub(4)).max(1));
+    let (n, seed0, mode, out): (i64, i64, String, PathBuf) = (arg(a, 0, "parties"), arg(a, 1, "graine0"), a[2].clone(), PathBuf::from(&a[3]));
+    let procs: usize = procs(a, 4, (cpu().saturating_sub(4)).max(1));
     assert!(["sh", "turn", "pol"].contains(&mode.as_str()));
     let ver = super::version::engine_md5();
     let mut done: Vec<i64> = vec![];
@@ -480,8 +476,8 @@ pub fn fit_main(a: &[String]) -> i32 {
         return 2;
     }
     let path = PathBuf::from(&a[0]);
-    let procs: usize = a.get(1).map(|x| x.parse().unwrap()).unwrap_or(8);
-    let nboot: usize = a.get(2).map(|x| x.parse().unwrap()).unwrap_or(200);
+    let procs: usize = procs(a, 1, 8);
+    let nboot: usize = arg_ou(a, 2, "nboot", 200);
     let t0 = Instant::now();
     let (games, eng) = load(&path);
     let train: Vec<&GameRows> = games.iter().filter(|g| g.0 % 5 != 4).collect();
@@ -568,7 +564,7 @@ pub fn fit_main(a: &[String]) -> i32 {
         diffs.push(bb - aa);
     }
     let md = py::sum(diffs.iter().copied()) / diffs.len() as f64;
-    let se_d = (py::sum(diffs.iter().map(|d| (d - md).powi(2))) / (diffs.len() - 1) as f64 / diffs.len() as f64).sqrt();
+    let se_d = se_autour(&diffs, md);
     println!("contrôle : log-loss {ll_base:.5} -> {ll_fit:.5} (écart par partie {md:+.4} ± {se_d:.4})");
 
     // 4. bootstrap par partie
@@ -582,7 +578,7 @@ pub fn fit_main(a: &[String]) -> i32 {
     for (j, kk) in free.iter().enumerate() {
         let vals: Vec<f64> = boots.iter().map(|bt| bt[1 + j] / k).collect();
         let m = py::sum(vals.iter().copied()) / vals.len() as f64;
-        se[ki(kk)] = (py::sum(vals.iter().map(|v| (v - m).powi(2))) / (vals.len() - 1) as f64).sqrt();
+        se[ki(kk)] = sd_autour(&vals, m);
     }
     println!("\npoids : actuel -> appris (± écart-type bootstrap)");
     for kk in KEYS {

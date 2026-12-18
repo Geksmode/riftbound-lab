@@ -3,9 +3,11 @@
 //! points de vue, avec les poids `ai::EV` puis des poids tirés au hasard (`pts_ramp` et `react_kw` restent à 0).
 use std::sync::Arc;
 
+use super::commun::args::arg_ou;
+use super::commun::partie::{jouer, nouvelle};
 use super::texel::{features, linear, KEYS};
 use crate::ai::{self, conf};
-use crate::game::{Agent, Counters, Game};
+use crate::game::{Agent, Counters};
 use crate::pyrandom::PyRandom;
 
 /// Rend (réussis, total, écart max, nombre de positions où chaque critère est non nul).
@@ -37,54 +39,44 @@ pub fn run(n: i64) -> (usize, usize, f64, [usize; 17]) {
         let bb = r.choice(&sorted(&db)).clone();
         let first = r.randrange(2) as usize;
         let ags: Vec<Box<dyn Agent>> = vec![Box::new(ai::PolicyAgent::new()), Box::new(ai::PolicyAgent::new())];
-        let mut g = Game::new(
-            &[da.with_bf(&ba).list(), db.with_bf(&bb).list()],
-            ags,
-            Some(first),
-            seed as i128,
-            false,
-            crate::spec::VICTORY as i64,
-            Arc::new(Counters::default()),
-        );
-        loop {
-            let Some(d) = g.advance(false) else { break };
-            if g.winner.is_none() {
-                for me in 0..2 {
-                    let (c, f) = features(&mut g, me);
-                    let (c2, f2) = features(&mut g, 1 - me);
-                    let sym = (c + c2).abs() < 1e-9 && (0..17).all(|i| (f[i] + f2[i]).abs() < 1e-9);
-                    for i in 0..17 {
-                        seen[i] += (f[i] != 0.0) as usize;
-                    }
-                    for w in &ws {
-                        let e = ai::evaluate(&mut g, me, Some(w));
-                        let lin = linear(c, &f, &|k| w.get(k).unwrap());
-                        worst = worst.max((e - lin).abs());
-                        tot += 1;
-                        if (e - lin).abs() < 1e-6 * 1.0f64.max(e.abs()) && sym {
-                            ok += 1;
-                        } else if tot - ok <= 5 {
-                            println!("FAIL {} {me} {e} {lin} {}", g.turn_no, if sym { "sym" } else { "ASYM" });
+        let mut g = nouvelle(&[da.with_bf(&ba).list(), db.with_bf(&bb).list()], ags, Some(first), seed as i128, Arc::new(Counters::default()));
+        // pas de `start` des agents ici : le script d'origine ne l'appelle pas
+        jouer(
+            &mut g,
+            usize::MAX,
+            |g, _| {
+                if g.winner.is_none() {
+                    for me in 0..2 {
+                        let (c, f) = features(g, me);
+                        let (c2, f2) = features(g, 1 - me);
+                        let sym = (c + c2).abs() < 1e-9 && (0..17).all(|i| (f[i] + f2[i]).abs() < 1e-9);
+                        for i in 0..17 {
+                            seen[i] += (f[i] != 0.0) as usize;
+                        }
+                        for w in &ws {
+                            let e = ai::evaluate(g, me, Some(w));
+                            let lin = linear(c, &f, &|k| w.get(k).unwrap());
+                            worst = worst.max((e - lin).abs());
+                            tot += 1;
+                            if (e - lin).abs() < 1e-6 * 1.0f64.max(e.abs()) && sym {
+                                ok += 1;
+                            } else if tot - ok <= 5 {
+                                println!("FAIL {} {me} {e} {lin} {}", g.turn_no, if sym { "sym" } else { "ASYM" });
+                            }
                         }
                     }
                 }
-            }
-            let ph = g.agents[d.player].clone_box();
-            let mut a = std::mem::replace(&mut g.agents[d.player], ph);
-            let r = a.decide(&mut g, &d);
-            g.agents[d.player] = a;
-            match r {
-                Ok(act) => g.apply(&act),
-                Err(_) => break,
-            }
-        }
+                true
+            },
+            |_, _, _| {},
+        );
     }
     (ok, tot, worst, seen)
 }
 
 /// `test_texel.py [parties]` (défaut 60) : code de sortie
 pub fn main(a: &[String]) -> i32 {
-    let n: i64 = a.first().map(|x| x.parse().unwrap()).unwrap_or(60);
+    let n: i64 = arg_ou(a, 0, "n", 60);
     let (ok, tot, worst, seen) = run(n);
     println!(
         "critères non nuls (positions) : {{{}}}",
