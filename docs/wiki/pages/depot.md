@@ -1,7 +1,7 @@
 ---
 titre: Carte du dépôt et commandes
 resume: où se trouve quoi dans le dépôt, et les commandes de test, de simulation et de construction
-maj: 2026-11-24
+maj: 2026-12-18
 sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 ---
 | Dossier | Contenu |
@@ -9,19 +9,19 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/cards/` | base de cartes (938 cartes uniques, 1231 impressions avec `image_url`), script de reconstruction |
 | `riftbound/rules/` | Core Rules du 2026-07-16 (`source/`), résumés FR, règles de tournoi, ban list |
 | `riftbound/decks/` | decklists de tournoi parsées (`decks.json`), analyses de matchup |
-| `rust/` | **moteur de règles fidèle 1v1, 1037 cartes, IA, outils et table en WebAssembly** (crate Rust ; `src/`, `src/bin/` = un binaire par outil, `src/cardsets/` = cartes par paquet, `tests/`, `diff/`) ; binaires dans `rust/target/release/` |
+| `rust/` | **moteur de règles fidèle 1v1, 1037 cartes, IA, outils et table en WebAssembly** (crate Rust ; couches et modules : [architecture](architecture.md) ; `src/bin/` = un binaire par outil, `src/outils/commun/` = briques des outils, `src/cardsets/` = cartes par paquet, `tests/`) ; binaires dans `rust/target/release/` |
 | `riftbound/engine/` | données du moteur (`results*.json`, `empreinte.json`, `pool.txt`, `banc/`, `texel/`) et guides de modélisation `cardsets/GUIDE.md` ; lire `engine/README.md` (le moteur Python est supprimé, dernier état : étiquette git `moteur-python-final`) |
 | `riftbound/gameplans/` | plans de jeu (Akali Gorica, LeBlanc Hook tempo) et notes de vidéos |
 | `riftbound/manager/` | agent manager : sessions de simulation toutes les 6 h (`PROTOCOLE.md`, `learnings.md`, `sessions/`) |
 | `riftbound/replays/` | lecteur de replays (`viewer.html`) et parties enregistrées |
+| `riftbound/web/shared/` | modules JS partagés par la table et le lecteur de replays (inlinés par `train/build.sh`) |
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
-| `riftbound/puzzles/` | puzzles Akali vs Yi |
+| `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (menu de la table) |
 | `riftbound/retex/` | retex écrits |
-| `riftbound/sim/` | ancien simulateur simplifié (Python), **périmé**, gardé pour l'historique |
 | `docs/` | `wiki/` (ce wiki), `memoire/`, `vault/`, `REPRISE.md`, `MISSIONS.md` |
 | `.claude/`, `scripts/`, `.github/` | rôles des agents, outils d'équipe et de contrôle, CI |
 
-Commandes (le moteur est en Rust : `cd rust && cargo build --release` ; seuls `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/`, `riftbound/sim/` et les scripts Playwright de `riftbound/train/` restent en Python). Les outils lisent et écrivent leurs fichiers (`results*.json`, `empreinte.json`) à côté : les lancer depuis `riftbound/engine` :
+Commandes (le moteur est en Rust : `cd rust && cargo build --release` ; seuls `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/` et les scripts Playwright de `riftbound/train/` restent en Python). Les outils lisent et écrivent leurs fichiers (`results*.json`, `empreinte.json`) à côté : les lancer depuis `riftbound/engine` :
 ```bash
 cd rust && cargo test --release          # toute la suite, dont 300 parties identiques à la référence Python (tests/golden.rs)
 cd ../riftbound/engine

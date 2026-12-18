@@ -1,5 +1,5 @@
 //! `trace <graine> <paquet0> <paquet1> [graine_agent0 graine_agent1] [--ia]` : journal d'une partie (test
-//! différentiel, même sortie que `rust/diff/trace.py`). `--ia` : l'IA par défaut de la table des deux côtés.
+//! différentiel, même sortie que `rust/diff/trace.py`, supprimé : étiquette git `moteur-python-final`). `--ia` : l'IA par défaut de la table des deux côtés.
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let ia = a.iter().any(|x| x == "--ia");

@@ -5,6 +5,7 @@
 use std::collections::BTreeSet;
 
 use crate::actions::{attach, card_choices, full_choices, pay_ctx, play_card, total_cost};
+use super::common::combinations_idx as combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, is_token,
@@ -2725,30 +2726,3 @@ pub fn register(r: &mut Registry) {
     });
 }
 
-/// `itertools.combinations(range(n), k)` : indices, dans l'ordre de Python.
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        let mut found = false;
-        while i > 0 {
-            i -= 1;
-            if idx[i] != i + n - k {
-                found = true;
-                break;
-            }
-        }
-        if !found {
-            return out;
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
-}

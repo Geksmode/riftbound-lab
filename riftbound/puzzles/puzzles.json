@@ -1,0 +1,865 @@
+[
+ {
+  "id": "flip",
+  "titre": "Tuer avant le combat",
+  "theme": "Prendre un champ de bataille",
+  "enonce": "Prends Grove of the God-Willow ce tour-ci. Tu sais que Yi a Punch First en main.",
+  "objectif": "Tu contrôles Grove of the God-Willow à la fin de ton tour.",
+  "solution": "Shuriken Flip sur le Pit Rookie (2 dégâts), et le déplacement du sort envoie Kai'Sa de ta base sur Grove.",
+  "lecon": "Hors combat, le Rookie n'a que 2 de puissance : la légende de Yi ne compte qu'en défense. En réponse à ton sort, Yi ne peut jouer que des Réactions : Punch First est une Action, elle ne sort qu'à son tour ou dans un showdown (le moteur ne lui propose que « passe »). Le Rookie meurt, Grove est vide, Kai'Sa conquiert et pioche. Si tu attaques directement, le Rookie vaut 4 en défense et Punch First le monte à 9.",
+  "ecart": "Mournful Witness est prête : le bac à sable pose les unités prêtes (elle était épuisée dans l'ancien puzzle). Ça ne change rien : depuis Sigil, elle ne peut que rentrer en base.",
+  "position": {
+   "seed": 1,
+   "first": 0,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "hand": [
+      "Shuriken Flip"
+     ],
+     "base": [
+      "Kai'Sa, Survivor"
+     ],
+     "bfs": [
+      [
+       "Mournful Witness"
+      ],
+      []
+     ],
+     "runes": [
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    },
+    {
+     "hand": [
+      "Punch First"
+     ],
+     "bfs": [
+      [],
+      [
+       "Pit Rookie"
+      ]
+     ],
+     "runes": [
+      [
+       "Body",
+       false
+      ],
+      [
+       "Body",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ]
+    },
+    "coups": [
+     "0:joue Shuriken Flip (cible Pit Rookie adverse, vers Grove#Kai'Sa, Survivor",
+     "0?recycler la rune Calm",
+     "0:passe",
+     "1:=passe",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : attaquer directement",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ]
+    },
+    "coups": [
+     "0:déplace Kai'Sa, Survivor vers Grove",
+     "0:passe",
+     "1:joue Punch First (cible Pit Rookie)",
+     "1?recycler la rune Body",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "ctrl": [
+     1,
+     0
+    ]
+   },
+   "coups": [
+    "0:joue Shuriken Flip (cible Pit Rookie adverse, vers Grove#Kai'Sa, Survivor",
+    "0?recycler la rune Calm",
+    "~"
+   ]
+  }
+ },
+ {
+  "id": "count",
+  "titre": "Compter son défenseur",
+  "theme": "Compter",
+  "enonce": "Prends Grove of the God-Willow ce tour-ci. Yi a En Garde en main et une rune Calm ouverte.",
+  "objectif": "Tu contrôles Grove of the God-Willow à la fin de ton tour.",
+  "solution": "Attaquer avec Kai'Sa et Witness ensemble, et jouer Discipline : avant En Garde ou en réponse, les deux marchent.",
+  "lecon": "First Mate défend seul : 3 + 2 = 5. Avec En Garde (+1, +1 s'il est seul) il monte à 7. Kai'Sa + Witness font 6 : il faut Discipline pour passer à 8. Avant chaque attaque, compte : puissance imprimée + 2 + le meilleur tour qu'il peut payer.",
+  "ecart": "",
+  "position": {
+   "seed": 1,
+   "first": 0,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "hand": [
+      "Discipline"
+     ],
+     "base": [
+      "Kai'Sa, Survivor",
+      "Mournful Witness"
+     ],
+     "runes": [
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    },
+    {
+     "hand": [
+      "En Garde"
+     ],
+     "bfs": [
+      [],
+      [
+       "First Mate"
+      ]
+     ],
+     "runes": [
+      [
+       "Calm",
+       false
+      ]
+     ]
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution, Discipline d'abord",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Kai'Sa, Survivor vers Grove",
+     "0:joue Discipline (cible Kai'Sa",
+     "0:passe",
+     "1:joue En Garde (cible First Mate)",
+     "~",
+     "1?Kai'Sa",
+     "~"
+    ]
+   },
+   {
+    "nom": "solution, Discipline en réponse à En Garde",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Kai'Sa, Survivor vers Grove",
+     "0:passe",
+     "1:joue En Garde (cible First Mate)",
+     "1:passe",
+     "0:joue Discipline (cible Mournful Witness",
+     "~",
+     "1?Kai'Sa",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : attaquer sans Discipline",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Kai'Sa, Survivor vers Grove",
+     "0:passe",
+     "1:joue En Garde (cible First Mate)",
+     "~",
+     "1?Kai'Sa",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "ctrl": [
+     1,
+     0
+    ]
+   },
+   "coups": [
+    "0:déplace Mournful Witness, Kai'Sa, Survivor vers Grove",
+    "0:joue Discipline (cible Kai'Sa",
+    "~"
+   ]
+  }
+ },
+ {
+  "id": "heron",
+  "titre": "Installer le Héron",
+  "theme": "Plan Héron",
+  "enonce": "Pose le Héron de façon qu'il soit encore sur un champ de bataille à toi à la fin du tour de Yi. Yi a Charm en main ; à son tour, il canalise ses runes (avec cette donne, de quoi payer Charm).",
+  "objectif": "À la fin du tour de Yi, l'Astral Heron est vivant, sur un champ de bataille que tu contrôles.",
+  "solution": "Jouer l'Astral Heron directement sur Sigil of the Storm (tu le contrôles), et finir le tour avec Defy et une rune ouverte. Au tour de Yi, Defy contre Charm.",
+  "lecon": "Règle 355.2.a : une unité se joue dans ta base ou sur un champ de bataille que tu contrôles. Le Héron ne marche pas vers un champ de bataille, il s'y pose. Charm ne se joue qu'au tour de Yi, et il passe sous Defy (1 énergie, 1 rune) : garde Defy ouvert à la fin de ton tour. Une rune épuisée peut encore être recyclée pour la puissance Calm de Defy : il suffit d'une rune prête pour l'énergie.",
+  "ecart": "Mournful Witness est prête (épuisée dans l'ancien puzzle). Yi n'a pas exactement Calm et Body à son tour : il canalise ses vraies runes ; les cartes qu'il pioche sont posées (Ruin Runner, trop chères pour lui).",
+  "position": {
+   "seed": 1,
+   "first": 0,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "hand": [
+      "Astral Heron",
+      "Mournful Witness",
+      "Defy"
+     ],
+     "bfs": [
+      [
+       "Mournful Witness"
+      ],
+      []
+     ],
+     "runes": [
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Fury",
+       false
+      ]
+     ]
+    },
+    {
+     "hand": [
+      "Charm"
+     ],
+     "top": [
+      "Ruin Runner",
+      "Ruin Runner",
+      "Ruin Runner"
+     ],
+     "bfs": [
+      [],
+      [
+       "Master Yi, Tempered"
+      ]
+     ],
+     "runes": []
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution",
+    "attendu": true,
+    "but": {
+     "sur_bf": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "0:joue Astral Heron (à Sigil",
+     "~",
+     "0:termine son tour",
+     "~",
+     "1:joue Charm (cible Astral Heron adverse, vers la base)",
+     "1:passe",
+     "0:joue Defy",
+     "0?Calm",
+     "~",
+     "1:termine son tour",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : Charm sans réponse",
+    "attendu": false,
+    "but": {
+     "sur_bf": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "0:joue Astral Heron (à Sigil",
+     "~",
+     "0:termine son tour",
+     "~",
+     "1:joue Charm (cible Astral Heron adverse, vers la base)",
+     "~",
+     "1:termine son tour",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "sur_bf": [
+     0,
+     "Astral Heron"
+    ]
+   },
+   "coups": [
+    "0:joue Astral Heron (à Sigil",
+    "~",
+    "0:termine son tour",
+    "0>joue Defy",
+    "0?Calm",
+    "~"
+   ]
+  }
+ },
+ {
+  "id": "block",
+  "titre": "Il attaque ton Héron",
+  "theme": "Défendre",
+  "enonce": "C'est le tour de Yi (joué par l'IA) : Master Yi en base, Punch First en main, trois runes. Garde ton Astral Heron, posé sur Sigil of the Storm, en vie. Tu as Block, Discipline et Defy en main, et deux runes Calm.",
+  "objectif": "L'Astral Heron est encore en vie à la fin du tour de Yi.",
+  "solution": "Quand Yi attaque Sigil et joue Punch First (Yi à 9), passe, puis joue Block sur le Héron quand tu reprends la main dans le showdown : Shield 3 le monte à 10. Il survit et tue Yi.",
+  "lecon": "Punch First coûte 2 runes : Defy ne peut pas le contrer (un sort d'une rune au plus). Discipline seule ne suffit pas (9 contre 9, les deux meurent). Block est une Action : il ne répond pas à Punch First sur la chaîne, il se joue quand tu as la main dans le showdown du combat. Le vrai moteur montre une deuxième ligne : le Héron réduit aussi la carte suivante au tour de Yi (2 énergie et 2 runes de moins après ta première carte), donc Discipline puis Block devenu gratuit marche aussi. La légende de Yi ne l'aide pas quand c'est lui qui attaque.",
+  "ecart": "Block est en main (2 énergie) au lieu d'être caché sur Sigil : le bac à sable ne pose pas de carte cachée. Yi est joué par l'IA ; avec cette donne il attaque, mais s'il ne le fait plus après un changement de l'IA, Réessayer ne changera rien : joue alors son attaque toi-même dans le bac à sable (deux camps humains).",
+  "position": {
+   "seed": 1,
+   "first": 1,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "hand": [
+      "Block",
+      "Discipline",
+      "Defy"
+     ],
+     "bfs": [
+      [
+       "Astral Heron"
+      ],
+      []
+     ],
+     "runes": [
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    },
+    {
+     "hand": [
+      "Punch First"
+     ],
+     "base": [
+      "Master Yi, Tempered"
+     ],
+     "runes": [
+      [
+       "Body",
+       false
+      ],
+      [
+       "Body",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution",
+    "attendu": true,
+    "but": {
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "1:déplace Master Yi, Tempered vers Sigil",
+     "1:joue Punch First (cible Master Yi",
+     "1?Body",
+     "1:passe",
+     "0:passe",
+     "0:joue Block (cible Astral Heron",
+     "~"
+    ]
+   },
+   {
+    "nom": "Discipline, puis Block devenu gratuit (Héron)",
+    "attendu": true,
+    "but": {
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "1:déplace Master Yi, Tempered vers Sigil",
+     "1:joue Punch First (cible Master Yi",
+     "1?Body",
+     "1:passe",
+     "0:joue Discipline (cible Astral Heron",
+     "0>joue Block (cible Astral Heron",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : Discipline seule",
+    "attendu": false,
+    "but": {
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "1:déplace Master Yi, Tempered vers Sigil",
+     "1:joue Punch First (cible Master Yi",
+     "1?Body",
+     "1:passe",
+     "0:joue Discipline (cible Astral Heron",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "vivant": [
+     0,
+     "Astral Heron"
+    ]
+   },
+   "coups": [
+    "0>joue Block (cible Astral Heron",
+    "~"
+   ]
+  }
+ },
+ {
+  "id": "runner",
+  "titre": "Ruin Runner",
+  "theme": "Connaître sa liste",
+  "enonce": "Prends Grove of the God-Willow sans perdre ton Astral Heron.",
+  "objectif": "Tu contrôles Grove of the God-Willow et ton Astral Heron est vivant à la fin de ton tour.",
+  "solution": "Block sur Mournful Witness (Tank), puis attaquer avec Witness et le Héron. Ruin Runner doit mettre ses dégâts sur Witness d'abord : 2 sur Witness, 5 sur le Héron qui survit.",
+  "lecon": "Ruin Runner ne peut pas être choisi par tes sorts : Falling Star et Back Off ne le touchent pas. Seul le combat le tue, et il vaut 7 en défense seul. Tank oblige l'adversaire à mettre ses dégâts sur cette unité en premier : c'est comme ça qu'on protège une grosse unité dans un combat.",
+  "ecart": "",
+  "position": {
+   "seed": 1,
+   "first": 0,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "hand": [
+      "Falling Star",
+      "Back Off",
+      "Block"
+     ],
+     "base": [
+      "Astral Heron",
+      "Mournful Witness"
+     ],
+     "runes": [
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Fury",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ],
+      [
+       "Calm",
+       false
+      ]
+     ]
+    },
+    {
+     "bfs": [
+      [],
+      [
+       "Ruin Runner"
+      ]
+     ]
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "0:joue Block (cible Mournful Witness",
+     "~",
+     "0:déplace Mournful Witness, Astral Heron vers Grove",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : attaquer sans Block",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Astral Heron vers Grove",
+     "~",
+     "1?Astral Heron",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : le Héron seul",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "vivant": [
+      0,
+      "Astral Heron"
+     ]
+    },
+    "coups": [
+     "0:déplace Astral Heron vers Grove",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "ctrl": [
+     1,
+     0
+    ],
+    "vivant": [
+     0,
+     "Astral Heron"
+    ]
+   },
+   "coups": [
+    "0:joue Block (cible Mournful Witness",
+    "~",
+    "0:déplace Mournful Witness, Astral Heron vers Grove",
+    "~"
+   ]
+  }
+ },
+ {
+  "id": "decree",
+  "titre": "Manche 2 : Decree of Focus",
+  "theme": "Sideboard",
+  "enonce": "Manche 2, Yi a sidé Decree of Focus. Prends Grove of the God-Willow sans perdre d'unité. Yi a une rune Calm ouverte, Decree of Focus et En Garde en main.",
+  "objectif": "Tu contrôles Grove of the God-Willow et tu n'as perdu aucune unité à la fin de ton tour.",
+  "solution": "Attaquer avec l'Astral Heron seul. Autre ligne : attaquer avec le Héron et Witness, puis utiliser le repli de la légende d'Akali pour ramener Witness en base avant les dégâts.",
+  "lecon": "Decree of Focus donne +4 à son unité en combat contre une unité Fury (Kai'Sa). Avec le Héron seul (Calm), son meilleur tour est En Garde : Rookie 2 + 2 + 2 = 6, le Héron (7) survit et le tue. Dès que Kai'Sa vient, le Rookie passe à 8. Avec Witness en plus, ses 6 dégâts tuent Witness, sauf si tu la sors du combat avec le repli de ta légende (gratuit, une fois par tour, pendant un showdown à ton tour).",
+  "ecart": "Mournful Witness n'est pas Empowered (le bac à sable ne pose pas cet état) : elle a 2 de puissance au lieu de 4. La solution et la leçon tiennent.",
+  "position": {
+   "seed": 1,
+   "first": 0,
+   "decks": [
+    "akali-g2",
+    "yi-bladesman_ekpilot_rq-singapore_3rd"
+   ],
+   "bf": [
+    "Sigil of the Storm",
+    "Grove of the God-Willow"
+   ],
+   "ai": [
+    null,
+    6
+   ],
+   "p": [
+    {
+     "base": [
+      "Astral Heron",
+      "Mournful Witness",
+      "Kai'Sa, Survivor"
+     ]
+    },
+    {
+     "hand": [
+      "Decree of Focus",
+      "En Garde"
+     ],
+     "bfs": [
+      [],
+      [
+       "Pit Rookie"
+      ]
+     ],
+     "runes": [
+      [
+       "Calm",
+       false
+      ]
+     ]
+    }
+   ]
+  },
+  "z": 0,
+  "verif": [
+   {
+    "nom": "solution : le Héron seul",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "unites": [
+      0,
+      3
+     ]
+    },
+    "coups": [
+     "0:déplace Astral Heron vers Grove",
+     "0:passe",
+     "1:joue En Garde (cible Pit Rookie)",
+     "~"
+    ]
+   },
+   {
+    "nom": "autre solution : Héron et Witness, repli de Witness",
+    "attendu": true,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "unites": [
+      0,
+      3
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Astral Heron vers Grove",
+     "0:passe",
+     "1:joue En Garde (cible Pit Rookie)",
+     "0>Retreat : Akali, Rogue Assassin (gratuit, épuise, cible Mournful Witness)",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : Héron et Witness sans repli",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "unites": [
+      0,
+      3
+     ]
+    },
+    "coups": [
+     "0:déplace Mournful Witness, Astral Heron vers Grove",
+     "0:passe",
+     "1:joue En Garde (cible Pit Rookie)",
+     "~",
+     "1?Mournful Witness",
+     "~"
+    ]
+   },
+   {
+    "nom": "piège : avec Kai'Sa",
+    "attendu": false,
+    "but": {
+     "ctrl": [
+      1,
+      0
+     ],
+     "unites": [
+      0,
+      3
+     ]
+    },
+    "coups": [
+     "0:déplace Kai'Sa, Survivor, Astral Heron vers Grove",
+     "0:passe",
+     "1:joue Decree of Focus (cible Pit Rookie",
+     "~",
+     "1?Kai'Sa",
+     "~"
+    ]
+   }
+  ],
+  "contre_ia": {
+   "but": {
+    "ctrl": [
+     1,
+     0
+    ],
+    "unites": [
+     0,
+     3
+    ]
+   },
+   "coups": [
+    "0:déplace Astral Heron vers Grove",
+    "~"
+   ]
+  }
+ }
+]

@@ -1,5 +1,5 @@
 //! Non-régression contre le moteur Python de référence (supprimé à la bascule) : chaque ligne de
-//! `data/golden.txt` (produit par `rust/diff/golden.sh` avec le moteur Python) donne une partie et le MD5 de son
+//! `data/golden.txt` (produit par `rust/diff/golden.sh` avec le moteur Python ; script supprimé, étiquette git `moteur-python-final`) donne une partie et le MD5 de son
 //! journal de trace. Le moteur Rust doit écrire exactement le même journal.
 //! Après une correction de règle, les seules parties dont le journal change sont refigées avec le moteur Rust, après
 //! comparaison ligne à ligne avec le moteur d'avant (`docs/wiki/pages/porte.md`). Refigées le 2026-11-24 : 11 parties

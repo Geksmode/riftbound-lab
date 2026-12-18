@@ -35,5 +35,5 @@ contre ~35 % terrain (non vérifié). L'IA a été modifiée quand elle donnait 
 mais il a été accepté parce qu'il rapprochait de la cible (biais noté au [[Retex étude Akali-LeBlanc]]).
 
 ## Ancien simulateur (périmé)
-`riftbound/sim/` : moteur simplifié, gardé pour l'historique. Ses conclusions sont fausses : voir
+`riftbound/sim/` : moteur simplifié, supprimé le 2026-12-18 (historique git, commit 4d88532). Ses conclusions sont fausses : voir
 [[Chiffres périmés]]. Règles d'usage des résultats : [[Méthode statistique]].

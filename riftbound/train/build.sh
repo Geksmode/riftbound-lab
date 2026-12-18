@@ -15,14 +15,49 @@ ENGINE=$(bash engine_id.sh)
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
 ENGINE="$ENGINE" python3 - <<'P'
-import os, json, subprocess
-s = open('src.html').read().replace('/*BASE_CSS*/', open('base.css').read()).replace('/*DA_CSS*/', open('da.css').read())
-s = s.replace('/*I18N_JS*/', open('i18n.js').read())   # version anglaise (i18n.js), dans la page même
+import os, re, json, subprocess
+def min_css(css):
+    """Minification légère du CSS : commentaires et espaces superflus, rien d'autre (chaînes et url() intactes)."""
+    out, i, n = [], 0, len(css)
+    while i < n:
+        c = css[i]
+        if css.startswith('/*', i):
+            j = css.find('*/', i + 2); i = n if j < 0 else j + 2; out.append(' ')
+        elif c in '"\'':
+            j = i + 1
+            while j < n and css[j] != c: j += 2 if css[j] == '\\' else 1
+            out.append(css[i:j + 1]); i = j + 1
+        elif css.startswith('url(', i):
+            j = css.find(')', i)
+            if css[i + 4:i + 5] in '"\'': out.append('url('); i += 4   # url("…") : la chaîne est traitée au tour suivant
+            else: out.append(css[i:j + 1]); i = j + 1
+        else:
+            out.append(c); i += 1
+    t = ''.join(out)
+    # espaces : seulement autour de { } ; , (jamais autour de : + - * / > ~ : sélecteurs descendants, calc(), plages)
+    parts = re.split(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|url\([^)"\']*\))', t)
+    for k in range(0, len(parts), 2):
+        x = re.sub(r'\s+', ' ', parts[k])
+        x = re.sub(r' ?([{};,]) ?', r'\1', x).replace(';}', '}')
+        parts[k] = x
+    return ''.join(parts).strip()
+S = '../web/shared/'
+rd = lambda f: open(f).read()
+s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css')))
+# français : amorce minimale (i18n-boot.js) ; en anglais elle charge i18n.js, copié à côté de la page (dictionnaire de 116 Ko)
+s = s.replace('/*I18N_JS*/', rd('i18n-boot.js'))
+s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*/', rd(S + 'cards.js'))
+# lecteur de replays : ses balises <script src="../web/shared/…"> sont remplacées par le code (page autonome)
+v = re.sub(r'<script src="\.\./web/shared/([\w.-]+)"></script>', lambda m: '<script>' + rd(S + m.group(1)) + '</script>', rd('../replays/viewer.html'))
+open('build/replays.html', 'w').write(v)
 commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip() or None
 s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=commit, engine=os.environ["ENGINE"])))
 open('build/train.html', 'w').write(s)
+# page des puzzles (../puzzles) : la liste, chaque puzzle ouvre sa position du bac à sable dans la table (#pos=)
+pz = json.dumps(json.load(open('../puzzles/puzzles.json')), ensure_ascii=False).replace('</', '<\\/')
+open('build/puzzles.html', 'w').write(open('../puzzles/puzzles.html').read().replace('/*PUZZLES_JSON*/[]', pz))
 P
-cp engine.worker.js $B/
+cp engine.worker.js i18n.js $B/
 # page « preuve » : chiffres lus dans le dépôt (scripts/preuve.py) ; les cartes, la page les demande au moteur
 cp preuve.html $B/
 python3 ../../scripts/preuve.py $B/preuve.json "$(git rev-parse --short=12 HEAD 2>/dev/null)" "$ENGINE" >/dev/null
@@ -33,6 +68,6 @@ cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
 mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
 # lecteur de replays servi à côté de la table (il lit img/index.json, déjà copié ci-dessus, et games/)
-cp $E/replays/viewer.html $B/replays.html
+# (build/replays.html est écrit par l'étape Python ci-dessus : modules partagés inlinés)
 mkdir -p $B/games && cp $E/replays/games/* $B/games/
 echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(stat -c %s $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"

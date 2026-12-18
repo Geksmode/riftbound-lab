@@ -24,7 +24,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use super::empreinte::repr_value;
-use super::exp_search::{agents, here, setup};
+use super::commun::args::{arg, arg_ou, procs};
+use super::commun::partie::jouer;
+use super::commun::resultats::{append_result, here};
+use super::commun::stats::{cluster, ratio_se};
+use super::exp_search::{agents, setup};
 use super::pool;
 use super::py::{self, Dump, PyVal};
 use crate::ai::{counters, evaluate, heur_choose, heur_mulligan, set_counters, settle_pass, Cfg, Ev, PolicyAgent};
@@ -221,7 +225,7 @@ pub fn replay(pre: &Game, cnt: (u32, u32), a: &Value, pid: usize, agent: Box<dyn
     set_counters(pre, cnt);
     let mut c = pre.clone_game();
     c.agents = crate::game::Agents(vec![agent.clone_box(), agent]);
-    c.ck.on = ckpt; // point de reprise pour une version avec ai.ask_sim (rescore)
+    let _ = ckpt; // ancien point de reprise d'ai.ask_sim (retiré le 2026-12-18)
     c.apply(a);
     if fizzle {
         let uid = a.list()[1].clone();
@@ -649,21 +653,6 @@ pub fn is_error(p: &Json) -> bool {
     p.g("regret").num().unwrap_or(0.0) >= REGRET
 }
 
-/// `ratio_se(per_game)` : taux (erreurs / positions) et écart-type par grappes
-pub fn ratio_se(per_game: &[(f64, f64)]) -> (f64, f64) {
-    let m: f64 = py::sum(per_game.iter().map(|x| x.1));
-    if m == 0.0 {
-        return (0.0, 0.0);
-    }
-    let r = py::sum(per_game.iter().map(|x| x.0)) / m;
-    let k = per_game.len() as f64;
-    if per_game.len() < 2 {
-        return (r, 0.0);
-    }
-    let v = k / (k - 1.0) * py::sum(per_game.iter().map(|(ei, mi)| (ei - r * mi).powi(2))) / m.powi(2);
-    (r, v.sqrt())
-}
-
 fn count_by(items: Vec<String>) -> Vec<(String, i64)> {
     let mut by: Vec<(String, i64)> = vec![];
     for k in items {
@@ -848,12 +837,7 @@ pub fn save(mut res: PyVal, games: &[Json], md5: &str) -> PyVal {
 }
 
 fn append_results(res: &PyVal) {
-    let f = banc_dir().join("results_banc.json");
-    let mut all = if f.exists() { py::load_file(&f).unwrap() } else { PyVal::List(vec![]) };
-    if let PyVal::List(v) = &mut all {
-        v.push(res.clone());
-    }
-    py::dump_file(&f, &all, Dump { indent: Some(1), ensure_ascii: false });
+    append_result(&banc_dir().join("results_banc.json"), res, Dump { indent: Some(1), ensure_ascii: false });
 }
 
 fn jl(x: &Json) -> String {
@@ -876,7 +860,7 @@ pub fn main(args: &[String]) -> i32 {
         "rejuge" => {
             // rejuger des parties déjà jouées (juge modifié) : rejouées d'après leur script, sans recherche
             let fg = std::path::PathBuf::from(&args[1]);
-            let procs: usize = args.get(2).map(|x| x.parse().unwrap()).unwrap_or(4);
+            let procs: usize = procs(args, 2, 4);
             let games: Vec<Json> = std::fs::read_to_string(&fg).unwrap().lines().filter(|l| !l.trim().is_empty()).map(|l| json::parse(l).unwrap()).collect();
             let fp = fg.with_file_name(fg.file_name().unwrap().to_string_lossy().replace("parties-", "pos-"));
             let mut kept: Vec<Json> = vec![];
@@ -926,7 +910,7 @@ pub fn main(args: &[String]) -> i32 {
         }
         "rejoue" => {
             let (fp, ver) = (&args[1], &args[2]);
-            let procs: usize = args.get(3).map(|x| x.parse().unwrap()).unwrap_or(4);
+            let procs: usize = procs(args, 3, 4);
             let only = args.get(4).map(|s| s.as_str()).filter(|s| *s == "play" || *s == "ask");
             let (pos, games) = load(std::slice::from_ref(fp));
             let t0 = Instant::now();
@@ -970,9 +954,9 @@ pub fn main(args: &[String]) -> i32 {
         }
         _ => {
             // gen <parties> <graine0> <mode> [version] [processus]
-            let (n, seed0, mode): (i64, i64, String) = (args[1].parse().unwrap(), args[2].parse().unwrap(), args[3].clone());
+            let (n, seed0, mode): (i64, i64, String) = (arg(args, 1, "parties"), arg(args, 2, "graine0"), args[3].clone());
             let ver = args.get(4).cloned().unwrap_or_else(|| "turn".into());
-            let procs: usize = args.get(5).map(|x| x.parse().unwrap()).unwrap_or(4);
+            let procs: usize = procs(args, 5, 4);
             let dd = banc_dir().join("data");
             std::fs::create_dir_all(&dd).ok();
             let (fp, fg) = (dd.join(format!("pos-{seed0}.jsonl")), dd.join(format!("parties-{seed0}.jsonl")));
@@ -1145,17 +1129,7 @@ pub fn playout(game: &Json, pre: &Game, cnt: (u32, u32), action: &Value, st: Opt
         .collect();
     c.agents = crate::game::Agents(ags);
     c.apply(action);
-    for _ in 0..6000 {
-        let Some(d) = c.advance(false) else { break };
-        let ph = c.agents[d.player].clone_box();
-        let mut a = std::mem::replace(&mut c.agents[d.player], ph);
-        let r = a.decide(&mut c, &d);
-        c.agents[d.player] = a;
-        match r {
-            Ok(act) => c.apply(&act),
-            Err(_) => break,
-        }
-    }
+    jouer(&mut c, 6000, |_, _| true, |_, _, _| {});
     let hit = st_arc.lock().unwrap().hit.clone();
     (c.winner, hit)
 }
@@ -1205,26 +1179,13 @@ pub fn cout_job(game: &Json, p: &Json, k: i64, ver: &str) -> Json {
     }
 }
 
-/// `cluster(per_game)` : moyenne des écarts par erreur et écart-type par grappes de parties
-pub fn cluster(per_game: &[Vec<f64>]) -> (f64, f64) {
-    let xs: Vec<f64> = per_game.iter().flatten().copied().collect();
-    let n = xs.len();
-    if n < 2 {
-        return (xs.first().copied().unwrap_or(0.0), 0.0);
-    }
-    let m = py::sum(xs.iter().copied()) / n as f64;
-    let k = per_game.len() as f64;
-    let v = k / (k - 1.0) * py::sum(per_game.iter().map(|g| (py::sum(g.iter().copied()) - m * g.len() as f64).powi(2))) / (n as f64).powi(2);
-    (m, v.sqrt())
-}
-
 /// `main(args)` de `cout.py`
 pub fn cout_main(args: &[String]) -> i32 {
     let fp = std::path::PathBuf::from(&args[0]);
-    let kk: i64 = args.get(1).map(|x| x.parse().unwrap()).unwrap_or(16);
+    let kk: i64 = arg_ou(args, 1, "kk", 16);
     let ver = args.get(2).cloned().unwrap_or_else(|| "sh".into());
-    let procs: usize = args.get(3).map(|x| x.parse().unwrap()).unwrap_or(4);
-    let thr: f64 = args.get(4).map(|x| x.parse().unwrap()).unwrap_or(REGRET);
+    let procs: usize = procs(args, 3, 4);
+    let thr: f64 = arg_ou(args, 4, "thr", REGRET);
     let (pos, games) = load(&[fp.display().to_string()]);
     let errs: Vec<&Json> = pos
         .iter()

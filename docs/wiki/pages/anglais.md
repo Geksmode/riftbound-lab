@@ -12,8 +12,8 @@ Demande de l'utilisateur (2026-10-17) : « fait une version anglaise de l'app »
   est gardée comme d'habitude). Par défaut : français.
 
 ## Comment c'est fait
-- **Page** : `src.html` reste écrit en français (aucune réécriture des 3 500 lignes). `train/i18n.js`, inséré dans la
-  page par `build.sh` (`/*I18N_JS*/`), traduit le texte au moment où il entre dans la page : nœuds texte et attributs
+- **Page** : `src.html` reste écrit en français (aucune réécriture des 3 500 lignes). `train/i18n.js` (dictionnaire, servi à côté de la page et chargé
+  seulement en anglais par l'amorce `train/i18n-boot.js`, inlinée par `build.sh` à `/*I18N_JS*/` ; en français `I18N` est minimal), traduit le texte au moment où il entre dans la page : nœuds texte et attributs
   `title`, `aria-label`, `placeholder`, `label`, juste après chaque `innerHTML` / `textContent` /
   `insertAdjacentHTML` (avant les mesures de mise en page), plus un `MutationObserver` pour le reste ; `confirm()`
   aussi. Dictionnaire `D` (`${}` = partie variable, elle-même traduite) et motifs `P` pour les textes assemblés.

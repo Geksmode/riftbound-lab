@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::cards::{impl_of, registry, Impl};
 use crate::pyrandom::PyRandom;
-use crate::spec::{equip_bonus, spec, ugear_specs, Spec, VICTORY};
+use crate::spec::{equip_bonus, spec, Spec, VICTORY};
 use crate::value::{is_bf, Loc, Map, Value};
 
 /// Fin de partie (exception `GameOver` de Python) : remonte jusqu'à `advance` / `apply`.
@@ -542,7 +542,6 @@ pub struct Game {
     pub finalized: [Vec<String>; 2],
     pub spells_played: [i64; 2],
     pub stats: Counter,
-    pub history: Vec<Value>,
     pub dep_guard: BTreeSet<u32>,
     pub resolving: Option<ItemId>,
     /// légende dont le texte s'exécute (déclenchement, capacité, item qu'elle a mis sur la chaîne) : `cur_leg`
@@ -557,30 +556,12 @@ pub struct Game {
     pub effects_gone: Vec<Effect>,
     /// partie jouée par l'humain (train.Human) : `getattr(s, "every_choice", False)`
     pub every_choice: bool,
-    /// point de reprise de la partie réelle (`checkpoint`, `_ckpt`, `_asklog`, ai.ask_sim) : jamais copié
-    pub ck: Checkpoint,
     /// partie de la table d'entraînement (`train.TGame`) : journal dans la langue de la table, pioches notées, cartes
     /// vues, combats gagnés. None hors de la table et dans les copies (`clone_game`).
-    pub tg: Option<Box<crate::train::TableExt>>,
+    pub tg: Option<Box<crate::observateurs::TableExt>>,
     /// partie enregistrée pour les replays (`replay.RecGame` : une image de l'état à chaque ligne du journal). None
     /// hors de l'enregistreur et dans les copies (`clone_game`).
-    pub rec: Option<Box<crate::replay_rec::RecExt>>,
-}
-
-/// Point de reprise (2026-10-28, ai.ask_sim) : quand `on` est vrai (posé par l'IA sur la partie réelle), `apply` garde
-/// une copie de l'état d'avant le coup (`ckpt` : partie, `Obj._n`, `Item._n`, action) et `ask` note chaque réponse
-/// donnée depuis (`asklog`). Jamais copié (`_game_copy`) : la copie d'une partie en a un vide.
-#[derive(Default)]
-pub struct Checkpoint {
-    pub on: bool,
-    pub ckpt: Option<Box<(Game, u32, u32, Value)>>,
-    pub asklog: Vec<crate::ai::AskLog>,
-}
-
-impl Clone for Checkpoint {
-    fn clone(&self) -> Self {
-        Checkpoint::default()
-    }
+    pub rec: Option<Box<crate::observateurs::RecExt>>,
 }
 
 /// Paquet d'un joueur : `dict(legend, champion, main, runes, battlefield)`.
@@ -646,7 +627,6 @@ impl Game {
             finalized: [vec![], vec![]],
             spells_played: [0, 0],
             stats: Counter::default(),
-            history: vec![],
             dep_guard: BTreeSet::new(),
             resolving: None,
             leg_ctx: None,
@@ -657,7 +637,6 @@ impl Game {
             hist: Hist::default(),
             effects_gone: vec![],
             every_choice: false,
-            ck: Checkpoint::default(),
             tg: None,
             rec: None,
         };
@@ -866,7 +845,7 @@ impl Game {
     pub fn spec(&self, o: O) -> &'static Spec {
         let n = self.cname(o);
         if self.o(o).ugear {
-            return &ugear_specs()[n];
+            return crate::spec::ugear_spec(n);
         }
         spec(n)
     }
@@ -892,13 +871,13 @@ impl Game {
             let m = msg();
             if self.tg.is_some() {
                 // TGame.log : la ligne traduite va dans le journal de la table
-                crate::train::tg_log(self, &m);
+                (crate::observateurs::table().log)(self, &m);
                 return;
             }
             self.lines.push(format!("[T{} P{}] {}", self.turn_no, self.tp, m));
             if self.rec.is_some() {
                 // RecGame.log : une image de l'état
-                crate::replay_rec::rec_log(self, &m);
+                (crate::observateurs::rec())(self, &m);
             }
         }
     }
@@ -1004,6 +983,12 @@ impl Game {
         self.log(|| format!("  the {name} battlefield token is added to the board"));
         self.emit("bf_added", crate::map! { bf = idx, name = name })?;
         Ok(idx)
+    }
+
+    /// Copie des effets actifs d'un `kind` donné, dans l'ordre (2026-12-18) : à la place de `effects.clone()` quand la
+    /// boucle ne fait rien des autres (même instantané, mêmes appels, sans copier toute la liste).
+    pub fn effects_kind(&self, kind: &str) -> Vec<Effect> {
+        self.effects.iter().filter(|e| e.d.get("kind").and_then(|v| v.opt_str()) == Some(kind)).cloned().collect()
     }
 
     /// `impl(obj)`
@@ -1203,9 +1188,12 @@ impl Game {
                 }
             }
         }
-        for l in self.all_legends() {
-            if names.contains(self.cname(l)) {
-                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+        for pid in 0..self.p.len() {
+            let pl = &self.p[pid];
+            for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
+                if names.contains(self.cname(l)) {
+                    out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+                }
             }
         }
         for b in &self.bfs {
@@ -1315,19 +1303,25 @@ impl Game {
         if names.is_empty() {
             return out;
         }
+        // une seule recherche par objet : `names` = les Impl qui ont aura_kw ou aura_might (Registry::card)
+        let aura = |im: &Impl| !im.aura_kw.is_none() || !im.aura_might.is_none();
         for &x in &self.board {
-            if names.contains(self.cname(x)) {
-                out.push((Value::Obj(x), self.impl_o(x).unwrap()));
+            if let Some(im) = self.impl_o(x).filter(|im| aura(im)) {
+                out.push((Value::Obj(x), im));
             }
         }
-        for l in self.all_legends() {
-            if names.contains(self.cname(l)) {
-                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+        // `all_legends()` sans allouer : joueur 0 puis joueur 1, légende puis légendes ajoutées
+        for pid in 0..self.p.len() {
+            let pl = &self.p[pid];
+            for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
+                if let Some(im) = self.impl_o(l).filter(|im| aura(im)) {
+                    out.push((Value::Obj(l), im));
+                }
             }
         }
         for b in &self.bfs {
-            if names.contains(&b.name) {
-                out.push((Value::Int(b.idx as i64), self.impl_n(&b.name).unwrap()));
+            if let Some(im) = self.impl_n(&b.name).filter(|im| aura(im)) {
+                out.push((Value::Int(b.idx as i64), im));
             }
         }
         out
@@ -1788,7 +1782,7 @@ impl Game {
             let new: Vec<O> = self.p[pid].hand.iter().copied().filter(|c| !before.contains(c)).collect();
             if !new.is_empty() && self.logging && self.stage != "setup" {
                 if self.tg.is_some() {
-                    crate::train::tg_draw(self, pid, new[0]);
+                    (crate::observateurs::table().draw)(self, pid, new[0]);
                 } else {
                     let (n, u) = (self.cname(new[0]).to_string(), self.o(new[0]).uid);
                     self.log(|| format!("  P{pid} draws {n}#{u}"));

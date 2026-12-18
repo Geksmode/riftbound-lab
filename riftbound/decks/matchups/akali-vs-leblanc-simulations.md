@@ -6,7 +6,7 @@
 > et jouer autour de Vi ne coûte pas 9 points. Gardé pour l'historique.
 
 
-Rédigé le 2026-10-02. Simulateur et scripts : `riftbound/sim/` (voir `sim/README.md`). Résultats bruts : `sim/results.json`, `sim/swaps.json`, `sim/final_results.json`. Exemples de parties commentables : `sim/logs/`.
+Rédigé le 2026-10-02. Simulateur et scripts : `riftbound/sim/`, supprimé le 2026-12-18 (à relire dans l'historique git, commit 4d88532). Résultats bruts : `sim/results.json`, `sim/swaps.json`, `sim/final_results.json`. Exemples de parties commentables : `sim/logs/`.
 
 ## En bref
 - Dans le simulateur, la liste Akali « Wuhan top 8 » gagne **31-32 %** contre la liste LeBlanc gagnante de l'IQ #5. Le chiffre réel trouvé en ligne est de 35 %, donc le modèle est dans le bon ordre de grandeur (l'IA joue un peu moins bien qu'un humain).

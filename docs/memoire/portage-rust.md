@@ -103,7 +103,7 @@ scripts Python qui ne jouent pas de parties (`scripts/wiki_lint.py`, `riftbound/
   `curate_replays` (enregistreur de replays `replay_rec.rs` : fichiers identiques au Python, hors ordre des clés de
   `cards`), `train_games` / `bilan_parties`, `banc` / `banc_cout` / `banc_humain`, `combats_parties` (sonde `probe.rs`),
   `texel_gen` / `texel_fit` / `texel_test`. Comparés au Python sur les mêmes graines ou fichiers : sorties identiques.
-  Non portés : `exp_temps.mjs` (Pyodide), `riftbound/sim/*.py` (simulateur à part, n'importe pas le moteur), moteurs
+  Non portés : `exp_temps.mjs` (Pyodide), `riftbound/sim/*.py` (simulateur à part, supprimé le 2026-12-18 ; historique git), moteurs
   Python figés de `train_games --frozen` et de `combats_parties` (copies de Python). Écart de fidélité corrigé dans
   `ai.rs` : `sum()` de Python 3.12+ compense les erreurs d'arrondi (Neumaier), pas l'addition naïve de Rust (`evaluate`,
   moyenne de la recherche du tour) : `fsum`. Bug connu, hérité de Python : graine 4200002 du mode `miroir` d'`exp_search`
@@ -136,3 +136,4 @@ scripts Python qui ne jouent pas de parties (`scripts/wiki_lint.py`, `riftbound/
 - 2026-11-23 : contrat, crate créée ; hasard identique à CPython (442 tirages) ; base de cartes identique (1111
   entrées) ; `game.py` entier porté (`rust/src/game*.rs`, compile sans avertissement, pas encore jouable :
   `actions.py`, aides de `cards.py`, modules de cartes, IA restent à porter).
+- 2026-12-18 : `rust/diff/` (trace.py, table.py, golden.sh, serie*.sh) et `rust/tests/gen_helpers.py`, `gen_spec.py` supprimés (ils importaient le moteur Python) ; les données qu'ils ont produites (`rust/tests/data/`) restent la référence. Les relire : étiquette git `moteur-python-final`.

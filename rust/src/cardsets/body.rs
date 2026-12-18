@@ -17,6 +17,9 @@
 use std::cmp::Ordering;
 
 use crate::actions::{attach, deflect_reqs, full_choices, play_card, total_cost};
+use super::common::combinations_idx as combinations;
+use super::common::ctrl;
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, cap, empower_ability, enemies, flow_cost, friends, impl_empower, impl_equip, item_by_id,
@@ -45,10 +48,6 @@ fn new(name: &str) -> Impl {
     Impl { module: Some("body"), ..Impl::new(name) }
 }
 
-fn turn() -> Value {
-    Value::from("turn")
-}
-
 /// tuple d'uids `(u1, u2...)`
 fn tup(uids: &[u32]) -> Value {
     Value::Tuple(uids.iter().map(|&u| Value::from(u)).collect())
@@ -75,10 +74,6 @@ fn in_units(info: &Map, o: O) -> bool {
 /// `g.units(pid, loc)` de Python avec un emplacement qui peut valoir None (aucune unité n'a l'emplacement None).
 fn units_at(g: &Game, pid: Option<usize>, loc: Option<Loc>) -> Vec<O> {
     g.units(pid, None).into_iter().filter(|&u| g.o(u).loc == loc).collect()
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 /// `g.obj(it.src)`
@@ -142,29 +137,6 @@ fn de_dp(de: i64, dp: i64) -> Value {
 /// `(e, reqs)` d'un `extra_cost_fn`
 fn e_reqs(e: i64, reqs: &[Req]) -> Value {
     Value::Tuple(vec![e.into(), reqs_to_value(reqs)])
-}
-
-/// `itertools.combinations(range(n), k)` (ordre lexicographique des indices)
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        while i > 0 && idx[i - 1] == i - 1 + n - k {
-            i -= 1;
-        }
-        if i == 0 {
-            return out;
-        }
-        idx[i - 1] += 1;
-        for j in i..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 /// dict d'un effet de `g.effects`, clés dans l'ordre de Python (`fn` est un mot réservé de Rust)

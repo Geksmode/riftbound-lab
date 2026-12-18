@@ -4,6 +4,12 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, spell_variants, total_cost};
+use super::common::combinations_idx as combinations;
+use super::common::ctrl;
+use super::common::turn;
+use super::common::mk;
+use super::common::maps_v;
+use super::common::{kw, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
@@ -20,28 +26,8 @@ use crate::value::{is_bf, Loc, Map, Value};
 const MODULE: &str = "cardsets.fury";
 
 // ====================================================================== petites aides privées de traduction
-fn mk(pairs: Vec<(&str, Value)>) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, v);
-    }
-    m
-}
-
-fn turn() -> Value {
-    Value::from("turn")
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
-}
-
 fn ov(v: &[O]) -> Vec<Value> {
     v.iter().map(|&o| Value::Obj(o)).collect()
-}
-
-fn maps_v(v: Vec<Map>) -> Value {
-    Value::List(v.into_iter().map(Value::Map).collect())
 }
 
 fn maps_of(v: &Value) -> Vec<Map> {
@@ -123,30 +109,6 @@ fn stats_has(g: &Game, key: &str) -> bool {
 fn cval(g: &Game, c: O) -> i64 {
     let s = g.spec(c);
     s.e as i64 + 2 * s.p as i64
-}
-
-/// `itertools.combinations(range(n), k)` (ordre lexicographique)
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        while i > 0 && idx[i - 1] == i - 1 + n - k {
-            i -= 1;
-        }
-        if i == 0 {
-            return out;
-        }
-        let i = i - 1;
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 // ====================================================================== private helpers
@@ -3132,18 +3094,6 @@ fn src_obj(v: &Value) -> O {
 fn reg(r: &mut Registry, mut im: Impl) {
     im.module = Some(MODULE);
     r.card(im);
-}
-
-fn kw(pairs: &[(&str, i64)]) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, *v);
-    }
-    m
-}
-
-fn preds(ps: Vec<Value>) -> Value {
-    Value::List(ps)
 }
 
 /// `pub fn register` : les cartes de fury.py, dans le même ordre.

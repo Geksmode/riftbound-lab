@@ -1,0 +1,61 @@
+//! Niveaux 1 à 8 de l'IA de la table (`LEVEL_TABLE`, `level_opts`).
+#[allow(unused_imports)]
+use super::*;
+
+/// Nombre de niveaux de l'IA de la table (1 = le plus faible, `LEVELS` = le plus fort).
+pub const LEVELS: i64 = 8;
+
+/// Niveau 1 à 8 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash » ; 9 et 10
+/// supprimés le 2026-12-10 à sa demande, sans test de plus : niv9 sans simulation contre niv8, 51,9 % ± 3,1 sur 80
+/// paires, on ne sait pas s'il était plus fort ; niv10 jamais mesuré dans cette configuration) :
+/// (probabilité d'un coup au hasard, mondes tirés, largeur du faisceau, mondes hors « main »). Niveaux 1 à 5 : l'IA du
+/// niveau 6 qui se trompe de moins en moins ; 6, 7, 8 = anciens Normal, Fort, Très fort.
+/// Mesures : `docs/memoire/ia-niveaux.md`.
+pub const LEVEL_TABLE: [(f64, usize, usize, usize); 8] = [
+    (0.70, 1, 0, 0),
+    (0.50, 1, 0, 0),
+    (0.35, 1, 0, 0),
+    (0.20, 1, 0, 0),
+    (0.08, 1, 0, 0),
+    (0.0, 1, 0, 0),
+    (0.0, 3, 0, 0),
+    (0.0, 6, 6, 3),
+];
+
+/// Réglages de l'IA de la table au niveau `level` (borné à 1..=LEVELS) : recherche du tour entier, réglages de
+/// réalisme de la table (`ambush`, `tie_react`, règle 10) et ligne de `LEVEL_TABLE`.
+pub fn level_opts(level: i64) -> SearchOpts {
+    let (wild, n, w, rn) = LEVEL_TABLE[(level.clamp(1, LEVELS) - 1) as usize];
+    let mut c = Cfg::new();
+    c.set("ambush", CfgV::Num(0.5));
+    c.set("tie_react", CfgV::Num(1.0));
+    if w > 0 {
+        c.set("turn_w", CfgV::Num(w as f64));
+        c.set("react_n", CfgV::Num(rn as f64));
+    }
+    if wild > 0.0 {
+        c.set("wild", CfgV::Num(wild));
+    }
+    // Règles tirées des VOD de joueurs humains (`vod.rs`, règle 10) : non-infériorité gardée deux fois au niveau 8
+    // (graines 9300000 et 9400000, `docs/wiki/pages/vod-humains.md`). `vod_sab` reste éteinte (trop rare).
+    for k in ["vod_dk", "vod_nu", "vod_moteur", "vod_sc", "vod_lache"] {
+        c.set(k, CfgV::Num(1.0));
+    }
+    // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
+    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8 ; « niv8@h=0 » garde
+    // l'essai sans simulation (`docs/wiki/pages/ia-apprentissage.md`).
+    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, ..SearchOpts::default() }
+}
+
+/// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le
+/// nombre de mondes (1 Normal, 3 Fort, 6 Très fort) = niveaux 6, 7, 8 ; 0 reste l'IA du tutoriel.
+pub fn level_from_saved(level: i64, scale10: bool) -> i64 {
+    if scale10 || level == 0 {
+        return level;
+    }
+    match level {
+        3 => 7,
+        6 => 8,
+        _ => 6,
+    }
+}

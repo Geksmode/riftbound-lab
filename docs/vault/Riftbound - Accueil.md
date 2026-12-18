@@ -22,7 +22,7 @@ Tout ce que le projet Riftbound LAB a appris jusqu'au 2026-10-02. Les chiffres d
 - [[Akali Heron (Gorica)]] : **ma liste**, et son plan de side contre LeBlanc
 - [[LeBlanc, Deceiver]] : comment elle gagne, sa liste type
 - [[Akali vs LeBlanc]] : le matchup, ce qui est mesuré et ce qui ne l'est pas
-- [[Akali vs Yi Bladesman]] : fiche de jeu (texte des cartes, non mesuré) et puzzles https://claude.ai/artifact/Ds4TSVoR6tcNRbQKBKYpcP
+- [[Akali vs Yi Bladesman]] : fiche de jeu (texte des cartes, non mesuré) et puzzles (table, menu « Puzzles Akali – Yi », vrai moteur depuis le 2026-12-18)
 - [[Carnet de parties]] : une entrée par vraie partie, pour trouver les erreurs récurrentes
 
 ## Simulation et méthode

@@ -169,8 +169,23 @@ pub fn specs() -> &'static BTreeMap<String, Spec> {
     S.get_or_init(build)
 }
 
+/// Index de recherche par nom (`nommap`) : même résultat que `specs().get`, sans comparaisons de chaînes.
+fn spec_index() -> &'static crate::nommap::NomIndex<&'static Spec> {
+    static I: OnceLock<crate::nommap::NomIndex<&'static Spec>> = OnceLock::new();
+    I.get_or_init(|| crate::nommap::NomIndex::new(specs().iter().map(|(k, v)| (k.as_str(), v))))
+}
+
 pub fn spec(name: &str) -> &'static Spec {
-    specs().get(name).unwrap_or_else(|| panic!("carte inconnue : {name}"))
+    spec_index().get(name).copied().unwrap_or_else(|| panic!("carte inconnue : {name}"))
+}
+
+/// `&ugear_specs()[name]` par l'index rapide.
+pub fn ugear_spec(name: &str) -> &'static Spec {
+    static I: OnceLock<crate::nommap::NomIndex<&'static Spec>> = OnceLock::new();
+    I.get_or_init(|| crate::nommap::NomIndex::new(ugear_specs().iter().map(|(k, v)| (k.as_str(), v))))
+        .get(name)
+        .copied()
+        .unwrap_or_else(|| panic!("carte inconnue : {name}"))
 }
 
 /// Spec d'une unit gear (`Obj.spec` quand `ugear`) : une Unit dont la Might vaut son coût en énergie.

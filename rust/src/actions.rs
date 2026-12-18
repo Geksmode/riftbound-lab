@@ -166,7 +166,7 @@ pub fn card_kw(g: &mut Game, pid: usize, card: O, kw: &str, src: Option<&str>) -
             return Ok(true);
         }
     }
-    for ef in g.effects.clone() {
+    for ef in g.effects_kind("card_kw") {
         if ef.d.g("kind").opt_str() == Some("card_kw")
             && ef.d.g("pid") == Value::from(pid)
             && ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), card.into(), kw.into(), src.into()])?.truthy()
@@ -639,7 +639,7 @@ pub fn loc_allowed(g: &mut Game, pid: usize, card: O, loc: Loc) -> Res<bool> {
             return Ok(false);
         }
     }
-    for ef in g.effects.clone() {
+    for ef in g.effects_kind("loc_veto") {
         if ef.d.g("kind").opt_str() == Some("loc_veto")
             && ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), pid.into(), card.into(), loc_v(loc)])?.truthy()
         {
@@ -693,7 +693,7 @@ pub fn unit_locations_extra(g: &mut Game, pid: usize, card: O, src: &str, closed
                 }
             }
         }
-        for ef in g.effects.clone() {
+        for ef in g.effects_kind("aura_locs") {
             // Last Caress : « The next unit you play this turn can be played to any battlefield. »
             if ef.d.g("kind").opt_str() == Some("aura_locs") && ef.d.g("pid") == Value::from(pid) {
                 let r = ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), card.into(), closed_or_focus.into()])?;
@@ -736,7 +736,7 @@ pub fn play_forbidden(g: &mut Game, pid: usize, card: O, src: &str) -> Res<bool>
             return Ok(true);
         }
     }
-    for ef in g.effects.clone() {
+    for ef in g.effects_kind("no_play") {
         if ef.d.g("kind").opt_str() == Some("no_play")
             && ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), pid.into(), card.into(), src.into()])?.truthy()
         {
@@ -881,7 +881,7 @@ fn card_choices_inner(
     }
     if !g.effects.is_empty() {
         // permissions de jeu créées par des effets (kind 'play_perm' : Jayce, Man of Progress), consommées par play_card
-        for ef in g.effects.clone() {
+        for ef in g.effects_kind("play_perm") {
             if ef.d.g("kind").opt_str() == Some("play_perm")
                 && ef.d.g("pid") == Value::from(pid)
                 && ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), card.into(), src.into()])?.truthy()
@@ -1816,7 +1816,7 @@ pub fn others_enter_ready(g: &mut Game, pid: usize, card: O) -> Res<bool> {
             return Ok(true);
         }
     }
-    for ef in g.effects.clone() {
+    for ef in g.effects_kind("enter_ready") {
         if ef.d.g("kind").opt_str() == Some("enter_ready")
             && ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), pid.into(), card.into()])?.truthy()
         {

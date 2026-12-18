@@ -17,6 +17,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
+use super::commun::args::arg_ou;
 use super::exp::play_with;
 use super::pool;
 use super::py::{self, Dump, PyVal};
@@ -174,7 +175,7 @@ pub fn paired(r1: &PyVal, r2: &PyVal) -> Option<(f64, f64, usize)> {
 pub fn main(a: &[String]) -> i32 {
     let h = here();
     let agenda = a.first().map(PathBuf::from).unwrap_or_else(|| h.join("agenda.json"));
-    let budget: f64 = a.get(1).map(|x| x.parse().expect("budget")).unwrap_or(3000.0);
+    let budget: f64 = arg_ou(a, 1, "budget", 3000.0);
     let resume: i64 = std::env::var("RB_RESUME").ok().and_then(|x| x.parse().ok()).unwrap_or(0);
     let state_f = h.join("state.json");
     let jobs = match py::load_file(&agenda) {

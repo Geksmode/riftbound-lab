@@ -17,6 +17,7 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::actions::{attach, card_kw};
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, all_units, friends, make_token, may_pay, p_friend_v, p_gear_v, trig_target, value, AbilityArgs, Cost,
@@ -77,10 +78,6 @@ fn here(b: usize) -> Value {
 
 fn is_type(g: &Game, o: O, t: &str) -> bool {
     g.spec(o).type_ == t
-}
-
-fn turn() -> Value {
-    Value::from("turn")
 }
 
 fn card(r: &mut Registry, im: Impl) {

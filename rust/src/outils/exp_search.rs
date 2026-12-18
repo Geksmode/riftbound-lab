@@ -17,11 +17,13 @@
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use super::commun::args::{arg, procs};
+use super::commun::resultats::{dump_compact, ms_per_decision, temps_ab, z_score};
+use super::commun::stats::mean_se_paires;
 use super::pool;
 use super::py::{self, PyVal};
 use crate::ai::{Cfg, CfgV, SearchOpts};
 use crate::game::{Agent, Decision, Game, Res, O};
-use crate::json::Json;
 use crate::plans::{plan_agent, plans, NoPlan, Plan};
 use crate::pyrandom::PyRandom;
 use crate::train::TDeck;
@@ -37,14 +39,8 @@ pub const VERSIONS: [(&str, &str, usize, f64); 6] = [
     ("sh05", "sh", 1, 0.5),   // budget ≈ 1,5 × old
 ];
 
-/// Dossier des scripts Python (`HERE` : `riftbound/engine`), où sont lus et écrits les `results*.json`.
-/// `RB_OUT_DIR` le remplace (essais sans toucher aux fichiers du dépôt).
-pub fn here() -> std::path::PathBuf {
-    match std::env::var("RB_OUT_DIR") {
-        Ok(d) if !d.is_empty() => d.into(),
-        _ => std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../riftbound/engine"),
-    }
-}
+pub use super::commun::resultats::{append_result, here, pct, sc};
+pub use super::commun::decks::rdeck;
 
 /// `_defaults()` : clés des decks par défaut de chaque légende, triées.
 pub fn defaults() -> &'static Vec<String> {
@@ -135,82 +131,6 @@ pub struct Setup {
     pub decks: [TDeck; 2],
     pub plans: [Arc<dyn Plan>; 2],
     pub first: usize,
-}
-
-/// `rdeck(rng)` d'`exp_general.py` : deck légal au hasard (même procédé que train/t_rand.py).
-pub fn rdeck(rng: &mut PyRandom) -> TDeck {
-    struct Cat {
-        cards: Vec<Json>,
-        leg: Vec<usize>,
-        bfs: Vec<String>,
-    }
-    static C: std::sync::OnceLock<Cat> = std::sync::OnceLock::new();
-    let cat = C.get_or_init(|| {
-        let j = crate::json::parse(&crate::train::catalog()).expect("catalogue illisible");
-        let cards = j.g("cards").arr().to_vec();
-        let leg = (0..cards.len()).filter(|&i| cards[i].g("t").str() == Some("Legend") && cards[i].g("m").truthy()).collect();
-        let mut bfs: Vec<String> = cards
-            .iter()
-            .filter(|c| c.g("t").str() == Some("Battlefield") && c.g("m").truthy() && !c.g("ban").truthy())
-            .map(|c| c.g("n").str().unwrap().to_string())
-            .collect();
-        bfs.sort();
-        Cat { cards, leg, bfs }
-    });
-    let strs = |j: &Json| -> Vec<String> { j.arr().iter().map(|x| x.str().unwrap_or("").to_string()).collect() };
-    for _ in 0..50 {
-        let lg = &cat.cards[*rng.choice(&cat.leg)];
-        let dom = strs(lg.g("d"));
-        let ltg = strs(lg.g("tg"));
-        let within = |c: &Json| strs(c.g("d")).iter().all(|x| dom.contains(x));
-        let ch: Vec<&Json> = cat
-            .cards
-            .iter()
-            .filter(|c| {
-                c.g("t").str() == Some("Unit")
-                    && c.g("s").str() == Some("Champion")
-                    && c.g("m").truthy()
-                    && strs(c.g("tg")).iter().any(|t| ltg.contains(t))
-                    && within(c)
-            })
-            .collect();
-        let pool: Vec<String> = cat
-            .cards
-            .iter()
-            .filter(|c| {
-                matches!(c.g("t").str(), Some("Unit" | "Spell" | "Gear"))
-                    && c.g("m").truthy()
-                    && within(c)
-                    && !matches!(c.g("s").str(), Some("Champion" | "Signature"))
-                    && !c.g("ban").truthy()
-                    && !c.g("tx").str().unwrap_or("").contains("Unique")
-            })
-            .map(|c| c.g("n").str().unwrap().to_string())
-            .collect();
-        if ch.is_empty() || pool.len() < 14 {
-            continue;
-        }
-        let mut main: Vec<String> = vec![];
-        while main.len() < 39 {
-            let n = rng.choice(&pool).clone();
-            if main.iter().filter(|x| **x == n).count() < 3 {
-                main.push(n);
-            }
-        }
-        let champ = rng.choice(&ch).g("n").str().unwrap().to_string();
-        let r0 = format!("{} Rune", dom[0]);
-        let r1 = format!("{} Rune", dom[dom.len() - 1]);
-        let runes: Vec<String> = std::iter::repeat_n(r0, 6).chain(std::iter::repeat_n(r1, 6)).collect();
-        let bfs = rng.sample(&cat.bfs, 3);
-        let d = crate::jo! {
-            "name" => "r", "legend" => lg.g("n").str().unwrap().to_string(), "champion" => champ, "main" => main,
-            "runes" => runes, "battlefields" => bfs,
-        };
-        if !crate::train::validate(&d).iter().any(|x| !x.starts_with('⚠')) {
-            return crate::train::deck_arg(&d, crate::train::leblanc).expect("deck validé");
-        }
-    }
-    panic!("RuntimeError: pas de deck")
 }
 
 /// `setup(seed, mode)` : mêmes decks et premier joueur pour les deux parties d'une paire.
@@ -362,23 +282,11 @@ pub struct Pair {
     pub t_b: Vec<f64>,
 }
 
-/// `sc(w, me)`
-pub fn sc(w: Option<i64>, me: i64) -> f64 {
-    match w {
-        None | Some(-1) => 0.5,
-        Some(x) if x == me => 1.0,
-        _ => 0.0,
-    }
-}
-
 /// `pair((gs, va, vb, mode))` : Err(message) si une partie lève une exception (panique).
 pub fn pair(gs: i64, va: &str, vb: &str, mode: &str) -> Result<Pair, String> {
     let (p1, p2) = pool::attempt(|| (play(gs, mode, va, vb), play(gs, mode, vb, va)))?;
     let (a1, a2) = (sc(p1.w, 0), sc(p2.w, 1));
-    let mut t_a = p1.tm[0].clone();
-    t_a.extend(p2.tm[1].iter());
-    let mut t_b = p1.tm[1].clone();
-    t_b.extend(p2.tm[0].iter());
+    let (t_a, t_b) = temps_ab(&p1.tm, &p2.tm);
     Ok(Pair {
         seed: gs,
         legends: p1.legends,
@@ -391,17 +299,6 @@ pub fn pair(gs: i64, va: &str, vb: &str, mode: &str) -> Result<Pair, String> {
         t_a,
         t_b,
     })
-}
-
-/// `pct(xs, q)` d'`exp_general.py`
-pub fn pct(xs: &[f64], q: f64) -> f64 {
-    let mut v = xs.to_vec();
-    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    if v.is_empty() {
-        f64::NAN
-    } else {
-        v[(v.len() - 1).min((q * v.len() as f64) as usize)]
-    }
 }
 
 /// `per_pair` et `games` d'un résultat
@@ -436,25 +333,22 @@ pub fn run(n: i64, seed0: i64, va: &str, vb: &str, mode: &str, procs: usize) -> 
     let good: Vec<Pair> = out.iter().filter_map(|(_, r)| r.as_ref().ok().cloned()).collect();
     let errs: Vec<String> = out.iter().filter_map(|(_, r)| r.as_ref().err().cloned()).collect();
     let sc: Vec<f64> = good.iter().map(|o| o.score).collect();
-    let len = sc.len();
-    let m = py::sum(sc.iter().copied()) / len.max(1) as f64;
-    let var = py::sum(sc.iter().map(|x| (x - m).powi(2))) / (len as i64 - 1).max(1) as f64;
-    let se = (var / len.max(1) as f64).sqrt();
+    let (m, se) = mean_se_paires(&sc);
     let ta: Vec<f64> = good.iter().flat_map(|o| o.t_a.iter().copied()).collect();
     let tb: Vec<f64> = good.iter().flat_map(|o| o.t_b.iter().copied()).collect();
-    let mean_ms = |t: &[f64]| py::round_n(1000.0 * py::sum(t.iter().copied()) / t.len().max(1) as f64, 1);
     let ng = good.len().max(1) as f64;
     let (pp, games) = pair_rows(&good);
     let mut res = crate::pydict! {
         "label" => format!("{va} contre {vb} · {mode}"), "A" => va, "B" => vb, "mode" => mode,
         "pairs" => good.len() as i64, "seed0" => seed0, "score_A" => py::round_n(m, 4), "se" => py::round_n(se, 4),
-        "z" => if se > 0.0 { Some(py::round_n((m - 0.5) / se, 2)) } else { None },
+        "z" => z_score(m, se),
         "A_as_player0" => py::round_n(py::sum(good.iter().map(|o| o.a1)) / ng, 4),
         "A_as_player1" => py::round_n(py::sum(good.iter().map(|o| o.a2)) / ng, 4),
-        "ms_per_decision" => crate::pydict! {
-            "A_mean" => mean_ms(&ta), "A_p95" => py::round_n(1000.0 * pct(&ta, 0.95), 1),
-            "B_mean" => mean_ms(&tb), "B_p95" => py::round_n(1000.0 * pct(&tb, 0.95), 1),
-            "A_n" => ta.len() as i64, "B_n" => tb.len() as i64,
+        "ms_per_decision" => {
+            let mut ms = ms_per_decision(&ta, &tb);
+            ms.set("A_n", (ta.len() as i64).into());
+            ms.set("B_n", (tb.len() as i64).into());
+            ms
         },
         "turns_mean" => turns_mean(&good), "errors" => errs.len() as i64, "err" => errs.first().cloned(),
         "seconds" => py::round0(t0.elapsed().as_secs_f64()),
@@ -462,16 +356,6 @@ pub fn run(n: i64, seed0: i64, va: &str, vb: &str, mode: &str, procs: usize) -> 
     };
     super::version::stamp(&mut res);
     res
-}
-
-/// Ajoute un résultat à un fichier de résultats (liste JSON), comme
-/// `done = json.load(open(f)) if f.exists() else []; done.append(r); json.dump(done, open(f, "w"), ...)`.
-pub fn append_result(file: &std::path::Path, r: &PyVal, o: py::Dump) {
-    let mut done = if file.exists() { py::load_file(file).unwrap_or_else(|e| panic!("{e}")) } else { PyVal::List(vec![]) };
-    if let PyVal::List(v) = &mut done {
-        v.push(r.clone());
-    }
-    py::dump_file(file, &done, o);
 }
 
 fn fz(v: Option<&PyVal>) -> String {
@@ -484,11 +368,11 @@ pub fn main(a: &[String]) -> i32 {
         eprintln!("exp_search <paires> <graine0> <A> <B> <akali|miroir|defaut|meta> [processus]");
         return 2;
     }
-    let (n, seed0): (i64, i64) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+    let (n, seed0): (i64, i64) = (arg(a, 0, "paires"), arg(a, 1, "graine0"));
     let (va, vb, mode) = (&a[2], &a[3], &a[4]);
-    let procs = a.get(5).map(|x| x.parse().unwrap()).unwrap_or(4);
+    let procs = procs(a, 5, 4);
     let r = run(n, seed0, va, vb, mode, procs);
-    append_result(&here().join("results_search.json"), &r, py::Dump { indent: None, ensure_ascii: false });
+    append_result(&here().join("results_search.json"), &r, dump_compact());
     let g = |k: &str| r.get(k).unwrap();
     println!(
         "{}: A {} ± {:.3} (z={}) sur {} paires (graines {seed0}-{}), A joueur0 {:.2} / joueur1 {:.2}, ms/décision {}, \

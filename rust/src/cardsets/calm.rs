@@ -15,6 +15,9 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, total_cost};
+use super::common::combinations;
+use super::common::ctrl;
+use super::common::{kw as kwm, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, gain_control_item, hb_ok, impl_empower,
@@ -59,10 +62,6 @@ fn uid(g: &Game, o: O) -> u32 {
 
 fn oid(g: &Game, o: O) -> i64 {
     g.o(o).oid
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn data(g: &Game, it: ItemId, k: &str) -> Value {
@@ -114,35 +113,6 @@ fn ksort_rev<T, K: PartialOrd>(v: Vec<T>, mut key: impl FnMut(&T) -> Res<K>) -> 
     }
     ks.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(Ordering::Equal));
     Ok(ks.into_iter().map(|p| p.1).collect())
-}
-
-/// `itertools.combinations(seq, k)` (ordre lexicographique des indices).
-fn combinations<T: Clone>(seq: &[T], k: usize) -> Vec<Vec<T>> {
-    let n = seq.len();
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.iter().map(|&i| seq[i].clone()).collect());
-        let mut i = k;
-        let mut found = false;
-        while i > 0 {
-            i -= 1;
-            if idx[i] != i + n - k {
-                found = true;
-                break;
-            }
-        }
-        if !found {
-            return out;
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 fn calm_req() -> Req {
@@ -2968,18 +2938,6 @@ fn reversal_choices() -> Value {
 }
 
 // ====================================================================== enregistrement (ordre de calm.py)
-fn preds(v: Vec<Value>) -> Value {
-    Value::List(v)
-}
-
-fn kwm(pairs: &[(&str, i64)]) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, *v);
-    }
-    m
-}
-
 pub fn register(r: &mut Registry) {
     // ---------------------------------------------------------------- units
     // Affectionate Poro — "When a combat that I was in ends, if I haven't been dealt damage this turn, draw 1."

@@ -75,9 +75,9 @@ impl Game {
     pub fn ask(&mut self, pid: usize, kind: &str, options: Vec<Value>, ctx: Map) -> Res<Value> {
         if self.tg.is_some() {
             // TGame.ask : cartes vues par l'effet qui pose la question ; réponses de l'IA notées dans son journal
-            crate::train::tg_ask_pre(self, pid, &options);
+            (crate::observateurs::table().ask_pre)(self, pid, &options);
             let r = self.ask_base(pid, kind, options.clone(), ctx)?;
-            crate::train::tg_ask_post(self, pid, kind, &options, &r);
+            (crate::observateurs::table().ask_post)(self, pid, kind, &options, &r);
             return Ok(r);
         }
         self.ask_base(pid, kind, options, ctx)
@@ -95,12 +95,6 @@ impl Game {
         let r = agent.choose(self, pid, kind, &options, &ctx);
         self.agents[pid] = agent;
         let i = r?;
-        if self.ck.on && self.ck.ckpt.is_some() {
-            // (type, nombre d'options, indice de la réponse, (valeur,) si simple : None, booléen, nombre, texte)
-            let v = &options[i];
-            let simple = matches!(v, Value::None | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::Str(_) | Value::Loc(_));
-            self.ck.asklog.push((kind.to_string(), options.len(), Some(i), if simple { Some(v.clone()) } else { None }));
-        }
         Ok(options[i].clone())
     }
 

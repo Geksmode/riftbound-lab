@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 
 use crate::actions::{attach, card_choices, play_card};
+use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, friends, impl_empower, make_token, may_pay, p_friend_bf, p_friend_v, p_gear_v,
@@ -59,10 +60,6 @@ fn stat_set(g: &mut Game, k: &str, v: i64) {
 
 fn is_type(g: &Game, o: O, t: &str) -> bool {
     g.spec(o).type_ == t
-}
-
-fn turn() -> Value {
-    Value::from("turn")
 }
 
 fn ctrl_of(g: &Game, a: &[Value]) -> usize {

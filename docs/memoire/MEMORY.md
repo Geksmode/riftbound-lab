@@ -18,7 +18,7 @@
 - [plans-par-legende](plans-par-legende.md) — plans par légende (plans_legendes.rs) ; 2026-12-06 : légendes méta, fiches des listes dans la table (51,1 % ± 0,6 contre sans plan, 1 600 paires), fiches des guides codées mais non branchées (aucun gain) ; le reste non mesuré
 - [riftbound-tempo-ai](riftbound-tempo-ai.md) — "win at all costs" AI flag ai.TEMPO, paired effects, Akali-at-7 passivity left
 - [leblanc-real-play](leblanc-real-play.md) — LeBlanc keeps Reflection on battlefield, hides more, video rules; flags RB_REFL/RB_VIDEO, no measurable effect
-- [akali-vs-yi-coaching](akali-vs-yi-coaching.md) — 0-2 vs Yi Bladesman/Azir, Yi fiche, carnet de parties, puzzles artifact
+- [akali-vs-yi-coaching](akali-vs-yi-coaching.md) — 0-2 vs Yi Bladesman/Azir, Yi fiche, carnet de parties, puzzles (table, puzzles.json)
 - [riftbound-training-table](riftbound-training-table.md) — table d'entraînement (moteur Rust en WebAssembly depuis le 2026-11-24, GitHub Pages), état 2026-10-09 et leçons d'interface
 - [riftbound-train-games](riftbound-train-games.md) — v10 records user games (db "games"), train_games replay/analysis, plan to tune LeBlanc AI
 - [riftbound-deckbuilder](riftbound-deckbuilder.md) — v11 deck builder (938 cards, non-IMPL greyed), train.new(mine, opp), atlas images, model-all-cards project

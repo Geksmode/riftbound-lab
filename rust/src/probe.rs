@@ -21,6 +21,12 @@ pub fn active() -> bool {
 
 /// Allume (et remet à zéro) la sonde du fil courant.
 pub fn start() {
+    crate::observateurs::enregistrer_sonde(crate::observateurs::CrochetsSonde {
+        active,
+        start_showdown: on_start_showdown,
+        combat_damage: on_combat_damage,
+        combat_end: on_combat_end,
+    });
     ON.with(|o| o.set(true));
     REC.with(|r| r.borrow_mut().clear());
     PICKS.with(|r| r.borrow_mut().clear());

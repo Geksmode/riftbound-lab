@@ -25,7 +25,7 @@ trouver les erreurs qui reviennent. Une partie seule ne prouve rien (voir [[Mét
 - Ressenti : trop dur de prendre les champs de bataille avec la légende de Yi (+2 en défense seul), donc le
   Héron ne peut pas s'installer. Héron joué en base menacé par Charm et Rampage.
 - Fiche : [[Akali vs Yi Bladesman]]
-- Puzzles sur plateau : https://claude.ai/artifact/Ds4TSVoR6tcNRbQKBKYpcP (source riftbound/puzzles/)
+- Puzzles sur plateau : dans la table, menu « Puzzles Akali – Yi » (source riftbound/puzzles/, vrai moteur depuis le 2026-12-18 ; l'ancien artifact Ds4TSVoR6tcNRbQKBKYpcP tourne sur l'ancien moteur JS)
 - Détails à compléter (main, qui commence, tours clés).
 
 ### 2026-10-04 · BO3 · Akali vs Azir · défaite 0-2

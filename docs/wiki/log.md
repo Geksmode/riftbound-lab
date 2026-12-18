@@ -511,3 +511,13 @@ Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (
 
 ## [2026-12-11] ingest | Table : cinq outils d'après UltraRift et Rift Duels
 Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac_new`, tests `rust/tests/bac.rs`), robots `verif_unclic`, `verif_liens`, `verif_preuve`, `verif_bac`. Porte : 312 parties de référence (300 + 12), pas 300. Détail : `pages/etat.md`, mémoire de la table. (Claude, session locale)
+
+## [2026-12-18] ingest | Audit d'architecture, recherches par nom indexées
+Audit en 6 agents, page `pages/architecture.md` (carte actuelle, cible, plan en 12 étapes). `rust/src/nommap.rs` : `exp_search` −28 %, `empreinte` −36 %, `t_rand` −32 % (n = 3), sorties identiques. `train/inter.js` et liste `PY` retirés. (Claude, session cloud)
+## [2026-12-18] ingest | Front : modules partagés, i18n chargé à la demande, CSS minifié
+`riftbound/web/shared/` (`dom.js`, `cards.js`) inliné par `build.sh` dans la table (marqueurs `/*SHARED_DOM_JS*/`, `/*SHARED_CARDS_JS*/`) et dans `replays.html` ; `i18n.js` (116 Ko) chargé seulement en anglais (amorce `i18n-boot.js`) ; CSS de `base.css`/`da.css` minifié. `build/train.html` : 639 861 → 518 992 octets.
+## [2026-12-18] restructure | Puzzles Akali – Yi sur le vrai moteur
+Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est supprimé : les 6 puzzles sont des positions du bac à sable (`puzzles.json`), page `puzzles.html`, test `rust/tests/puzzles.rs`, robot `verif_puzzles`. Les 6 solutions tiennent. Détail : `pages/etat.md`. (Claude, agent)
+
+## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
+Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)

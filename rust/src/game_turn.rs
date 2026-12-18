@@ -206,8 +206,8 @@ impl Game {
 
     /// `start_showdown(b, combat)`
     pub fn start_showdown(&mut self, b: usize, combat: bool) -> Res<()> {
-        if crate::probe::active() {
-            crate::probe::on_start_showdown(self, b); // sonde de combats_parties (hors jeu)
+        if let Some(s) = crate::observateurs::sonde() {
+            (s.start_showdown)(self, b); // sonde de combats_parties (hors jeu)
         }
         self.bfs[b].sd_staged = false;
         self.bfs[b].combat_staged = false;
@@ -290,8 +290,8 @@ impl Game {
             let sd = self.sd.as_ref().unwrap();
             (sd.stage, sd.bf)
         };
-        if stage == "damage" && crate::probe::active() {
-            crate::probe::on_combat_damage(self);
+        if stage == "damage" && crate::observateurs::sonde().is_some() {
+            (crate::observateurs::sonde().unwrap().combat_damage)(self);
         }
         let here = |g: &Game, d: Desig| -> Vec<O> {
             g.units(None, Some(Loc::Bf(b))).into_iter().filter(|&u| g.o(u).desig == Some(d)).collect()
@@ -363,8 +363,8 @@ impl Game {
                     }
                 }
                 self.sd.as_mut().unwrap().stage = "end";
-                if crate::probe::active() {
-                    crate::probe::on_combat_end(self);
+                if let Some(s) = crate::observateurs::sonde() {
+                    (s.combat_end)(self);
                 }
                 self.need_cleanup = true;
             }
@@ -904,13 +904,55 @@ impl Game {
 
     // ------------------------------------------------------------------ copie (anticipation de l'IA)
     /// `clone` : copie profonde sans agents (à reposer par l'appelant) ni journal.
+    /// Champ par champ (2026-12-18) : le journal (`lines`), la table (`tg`) et l'enregistreur (`rec`) ne sont plus copiés
+    /// puis jetés ; sans `..`, le compilateur signale tout champ ajouté à `Game` et oublié ici.
     pub fn clone_game(&self) -> Game {
-        let mut g = self.clone();
-        g.lines.clear();
-        g.logging = false;
-        g.rec = None;
-        g.tg = None; // la copie n'écrit rien dans le journal de la table (TGame.clone)
-        g
+        Game {
+            counters: self.counters.clone(),
+            objs: self.objs.clone(),
+            runes_arena: self.runes_arena.clone(),
+            items: self.items.clone(),
+            next_eid: self.next_eid.clone(),
+            rng: self.rng.clone(),
+            agents: self.agents.clone(),
+            logging: false,
+            lines: Vec::new(),
+            victory: self.victory.clone(),
+            p: self.p.clone(),
+            bfs: self.bfs.clone(),
+            board: self.board.clone(),
+            chain: self.chain.clone(),
+            shown_hand: self.shown_hand.clone(),
+            priority: self.priority.clone(),
+            passes: self.passes.clone(),
+            chain_origin: self.chain_origin.clone(),
+            sd: self.sd.clone(),
+            trigq: self.trigq.clone(),
+            need_cleanup: self.need_cleanup.clone(),
+            winner: self.winner.clone(),
+            turn_no: self.turn_no.clone(),
+            first: self.first.clone(),
+            tp: self.tp.clone(),
+            stage: self.stage,
+            extra_turns: self.extra_turns.clone(),
+            effects: self.effects.clone(),
+            played: self.played.clone(),
+            finalized: self.finalized.clone(),
+            spells_played: self.spells_played.clone(),
+            stats: self.stats.clone(),
+            dep_guard: self.dep_guard.clone(),
+            resolving: self.resolving.clone(),
+            leg_ctx: self.leg_ctx.clone(),
+            dying: self.dying.clone(),
+            phase: self.phase.clone(),
+            zone_listen: self.zone_listen.clone(),
+            exh_pending: self.exh_pending.clone(),
+            hist: self.hist.clone(),
+            effects_gone: self.effects_gone.clone(),
+            every_choice: self.every_choice.clone(),
+            tg: None,
+            rec: None,
+        }
     }
 }
 

@@ -16,6 +16,8 @@ pub mod game_turn;
 pub mod json;
 pub mod lang;
 pub mod match_;
+pub mod nommap;
+pub mod observateurs;
 pub mod outils;
 pub mod plans;
 pub mod plans_general;

@@ -1,0 +1,840 @@
+//! Recherche : `rollout`, `SearchOpts`, `SearchAgent` (pick, crn/sh, turn_search, no_repeat).
+#[allow(unused_imports)]
+use super::*;
+
+/// `settle_pass(c, max_steps)` : les deux joueurs passent jusqu'à la prochaine décision « main » (chaîne résolue,
+/// combat du showdown compris).
+pub fn settle_pass(c: &mut Game, max_steps: usize) {
+    let pass = tup(&["pass"]);
+    for _ in 0..max_steps {
+        let Some(d) = c.advance(false) else { return };
+        if d.kind == "main" {
+            return;
+        }
+        let opts = d.options.unwrap();
+        let a = if opts.contains(&pass) { pass.clone() } else { opts[0].clone() };
+        c.apply(&a);
+    }
+}
+
+/// `rollout(g, max_steps)`
+pub fn rollout(g: &mut Game, max_steps: usize) {
+    for _ in 0..max_steps {
+        let Some(d) = g.advance(false) else { return };
+        if d.kind == "main" {
+            return;
+        }
+        let mut fa = std::mem::replace(&mut g.agents[0], Box::new(FastAgent));
+        let a = fa.decide(g, &d);
+        g.agents[0] = fa;
+        match a {
+            Ok(a) => g.apply(&a),
+            Err(_) => return,
+        }
+    }
+}
+
+/// Options de construction de SearchAgent (arguments nommés de Python ; None = valeur par défaut).
+#[derive(Clone, Debug)]
+pub struct SearchOpts {
+    pub samples: usize,
+    pub max_cands: usize,
+    pub name: String,
+    pub horizon: i64,
+    pub cfg: Cfg,
+    pub search: Option<String>,
+    pub sh_extra: Option<f64>,
+}
+
+impl Default for SearchOpts {
+    fn default() -> Self {
+        SearchOpts { samples: 1, max_cands: 40, name: String::new(), horizon: 2, cfg: Cfg::new(), search: None, sh_extra: None }
+    }
+}
+
+/// `SearchAgent` (et `plans.PlanAgent` quand `plan` est posé : mêmes simulations, seul le score change).
+#[derive(Clone)]
+pub struct SearchAgent {
+    pub cfg: Arc<Cfg>,
+    pub rng: PyRandom,
+    pub samples: usize,
+    pub max_cands: usize,
+    pub name: String,
+    pub horizon: i64,
+    pub search: String,
+    pub ev: Option<Ev>,
+    pub sh_extra: f64,
+    /// mode "turn" : ((tour, joueur), coups restants de la suite choisie)
+    pub tplan: Option<((i64, usize), Vec<Value>)>,
+    /// PlanAgent : plan du joueur (None : SearchAgent simple)
+    pub plan: Option<Arc<dyn Plan>>,
+    /// PlanAgent : plan prêté à l'adversaire dans les simulations
+    pub opp_plan: Option<Arc<dyn Plan>>,
+    /// niveaux 1 à 5 de la table (cfg `wild`) : générateur des coups pris au hasard, séparé de celui de la recherche
+    pub wrng: PyRandom,
+    /// anti-boucle (2026-11-29) : (tour, joueur) et, pour ce tour, (état visible, coup joué) à chaque décision « main »
+    pub seen: ((i64, usize), Vec<(String, Value)>),
+    /// enregistreur de replays (`RecAgent`, 2026-12-18) : si vrai, `tie_break` garde le dernier `pick` dans `note`
+    /// (sans effet sur les tirages ni sur le coup choisi)
+    pub noter: bool,
+    pub note: Option<Picked>,
+}
+
+/// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
+pub type Picked = (Value, f64, Vec<(f64, Value)>);
+
+/// Nœud du faisceau de `turn_search`.
+pub(super) struct Node {
+    seq: Vec<Value>,
+    states: Vec<Game>,
+    options: Vec<Value>,
+    pri: f64,
+}
+
+impl SearchAgent {
+    /// `SearchAgent(seed, samples, max_cands, name, horizon, cfg, search, sh_extra)`
+    pub fn new(seed: i128, o: SearchOpts) -> SearchAgent {
+        let cf = conf();
+        let cfg = o.cfg;
+        let mut ev: Option<Ev> = match cfg.get("ev") {
+            Some(CfgV::Ev(kv)) if !kv.is_empty() => {
+                let mut e = cf.ev.clone();
+                for (k, v) in kv {
+                    e.set(k, *v);
+                }
+                Some(e)
+            }
+            _ => None,
+        };
+        let amb = match cfg.get("ambush") {
+            None => cf.pol_ambush,
+            Some(v) => {
+                if v.truthy() {
+                    cfg.num("ambush", 0.0)
+                } else {
+                    0.0
+                }
+            }
+        };
+        if amb != 0.0 {
+            let mut e = ev.unwrap_or_else(|| cf.ev.clone());
+            e.amb_hold = Some(amb);
+            ev = Some(e);
+        }
+        SearchAgent {
+            cfg: Arc::new(cfg),
+            rng: PyRandom::new(seed),
+            samples: o.samples,
+            max_cands: o.max_cands,
+            name: o.name,
+            horizon: o.horizon,
+            search: o.search.filter(|s| !s.is_empty()).unwrap_or_else(|| cf.search.clone()),
+            ev,
+            sh_extra: o.sh_extra.unwrap_or(cf.sh_extra),
+            tplan: None,
+            plan: None,
+            opp_plan: None,
+            wrng: PyRandom::new(seed * 31 + 7),
+            seen: ((0, 0), vec![]),
+            noter: false,
+            note: None,
+        }
+    }
+
+    /// Anti-boucle (2026-11-29). Un coup déjà joué ce tour depuis le même état visible, à l'énergie flottante près, y
+    /// a ramené : le rejouer n'apporte que de l'énergie flottante. Il reste permis tant que la main peut la dépenser
+    /// (énergie flottante < coût en énergie de toute la main + `LOOP_MARGIN` pour les capacités), puis il est retiré.
+    /// Vu sur la graine 920045 (niv8, decks par défaut), combo légal : Jhin, Murderous Artist (« When I move, [Add] 1
+    /// energy and 1 rune of any type ») devient [Mighty] sur Packed Amphitheater, Fiora, Worthy le redresse pour cette
+    /// rune, le combat ne tue rien, il rentre à la base : 658 attaques dans le tour, 1 énergie flottante de plus à
+    /// chacune, jamais dépensée. Renvoie la décision privée de ces coups (None : rien à retirer, ou il ne resterait
+    /// aucun coup) et l'état visible à noter.
+    fn no_repeat(&mut self, g: &mut Game, d: &Decision) -> (Option<Decision>, Vec<String>) {
+        const LOOP_MARGIN: i64 = 4;
+        let Some(all) = d.options.as_ref().filter(|o| o.len() > 1 && d.kind == "main") else {
+            return (None, vec![]);
+        };
+        let me = d.player;
+        if self.seen.0 != (g.turn_no, me) {
+            self.seen = ((g.turn_no, me), vec![]);
+        }
+        let mut st = crate::replay::snap(g);
+        // État strictement identique (énergie comprise) : rejouer le même coup est une boucle pure, quelle que soit
+        // l'énergie (graine 970085 : deux unités déplacées à tour de rôle sans fin, 2026-11-30).
+        let exact = format!("={}", st.dump());
+        if let Some(p) = st.get_mut("p") {
+            p.arr_mut()[me].set("pe", 0);
+        }
+        let sig = st.dump();
+        let hand_e: i64 = g.p[me].hand.iter().map(|&c| g.spec(c).e as i64).sum();
+        let rich = g.p[me].pool_e >= hand_e + LOOP_MARGIN;
+        let left: Vec<Value> = all
+            .iter()
+            .filter(|a| !self.seen.1.iter().any(|(s, b)| b == *a && (*s == exact || (rich && *s == sig))))
+            .cloned()
+            .collect();
+        if left.is_empty() || left.len() == all.len() {
+            return (None, vec![sig, exact]);
+        }
+        self.tplan = None; // la suite prévue du tour passait par le coup retiré
+        (Some(Decision { kind: d.kind, player: d.player, options: Some(left) }), vec![sig, exact])
+    }
+
+    /// Niveaux faibles de la table (cfg `wild` = p) : avec la probabilité p, la décision est prise au hasard parmi
+    /// les coups légaux (même procédé que `train::Gentle`, l'IA du tutoriel) : en « main », rarement « end » s'il y a
+    /// autre chose ; hors « main », souvent « pass ». La suite prévue du tour (tplan) est alors abandonnée.
+    fn wild_move(&mut self, d: &Decision) -> Option<Value> {
+        let p = self.cfg.num("wild", 0.0);
+        if p <= 0.0 || self.wrng.random() >= p {
+            return None;
+        }
+        let mut opts: Vec<Value> = d.options.clone()?;
+        if opts.len() < 2 {
+            return None;
+        }
+        self.tplan = None;
+        if d.kind == "main" && self.wrng.random() < 0.85 {
+            opts.retain(|o| o.list()[0].str() != "end");
+        }
+        if d.kind != "main" && self.wrng.random() < 0.6 {
+            return Some(Value::Tuple(vec!["pass".into()]));
+        }
+        Some(self.wrng.choice(&opts).clone())
+    }
+
+    /// `risky_attack(g, me, a)` : attaque d'un battlefield où l'adversaire a des unités et de quoi poser une unité
+    /// [Ambush].
+    pub fn risky_attack(&self, g: &Game, me: usize, a: &Value) -> bool {
+        let l = a.list();
+        if l[0].str() != "move" {
+            return false;
+        }
+        let dest = loc_of(&l[2]);
+        if dest == Some(Loc::Base) {
+            return false;
+        }
+        let opp = 1 - me;
+        if g.units(Some(opp), dest).is_empty() {
+            return false;
+        }
+        let ready = g.p[opp].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
+        ready >= 5 && !g.p[opp].hand.is_empty()
+    }
+
+    /// `policies(me)` : agents des simulations (PlanAgent : politiques du plan, `PlanPolicy`).
+    pub fn policies(&self, me: usize) -> Vec<Box<dyn Agent>> {
+        if self.plan.is_some() {
+            let mut ag: Vec<Box<dyn Agent>> = vec![];
+            for pid in 0..2 {
+                let plan = if pid == me { self.plan.clone() } else { self.opp_plan.clone() };
+                ag.push(Box::new(PolicyAgent { cfg: self.cfg.clone(), plan }));
+            }
+            return ag;
+        }
+        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        vec![Box::new(pol.clone()), Box::new(pol)]
+    }
+
+    /// `value(c, me)` (PlanAgent : plus `plan.shape`)
+    pub fn value(&self, c: &mut Game, me: usize) -> Res<f64> {
+        let v = evaluate_res(c, me, self.ev.as_ref())?;
+        match &self.plan {
+            Some(p) => Ok(v + p.shape(c, me)?),
+            None => Ok(v),
+        }
+    }
+
+    /// `prior_of(g, me, a)` (PlanAgent : `plan.prior`, annulé s'il est négatif à portée de défaite)
+    pub fn prior_of(&self, g: &mut Game, me: usize, a: &Value) -> Res<f64> {
+        // règles tirées des VOD humaines (`vod.rs`, interrupteurs vod_*), annulées comme le plan à portée de défaite
+        let mut v = crate::vod::prior(&self.cfg, g, me, a)?;
+        if v < 0.0 && danger(g, me) {
+            v = 0.0;
+        }
+        let Some(p) = &self.plan else { return Ok(v) };
+        let mut pr = p.prior(g, me, a)?;
+        if conf().tempo && pr < 0.0 && danger(g, me) {
+            pr = 0.0; // à portée de défaite, les principes du plan ne tiennent plus
+        }
+        Ok(pr + v)
+    }
+
+    /// `one(g, me, a, rng, world)` : valeur d'un rollout. `world` (graine) : le monde caché et l'aléa du jeu sont
+    /// fixés par la graine, et les compteurs d'identifiants remis à l'identique.
+    pub fn one(&self, g: &Game, me: usize, a: &Value, rng: &mut PyRandom, world: Option<i128>) -> Res<f64> {
+        let n0 = counters(g);
+        let mut c = g.clone_game();
+        if !self.cfg.truthy("voit", false) {
+            determinize(&mut c, me, rng);
+        }
+        if let Some(w) = world {
+            c.rng = PyRandom::new(w * 2 + 1);
+        }
+        c.agents = Agents(self.policies(me));
+        c.apply(a);
+        rollout_policy(&mut c, self.horizon, 600, Some(&self.cfg));
+        let r = self.value(&mut c, me);
+        if world.is_some() {
+            set_counters(g, n0);
+        }
+        r
+    }
+
+    /// `score(g, me, a)` : ancienne recherche, s.samples mondes tirés avec s.rng.
+    pub fn score(&mut self, g: &Game, me: usize, a: &Value) -> Res<f64> {
+        let mut tot = 0.0;
+        for _ in 0..self.samples {
+            let mut rng = std::mem::replace(&mut self.rng, PyRandom::new(0));
+            let r = self.one(g, me, a, &mut rng, None);
+            self.rng = rng;
+            tot += r?;
+        }
+        let mut gg = g.clone();
+        Ok(tot / self.samples as f64 + self.prior_of(&mut gg, me, a)?)
+    }
+
+    /// `tie_break(g, d, opts, picked)` : avec tie_react, une réaction dont toutes les options ont la même note suit la
+    /// politique (react_best).
+    pub fn tie_break(&mut self, g: &mut Game, d: &Decision, opts: &[Value], picked: Picked) -> Res<Value> {
+        if self.noter {
+            self.note = Some(picked.clone());
+        }
+        let (best, _, scored) = picked;
+        if d.kind != "main" && self.cfg.truthy("tie_react", conf().tie_react) {
+            let vals: Vec<f64> = scored.iter().map(|x| x.0).collect();
+            if vals.len() == opts.len() && opts.len() > 1 {
+                let mx = vals.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+                let mn = vals.iter().cloned().fold(f64::INFINITY, f64::min);
+                if mx - mn < 1e-6 {
+                    let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+                    let a = pol.decide_pol(g, d)?;
+                    if opts.contains(&a) {
+                        return Ok(a);
+                    }
+                }
+            }
+        }
+        Ok(best)
+    }
+
+    /// `urgent(g, d, me, best_v)`
+    pub fn urgent(&self, g: &Game, d: &Decision, me: usize, best_v: f64) -> bool {
+        conf().tempo && d.kind == "main" && self.samples < URGENT_SAMPLES && (best_v < -5000.0 || danger(g, me))
+    }
+
+    /// `pick(g, d, opts)` : meilleure option et scores [(v, a)] ; en danger ou si tout perd, on refait avec plus de
+    /// tirages.
+    pub fn pick(&mut self, g: &mut Game, d: &Decision, opts: &[Value]) -> Res<Picked> {
+        if self.search == "turn" && d.kind == "main" {
+            return self.pick_turn(g, d, opts);
+        }
+        if self.search != "old" {
+            return self.pick_crn(g, d, opts);
+        }
+        let me = d.player;
+        let mut scored = vec![];
+        for a in opts {
+            scored.push((self.score(g, me, a)?, a.clone()));
+        }
+        let best_v = scored.iter().map(|x| x.0).fold(f64::NEG_INFINITY, f64::max);
+        if self.urgent(g, d, me, best_v) {
+            // gagner à tout prix : un seul tirage dit « tout perd » au hasard ; on mesure la chance de survie
+            let n0 = self.samples;
+            self.samples = URGENT_SAMPLES;
+            let mut sc = vec![];
+            let mut err = None;
+            for a in opts {
+                match self.score(g, me, a) {
+                    Ok(v) => sc.push((v, a.clone())),
+                    Err(e) => {
+                        err = Some(e);
+                        break;
+                    }
+                }
+            }
+            self.samples = n0;
+            if let Some(e) = err {
+                return Err(e);
+            }
+            scored = sc;
+        }
+        let (mut best, mut best_v) = (Value::None, -1e18);
+        for (v, a) in &scored {
+            if *v > best_v + 1e-9 {
+                best = a.clone();
+                best_v = *v;
+            }
+        }
+        Ok((best, best_v, scored))
+    }
+
+    /// `pick_crn(g, d, opts)` : tirages communs ; mode "sh" : élimination en plusieurs passes.
+    pub fn pick_crn(&mut self, g: &mut Game, d: &Decision, opts: &[Value]) -> Res<Picked> {
+        let me = d.player;
+        let n = opts.len();
+        let mut worlds: Vec<i128> = vec![];
+        let mut tot = vec![0.0f64; n];
+        let mut cnt = vec![0usize; n];
+        let mut pri = vec![];
+        for a in opts {
+            pri.push(self.prior_of(g, me, a)?);
+        }
+        let gr: &Game = g;
+
+        let run = |s: &mut SearchAgent, i: usize, k: usize, worlds: &mut Vec<i128>, tot: &mut [f64], cnt: &mut [usize]| -> Res<()> {
+            while worlds.len() < k {
+                worlds.push(s.rng.getrandbits(30) as i128);
+            }
+            for j in cnt[i]..k {
+                tot[i] += s.one(gr, me, &opts[i], &mut PyRandom::new(worlds[j]), Some(worlds[j]))?;
+            }
+            cnt[i] = cnt[i].max(k);
+            Ok(())
+        };
+        let val = |i: usize, tot: &[f64], cnt: &[usize]| tot[i] / cnt[i] as f64 + pri[i];
+        let ranked = |idx: &[usize], tot: &[f64], cnt: &[usize]| {
+            let mut v: Vec<usize> = idx.to_vec();
+            v.sort_by(|&a, &b| {
+                (-val(a, tot, cnt)).partial_cmp(&-val(b, tot, cnt)).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b))
+            });
+            v
+        };
+
+        let mut k0 = self.samples;
+        for i in 0..n {
+            run(self, i, k0, &mut worlds, &mut tot, &mut cnt)?;
+        }
+        let mx = (0..n).map(|i| val(i, &tot, &cnt)).fold(f64::NEG_INFINITY, f64::max);
+        if self.urgent(gr, d, me, mx) {
+            k0 = URGENT_SAMPLES; // mêmes premiers mondes, on complète jusqu'à 6
+            for i in 0..n {
+                run(self, i, k0, &mut worlds, &mut tot, &mut cnt)?;
+            }
+        }
+        let mut surv = ranked(&(0..n).collect::<Vec<_>>(), &tot, &cnt);
+        if (self.search == "sh" || self.search == "turn") && n > 1 {
+            let mut sizes = vec![];
+            let mut m = n;
+            while m > 2 {
+                m = 2.max(m / 2);
+                sizes.push(m);
+            }
+            if sizes.is_empty() {
+                sizes.push(2);
+            }
+            let budget = (self.sh_extra * n as f64 * self.samples as f64) as i64;
+            let per = budget.div_euclid(sizes.len() as i64);
+            let mut carry = budget.rem_euclid(sizes.len() as i64);
+            let mut k = k0;
+            for &m in &sizes {
+                surv.truncate(m);
+                carry += per;
+                let add = carry.div_euclid(m as i64);
+                if add != 0 {
+                    k = (k as i64 + add) as usize;
+                    carry -= add * m as i64;
+                    for &i in &surv.clone() {
+                        run(self, i, k, &mut worlds, &mut tot, &mut cnt)?;
+                    }
+                }
+                surv = ranked(&surv, &tot, &cnt);
+            }
+        }
+        let scored: Vec<(f64, Value)> = (0..n).map(|i| (val(i, &tot, &cnt), opts[i].clone())).collect();
+        let b = surv[0];
+        Ok((opts[b].clone(), val(b, &tot, &cnt), scored))
+    }
+
+    /// `pick_turn(g, d, opts)` : suite de coups du tour (jusqu'à « end ») au lieu du seul premier coup ; la suite
+    /// complète va dans s.tplan. En danger (ou si tout perd), on refait avec URGENT_SAMPLES mondes.
+    pub fn pick_turn(&mut self, g: &mut Game, d: &Decision, opts: &[Value]) -> Res<Picked> {
+        let res = self.pick_turn_inner(g, d, opts)?;
+        if crate::probe::active() {
+            // sonde de combats_parties (hors jeu)
+            let rp = |g: &Game, v: &Value| crate::outils::empreinte::repr_value(g, v);
+            let plan: Vec<String> = self.tplan.as_ref().map(|t| t.1.iter().map(|x| rp(g, x)).collect()).unwrap_or_default();
+            crate::probe::on_pick_turn(g.turn_no, rp(g, &res.0), res.1, plan);
+        }
+        Ok(res)
+    }
+
+    fn pick_turn_inner(&mut self, g: &mut Game, d: &Decision, opts: &[Value]) -> Res<Picked> {
+        let me = d.player;
+        let nw = self.samples.max(URGENT_SAMPLES);
+        let worlds: Vec<i128> = (0..nw).map(|_| self.rng.getrandbits(30) as i128).collect();
+        let n0 = counters(g);
+        let r = (|| {
+            let (mut seq, mut v, mut scored) = self.turn_search(g, me, opts, &worlds[..self.samples])?;
+            if self.urgent(g, d, me, v) && self.samples < URGENT_SAMPLES {
+                (seq, v, scored) = self.turn_search(g, me, opts, &worlds[..URGENT_SAMPLES])?;
+            }
+            Ok((seq, v, scored))
+        })();
+        set_counters(g, n0);
+        let (seq, v, scored) = r?;
+        self.tplan = Some(((g.turn_no, me), seq[1..].to_vec()));
+        Ok((seq[0].clone(), v, scored))
+    }
+
+    /// `turn_search(g, me, opts, worlds)` : faisceau (largeur turn_w, profondeur turn_d) sur les suites de coups de
+    /// `me`, chaque suite jouée dans les MÊMES mondes déterminisés ; « end » ferme la suite.
+    pub fn turn_search(&mut self, g: &Game, me: usize, opts: &[Value], worlds: &[i128]) -> Res<(Vec<Value>, f64, Vec<(f64, Value)>)> {
+        let wid = self.cfg.num("turn_w", 3.0) as usize;
+        let depth = self.cfg.num("turn_d", 5.0) as usize;
+        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        let ags = self.policies(me);
+        let set_ags = |c: &mut Game| c.agents = Agents(ags.iter().map(|a| a.clone_box()).collect());
+        let mut roots = vec![];
+        for &w in worlds {
+            let mut c = g.clone_game();
+            set_ags(&mut c);
+            // `voit=1` (diagnostic seulement, ia-apprentissage.md) : l'IA voit la vraie main adverse et l'ordre des decks
+            if !self.cfg.truthy("voit", false) {
+                determinize(&mut c, me, &mut PyRandom::new(w));
+            }
+            c.rng = PyRandom::new(w * 2 + 1);
+            roots.push(c);
+        }
+
+        // avance jusqu'à la prochaine décision « main » de me (fenêtres de réaction : politique de simulation)
+        let settle = |c: &mut Game| -> Res<Option<Decision>> {
+            for _ in 0..300 {
+                let dd = c.advance(true);
+                match dd {
+                    None => return Ok(None),
+                    Some(dd) => {
+                        if dd.kind == "main" && dd.player == me {
+                            return Ok(Some(dd));
+                        }
+                        let a = pol.decide_pol(c, &dd)?;
+                        c.apply(&a);
+                    }
+                }
+            }
+            Ok(None)
+        };
+
+        let w_open = self.ev.as_ref().unwrap_or(&conf().ev).open;
+        // cfg `open_ctx` = n (2026-11-29, `docs/wiki/pages/tenir-runes.md`) : le bonus des runes gardées ne vaut que
+        // si `me` tient un battlefield et que l'adversaire a n unités ou plus ailleurs pour l'attaquer. Dans 69
+        // replays humains, la réaction payable est gardée dans 61 % ± 4 des tours quand l'adversaire a 2 unités ou
+        // plus pour attaquer, 50 % ± 3 sinon ; un battlefield attaqué est perdu 74 % ± 5 contre 88 % ± 3 sans elle.
+        let open_ctx = self.cfg.num("open_ctx", 0.0) as usize;
+        // cfg `renfort` = x (2026-12-01, `docs/wiki/pages/attaques-humaines.md`) : bonus de fin de tour par unité en
+        // plus de la première sur un battlefield tenu seul. Les humains renforcent 0,37 ± 0,03 fois par tour (77
+        // replays ; 0,49 ± 0,09 sur 8 replays neufs), le niveau 8 0,22 ± 0,02 : avec `on_bf` = -4,6 (Texel), une
+        // seconde unité sur un battlefield déjà tenu ne rapporte rien à l'évaluation.
+        let w_renfort = self.cfg.num("renfort", 0.0);
+        let end = tup(&["end"]);
+        let value = |s: &SearchAgent, st: &Game, a: &Value| -> Res<f64> {
+            let mut bonus = if *a == end && w_open != 0.0 && (open_ctx == 0 || held_and_threatened(st, me, open_ctx)) {
+                // fin du tour : bonus des runes laissées prêtes pour les sorts [Action]/[Reaction] en main
+                w_open * open_count(st, me) as f64
+            } else {
+                0.0
+            };
+            if *a == end && w_renfort != 0.0 {
+                bonus += w_renfort * extra_defenders(st, me) as f64;
+            }
+            let mut c = st.clone_game();
+            set_ags(&mut c);
+            c.apply(a);
+            if kind_of(a) != "end" {
+                settle(&mut c)?;
+            }
+            rollout_policy(&mut c, s.horizon, 600, Some(&s.cfg));
+            Ok(s.value(&mut c, me)? + bonus)
+        };
+        let advance = |st: &Game, a: &Value| -> Res<(Game, Option<Decision>)> {
+            let mut c = st.clone_game();
+            set_ags(&mut c);
+            c.apply(a);
+            let mut dd = settle(&mut c)?;
+            if let Some(d) = dd.as_mut() {
+                d.options = Some(c.options_main(me)?);
+            }
+            Ok((c, dd))
+        };
+
+        let mut beam = vec![Node { seq: vec![], states: roots, options: opts.to_vec(), pri: 0.0 }];
+        let mut done: Vec<(f64, Vec<Value>, bool)> = vec![]; // [valeur, suite, complète]
+        for lvl in 0..depth {
+            // (v, rang, nœud, coup, a priori, indice dans done)
+            let mut kids: Vec<(f64, usize, usize, Value, f64, usize)> = vec![];
+            for (ni, nd) in beam.iter_mut().enumerate() {
+                let mut acts = nd.options.clone();
+                if lvl > 0 {
+                    acts.truncate(self.max_cands);
+                }
+                for a in acts {
+                    let pri = nd.pri + self.prior_of(&mut nd.states[0], me, &a)?;
+                    let mut vals = Vec::with_capacity(nd.states.len());
+                    for st in &nd.states {
+                        vals.push(value(self, st, &a)?);
+                    }
+                    let v = fsum(vals.iter().copied()) / nd.states.len() as f64 + pri;
+                    let mut seq = nd.seq.clone();
+                    seq.push(a.clone());
+                    done.push((v, seq, a == end || lvl == depth - 1));
+                    if a != end {
+                        kids.push((v, kids.len(), ni, a, pri, done.len() - 1));
+                    }
+                }
+            }
+            kids.sort_by(|x, y| (-x.0).partial_cmp(&-y.0).unwrap_or(std::cmp::Ordering::Equal).then(x.1.cmp(&y.1)));
+            let mut nbeam = vec![];
+            for (_, _, ni, a, pri, di) in kids.into_iter().take(wid) {
+                let nd = &beam[ni];
+                let mut nxt = vec![];
+                for st in &nd.states {
+                    nxt.push(advance(st, &a)?);
+                }
+                if nxt.iter().any(|(_, dd)| dd.is_none()) {
+                    done[di].2 = true;
+                    continue; // partie finie dans un des mondes : valeur déjà comptée
+                }
+                let o0 = nxt[0].1.as_ref().unwrap().options.as_ref().unwrap();
+                let common: Vec<Value> = o0
+                    .iter()
+                    .filter(|x| nxt.iter().all(|(_, dd)| dd.as_ref().unwrap().options.as_ref().unwrap().contains(x)))
+                    .cloned()
+                    .collect();
+                if common.contains(&end) {
+                    let mut seq = nd.seq.clone();
+                    seq.push(a);
+                    nbeam.push(Node { seq, states: nxt.into_iter().map(|(c, _)| c).collect(), options: common, pri });
+                } else {
+                    done[di].2 = true; // (pas de suite commune possible : on la garde telle quelle)
+                }
+            }
+            beam = nbeam;
+            if beam.is_empty() {
+                break;
+            }
+        }
+        // Suites retenues (2026-10-10) : seulement les suites complètes (« end », partie finie, profondeur atteinte).
+        let full = self.cfg.truthy("turn_full", conf().turn_full) && done.iter().any(|x| x.2);
+        let (mut best_v, mut best) = (-1e18, None);
+        let mut first: Vec<(String, (f64, Value))> = vec![];
+        let mut part: Vec<(String, (f64, Value))> = vec![];
+        fn upd(m: &mut Vec<(String, (f64, Value))>, k: String, v: f64, a: &Value) {
+            match m.iter_mut().find(|x| x.0 == k) {
+                Some(e) => {
+                    if v > e.1 .0 {
+                        e.1 = (v, a.clone());
+                    }
+                }
+                None => m.push((k, (v, a.clone()))),
+            }
+        }
+        for (v, seq, ok) in &done {
+            if full && !ok {
+                upd(&mut part, py_repr(g, &seq[0]), *v, &seq[0]);
+                continue;
+            }
+            if *v > best_v + 1e-9 {
+                best_v = *v;
+                best = Some(seq.clone());
+            }
+            upd(&mut first, py_repr(g, &seq[0]), *v, &seq[0]);
+        }
+        let mut scored = vec![];
+        for a in opts {
+            let k = py_repr(g, a);
+            if let Some(e) = first.iter().find(|x| x.0 == k) {
+                scored.push(e.1.clone());
+            } else if let Some(e) = part.iter().find(|x| x.0 == k) {
+                scored.push(e.1.clone());
+            }
+        }
+        Ok((best.expect("turn_search : aucune suite"), best_v, scored))
+    }
+
+    /// Réactions utiles (cfg `react_utile`, 2026-11-29). Sur 99 parties avec `open=12` (graines 920000-920099,
+    /// `riftbound/replays/riftatlas/reactions_detail.js`), l'IA jouait des sorts de combat pour rien : Stupefy ou
+    /// Discipline sans showdown ouvert, En Garde à 2 de Might contre 6. Hors décision « main », on retire :
+    /// 1. un sort de combat de la main (Might « this turn », ou « stun ») quand aucun showdown n'est ouvert ;
+    /// 2. un sort de combat quand, après lui, l'écart de Might au battlefield reste négatif pour `me`
+    ///    (`PolicyAgent::react_margin` : la carte jouée sur une copie, chaîne résolue) ;
+    /// 3. un sort de combat dans un showdown où `me` n'a aucune unité sur le battlefield.
+    /// Une carte qui n'est pas dans la main (carte cachée révélée) et « pass » restent toujours.
+    fn useful_reactions(&self, g: &mut Game, me: usize, opts: Vec<Value>) -> Res<Vec<Value>> {
+        let open_bf = match &g.sd {
+            Some(sd) if sd.stage == "open" => Some(sd.bf),
+            _ => None,
+        };
+        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        let mut out = vec![];
+        for a in opts {
+            let card = if kind_of(&a) == "play" {
+                let uid = a.list()[1].clone();
+                g.p[me].hand.iter().copied().find(|&x| Value::from(g.o(x).uid) == uid)
+            } else {
+                None
+            };
+            let Some(c) = card else {
+                out.push(a);
+                continue;
+            };
+            // règle 4 (demande de l'utilisateur, 2026-11-29 : « régler le problème des réactions sans unité à
+            // défendre, c'est-à-dire des sorts jetés dans le vent »). Showdown ouvert à un battlefield où `me` n'a
+            // aucune unité, chaîne vide (on ne répond pas à une carte) : un sort n'est gardé que s'il empêche la
+            // conquête, c'est-à-dire si l'adversaire n'a plus d'unité sur ce battlefield une fois le sort résolu.
+            // Vu avec les règles 1 à 3 : 27 sorts joués ainsi sans empêcher la conquête (Hidden Blade, Wages of
+            // Pain, Star-Crossed, Show of Strength, Block sur une unité ailleurs…).
+            if let Some(bf) = open_bf {
+                if g.spec(c).type_ == "Spell" && g.chain.is_empty() && g.units(Some(me), Some(Loc::Bf(bf))).is_empty() {
+                    if pol.denies_conquest(g, me, bf, &a)? {
+                        out.push(a);
+                    }
+                    continue;
+                }
+            }
+            let (trick, stun) = {
+                let sp = g.spec(c);
+                (is_trick(sp), sp.type_ == "Spell" && sp.text.to_lowercase().contains("stun"))
+            };
+            if !trick && !stun {
+                out.push(a);
+                continue;
+            }
+            match open_bf {
+                None => {
+                    // règle 1, avec l'exception donnée par l'utilisateur (2026-11-29) : « on utilise Discipline avant
+                    // tout pour la Might, c'est + la draw ; cependant quand on n'a pas de play, on peut utiliser
+                    // Discipline pour draw pour trouver des solutions ». Pas de play = aucune autre carte de la main
+                    // payable avec toutes ses runes, sorts de combat mis à part.
+                    let draws = g.spec(c).text.to_lowercase().contains("draw");
+                    let runes = g.p[me].runes.len() as i64;
+                    let other_play = g.p[me].hand.iter().any(|&x| {
+                        let sp = g.spec(x);
+                        x != c
+                            && (sp.e + sp.p) as i64 <= runes
+                            && !(is_trick(sp) || sp.type_ == "Spell" && sp.text.to_lowercase().contains("stun"))
+                    });
+                    if draws && !other_play {
+                        out.push(a);
+                    }
+                    continue;
+                }
+                Some(bf) => {
+                    // règle 3 (même jour, après 100 parties avec les règles 1 et 2 : Stupefy ×23 et Discipline ×11
+                    // joués dans un showdown perdu quand même, la moitié sans unité à soi sur le battlefield) : un
+                    // sort de combat ne sert à rien là où `me` n'a aucune unité.
+                    if g.units(Some(me), Some(Loc::Bf(bf))).is_empty() {
+                        continue;
+                    }
+                    // règle 2, étendue à l'étourdissement
+                    if pol.react_margin(g, me, bf, &a)?.is_some_and(|m| m < 0.0) {
+                        continue;
+                    }
+                    out.push(a);
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// `decide(g, d)` de SearchAgent / PlanAgent.
+    fn decide_search(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        let all = d.options.as_ref().expect("décision sans options");
+        if all.len() == 1 {
+            return Ok(all[0].clone());
+        }
+        let mut opts = all.clone();
+        let me = d.player;
+        if d.kind != "main" && self.cfg.truthy("react_utile", false) {
+            let f = self.useful_reactions(g, me, opts.clone())?;
+            if !f.is_empty() {
+                opts = f;
+            }
+            if opts.len() == 1 {
+                return Ok(opts[0].clone());
+            }
+        }
+        if d.kind != "main" {
+            opts = crate::vod::filtre_reactions(&self.cfg, g, me, opts);
+            if opts.len() == 1 {
+                return Ok(opts[0].clone());
+            }
+        }
+        if self.search == "turn" && d.kind == "main" && !self.cfg.truthy("turn_replan", false) {
+            // on suit la suite choisie tant que son prochain coup est légal
+            if let Some(tp) = self.tplan.as_mut() {
+                if tp.0 == (g.turn_no, me) && !tp.1.is_empty() && opts.contains(&tp.1[0]) {
+                    return Ok(tp.1.remove(0));
+                }
+            }
+        }
+        if self.cfg.truthy("respect_ambush", false) && d.kind == "main" {
+            let f: Vec<Value> = opts.iter().filter(|a| !self.risky_attack(g, me, a)).cloned().collect();
+            if !f.is_empty() {
+                opts = f;
+            }
+        }
+        if opts.len() > self.max_cands {
+            let mut o2 = vec![opts[0].clone()];
+            o2.extend(self.rng.sample(&opts[1..], self.max_cands - 1));
+            opts = o2;
+        }
+        if self.cfg.truthy("react_n", false) && d.kind != "main" {
+            // « Très fort » (2026-10-27) : budget réduit (react_n tirages) pour les décisions autres que « main »
+            let n0 = self.samples;
+            self.samples = self.cfg.num("react_n", 0.0) as usize;
+            let r = self.pick(g, d, &opts).and_then(|p| self.tie_break(g, d, &opts, p));
+            self.samples = n0;
+            return r;
+        }
+        let p = self.pick(g, d, &opts)?;
+        self.tie_break(g, d, &opts, p)
+    }
+}
+
+impl Agent for SearchAgent {
+    fn start(&mut self, _g: &mut Game) {}
+    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+        if let Some(p) = &self.plan {
+            if let Some(r) = p.mulligan(g, pid)? {
+                return Ok(r);
+            }
+        }
+        heur_mulligan(&self.cfg, g, pid)
+    }
+    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        if let Some(p) = &self.plan {
+            if let Some(r) = p.choose(g, pid, kind, options, ctx)? {
+                return Ok(r);
+            }
+        }
+        if crate::vod::log_on() {
+            crate::vod::log_choose(g, kind, options);
+        }
+        if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
+            return Ok(i);
+        }
+        heur_choose(g, pid, kind, options, ctx)
+    }
+    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        let (cut, sig) = self.no_repeat(g, d);
+        let d = cut.as_ref().unwrap_or(d);
+        let a = match self.wild_move(d) {
+            Some(a) => a,
+            None => self.decide_search(g, d)?,
+        };
+        if crate::vod::log_on() {
+            if let Some(o) = d.options.as_ref().filter(|o| o.len() > 1) {
+                crate::vod::log_decision(g, d.player, &d.kind, o, &a)?;
+            }
+        }
+        for s in sig {
+            self.seen.1.push((s, a.clone()));
+        }
+        Ok(a)
+    }
+    fn clone_box(&self) -> Box<dyn Agent> {
+        Box::new(self.clone())
+    }
+    fn wide_choice(&self, card: &str) -> bool {
+        card == "Star-Crossed" && self.cfg.truthy("vod_sc", false)
+    }
+}

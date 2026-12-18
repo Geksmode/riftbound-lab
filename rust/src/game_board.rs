@@ -71,7 +71,7 @@ impl Game {
         for (go, u, im) in self.fx_providers("fx_dmg_bonus", None) {
             n += im.hook("fx_dmg_bonus").call(self, &[go.into(), u.into(), ctx.clone().into()])?.opt_int().unwrap_or(0);
         }
-        for e in self.effects.clone() {
+        for e in self.effects_kind("dmg_bonus") {
             if e.d.g("kind").opt_str() == Some("dmg_bonus") {
                 n += e.d.g("fn").call(self, &[Value::Int(e.eid as i64), ctx.clone().into()])?.opt_int().unwrap_or(0);
             }
@@ -99,14 +99,14 @@ impl Game {
         }
         let (uid, oid) = (self.o(target).uid, self.o(target).oid);
         if !self.effects.is_empty() {
-            for e in self.effects.clone() {
+            for e in self.effects_kind("prevent_damage") {
                 if e.d.g("kind").opt_str() == Some("prevent_damage")
                     && e.d.g("fn").call(self, &[Value::Int(e.eid as i64), target.into(), ctx.clone().into()])?.truthy()
                 {
                     return Ok(0);
                 }
             }
-            for e in self.effects.clone() {
+            for e in self.effects_kind("prevent_next") {
                 if e.d.g("kind").opt_str() == Some("prevent_next")
                     && e.d.g("uid").int() == uid as i64
                     && e.d.g("oid").int() == oid
@@ -406,7 +406,7 @@ impl Game {
                 }
             }
         }
-        for e in self.effects.clone() {
+        for e in self.effects_kind("death_rep") {
             if e.d.g("kind").opt_str() == Some("death_rep") {
                 let r = e.d.g("fn").call(self, &[Value::Int(e.eid as i64), u.into()])?;
                 if !r.is_none() {
@@ -493,7 +493,7 @@ impl Game {
                 return Ok(false);
             }
         }
-        for e in self.effects.clone() {
+        for e in self.effects_kind("cant_move") {
             if e.d.g("kind").opt_str() == Some("cant_move")
                 && e.d.g("fn").call(self, &args(vec![Value::Int(e.eid as i64), o.into()]))?.truthy()
             {

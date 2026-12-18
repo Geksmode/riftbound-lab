@@ -18,15 +18,7 @@ use crate::replay::{card_db, describe, fr_line, names, snap};
 use crate::train::TDeck;
 use crate::value::Value;
 
-/// Ce que `RecGame` ajoute à une partie : images, notes en attente, décision en attente, mulligans.
-#[derive(Clone, Default)]
-pub struct RecExt {
-    pub frames: Vec<Json>,
-    pub pending: Vec<String>,
-    pub pdec: Option<Json>,
-    /// `g.mull` : joueur -> {hand, out}, dans l'ordre d'insertion
-    pub mull: Vec<(usize, Json)>,
-}
+pub use crate::observateurs::RecExt;
 
 fn obj_mut<'a>(j: &'a mut Json, k: &str) -> Option<&'a mut Json> {
     match j {
@@ -124,9 +116,11 @@ pub fn decision_frame(g: &mut Game, pid: usize, kind: &str, chosen: &str, alts: 
     r.frames.push(f);
 }
 
-/// `RecAgent` : SearchAgent identique (mêmes tirages aléatoires) qui note les scores des options. `decide` est la
-/// copie ancienne de celui de SearchAgent (sans suite du tour déjà choisie, sans `spell_pre`, `react_n` ni
-/// `tie_break`), comme en Python.
+/// `RecAgent` : le SearchAgent de la partie, inchangé (mêmes tirages, même coup), qui note les scores des options.
+/// Depuis le 2026-12-18, `decide` passe par le vrai `SearchAgent::decide` (anti-boucle, coups au hasard des petits
+/// niveaux, règles des VOD, suite du tour déjà choisie, `react_n`, `tie_break`) au lieu d'une copie ancienne de
+/// Python : les replays montrent l'IA réelle. Une décision prise sans recherche (suite du tour, coup au hasard, seul
+/// coup restant) n'a pas de scores : elle n'est pas notée.
 #[derive(Clone)]
 pub struct RecAgent {
     pub inner: SearchAgent,
@@ -159,20 +153,12 @@ impl Agent for RecAgent {
             return Ok(full[0].clone());
         }
         let me = d.player;
-        let mut opts = full.clone();
-        if self.inner.cfg.truthy("respect_ambush", false) && d.kind == "main" {
-            let f: Vec<Value> = opts.iter().filter(|a| !self.inner.risky_attack(g, me, a)).cloned().collect();
-            if !f.is_empty() {
-                opts = f;
-            }
-        }
-        if opts.len() > self.inner.max_cands {
-            let rest = self.inner.rng.sample(&opts[1..], self.inner.max_cands - 1);
-            let mut o = vec![opts[0].clone()];
-            o.extend(rest);
-            opts = o;
-        }
-        let (best, best_v, mut scored) = self.inner.pick(g, d, &opts)?;
+        self.inner.noter = true;
+        self.inner.note = None;
+        let best = self.inner.decide(g, d)?;
+        let Some((_, _, mut scored)) = self.inner.note.take() else { return Ok(best) };
+        // valeur du coup joué (tie_break peut en choisir un autre que le premier de pick)
+        let best_v = scored.iter().find(|x| x.1 == best).map(|x| x.0).unwrap_or_else(|| scored.iter().map(|x| x.0).fold(f64::NEG_INFINITY, f64::max));
         if g.rec.is_some() {
             scored.sort_by(|a, b| (-a.0).partial_cmp(&(-b.0)).unwrap());
             let mut alts: Vec<Json> = vec![];
@@ -219,6 +205,7 @@ impl Agent for RecAgent {
 /// Joue la partie (compteurs d'objets neufs) en l'enregistrant ; renvoie la partie finie.
 pub fn play_rec(decks: [DeckList; 2], agents: Vec<Box<dyn Agent>>, seed: i64, first: usize) -> Game {
     let mut g = Game::new(&decks, agents, Some(first), seed as i128, true, crate::spec::VICTORY as i64, Arc::new(Counters::default()));
+    crate::observateurs::enregistrer_rec(rec_log);
     g.rec = Some(Box::default());
     for pid in 0..2 {
         let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));

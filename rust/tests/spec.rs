@@ -1,4 +1,4 @@
-//! La base de cartes Rust doit être exactement `game.SPEC` (tests/data/spec.txt, produit par tests/gen_spec.py).
+//! La base de cartes Rust doit être exactement `game.SPEC` (tests/data/spec.txt, produit par tests/gen_spec.py, supprimé : étiquette git `moteur-python-final`).
 use riftbound::spec::specs;
 
 #[test]

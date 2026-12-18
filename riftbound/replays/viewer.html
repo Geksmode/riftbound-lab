@@ -332,15 +332,11 @@ svg.eval { width: 100%; height: 100px; display: block; cursor: crosshair; }
 </div>
 <div class="zoom" id="zoom" hidden></div>
 
+<script src="../web/shared/dom.js"></script>
+<script src="../web/shared/cards.js"></script>
 <script>
-const DOMC = { Fury: "fury", Calm: "calm", Mind: "mind", Body: "body", Chaos: "chaos", Order: "order" };
-const RUNE = { Fu: "Fury", Ca: "Calm", Mi: "Mind", Bo: "Body", Ch: "Chaos", Or: "Order" };
-const GLYPH = { Fury: "F", Calm: "Ca", Mind: "Mi", Body: "B", Chaos: "Ch", Order: "O" };
 let PN = ["Akali", "LeBlanc"];   // noms des joueurs de la partie chargée (index : names), Akali / LeBlanc par défaut
 let IMG = {}, GAMES = [], rep = null, fi = 0, timer = null, turnStarts = [], showOpp = true, decOnly = false;
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
 async function boot() {
   [IMG, GAMES] = await Promise.all([fetch("img/index.json").then(r => r.json()), fetch("games/index.json").then(r => r.json())]);

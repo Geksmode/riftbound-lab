@@ -11,6 +11,7 @@
 //! graines (chaque partie ne dépend que de sa graine).
 use std::collections::BTreeSet;
 
+use super::commun::partie::{demarrer_agents, jouer};
 use super::md5::Md5;
 use super::pool;
 use super::py::PyVal;
@@ -97,26 +98,9 @@ pub fn play(seed: i64, names: &[String]) -> Game {
     let agents: Vec<Box<dyn Agent>> =
         vec![Box::new(RandomAgent::new(seed as i128)), Box::new(RandomAgent::new(seed as i128 + 7919))];
     let mut g = Game::new(&[d0, d1], agents, None, seed as i128, true, VICTORY as i64, std::sync::Arc::new(Counters::default()));
-    for pid in 0..2 {
-        let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));
-        a.start(&mut g);
-        g.agents[pid] = a;
-    }
-    let mut k = 0;
-    loop {
-        let Some(d) = g.advance(false) else { break };
-        if k > 4000 {
-            break;
-        }
-        let mut a = std::mem::replace(&mut g.agents[d.player], Box::new(crate::game_events::FirstChoice));
-        let r = a.decide(&mut g, &d);
-        g.agents[d.player] = a;
-        match r {
-            Ok(act) => g.apply(&act),
-            Err(_) => break,
-        }
-        k += 1;
-    }
+    demarrer_agents(&mut g);
+    let k = std::cell::Cell::new(0);
+    jouer(&mut g, usize::MAX, |_, _| k.get() <= 4000, |_, _, _| k.set(k.get() + 1));
     g
 }
 
@@ -168,7 +152,7 @@ fn one(seed: i64, names: &[String]) -> Result<(String, Vec<String>), String> {
 /// `main(argv)` : renvoie le nombre d'exceptions (`Err` : sortie « not modelled »).
 pub fn main(argv: &[String]) -> Result<usize, String> {
     let first_num = argv.first().is_some_and(|a| !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()));
-    let n: i64 = if first_num { argv[0].parse().unwrap() } else { 50 };
+    let n: i64 = if first_num { argv[0].parse().unwrap_or_else(|_| panic!("argument « parties » illisible : {:?}", argv[0])) } else { 50 };
     let rest = if first_num { &argv[1..] } else { argv };
     let names: Vec<String> = if rest.first().map(|s| s.as_str()) == Some("--module") {
         let want = format!("cardsets.{}", rest[1]);
