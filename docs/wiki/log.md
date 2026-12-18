@@ -511,3 +511,6 @@ Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (
 
 ## [2026-12-11] ingest | Table : cinq outils d'après UltraRift et Rift Duels
 Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac_new`, tests `rust/tests/bac.rs`), robots `verif_unclic`, `verif_liens`, `verif_preuve`, `verif_bac`. Porte : 312 parties de référence (300 + 12), pas 300. Détail : `pages/etat.md`, mémoire de la table. (Claude, session locale)
+
+## [2026-12-18] ingest | Audit d'architecture, recherches par nom indexées
+Audit en 6 agents, page `pages/architecture.md` (carte actuelle, cible, plan en 12 étapes). `rust/src/nommap.rs` : `exp_search` −28 %, `empreinte` −36 %, `t_rand` −32 % (n = 3), sorties identiques. `train/inter.js` et liste `PY` retirés. (Claude, session cloud)

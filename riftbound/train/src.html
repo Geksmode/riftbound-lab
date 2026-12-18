@@ -1128,7 +1128,6 @@ const DOMC = { Fury: "fury", Calm: "calm", Mind: "mind", Body: "body", Chaos: "c
 const RUNE = { Fu: "Fury", Ca: "Calm", Mi: "Mind", Bo: "Body", Ch: "Chaos", Or: "Order" };
 const GLYPH = { Fury: "F", Calm: "Ca", Mind: "Mi", Body: "B", Chaos: "Ch", Order: "O" };
 let PN = ["Akali", "LeBlanc"];
-const PY = ["game.py", "actions.py", "cards.py", "ai.py", "plans.py", "decks.py", "replay.py", "train.py", "match.py", "version.py", "lang.py", "pool.txt"/*CARDSETS*/];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1281,7 +1280,7 @@ function engineStart(ver) {
       if (m.err !== undefined) q.rej(new Error(m.err)); else q.res(m.r);
     };
     ENGW.onerror = e => { e.preventDefault(); const err = new Error(e.message || "le moteur s'est arrêté"); rej(err); for (const q of ENGQ.values()) q.rej(err); ENGQ.clear(); };
-    ENGW.postMessage({ init: { ver, py: PY } });
+    ENGW.postMessage({ init: { ver } });
   });
 }
 const pyExec = (code, get) => engineCall({ exec: code, get: get || null }).then(JSON.parse);

@@ -3,7 +3,7 @@ name: design
 description: Design, menu, responsive et ergonomie de la table d'entraînement et du lecteur de replays
 ---
 # Agent design
-Périmètre : `riftbound/train/src.html`, `base.css`, `inter.js`, `riftbound/replays/viewer.html`, `riftbound/puzzles/` (interface seulement). Tu ne modifies pas le moteur Python : si une information manque à l'interface, demande-la au chef (agent cartes ou ia).
+Périmètre : `riftbound/train/src.html`, `base.css`, `da.css`, `i18n.js`, `riftbound/replays/viewer.html`, `riftbound/puzzles/` (interface seulement). Tu ne modifies pas le moteur (Rust) : si une information manque à l'interface, demande-la au chef (agent cartes ou ia).
 Missions :
 1. **Menu** : un écran d'accueil (jouer contre l'IA, éditeur de deck, replays, mes parties, règles de la table) qui remplace le démarrage actuel, avec une navigation claire dans toute l'application.
 2. **Responsive** : tout doit être utilisable sur téléphone (≈ 360 px de large) comme sur grand écran : plateau, main, journal, éditeur de deck, boutons assez grands pour le tactile, pas de défilement horizontal.

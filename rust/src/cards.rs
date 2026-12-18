@@ -1,7 +1,7 @@
 //! Registre des comportements de cartes (`cards.py` : `Impl`, `IMPL`, `HOOKS`, `AURA`, `ADDERS`...).
 //! Une carte = une entrée `card(nom, Impl { ... })` dans un module de `cardsets/`. Les champs qui sont des fonctions
 //! en Python sont des `Value::Fn` (arguments et retour en `Value`), pour traduire chaque carte au plus près.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use crate::spec::specs;
@@ -116,9 +116,10 @@ impl Impl {
 #[derive(Default)]
 pub struct Registry {
     pub impls: BTreeMap<String, Impl>,
-    pub hooks: BTreeMap<String, BTreeSet<String>>,
-    pub aura: BTreeSet<String>,
-    pub adders: BTreeSet<String>,
+    /// ensembles de noms : appartenance seulement (`nommap::NomSet`, aucun parcours possible)
+    pub hooks: BTreeMap<String, crate::nommap::NomSet>,
+    pub aura: crate::nommap::NomSet,
+    pub adders: crate::nommap::NomSet,
     pub converters: bool,
     pub track_mighty: bool,
     pub ask_text: BTreeMap<String, String>,
@@ -172,7 +173,7 @@ impl Registry {
         }
     }
 
-    pub fn hook_names(&self, field: &str) -> Option<&BTreeSet<String>> {
+    pub fn hook_names(&self, field: &str) -> Option<&crate::nommap::NomSet> {
         self.hooks.get(field).filter(|s| !s.is_empty())
     }
 }
@@ -188,6 +189,10 @@ pub fn registry() -> &'static Registry {
     })
 }
 
+/// Même résultat que `registry().impls.get(name)`, par l'index rapide (`nommap`).
 pub fn impl_of(name: &str) -> Option<&'static Impl> {
-    registry().impls.get(name)
+    static I: OnceLock<crate::nommap::NomIndex<&'static Impl>> = OnceLock::new();
+    I.get_or_init(|| crate::nommap::NomIndex::new(registry().impls.iter().map(|(k, v)| (k.as_str(), v))))
+        .get(name)
+        .copied()
 }

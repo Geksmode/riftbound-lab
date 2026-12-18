@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::cards::{impl_of, registry, Impl};
 use crate::pyrandom::PyRandom;
-use crate::spec::{equip_bonus, spec, ugear_specs, Spec, VICTORY};
+use crate::spec::{equip_bonus, spec, Spec, VICTORY};
 use crate::value::{is_bf, Loc, Map, Value};
 
 /// Fin de partie (exception `GameOver` de Python) : remonte jusqu'à `advance` / `apply`.
@@ -866,7 +866,7 @@ impl Game {
     pub fn spec(&self, o: O) -> &'static Spec {
         let n = self.cname(o);
         if self.o(o).ugear {
-            return &ugear_specs()[n];
+            return crate::spec::ugear_spec(n);
         }
         spec(n)
     }
@@ -1203,9 +1203,12 @@ impl Game {
                 }
             }
         }
-        for l in self.all_legends() {
-            if names.contains(self.cname(l)) {
-                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+        for pid in 0..self.p.len() {
+            let pl = &self.p[pid];
+            for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
+                if names.contains(self.cname(l)) {
+                    out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+                }
             }
         }
         for b in &self.bfs {
@@ -1315,19 +1318,25 @@ impl Game {
         if names.is_empty() {
             return out;
         }
+        // une seule recherche par objet : `names` = les Impl qui ont aura_kw ou aura_might (Registry::card)
+        let aura = |im: &Impl| !im.aura_kw.is_none() || !im.aura_might.is_none();
         for &x in &self.board {
-            if names.contains(self.cname(x)) {
-                out.push((Value::Obj(x), self.impl_o(x).unwrap()));
+            if let Some(im) = self.impl_o(x).filter(|im| aura(im)) {
+                out.push((Value::Obj(x), im));
             }
         }
-        for l in self.all_legends() {
-            if names.contains(self.cname(l)) {
-                out.push((Value::Obj(l), self.impl_o(l).unwrap()));
+        // `all_legends()` sans allouer : joueur 0 puis joueur 1, légende puis légendes ajoutées
+        for pid in 0..self.p.len() {
+            let pl = &self.p[pid];
+            for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
+                if let Some(im) = self.impl_o(l).filter(|im| aura(im)) {
+                    out.push((Value::Obj(l), im));
+                }
             }
         }
         for b in &self.bfs {
-            if names.contains(&b.name) {
-                out.push((Value::Int(b.idx as i64), self.impl_n(&b.name).unwrap()));
+            if let Some(im) = self.impl_n(&b.name).filter(|im| aura(im)) {
+                out.push((Value::Int(b.idx as i64), im));
             }
         }
         out

@@ -7,6 +7,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 |---|---|
 | savoir où en est le projet | [pages/etat.md](pages/etat.md) |
 | trouver un fichier, lancer tests ou build | [pages/depot.md](pages/depot.md) |
+| comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), `riftbound/engine/cardsets/GUIDE.md`, [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
@@ -22,6 +23,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 ## Pages du wiki
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
+- [Architecture](pages/architecture.md) : couches actuelle et cible, points chauds mesurés, plan de refonte en 12 étapes
 - [Équipe d'agents](pages/equipe.md) : chef, agents tmux, intégration
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, fin de session, démarrage), contrat de tâche, escalade, worktrees
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
