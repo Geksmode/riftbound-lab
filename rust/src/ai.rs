@@ -923,8 +923,7 @@ pub fn determinize(g: &mut Game, me: usize, rng: &mut PyRandom) {
     rng.shuffle(&mut g.p[me].deck);
 }
 
-/// Une entrée de `Game._asklog` : (type, nombre d'options, indice de la réponse, valeur simple).
-pub type AskLog = (String, usize, Option<usize>, Option<Value>);
+pub use crate::observateurs::AskLog;
 
 /// `_AskReplay` : rejeu d'ask_sim. Les asks d'avant le j-ième comme dans la partie réelle (`Game._asklog`), le j-ième
 /// sur `alt`, ceux d'après par les règles (Heuristics). `seen` = signature (opt_sig) du j-ième. Le même objet sert aux

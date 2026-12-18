@@ -542,7 +542,6 @@ pub struct Game {
     pub finalized: [Vec<String>; 2],
     pub spells_played: [i64; 2],
     pub stats: Counter,
-    pub history: Vec<Value>,
     pub dep_guard: BTreeSet<u32>,
     pub resolving: Option<ItemId>,
     /// légende dont le texte s'exécute (déclenchement, capacité, item qu'elle a mis sur la chaîne) : `cur_leg`
@@ -561,10 +560,10 @@ pub struct Game {
     pub ck: Checkpoint,
     /// partie de la table d'entraînement (`train.TGame`) : journal dans la langue de la table, pioches notées, cartes
     /// vues, combats gagnés. None hors de la table et dans les copies (`clone_game`).
-    pub tg: Option<Box<crate::train::TableExt>>,
+    pub tg: Option<Box<crate::observateurs::TableExt>>,
     /// partie enregistrée pour les replays (`replay.RecGame` : une image de l'état à chaque ligne du journal). None
     /// hors de l'enregistreur et dans les copies (`clone_game`).
-    pub rec: Option<Box<crate::replay_rec::RecExt>>,
+    pub rec: Option<Box<crate::observateurs::RecExt>>,
 }
 
 /// Point de reprise (2026-10-28, ai.ask_sim) : quand `on` est vrai (posé par l'IA sur la partie réelle), `apply` garde
@@ -574,7 +573,7 @@ pub struct Game {
 pub struct Checkpoint {
     pub on: bool,
     pub ckpt: Option<Box<(Game, u32, u32, Value)>>,
-    pub asklog: Vec<crate::ai::AskLog>,
+    pub asklog: Vec<crate::observateurs::AskLog>,
 }
 
 impl Clone for Checkpoint {
@@ -646,7 +645,6 @@ impl Game {
             finalized: [vec![], vec![]],
             spells_played: [0, 0],
             stats: Counter::default(),
-            history: vec![],
             dep_guard: BTreeSet::new(),
             resolving: None,
             leg_ctx: None,
@@ -892,13 +890,13 @@ impl Game {
             let m = msg();
             if self.tg.is_some() {
                 // TGame.log : la ligne traduite va dans le journal de la table
-                crate::train::tg_log(self, &m);
+                (crate::observateurs::table().log)(self, &m);
                 return;
             }
             self.lines.push(format!("[T{} P{}] {}", self.turn_no, self.tp, m));
             if self.rec.is_some() {
                 // RecGame.log : une image de l'état
-                crate::replay_rec::rec_log(self, &m);
+                (crate::observateurs::rec())(self, &m);
             }
         }
     }
@@ -1797,7 +1795,7 @@ impl Game {
             let new: Vec<O> = self.p[pid].hand.iter().copied().filter(|c| !before.contains(c)).collect();
             if !new.is_empty() && self.logging && self.stage != "setup" {
                 if self.tg.is_some() {
-                    crate::train::tg_draw(self, pid, new[0]);
+                    (crate::observateurs::table().draw)(self, pid, new[0]);
                 } else {
                     let (n, u) = (self.cname(new[0]).to_string(), self.o(new[0]).uid);
                     self.log(|| format!("  P{pid} draws {n}#{u}"));

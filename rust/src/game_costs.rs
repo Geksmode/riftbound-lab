@@ -75,9 +75,9 @@ impl Game {
     pub fn ask(&mut self, pid: usize, kind: &str, options: Vec<Value>, ctx: Map) -> Res<Value> {
         if self.tg.is_some() {
             // TGame.ask : cartes vues par l'effet qui pose la question ; réponses de l'IA notées dans son journal
-            crate::train::tg_ask_pre(self, pid, &options);
+            (crate::observateurs::table().ask_pre)(self, pid, &options);
             let r = self.ask_base(pid, kind, options.clone(), ctx)?;
-            crate::train::tg_ask_post(self, pid, kind, &options, &r);
+            (crate::observateurs::table().ask_post)(self, pid, kind, &options, &r);
             return Ok(r);
         }
         self.ask_base(pid, kind, options, ctx)

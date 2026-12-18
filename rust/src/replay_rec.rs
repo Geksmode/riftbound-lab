@@ -18,15 +18,7 @@ use crate::replay::{card_db, describe, fr_line, names, snap};
 use crate::train::TDeck;
 use crate::value::Value;
 
-/// Ce que `RecGame` ajoute à une partie : images, notes en attente, décision en attente, mulligans.
-#[derive(Clone, Default)]
-pub struct RecExt {
-    pub frames: Vec<Json>,
-    pub pending: Vec<String>,
-    pub pdec: Option<Json>,
-    /// `g.mull` : joueur -> {hand, out}, dans l'ordre d'insertion
-    pub mull: Vec<(usize, Json)>,
-}
+pub use crate::observateurs::RecExt;
 
 fn obj_mut<'a>(j: &'a mut Json, k: &str) -> Option<&'a mut Json> {
     match j {
@@ -219,6 +211,7 @@ impl Agent for RecAgent {
 /// Joue la partie (compteurs d'objets neufs) en l'enregistrant ; renvoie la partie finie.
 pub fn play_rec(decks: [DeckList; 2], agents: Vec<Box<dyn Agent>>, seed: i64, first: usize) -> Game {
     let mut g = Game::new(&decks, agents, Some(first), seed as i128, true, crate::spec::VICTORY as i64, Arc::new(Counters::default()));
+    crate::observateurs::enregistrer_rec(rec_log);
     g.rec = Some(Box::default());
     for pid in 0..2 {
         let mut a = std::mem::replace(&mut g.agents[pid], Box::new(crate::game_events::FirstChoice));

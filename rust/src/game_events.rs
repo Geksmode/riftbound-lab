@@ -181,7 +181,7 @@ impl Game {
     /// l'écoute. Un permanent qui quitte le plateau reçoit son propre 'leave' (on_leave).
     pub fn emit(&mut self, ev: &str, info: Map) -> Res<()> {
         if self.tg.is_some() {
-            crate::train::tg_emit(self, ev, &info); // TGame.emit : combats gagnés, cartes vues
+            (crate::observateurs::table().emit)(self, ev, &info); // TGame.emit : combats gagnés, cartes vues
         }
         let infov = Value::Map(info.clone());
         if ev == "leave" {
@@ -376,7 +376,7 @@ impl Game {
         if self.ck.on {
             // point de reprise (ai.ask_sim) : l'état d'avant le coup, les compteurs d'uid et le coup ; ask note ensuite
             // chaque réponse donnée (asklog)
-            let (n, i) = crate::ai::counters(self);
+            let (n, i) = (self.counters.obj.load(std::sync::atomic::Ordering::Relaxed), self.counters.item.load(std::sync::atomic::Ordering::Relaxed)); // = ai::counters
             self.ck.ckpt = Some(Box::new((self.clone_game(), n, i, action.clone())));
             self.ck.asklog = vec![];
         }

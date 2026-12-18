@@ -103,28 +103,7 @@ pub struct Need {
     pub seen: Option<Seen>,
 }
 
-/// Cartes vues depuis un deck (`seen_log`).
-#[derive(Clone, Debug)]
-pub struct Seen {
-    pub ev: String,
-    pub pid: usize,
-    pub owner: usize,
-    pub it: Option<u32>,
-    pub src: Option<String>,
-    pub uids: Vec<u32>,
-    pub names: Vec<String>,
-}
-
-/// Ajouts de `TGame` à la partie : journal de la table, dernier vrai choix de l'IA, cartes vues, combats gagnés.
-#[derive(Clone, Debug, Default)]
-pub struct TableExt {
-    pub buf: Vec<(i64, String)>,
-    pub last_ai_step: Option<usize>,
-    pub last_ai_label: Option<String>,
-    pub ask_seen: Option<Seen>,
-    pub seen_log: Vec<Seen>,
-    pub cw: Vec<i64>,
-}
+pub use crate::observateurs::{Seen, TableExt};
 
 // ------------------------------------------------------------------ crochets de TGame (appelés par Game)
 /// `TGame.log`
@@ -803,6 +782,13 @@ fn tgame(decks: [&TDeck; 2], agents: Vec<Box<dyn Agent>>, seed: i64, first: usiz
         crate::spec::VICTORY as i64,
         counters(),
     ));
+    crate::observateurs::enregistrer_table(crate::observateurs::CrochetsTable {
+        log: tg_log,
+        draw: tg_draw,
+        ask_pre: tg_ask_pre,
+        ask_post: tg_ask_post,
+        emit: tg_emit,
+    });
     g.tg = Some(Box::default());
     g
 }
