@@ -16,7 +16,7 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/replays/` | lecteur de replays (`viewer.html`) et parties enregistrées |
 | `riftbound/web/shared/` | modules JS partagés par la table et le lecteur de replays (inlinés par `train/build.sh`) |
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
-| `riftbound/puzzles/` | puzzles Akali vs Yi |
+| `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (menu de la table) |
 | `riftbound/retex/` | retex écrits |
 | `docs/` | `wiki/` (ce wiki), `memoire/`, `vault/`, `REPRISE.md`, `MISSIONS.md` |
 | `.claude/`, `scripts/`, `.github/` | rôles des agents, outils d'équipe et de contrôle, CI |

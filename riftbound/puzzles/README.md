@@ -1,22 +1,19 @@
-# Puzzles sur plateau
+# Puzzles Akali contre Master Yi
 
-Plateau interactif publié : https://claude.ai/artifact/Ds4TSVoR6tcNRbQKBKYpcP
+Depuis le 2026-12-18, les puzzles se jouent **sur le moteur de la table** (Rust compilé en WebAssembly) : chaque puzzle
+est une position du bac à sable (`train::bac_new`) ouverte par un lien `train.html#pos=…` (exercice : la place
+d'Akali est jugée sur son premier coup, Yi est joué par l'IA niveau 6). L'ancien mini-moteur JS (`engine.js`, recopié
+du moteur Python, sans test) et ses pages (`ui.html`, `plateau-yi.html`, `table.html`, `build*.py`, `test.js`,
+`trace*.js`) sont supprimés ; dernier état dans l'historique git (commit parent de la suppression).
 
-- `engine.js` : mini-moteur JS (chaîne, showdown, combat, contrôle, runes), règles reprises de `../engine/game.py`.
-  L'IA de Yi (`aiChoose`) est un minimax exact qui ne voit ni ta main, ni ta défausse, ni tes cartes cachées.
-  Aucune restriction ajoutée (demande du 2026-10-04) : priorité gardée après avoir joué, cibles libres selon le
-  texte, Hidden, Accelerate, Flow, réduction du Heron, légende d'Akali (Empower, repli), ordre de répartition
-  des dégâts choisi par le joueur, bouton d'annulation.
-- `puzzles.js` : les puzzles (position de départ, objectif `goal`, solution, leçon).
-- `test.js` : solveur, vérifie que chaque puzzle a une solution et liste les premiers coups gagnants/perdants
-  (`node test.js [id]`). `trace.js <id> [choix]` : déroule une partie avec l'IA ; `trace2.js <id> [coup]` : ligne full-info.
-- `ui.html` + `build.py` : interface ; `python3 build.py` produit `plateau-yi.html` (fichier publié).
+- `puzzles.json` : les puzzles (énoncé, objectif, solution, leçon, écart avec l'ancien plateau), la position du bac à
+  sable (`position`, même format que `bac_new`) et la place jugée (`z`). `verif` : lignes jouées par les deux camps
+  (solution et pièges, `attendu`) ; `contre_ia` : la ligne d'Akali contre l'IA de la table.
+- `puzzles.html` : la liste ; `riftbound/train/build.sh` y injecte `puzzles.json` et l'écrit dans `build/puzzles.html`
+  (entrée « Puzzles Akali – Yi » du menu de la table).
+- Vérification : `cd rust && cargo test --release --test puzzles` (chaque position se pose, chaque solution atteint
+  l'objectif, chaque piège échoue, la ligne contre l'IA tient ; `RB_PZ_TRACE=1` imprime chaque décision). Robot :
+  `riftbound/train/verif_puzzles.mjs` (porte, partie 2).
 
-Ajouter un puzzle : une entrée dans `puzzles.js`, les cartes manquantes dans `engine.js`, puis `node test.js <id>`
-doit dire SOLVABLE et les pièges doivent perdre.
-
-## Plateau façon simulateur (v4)
-`table.html` est l'interface façon TCG Arena / RiftAtlas : tapis, vraies images des cartes, unités et runes
-épuisées tournées, main en éventail, aperçu en grand au survol, glisser-déposer pour déplacer ou jouer une unité.
-`python3 build_table.py` injecte engine.js, puzzles.js et la table des images, et écrit index.html + img/ dans le
-scratchpad ; publier avec `files` pour les images. `ui.html` / `build.py` restent l'ancienne version sans images.
+Ajouter un puzzle : une entrée dans `puzzles.json` (cartes modélisées seulement, unités posées prêtes, pas de carte
+cachée ni d'état Empowered : limites du bac à sable), puis ses lignes `verif` ; le test doit passer.

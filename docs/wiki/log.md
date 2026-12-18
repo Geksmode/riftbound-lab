@@ -516,3 +516,5 @@ Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac
 Audit en 6 agents, page `pages/architecture.md` (carte actuelle, cible, plan en 12 étapes). `rust/src/nommap.rs` : `exp_search` −28 %, `empreinte` −36 %, `t_rand` −32 % (n = 3), sorties identiques. `train/inter.js` et liste `PY` retirés. (Claude, session cloud)
 ## [2026-12-18] ingest | Front : modules partagés, i18n chargé à la demande, CSS minifié
 `riftbound/web/shared/` (`dom.js`, `cards.js`) inliné par `build.sh` dans la table (marqueurs `/*SHARED_DOM_JS*/`, `/*SHARED_CARDS_JS*/`) et dans `replays.html` ; `i18n.js` (116 Ko) chargé seulement en anglais (amorce `i18n-boot.js`) ; CSS de `base.css`/`da.css` minifié. `build/train.html` : 639 861 → 518 992 octets.
+## [2026-12-18] restructure | Puzzles Akali – Yi sur le vrai moteur
+Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est supprimé : les 6 puzzles sont des positions du bac à sable (`puzzles.json`), page `puzzles.html`, test `rust/tests/puzzles.rs`, robot `verif_puzzles`. Les 6 solutions tiennent. Détail : `pages/etat.md`. (Claude, agent)
