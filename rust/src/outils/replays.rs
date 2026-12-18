@@ -12,6 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use super::commun::args::arg;
 use super::exp::{deck_l, gorica};
 use super::exp_search::{setup, version};
 use super::pool;
@@ -371,7 +372,7 @@ pub fn batch_main(a: &[String]) -> i32 {
         eprintln!("batch_replays <n> <seed0> <dossier>");
         return 2;
     }
-    let (n, s0): (i64, i64) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+    let (n, s0): (i64, i64) = (arg(a, 0, "n"), arg(a, 1, "graine0"));
     let dir = PathBuf::from(&a[2]);
     std::fs::create_dir_all(&dir).expect("dossier");
     let (_, _, _, g2, _) = gorica();

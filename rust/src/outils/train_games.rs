@@ -20,6 +20,7 @@
 //! - `RB_ANALYSES` (dossier des fiches) et `RB_SHEETS` sont lus comme en Python.
 use std::path::{Path, PathBuf};
 
+use super::commun::stats::wilson;
 use crate::json::{self, Json};
 use crate::jo;
 use crate::train::{self, py_str_json};
@@ -427,15 +428,13 @@ pub fn bilan_main(args: &[String]) -> i32 {
     l.push("## Résultats".into());
     l.push(format!("- Parties finies : {} ({} victoires, {} défaites).", fin, wins, losses));
     if fin > 0 {
-        let (finf, z) = (fin as f64, 1.96f64);
-        let p = wins as f64 / finf; // intervalle de Wilson à 95 % (juste aussi à 0 % ou 100 %)
-        let c = (p + z * z / (2.0 * finf)) / (1.0 + z * z / finf);
-        let h = z * (p * (1.0 - p) / finf + z * z / (4.0 * finf * finf)).sqrt() / (1.0 + z * z / finf);
+        // intervalle de Wilson à 95 % (juste aussi à 0 % ou 100 %)
+        let (p, lo, hi) = wilson(wins as usize, fin as usize);
         l.push(format!(
             "- Taux de victoire sur les parties finies : {:.0} %, intervalle de Wilson à 95 % : [{:.0} %, {:.0} %].",
             100.0 * p,
-            100.0 * (c - h).max(0.0),
-            100.0 * (c + h).min(1.0)
+            100.0 * lo,
+            100.0 * hi
         ));
     }
     if !stopped.is_empty() {

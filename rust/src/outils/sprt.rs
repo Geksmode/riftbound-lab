@@ -15,7 +15,10 @@
 //! moteur Rust, per_pair : `compare` le relit). Mêmes seuils et même logique que le Python.
 use std::time::Instant;
 
-use super::exp_search::{append_result, here, pair, pair_rows, Pair};
+use super::commun::args::{arg, arg_ou, procs};
+use super::commun::resultats::{append_result, dump_compact, here, z_score};
+use super::commun::stats::se_autour;
+use super::exp_search::{pair, pair_rows, Pair};
 use super::pool;
 use super::py::{self, PyVal};
 
@@ -102,16 +105,15 @@ pub fn run(seed0: i64, va: &str, vb: &str, mode: &str, procs: usize, max_pairs: 
             verdict.is_none()
         },
     );
-    let n = xs.len() as f64;
-    let m = py::sum(xs.iter().copied()) / n;
-    let se = (py::sum(xs.iter().map(|x| (x - m).powi(2))) / (n - 1.0) / n).sqrt();
+    let m = py::sum(xs.iter().copied()) / xs.len() as f64;
+    let se = se_autour(&xs, m);
     let (pp, games) = pair_rows(&good);
     let mut res = crate::pydict! {
         "label" => format!("SPRT {va} contre {vb} · {mode}"), "A" => va, "B" => vb, "mode" => mode, "test" => "sprt",
         "h0" => m0, "h1" => m1, "alpha" => ALPHA, "beta" => BETA, "verdict" => verdict.unwrap_or("on ne sait pas"),
         "llr" => py::round_n(llr(&xs, m0, m1), 3), "pairs" => xs.len() as i64, "seed0" => seed0, "max_pairs" => max_pairs,
         "score_A" => py::round_n(m, 4), "se" => py::round_n(se, 4),
-        "z" => if se > 0.0 { Some(py::round_n((m - 0.5) / se, 2)) } else { None },
+        "z" => z_score(m, se),
         "errors" => errs.len() as i64, "err" => errs.first().cloned(),
         "turns_mean" => super::exp_search::turns_mean(&good), "seconds" => py::round0(t0.elapsed().as_secs_f64()),
         "per_pair" => pp, "games" => games,
@@ -126,13 +128,13 @@ pub fn main(a: &[String]) -> i32 {
         eprintln!("sprt <graine0> <A> <B> [defaut|miroir|akali] [processus] [max_paires]");
         return 2;
     }
-    let seed0: i64 = a[0].parse().unwrap();
+    let seed0: i64 = arg(a, 0, "graine0");
     let (va, vb) = (&a[1], &a[2]);
     let mode = a.get(3).map(|s| s.as_str()).unwrap_or("defaut");
-    let procs = a.get(4).map(|x| x.parse().unwrap()).unwrap_or(24);
-    let mx = a.get(5).map(|x| x.parse().unwrap()).unwrap_or(1600);
+    let procs = procs(a, 4, 24);
+    let mx = arg_ou(a, 5, "max_paires", 1600);
     let r = run(seed0, va, vb, mode, procs, mx);
-    append_result(&here().join("results_search.json"), &r, py::Dump { indent: None, ensure_ascii: false });
+    append_result(&here().join("results_search.json"), &r, dump_compact());
     let g = |k: &str| r.get(k).unwrap();
     let pairs = g("pairs").as_i64();
     println!(

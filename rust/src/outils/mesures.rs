@@ -8,6 +8,7 @@
 //! Un fichier `seed_<graine>.json` par partie : graine, premier joueur, gagnant, tours, points, légendes, images.
 use std::path::PathBuf;
 
+use super::commun::args::{arg, cpu, procs};
 use super::exp_search::{agents, setup};
 use super::pool;
 use crate::game::Agent;
@@ -20,10 +21,10 @@ pub fn main(a: &[String]) -> i32 {
         eprintln!("mesures <n> <graine0> <version> <dossier> [processus]");
         return 2;
     }
-    let (n, s0): (i64, i64) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+    let (n, s0): (i64, i64) = (arg(a, 0, "n"), arg(a, 1, "graine0"));
     let ver = a[2].clone();
     let dir = PathBuf::from(&a[3]);
-    let procs: usize = a.get(4).map(|x| x.parse().unwrap()).unwrap_or_else(pool::cpu_count);
+    let procs: usize = procs(a, 4, cpu());
     std::fs::create_dir_all(&dir).expect("dossier");
     let seeds: Vec<i64> = (s0..s0 + n).collect();
     let out: Vec<Result<i64, (i64, String)>> = pool::map(procs, &seeds, |&seed| {

@@ -6,94 +6,16 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
+use super::commun::args::{arg_ou, cpu, procs_env};
+use super::commun::decks::rdeck_json;
 use super::pool;
 use crate::json::{self, Json};
-use crate::jo;
 use crate::pyrandom::PyRandom;
 use crate::train;
 
-struct Cat {
-    cards: Vec<Json>,
-    leg: Vec<usize>,
-    bf: Vec<String>,
-}
-
-fn cat() -> &'static Cat {
-    static C: std::sync::OnceLock<Cat> = std::sync::OnceLock::new();
-    C.get_or_init(|| {
-        let j = json::parse(&train::catalog()).expect("catalogue illisible");
-        let cards = j.g("cards").arr().to_vec();
-        let leg = (0..cards.len()).filter(|&i| cards[i].g("t").str() == Some("Legend") && cards[i].g("m").truthy()).collect();
-        // BF : ordre du catalogue (non trié, contrairement à exp_general.BFS)
-        let bf = cards
-            .iter()
-            .filter(|c| c.g("t").str() == Some("Battlefield") && c.g("m").truthy() && !c.g("ban").truthy())
-            .map(|c| c.g("n").str().unwrap().to_string())
-            .collect();
-        Cat { cards, leg, bf }
-    })
-}
-
-fn strs(j: &Json) -> Vec<String> {
-    j.arr().iter().map(|x| x.str().unwrap_or("").to_string()).collect()
-}
-
-/// `rdeck(rng)` : deck légal au hasard (dict du format de la page).
+/// `rdeck(rng)` : deck légal au hasard (dict du format de la page ; terrains dans l'ordre du catalogue).
 pub fn rdeck(rng: &mut PyRandom) -> Json {
-    let cat = cat();
-    for _ in 0..50 {
-        let lg = &cat.cards[*rng.choice(&cat.leg)];
-        let dom = strs(lg.g("d"));
-        let ltg = strs(lg.g("tg"));
-        let within = |c: &Json| strs(c.g("d")).iter().all(|x| dom.contains(x));
-        let ch: Vec<&Json> = cat
-            .cards
-            .iter()
-            .filter(|c| {
-                c.g("t").str() == Some("Unit")
-                    && c.g("s").str() == Some("Champion")
-                    && c.g("m").truthy()
-                    && strs(c.g("tg")).iter().any(|t| ltg.contains(t))
-                    && within(c)
-            })
-            .collect();
-        let pool: Vec<String> = cat
-            .cards
-            .iter()
-            .filter(|c| {
-                matches!(c.g("t").str(), Some("Unit" | "Spell" | "Gear"))
-                    && c.g("m").truthy()
-                    && within(c)
-                    && !matches!(c.g("s").str(), Some("Champion" | "Signature"))
-                    && !c.g("ban").truthy()
-                    && !c.g("tx").str().unwrap_or("").contains("Unique")
-            })
-            .map(|c| c.g("n").str().unwrap().to_string())
-            .collect();
-        if ch.is_empty() || pool.len() < 14 {
-            continue;
-        }
-        let mut main: Vec<String> = vec![];
-        while main.len() < 39 {
-            let n = rng.choice(&pool).clone();
-            if main.iter().filter(|x| **x == n).count() < 3 {
-                main.push(n);
-            }
-        }
-        let champ = rng.choice(&ch).g("n").str().unwrap().to_string();
-        let r0 = format!("{} Rune", dom[0]);
-        let r1 = format!("{} Rune", dom[dom.len() - 1]);
-        let runes: Vec<String> = std::iter::repeat_n(r0, 6).chain(std::iter::repeat_n(r1, 6)).collect();
-        let bfs = rng.sample(&cat.bf, 3);
-        let d = jo! {
-            "name" => "r", "legend" => lg.g("n").str().unwrap().to_string(), "champion" => champ, "main" => main,
-            "runes" => runes, "battlefields" => bfs,
-        };
-        if !train::validate(&d).iter().any(|x| !x.starts_with('⚠')) {
-            return d;
-        }
-    }
-    panic!("RuntimeError: no deck")
+    rdeck_json(rng, false)
 }
 
 /// Résultat d'une partie : questions vues ((type, titre) -> nombre), (titre, 3 premières options), erreur.
@@ -162,11 +84,8 @@ fn repr_str(s: &str) -> String {
 
 /// `__main__`
 pub fn main(a: &[String]) -> i32 {
-    let n: i64 = a.first().map(|x| x.parse().expect("nombre de parties")).unwrap_or(20);
-    let jobs: usize = match std::env::var("RB_JOBS") {
-        Ok(j) if !j.is_empty() => j.parse().expect("RB_JOBS"),
-        _ => pool::cpu_count(),
-    };
+    let n: i64 = arg_ou(a, 0, "parties", 20);
+    let jobs: usize = procs_env("RB_JOBS", cpu());
     let t0 = Instant::now();
     let seeds: Vec<i64> = (0..n).collect();
     let res = pool::map(jobs, &seeds, |&s| one(s));
