@@ -41,8 +41,6 @@ pub struct RecExt {
     pub mull: Vec<(usize, Json)>,
 }
 
-/// Une entrée de `Game._asklog` : (type, nombre d'options, indice de la réponse, valeur simple).
-pub type AskLog = (String, usize, Option<usize>, Option<Value>);
 
 /// Crochets de la table d'entraînement (`TGame`), appelés seulement quand `g.tg` est posé.
 pub struct CrochetsTable {

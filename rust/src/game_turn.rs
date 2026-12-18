@@ -950,7 +950,6 @@ impl Game {
             hist: self.hist.clone(),
             effects_gone: self.effects_gone.clone(),
             every_choice: self.every_choice.clone(),
-            ck: self.ck.clone(),
             tg: None,
             rec: None,
         }

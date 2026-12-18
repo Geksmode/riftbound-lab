@@ -225,7 +225,7 @@ pub fn replay(pre: &Game, cnt: (u32, u32), a: &Value, pid: usize, agent: Box<dyn
     set_counters(pre, cnt);
     let mut c = pre.clone_game();
     c.agents = crate::game::Agents(vec![agent.clone_box(), agent]);
-    c.ck.on = ckpt; // point de reprise pour une version avec ai.ask_sim (rescore)
+    let _ = ckpt; // ancien point de reprise d'ai.ask_sim (retiré le 2026-12-18)
     c.apply(a);
     if fizzle {
         let uid = a.list()[1].clone();

@@ -556,30 +556,12 @@ pub struct Game {
     pub effects_gone: Vec<Effect>,
     /// partie jouée par l'humain (train.Human) : `getattr(s, "every_choice", False)`
     pub every_choice: bool,
-    /// point de reprise de la partie réelle (`checkpoint`, `_ckpt`, `_asklog`, ai.ask_sim) : jamais copié
-    pub ck: Checkpoint,
     /// partie de la table d'entraînement (`train.TGame`) : journal dans la langue de la table, pioches notées, cartes
     /// vues, combats gagnés. None hors de la table et dans les copies (`clone_game`).
     pub tg: Option<Box<crate::observateurs::TableExt>>,
     /// partie enregistrée pour les replays (`replay.RecGame` : une image de l'état à chaque ligne du journal). None
     /// hors de l'enregistreur et dans les copies (`clone_game`).
     pub rec: Option<Box<crate::observateurs::RecExt>>,
-}
-
-/// Point de reprise (2026-10-28, ai.ask_sim) : quand `on` est vrai (posé par l'IA sur la partie réelle), `apply` garde
-/// une copie de l'état d'avant le coup (`ckpt` : partie, `Obj._n`, `Item._n`, action) et `ask` note chaque réponse
-/// donnée depuis (`asklog`). Jamais copié (`_game_copy`) : la copie d'une partie en a un vide.
-#[derive(Default)]
-pub struct Checkpoint {
-    pub on: bool,
-    pub ckpt: Option<Box<(Game, u32, u32, Value)>>,
-    pub asklog: Vec<crate::observateurs::AskLog>,
-}
-
-impl Clone for Checkpoint {
-    fn clone(&self) -> Self {
-        Checkpoint::default()
-    }
 }
 
 /// Paquet d'un joueur : `dict(legend, champion, main, runes, battlefield)`.
@@ -655,7 +637,6 @@ impl Game {
             hist: Hist::default(),
             effects_gone: vec![],
             every_choice: false,
-            ck: Checkpoint::default(),
             tg: None,
             rec: None,
         };

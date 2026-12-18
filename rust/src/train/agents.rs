@@ -1,0 +1,327 @@
+//! Agents de la table : humain, IA douce, IA scriptée.
+#[allow(unused_imports)]
+use super::*;
+
+// ------------------------------------------------------------------ agents
+/// `Human` : ne décide rien lui-même, lit les réponses déjà données ou lève NeedChoice. Le moteur lui propose tous
+/// les choix légaux (`every_choice`).
+#[derive(Clone, Default)]
+pub struct Human {
+    pub answers: Vec<Json>,
+    pub k: usize,
+}
+
+impl Human {
+    pub(super) fn next(&mut self, g: &Game, kind: &str, options: &[Value], ctx: &Map, pid: usize) -> Res<Json> {
+        if self.k < self.answers.len() {
+            self.k += 1;
+            return Ok(self.answers[self.k - 1].clone());
+        }
+        let need = Need {
+            kind: kind.to_string(),
+            options: options.to_vec(),
+            ctx: ctx.clone(),
+            pid,
+            ag: Box::new(g.clone()),
+            seen: None,
+        };
+        // la première question gagne : en Python NeedChoice interrompt tout, même levée dans une simulation de l'IA
+        PENDING.with(|p| {
+            let mut p = p.borrow_mut();
+            if p.is_none() {
+                *p = Some(Interrupt::Need(Box::new(need)));
+            }
+        });
+        Err(GameOver)
+    }
+}
+
+/// `options[i]` de Python (indices négatifs compris) : l'indice réel, ou IndexError.
+pub(super) fn py_index(i: &Json, n: usize) -> Result<usize, String> {
+    let i = match i {
+        Json::Int(i) => *i,
+        Json::Bool(b) => *b as i64,
+        Json::Float(_) => return Err("TypeError: list indices must be integers or slices, not float".into()),
+        Json::Str(_) => return Err("TypeError: list indices must be integers or slices, not str".into()),
+        Json::Null => return Err("TypeError: list indices must be integers or slices, not NoneType".into()),
+        Json::Arr(_) => return Err("TypeError: list indices must be integers or slices, not list".into()),
+        Json::Obj(_) => return Err("TypeError: list indices must be integers or slices, not dict".into()),
+    };
+    let j = if i < 0 { i + n as i64 } else { i };
+    if j < 0 || j >= n as i64 {
+        return Err("IndexError: list index out of range".into());
+    }
+    Ok(j as usize)
+}
+
+impl Agent for Human {
+    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        let x = self.next(g, kind, options, ctx, pid)?;
+        match py_index(&x, options.len()) {
+            Ok(i) => Ok(i),
+            Err(e) => raise(e),
+        }
+    }
+    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+        let hand = g.p[pid].hand.clone();
+        let opts: Vec<Value> = hand.iter().map(|&c| Value::Obj(c)).collect();
+        let out = self.next(g, "mulligan", &opts, &Map::new(), pid)?;
+        let mut r = vec![];
+        for i in out.arr() {
+            match py_index(i, hand.len()) {
+                Ok(j) => r.push(hand[j]),
+                Err(e) => return raise(e),
+            }
+        }
+        Ok(r)
+    }
+    fn every_choice(&self) -> bool {
+        true
+    }
+    fn clone_box(&self) -> Box<dyn Agent> {
+        Box::new(self.clone())
+    }
+    fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+}
+
+pub(super) fn human_of(a: &mut Box<dyn Agent>) -> Option<&mut Human> {
+    a.as_any().and_then(|x| x.downcast_mut::<Human>())
+}
+
+/// `Gentle` : IA débutante du tutoriel : une décision sur WILD est prise au hasard parmi les coups légaux (comme
+/// agents.RandomAgent), les autres par l'IA normale. Son générateur est copié avec l'état (Reprendre, rejeu).
+#[derive(Clone)]
+pub struct Gentle {
+    pub inner: SearchAgent,
+    pub wild: PyRandom,
+}
+
+pub(super) const WILD: f64 = 0.5;
+
+impl Agent for Gentle {
+    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        self.inner.choose(g, pid, kind, options, ctx)
+    }
+    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+        self.inner.mulligan(g, pid)
+    }
+    fn start(&mut self, g: &mut Game) {
+        self.inner.start(g)
+    }
+    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        if self.wild.random() < WILD {
+            let mut opts: Vec<Value> = d.options.clone().unwrap();
+            if d.kind == "main" && opts.len() > 1 && self.wild.random() < 0.85 {
+                opts.retain(|o| o.list()[0].str() != "end");
+            }
+            if d.kind != "main" && self.wild.random() < 0.6 {
+                return Ok(Value::Tuple(vec!["pass".into()]));
+            }
+            return Ok(self.wild.choice(&opts).clone());
+        }
+        self.inner.decide(g, d)
+    }
+    fn wide_choice(&self, card: &str) -> bool {
+        self.inner.wide_choice(card)
+    }
+    fn clone_box(&self) -> Box<dyn Agent> {
+        Box::new(self.clone())
+    }
+}
+
+/// `ScriptAI` : l'IA rejoue les coups enregistrés d'une partie (journal `ailog`) ; au-delà du script, l'IA elle-même.
+#[derive(Clone)]
+pub struct ScriptAI {
+    pub ag: Box<dyn Agent>,
+    pub script: Vec<Json>,
+    /// indices des décisions à copier au passage (banc des erreurs marquées, `banc/humain.py`) : rangées dans `CAUGHT`
+    pub capture: Vec<usize>,
+}
+
+/// Position copiée par `ScriptAI` : (partie, (Obj._n, Item._n), décision) ; `W["caught"]` de Python.
+pub type Caught = (Game, (u32, u32), Decision);
+
+thread_local! {
+    pub(super) static CAUGHT: RefCell<BTreeMap<usize, Caught>> = const { RefCell::new(BTreeMap::new()) };
+}
+
+/// `ai_replay(script, capture)` : après `new()`, l'IA suit les coups enregistrés (le script est un tableau JSON) ;
+/// les décisions d'indice `capture` sont copiées au passage (`caught`).
+pub fn ai_replay_capture(script: &Json, capture: &[usize]) -> Result<(), String> {
+    with_w(|w| {
+        ai_replay(w, script)?;
+        let ai = AI();
+        let g = w.g();
+        if let Some(s) = g.agents.0[ai].as_any().and_then(|a| a.downcast_mut::<ScriptAI>()) {
+            s.capture = capture.to_vec();
+        }
+        Ok(())
+    })
+}
+
+/// `W["caught"]` : positions copiées par `ai_replay_capture`, par indice de décision de l'IA.
+pub fn caught() -> BTreeMap<usize, Caught> {
+    CAUGHT.with(|c| c.borrow().clone())
+}
+
+/// `W["decks"]` : (deck de la table, deck de l'IA) de la partie en cours.
+pub fn current_decks() -> Vec<TDeck> {
+    W.with(|w| w.borrow().decks.clone())
+}
+
+/// `_plan_for(deck)` : plan de jeu de la table pour la légende de ce deck.
+pub fn table_plan_for(d: &TDeck) -> Arc<dyn Plan> {
+    plan_for(d)
+}
+
+impl ScriptAI {
+    pub(super) fn e(&self, typ: &str, kind: &str, n: usize) -> Res<Option<Json>> {
+        let i = AILOG.with(|l| l.borrow().len());
+        if i >= self.script.len() {
+            return Ok(None);
+        }
+        let e = &self.script[i];
+        let ea = e.arr();
+        let ok = ea.len() >= 4 && ea[0].str() == Some(typ) && ea[2].str() == Some(kind) && ea[3].int() == Some(n as i64);
+        if !ok {
+            let mut want: Vec<Json> = ea.iter().take(1).cloned().collect();
+            want.extend(ea.iter().skip(2).cloned());
+            return raise(format!(
+                "AIDesync: coup {i} de l'IA : attendu {}, vu {}",
+                py_repr_json(&Json::Arr(want)),
+                py_repr_json(&Json::Arr(vec![typ.into(), kind.into(), n.into()]))
+            ));
+        }
+        Ok(Some(e.clone()))
+    }
+}
+
+impl Agent for ScriptAI {
+    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        let opts = d.options.as_ref().unwrap();
+        match self.e("d", d.kind, opts.len())? {
+            None => self.ag.decide(g, d),
+            Some(e) => {
+                let i = AILOG.with(|l| l.borrow().len());
+                if self.capture.contains(&i) && !CAUGHT.with(|c| c.borrow().contains_key(&i)) {
+                    let n = (g.counters.obj.load(std::sync::atomic::Ordering::Relaxed), g.counters.item.load(std::sync::atomic::Ordering::Relaxed));
+                    let c = g.clone_game();
+                    CAUGHT.with(|m| m.borrow_mut().insert(i, (c, n, d.clone())));
+                }
+                match py_index(&e.arr()[1], opts.len()) {
+                    Ok(i) => Ok(opts[i].clone()),
+                    Err(x) => raise(x),
+                }
+            }
+        }
+    }
+    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        let e = self.e("a", kind, options.len())?;
+        let r = e.and_then(|e| dec(&e.arr()[1], options));
+        match r {
+            Some(i) => Ok(i),
+            None => self.ag.choose(g, pid, kind, options, ctx),
+        }
+    }
+    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+        self.ag.mulligan(g, pid)
+    }
+    fn start(&mut self, g: &mut Game) {
+        self.ag.start(g)
+    }
+    fn every_choice(&self) -> bool {
+        self.ag.every_choice()
+    }
+    fn clone_box(&self) -> Box<dyn Agent> {
+        Box::new(self.clone())
+    }
+    fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+}
+
+/// `_dec(e, options)` : indice de l'option, None = `_BAD` (l'IA décide elle-même).
+pub(super) fn dec(e: &Json, options: &[Value]) -> Option<usize> {
+    let a = e.arr();
+    match a.first().and_then(|x| x.str()) {
+        Some("i") => {
+            let i = a[1].int()?;
+            if i >= 0 && (i as usize) < options.len() {
+                Some(i as usize)
+            } else if i < 0 && ((-i) as usize) <= options.len() {
+                Some((options.len() as i64 + i) as usize)
+            } else {
+                None
+            }
+        }
+        Some("v") => {
+            let v = json_value(&a[1]);
+            options.iter().position(|o| *o == v)
+        }
+        _ => None,
+    }
+}
+
+pub(super) fn json_value(j: &Json) -> Value {
+    match j {
+        Json::Null => Value::None,
+        Json::Bool(b) => Value::Bool(*b),
+        Json::Int(n) => Value::Int(*n),
+        Json::Float(f) => Value::Float(*f),
+        Json::Str(s) => Value::from(s.as_str()),
+        Json::Arr(v) => Value::List(v.iter().map(json_value).collect()),
+        Json::Obj(v) => {
+            let mut m = Map::new();
+            for (k, x) in v {
+                m.set(k, json_value(x));
+            }
+            Value::Map(m)
+        }
+    }
+}
+
+/// `repr()` Python d'une valeur JSON (messages d'erreur, `str(x)`).
+pub fn py_repr_json(j: &Json) -> String {
+    match j {
+        Json::Null => "None".into(),
+        Json::Bool(b) => if *b { "True" } else { "False" }.into(),
+        Json::Int(n) => n.to_string(),
+        Json::Float(f) => crate::json::py_float(*f).replace("Infinity", "inf").replace("NaN", "nan"),
+        Json::Str(s) => py_quote(s),
+        Json::Arr(v) => format!("[{}]", v.iter().map(py_repr_json).collect::<Vec<_>>().join(", ")),
+        Json::Obj(v) => {
+            format!("{{{}}}", v.iter().map(|(k, x)| format!("{}: {}", py_quote(k), py_repr_json(x))).collect::<Vec<_>>().join(", "))
+        }
+    }
+}
+
+/// `str(x)` Python d'une valeur JSON.
+pub fn py_str_json(j: &Json) -> String {
+    match j {
+        Json::Str(s) => s.clone(),
+        j => py_repr_json(j),
+    }
+}
+
+pub(super) fn py_quote(s: &str) -> String {
+    let q = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
+    let mut out = String::new();
+    out.push(q);
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == q => {
+                out.push('\\');
+                out.push(c)
+            }
+            c => out.push(c),
+        }
+    }
+    out.push(q);
+    out
+}
