@@ -21,6 +21,9 @@ s = s.replace('/*I18N_JS*/', open('i18n.js').read())   # version anglaise (i18n.
 commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip() or None
 s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=commit, engine=os.environ["ENGINE"])))
 open('build/train.html', 'w').write(s)
+# page des puzzles (../puzzles) : la liste, chaque puzzle ouvre sa position du bac à sable dans la table (#pos=)
+pz = json.dumps(json.load(open('../puzzles/puzzles.json')), ensure_ascii=False).replace('</', '<\\/')
+open('build/puzzles.html', 'w').write(open('../puzzles/puzzles.html').read().replace('/*PUZZLES_JSON*/[]', pz))
 P
 cp engine.worker.js $B/
 # page « preuve » : chiffres lus dans le dépôt (scripts/preuve.py) ; les cartes, la page les demande au moteur

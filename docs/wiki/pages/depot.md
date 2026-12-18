@@ -15,7 +15,7 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/manager/` | agent manager : sessions de simulation toutes les 6 h (`PROTOCOLE.md`, `learnings.md`, `sessions/`) |
 | `riftbound/replays/` | lecteur de replays (`viewer.html`) et parties enregistrées |
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
-| `riftbound/puzzles/` | puzzles Akali vs Yi |
+| `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (menu de la table) |
 | `riftbound/retex/` | retex écrits |
 | `riftbound/sim/` | ancien simulateur simplifié (Python), **périmé**, gardé pour l'historique |
 | `docs/` | `wiki/` (ce wiki), `memoire/`, `vault/`, `REPRISE.md`, `MISSIONS.md` |

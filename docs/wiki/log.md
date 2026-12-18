@@ -511,3 +511,6 @@ Pastilles de type et de timing, rôles du combat, chaîne en liste, animations (
 
 ## [2026-12-11] ingest | Table : cinq outils d'après UltraRift et Rift Duels
 Jouer en un clic, liens de partage, page « preuve », bac à sable (`train::bac_new`, tests `rust/tests/bac.rs`), robots `verif_unclic`, `verif_liens`, `verif_preuve`, `verif_bac`. Porte : 312 parties de référence (300 + 12), pas 300. Détail : `pages/etat.md`, mémoire de la table. (Claude, session locale)
+
+## [2026-12-18] restructure | Puzzles Akali – Yi sur le vrai moteur
+Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est supprimé : les 6 puzzles sont des positions du bac à sable (`puzzles.json`), page `puzzles.html`, test `rust/tests/puzzles.rs`, robot `verif_puzzles`. Les 6 solutions tiennent. Détail : `pages/etat.md`. (Claude, agent)

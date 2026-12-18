@@ -5105,6 +5105,7 @@ const bacList = s => String(s || "").split(/[\n,;]+/).map(x => x.trim()).filter(
 const bacTxt = a => { const out = []; for (const n of a || []) { const l = out[out.length - 1]; if (l && l[1] === n) l[0]++; else out.push([1, n]); } return out.map(([q, n]) => (q > 1 ? q + " " : "") + n).join("\n"); };
 function bacForm(spec) {
   const s = spec || { first: 0, seed: null, ai: [null, 6], decks: [], p: [{}, {}] };
+  bacForm.bf = Array.isArray(s.bf) ? s.bf : null;   // battlefields d'une position reçue (puzzle) : gardés, le formulaire ne les montre pas
   const decks = bacDecks();
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const side = k => {
@@ -5147,6 +5148,7 @@ function bacRead() {
     sp.p.push({ hand: p.hand, top: p.top, base: p.base, trash: p.trash, bfs: [p.bf0, p.bf1], runes: [...runes("bacRr" + k, false), ...runes("bacRx" + k, true)], pts: +$("bacPts" + k).value || 0 });
   }
   if (bad.length) { bacErr("À corriger : " + bad.slice(0, 5).join(", ") + (bad.length > 5 ? "…" : "")); return null; }
+  if (bacForm.bf) sp.bf = bacForm.bf;   // le moteur prend le premier battlefield du deck si celui-ci n'y est pas
   return sp;
 }
 async function bacStart(spec, puz) {
@@ -5400,6 +5402,7 @@ function menuRender(view) {
       ${item("bilan", "▥", "Bilan", "Tes résultats par adversaire, par niveau, selon qui commence.")}
       ${item("puz", "◎", "Exercices", "Rejoue les positions de tes parties où ton coup s'écartait du conseil.")}
       ${item("bac", "⚑", "Bac à sable", "Pose une position (mains, unités, runes, points) et joue-la, seul ou contre l'IA.")}
+      ${item("puzzles", "◇", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.")}
       ${item("help", "?", "Aide", "Règles de la table.")}
       ${item("preuve", "✓", "Ce que vérifie le moteur", "Cartes jouées ou bloquées, tests, parties de référence : chiffres produits par le moteur.")}
       </div></div>`;
@@ -5525,6 +5528,7 @@ $("menu").addEventListener("click", async e => {
   else if (m === "duel") { hideMenu(); if (!(DU.game && !DU.game.done)) duelPrepUI(true); }
   else if (m === "deck") { hideMenu(); openDecks(); }
   else if (m === "preuve") { location.href = "preuve.html" + (I18N.lang === "en" ? "?lang=en" : ""); }
+  else if (m === "puzzles") { location.href = "puzzles.html"; }
   else if (m === "bac") { if (!CAT) await loadCatalog(); hideMenu(); bacForm(bacOn() ? BAC.spec : null); }
   else if (m === "learn") { if (RP) await exitReplay(); hideMenu(); tutoIntro(0); }
   else menuRender(m);

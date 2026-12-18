@@ -231,4 +231,12 @@ en deux séries de questions (contrat `docs/contrats/2026-12-10-cinq-outils.md`)
   formulaire) ; « En faire un exercice » : le joueur actif est jugé sur son premier coup (8 calculs, ± erreur type),
   Réessayer ou Continuer. Hors périmètre : dégâts et bonus posés, équipements attachés. Tests `rust/tests/bac.rs`, robot
   `verif_bac`.
+- **Puzzles Akali – Yi (2026-12-18)** : les 6 puzzles de l'ancien plateau JS (`engine.js`, recopié du moteur Python, sans
+  test : supprimé avec ses pages) sont des positions du bac à sable (`riftbound/puzzles/puzzles.json`, decks `akali-g2` et
+  `yi-bladesman_ekpilot_rq-singapore_3rd`, Sigil of the Storm / Grove of the God-Willow, graine 1), listées par
+  `build/puzzles.html` (menu « Puzzles Akali – Yi ») qui ouvre chacune en exercice (`#pos=`, format « 0 »). Le formulaire
+  du bac à sable garde les battlefields d'une position reçue (`bacForm.bf`). `rust/tests/puzzles.rs` rejoue 22 lignes
+  (solutions, pièges, ligne contre l'IA) ; les 6 solutions tiennent sur le vrai moteur. Écarts imposés par le bac à
+  sable : unités prêtes, pas de carte cachée (Block en main dans « Il attaque ton Héron »), pas d'état Empowered. Le
+  vrai moteur ajoute une ligne : au tour de Yi, le Héron rend Block gratuit après Discipline. Robot `verif_puzzles`.
 - Vérifié par robot (souris 1400×900, toucher simulé 393×851, anglais), **pas sur le PC ni le téléphone de l'utilisateur**.
