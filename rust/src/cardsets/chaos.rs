@@ -16,6 +16,9 @@
 use std::collections::BTreeSet;
 
 use crate::actions::{affordable, attach, deflect_reqs, flow_of, full_choices, open_bf, play_card, total_cost};
+use super::common::combinations;
+use super::common::ctrl;
+use super::common::kw1;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, cap, enemies, equip_ability_cost, flow_cost, friends, impl_empower, impl_equip, item_by_id,
@@ -47,10 +50,6 @@ fn objv(v: &[O]) -> Vec<Value> {
 
 fn pid_of(v: &Value) -> usize {
     v.int() as usize
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn dget(g: &Game, it: ItemId, k: &str) -> Value {
@@ -108,33 +107,6 @@ fn by_value_desc(g: &mut Game, us: Vec<O>) -> Res<Vec<O>> {
 fn by_cval_desc(g: &Game, cs: Vec<O>) -> Vec<O> {
     let ks: Vec<f64> = cs.iter().map(|&c| -cval(g, c)).collect();
     sort_keys(cs, ks)
-}
-
-/// `itertools.combinations(v, k)` (ordre lexicographique des positions)
-fn combinations<T: Clone>(v: &[T], k: usize) -> Vec<Vec<T>> {
-    let n = v.len();
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.iter().map(|&i| v[i].clone()).collect());
-        let mut i = k;
-        loop {
-            if i == 0 {
-                return out;
-            }
-            i -= 1;
-            if idx[i] != i + n - k {
-                break;
-            }
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 /// `enemies(g, pid)` (valeurs par défaut de Python)
@@ -430,12 +402,6 @@ fn empty_choice(k: &str) -> Map {
 
 fn new_impl(name: &str) -> Impl {
     Impl { module: Some("chaos"), ..Impl::new(name) }
-}
-
-fn kw1(k: &str) -> Map {
-    let mut m = Map::new();
-    m.set(k, 1);
-    m
 }
 
 // ====================================================================== A

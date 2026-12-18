@@ -15,6 +15,10 @@ use crate::actions::{
     attach, deflect_reqs, full_choices, gear_locations, has_deploy, open_bf, pay_ctx, play_card, play_forbidden,
     show_options, spell_variants, total_cost,
 };
+use super::common::combinations;
+use super::common::ctrl;
+use super::common::turn;
+use super::common::maps_v;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
@@ -44,10 +48,6 @@ fn req(ds: &[&str]) -> Req {
 
 fn objs_v(xs: &[O]) -> Value {
     Value::List(xs.iter().map(|&o| Value::Obj(o)).collect())
-}
-
-fn maps_v(xs: Vec<Map>) -> Value {
-    Value::List(xs.into_iter().map(Value::Map).collect())
 }
 
 fn maps_of(v: &Value) -> Vec<Map> {
@@ -132,45 +132,11 @@ fn sort_by<K: PartialOrd>(g: &mut Game, xs: Vec<O>, mut key: impl FnMut(&mut Gam
     Ok(v.into_iter().map(|p| p.1).collect())
 }
 
-/// `itertools.combinations(xs, k)` (même ordre)
-fn combinations<T: Clone>(xs: &[T], k: usize) -> Vec<Vec<T>> {
-    let n = xs.len();
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.iter().map(|&i| xs[i].clone()).collect());
-        let mut i = k;
-        loop {
-            if i == 0 {
-                return out;
-            }
-            i -= 1;
-            if idx[i] != i + n - k {
-                break;
-            }
-            if i == 0 {
-                return out;
-            }
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
-}
-
 /// `pl.deck.remove(c)`
 fn deck_remove(g: &mut Game, pid: usize, c: O) {
     if let Some(i) = g.p[pid].deck.iter().position(|&x| x == c) {
         g.p[pid].deck.remove(i);
     }
-}
-
-fn turn() -> Value {
-    Value::from("turn")
 }
 
 // ====================================================================== fonctions rangées dans des valeurs
@@ -329,10 +295,6 @@ fn me(g: &Game, it: ItemId) -> Option<O> {
         return None;
     }
     Some(o)
-}
-
-fn ctrl(g: &Game, it: ItemId) -> usize {
-    g.it(it).ctrl
 }
 
 fn dg(g: &Game, it: ItemId, k: &str) -> Value {
