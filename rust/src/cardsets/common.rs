@@ -64,3 +64,24 @@ pub(super) fn mk(pairs: Vec<(&str, Value)>) -> Map {
 pub(super) fn maps_v(v: Vec<Map>) -> Value {
     Value::List(v.into_iter().map(Value::Map).collect())
 }
+
+/// `{k: v, ...}` d'entiers (mots-clés), dans l'ordre donné.
+pub(super) fn kw(pairs: &[(&str, i64)]) -> Map {
+    let mut m = Map::new();
+    for (k, v) in pairs {
+        m.set(k, *v);
+    }
+    m
+}
+
+/// `{k: 1}`.
+pub(super) fn kw1(k: &str) -> Map {
+    let mut m = Map::new();
+    m.set(k, 1);
+    m
+}
+
+/// Liste de prédicats sous forme de valeur.
+pub(super) fn preds(v: Vec<Value>) -> Value {
+    Value::List(v)
+}

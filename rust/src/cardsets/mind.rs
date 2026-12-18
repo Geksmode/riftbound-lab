@@ -9,6 +9,7 @@ use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_var
 use super::common::combinations_idx as combinations;
 use super::common::turn;
 use super::common::mk;
+use super::common::preds;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
@@ -2558,10 +2559,6 @@ fn malz_victims(g: &mut Game, a: &[Value]) -> Res<Value> {
 // ====================================================================== registre
 fn fv(name: &'static str, fun: fn(&mut Game, &[Value]) -> Res<Value>) -> Value {
     Value::func(name, fun)
-}
-
-fn preds(v: Vec<Value>) -> Value {
-    Value::List(v)
 }
 
 /// `card(name, on_event=fn)`

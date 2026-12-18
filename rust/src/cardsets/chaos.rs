@@ -18,6 +18,7 @@ use std::collections::BTreeSet;
 use crate::actions::{affordable, attach, deflect_reqs, flow_of, full_choices, open_bf, play_card, total_cost};
 use super::common::combinations;
 use super::common::ctrl;
+use super::common::kw1;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, cap, enemies, equip_ability_cost, flow_cost, friends, impl_empower, impl_equip, item_by_id,
@@ -401,12 +402,6 @@ fn empty_choice(k: &str) -> Map {
 
 fn new_impl(name: &str) -> Impl {
     Impl { module: Some("chaos"), ..Impl::new(name) }
-}
-
-fn kw1(k: &str) -> Map {
-    let mut m = Map::new();
-    m.set(k, 1);
-    m
 }
 
 // ====================================================================== A

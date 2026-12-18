@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use crate::actions::full_choices;
 use super::common::combinations_idx as combinations;
 use super::common::ctrl;
+use super::common::kw1;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     all_units, cap, enemies, equip_ability, friends, item_by_id, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
@@ -1860,12 +1861,6 @@ fn atakhan_event() -> Value {
 // ---------------------------------------------------------------------------------------------- enregistrement
 fn f(name: &'static str, x: impl Fn(&mut Game, &[Value]) -> Res<Value> + Send + Sync + 'static) -> Value {
     Value::func(name, x)
-}
-
-fn kw1(k: &str) -> Map {
-    let mut m = Map::new();
-    m.set(k, 1);
-    m
 }
 
 /// `flow=(e, p, domaines)`

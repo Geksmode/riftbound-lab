@@ -17,6 +17,7 @@ use std::collections::BTreeSet;
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, total_cost};
 use super::common::combinations;
 use super::common::ctrl;
+use super::common::{kw as kwm, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, gain_control_item, hb_ok, impl_empower,
@@ -2937,18 +2938,6 @@ fn reversal_choices() -> Value {
 }
 
 // ====================================================================== enregistrement (ordre de calm.py)
-fn preds(v: Vec<Value>) -> Value {
-    Value::List(v)
-}
-
-fn kwm(pairs: &[(&str, i64)]) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, *v);
-    }
-    m
-}
-
 pub fn register(r: &mut Registry) {
     // ---------------------------------------------------------------- units
     // Affectionate Poro — "When a combat that I was in ends, if I haven't been dealt damage this turn, draw 1."

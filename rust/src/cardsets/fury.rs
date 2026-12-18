@@ -9,6 +9,7 @@ use super::common::ctrl;
 use super::common::turn;
 use super::common::mk;
 use super::common::maps_v;
+use super::common::{kw, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
@@ -3093,18 +3094,6 @@ fn src_obj(v: &Value) -> O {
 fn reg(r: &mut Registry, mut im: Impl) {
     im.module = Some(MODULE);
     r.card(im);
-}
-
-fn kw(pairs: &[(&str, i64)]) -> Map {
-    let mut m = Map::new();
-    for (k, v) in pairs {
-        m.set(k, *v);
-    }
-    m
-}
-
-fn preds(ps: Vec<Value>) -> Value {
-    Value::List(ps)
 }
 
 /// `pub fn register` : les cartes de fury.py, dans le même ordre.
