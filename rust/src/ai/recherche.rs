@@ -74,6 +74,10 @@ pub struct SearchAgent {
     pub wrng: PyRandom,
     /// anti-boucle (2026-11-29) : (tour, joueur) et, pour ce tour, (état visible, coup joué) à chaque décision « main »
     pub seen: ((i64, usize), Vec<(String, Value)>),
+    /// enregistreur de replays (`RecAgent`, 2026-12-18) : si vrai, `tie_break` garde le dernier `pick` dans `note`
+    /// (sans effet sur les tirages ni sur le coup choisi)
+    pub noter: bool,
+    pub note: Option<Picked>,
 }
 
 /// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
@@ -132,6 +136,8 @@ impl SearchAgent {
             opp_plan: None,
             wrng: PyRandom::new(seed * 31 + 7),
             seen: ((0, 0), vec![]),
+            noter: false,
+            note: None,
         }
     }
 
@@ -290,6 +296,9 @@ impl SearchAgent {
     /// `tie_break(g, d, opts, picked)` : avec tie_react, une réaction dont toutes les options ont la même note suit la
     /// politique (react_best).
     pub fn tie_break(&mut self, g: &mut Game, d: &Decision, opts: &[Value], picked: Picked) -> Res<Value> {
+        if self.noter {
+            self.note = Some(picked.clone());
+        }
         let (best, _, scored) = picked;
         if d.kind != "main" && self.cfg.truthy("tie_react", conf().tie_react) {
             let vals: Vec<f64> = scored.iter().map(|x| x.0).collect();

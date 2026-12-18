@@ -116,9 +116,11 @@ pub fn decision_frame(g: &mut Game, pid: usize, kind: &str, chosen: &str, alts: 
     r.frames.push(f);
 }
 
-/// `RecAgent` : SearchAgent identique (mêmes tirages aléatoires) qui note les scores des options. `decide` est la
-/// copie ancienne de celui de SearchAgent (sans suite du tour déjà choisie, sans `spell_pre`, `react_n` ni
-/// `tie_break`), comme en Python.
+/// `RecAgent` : le SearchAgent de la partie, inchangé (mêmes tirages, même coup), qui note les scores des options.
+/// Depuis le 2026-12-18, `decide` passe par le vrai `SearchAgent::decide` (anti-boucle, coups au hasard des petits
+/// niveaux, règles des VOD, suite du tour déjà choisie, `react_n`, `tie_break`) au lieu d'une copie ancienne de
+/// Python : les replays montrent l'IA réelle. Une décision prise sans recherche (suite du tour, coup au hasard, seul
+/// coup restant) n'a pas de scores : elle n'est pas notée.
 #[derive(Clone)]
 pub struct RecAgent {
     pub inner: SearchAgent,
@@ -151,20 +153,12 @@ impl Agent for RecAgent {
             return Ok(full[0].clone());
         }
         let me = d.player;
-        let mut opts = full.clone();
-        if self.inner.cfg.truthy("respect_ambush", false) && d.kind == "main" {
-            let f: Vec<Value> = opts.iter().filter(|a| !self.inner.risky_attack(g, me, a)).cloned().collect();
-            if !f.is_empty() {
-                opts = f;
-            }
-        }
-        if opts.len() > self.inner.max_cands {
-            let rest = self.inner.rng.sample(&opts[1..], self.inner.max_cands - 1);
-            let mut o = vec![opts[0].clone()];
-            o.extend(rest);
-            opts = o;
-        }
-        let (best, best_v, mut scored) = self.inner.pick(g, d, &opts)?;
+        self.inner.noter = true;
+        self.inner.note = None;
+        let best = self.inner.decide(g, d)?;
+        let Some((_, _, mut scored)) = self.inner.note.take() else { return Ok(best) };
+        // valeur du coup joué (tie_break peut en choisir un autre que le premier de pick)
+        let best_v = scored.iter().find(|x| x.1 == best).map(|x| x.0).unwrap_or_else(|| scored.iter().map(|x| x.0).fold(f64::NEG_INFINITY, f64::max));
         if g.rec.is_some() {
             scored.sort_by(|a, b| (-a.0).partial_cmp(&(-b.0)).unwrap());
             let mut alts: Vec<Json> = vec![];

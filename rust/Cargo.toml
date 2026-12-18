@@ -17,3 +17,11 @@ crate-type = ["rlib", "cdylib"]
 [profile.release]
 opt-level = 3
 lto = false
+
+# Profil des longues simulations (2026-12-18) : `cargo build --profile simu --bin exp_search` (binaires dans
+# target/simu/). Mesuré sur `exp_search 30 1000 old sh defaut 1` (4 cœurs, n = 3) : −6,0 % (70,1 ± 0,9 → 65,9 ± 1,2 s,
+# avant l'index des noms), sorties identiques ; compilation ≈ 3 fois plus longue, d'où un profil à part.
+[profile.simu]
+inherits = "release"
+lto = "fat"
+codegen-units = 1

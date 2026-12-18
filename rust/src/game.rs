@@ -985,6 +985,12 @@ impl Game {
         Ok(idx)
     }
 
+    /// Copie des effets actifs d'un `kind` donné, dans l'ordre (2026-12-18) : à la place de `effects.clone()` quand la
+    /// boucle ne fait rien des autres (même instantané, mêmes appels, sans copier toute la liste).
+    pub fn effects_kind(&self, kind: &str) -> Vec<Effect> {
+        self.effects.iter().filter(|e| e.d.get("kind").and_then(|v| v.opt_str()) == Some(kind)).cloned().collect()
+    }
+
     /// `impl(obj)`
     pub fn impl_o(&self, o: O) -> Option<&'static Impl> {
         impl_of(self.cname(o))
