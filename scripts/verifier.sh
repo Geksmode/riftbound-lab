@@ -11,6 +11,7 @@
 #             RB_EN=0 pour sauter le robot de la version anglaise (~10 min),
 #             RB_PORT (défaut 8771), RB_JOBS (processus en parallèle pour tests, fuzz et t_rand : défaut, un par cœur),
 #             RB_ROBOTS (robots navigateur lancés en même temps : défaut, un par cœur ; 1 = en série comme avant),
+#             RB_PREBUILT=1 : la table est déjà dans riftbound/train/build/ (job amont de la CI), ne pas la recompiler,
 #             RB_PART=k/4 : seulement la k-ième des 4 parties des robots navigateur (CI : une machine par partie,
 #             répartition dans PARTIE ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
 # Code de sortie 0 seulement si tout passe ; un résumé est imprimé à la fin.
@@ -44,28 +45,42 @@ case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*)
   ;;
 esac
 
-# Répartition des robots navigateur en 4 parties de durée voisine (secondes mesurées ici le 2026-10-27, machine 4 cœurs)
-#   1 : anglais 138, tuto 60, charge 26, son 14, hidden 10, vs 8                        ≈ 256 s
-#   2 : replay 119, nashor 72, espace 42, dash 11, flow 9, cibles 7 (+ drapeau, 2026-10-28, non mesuré)  ≈ 260 s
-#   3 : fleches 95, deploy 75, reactif 51, base 21, cout 10, revele 7                     ≈ 259 s
-#   4 : duel (~90, CI seulement), match 87, mobile 47, banish 13, predict 10, mulligan 9  ≈ 256 s
+# Répartition des robots navigateur en 4 parties de durée voisine, par plus longue durée d'abord (LPT). Secondes
+# mesurées le 2026-12-18 (4 robots à la fois, moyenne de deux passes de la porte `tout` ; machine partagée très chargée,
+# donc durées gonflées mais proportions utilisables ; duel non mesuré ici : ~90 s comptées, CI seulement) :
+#   1 ≈ 696 s : entrain, deploy, duel, mobile, qol, base, cout, son, hidden, showoff, preuve
+#   2 ≈ 694 s : anglais, nashor, match, drapeau, deckimg, riftduels, charm, predict, vs, mulligan, cibles
+#   3 ≈ 695 s : reactif, neeko, tuto, liens, charge, bac, stats, fizz, banish, flow, dash
+#   4 ≈ 694 s : atlas2, replay, fleches, espace, regard, multi, unclic, resonating, repeat, gold, revele
 declare -A PARTIE=(
-  [verif_anglais]=1 [verif_tuto]=1 [verif_charge]=1 [verif_son]=1 [verif_hidden]=1 [verif_vs]=1 [verif_unclic]=1 [verif_preuve]=1 [verif_bac]=2
-  [verif_replay]=2 [verif_nashor]=2 [verif_espace]=2 [verif_dash]=2 [verif_flow]=2 [verif_cibles]=2 [verif_charm]=2 [verif_resonating]=2 [verif_drapeau]=2 [verif_showoff]=2 [verif_fizz]=2 [verif_multi]=2 [verif_riftduels]=2 [verif_liens]=2
-  [verif_qol]=3 [verif_fleches]=3 [verif_deploy]=3 [verif_reactif]=3 [verif_base]=3 [verif_cout]=3 [verif_revele]=3 [verif_repeat]=3 [verif_deckimg]=3 [verif_stats]=3 [verif_atlas2]=3
-  [verif_duel]=4 [verif_match]=4 [verif_mobile]=4 [verif_banish]=4 [verif_predict]=4 [verif_mulligan]=4 [verif_gold]=4 [verif_regard]=4 [verif_entrain]=4 [verif_neeko]=4
+  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1
+  [verif_anglais]=2 [verif_charm]=2 [verif_cibles]=2 [verif_deckimg]=2 [verif_drapeau]=2 [verif_match]=2 [verif_mulligan]=2 [verif_nashor]=2 [verif_predict]=2 [verif_riftduels]=2 [verif_vs]=2
+  [verif_bac]=3 [verif_banish]=3 [verif_charge]=3 [verif_dash]=3 [verif_fizz]=3 [verif_flow]=3 [verif_liens]=3 [verif_neeko]=3 [verif_reactif]=3 [verif_stats]=3 [verif_tuto]=3
+  [verif_atlas2]=4 [verif_espace]=4 [verif_fleches]=4 [verif_gold]=4 [verif_multi]=4 [verif_regard]=4 [verif_repeat]=4 [verif_replay]=4 [verif_resonating]=4 [verif_revele]=4 [verif_unclic]=4
 )
 PART="${RB_PART:-}"
 if [ -n "$PART" ] && ! [[ "$PART" =~ ^[1-4]/4$ ]]; then echo "RB_PART doit valoir 1/4, 2/4, 3/4 ou 4/4" >&2; exit 2; fi
 mine() { [ -z "$PART" ] || [ "${PARTIE[$1]:-1}" = "${PART%/*}" ]; }   # ce robot tourne-t-il dans cette partie ?
 
-etape() {   # etape <nom> <commande...> : lance, garde la sortie, note OK / ÉCHEC
+lance() {   # lance <nom> <commande...> : démarre en arrière-plan, sortie dans $LOG/<nom>.txt, « code durée » dans $LOG/<nom>.rc
   local nom="$1"; shift
-  local t0=$SECONDS
-  if "$@" > "$LOG/$nom.txt" 2>&1; then RES+=("OK     $nom ($((SECONDS - t0)) s) : $(tail -1 "$LOG/$nom.txt")")
-  else RES+=("ÉCHEC  $nom ($((SECONDS - t0)) s) : voir $LOG/$nom.txt"); ECHEC=1
+  ( t0=$SECONDS; "$@" > "$LOG/$nom.txt" 2>&1; echo "$? $((SECONDS - t0))" > "$LOG/$nom.rc" ) &
+}
+fin() {      # fin <nom> : note OK / ÉCHEC d'une étape lancée par lance() (appeler après wait)
+  local nom="$1" rc=99 d=0
+  [ -f "$LOG/$nom.rc" ] && read -r rc d < "$LOG/$nom.rc"
+  if [ "$rc" = 0 ]; then RES+=("OK     $nom ($d s) : $(tail -1 "$LOG/$nom.txt")")
+  else RES+=("ÉCHEC  $nom ($d s) : voir $LOG/$nom.txt"); ECHEC=1
     grep -E "ÉCHEC|FAIL|Traceback|Error" "$LOG/$nom.txt" | head -30 >&2   # les contrôles ratés, même loin de la fin
     tail -15 "$LOG/$nom.txt" >&2; fi
+}
+etape() {   # etape <nom> <commande...> : lance, garde la sortie, note OK / ÉCHEC
+  lance "$@"; wait; fin "$1"
+}
+parallele() {   # parallele <étape...> : étapes du même nom que leur fonction, lancées ensemble ; bilan dans l'ordre donné
+  local n; for n in "$@"; do lance "$n" "$n"; done
+  wait
+  for n in "$@"; do fin "$n"; done
 }
 
 wiki()   { python3 "$ROOT/scripts/wiki_lint.py"; }
@@ -104,6 +119,12 @@ hasard() {
 }
 table()  {
   cd "$TR" || return 1
+  # RB_PREBUILT=1 (CI) : la table a été construite par un job amont et déposée dans build/ : rien à compiler ici
+  if [ "${RB_PREBUILT:-0}" = 1 ]; then
+    [ -f build/train.html ] && [ -f build/riftbound.wasm ] || { echo "RB_PREBUILT=1 mais build/ est absent ou incomplet"; return 1; }
+    echo "OK : build/ déjà construit (RB_PREBUILT=1), $(( $(stat -c %s build/riftbound.wasm) / 1024 )) Ko de WebAssembly"
+    return 0
+  fi
   [ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || bash fetch_vendor.sh >/dev/null || return 1
   bash build.sh | tail -1
 }
@@ -186,9 +207,9 @@ navig() {   # tous les robots, puis une ligne de résumé par étape, comme quan
 }
 
 case "$QUOI" in
-  moteur) etape wiki wiki; etape tests tests; etape empreinte empreinte; etape fuzz fuzz; etape hasard hasard ;;
+  moteur) etape wiki wiki; etape tests tests; parallele empreinte fuzz hasard ;;
   table)  etape table table; navig ;;
-  tout)   etape wiki wiki; etape tests tests; etape empreinte empreinte; etape fuzz fuzz; etape hasard hasard; etape table table; navig ;;
+  tout)   etape wiki wiki; etape tests tests; parallele empreinte fuzz hasard; etape table table; navig ;;
   *) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 

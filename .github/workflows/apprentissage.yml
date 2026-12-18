@@ -20,6 +20,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0          # git archive du commit noté par la page
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: cargo-apprentissage-${{ runner.os }}-${{ hashFiles('rust/Cargo.toml', 'rust/**/*.rs') }}
+          restore-keys: |
+            cargo-apprentissage-${{ runner.os }}-
       - name: Moteur Rust (outils de rejeu)
         run: cd rust && cargo build --release --bin train_games --bin bilan_parties
       - name: Rejouer toutes les parties avec le coach
