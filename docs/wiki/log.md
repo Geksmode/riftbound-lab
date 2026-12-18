@@ -518,3 +518,6 @@ Audit en 6 agents, page `pages/architecture.md` (carte actuelle, cible, plan en 
 `riftbound/web/shared/` (`dom.js`, `cards.js`) inliné par `build.sh` dans la table (marqueurs `/*SHARED_DOM_JS*/`, `/*SHARED_CARDS_JS*/`) et dans `replays.html` ; `i18n.js` (116 Ko) chargé seulement en anglais (amorce `i18n-boot.js`) ; CSS de `base.css`/`da.css` minifié. `build/train.html` : 639 861 → 518 992 octets.
 ## [2026-12-18] restructure | Puzzles Akali – Yi sur le vrai moteur
 Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est supprimé : les 6 puzzles sont des positions du bac à sable (`puzzles.json`), page `puzzles.html`, test `rust/tests/puzzles.rs`, robot `verif_puzzles`. Les 6 solutions tiennent. Détail : `pages/etat.md`. (Claude, agent)
+
+## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
+Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)

@@ -1,80 +1,66 @@
 ---
-titre: Architecture du dépôt (actuelle et cible)
-resume: couches du code, couplages à casser, points chauds mesurés et plan de refonte par étapes sûres
+titre: Architecture du dépôt
+resume: couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
 maj: 2026-12-18
-sources: audit en 6 agents du 2026-12-18 (cœur, IA, cartes, front, dépôt, profil callgrind), rust/src/, riftbound/train/
+sources: audit en 6 agents et refonte du 2026-12-18 (cœur, IA, cartes, front, dépôt, profil callgrind), rust/src/, riftbound/train/
 ---
-## Carte actuelle (2026-12-18)
+## Couches (2026-12-18)
 ```mermaid
 flowchart TB
-  subgraph Donnees[Données]
-    CSV[cards/cards_unique.csv] --> SPEC[spec.rs]
-    DK[decks/*.json]
-  end
-  subgraph Moteur[Moteur rust/src]
-    SPEC --> GAME[game.rs + game_board/costs/events/turn]
-    CARDS[cards.rs registre + cards_helpers] --> GAME
-    SETS[cardsets/* 37k lignes] --> CARDS
-    GAME <--> ACT[actions.rs]
-  end
-  GAME -. crochets tg/rec/probe .-> TRAIN[train.rs 3,5k lignes]
-  GAME -. AskLog, compteurs .-> AI[ai.rs + plans + vod]
-  AI --> GAME
-  TRAIN --> WASM[wasm.rs] --> WORKER[engine.worker.js] --> PAGE[train/src.html 5,5k lignes]
-  AI --> OUT[outils/* + bin/* : exp_search, sprt, banc...]
-  PUZ[puzzles/engine.js : 2e moteur JS] -.->|non relié| PAGE
+  BASE[base : pyrandom, json, value, regex, lang, spec, nommap] --> MOT
+  MOT[moteur : game + game_board/costs/events/turn, actions, cards, cards_helpers/, cardsets/] -->|crochets enregistrés| OBS[observateurs.rs]
+  OBS -.-> TABLE & REC[replay_rec] & SONDE[probe]
+  MOT --> IA[ai/ : mod réglages, eval, heur, recherche, niveaux, politique ; plans, vod]
+  IA --> OUTILS[outils/commun : partie, stats, decks, resultats, args] --> BINS[outils/*, bin/*]
+  MOT --> TABLE[train/ : agents, paquets, etat, modes, editeur, partie, revoir, libelles, cibles, bac] --> WASM[wasm.rs]
+  WASM --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, replays/viewer.html, puzzles.html]
 ```
-Défauts vérifiés : le cœur (`game.rs:564-577`, `game_events.rs:184`, `game_costs.rs:78`) appelle la table, l'enregistreur de
-replays et l'IA (cycles `game ↔ train`, `game ↔ ai`). `train.rs` mêle 9 rôles. La page de la table est un seul fichier
-(CSS + 4 400 lignes de JS global). `puzzles/engine.js` est un second moteur que `golden.rs` ne couvre pas.
+**Règle** : une couche n'appelle que celles au-dessus d'elle. Le moteur n'importe ni `train`, ni `ai`, ni `replay_rec`,
+ni `probe` (contrôle : `grep -n "crate::\(train\|ai\|replay_rec\|probe\)" rust/src/game*.rs rust/src/actions.rs` ne
+renvoie rien). La table, l'enregistreur et la sonde lui donnent leurs crochets (`observateurs::enregistrer_*`) avant de
+poser `g.tg`, `g.rec` ou d'allumer la sonde : mêmes appels, même ordre. `ai/` et `train/` gardent leurs chemins
+`crate::ai::X` et `crate::train::X` (`pub use` dans `mod.rs`). Où ranger : une carte → `cardsets/` (utilitaires purs dans
+`cardsets/common.rs`) ; une brique d'outil (boucle de partie, statistiques) → `outils/commun/` ; du JS commun aux pages →
+`riftbound/web/shared/` (inliné par `train/build.sh`).
 
-## Architecture cible
-```mermaid
-flowchart TB
-  BASE[base : pyrandom, json, value, regex, lang, spec, nommap, pyfmt] --> MOT
-  MOT[moteur : state, board, costs, events, turn, actions, cards, cardsets] -->|trait Observateur| OBS[observateurs : table, enregistreur, sonde]
-  MOT --> IA[ia/ : reglages, eval, heur, politique, recherche, niveaux]
-  IA --> OUTILS[outils/commun : cli, stats, partie, sortie] --> BINS[bin/*]
-  MOT --> TABLE[table/ : api wasm, agents, decks, vue, replay, bac]
-  TABLE --> WEB[web/shared : dom, cartes, client moteur] --> APPS[table, replays, puzzles sur le wasm]
-```
-Règle : une couche n'appelle que celles au-dessus d'elle (le moteur ne connaît ni la table ni l'IA).
+## Fait le 2026-12-18 (même graine = même partie)
+- **Vitesse** : `nommap.rs` (index FNV sans itération exposée pour `spec()`, `impl_of()` et les ensembles du registre),
+  une recherche par objet dans `aura_sources`, `providers` sans liste de légendes, effets filtrés par type
+  (`Game::effects_kind`, 11 boucles), `clone_game` champ par champ (journal, table, enregistreur non copiés).
+- **Couches** : `observateurs.rs`, `ai.rs` et `train.rs` découpés (déplacement pur), `cards_helpers/` en 7 fichiers,
+  `cardsets/common.rs` (`combinations` ×8, `ctrl`, `turn`, `kw`…), `outils/commun/` (boucle de partie ×7, statistiques).
+- **Ménage** : `riftbound/sim/`, `rust/diff/`, générateurs Python du moteur supprimé, scripts d'essai `train/dnd*.py`…,
+  `train/inter.js`, réglages d'IA rejetés `ask_sim` et `spell_pre` (et le point de reprise `ck` du moteur), champ mort
+  `history`. `puzzles/engine.js` (second moteur JS) remplacé : les 6 puzzles sont des positions du bac à sable jouées
+  par le vrai moteur (`rust/tests/puzzles.rs`, robot `verif_puzzles`).
+- **Justesse** : les replays enregistrés passent par le vrai `SearchAgent::decide` (anti-boucle, règles VOD, suite du
+  tour) au lieu d'une copie ancienne ; une décision sans recherche n'y a plus de scores.
+- **Garde-fou** : `rust/tests/empreinte_niveaux.rs`, décisions des niveaux 1, 6, 7, 8 de la table (réglages réels,
+  plans), 6 parties figées avant la refonte et identiques après.
+- **Front et CI** : `web/shared/` (`$`, `esc`, `store`, constantes des cartes), `i18n.js` chargé seulement en anglais,
+  CSS minifié (`train.html` 640 → 519 Ko) ; CI : table construite une fois pour les 4 jobs robots, cache cargo ;
+  porte : empreinte, fuzz et hasard en parallèle, robots rééquilibrés ([porte](porte.md)).
 
-## Fait le 2026-12-18 (sorties identiques, tests verts)
-- `nommap.rs` : index FNV pour `spec()`, `impl_of()`, `ugear_spec()` et `NomSet` pour les ensembles du registre (aura,
-  adders, hooks). Aucune itération exposée, donc l'ordre de hachage ne peut pas changer une partie.
-- `aura_sources` : une recherche par objet au lieu de deux, sans `Vec` de légendes (`providers` aussi). Mesure (4 cœurs, n = 3, moyenne ± écart-type) :
-
-| Charge | Avant | Après | Gain |
+| Charge (4 cœurs, n = 3, moyenne ± écart-type) | Avant | Après | Gain |
 |---|---|---|---|
-| `exp_search 30 1000 old sh defaut 1` | 70,1 ± 0,9 s | 50,5 ± 1,5 s | −28 % |
-| `empreinte` | 5,70 ± 0,09 s | 3,65 ± 0,02 s | −36 % |
-| `t_rand 40` | 10,5 ± 0,3 s | 7,1 ± 0,1 s | −32 % |
-| instructions (callgrind, 1 paire) | 21,0 G | 13,4 G (1re étape) | −36 % |
+| `exp_search 30 1000 old sh defaut 1` | 70,1 ± 0,9 s | 44,0 ± 0,8 s | −37 % |
+| `empreinte` | 5,70 ± 0,09 s | 3,39 ± 0,20 s | −41 % |
+| `t_rand 40` (sortie dans un ordre variable) | 10,5 ± 0,3 s | 7,8 ± 1,1 s | −26 % |
 
-  Sorties `exp_search`/`empreinte` identiques, tests (`RB_GOLDEN_IA=1`) verts ; `engine_md5` change : `compare` refuse de regrouper avec avant.
-- Table : `train/inter.js` (copie périmée, jamais chargée) et la liste Pyodide `PY` de `src.html` retirés.
+Sorties d'`exp_search` et d'`empreinte` identiques octet pour octet au départ ; `cargo test --release`
+(`RB_GOLDEN_IA=1`) vert. `engine_md5` change : `compare` refuse de regrouper avec les chiffres d'avant.
+Profil `simu` (`cargo build --profile simu --bin exp_search`, LTO complet, binaires dans `rust/target/simu/`) pour les
+longues simulations : 42,0 ± 0,5 s au lieu de 44,0 ± 0,8 (−4 %, n = 3), mêmes sorties ; compilation ≈ 4 min par binaire.
 
-## Plan, par étapes (chacune : golden + empreinte identiques, puis `scripts/verifier.sh`)
-| # | Étape | Gain | Risque |
-|---|---|---|---|
-| 1 | `CardId` entier sur `Obj` (résolu une fois, invalidé par `copy`) : supprime les recherches restantes (≈ 15 % du profil) | vitesse | moyen |
-| 2 | Allocations : `aura_sources`/`providers` en itérateur, `effects.clone()` (14 sites) filtré par `kind`, `Map::gr` sans copie | vitesse (≈ 25 % malloc/free) | faible |
-| 3 | `clone_game` champ par champ, sans copier `lines`/`tg`/`rec` (`game_turn.rs:907`) | table, replays | nul |
-| 4 | Trait `Observateur` à la place de `tg`/`rec`/`probe` dans `Game` ; `AskLog` et compteurs déplacés dans le moteur | casse les cycles | faible |
-| 5 | `train.rs` → `table/*`, `ai.rs` → `ia/*` (déplacements purs), `cards_helpers.rs` → `costs/targets/tokens/keywords` | lisibilité | très faible |
-| 6 | `outils/commun` : 8 boucles de partie, 6 `mean_se`, 2 Wilson, 2 `rdeck`, 7 conventions de fils | maintenance | nul (sorties comparées) |
-| 7 | `cardsets/common.rs` : `combinations` ×8, `kw/kwm` ×5, `preds` ×3, `reg/imp` ×5, champ `module` unifié | maintenance | faible si ordre gardé |
-| 8 | Garde-fou « empreinte niveau 8 » (vod, react_utile, turn_w=6 ne sont couverts par rien) **avant** de toucher l'IA | sûreté | nul |
-| 9 | Front : `web/shared` (`$`, `esc`, rendu des cartes ×3), CSS externe, `i18n.js` à la demande (−116 Ko), minification | chargement | faible à moyen |
-| 10 | Puzzles sur le wasm (fin du second moteur JS) ; `RecAgent` aligné sur `decide_search` | justesse | moyen |
-| 11 | CI : cache cargo et wasm compilé une fois pour les 4 jobs robots ; `empreinte`/`fuzz`/`t_rand` en parallèle | minutes de CI | faible |
-| 12 | Profil `lto=fat, codegen-units=1` réservé aux longues simulations : −6 % ± 2 sur `exp_search`, compilation ×3 | vitesse | nul |
+## Restant (non fait, avec la raison)
+- **Identifiant entier des cartes sur `Obj`** : le nom effectif dépend des copies (`copy_name`, `copy`), écrites dans
+  ≈ 37 000 lignes de cartes ; un cache sur l'objet pourrait garder un nom périmé. Gain estimé ≈ 10 %. À faire avec un
+  champ mis à jour par un seul accesseur d'écriture des copies, puis golden + empreintes.
+- **Allocations** (≈ 20 % du profil) : `aura_sources`/`providers` en itérateur (l'appelant a besoin de `&mut Game`),
+  `Map::gr` sans copie, clés de `Map` statiques.
+- **Front** : rendu des cartes commun à la table et au lecteur (HTML différent aujourd'hui), plateau rendu par
+  différence au lieu de `innerHTML` complet, JS minifié.
+- Helpers de cartes à effet de jeu (`sorted_by`, `gold`, `qt`, `trig`, `draw1`) : à fusionner un par un, avec preuve.
 
-À ne pas faire : `panic=abort` (`outils/pool.rs:49` utilise `catch_unwind`) ; réutiliser l'état de `value` dans
-`advance` (`ai.rs:1701-1719`, les compteurs d'uid partagés changent les parties) ; renommer `riftbound/` (chemins cités partout).
-
-## À décider par l'utilisateur
-Supprimer `riftbound/sim/` (périmé, sans dépendance), les scripts ponctuels `train/dnd*.py`, `dk1.py`, `askt.py`, `tr.py`,
-`rust/tests/gen_*.py` et `rust/diff/*.py` (moteur Python supprimé), et les réglages d'IA rejetés (`ask_sim`, `spell_pre`).
-Les quatre `core_rules*.txt` ne sont pas des doublons (contenus différents) : à garder.
+À ne pas faire : `panic=abort` (`outils/pool.rs` utilise `catch_unwind`) ; réutiliser l'état de `value` dans
+`advance` de la recherche (compteurs d'uid partagés : les parties changeraient) ; renommer `riftbound/`.

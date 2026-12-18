@@ -23,7 +23,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 ## Pages du wiki
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
-- [Architecture](pages/architecture.md) : couches actuelle et cible, points chauds mesurés, plan de refonte en 12 étapes
+- [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : chef, agents tmux, intégration
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, fin de session, démarrage), contrat de tâche, escalade, worktrees
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges

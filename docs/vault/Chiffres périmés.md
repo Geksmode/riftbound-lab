@@ -30,3 +30,4 @@ Ces chiffres apparaissent encore dans des fichiers du projet. Ils sont remplacé
 - « Avec le plan, Forgotten Monument au lieu de Sigil coûte ~10 pts » (session 10, −10,2 ± 3,4) : ampleur revue à ~6 pts, −5,7 ± 2,3 sur deux blocs neufs (sessions 11-12). (En session 11 je l'avais déclaré non confirmé : c'était trop tôt.)
 - « Windswept coûte 4,3 ± 1,3 » (sessions 4-8) : 4,7 ± 1,1 avec la session 12.
 - « Commencer aide Akali de 5 à 10 pts » (retex du 2 octobre) : précisé à +9,0 ± 2,2 sur sept blocs (session 14).
+- « Index des noms : exp_search 50,5 ± 1,5 s (−28 %) » (2026-12-18, première étape) : 44,0 ± 0,8 s (−37 %) après toute la refonte du même jour (`docs/wiki/pages/architecture.md`).
