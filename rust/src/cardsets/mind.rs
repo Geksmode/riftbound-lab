@@ -6,6 +6,7 @@
 use std::cmp::Ordering;
 
 use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
+use super::common::combinations_idx as combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
@@ -92,26 +93,6 @@ fn sort_keyed<T, K: PartialOrd>(v: Vec<T>, keys: Vec<K>) -> Vec<T> {
     idx.sort_by(|&a, &b| keys[a].partial_cmp(&keys[b]).unwrap_or(Ordering::Equal));
     let mut slots: Vec<Option<T>> = v.into_iter().map(Some).collect();
     idx.into_iter().map(|i| slots[i].take().unwrap()).collect()
-}
-
-/// `itertools.combinations(range(n), k)` (ordre lexicographique des indices)
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    fn rec(start: usize, n: usize, k: usize, cur: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
-        if cur.len() == k {
-            out.push(cur.clone());
-            return;
-        }
-        for i in start..n {
-            cur.push(i);
-            rec(i + 1, n, k, cur, out);
-            cur.pop();
-        }
-    }
-    let mut out = vec![];
-    if k <= n {
-        rec(0, n, k, &mut vec![], &mut out);
-    }
-    out
 }
 
 /// Clé de `g.stats` pour un tuple Python : son `repr`.

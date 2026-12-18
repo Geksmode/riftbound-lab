@@ -2,6 +2,7 @@
 //! du pool de `cards.py`.
 use crate::cards::Registry;
 
+mod common;
 pub mod battlefields;
 pub mod body;
 pub mod calm;

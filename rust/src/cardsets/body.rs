@@ -17,6 +17,7 @@
 use std::cmp::Ordering;
 
 use crate::actions::{attach, deflect_reqs, full_choices, play_card, total_cost};
+use super::common::combinations_idx as combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, cap, empower_ability, enemies, flow_cost, friends, impl_empower, impl_equip, item_by_id,
@@ -142,29 +143,6 @@ fn de_dp(de: i64, dp: i64) -> Value {
 /// `(e, reqs)` d'un `extra_cost_fn`
 fn e_reqs(e: i64, reqs: &[Req]) -> Value {
     Value::Tuple(vec![e.into(), reqs_to_value(reqs)])
-}
-
-/// `itertools.combinations(range(n), k)` (ordre lexicographique des indices)
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        while i > 0 && idx[i - 1] == i - 1 + n - k {
-            i -= 1;
-        }
-        if i == 0 {
-            return out;
-        }
-        idx[i - 1] += 1;
-        for j in i..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 /// dict d'un effet de `g.effects`, clés dans l'ordre de Python (`fn` est un mot réservé de Rust)

@@ -15,6 +15,7 @@ use crate::actions::{
     attach, deflect_reqs, full_choices, gear_locations, has_deploy, open_bf, pay_ctx, play_card, play_forbidden,
     show_options, spell_variants, total_cost,
 };
+use super::common::combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
@@ -130,36 +131,6 @@ fn sort_by<K: PartialOrd>(g: &mut Game, xs: Vec<O>, mut key: impl FnMut(&mut Gam
     }
     v.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     Ok(v.into_iter().map(|p| p.1).collect())
-}
-
-/// `itertools.combinations(xs, k)` (même ordre)
-fn combinations<T: Clone>(xs: &[T], k: usize) -> Vec<Vec<T>> {
-    let n = xs.len();
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.iter().map(|&i| xs[i].clone()).collect());
-        let mut i = k;
-        loop {
-            if i == 0 {
-                return out;
-            }
-            i -= 1;
-            if idx[i] != i + n - k {
-                break;
-            }
-            if i == 0 {
-                return out;
-            }
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 /// `pl.deck.remove(c)`

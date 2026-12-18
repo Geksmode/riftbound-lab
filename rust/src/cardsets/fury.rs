@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use crate::actions::{attach, deflect_reqs, full_choices, pay_ctx, play_card, spell_variants, total_cost};
+use super::common::combinations_idx as combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
@@ -123,30 +124,6 @@ fn stats_has(g: &Game, key: &str) -> bool {
 fn cval(g: &Game, c: O) -> i64 {
     let s = g.spec(c);
     s.e as i64 + 2 * s.p as i64
-}
-
-/// `itertools.combinations(range(n), k)` (ordre lexicographique)
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        while i > 0 && idx[i - 1] == i - 1 + n - k {
-            i -= 1;
-        }
-        if i == 0 {
-            return out;
-        }
-        let i = i - 1;
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 // ====================================================================== private helpers

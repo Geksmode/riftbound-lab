@@ -5,6 +5,7 @@
 use std::collections::BTreeSet;
 
 use crate::actions::full_choices;
+use super::common::combinations_idx as combinations;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     all_units, cap, enemies, equip_ability, friends, item_by_id, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
@@ -134,35 +135,6 @@ fn qt(g: &mut Game, pid: usize, name: &str, f: Value, data: Map, src: Option<u32
 
 fn none() -> Res<Value> {
     Ok(Value::None)
-}
-
-/// `itertools.combinations(range(n), k)` : indices dans l'ordre lexicographique.
-fn combinations(n: usize, k: usize) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    if k > n {
-        return out;
-    }
-    let mut idx: Vec<usize> = (0..k).collect();
-    loop {
-        out.push(idx.clone());
-        let mut i = k;
-        loop {
-            if i == 0 {
-                return out;
-            }
-            i -= 1;
-            if idx[i] != i + n - k {
-                break;
-            }
-            if i == 0 {
-                return out;
-            }
-        }
-        idx[i] += 1;
-        for j in i + 1..k {
-            idx[j] = idx[j - 1] + 1;
-        }
-    }
 }
 
 /// `str(loc)` pour `sorted(locs, key=str)` : '0', '1', 'base'.
