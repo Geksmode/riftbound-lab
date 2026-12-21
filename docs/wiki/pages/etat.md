@@ -1,10 +1,10 @@
 ---
 titre: État du travail
 resume: où en est le projet aujourd'hui, ce qui est fait, en cours, à faire
-maj: 2026-12-18
+maj: 2026-12-21
 sources: docs/REPRISE.md, git log, CI
 ---
-**Fait et vérifié**
+**Fait et vérifié** (en cours le 2026-12-21 : [préparation au tournoi](plan-tournoi.md), étape 1 (plans d'après ban d'Akali et de LeBlanc codés, non branchés ; mesures lancées). [Version PC](version-pc.md) de la table installée chez l'utilisateur, vérifiée par script ; `verifier.sh table` pas encore passé, rien de publié)
 - **Audit et refonte de l'architecture (2026-12-18)** : demande de l'utilisateur (« analyse chaque recoin pour optimiser et faire une belle architecture », puis « fait tout »). Moteur −37 % sur `exp_search` (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), parties identiques octet pour octet ; le moteur ne dépend plus de la table ni de l'IA (`observateurs.rs`) ; `ai/`, `train/`, `cards_helpers/`, `outils/commun/`, `cardsets/common.rs` ; replays sur l'IA réelle ; nouveau garde-fou `tests/empreinte_niveaux.rs` ; ménage (`sim/`, `diff/`, `ask_sim`, `spell_pre`). Porte verte, vérifié par robot. Détail et restant : [architecture](architecture.md).
 - **Puzzles Akali – Yi sur le vrai moteur (2026-12-18)** : le mini-moteur JS des puzzles (`riftbound/puzzles/engine.js`, recopié de l'ancien moteur Python, aucun test) et ses pages sont supprimés. Les 6 puzzles sont des positions du bac à sable (`riftbound/puzzles/puzzles.json`) ; la page `puzzles.html` (menu « Puzzles Akali – Yi ») ouvre chacune dans la table en exercice contre l'IA niveau 6. `rust/tests/puzzles.rs` rejoue sur le moteur Rust chaque solution (objectif atteint), chaque piège (objectif manqué) et une ligne contre l'IA : **les 6 solutions tiennent avec les vraies règles**. Écarts dus au bac à sable (unités prêtes, Block en main au lieu de caché, Witness non Empowered), écrits sur la page ; le vrai moteur montre une seconde solution à « Il attaque ton Héron » (Discipline, puis Block rendu gratuit par le Héron). Robot `train/verif_puzzles.mjs` (porte, partie 2) : vérifié par robot, pas sur le PC ni le téléphone de l'utilisateur. Détail : [mémoire](../../memoire/riftbound-training-table.md).
 - **Cinq outils d'après UltraRift et Rift Duels (2026-12-10)** : jouer en un clic, liens de partage (deck, partie, exercice, position), page « preuve », bac à sable (moteur `train::bac_new`, chaque camp Humain ou IA, exercice d'une position). Vérifié par robot, pas sur le PC ni le téléphone de l'utilisateur. Détail : [mémoire](../../memoire/riftbound-training-table.md).

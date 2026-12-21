@@ -521,3 +521,9 @@ Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est s
 
 ## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
 Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)
+
+## [2026-12-21] decision | Plan de préparation au tournoi (Akali)
+L'IA est le seul adversaire de l'utilisateur ; plan en 6 étapes validé, mini-Maia (préférences apprises des replays) compris. Étape 1 lancée : plans d'après ban d'Akali et de LeBlanc, niveau 8 sans simulation à remesurer. Voir `pages/plan-tournoi.md`. (Claude, session locale)
+
+## [2026-12-21] ingest | Version PC de la table
+`riftbound/pc/` : serveur local, installateur, icône du bureau ; parties, decks et temps de réflexion (`tm`) rangés sur le PC de l'utilisateur. GitHub Pages inchangée. Voir `pages/version-pc.md`. (Claude, session locale)

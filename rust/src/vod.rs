@@ -91,11 +91,12 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
     let Some(c) = played(g, a) else { return Ok(0.0) };
     let opp = 1 - me;
     let sp = g.spec(c);
+    let ab = cfg.truthy("vod_cles", false);
     let mut v = 0.0;
     if sp.type_ == "Spell" {
         let bounce = is_bounce(g, c);
         let karthus = g.board.iter().any(|&o| g.o(o).ctrl == opp && g.cname(o) == "Karthus, Eternal");
-        let cles_adv = crate::plans_legendes::cles_table(legend(g, opp));
+        let cles_adv = crate::plans_legendes::cles_table(legend(g, opp), ab);
         for u in targets(g, a) {
             if g.o(u).ctrl == me {
                 continue;
@@ -108,7 +109,7 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
                 v += BONUS;
             }
         }
-    } else if nu && sp.type_ == "Unit" && crate::plans_legendes::cles_table(legend(g, me)).contains(&g.cname(c)) {
+    } else if nu && sp.type_ == "Unit" && crate::plans_legendes::cles_table(legend(g, me), ab).contains(&g.cname(c)) {
         let reste = ready(g, me) - (sp.e + sp.p) as i64;
         if ready(g, opp) >= 2 && !g.p[opp].hand.is_empty() && reste < 1 {
             v -= BONUS;

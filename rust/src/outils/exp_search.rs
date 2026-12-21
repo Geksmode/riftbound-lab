@@ -9,10 +9,11 @@
 //!   akali  : Akali G2 (plan Gorica) contre LeBlanc IQ#5 (plan Hook tempo) ;
 //!   defaut : deux decks par défaut (train.default_decks) tirés au hasard, IA générique des deux côtés ;
 //!   meta : comme defaut, mais tirés parmi les decks des légendes méta (plans_legendes::META) ;
+//!   vs:Akali : le deck par défaut d'une légende méta (début du nom) contre une autre légende méta tirée au hasard ;
 //!   miroir : un deck légal au hasard (exp_general.rdeck) des deux côtés, IA générique.
 //! Versions : VERSIONS (nom -> (mode de recherche, samples, sh_extra)), réglages après @ (`version`) ;
-//! « @plan=leg » : plans par légende d'après les guides (plans_legendes.plan_for) ; « @plan=leg1 » : plans mesurés de la
-//! table (plans_legendes.plan_mesure). Résultats : results_search.json (`stamp`, version du
+//! « @plan=leg » : plans par légende d'après les guides (plans_legendes.plan_for) ; « @plan=leg1 » : plans mesurés le
+//! 2026-12-06 (plans_legendes.plan_mesure) ; « @plan=leg2 » : plans de la table (plans_legendes.plan_table). Résultats : results_search.json (`stamp`, version du
 //! moteur Rust « -rust »). Temps par décision : moyenne et p95 des decide() à plus d'une option, par version.
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -146,9 +147,22 @@ pub fn setup(seed: i64, mode: &str) -> Setup {
         return Setup { decks: [g2.with_bf(&abf), l.with_bf(&lbf)], plans: [pa, pl], first: f };
     }
     let np = || -> Arc<dyn Plan> { Arc::new(NoPlan) };
-    if mode == "defaut" || mode == "meta" {
-        let dd = if mode == "meta" { meta_defaults() } else { defaults() };
-        let (ka, kb) = (r.choice(dd).clone(), r.choice(dd).clone());
+    let vs = mode.strip_prefix("vs:");
+    if mode == "defaut" || mode == "meta" || vs.is_some() {
+        let dd = if mode == "defaut" { defaults() } else { meta_defaults() };
+        let (mut ka, mut kb) = (r.choice(dd).clone(), r.choice(dd).clone());
+        if let Some(v) = vs {
+            // une légende fixée contre une autre légende méta, place tirée au hasard
+            let lg = crate::plans_legendes::META.iter().find(|x| x.starts_with(v)).unwrap_or_else(|| panic!("légende méta inconnue : {v}"));
+            let k = crate::train::default_decks()[*lg].clone();
+            while kb == k {
+                kb = r.choice(dd).clone();
+            }
+            ka = k;
+            if r.randrange(2) == 1 {
+                std::mem::swap(&mut ka, &mut kb);
+            }
+        }
         let (da, db) = (crate::train::tload(&ka), crate::train::tload(&kb));
         let f = r.randrange(2) as usize;
         let sorted = |d: &TDeck| {
@@ -177,7 +191,13 @@ pub fn agents(seed: i64, s: &Setup, v0: &str, v1: &str) -> Vec<crate::ai::Search
         let (mut pl, mut op) = (s.plans[i].clone(), s.plans[1 - i].clone());
         let leg = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg");
         let leg1 = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg1");
+        let leg2 = matches!(cfg.get("plan"), Some(CfgV::Str(x)) if x == "leg2");
         cfg.0.retain(|(k, _)| k != "plan");
+        if leg2 {
+            // plans de la table depuis le 2026-12-21 : Akali et LeBlanc d'après ban
+            pl = crate::plans_legendes::plan_table(&s.decks[i].list());
+            op = crate::plans_legendes::plan_table(&s.decks[1 - i].list());
+        }
         if leg {
             pl = crate::plans_legendes::plan_for(&s.decks[i].list());
             op = crate::plans_legendes::plan_for(&s.decks[1 - i].list());

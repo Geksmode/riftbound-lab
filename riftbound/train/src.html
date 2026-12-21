@@ -1704,6 +1704,7 @@ async function pump(v) {
     return;
   }
   working = false;
+  handT = Date.now();
   show(v);
 }
 
@@ -1993,9 +1994,18 @@ function recStart(meta, bf, first, lvl, mine, opp) {
     mine: mine || null, opp: opp || null, names: meta.names,
     level: +lvl, lvs: 10, bfs: meta.bf, whoFirst: meta.first, started: new Date().toISOString(), moves: [], result: null,
     commit: BUILD.commit, engine: BUILD.engine };
+  if (window.RB_PC) REC.tm = [];
   chip("");
 }
-function recMove(m) { if (!REC) return; REC.moves.push(m); recSave(false); }
+// Version PC (riftbound/pc/serveur.py, window.RB_PC) : « tm », un nombre par coup de « moves », millisecondes écoulées depuis
+// que la table t'a rendu la main (animations et coups de l'IA non comptés ; une pause loin du PC est comptée).
+let handT = 0;
+function recMove(m) {
+  if (!REC) return;
+  REC.moves.push(m);
+  if (window.RB_PC && REC.tm) REC.tm.push(Math.max(0, Date.now() - handT));
+  recSave(false);
+}
 // Coups de l'IA (2026-10-28, champ « ai » : train.ai_script) : rejeu fidèle même après un changement de l'IA, et position
 // exacte des coups marqués « Erreur de l'IA ». fresh = false (page qui se ferme) : pas d'appel au moteur, dernier script connu.
 function recSave(now, fresh = true) {
@@ -2314,7 +2324,7 @@ $("bUndo").onclick = async () => {
   fxRun.skip = true;   // reprendre un coup : pas d'animation à rebours
   LOG = LOG.slice(0, n);
   SFX.play("undo");
-  recMove(["undo"]);
+  recMove(["undo"]); handT = Date.now();
   if (REC && REC.result) REC.result = null;   // reprendre un coup après la fin : la partie continue
   matchUndoFinish();
   v.log = []; addLog([]); toast("Coup repris.");
@@ -5463,7 +5473,7 @@ async function loadGames() {
     return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}</div></div><div class="acts">${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" style="min-width:44px" title="Partager cette partie (lien)" aria-label="Partager cette partie (lien)">🔗</button>` : ""}<button data-dl="${esc(g.id)}" style="min-width:44px" title="Télécharger cette partie" aria-label="Télécharger cette partie">⤓</button></div></div>`; }).join("")
     : `<div class="mcard">Aucune partie enregistrée pour l'instant. Elles apparaissent ici dès que tu joues.</div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
-    <div class="small">Télécharge-les (toutes, ou une seule avec ⤓) puis dépose le fichier dans le dépôt (riftbound/train/games/games/) : le workflow « Apprentissage » les rejoue et les analyse.</div></div>
+    <div class="small">${window.RB_PC ? "Rangées toutes seules sur ce PC, dans le dossier « Riftbound PC » → « parties » : rien à télécharger." : "Télécharge-les (toutes, ou une seule avec ⤓) puis dépose le fichier dans le dépôt (riftbound/train/games/games/) : le workflow « Apprentissage » les rejoue et les analyse."}</div></div>
     <button class="go" id="bDlGames">Tout télécharger</button></div>` : "") +
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
     <div class="small">Choisis un fichier de partie (.json, bouton ⤓), ou dépose-le ici : la partie s'ajoute à la liste avec la mention « importée » et se revoit comme les autres. Elle ne compte pas dans ton bilan.</div></div>
