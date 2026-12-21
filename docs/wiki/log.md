@@ -527,3 +527,6 @@ L'IA est le seul adversaire de l'utilisateur ; plan en 6 étapes validé, mini-M
 
 ## [2026-12-21] ingest | Version PC de la table
 `riftbound/pc/` : serveur local, installateur, icône du bureau ; parties, decks et temps de réflexion (`tm`) rangés sur le PC de l'utilisateur. GitHub Pages inchangée. Voir `pages/version-pc.md`. (Claude, session locale)
+
+## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
+Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
