@@ -1083,7 +1083,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
         <div class="stackcol" id="stack" aria-label="Chaîne en cours"></div>
       </div>
     </div></div>
-    <p class="small" id="boardHelp" style="margin:0">Touche une carte à cadre vert pour voir ce qu'elle peut faire (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les choix (cibles, effets optionnels) se font sur la table, la question s'affiche au milieu du plateau. Touche une défausse pour voir son contenu. Flèches corail : coups de l'IA.</p>
+    <p class="small" id="boardHelp" style="margin:0">Touche une carte à cadre vert pour voir ses actions, ou glisse-la vers sa zone ou sa cible. Touche une défausse pour l'ouvrir. Flèches corail : coups de l'IA.</p>
   </div>
 
   <aside class="panel drawer" id="drawer" aria-label="Journal de la partie">
@@ -1836,7 +1836,8 @@ const ICO = (() => {
     shield: sv('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
     unit: sv('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/>'),
     champ: sv('<path d="M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z"/>'),
-    spell: sv('<path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/>', true),
+    spell: sv('<path d="M12.5 2c.6 4.300 6 6.200 6 12a6.500 6.500 0 0 1-13 0c0-2.600 1.300-4.600 3-6 0 1.900.7 3.100 1.900 3.700C10.200 8 10.800 4.700 12.500 2z"/>', true),
+    eye: sv('<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.600"/>'),
     gear: sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>'),
     action: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', true),
     react: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
@@ -2058,7 +2059,7 @@ async function shareOpen(title, kind, obj, file) {
   const long = url.length > LINK_MAX;
   openModal(`<h3>${esc(title)}</h3>` + (long
     ? `<div class="small">Lien trop long (${url.length} caractères) : beaucoup de messageries le coupent. Envoie plutôt le fichier ; il s'ouvre depuis « Mes parties » → « Ouvrir un fichier ».</div><textarea id="shTxt" class="dktxt" readonly>${esc(url)}</textarea><div class="big"><button class="main" id="shFile">Télécharger le fichier</button><button id="shCopy">Copier le lien quand même</button></div>`
-    : `<div class="small">Ce lien contient tout : la personne qui l'ouvre n'a besoin d'aucun compte. Il ne marche qu'avec cette table.</div><textarea id="shTxt" class="dktxt" readonly>${esc(url)}</textarea><div class="big"><button class="main" id="shCopy">Copier le lien</button></div>`));
+    : `<div class="small">Ce lien s'ouvre sans compte, avec cette table seulement.</div><textarea id="shTxt" class="dktxt" readonly>${esc(url)}</textarea><div class="big"><button class="main" id="shCopy">Copier le lien</button></div>`));
   $("shCopy").onclick = () => { const t = $("shTxt"); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast("Lien copié."), () => { document.execCommand && document.execCommand("copy"); toast("Lien copié."); }); };
   if ($("shFile")) $("shFile").onclick = () => { if (file) file(); };
 }
@@ -2143,7 +2144,7 @@ function floatHTML(p) {
   if (!p.pe && !pp.length) return "";
   const pw = pp.map(([d, n]) => `<span class="fl-p"><i class="rune" style="background:var(--${DOMC[d] || "ink-2"})">${GLYPH[d] || "★"}</i>${n}</span>`).join("");
   return `<div class="floatpool" title="Rune Pool : ressources gagnées et pas encore dépensées. L'énergie d'une rune épuisée avant d'être recyclée reste utilisable jusqu'à la fin du tour.">
-    ${p.pe ? `<span class="fl-e">⚡ <b>${p.pe}</b> énergie flottante</span>` : ""}${pw ? `<span class="fl-pw">puissance flottante ${pw}</span>` : ""}</div>`;
+    ${p.pe ? `<span class="fl-e"><b>${p.pe}</b> énergie flottante</span>` : ""}${pw ? `<span class="fl-pw">puissance flottante ${pw}</span>` : ""}</div>`;
 }
 function renderTrack(st) {
   const col = pid => { const xs = []; for (let k = 0; k <= st.v; k++) xs.push(k); if (pid === MEP) xs.reverse();
@@ -2371,7 +2372,7 @@ function rowHTML(st, pid, srcs) {
       <div class="who">${pid !== MEP ? esc(PN[pid]) : "Toi (" + esc(PN[pid]) + ")"}</div>
       <div class="score">${st.pts[pid]}<small>/${st.v}</small></div>
       <div class="piles">${(() => { const kt = pid === MEP ? (p.known_top || []) : [];
-        return kt.length ? `<div class="pl deck known" data-deck="1" tabindex="0" role="button" title="Deck : ${p.deck} cartes. Dessus connu (Predict, Vision) : ${esc(kt.join(", "))}. Touche pour voir." style="${art(kt[0])}"><b class="eye">👁 ${kt.length}</b><span>${p.deck}</span></div>`
+        return kt.length ? `<div class="pl deck known" data-deck="1" tabindex="0" role="button" title="Deck : ${p.deck} cartes. Dessus connu (Predict, Vision) : ${esc(kt.join(", "))}. Touche pour voir." style="${art(kt[0])}"><b class="eye">${ICO.eye}${kt.length}</b><span>${p.deck}</span></div>`
           : `<div class="pl deck" title="Deck : ${p.deck} cartes"><span>${p.deck}</span></div>`; })()}<div class="pl trash ${p.trash.length ? "" : "empty"}" data-trash="${pid}" tabindex="0" role="button" title="Défausse : touche pour voir les ${p.trash.length} cartes" style="${(() => { const tn = p.trash[p.trash.length - 1]; return tn ? art(tn) : ""; })()}"><span>${p.trash.length}</span></div>${(() => { const bn = p.ban || []; return `<div class="pl ban ${bn.length ? "" : "empty"}" data-ban="${pid}" tabindex="0" role="button" title="Bannies : touche pour voir les ${bn.length} cartes" style="${bn.length ? art(bn[bn.length - 1]) : ""}"><i>Bann.</i><span>${bn.length}</span></div>`; })()}</div>
       ${p.xp ? `<div class="counts"><span>XP ${p.xp}</span></div>` : ""}
     </div>
@@ -3363,7 +3364,7 @@ document.addEventListener("keydown", e => {
 
 if (store.get("rbt-journal")) journal(true); else badge();
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("drawer").classList.contains("open") && $("modal").hidden) journal(false); });
-boot().catch(err => { ENGERR = err.message || String(err); menuRender(MENUV); $("board").innerHTML = `<div class="loading">Le moteur n'a pas pu se charger : ${esc(err.message || err)}. Recharge la page ; si l'erreur revient, dis-le dans le fil.</div>`; });
+boot().catch(err => { ENGERR = err.message || String(err); menuRender(MENUV); $("board").innerHTML = `<div class="loading">Le moteur n'a pas pu se charger : ${esc(err.message || err)}. Recharge la page.</div>`; });
 // ------------------------------------------------------------ images : fichier propre (cartes du pool) ou planche de 60 cartes
 // Vignette d'un battlefield (choix de la manche suivante) : une image propre est déjà en paysage ; une case de planche
 // montre la carte imprimée de côté, on la tourne comme sur le plateau (.bfrot).
@@ -3985,12 +3986,12 @@ function friendHTML(back) {
       <div class="mcard"><div class="t">Rejoindre une room</div>
         <label class="fl" for="dCode">Code de la room (ou lien)<input id="dCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" placeholder="ex. K7QM2P" value="${esc(code)}"></label>
         <button class="go" id="bJoin">Rejoindre</button></div></div>
-    <div class="small rule">Connexion directe entre vos deux navigateurs (WebRTC) ; le serveur public PeerJS ne sert qu'à vous mettre en relation. Chaque navigateur fait tourner toute la partie : la main adverse n'est pas affichée, mais reste lisible dans la console du navigateur. Les deux pages doivent être la même version de la table. Règles du match : celles de « Nouvelle partie » (BO1 485, BO3 486, sideboard 403).</div></div>`;
+    <div class="small rule">Vos deux navigateurs se connectent directement. La main adverse n'est pas affichée, mais un curieux peut la lire dans la console du navigateur. Il vous faut la même version de la table. Règles du match : 485 (BO1), 486 (BO3), 403 (sideboard).</div></div>`;
 }
 function friendWire() {
   if (!CAT && T) { loadCatalog().then(() => { if (MENUV === "friend" && !$("menu").hidden) { const v = $("dName") && $("dName").value, c = $("dCode") && $("dCode").value; menuRender("friend"); if (v && $("dName")) $("dName").value = v; if (c && $("dCode")) $("dCode").value = c; } }); }
   const bd = $("bDiag");
-  if (bd) bd.onclick = () => { const t = diagText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Diagnostic copié : colle-le à Claude."), () => { const pre = $("duelDiag"); if (pre) { pre.textContent = t; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } toast("Copie refusée : le texte est sélectionné, copie-le à la main."); }); };
+  if (bd) bd.onclick = () => { const t = diagText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Diagnostic copié."), () => { const pre = $("duelDiag"); if (pre) { pre.textContent = t; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } toast("Copie refusée : le texte est sélectionné, copie-le à la main."); }); };
   const nm = $("dName"), dk = $("dDeck");
   if (dk && dk.selectedOptions[0] && dk.selectedOptions[0].disabled) dk.value = "akali-g2";
   if (nm) nm.onchange = () => store.set("rbt-pseudo", nm.value.trim());
@@ -4032,7 +4033,7 @@ const duelNew = (role, code, mode, names, deck) => ({ role, place: role === "hos
 // ---------- hôte : création de la room, poignée de main
 async function duelCreate() {
   const me = await friendMe(); if (!me) return;
-  if (typeof Peer === "undefined") return duelStat("PeerJS n'a pas pu se charger (vendor/peerjs.min.js).", "err");
+  if (typeof Peer === "undefined") return duelStat("La connexion entre joueurs n'a pas pu se charger. Recharge la page.", "err");
   duelLeave();
   DU = duelNew("host", newCode(), DMODE, [me.name, null], me.deck);
   duelStat("Ouverture de la room…");
@@ -4087,7 +4088,7 @@ const duelResumeMsg = () => ({ t: "resume", st: DU.st, decks: DU.decks, names: D
 
 // ---------- invité : rejoindre (aussi après un rechargement : même jeton, gardé dans la session de l'onglet)
 function duelJoin(code, name, deck, token) {
-  if (typeof Peer === "undefined") return duelStat("PeerJS n'a pas pu se charger (vendor/peerjs.min.js).", "err");
+  if (typeof Peer === "undefined") return duelStat("La connexion entre joueurs n'a pas pu se charger. Recharge la page.", "err");
   const back = DU && DU.role === "guest" && DU.token === token ? DU : null;
   if (DU && !back) duelLeave();
   if (back) { try { back.peer && back.peer.destroy(); } catch (e) {} }
@@ -4118,7 +4119,7 @@ function duelJoin(code, name, deck, token) {
       let tries = 0;   // pas de réponse de l'hôte : on renvoie le hello (l'hôte le traite une seule fois, puis « resume »)
       const retry = () => {
         if (DU !== d || d.st || d.conn !== c) return;
-        if (++tries > 3) { diag("invité : l'hôte ne répond pas"); return duelStat("L'hôte ne répond pas. Ouvre « Journal de connexion », touche « Copier le diagnostic » et envoie-le à Claude.", "err"); }
+        if (++tries > 3) { diag("invité : l'hôte ne répond pas"); return duelStat("L'hôte ne répond pas. Ouvre « Journal de connexion », touche « Copier le diagnostic » et envoie-le avec ton signalement.", "err"); }
         diag("invité : pas de réponse de l'hôte, nouvel envoi du hello (" + tries + ")"); try { c.send(hello); } catch (e) { diag("invité : envoi impossible : " + errTxt(e)); }
         setTimeout(retry, 6000);
       };
@@ -4489,7 +4490,7 @@ function rpCtrl(v) {
   if (RP.pz) return pzBar(v);
   I.innerHTML = `<b class="rpt">Replay</b><span class="tn">tour ${v.st.t} · étape ${k + 1}/${n}</span>`;
   M.className = "endbtn"; M.disabled = false; M.onclick = rpPlay;
-  M.textContent = RP.timer ? "⏸ Pause" : k >= n - 1 ? "↺ Revoir du début" : "▶ Lecture";
+  M.textContent = RP.timer ? "Pause" : k >= n - 1 ? "Revoir du début" : "Lecture";
   let bar = $("rpbar");
   if (!bar) { bar = document.createElement("div"); bar.id = "rpbar"; bar.className = "rpbar"; $("stack").before(bar); }
   const mine = RP.r.mine.find(x => x[0] === k);
@@ -4503,7 +4504,7 @@ function rpCtrl(v) {
   const end = v.winner !== null && v.winner !== undefined ? `<div class="rpend ${v.winner === 0 ? "w" : "l"}">${v.winner === 0 ? "Victoire" : v.winner === 1 ? "Défaite" : "Partie nulle"} ${v.st.pts[0]}-${v.st.pts[1]}</div>` : "";
   bar.classList.toggle("fold", !!RP.fold);
   bar.innerHTML = `<button class="rpfold" id="rpFold" aria-expanded="${!RP.fold}">${RP.fold ? "▴ Afficher le détail" : "▾ Réduire pour voir le plateau"}</button><div class="rpnav" role="group" aria-label="Navigation du replay">
-      <button data-rpg="0" title="Début" aria-label="Début">⏮</button><button data-rpg="${pv ? pv[0] : 0}" title="Ta décision précédente" aria-label="Ta décision précédente">⇤</button><button data-rpg="${k - 1}" title="Étape précédente" aria-label="Étape précédente">◀</button><button data-rpg="${k + 1}" title="Étape suivante" aria-label="Étape suivante">▶</button><button data-rpg="${nx ? nx[0] : n - 1}" title="Ta décision suivante" aria-label="Ta décision suivante">⇥</button><button data-rpg="${n - 1}" title="Fin" aria-label="Fin">⏭</button></div>
+      <button data-rpg="0" title="Début" aria-label="Début">⏮︎</button><button data-rpg="${pv ? pv[0] : 0}" title="Ta décision précédente" aria-label="Ta décision précédente">⇤</button><button data-rpg="${k - 1}" title="Étape précédente" aria-label="Étape précédente">◀</button><button data-rpg="${k + 1}" title="Étape suivante" aria-label="Étape suivante">▶</button><button data-rpg="${nx ? nx[0] : n - 1}" title="Ta décision suivante" aria-label="Ta décision suivante">⇥</button><button data-rpg="${n - 1}" title="Fin" aria-label="Fin">⏭︎</button></div>
     <div class="rpnav rpjump" role="group" aria-label="Sauts du replay">${[["turns", -1, "◀ Tour", "Tour précédent"], ["turns", 1, "Tour ▶", "Tour suivant"], ["pts", -1, "◀ Point", "Point marqué précédent"], ["pts", 1, "Point ▶", "Point marqué suivant"]].map(([w, d, lab, tt]) => {
       const to = d < 0 ? [...RP[w]].reverse().find(x => x < k) : RP[w].find(x => x > k);
       return `<button data-rpg="${to === undefined ? k : to}" data-rpj="${w}${d < 0 ? "-" : "+"}" title="${tt}" aria-label="${tt}"${to === undefined ? " disabled" : ""}>${lab}</button>`; }).join("")}</div>
@@ -4599,7 +4600,7 @@ async function bilanLoad() {
     + sec("Par légende adverse", "bilOpp", opp.map(r => bilanRow(r, r.k)))
     + sec("Par niveau de l'IA", "bilLvl", lvl.map(r => bilanRow(r, "IA " + lvlName(r.k))))
     + (fst.length ? sec("Selon qui commence", "bilFst", fst.map(r => bilanRow(r, r.k === 0 ? "Tu commences" : "L'IA commence"))) : "")
-    + `<div class="mcard small">Parties finies contre l'IA ; chaque manche d'un BO3 compte pour une partie, les duels ne comptent pas. La barre montre l'intervalle à 95 % du taux de victoire (trait doré : taux observé, trait fin : 50 %). Tant que l'intervalle contient 50 %, on ne sait pas si le matchup est favorable : il faut plus de parties.</div>`;
+    + `<div class="mcard small">Parties finies contre l'IA, sans les duels. Une manche de BO3 compte pour une partie. Barre : intervalle à 95 % du taux de victoire ; trait doré : taux observé ; trait fin : 50 %. Si la barre touche 50 %, on ne sait pas encore si le matchup est favorable.</div>`;
 }
 
 // ------------------------------------------------------------ testeur de main (éditeur de deck → « Tester la main », 2026-11-24)
@@ -4765,9 +4766,9 @@ async function pzLoad() {
   const all = pzStore(), have = new Set((gs || []).map(g => g.id)), ex = pzList(), dis = READY ? "" : " disabled";
   const nm = s => { const n = s.names || ["Toi", "IA"]; return `${esc(n[0])} contre ${esc(n[1])}`; };
   const todo = ex.filter(x => x.done !== 1).length;
-  let h = `<div class="mcard small">Un exercice est une position d'une de tes parties où ton coup s'écartait d'au moins ${PZ_MIN} du coup préféré de l'IA (7 vaut environ un point). Le conseil est une simulation sur 2 tours, tirée au hasard : chaque position est simulée ${PZ_REP} fois et l'écart est une moyenne, donnée avec son erreur type (±). Tu rejoues la position : réussi si tu trouves le coup préféré ou un coup que la simulation ne sait pas en départager. L'IA peut se tromper : c'est son avis, pas une vérité.</div>`;
+  let h = `<div class="mcard small">Une position d'une de tes parties où ton coup était à ${PZ_MIN} ou plus du coup préféré de l'IA (7 vaut environ un point). L'écart est la moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. Réussi si tu trouves ce coup, ou un coup que la simulation n'en départage pas. L'IA peut se tromper.</div>`;
   h += `<div class="mcard" id="pzEx"><div class="t">${ex.length ? `Exercices : ${ex.length}, dont ${todo} à faire` : "Aucun exercice pour l'instant"}</div>${ex.length ? "" : `<div class="small">Lance « Chercher des exercices » sur une partie ci-dessous.</div>`}
-    ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${x.done === 1 ? "fav" : x.done === 0 ? "def" : ""}">${x.done === 1 ? "réussi ✓" : x.done === 0 ? "à refaire" : "à faire"}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" style="min-width:44px" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">🔗</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}</span></div>`).join("")}</div>`;
+    ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${x.done === 1 ? "fav" : x.done === 0 ? "def" : ""}">${x.done === 1 ? "réussi ✓" : x.done === 0 ? "à refaire" : "à faire"}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">Partager</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}</span></div>`).join("")}</div>`;
   const cand = (gs || []).filter(g => !g.duel && g.kind !== "duel" && Array.isArray(g.moves) && g.moves.some(m => m[0] === "act"))
     .sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")));
   const rows = cand.slice(0, 20).map(g => { const s = all[g.id], r = g.result, n = g.names || ["Toi", "IA"];
@@ -4814,7 +4815,7 @@ function pzBar(v) {
   bar.classList.add("pzbar"); bar.classList.remove("fold");
   const warn = RP.warn.length ? `<div class="small rpwarn">${esc(RP.warn.join(" · "))}</div>` : "";
   if (live) {
-    bar.innerHTML = `<div class="rplab moi" id="pzAsk"><b>Exercice.</b> Joue le coup que tu ferais ici : il est noté, pas joué.</div>
+    bar.innerHTML = `<div class="rplab moi" id="pzAsk"><b>Exercice.</b> Joue le coup que tu ferais ici. Il sera noté sans être joué.</div>
       <div class="small">Dans la partie, ton coup était à ${esc(gapTxt(it))} du coup préféré de l'IA.</div>${warn}
       <div class="pzacts"><button data-pz="show">Voir la réponse</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div>`;
     return rpPlace();
@@ -4833,7 +4834,7 @@ function pzBar(v) {
   const shown = hs.slice(0, 5); for (const x of [me, inGame]) if (x && !shown.includes(x)) shown.push(x);
   const rows = shown.map(x => `<div class="hintrow ${x === best ? "best" : ""} ${x === me ? "mine" : ""}"><span>${esc(cap(x.label))}${x === me ? " <b>(ton choix)</b>" : ""}${x === inGame ? " <b>(joué dans la partie)</b>" : ""}</span><span class="v">${x === best ? "meilleur" : esc(gapTxt(x))}</span></div>`).join("");
   bar.innerHTML = `${verdict}<div class="pzacts"><button data-pz="retry">Réessayer</button><button data-pz="replay">Voir la suite de la partie</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div><div class="rpmine">${rows || `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`}
-      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. Écart avec le coup préféré ; 7 vaut environ un point.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper : c'est son avis, pas une vérité.</div></div>${warn}`;
+      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. Écart avec le coup préféré ; 7 vaut environ un point.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper.</div></div>${warn}`;
   rpPlace();
 }
 async function pzAnswer(i) {
@@ -4887,7 +4888,7 @@ const GLOSS = {   // règles : priorité 312, 338-339, focus 313, 345-347, éner
   showdown: ["Showdown", "Une pause avant qu'un champ change de mains, ou avant les dégâts d'un combat : chacun à son tour, les joueurs peuvent jouer des cartes Action ou Reaction, ou passer."],
   priorite: ["Priorité", "Le droit d'agir maintenant ; un seul joueur l'a à la fois. Quand une carte est jouée, la priorité passe à l'adversaire : il peut répondre avec une Reaction, ou passer. Quand tous les joueurs ont passé à la suite, la carte se résout."],
   focus: ["Focus", "Pendant un showdown, le joueur qui a le focus peut jouer une carte Action ou Reaction, ou passer. Après chaque carte jouée, le focus va à l'autre joueur. Quand tous ont passé à la suite, le showdown se termine."],
-  passer: ["Passer", "Dire « je n'ai rien à ajouter ». Ce n'est pas abandonner ni perdre son tour : le jeu attend que chacun passe pour avancer. Sans carte Action ou Reaction utile, passer est le bon coup."],
+  passer: ["Passer", "Ne rien jouer et laisser l'autre agir. Passer ne termine pas ton tour : le jeu attend que chacun passe pour avancer. Passe si tu n'as pas d'Action ou de Reaction utile."],
   chaine: ["Chaîne", "Les cartes et effets qui attendent de se résoudre (colonne « Chaîne »). Le dernier ajouté se résout en premier : c'est ce qui permet de répondre à une carte avant qu'elle fasse effet."],
   legende: ["Légende", "La carte qui mène ton deck. Elle reste en jeu toute la partie, a son propre pouvoir et fixe les couleurs (domaines) de ton deck."],
   champion: ["Champion", "Une unité spéciale de ta légende, posée à côté d'elle dès le début. Tu peux la jouer comme une carte de ta main."],
@@ -4964,7 +4965,7 @@ let TUTO = null;
 const ME_HAND = "#board .half.p0 .hand > .card.can", ME_ZONE = "#board .half.p0";
 const TSTEPS = [
   { info: 1, t: "Bienvenue à la table", fx: "#board .bfrow",
-    h: "En bas, c'est ton camp ; en haut, celui de Darius. Au milieu (surligné), les deux champs de bataille : c'est là qu'on se bat pour les points. Je t'accompagne à chaque étape : lis, puis touche « Suivant ». Les mots sous l'explication s'expliquent si tu les touches.", kw: ["champ"] },
+    h: "En bas, c'est ton camp ; en haut, celui de Darius. Au milieu (surligné), les deux champs de bataille, qui rapportent les points. Lis, puis touche « Suivant ». Touche un mot en dessous pour lire sa définition.", kw: ["champ"] },
   { info: 1, t: "Lire une carte", fx: "#fbar .mull",
     h: "Voici ta main de départ : 4 cartes. La pastille dorée en haut à gauche, c'est le coût en énergie. Touche « Lire » sous une carte (ou passe la souris dessus) pour l'agrandir et lire son texte ; ses mots-clés sont expliqués dessous.", kw: ["energie", "unite", "sort"] },
   { t: "Garde ta main", fx: "#bKeep",
@@ -4984,7 +4985,7 @@ const TSTEPS = [
     h: "Ton Pit Rookie est dans ta base, couché : il est épuisé. Il ne peut pas bouger ce tour-ci ; il se redressera au début de ton prochain tour. Son effet (« buff » une autre unité) n'a rien fait : tu n'avais pas d'autre unité.",
     when: v => !v.ask, kw: ["epuise", "redresser", "Buff"] },
   { t: "Termine ton tour", fx: "#bMain",
-    h: "Tes 2 runes sont épuisées : plus d'énergie. Touche le gros bouton « Terminer le tour ». Ensuite, c'est à Darius de jouer.",
+    h: "Tes 2 runes sont épuisées : plus d'énergie. Touche « Terminer le tour ». Ensuite, c'est à Darius de jouer.",
     ok: v => v.st.tp === 1 || v.st.t >= 3 },
   { info: 1, t: "Un nouveau tour", fx: ME_ZONE + " .zrow",
     when: v => v.st.tp === MEP && !!v.dec && v.dec.kind === "main",
@@ -4993,13 +4994,13 @@ const TSTEPS = [
   { info: 1, t: "Les champs de bataille", fx: "#board .bfrow .bf",
     h: "Deux champs : Seat of Power (le tien) et Trifarian War Camp (celui de Darius). Chacun a un effet : touche son image pour le lire. Une unité qui arrive sur un champ libre le conquiert : +1 point.", kw: ["champ", "conquerir"] },
   { t: "Va sur un champ de bataille", fx: ME_ZONE + " .zbase .card.can, #board .bfrow .bf",
-    h: "Glisse une unité de ta base vers un champ (ou touche-la, puis « Déplacer » et le champ). Se déplacer épuise l'unité. Astuce : First Mate (3 énergie) redresse une autre unité en arrivant, qui peut donc encore bouger.",
+    h: "Glisse une unité de ta base vers un champ (ou touche-la, puis « Déplacer » et le champ). Se déplacer épuise l'unité. First Mate (3 énergie) redresse une autre unité en arrivant, qui peut donc encore bouger.",
     ok: v => v.st.bfs.some(b => b.u.some(u => u.c === MEP)), kw: ["epuise", "showdown"] },
-  { info: 1, t: "Le showdown : à qui de parler ?", fx: "#bMain", when: (v, U) => U.sawFocus,
+  { info: 1, t: "Le showdown : qui peut agir ?", fx: "#bMain", when: (v, U) => U.sawFocus,
     wait: "Déplace une unité vers un champ : le jeu ouvrira un showdown.",
-    h: "Ton unité arrive sur un champ : avant que le champ change de mains, un showdown s'ouvre. Les joueurs parlent chacun leur tour ; celui dont c'est le tour a le focus, ici toi. Avec le focus, tu peux jouer une carte Action ou Reaction (cadre vert), ou passer. Passer veut dire « rien à ajouter » : ce n'est pas perdre ton tour. Quand tout le monde a passé à la suite, le showdown se termine.", kw: ["focus", "passer", "Action", "Reaction"] },
+    h: "Ton unité arrive sur un champ : avant que le champ change de mains, un showdown s'ouvre. Les joueurs agissent chacun leur tour ; celui qui peut agir a le focus, ici toi. Avec le focus, tu peux jouer une carte Action ou Reaction (cadre vert), ou passer. Passer ne termine pas ton tour. Quand tout le monde a passé à la suite, le showdown se termine.", kw: ["focus", "passer", "Action", "Reaction"] },
   { info: 1, t: "Action et Reaction", fx: ME_HAND,
-    h: "Seules les cartes marquées Action ou Reaction se jouent pendant un showdown. Punch First est une Action : +5 Might à une unité, de quoi gagner un combat. Sans ennemi sur ce champ, garde-la pour un combat. Reaction va plus loin : elle se joue à tout moment, même en réponse à une carte adverse, avant qu'elle fasse effet.", kw: ["Action", "Reaction", "chaine"] },
+    h: "Seules les cartes marquées Action ou Reaction se jouent pendant un showdown. Punch First est une Action : +5 Might à une unité, de quoi gagner un combat. Sans ennemi sur ce champ, garde-la pour un combat. Une Reaction se joue à tout moment, même en réponse à une carte adverse, avant qu'elle fasse effet.", kw: ["Action", "Reaction", "chaine"] },
   { t: "Marque un point", fx: "#bMain",
     h: "Touche « Passer » si tu n'as rien à ajouter. Si Darius passe aussi, le showdown se termine et ton unité conquiert le champ : +1 point.",
     ok: v => v.st.pts[MEP] >= 1, kw: ["passer", "conquerir"] },
@@ -5009,12 +5010,12 @@ const TSTEPS = [
     h: "Un combat a lieu quand des unités des deux camps sont sur le même champ. Va attaquer un champ où Darius a des unités, ou défends le tien quand il vient. La plus grosse Might totale l'emporte ; Punch First (+5 Might) peut renverser un combat.",
     ok: (v, U) => U.won, kw: ["combat", "might", "Action"] },
   { info: 1, t: "Tu connais les bases", fx: "#bHint",
-    h: "Bravo ! Pour la suite : touche une carte pour lire son texte et ses mots-clés, « Conseil » montre ce que l'IA jouerait à ta place, « ↶ Reprendre » annule ton dernier coup. Le lexique explique tous les mots du jeu.", kw: ["Reaction", "chaine"] },
+    h: "Pour la suite, touche une carte pour lire son texte. « Conseil » montre ce que jouerait l'IA, « ↶ Reprendre » annule ton dernier coup.", kw: ["Reaction", "chaine"] },
 ];
 const TTIPS = [
   { id: "prio", when: v => v.dec && v.dec.kind === "priority", t: "Tu as la priorité", fx: "#stack, #bMain",
     h: "Une carte ou un effet attend sur la chaîne (surlignée) : il n'a pas encore fait effet. Tu as la priorité, c'est-à-dire le droit de répondre maintenant, avec une carte Reaction ; ta réponse se résoudrait en premier. Rien à répondre ? Touche « Passer » : quand chacun a passé, l'effet se résout.", kw: ["priorite", "chaine", "Reaction", "passer"] },
-  { id: "react", when: v => v.dec && v.dec.kind === "focus", t: "À toi de parler", fx: "#bMain",
+  { id: "react", when: v => v.dec && v.dec.kind === "focus", t: "À toi d'agir", fx: "#bMain",
     h: "Un showdown est en cours et tu as le focus : joue une carte Action ou Reaction, ou touche « Passer » si tu n'as rien d'utile.", kw: ["focus", "passer"] },
   { id: "ask", when: v => v.ask && v.ask.kind !== "mulligan", t: "Une question", h: "Une carte te demande un choix : réponds dans la bulle au milieu de la table." },
   { id: "spell", when: v => v.dec && v.dec.kind === "main" && v.st.p[MEP].hand.some(([u, n]) => (CARDS[n] || {}).t === "Spell" && v.dec.options.some(o => o.k === "play" && S(o.src) === S(u))),
@@ -5027,33 +5028,33 @@ const TTIPS = [
     h: "Avant les dégâts, chacun peut encore jouer des cartes Action ou Reaction. Puis chaque camp inflige sa Might totale aux unités adverses ; une unité meurt si elle reçoit au moins sa Might en dégâts. Si les deux camps survivent, l'attaquant rentre dans sa base.", kw: ["combat", "might", "Action"] },
   { id: "oppbf", when: v => v.st.bfs.some(b => b.u.some(u => u.c !== MEP)), t: "Darius avance", fx: "#board .bfrow .bf",
     h: "Darius a une unité sur un champ de bataille. S'il le tient au début de son tour, il marque 1 point. Pour l'en chasser, envoie plus de Might que lui.", kw: ["tenir", "might"] },
-  { id: "opppt", when: v => v.st.pts[OPP()] >= 1, t: "Darius marque", h: "Chaque champ pris ou tenu rapporte des points, à lui aussi. Reprends-lui ses champs !" },
+  { id: "opppt", when: v => v.st.pts[OPP()] >= 1, t: "Darius marque", h: "Darius marque aussi quand il prend ou tient un champ. Reprends-les-lui." },
   { id: "trash", when: v => v.st.p[MEP].trash.length > 0, t: "Ta défausse", fx: ME_ZONE + " [data-trash]",
     h: "Une de tes cartes est dans ta défausse (un sort joué ou une unité morte). Touche la pile de défausse (surlignée) pour la revoir.", kw: ["defausse"] },
 ];
 const myUnits = st => st.p[MEP].base.length + st.bfs.reduce((n, b) => n + b.u.filter(u => u.c === MEP).length, 0);
 const TDEFIS = TSTEPS.filter(s => !s.info);
 const tDone = k => TSTEPS.slice(0, k).filter(s => !s.info).length;   // défis réussis quand on est à l'étape k
-const tStars = (n, fresh) => `<span class="stars" aria-label="${n} défi${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur ${TDEFIS.length}">${TDEFIS.map((_, i) => `<span class="${i < n ? "on" : ""}${i === fresh ? " new" : ""}">★</span>`).join("")}</span>`;
+const tStars = (n, fresh) => `<span class="stars" aria-label="${n} défi${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur ${TDEFIS.length}">${TDEFIS.map((_, i) => `<span class="${i < n ? "on" : ""}${i === fresh ? " new" : ""}"></span>`).join("")}</span>`;
 
 const TINTRO = [
-  { g: "✦", t: "Bienvenue dans Riftbound", p: "Riftbound est un jeu de cartes pour deux joueurs. Chacun a un deck de cartes et une légende, le héros qui mène son armée. Ce tutoriel part de zéro : aucune connaissance n'est nécessaire, tout s'explique pas à pas." },
+  { cards: ["Master Yi, Wuju Bladesman", "Darius, Hand of Noxus"], caps: ["Master Yi", "Darius"], t: "Bienvenue dans Riftbound", p: "Riftbound est un jeu de cartes pour deux joueurs. Chacun a un deck et une légende, son personnage principal. Ce tutoriel ne demande pas de connaître le jeu." },
   { g: "8", t: "Le but : 8 points", p: "Au centre de la table, deux champs de bataille. Tes unités vont les prendre : prendre un champ rapporte 1 point, le garder jusqu'à ton tour suivant aussi. Le premier à 8 points gagne." },
   { cards: ["Pit Rookie", "Punch First", "Zhonya's Hourglass"], t: "Trois sortes de cartes", p: "Une unité est un combattant qui reste sur la table. Un sort fait son effet une fois, puis va dans la défausse. Un équipement reste en jeu et peut renforcer une unité. Chaque carte a un coût, et chaque unité une force : sa Might." },
-  { g: "◆", t: "Les runes paient tes cartes", p: "Ton énergie vient de tes runes : à chaque tour, tu en poses 2 nouvelles. Pour jouer une carte, tu épuises (couches) autant de runes que son coût. Au début de ton tour suivant, elles se redressent." },
-  { g: "↻", t: "Un tour de jeu", p: "Chaque tour se déroule toujours dans le même ordre :",
+  { cards: ["Calm Rune", "Body Rune"], caps: ["Calm", "Body"], t: "Les runes paient tes cartes", p: "Ton énergie vient de tes runes : à chaque tour, tu en poses 2 nouvelles. Pour jouer une carte, tu épuises (couches) autant de runes que son coût. Au début de ton tour suivant, elles se redressent." },
+  { t: "Un tour de jeu", p: "Chaque tour se déroule toujours dans le même ordre :",
     list: ["Tes cartes épuisées se redressent.", "Chaque champ que tu tiens rapporte 1 point.", "Tu poses 2 runes.", "Tu pioches 1 carte.", "Tu joues : poser des unités, lancer des sorts, déplacer tes unités vers les champs.", "Tu termines ton tour : à l'adversaire."] },
-  { g: "⚔", t: "Les combats", p: "Quand tes unités arrivent sur un champ où sont celles de l'adversaire, il y a combat. Chaque camp inflige autant de dégâts que la Might totale de ses unités ; une unité meurt si elle reçoit au moins sa Might en dégâts. Le camp qui reste prend ou garde le champ." },
+  { cards: ["Pit Rookie", "Mournful Witness"], caps: ["Pit Rookie", "Mournful Witness"], t: "Les combats", p: "Quand tes unités arrivent sur un champ où sont celles de l'adversaire, il y a combat. Chaque camp inflige autant de dégâts que la Might totale de ses unités ; une unité meurt si elle reçoit au moins sa Might en dégâts. Le camp qui reste prend ou garde le champ." },
   { cards: ["Punch First", "Discipline"], caps: ["Action", "Reaction"], t: "Jouer pendant l'adversaire : Action et Reaction",
     p: "D'habitude, tu ne joues tes cartes que pendant ton tour, quand rien d'autre ne se passe. Deux mots-clés permettent plus. Action : la carte se joue aussi pendant un showdown, la pause avant qu'un champ change de mains ou qu'un combat fasse ses dégâts, même sur le tour adverse. Reaction : la carte se joue à tout moment, même en réponse à une autre carte, avant qu'elle fasse effet." },
-  { g: "⇄", t: "Chacun son tour de parole", p: "Un seul joueur peut agir à la fois.",
-    list: ["Quand une carte est jouée, l'adversaire reçoit la priorité : il peut répondre avec une Reaction, ou passer.", "Pendant un showdown, celui qui a le focus joue une Action ou une Reaction, ou passe ; puis le focus va à l'autre.", "Quand tout le monde a passé à la suite, le jeu avance : la carte se résout, ou le showdown se termine.", "Passer n'est pas perdre son tour : c'est dire « je n'ai rien à ajouter ». Sans carte utile, c'est le bon coup."], ul: 1 },
-  { g: "★", t: "À toi de jouer", p: "Tu joues Maître Yi contre Darius, une IA débutante, dans une vraie partie. Le coach te guide étape par étape, avec six défis à réussir :", defis: true },
+  { t: "Priorité et focus", p: "Un seul joueur peut agir à la fois.",
+    list: ["Quand une carte est jouée, l'adversaire reçoit la priorité : il peut répondre avec une Reaction, ou passer.", "Pendant un showdown, celui qui a le focus joue une Action ou une Reaction, ou passe ; puis le focus va à l'autre.", "Quand tout le monde a passé à la suite, le jeu avance : la carte se résout, ou le showdown se termine.", "Passer ne termine pas ton tour. Sans carte utile, passe."], ul: 1 },
+  { t: "À toi de jouer", p: "Tu joues Maître Yi contre Darius, une IA débutante, dans une vraie partie. Le coach te guide étape par étape, avec six défis à réussir :", defis: true },
 ];
 function tutoIntro(i = 0) {
   const x = TINTRO[i], last = i === TINTRO.length - 1;
   const vis = x.cards ? `<div class="tcards">${x.cards.map((n, j) => `<figure>${card(n, { raw: true })}<figcaption>${(x.caps || ["Unité", "Sort", "Équipement"])[j]}</figcaption></figure>`).join("")}</div>`
-    : `<div class="tig" aria-hidden="true">${x.g}</div>`;
+    : x.g ? `<div class="tig" aria-hidden="true">${x.g}</div>` : "";
   openModal(`<div class="tintro" id="tIntro"><div class="dots" aria-label="Écran ${i + 1} sur ${TINTRO.length}">${TINTRO.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>
     ${vis}<h3>${x.t}</h3><p>${x.p}</p>
     ${x.list ? `<${x.ul ? "ul class=\"tl\"" : "ol"}>${x.list.map(s => `<li>${esc(s)}</li>`).join("")}</${x.ul ? "ul" : "ol"}>` : ""}
@@ -5234,18 +5235,18 @@ function tutoDraw() {
   const N = TSTEPS.length, done = U.k >= N, cur = TSTEPS[Math.min(U.k, N - 1)], nd = tDone(U.k);
   const waiting = !done && cur.info && cur.when && V && !cur.when(V, U);
   chip.hidden = false;
-  chip.innerHTML = done ? `Tuto ★ ${nd}/${TDEFIS.length}` : `Tuto ${U.k + 1}/${N}<span class="tg">${esc(cur.t)}</span>`;
+  chip.innerHTML = done ? `Tuto ${nd}/${TDEFIS.length}` : `Tuto ${U.k + 1}/${N}<span class="tg">${esc(cur.t)}</span>`;
   C.hidden = !U.open;
   const shown = U.tip || (done || waiting ? null : cur);
   tutoFocus(U.open && shown && V ? (typeof shown.fx === "function" ? shown.fx(V) : shown.fx) : null);
   if (!U.open) return;
-  const won = U.fresh >= 0 ? `<div class="won">Défi réussi : ${esc(TDEFIS[U.fresh].t)} !</div>` : "";
+  const won = U.fresh >= 0 ? `<div class="won">Défi réussi : ${esc(TDEFIS[U.fresh].t)}</div>` : "";
   const kws = x => x && x.kw && x.kw.length ? `<div class="kws"><span class="kwl">Touche un mot :</span>${x.kw.map(k => `<button class="kw${U.kw === k ? " on" : ""}" data-kw="${esc(k)}" aria-expanded="${U.kw === k}">${esc(GLOSS[k][0])}</button>`).join("")}</div>
     ${U.kw && x.kw.includes(U.kw) ? `<div class="kwdef"><b>${esc(GLOSS[U.kw][0])}</b><span>${esc(GLOSS[U.kw][1])}</span></div>` : ""}` : "";
   let body, btn;
   if (done) { body = `<h4>Tutoriel réussi</h4><p>Tu connais les bases. Finis la partie jusqu'à 8 points, ou lance une vraie partie depuis le menu.</p>`; btn = `<button class="go" id="cOk">Compris</button>`; }
   else if (U.tip) { body = `<h4>${esc(U.tip.t)}</h4><p>${esc(U.tip.h)}</p>${kws(U.tip)}<p class="tip">${cur.info ? "Ensuite" : "Défi en cours"} : ${esc(cur.t)}.</p>`; btn = `<button class="go" id="cOk">Compris</button>`; }
-  else if (waiting) { body = `${won}<h4>Patiente un instant</h4><p>${esc(cur.wait || "Continue la partie : la suite arrive au bon moment.")}</p>`; btn = `<button class="go" id="cOk">Compris</button>`; }
+  else if (waiting) { body = `${won}<h4>Patiente un instant</h4><p>${esc(cur.wait || "Continue la partie.")}</p>`; btn = `<button class="go" id="cOk">Compris</button>`; }
   else if (cur.info) { body = `${won}<h4>${esc(cur.t)}</h4><p>${esc(cur.h)}</p>${kws(cur)}`; btn = `<button class="go" id="cNext">${U.k === N - 1 ? "Terminer le tutoriel" : "Suivant"}</button>`; }
   else { body = `${won}<h4>Défi ${nd + 1} · ${esc(cur.t)}</h4><p>${esc(cur.h)}</p>${kws(cur)}`; btn = `<button class="go" id="cOk">Compris</button>`; }
   C.innerHTML = `<div class="chh"><span class="who">Coach · étape ${Math.min(U.k + 1, N)}/${N}</span>${tStars(nd, U.fresh)}</div>${body}
@@ -5262,9 +5263,9 @@ function tutoDraw() {
 function tutoEnd(v) {
   const U = TUTO, over = v.winner !== null && v.winner !== undefined, n = tDone(U.k), all = n === TDEFIS.length;
   U.open = false; tutoDraw();
-  const res = over ? (v.winner === MEP ? `Victoire ${v.st.pts[MEP]}-${v.st.pts[OPP()]} !` : v.winner === OPP() ? `Défaite ${v.st.pts[MEP]}-${v.st.pts[OPP()]}` : "Partie nulle") : "";
-  const head = all ? "Tutoriel réussi !" : "Partie terminée";
-  openModal(`<div class="tintro" id="tEnd"><div class="tig" aria-hidden="true">★</div><h3>${head}</h3>${tStars(n, -1).replace('class="stars"', 'class="stars" style="font-size:28px"')}
+  const res = over ? (v.winner === MEP ? `Victoire ${v.st.pts[MEP]}-${v.st.pts[OPP()]}` : v.winner === OPP() ? `Défaite ${v.st.pts[MEP]}-${v.st.pts[OPP()]}` : "Partie nulle") : "";
+  const head = all ? "Tutoriel terminé" : "Partie terminée";
+  openModal(`<div class="tintro" id="tEnd"><h3>${head}</h3>${tStars(n, -1)}
     <p>${res ? esc(res) + " · " : ""}${n} défi${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur ${TDEFIS.length}.</p>
     <p>${all ? "Tu sais jouer une unité, prendre et tenir un champ, et gagner un combat. Le reste (sorts, réactions, mots-clés) s'apprend en jouant : touche une carte pour lire ses mots-clés, et le bouton « Conseil » est là quand tu hésites." : "Tu peux recommencer le tutoriel : même donne, même main de départ."}</p>
     <div class="big">${over ? "" : `<button id="tGo">Continuer la partie</button>`}<button id="tAgain">Recommencer le tuto</button><button class="main" id="tReal">Partie contre l'IA</button></div></div>`, true);
@@ -5312,7 +5313,7 @@ function gameWith(g, k) {
 function dashDeckHTML(dis) {
   const k = trainKey();
   if (!k) return `<section class="dcard deckc none"><div class="dart vpart" aria-hidden="true">?</div><div class="dinfo"><div class="dtag">Ton deck d'entraînement</div><h2>Aucun deck choisi</h2>
-    <div class="small">Choisis la légende et la liste que tu veux travailler. Le tableau de bord te la proposera à chaque partie et suivra ton bilan avec.</div>
+    <div class="small">Choisis une légende et une liste. Elle te sera proposée à chaque partie, avec ton bilan.</div>
     <div class="acts"><button class="main" data-m="pick"${dis}>Choisir mon deck</button><button data-m="deck"${dis}>Créer mon deck</button></div></div></section>`;
   const lg = CAT ? deckLegend(k) : "", ok = trainOK(k);
   return `<section class="dcard deckc"><div class="dart vpart" style="${lg ? tileArt(lg) : ""}" aria-hidden="true"></div><div class="dinfo"><div class="dtag">Ton deck d'entraînement</div>
@@ -5322,13 +5323,13 @@ function dashDeckHTML(dis) {
     <div class="acts"><button class="main" data-m="trainplay"${ok ? dis : " disabled"}>Jouer avec ce deck</button><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
 }
 function dashLastHTML(inGame, dis, gs) {
-  if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small astuce">La partie t'attend sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>Reprendre</button></div>`;
+  if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small astuce">Partie en pause sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>Reprendre</button></div>`;
   if (V) return `<div class="dtag">Dernière partie</div><h3>${V.winner === 0 ? "Victoire" : V.winner === 1 ? "Défaite" : "Partie nulle"} ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small">Tour ${V.st.t}. Elle est encore sur la table.</div><div class="acts"><button data-m="resume"${dis}>Revoir la table</button></div>`;
   const g = (gs || []).filter(x => x.result && !x.duel && x.kind !== "duel").sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")))[0];
   if (g) { const r = g.result, n = g.names || ["Toi", "IA"];
     return `<div class="dtag">Dernière partie</div><h3>${r.winner === 0 ? "Victoire" : r.winner === 1 ? "Défaite" : "Nulle"} ${esc((r.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])} · tour ${esc(r.turn || "?")} · ${esc(fmtDate(g.updated || g.started))}</div>
       <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis}>Revoir coup par coup</button>` : `<button data-m="games"${dis}>Toutes mes parties</button>`}</div>`; }
-  return `<div class="dtag">Dernière partie</div><h3>Pas encore de partie</h3><div class="small astuce">${gs ? "Nouveau sur Riftbound ? Le tutoriel t'apprend les bases en une dizaine de minutes." : "Chargement de tes parties…"}</div><div class="acts"><button data-m="learn"${dis}>Apprendre à jouer</button></div>`;
+  return `<div class="dtag">Dernière partie</div><h3>Pas encore de partie</h3><div class="small astuce">${gs ? "Le tutoriel apprend les bases en une dizaine de minutes." : "Chargement de tes parties…"}</div><div class="acts"><button data-m="learn"${dis}>Apprendre à jouer</button></div>`;
 }
 async function dashGames() {
   const gs = await fetchGames();
@@ -5358,7 +5359,7 @@ function pickHTML(back) {
       .map(p => { const ok = presetOK(p); return row(p.key, presetLabel(p, false), (p.key === dk ? "★ liste conseillée · " : "") + "liste de tournoi" + ((p.deck.sideboard || []).length ? ", sideboard " + p.deck.sideboard.length : "") + (ok ? "" : " · pas encore jouable"), ok); });
     list = `<h3 style="margin:4px 0 0;font-family:var(--f-display);font-weight:400">${esc(PICKLG)}</h3>` + [...mine, ...pre].join("");
   }
-  return `<div class="menuin msub pick">${back}<h2>Choisir mon deck</h2><div class="small" style="color:var(--ink-2)">Le deck que tu veux travailler. Tu pourras le changer quand tu veux.</div>
+  return `<div class="menuin msub pick">${back}<h2>Choisir mon deck</h2><div class="small" style="color:var(--ink-2)">Il te sera proposé à chaque partie. Tu peux en changer à tout moment.</div>
     <div class="roster" role="group" aria-label="Légendes">${tiles}</div>${list}
     <div class="mcard row"><div class="grow small">Tu préfères ta propre liste ? Construis-la dans l'éditeur, elle apparaîtra ici sous sa légende.</div><div class="acts"><button data-m="deck">Créer un deck</button></div></div></div>`;
 }
@@ -5391,7 +5392,7 @@ function menuRender(view) {
       <li><b>Débutant ?</b> « Tutoriel » (menu) : une partie guidée en 6 défis.</li>
       <li><b>But.</b> Marquer les points de victoire avant l'IA en contrôlant les battlefields. Le moteur applique les Core Rules complètes ; une même donne donne toujours la même partie.</li>
       <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
-      <li><b>Fin de tour.</b> Le gros bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
+      <li><b>Fin de tour.</b> Le bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
       <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué.</li>
       <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 simulations de deux tours : l'écart est en points (7 vaut environ un point), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
       <li><b>L'IA.</b> Elle ne voit pas ta main. Huit niveaux : de 1 à 5 elle se trompe exprès, de moins en moins ; 6 est son jeu normal ; 7 et 8 elle calcule de plus en plus, et répond plus lentement. Flèches corail : ses derniers coups.</li>
@@ -5404,7 +5405,7 @@ function menuRender(view) {
     const ds = Object.values(MYDECKS).sort((a, b) => a.name.localeCompare(b.name));
     h = `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? ds.map(d => { const ok = deckOK(d); return `<div class="mcard row"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}</div></div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
       : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Jouer ».</div>`)
-      + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-m="deck">Créer un deck</button></div></div></div>`;
+      + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil.</div><div class="acts"><button data-m="deck">Créer un deck</button></div></div></div>`;
   } else if (MENUV === "friend") {
     h = friendHTML(back);
   } else if (MENUV === "games") {
@@ -5443,13 +5444,13 @@ async function loadGames() {
     const me = g.duel ? g.duel.me : 0, pts = r && r.pts ? [r.pts[me], r.pts[1 - me]] : [];
     const res = r ? (r.winner === me ? "Victoire" : r.winner === 1 - me ? "Défaite" : "Nulle") + " " + pts.join("-") : "en cours";
     const canRp = !g.duel && g.kind !== "duel" && Array.isArray(g.moves);
-    return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}</div></div><div class="acts">${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" style="min-width:44px" title="Partager cette partie (lien)" aria-label="Partager cette partie (lien)">🔗</button>` : ""}<button data-dl="${esc(g.id)}" style="min-width:44px" title="Télécharger cette partie" aria-label="Télécharger cette partie">⤓</button></div></div>`; }).join("")
+    return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}</div></div><div class="acts">${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button></div></div>`; }).join("")
     : `<div class="mcard">Aucune partie enregistrée pour l'instant. Elles apparaissent ici dès que tu joues.</div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
-    <div class="small">Télécharge-les (toutes, ou une seule avec ⤓) puis dépose le fichier dans le dépôt (riftbound/train/games/games/) : le workflow « Apprentissage » les rejoue et les analyse.</div></div>
+    <div class="small">Télécharge-les pour les garder, les rouvrir ailleurs ou les faire analyser.</div></div>
     <button class="go" id="bDlGames">Tout télécharger</button></div>` : "") +
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
-    <div class="small">Choisis un fichier de partie (.json, bouton ⤓), ou dépose-le ici : la partie s'ajoute à la liste avec la mention « importée » et se revoit comme les autres. Elle ne compte pas dans ton bilan.</div></div>
+    <div class="small">Choisis un fichier de partie (.json) ou dépose-le ici. Elle s'ajoute à la liste, marquée « importée », et ne compte pas dans ton bilan.</div></div>
     <button id="bImpGames">Ouvrir un fichier</button><input type="file" id="fImpGames" accept=".json,application/json" hidden></div>`;
   $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + html}</div>`;
   const dl = $("bDlGames"); if (dl) dl.addEventListener("click", () => downloadGames(window.__GAMES || []));

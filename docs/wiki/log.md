@@ -527,3 +527,6 @@ Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instr
 
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
+
+## [2026-12-21] decision | Audit « rendu IA » de la table
+Demande de l'utilisateur (« repère tout ce qui ressemble à de l'IA et corrige »). Visuel et textes FR/EN de la table, pages « preuve » et puzzles. Corrigé au passage : choix BO1/BO3 du duel et ambiance sonore retenus, invisibles depuis la refonte. Règles à garder dans `pages/design.md`. (Claude)

@@ -144,7 +144,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   const kk = await defis();
   ok(`${w} px : écran de fin du tutoriel (${kk}/6 défis, partie ${await ev("V.winner === null || V.winner === undefined ? 'en cours' : 'finie ' + V.st.pts.join('-')")})`, !!end);
   ok(`${w} px : au moins une astuce de situation montrée (${[...tips].join(", ")})`, seenTip);
-  ok(`${w} px : leçons lues en route (${[...lessons].join(", ")})`, ["Le showdown : à qui de parler ?", "Action et Reaction", "Tenir un champ"].every(x => lessons.has(x)) || kk < 6);
+  ok(`${w} px : leçons lues en route (${[...lessons].join(", ")})`, ["Le showdown : qui peut agir ?", "Action et Reaction", "Tenir un champ"].every(x => lessons.has(x)) || kk < 6);
   await pg.screenshot({ path: `${OUT}/tuto-${w}-fin.png` });
   if (await ev("!!document.getElementById('tAgain')")) {
     await tap("#tAgain"); await waitFor("!!document.getElementById('bKeep')");

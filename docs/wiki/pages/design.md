@@ -35,4 +35,14 @@ Bord taillé : `--taille` (clip-path en pixels : en pourcentage, un bouton large
 ## Vérifié, et pas
 Robot `verif_accueil.mjs` : menu en français et en anglais sur six tailles d'écran, avec et sans deck, chaque lien ; les 76 décors ;
 trois battlefields ; conquête et point animés, rien en mode sobre. Chaîne de 8 éléments : vue à l'écran, elle défile.
-**Pas essayé sur un vrai téléphone.** Le lecteur de replays (`replays/viewer.html`), les pages « preuve » et puzzles gardent leur ancien style.
+**Pas essayé sur un vrai téléphone.** Le lecteur de replays (`replays/viewer.html`), que le menu n'ouvre plus, garde son ancien style.
+
+## Audit « rendu IA » (2026-12-21)
+Demande de l'utilisateur : repérer tout ce qui ressemble à de l'IA dans la table et le corriger. Règles à garder pour tout nouvel écran :
+- **Jamais** : lueur (`box-shadow` ou `text-shadow` flou et coloré), verre dépoli, bouton en pilule ou en dégradé, étoile « ✦ » ou émoji
+  en guise d'icône, surtitre en capitales espacées, bord gauche coloré, pile de cartes encadrées, trio de gros chiffres.
+- **À la place** : contour net de 2 ou 3 px (carte jouable, cible, contrôle), blocs d'encre, filets entre les rubriques, vraies cartes
+  dans le tutoriel, crans pour toute progression (comme le score), choix retenu en papier. Marque et dos des cartes : la coupole.
+- **Textes** : pas de « ce n'est pas X, c'est Y », de félicitation, de slogan, ni de consigne de développement (Claude, dépôt, nom de
+  fichier). « Moteur », « modélisée », les ± et les numéros de règle restent : ce sont les mots et les règles de l'utilisateur.
+- Les pages `preuve.html` et `puzzles.html` ont les polices, les couleurs et les blocs de la table.
