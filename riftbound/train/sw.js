@@ -10,7 +10,8 @@ const PREFIX = "riftbound-lab-", APP = PREFIX + "app-" + VERSION, MEDIA = PREFIX
 const ROOT = new URL("./", self.location).pathname;
 // indispensables pour jouer hors ligne contre l'IA
 const ESSENTIAL = ["train.html", "engine.worker.js?v=" + PAGE_VER, "riftbound.wasm?v=" + PAGE_VER, "img/index.json", "atlas/index.json", "vendor/peerjs.min.js"];
-const OPTIONAL = ["i18n.js", "replays.html", "puzzles.html", "preuve.html", "preuve.json", "sfx/cartes/liste.json", "manifest.webmanifest", "icone-192.png", "icone-180.png"];
+const OPTIONAL = ["i18n.js", "replays.html", "puzzles.html", "preuve.html", "preuve.json", "sfx/cartes/liste.json", "manifest.webmanifest", "icone-192.png", "icone-180.png",
+  ...["gameplans", "legendes", "notes_akali_videos", "notes_leblanc_videos", "akali-leblanc", "akali-yi", "akali-liste"].map(f => "plans/" + f + ".md")];   // plans de jeu : lisibles sans réseau
 const fresh = u => new Request(u, { cache: "no-cache" });
 
 self.addEventListener("install", e => e.waitUntil((async () => {

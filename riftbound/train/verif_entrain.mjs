@@ -187,16 +187,16 @@ async function run(W, H, mobile) {
   await ev("choose(V.dec.options.find(o => normLab(o.label) === normLab(RP.pz.it.best)).i)");
   await waitFor("!!(RP && RP.pz && RP.pz.res && RP.pz.ans >= 0 && document.getElementById('pzV'))", 180000);
   ok(`« Réessayer » puis le coup préféré de l'IA : « ${await ev("document.getElementById('pzV').textContent")} »`, await ev("document.getElementById('pzV').dataset.ok === '1' && pzStore()[RP.pz.gid].done[RP.pz.k] === 1"));
-  // c) réessayer avec le coup de la partie : pas réussi, mais l'exercice reste acquis
+  // c) réessayer avec le coup de la partie : raté après un essai réussi, l'exercice est « à revoir » (2026-12-21)
   await tap("#rpbar [data-pz=retry]"); await waitFor("pzLive() && RP.shown === RP.pz.k && !!V.dec");
   await ev("choose(V.dec.options.find(o => normLab(o.label) === normLab(RP.pz.it.mine)).i)");
   await waitFor("!!(RP && RP.pz && RP.pz.res && RP.pz.ans >= 0 && document.getElementById('pzV'))", 180000);
-  ok(`le coup joué dans la partie : « ${(await ev("document.getElementById('pzV').textContent")).slice(0, 60)} », marqué « joué dans la partie »`, await ev("document.getElementById('pzV').dataset.ok === '0' && [...document.querySelectorAll('#rpbar .hintrow')].some(r=>/joué dans la partie/.test(r.textContent)) && pzStore()[RP.pz.gid].done[RP.pz.k] === 1") || (console.log("      détail :", await ev("JSON.stringify([document.getElementById('pzV').dataset.ok, [...document.querySelectorAll('#rpbar .hintrow')].map(r=>r.textContent), RP.pz.it, pzStore()[RP.pz.gid].done])")), false));
+  ok(`le coup joué dans la partie : « ${(await ev("document.getElementById('pzV').textContent")).slice(0, 60)} », marqué « joué dans la partie »`, await ev("document.getElementById('pzV').dataset.ok === '0' && [...document.querySelectorAll('#rpbar .hintrow')].some(r=>/joué dans la partie/.test(r.textContent)) && pzStore()[RP.pz.gid].done[RP.pz.k] === 0") || (console.log("      détail :", await ev("JSON.stringify([document.getElementById('pzV').dataset.ok, [...document.querySelectorAll('#rpbar .hintrow')].map(r=>r.textContent), RP.pz.it, pzStore()[RP.pz.gid].done])")), false));
   // d) voir la suite : la barre de lecture normale du replay
   await tap("#rpbar [data-pz=replay]"); await waitFor("!!document.querySelector('#rpbar [data-rpg]') && !!document.getElementById('rpQuit')");
   ok("« Voir la suite de la partie » rend la barre de lecture du replay", await ev("!RP.pz && !V.dec"));
   await tap("#rpQuit"); await waitFor("!RP && !$('menu').hidden && MENUV === 'puz' && document.querySelectorAll('.pzrow').length > 0");
-  ok("quitter ramène au menu « Exercices », l'exercice est marqué réussi", await ev("[...document.querySelectorAll('.pzrow .bilv')].some(x=>/réussi/.test(x.textContent))"));
+  ok("quitter ramène au menu « Exercices », l'exercice réussi puis raté est « à revoir »", await ev("[...document.querySelectorAll('.pzrow .bilv')].some(x=>/à revoir/.test(x.textContent))"));
   await ev("hideMenu()");
   ok("la partie en cours revient telle quelle", await ev("JSON.stringify([V.st.t, V.st.pts, V.st.p[0].hand])") === live && await ev("REC.id + ':' + REC.moves.length") === liveRec);
   // e) « Voir la réponse » sans jouer, sur un autre exercice s'il y en a un

@@ -754,6 +754,39 @@
     ["Tu concèdes la partie.", "You concede the game."], ["Concédée", "Conceded"], ["Partie concédée ${}-${}", "Game conceded ${}-${}"],
     ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concédée ${}-${}", "Conceded ${}-${}"],
     ["Revanche", "Rematch"], ["Revoir la partie", "Review the game"], ["Trouver mes erreurs", "Find my mistakes"],
+    // ---------------------------------------------------------------- mission analyse (2026-12-21) : prévision, repères, notes, filtres
+    ["Prévision de combat", "Combat forecast"], ["Si personne ne joue plus rien", "If nobody plays anything else"], ["Meurent :", "Dying:"], ["Meurt :", "Dying:"], ["(adverse)", "(enemy)"],
+    ["Aucune unité ne meurt.", "No unit dies."], ["Peut mourir, selon les choix :", "May die, depending on the choices:"], ["Plus personne ne contrôle ${}.", "Nobody controls ${} any more."],
+    ["Tu conquiers ${}.", "You conquer ${}."], ["Tu gardes ${}.", "You keep ${}."], ["${} conquiert ${}.", "${} conquers ${}."], ["${} garde ${}.", "${} keeps ${}."],
+    ["Les attaquants survivants rentrent à la base.", "The surviving attackers go back to base."], ["Ensuite, le contrôle change encore.", "Then control changes again."],
+    ["${} : +1 point.", "${}: +1 point."], ["${} : +${} points.", "${}: +${} points."], ["Tu gagnes la partie.", "You win the game."], ["Tu perds la partie.", "You lose the game."],
+    ["Le reste dépend de : ${}.", "The rest depends on: ${}."], ["tes choix", "your choices"], ["les choix de l'adversaire", "the opponent's choices"],
+    ["tes choix et ceux de l'adversaire", "your choices and the opponent's"],
+    ["Une carte inconnue intervient (pioche, carte révélée) : la suite n'est pas prévisible.", "An unknown card is involved (draw, revealed card): what follows cannot be forecast."],
+    ["Il y a une carte cachée adverse ici.", "There is an enemy hidden card here."], ["Repères", "Markers"], ["${} repères", "${} markers"], ["${} repères ▾", "${} markers ▾"],
+    ["${} repères ▴", "${} markers ▴"], ["1 repère ▾", "1 marker ▾"], ["1 repère ▴", "1 marker ▴"], ["◀ Repère", "◀ Marker"], ["Repère ▶", "Marker ▶"], ["Repère précédent", "Previous marker"],
+    ["Repère suivant", "Next marker"], ["Exercice : dans la simulation, ton coup perd la partie", "Exercise: in the simulation, your move loses the game"],
+    ["Exercice : écart ${} avec le coup préféré de l'IA", "Exercise: gap of ${} to the AI's preferred move"], ["Erreur de l'IA : ${}", "AI mistake: ${}"],
+    ["Ton coup n'a pas été évalué par l'IA : trop de coups possibles ici.", "Your move was not evaluated by the AI: too many possible moves here."],
+    ["C'est le coup préféré de l'IA.", "It is the AI's preferred move."],
+    ["On ne sait pas : l'écart de ton coup (${}) est sous 2 erreurs types.", "We don't know: your move's gap (${}) is under 2 standard errors."],
+    ["Écart net : dans la simulation, ton coup perd la partie.", "Clear gap: in the simulation, your move loses the game."],
+    ["Écart net : ton coup est à ${} du coup préféré de l'IA.", "Clear gap: your move is ${} from the AI's preferred move."],
+    ["Écart trop faible pour compter (${}).", "Gap too small to matter (${})."], ["Recalculer", "Recompute"],
+    ["Analyse affichée, mais pas gardée (stockage plein ?).", "Analysis shown, but not kept (storage full?)."],
+    ["Analyse faite avec une version précédente du moteur.", "Analysis made with an earlier version of the engine."], ["Ta note", "Your note"], ["Tes notes", "Your notes"],
+    ["Ta note sur cette décision", "Your note on this decision"], ["Enregistrer la note", "Save the note"], ["✎ Ajouter une note", "✎ Add a note"], ["✎ Modifier la note", "✎ Edit the note"],
+    ["Effacer la note", "Delete the note"], ["Effacer cette note ?", "Delete this note?"], ["Note enregistrée ✓", "Note saved ✓"], ["Note effacée.", "Note deleted."],
+    ["Note non enregistrée (stockage plein ?).", "Note not saved (storage full?)."], ["Période", "Period"], ["7 jours", "7 days"], ["30 jours", "30 days"],
+    ["Aucune partie finie sur cette période.", "No finished game in this period."],
+    ["Aucune partie finie sur cette période. Le bilan se remplit dès ta première partie terminée contre l'IA.", "No finished game in this period. The record fills up from your first finished game against the AI."],
+    ["à revoir", "to review"], ["essais : ${}", "attempts: ${}"], ["Essai non enregistré (stockage plein ?).", "Attempt not saved (storage full?)."], ["Adversaire", "Opponent"],
+    ["Résultat", "Result"], ["Tous les adversaires", "All opponents"], ["Tous les résultats", "All results"], ["Victoires", "Wins"], ["Défaites", "Losses"], ["Nulles", "Draws"],
+    ["En cours", "In progress"], ["Avec marques ou notes", "With marks or notes"], ["${} sur ${}", "${} of ${}"], ["Aucune partie ne correspond à ces filtres.", "No game matches these filters."],
+    ["Effacer les filtres", "Clear the filters"], ["Erreurs de l'IA marquées", "AI mistakes marked"], ["Exercices (${})", "Exercises (${})"],
+    ["Voir les exercices de cette partie", "See this game's exercises"], ["Chercher des exercices dans cette partie", "Look for exercises in this game"],
+    ["Aucune partie enregistrée pour l'instant", "No saved game yet"],
+    ["Chaque partie jouée apparaît ici toute seule. Tu pourras la revoir coup par coup, y écrire des notes, faire analyser tes coups et en tirer des exercices.", "Every game you play shows up here by itself. You can replay it move by move, write notes on it, have your moves analysed and get exercises from it."],
   ];
 
   // Motifs écrits à la main : textes assemblés en plusieurs morceaux dans src.html.
@@ -904,7 +937,7 @@
   function walk(n) {
     if (n.nodeType === 3) {
       const p = n.parentNode;
-      if (p && SKIP.has(p.nodeName)) return;
+      if (p && (SKIP.has(p.nodeName) || p.dataset && p.dataset.raw !== undefined)) return;   // data-raw : texte écrit par le joueur
       const r = tx(n.data);
       if (r !== null && r !== n.data) n.data = r;
     } else if (n.nodeType === 1 || n.nodeType === 11) {

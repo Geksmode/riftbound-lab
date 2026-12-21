@@ -159,6 +159,21 @@ details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 22
 .rpwarn { color: var(--warn); }
 .rpt { color: var(--brass); }
 .rpfold { display: none; }
+/* prévision de combat, repères et notes du replay (2026-12-21) */
+.pv { font-size: 12.5px; line-height: 1.45; text-align: left; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border-left: 3px solid var(--brass); color: var(--ink); max-width: 460px; }
+.pv .pvt { display: block; font-size: 11px; color: var(--ink-2); } .pv .me { color: var(--akali); } .pv .opp { color: var(--leblanc); } .pv .pvd { color: var(--ink-2); }
+.rpmk { position: relative; flex: none; height: 20px; margin: 0 8px -6px; }
+.rpmk button { position: absolute; top: 0; width: 18px; height: 20px; min-height: 0; min-width: 0; margin-left: -9px; padding: 0; font-size: 12px; line-height: 20px; border: 0; background: none; box-shadow: none; }
+.mk-ex { color: var(--leblanc); } .mk-an { color: var(--ink-2); } .mk-ia { color: var(--warn); } .mk-no { color: var(--brass); }
+.rpmk button.on { outline: 1px solid var(--brass); border-radius: 6px; }
+.rpnav.rpmknav { grid-template-columns: 1fr 1.3fr 1fr; }
+.rpmklist { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+.rpmklist button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; text-align: left; font-size: 12px; min-height: 36px; padding: 5px 8px; white-space: normal; overflow-wrap: anywhere; }
+.rpmark { font-size: 12.5px; line-height: 1.4; } .rpnote { display: flex; flex-direction: column; gap: 6px; }
+.rpnote textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical; font: 400 16px/1.35 var(--f-body); color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+.rpnote .nt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; border-left: 3px solid var(--brass); padding-left: 8px; }
+#gfBar { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-start; } #gfBar select { flex: 1 1 130px; min-width: 0; max-width: 260px; min-height: 40px; } #gfBar label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; min-height: 40px; }
+.gmk { font-size: 12px; color: var(--ink-2); }
 body.replay #boardHelp { display: none; }
 /* bilan par matchup, testeur de main, exercices (2026-11-24) */
 .bilrow { display: grid; grid-template-columns: minmax(0, 1.5fr) auto minmax(90px, 1fr) auto; gap: 4px 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
@@ -200,6 +215,10 @@ body.replay #boardHelp { display: none; }
   .rpfold { display: block; min-height: 30px; padding: 2px 8px; font-size: 12px; background: transparent; border-color: transparent; color: var(--ink-2); }
   .rpbar.fold .rplab, .rpbar.fold .rpmine, .rpbar.fold .rpwarn, .rpbar.fold #rpQuit, .rpbar.fold .rpfrom, .rpbar.fold .rpjump { display: none; }
   .rpmine .hintrow { padding: 2px 0; }
+  .rpbar.fold .rpmark, .rpbar.fold .rpnote, .rpbar.fold .rpmklist { display: none; }
+  .rpmklist { max-height: none; }
+  #pvBox { position: fixed; left: 8px; right: 8px; z-index: 11; pointer-events: none; }
+  #pvBox .pv { max-width: none; font-size: 12px; line-height: 1.35; padding: 5px 9px; background: rgba(14,18,32,.94); }
 }
 .pl.deck.known { background-size: cover; background-position: center 15%; outline: 2px solid var(--brass); outline-offset: 1px; cursor: pointer; position: relative; }
 .pl.deck.known .eye { position: absolute; top: -8px; left: -8px; font: 600 10px/1.4 var(--f-mono, monospace); padding: 0 4px; border-radius: 8px; background: var(--brass); color: #10131e; white-space: nowrap; }
@@ -822,6 +841,8 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .p0 .hand .card:hover, .p0 .hand .card:focus-visible, .p0 .hand .card.can:hover { transform: translateY(-16px) scale(1.2); }
   .ctrlcol, .track { contain: size; }
   .ctrlcol .stackcol { min-height: 0; overflow-y: auto; justify-content: flex-start; scrollbar-width: thin; }
+  /* replay (2026-12-21) : la barre défile si elle dépasse, la chaîne garde une place, « Quitter » reste atteignable */
+  .rpbar { overflow-y: auto; scrollbar-width: thin; } .rpbar > * { flex: none; } .ctrlcol .rpbar ~ .stackcol { min-height: 72px; }
   .stackcol .empty { margin: auto; }
   /* chaîne : seulement le haut de chaque carte (coût, illustration) ; la carte entière s'ouvre en la touchant */
   .sitem .card { --cw: 180px; --chh: 251px; width: 180px; height: 251px; margin: 0 auto -151px; clip-path: inset(0 0 151px 0 round 9px); }
@@ -1267,6 +1288,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // l'onglet et vibration, rbt-alert), écran maintenu allumé pendant une partie (rbt-wake). Tout est activé par défaut.
 const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 100)), might: store.get("rbt-might") !== "0",
   alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0",
+  prev: store.get("rbt-prev") !== "0",   // prévision de combat (2026-12-21)
   one: store.get("rbt-one") !== "0", autopass: store.get("rbt-autopass") !== "0" };   // jouer en un clic une carte qui n'a qu'une façon d'être jouée (rbt-one, 2026-12-10)
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
 setApply();
@@ -1981,6 +2003,7 @@ function sonPop(open) {
     `<label class="setrow"><input type="checkbox" id="setAnim"${SET.anim ? " checked" : ""}>Animations des cartes</label>` +
     `<label class="setrow"><input type="checkbox" id="setOne"${SET.one ? " checked" : ""}>Jouer en un clic (carte à un seul coup)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPass"${SET.autopass ? " checked" : ""}>Passer tout seul quand c'est le seul coup (contre l'IA)</label>` +
+    `<label class="setrow"><input type="checkbox" id="setPrev"${SET.prev ? " checked" : ""}>Prévision de combat</label>` +
     `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`;
   const r = $("bSon").getBoundingClientRect();
   P.style.left = Math.max(8, Math.min(innerWidth - P.offsetWidth - 8, r.right - P.offsetWidth)) + "px"; P.style.top = (r.bottom + 6) + "px";
@@ -1990,9 +2013,10 @@ $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 $("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
-  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setOne: "one", setPass: "autopass" }[e.target.id]; if (!k) return;
+  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if (k === "might" && V) show(V);
+  if (k === "prev") { PV = null; if (V) decorate(); }
   if (k === "alert" || k === "wake") nudge(V); });
 $("sonPop").addEventListener("click", e => {
   e.stopPropagation();
@@ -3355,7 +3379,7 @@ function fbarHTML() {
     const enemy = d !== null && d !== "base" && V.st.bfs[+d].u.some(u => u.c !== MEP);
     const txt = `${mode.units.length} unité${mode.units.length > 1 ? "s" : ""} → ${d === null ? "touche la destination" : locName(d)}`;
     const why = d !== null && !o ? `<span class="ft flash">Ces unités ne peuvent pas partir ensemble vers cette zone.</span>` : "";
-    return `<span class="ft">${esc(txt)}. Touche d'autres unités pour les ajouter.</span>${why}
+    return `<span class="ft">${esc(txt)}. Touche d'autres unités pour les ajouter.</span>${why}${enemy && o ? `<div id="pvMove">${pvHTML()}</div>` : ""}
       <div class="prow"><button class="${enemy ? "fight" : "go"}" id="fOk" ${o ? "" : "disabled"}>${enemy ? "⚔ Lancer le combat" : "Lancer le déplacement"}</button><button id="fRead">Lire la carte</button><button id="fNo">Annuler</button></div>`;
   }
   if (mode.type === "list" && mode.cands.some(o => o.show !== undefined)) return showHTML();
@@ -3410,6 +3434,60 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "fOk" && mode.type === "target") return run(exactT());
   if (b.id === "fOk" && mode.type === "move") { const o = moveOpt(); if (o) choose(o.i); }
 });
+// ---------- prévision de combat (2026-12-21)
+// « Si personne ne joue plus rien : … » : calculée par le moteur (train.preview, rust/src/train/prevision.rs) sur une copie de
+// la partie, jamais ici. Deux endroits : la bulle d'un déplacement préparé vers des unités adverses, et le bandeau #pvBox
+// pendant un showdown de combat quand c'est à toi. Absente en duel, dans le tutoriel, en replay, et dans un exercice ou un
+// puzzle (elle donnerait la réponse). Réglage « Prévision de combat » (clé rbt-prev).
+let PV = null;   // { v: vue, i: coup préparé ou null, p: réponse du moteur (undefined : en cours) }
+const pvOn = () => SET.prev && !!T && !!V && !!V.dec && !working && !DU && !RP && !TUTO && !(bacOn() && BAC.puz !== null) && (V.winner === null || V.winner === undefined);
+function pvWant() {   // coup à prévoir : indice d'un déplacement, null (showdown de combat), ou undefined (rien)
+  if (!pvOn()) return undefined;
+  if (mode && mode.type === "move") { const o = moveOpt(), d = mode.dest; return o && d !== null && d !== "base" && V.st.bfs[+d].u.some(u => u.c !== MEP) ? o.i : undefined; }
+  return !mode && V.st.sd && V.st.sd.combat ? null : undefined;
+}
+function pvAsk() {
+  const i = pvWant();
+  if (i === undefined) PV = null;
+  else if (!PV || PV.v !== V || PV.i !== i) {
+    const me = PV = { v: V, i, p: undefined };
+    J(T.preview(i)).catch(e => { console.error(e); return null; }).then(p => { if (PV !== me) return; me.p = p; pvBox(); const m = $("pvMove"); if (m && i !== null) { m.innerHTML = pvHTML(); placeFloat(); } });
+  }
+  pvBox();
+}
+function pvHTML() {
+  const p = PV && PV.p; if (!p) return "";
+  // une phrase par morceau : chacune est traduite telle quelle
+  const list = a => { const m = new Map(); for (const u of a) { const k = u.p + "|" + u.n, e = m.get(k) || { n: u.n, p: u.p, q: 0 }; e.q++; m.set(k, e); }
+    return [...m.values()].map(e => `<b class="${e.p === MEP ? "me" : "opp"}">${esc(e.n)}${e.q > 1 ? " ×" + e.q : ""}</b>${e.p === MEP ? "" : ` <span>(adverse)</span>`}`).join(", ") + "."; };
+  const L = [], opp = esc(PN[OPP()]);
+  if (p.dead.length) L.push(`<span>${p.dead.length > 1 ? "Meurent :" : "Meurt :"}</span> ${list(p.dead)}`);
+  else if (!p.maybe.length && p.sure) L.push(`<span>Aucune unité ne meurt.</span>`);
+  if (p.maybe.length) L.push(`<span>Peut mourir, selon les choix :</span> ${list(p.maybe)}`);
+  if (p.end) {
+    const c = p.end.ctrl, bf = esc(p.bfn);
+    L.push(`<span class="${c === MEP ? "me" : c === null ? "" : "opp"}">` + (c === null ? `Plus personne ne contrôle ${bf}.` : c === MEP ? (p.end.conq ? `Tu conquiers ${bf}.` : `Tu gardes ${bf}.`) : (p.end.conq ? `${opp} conquiert ${bf}.` : `${opp} garde ${bf}.`)) + `</span>`);
+    if (p.end.back) L.push(`<span>Les attaquants survivants rentrent à la base.</span>`);
+    if (p.pts && p.last !== c) L.push(`<span>Ensuite, le contrôle change encore.</span>`);
+  }
+  if (p.pts) for (const [k, t] of [[MEP, "Toi"], [OPP(), PN[OPP()]]]) if (p.pts[k] > 0) L.push(`<span>${esc(t)} : +${p.pts[k]} point${p.pts[k] > 1 ? "s" : ""}.</span>`);
+  if (p.win === MEP) L.push(`<b class="me">Tu gagnes la partie.</b>`); else if (p.win === OPP()) L.push(`<b class="opp">Tu perds la partie.</b>`);
+  if (!p.sure) {
+    const why = p.dep.includes("me") ? (p.dep.includes("opp") ? "tes choix et ceux de l'adversaire" : "tes choix") : p.dep.includes("opp") ? "les choix de l'adversaire" : "";
+    if (why) L.push(`<span class="pvd">Le reste dépend de : ${why}.</span>`);
+    if (p.dep.includes("hid")) L.push(`<span class="pvd">Une carte inconnue intervient (pioche, carte révélée) : la suite n'est pas prévisible.</span>`);
+  }
+  if (p.fd) L.push(`<span class="pvd">Il y a une carte cachée adverse ici.</span>`);
+  return `<div class="pv" data-sure="${p.sure ? 1 : 0}"><span class="pvt">Si personne ne joue plus rien</span> ${L.join(" ")}</div>`;
+}
+function pvBox() {   // bandeau du showdown, au-dessus de la chaîne (ordinateur) ou entre les battlefields et ta rangée (téléphone)
+  let b = $("pvBox"); const h = PV && PV.i === null && pvWant() === null ? pvHTML() : "";
+  if (!h) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "pvBox"; $("stack").before(b); }
+  if (b.innerHTML !== h) b.innerHTML = h;
+  if (MOBILE.matches) { const r = document.querySelector("#board .bfrow"); if (r) b.style.top = Math.round(r.getBoundingClientRect().bottom + 2) + "px"; } else b.style.top = "";
+}
+addEventListener("resize", () => { if ($("pvBox")) pvBox(); });
 // La bulle se pose entre les deux battlefields (là où il n'y a pas d'unités) ; le message de LeBlanc juste au-dessus.
 function placeFloat() {
   const row = document.querySelector("#board .bfrow"), F = $("fbar"), Tt = $("aiLine");
@@ -3471,6 +3549,7 @@ function decorate() {
     moveDests(mode.units).forEach(z => { const x = zoneEl(z); if (x) x.classList.add("drop-ok"); });
   }
   if (sel !== null && !mode && active) { $("pop").innerHTML = popHTML(); kbTag(); placePop(); } else $("pop").hidden = true;
+  pvAsk();
   const fb = fbarHTML(); $("fbar").innerHTML = fb; $("fbar").hidden = !fb; kbTag();
   placeFloat();
   drawArrows();
@@ -5418,6 +5497,7 @@ async function startReplay(g, pz) {
   if (RP || working) return;
   recKeep();   // avant le rejeu : ensuite, le journal de l'IA du moteur est celui de la partie revue
   BAC = null;   // une position du bac à sable ne reprend pas après le replay
+  const from = $("menu").hidden ? null : MENUV;   // ouvert depuis « Mes parties » : « Quitter » y ramène
   openModal(`<h3>Revoir la partie</h3><div class="think"><i></i>Le moteur rejoue la partie coup par coup…</div><div class="small">L'IA recalcule ses coups : de quelques secondes à une minute.</div>`, false);
   working = true;   // le rejeu prend du temps (worker) : rien d'autre ne part vers le moteur pendant ce temps
   let r;
@@ -5435,6 +5515,7 @@ async function startReplay(g, pz) {
   // sauts du replay (comme Rift Atlas) : étapes où un tour commence et étapes où un point est marqué, lues dans le journal
   const stepsOf = re => [...new Set(r.log.filter(l => re.test(l[1])).map(l => l[2]))].sort((a, b) => a - b);
   RP.turns = stepsOf(LOG_TURN); RP.pts = stepsOf(LOG_PT);
+  RP.from = from; rpKeepLoad();
   if (g.engine && BUILD.engine && g.engine !== BUILD.engine) RP.warn.push("moteur différent de celui de la partie : le rejeu peut s'écarter");
   if (r.desync !== null && r.desync !== undefined) RP.warn.push(`le rejeu s'arrête à ta décision n° ${r.desync + 1} (moteur changé depuis)`);
   else if (!r.same && !(g.result && g.result.conceded && String(r.end.pts) === String(g.result.pts))) RP.warn.push("fin différente de la partie enregistrée (moteur changé depuis)");
@@ -5478,11 +5559,10 @@ function rpCtrl(v) {
   if (!bar) { bar = document.createElement("div"); bar.id = "rpbar"; bar.className = "rpbar"; $("stack").before(bar); }
   const mine = RP.r.mine.find(x => x[0] === k);
   const nx = RP.r.mine.find(x => x[0] > k), pv = [...RP.r.mine].reverse().find(x => x[0] < k);
-  const hs = RP.hint[k];
-  const rows = hs ? (hs.length ? hs.map((x, j) => { const me = normLab(x.label) === normLab(mine[1]);
+  const hs = RP.hint[k], meO = hs && mine ? rpMe(hs, k) : null;
+  const rows = hs ? (hs.length ? `<div class="rpmark" id="rpVerdict">${esc(rpVerdict(hs, meO))}</div>` + hs.map((x, j) => { const me = x === meO;
       return `<div class="hintrow ${j ? "" : "best"} ${me ? "mine" : ""}"><span>${esc(cap(x.label))}${me ? " <b>(ton coup)</b>" : ""}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></div>`; }).join("")
-      + (hs.some(x => normLab(x.label) === normLab(mine[1])) ? "" : `<div class="small">Ton coup n'est pas parmi les ${hs.length} meilleurs de l'IA.</div>`)
-      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 7 vaut environ un point.</div>`
+      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 7 vaut environ un point.</div><button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Recalculer"}</button>`
     : `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`) : "";
   const end = v.winner !== null && v.winner !== undefined ? `<div class="rpend ${v.winner === 0 ? "w" : "l"}">${v.winner === 0 ? "Victoire" : v.winner === 1 ? "Défaite" : "Partie nulle"} ${v.st.pts[0]}-${v.st.pts[1]}</div>` : "";
   const gave = RP.g.result && RP.g.result.conceded && k >= n - 1 ? `<div class="rpend l">Partie concédée ${RP.g.result.pts[0]}-${RP.g.result.pts[1]}</div>` : "";
@@ -5492,11 +5572,12 @@ function rpCtrl(v) {
     <div class="rpnav rpjump" role="group" aria-label="Sauts du replay">${[["turns", -1, "◀ Tour", "Tour précédent"], ["turns", 1, "Tour ▶", "Tour suivant"], ["pts", -1, "◀ Point", "Point marqué précédent"], ["pts", 1, "Point ▶", "Point marqué suivant"]].map(([w, d, lab, tt]) => {
       const to = d < 0 ? [...RP[w]].reverse().find(x => x < k) : RP[w].find(x => x > k);
       return `<button data-rpg="${to === undefined ? k : to}" data-rpj="${w}${d < 0 ? "-" : "+"}" title="${tt}" aria-label="${tt}"${to === undefined ? " disabled" : ""}>${lab}</button>`; }).join("")}</div>
-    <input type="range" id="rpRange" min="0" max="${n - 1}" value="${k}" aria-label="Étape du replay">
+    ${rpMarksHTML(k, n)}<input type="range" id="rpRange" min="0" max="${n - 1}" value="${k}" aria-label="Étape du replay">
     ${RP.warn.length ? `<div class="small rpwarn">${esc(RP.warn.join(" · "))}</div>` : ""}
     ${end || gave}
     ${f.lab ? `<div class="rplab ${f.who}">${esc(f.lab)}</div>` : ""}
-    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? (hs ? rows : `<button class="go" id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>` : ""}
+    ${rpHereHTML(k)}
+    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? (hs ? rows : `<button class="go" id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>${rpNoteHTML(k)}` : ""}
     <button id="rpFrom" class="rpfrom">▶ Jouer d'ici</button><div class="small rpfrom" style="color:var(--ink-3)">Exercice contre l'IA, hors Bilan : la suite n'est pas une mesure.</div>
     <button id="rpQuit">Quitter le replay</button>`;
   rpPlace();
@@ -5519,7 +5600,8 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#rpFold")) { RP.fold = !RP.fold; rpCtrl(V); return; }
   if (e.target.closest("#rpAn") && !RP.busy) {
     const k = RP.k, rp = RP; RP.busy = true; rpCtrl(V);
-    try { rp.hint[k] = (await hintEval(() => T.replay_hint(k, 99))).slice(0, 5); } catch (err) { rp.hint[k] = []; }
+    try { const all = await hintEval(() => T.replay_hint(k, 99)), me = rpMe(all, k, rp), hs = all.slice(0, 5); if (me && !hs.includes(me)) hs.push(me); rp.hint[k] = hs; if (hs.length) rpKeepHint(rp, k, hs); }
+    catch (err) { if (RP === rp) toast("Analyse impossible : " + errTxt(err), "flash"); }
     rp.busy = false; if (RP === rp && RP.k === k) rpCtrl(V);
   }
 });
@@ -5542,10 +5624,96 @@ async function playFrom() {
   await exitReplay();
   await resumeGame(rec, f.k === k ? "À toi de jouer. Partie d'exercice, hors Bilan : la suite n'est pas une mesure." : `Cette étape n'est pas une décision à toi : tu reprends à la suivante (étape ${f.k + 1}). Partie d'exercice, hors Bilan.`);
 }
+// ---------- repères et notes du replay (2026-12-21)
+// Repères sur la frise : ◎ exercice trouvé par « Chercher des exercices » (rbt-puz), ◇ coup analysé (« Analyser ce coup »,
+// résultat gardé dans rbt-ana), ⚑ coup de l'IA marqué « Erreur de l'IA » pendant la partie, ✎ ta note (rbt-notes).
+// Notes et analyses sont rangées par numéro de décision (ta n-ième décision, pas l'étape) : ce numéro ne bouge pas quand
+// l'IA ou le moteur changent. Un écart sous 2 erreurs types s'affiche « on ne sait pas », jamais comme une erreur.
+const NOTES_KEY = "rbt-notes", ANA_KEY = "rbt-ana", ANA_MAX = 60, NOTE_MAX = 500;
+const keyRead = k => { try { const x = JSON.parse(store.get(k) || "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
+const keyPut = (k, x) => { const t = JSON.stringify(x); store.set(k, t); return store.get(k) === t; };   // faux : rien n'a été gardé
+const gameNotes = gid => Object.entries(keyRead(NOTES_KEY)[gid] || {}).filter(([, x]) => x && x.t);
+const gameFlags = g => (g.moves || []).filter(m => m[0] === "flag").length;
+const rpMoves = g => (g.moves || []).filter(m => m[0] === "act" || m[0] === "ans");
+const rpJ = (k, rp = RP) => rp.r.mine.findIndex(x => x[0] === k);   // numéro de la décision de l'étape k
+function rpMe(hs, k, rp = RP) {   // ton coup parmi les coups évalués
+  const j = rpJ(k, rp), m = rp.mv[j]; if (j < 0) return null;
+  return (m && m[0] === "act" && hs.find(x => x.i === m[1])) || hs.find(x => normLab(x.label) === normLab(pzLab(rp.r.mine[j][1]))) || null;
+}
+function rpVerdict(hs, me) {
+  if (!me) return "Ton coup n'a pas été évalué par l'IA : trop de coups possibles ici.";
+  if (me === hs[0]) return "C'est le coup préféré de l'IA.";
+  if (typeof me.se !== "number" || -me.gap < 2 * me.se) return `On ne sait pas : l'écart de ton coup (${gapTxt(me)}) est sous 2 erreurs types.`;
+  if (me.lose) return "Écart net : dans la simulation, ton coup perd la partie.";
+  return pzWorse(me) ? `Écart net : ton coup est à ${gapTxt(me)} du coup préféré de l'IA.` : `Écart trop faible pour compter (${gapTxt(me)}).`;
+}
+function rpKeepLoad() {
+  RP.mv = rpMoves(RP.g); RP.edit = null;
+  const a = (keyRead(ANA_KEY)[RP.g.id] || {}).d || {};
+  for (const [j, x] of Object.entries(a)) { const m = RP.r.mine[j], mv = RP.mv[j]; if (m && mv && x && Array.isArray(x.hs) && x.mi === mv[1]) { RP.hint[m[0]] = x.hs; if (x.eng !== BUILD.engine) (RP.old = RP.old || new Set()).add(m[0]); } }
+}
+function rpKeepHint(rp, k, hs) {
+  const j = rpJ(k, rp), all = keyRead(ANA_KEY); if (j < 0 || !rp.mv[j]) return;
+  const s = all[rp.g.id] = all[rp.g.id] || { d: {} };
+  s.at = new Date().toISOString(); s.d[j] = { mi: rp.mv[j][1], eng: BUILD.engine, hs: hs.map(x => ({ ...x, gap: +x.gap.toFixed(2), se: typeof x.se === "number" ? +x.se.toFixed(2) : null })) };
+  if (rp.old) rp.old.delete(k);
+  const ids = Object.keys(all).sort((x, y) => String(all[y].at || "").localeCompare(String(all[x].at || "")));
+  for (const id of ids.slice(ANA_MAX)) delete all[id];
+  if (!keyPut(ANA_KEY, all)) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
+}
+const MKI = { ex: "◎", an: "◇", ia: "⚑", no: "✎" };
+function rpMarks() {   // [{ k, c: sorte, t: titre, x: texte du joueur }], dans l'ordre de la partie
+  const out = [], mine = new Set(RP.r.mine.map(x => x[0]));
+  for (const it of (pzStore()[RP.g.id] || {}).items || []) { const m = RP.mv[rpJ(it.k)];
+    if (mine.has(it.k) && m && (it.mi === null || it.mi === undefined || it.mi === m[1])) out.push({ k: it.k, c: "ex", t: it.lose ? "Exercice : dans la simulation, ton coup perd la partie" : `Exercice : écart ${gapTxt(it)} avec le coup préféré de l'IA`, x: "" }); }
+  for (const [k, hs] of Object.entries(RP.hint)) if (hs.length && mine.has(+k)) out.push({ k: +k, c: "an", t: rpVerdict(hs, rpMe(hs, +k)), x: "" });
+  for (const [k, why, lab, note] of RP.r.flags || []) out.push({ k, c: "ia", t: `Erreur de l'IA : ${(FLAGS.find(f => f[0] === why) || ["", "Autre erreur"])[1]}`, l: lab || "", x: note || "" });
+  for (const [j, x] of gameNotes(RP.g.id)) if (RP.r.mine[j]) out.push({ k: RP.r.mine[j][0], c: "no", t: "Ta note", x: x.t });
+  return out.sort((a, b) => a.k - b.k);
+}
+function rpMarksHTML(k, n) {
+  const M = RP.mk = rpMarks(); if (!M.length) return "";
+  const ks = [...new Set(M.map(m => m.k))], pv = ks.filter(x => x < k).pop(), nx = ks.find(x => x > k);
+  const at = x => M.filter(m => m.k === x), order = ["no", "ia", "ex", "an"];
+  return `<div class="rpnav rpjump rpmknav" role="group" aria-label="Repères"><button data-rpg="${pv === undefined ? k : pv}" id="rpMkP" title="Repère précédent" aria-label="Repère précédent"${pv === undefined ? " disabled" : ""}>◀ Repère</button><button id="rpMkL" aria-expanded="${!!RP.list}">${ks.length > 1 ? `${ks.length} repères` : "1 repère"} ${RP.list ? "▴" : "▾"}</button><button data-rpg="${nx === undefined ? k : nx}" id="rpMkN" title="Repère suivant" aria-label="Repère suivant"${nx === undefined ? " disabled" : ""}>Repère ▶</button></div>
+    ${RP.list ? `<div class="rpmklist" id="rpMkList">${M.map(m => `<button data-rpg="${m.k}" data-c="${m.c}"><span class="mk-${m.c}" aria-hidden="true">${MKI[m.c]}</span><span><span>${esc(m.t)}</span>${m.x ? ` <span data-raw>${esc(m.x)}</span>` : ""}</span></button>`).join("")}</div>` : ""}
+    <div class="rpmk" role="group" aria-label="Repères">${ks.map(x => { const a = at(x), c = order.find(o => a.some(m => m.c === o));
+      return `<button class="mk-${c}${x === k ? " on" : ""}" data-rpg="${x}" data-mk="${a.map(m => m.c).join(" ")}" style="left:${(x / Math.max(1, n - 1) * 100).toFixed(2)}%" tabindex="-1" title="${esc(a[0].t)}" aria-label="${esc(a[0].t)}">${MKI[c]}</button>`; }).join("")}</div>`;
+}
+// à l'étape affichée : ce que disent les repères (l'analyse et la note ont leur propre bloc)
+const rpHereHTML = k => (RP.mk || []).filter(m => m.k === k && (m.c === "ex" || m.c === "ia")).map(m => `<div class="rplab rpmark"><span class="mk-${m.c}" aria-hidden="true">${MKI[m.c]}</span> <span>${esc(m.t)}</span>${m.l ? `<br><span>${esc(m.l)}</span>` : ""}${m.x ? `<br><span data-raw>${esc(m.x)}</span>` : ""}</div>`).join("")
+  + (RP.old && RP.old.has(k) ? `<div class="small">Analyse faite avec une version précédente du moteur.</div>` : "");
+function rpNoteHTML(k) {
+  const j = rpJ(k); if (j < 0) return "";
+  const cur = ((keyRead(NOTES_KEY)[RP.g.id] || {})[j] || {}).t || "";
+  if (RP.edit && RP.edit.j === j) return `<div class="rpnote"><textarea id="rpNoteT" maxlength="${NOTE_MAX}" placeholder="Ta note sur cette décision" aria-label="Ta note sur cette décision">${esc(RP.edit.t)}</textarea><div class="pzacts"><button class="go" id="rpNoteOk">Enregistrer la note</button><button id="rpNoteNo">Annuler</button></div></div>`;
+  return `<div class="rpnote">${cur ? `<div class="nt" id="rpNoteV" data-raw>${esc(cur)}</div>` : ""}<div class="pzacts"><button id="rpNoteE">${cur ? "✎ Modifier la note" : "✎ Ajouter une note"}</button>${cur ? `<button id="rpNoteD">Effacer la note</button>` : ""}</div></div>`;
+}
+function rpNoteSet(j, t) {
+  const all = keyRead(NOTES_KEY), s = all[RP.g.id] = all[RP.g.id] || {};
+  t = String(t || "").trim().slice(0, NOTE_MAX);
+  if (t) s[j] = { t, at: new Date().toISOString() }; else delete s[j];
+  if (!Object.keys(s).length) delete all[RP.g.id];
+  if (!keyPut(NOTES_KEY, all)) { toast("Note non enregistrée (stockage plein ?).", "flash"); return false; }
+  toast(t ? "Note enregistrée ✓" : "Note effacée."); return true;
+}
+document.addEventListener("click", e => {
+  if (!RP || RP.pz) return;
+  const b = e.target.closest("#rpMkL, #rpNoteE, #rpNoteD, #rpNoteOk, #rpNoteNo"); if (!b) return;
+  const j = rpJ(RP.k);
+  if (b.id === "rpMkL") RP.list = !RP.list;
+  else if (b.id === "rpNoteE") { rpStop(); RP.edit = { j, t: ((keyRead(NOTES_KEY)[RP.g.id] || {})[j] || {}).t || "" }; }
+  else if (b.id === "rpNoteD") { if (!confirm("Effacer cette note ?")) return; rpNoteSet(j, ""); }
+  else if (b.id === "rpNoteNo") RP.edit = null;
+  else if (RP.edit && rpNoteSet(RP.edit.j, RP.edit.t)) RP.edit = null;
+  rpCtrl(V);
+  if (b.id === "rpNoteE" && $("rpNoteT")) $("rpNoteT").focus();
+});
+document.addEventListener("input", e => { if (RP && RP.edit && e.target.id === "rpNoteT") RP.edit.t = e.target.value; });
 async function exitReplay() {
   if (!RP) return;
   rpStop();
-  const K = RP.keep, wasPz = !!RP.pzmode; RP = null;
+  const K = RP.keep, wasPz = !!RP.pzmode, back = RP.from === "games" ? RP.g.id : null; RP = null;
   const bar = $("rpbar"); if (bar) bar.remove();
   document.body.classList.remove("replay"); $("mTurn").hidden = true;
   let r = { prev: false };
@@ -5553,15 +5721,15 @@ async function exitReplay() {
   LOG = K.LOG; LOGSTACK = K.LOGSTACK; META = K.META; PN = K.PN; MEP = K.MEP; lastAI = K.lastAI; CARDS = K.CARDS; seenLog = K.seenLog;
   $("gmeta").textContent = K.gmeta; $("gres").hidden = K.gres;
   mode = null; sel = null;
-  if (K.V && r.prev) { V = K.V; show(K.V); addLog([]); if (wasPz) showMenu("puz"); }
-  else { V = null; $("board").innerHTML = `<div class="loading">Choisis une partie à revoir, ou commence une nouvelle partie.</div>`; $("stack").innerHTML = ""; showMenu(wasPz ? "puz" : "games"); }
+  if (K.V && r.prev) { V = K.V; show(K.V); addLog([]); if (wasPz) showMenu("puz"); else if (back) { GF.back = back; showMenu("games"); } }
+  else { V = null; $("board").innerHTML = `<div class="loading">Choisis une partie à revoir, ou commence une nouvelle partie.</div>`; $("stack").innerHTML = ""; GF.back = back; showMenu(wasPz ? "puz" : "games"); }
 }
 
 // ------------------------------------------------------------ bilan par matchup (menu « Bilan », 2026-11-24)
 // Parties finies contre l'IA (chaque manche d'un BO3 compte pour une partie ; pas les duels). Pour chaque groupe :
 // victoires, défaites, taux et intervalle de Wilson à 95 % (environ 2 écarts-types). Si l'intervalle contient 50 %,
 // on ne sait pas : c'est écrit tel quel, sans pourcentage mis en avant.
-let BILALL = false;
+let BILALL = false, BILPER = 0;   // BILPER : période en jours (0 : tout), 2026-12-21
 function wilson(w, n) {
   if (!n) return null;
   const z = 1.96, p = w / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
@@ -5589,11 +5757,12 @@ async function bilanLoad() {
   let gs0 = await fetchGames(); if (gs0) gs0 = withSummaries(gs0);
   if (MENUV !== "bilan" || !$("bilBox")) return;
   if (!gs0) { box.innerHTML = `<div class="mcard warn">Lecture des parties impossible pour l'instant.</div>`; return; }
-  const k = trainKey(), fin = gs0.filter(g => g.result && !g.duel && g.kind !== "duel" && !g.imp && !g.ex);
+  const since = BILPER ? new Date(Date.now() - BILPER * 864e5).toISOString() : "";
+  const k = trainKey(), fin = gs0.filter(g => g.result && !g.duel && g.kind !== "duel" && !g.imp && !g.ex && String(g.started || g.updated || "") >= since);
   const mine = k ? fin.filter(g => gameWith(g, k)) : [];
   const useAll = BILALL || !k, gs = useAll ? fin : mine;
-  const sw = k ? `<div class="htrow" role="group" aria-label="Parties comptées"><button data-bil="deck" aria-pressed="${!useAll}">Mon deck d'entraînement (${mine.length})</button><button data-bil="all" aria-pressed="${useAll}">Tous les decks (${fin.length})</button></div>` : "";
-  if (!gs.length) { box.innerHTML = sw + `<div class="mcard" id="bilNone">${useAll ? "Pas encore de partie finie." : "Pas encore de partie finie avec ce deck."} Le bilan se remplit dès ta première partie terminée contre l'IA.</div>`; return; }
+  const sw = (k ? `<div class="htrow" role="group" aria-label="Parties comptées"><button data-bil="deck" aria-pressed="${!useAll}">Mon deck d'entraînement (${mine.length})</button><button data-bil="all" aria-pressed="${useAll}">Tous les decks (${fin.length})</button></div>` : "") + `<div class="htrow" role="group" aria-label="Période">${[[7, "7 jours"], [30, "30 jours"], [0, "Tout"]].map(([d, t]) => `<button data-bilp="${d}" aria-pressed="${BILPER === d}">${t}</button>`).join("")}</div>`;
+  if (!gs.length) { box.innerHTML = sw + `<div class="mcard" id="bilNone">${BILPER ? "Aucune partie finie sur cette période." : useAll ? "Pas encore de partie finie." : "Pas encore de partie finie avec ce deck."} Le bilan se remplit dès ta première partie terminée contre l'IA.</div>`; return; }
   const sec = (t, id, rows) => `<div class="mcard" id="${id}"><div class="t">${t}</div>${rows.join("")}</div>`;
   const by = r => r.w + r.l + r.d;
   const tot = bilanGroups(gs, () => "tot")[0];
@@ -5723,6 +5892,19 @@ async function hintEval(call, rep = PZ_REP) {
   return opts.map(({ i, label, gap, se, lose, n }) => ({ i, label, gap, se, lose, n }));
 }
 const pzLab = s => String(s || "").replace(/^(Tu joues : |You play: )/, "");
+// Essais datés (2026-12-21) : s.hist[k] = [[date, 1 réussi | 0 raté], …] ; s.done[k] = le DERNIER essai. Un exercice réussi puis
+// raté est « à revoir ». Avant cette date, seul s.done existait : gardé comme premier essai sans date.
+function pzTry(s, k, good) {
+  s.done = s.done || {}; s.hist = s.hist || {};
+  const h = s.hist[k] || (s.done[k] === 0 || s.done[k] === 1 ? [[null, s.done[k]]] : []);
+  h.push([new Date().toISOString(), good ? 1 : 0]);
+  s.hist[k] = h.slice(-30); s.done[k] = good ? 1 : 0;
+}
+function pzState(s, k) {   // [classe, texte, essais]
+  const d = (s.done || {})[k], h = (s.hist || {})[k] || [];
+  const tries = h.length ? h.slice(-5).map(([t, g]) => (g ? "✓" : "✗") + (t ? " " + fmtDate(t) : "")).join(", ") : "";
+  return d === 1 ? ["fav", "réussi ✓", tries] : d === 0 ? ["def", h.some(x => x[1] === 1) ? "à revoir" : "à refaire", tries] : ["", "à faire", tries];
+}
 function pzList() {
   const ex = []; for (const [gid, s] of Object.entries(pzStore())) for (const it of s.items || []) ex.push({ gid, s, it, done: (s.done || {})[it.k] });
   return ex.sort((a, b) => gapNum(a.it) - gapNum(b.it) || String(a.gid).localeCompare(String(b.gid)) || a.it.k - b.it.k);
@@ -5759,7 +5941,7 @@ async function pzScan(g) {
   if (V) decorate();
   if (err && !seen) { toast("Analyse impossible : " + err, "flash"); return; }
   const all = pzStore(), old = all[g.id] || {};
-  all[g.id] = { at: new Date().toISOString(), n: seen, total: n, part: stop || !!err || (desync !== null && desync !== undefined), names: g.names || null, date: g.updated || g.started || "", items, done: old.done || {} };
+  all[g.id] = { at: new Date().toISOString(), n: seen, total: n, part: stop || !!err || (desync !== null && desync !== undefined), names: g.names || null, date: g.updated || g.started || "", items, done: old.done || {}, hist: old.hist || {} };
   if (!pzSave(all)) toast("Stockage plein : les exercices ne sont pas enregistrés.");
   else toast(items.length ? `Exercices trouvés : ${items.length}.` : "Aucun écart net d'au moins 3 dans cette partie.");
   if (MENUV === "puz" && !$("menu").hidden) pzLoad();
@@ -5773,7 +5955,7 @@ async function pzLoad() {
   const todo = ex.filter(x => x.done !== 1).length;
   let h = `<div class="mcard small">Un exercice est une position d'une de tes parties où ton coup s'écartait d'au moins ${PZ_MIN} du coup préféré de l'IA (7 vaut environ un point). Le conseil est une simulation sur 2 tours, tirée au hasard : chaque position est simulée ${PZ_REP} fois et l'écart est une moyenne, donnée avec son erreur type (±). Tu rejoues la position : réussi si tu trouves le coup préféré ou un coup que la simulation ne sait pas en départager. L'IA peut se tromper : c'est son avis, pas une vérité.</div>`;
   h += `<div class="mcard" id="pzEx"><div class="t">${ex.length ? `Exercices : ${ex.length}, dont ${todo} à faire` : "Aucun exercice pour l'instant"}</div>${ex.length ? "" : `<div class="small">Lance « Chercher des exercices » sur une partie ci-dessous.</div>`}
-    ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${x.done === 1 ? "fav" : x.done === 0 ? "def" : ""}">${x.done === 1 ? "réussi ✓" : x.done === 0 ? "à refaire" : "à faire"}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" style="min-width:44px" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">🔗</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}</span></div>`).join("")}</div>`;
+    ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${pzState(x.s, x.it.k)[0]}">${pzState(x.s, x.it.k)[1]}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" style="min-width:44px" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">🔗</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}${pzState(x.s, x.it.k)[2] ? `<span> · </span><span class="pztry">essais : ${esc(pzState(x.s, x.it.k)[2])}</span>` : ""}</span></div>`).join("")}</div>`;
   const cand = (gs || []).filter(g => !g.ex && !g.duel && g.kind !== "duel" && Array.isArray(g.moves) && g.moves.some(m => m[0] === "act"))
     .sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")));
   const rows = cand.slice(0, 20).map(g => { const s = all[g.id], r = g.result, n = g.names || ["Toi", "IA"];
@@ -5782,6 +5964,7 @@ async function pzLoad() {
       <div class="acts"><button${s ? "" : ` class="go"`} data-pzscan="${esc(g.id)}"${dis}>${s ? "Refaire l'analyse" : "Chercher des exercices"}</button>${s ? `<button data-pzdel="${esc(g.id)}">Oublier</button>` : ""}</div></div>`; }).join("");
   h += `<h3 style="margin:6px 0 0;font-family:var(--f-display);font-weight:400">Tes parties</h3>` + (rows || `<div class="mcard" id="pzNoGame">${gs ? "Aucune partie enregistrée contre l'IA pour l'instant : joue une partie, elle apparaîtra ici." : "Lecture des parties impossible pour l'instant."}</div>`);
   box.innerHTML = h;
+  if (PZGO) { const el = [...box.querySelectorAll(".pzrow")].find(x => x.dataset.gid === PZGO) || [...box.querySelectorAll("[data-pzg]")].find(x => x.dataset.pzg === PZGO); PZGO = null; if (el) el.scrollIntoView({ block: "center" }); }
 }
 async function pzStart(gid, k) {
   const g = (window.__GAMES || []).find(x => x.id === gid), s = pzStore()[gid]; if (!g || !s || working) return;
@@ -5855,8 +6038,8 @@ async function pzAnswer(i) {
   if (RP !== rp || rp.pz !== pz || pz.ans !== i) return;
   const me = i >= 0 ? hs.find(x => x.i === i) || hs.find(x => normLab(x.label) === normLab(pz.lab)) || null : null;
   pz.res = { hs, me };
-  if (i >= 0) { const all = pzStore(), s = all[pz.gid];
-    if (s) { s.done = s.done || {}; const good = !!me && !pzWorse(me); s.done[k] = good || s.done[k] === 1 ? 1 : 0; pzSave(all); } }
+  if (i >= 0 && me) { const all = pzStore(), s = all[pz.gid];   // coup non évalué : ni réussi ni raté
+    if (s) { pzTry(s, k, !pzWorse(me)); if (!keyPut(PZ_KEY, all)) toast("Essai non enregistré (stockage plein ?).", "flash"); } }
   if (RP.k === k) rpCtrl(V);
 }
 async function pzClick(a) {
@@ -6455,6 +6638,39 @@ async function fetchGames() {
   window.__GAMES = gs; fetchGames.local = !db;
   return gs;
 }
+// Filtres de « Mes parties » (2026-12-21), gardés tant que la page est ouverte ; GF.back : partie à remettre à l'écran en
+// revenant d'un replay.
+const GF = { opp: "", res: "", mk: false, back: null };
+const gfRes = g => { const r = g.result, me = g.duel ? g.duel.me : 0; return !r ? "run" : r.winner === me ? "win" : r.winner === 1 - me ? "loss" : "draw"; };
+const gfOpp = g => (g.names || ["Toi", "IA"])[1];
+const gfKeep = g => (!GF.opp || gfOpp(g) === GF.opp) && (!GF.res || gfRes(g) === GF.res) && (!GF.mk || gameFlags(g) > 0 || gameNotes(g.id).length > 0);
+function gfHTML(gs, n) {
+  const o = (v, t, cur, raw) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}${raw ? " data-raw" : ""}>${esc(t)}</option>`;
+  const opps = [...new Set(gs.map(gfOpp))].sort((a, b) => String(a).localeCompare(String(b)));
+  if (GF.opp && !opps.includes(GF.opp)) opps.push(GF.opp);
+  return `<div class="mcard gfil" id="gfBar"><select data-gf="opp" aria-label="Adversaire">${o("", "Tous les adversaires", GF.opp)}${opps.map(x => o(x, x, GF.opp, 1)).join("")}</select>
+    <select data-gf="res" aria-label="Résultat">${[["", "Tous les résultats"], ["win", "Victoires"], ["loss", "Défaites"], ["draw", "Nulles"], ["run", "En cours"]].map(([v, t]) => o(v, t, GF.res)).join("")}</select>
+    <label><input type="checkbox" data-gf="mk"${GF.mk ? " checked" : ""}>Avec marques ou notes</label>${GF.opp || GF.res || GF.mk ? `<span class="small" id="gfN">${n} sur ${gs.length}</span>` : ""}</div>`;
+}
+function gameMarksHTML(g) {
+  const f = gameFlags(g), n = gameNotes(g.id).length; if (!f && !n) return "";
+  return `<div class="gmk">${f ? `<span title="Erreurs de l'IA marquées">⚑ ${f}</span>` : ""}${f && n ? " · " : ""}${n ? `<span title="Tes notes">✎ ${n}</span>` : ""}</div>`;
+}
+function gameExHTML(g) {
+  const s = pzStore()[g.id], n = s ? (s.items || []).length : 0;
+  if (!(g.moves || []).some(m => m[0] === "act")) return "";
+  return `<button data-gex="${esc(g.id)}"${READY ? "" : " disabled"} title="${s ? "Voir les exercices de cette partie" : "Chercher des exercices dans cette partie"}">Exercices${n ? ` (${n})` : ""}</button>`;
+}
+$("menu").addEventListener("change", e => { const t = e.target.closest("[data-gf]"); if (!t) return; GF[t.dataset.gf] = t.type === "checkbox" ? t.checked : t.value; loadGames(); });
+$("menu").addEventListener("click", async e => {
+  const t = e.target.closest("[data-gfx],[data-gex],[data-bilp]"); if (!t || t.disabled) return;
+  if (t.dataset.gfx) { GF.opp = GF.res = ""; GF.mk = false; return loadGames(); }
+  if (t.dataset.bilp) { BILPER = +t.dataset.bilp; return bilanLoad(); }
+  const id = t.dataset.gex, g = (window.__GAMES || []).find(x => x.id === id); if (!g) return;
+  if (!pzStore()[id]) { await pzScan(g); if (!pzStore()[id]) return; }   // analyse impossible : on reste sur la liste
+  PZGO = id; menuRender("puz");
+});
+let PZGO = null;   // partie à montrer en ouvrant « Exercices »
 async function loadGames() {
   const box = $("gamesBox"); if (!box) return;
   const gs = await fetchGames();
@@ -6462,22 +6678,24 @@ async function loadGames() {
   const local = fetchGames.local;
   if (MENUV !== "games" || !$("gamesBox")) return;
   gs.sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")));
-  const shown = new Set(gs.map(g => g.id)), oldN = Object.keys(localBilan()).filter(id => !shown.has(id)).length;
+  const ids = new Set(gs.map(g => g.id)), oldN = Object.keys(localBilan()).filter(id => !ids.has(id)).length;
   const limit = local && (oldN || gs.length >= 50) ? `<div class="mcard small" id="gamesLimit"><span>Seules les ${LOCAL_MAX} parties les plus récentes gardent leur détail (Revoir). Télécharge celles que tu veux conserver.</span>${oldN ? ` <span>Parties plus anciennes, résultat seul (il compte dans le Bilan) : ${oldN}.</span>` : ""}</div>` : "";
   const btw = matchBetween(gs);   // BO3 arrêtés entre deux manches
-  const html = gs.length ? gs.slice(0, 60).map(g => { const r = g.result, n = g.names || ["Toi", "IA"];
+  const shown = gs.filter(gfKeep);
+  const html = gs.length && !shown.length ? `<div class="mcard row" id="gfNone"><div class="grow">Aucune partie ne correspond à ces filtres.</div><button data-gfx="1">Effacer les filtres</button></div>` : gs.length ? shown.slice(0, 60).map(g => { const r = g.result, n = g.names || ["Toi", "IA"];
     const me = g.duel ? g.duel.me : 0, pts = r && r.pts ? [r.pts[me], r.pts[1 - me]] : [];
     const res = r ? (r.conceded ? "Concédée" : r.winner === me ? "Victoire" : r.winner === 1 - me ? "Défaite" : "Nulle") + " " + pts.join("-") : "en cours";
     const canRp = !g.duel && g.kind !== "duel" && Array.isArray(g.moves);
-    return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}${g.ex ? `<span class="imp ex"> · exercice, hors Bilan</span>` : ""}</div></div><div class="acts">${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">▶ Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">▶ Manche suivante</button>` : ""}${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" style="min-width:44px" title="Partager cette partie (lien)" aria-label="Partager cette partie (lien)">🔗</button>` : ""}<button data-dl="${esc(g.id)}" style="min-width:44px" title="Télécharger cette partie" aria-label="Télécharger cette partie">⤓</button></div></div>`; }).join("")
-    : `<div class="mcard">Aucune partie enregistrée pour l'instant. Elles apparaissent ici dès que tu joues.</div>`;
+    return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}${g.ex ? `<span class="imp ex"> · exercice, hors Bilan</span>` : ""}</div>${gameMarksHTML(g)}</div><div class="acts">${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">▶ Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">▶ Manche suivante</button>` : ""}${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" style="min-width:44px" title="Partager cette partie (lien)" aria-label="Partager cette partie (lien)">🔗</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" style="min-width:44px" title="Télécharger cette partie" aria-label="Télécharger cette partie">⤓</button></div></div>`; }).join("")
+    : `<div class="mcard row" id="gamesNone"><div class="grow"><div class="t">Aucune partie enregistrée pour l'instant</div><div class="small">Chaque partie jouée apparaît ici toute seule. Tu pourras la revoir coup par coup, y écrire des notes, faire analyser tes coups et en tirer des exercices.</div></div><button class="go" data-m="new">Nouvelle partie</button></div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
     <div class="small">Télécharge-les (toutes, ou une seule avec ⤓) puis dépose le fichier dans le dépôt (riftbound/train/games/games/) : le workflow « Apprentissage » les rejoue et les analyse.</div></div>
     <button class="go" id="bDlGames">Tout télécharger</button></div>` : "") +
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
     <div class="small">Choisis un fichier de partie (.json, bouton ⤓), ou dépose-le ici : la partie s'ajoute à la liste avec la mention « importée » et se revoit comme les autres. Elle ne compte pas dans ton bilan.</div></div>
     <button id="bImpGames">Ouvrir un fichier</button><input type="file" id="fImpGames" accept=".json,application/json" hidden></div>`;
-  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + limit + html}</div>`;
+  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + limit + (gs.length ? gfHTML(gs, shown.length) : "") + html}</div>`;
+  if (GF.back) { const el = [...$("menu").querySelectorAll("[data-rp]")].find(x => x.dataset.rp === GF.back); GF.back = null; if (el) el.closest(".mcard").scrollIntoView({ block: "center" }); }
   const dl = $("bDlGames"); if (dl) dl.addEventListener("click", () => downloadGames((window.__GAMES || []).filter(g => !g.ex)));
   $("bImpGames").addEventListener("click", () => $("fImpGames").click());
   $("fImpGames").addEventListener("change", e => { if (e.target.files[0]) importGames(e.target.files[0]); });
@@ -6617,7 +6835,11 @@ async function bkPlan(data) {
     const items = s.items.filter(it => isObj(it) && Number.isInteger(it.k)).map(it => ({ ...it, gap: num(it.gap) || 0, se: num(it.se), t: num(it.t) }));
     const mine = has(puz, gid) ? puz[gid] : null, got = new Set(((mine && mine.items) || []).map(it => it.k)), more = items.filter(it => !got.has(it.k));
     const done = { ...(isObj(s.done) ? s.done : {}), ...((mine && mine.done) || {}) };
-    const next = mine ? { ...mine, items: [...(mine.items || []), ...more], done } : { ...s, n: num(s.n) || 0, total: num(s.total) || 0, items, done };
+    // essais datés ([date, réussi]) : réunis par décision, sans doublon, du plus ancien au plus récent
+    const hist = {}; for (const src of [mine && mine.hist, s.hist]) for (const [k, l] of Object.entries(isObj(src) ? src : {})) for (const x of Array.isArray(l) ? l : [])
+      if (Array.isArray(x) && !(hist[k] = hist[k] || []).some(y => y[0] === x[0] && y[1] === x[1])) hist[k].push(x);
+    for (const l of Object.values(hist)) l.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    const next = mine ? { ...mine, items: [...(mine.items || []), ...more], done, hist } : { ...s, n: num(s.n) || 0, total: num(s.total) || 0, items, done, hist };
     if (JSON.stringify(next) !== JSON.stringify(mine)) { puz[gid] = next; pchg = true; st.puz += more.length; }
   }
   if (pchg) out["rbt-puz"] = JSON.stringify(puz);
