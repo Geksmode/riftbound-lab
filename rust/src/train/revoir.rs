@@ -25,8 +25,13 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
     let mut logs: Vec<Json> = vec![];
     let mut mine: Vec<Json> = vec![];
     let mut desync: Option<usize> = None;
+    // marques « Erreur de l'IA » (moves « flag ») et longueur du journal de l'IA à chaque image : la marque vise le coup
+    // n° `m[3]` de ce journal, montré par la première image prise après lui
+    let mut flags: Vec<(usize, Vec<Json>)> = vec![];
+    let ailen: RefCell<Vec<usize>> = RefCell::new(vec![]);
     let push = |frames: &mut Vec<String>, logs: &mut Vec<Json>, v: &Json, lab: &str, who: &str| {
         let k = frames.len();
+        ailen.borrow_mut().push(AILOG.with(|l| l.borrow().len()));
         for e in v.g("log").arr() {
             let e = e.arr();
             logs.push(Json::Arr(vec![e[0].clone(), e[1].clone(), k.into()]));
@@ -54,6 +59,9 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
     for mv in game.g("moves").arr() {
         let ma = mv.arr();
         let k = ma.first().and_then(|x| x.str()).unwrap_or("");
+        if k == "flag" {
+            flags.push((frames.len() - 1, ma.to_vec()));
+        }
         if k == "hint" || k == "flag" {
             continue;
         }
@@ -112,11 +120,22 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
         }
     }
     let n = frames.len();
+    // [image, raison, texte du coup, précision]
+    let flags: Vec<Json> = flags
+        .into_iter()
+        .map(|(at, m)| {
+            let step = m.get(3).and_then(|x| x.int()).filter(|&x| x >= 0);
+            let k = step.and_then(|s| ailen.borrow().iter().position(|&n| n > s as usize)).unwrap_or(at).min(at);
+            let f = |i: usize| m.get(i).cloned().unwrap_or(Json::Null);
+            Json::Arr(vec![k.into(), f(1), f(4), f(5)])
+        })
+        .collect();
     W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev }));
     let res = game.g("result");
     let same = !res.truthy() || (res.g("winner") == v.g("winner") && res.g("pts") == v.g("st").g("pts"));
     Ok(jo! {
         "meta" => meta, "n" => n, "log" => Json::Arr(logs), "mine" => Json::Arr(mine), "desync" => desync, "same" => same,
+        "flags" => Json::Arr(flags),
         "end" => jo! { "winner" => v.g("winner").clone(), "pts" => v.g("st").g("pts").clone(), "t" => v.g("st").g("t").clone() },
     }
     .dumps(false))
