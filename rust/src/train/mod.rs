@@ -228,6 +228,8 @@ pub fn call(f: &str, a: &[Json]) -> Result<String, String> {
         "replay_frame" => replay_frame(&arg(a, 0)),
         "replay_hint" => replay_hint(&arg(a, 0), &arg(a, 1)),
         "replay_exit" => Ok(replay_exit()),
+        "replay_from" => replay_from(&arg(a, 0)),
+        "resume" => reprendre(&arg(a, 0)),
         "dbg" => crate::train_dbg::dbg(&arg(a, 0)),
         "bac_new" => bac_new(&arg(a, 0)),
         _ => Err(format!("AttributeError: module 'train' has no attribute '{f}'")),

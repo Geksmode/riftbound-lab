@@ -125,9 +125,15 @@ pub(super) fn tick(w: &mut St) {
             return;
         }
         let idx = opts.iter().position(|o| *o == a).unwrap();
+        let qui = (g.turn_no, ai);
+        let mem = memoire(&mut g.agents.0[ai], qui);
         let n = AILOG.with(|l| {
             let mut l = l.borrow_mut();
-            l.push(Json::Arr(vec!["d".into(), idx.into(), d.kind.into(), opts.len().into()]));
+            let mut e = vec!["d".into(), idx.into(), d.kind.into(), opts.len().into()];
+            if !mem.is_null() {
+                e.push(mem);
+            }
+            l.push(Json::Arr(e));
             if std::env::var("RB_TRACE_TICK").is_ok() {
                 eprintln!("TICK d {idx} {} n={} len={}", d.kind, opts.len(), l.len());
             }
