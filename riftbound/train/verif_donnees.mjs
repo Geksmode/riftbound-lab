@@ -17,7 +17,9 @@ async function run(tag, ctxOpts, touch) {
   pg.on("dialog", d => d.accept());
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 120000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error(tag + " attente : " + s); };
-  const tap = s => touch ? pg.tap(s) : pg.click(s);
+  // téléphone : la liste du deck est repliée en bandeau, on la déplie avant d'y toucher
+  const sheet = async s => { if (/^#dk(Name|Save|Del|Side|Vers|Print|Play|Hand|Un)/.test(s)) await ev("(()=>{const x=document.getElementById('dkSheet'); if (x && x.getBoundingClientRect().width && !x.closest('.open')) x.click()})()"); };
+  const tap = async s => { await sheet(s); return touch ? pg.tap(s) : pg.click(s); };
   const open = async (q = "") => { await pg.goto(`http://localhost:${PORT}/train.html${q}`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
   const reload = async () => { await pg.reload(); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
   const editor = async () => { await tap("#menu .mitem[data-m=deck]"); await waitFor("!$('deckView').hidden && !!$('dkName')"); };
@@ -31,7 +33,7 @@ async function run(tag, ctxOpts, touch) {
   // ---------- enregistrer
   await editor();
   await pg.selectOption("#dkLoad", "akali-g2");
-  await pg.fill("#dkName", "Mon Akali");
+  await sheet("#dkName"); await pg.fill("#dkName", "Mon Akali");
   await save(); await waitFor("!$('aiLine').hidden && /Deck/.test($('aiLine').textContent)");
   ok(`${tag} : tout va bien → « Deck enregistré sur cet appareil. » (${await note()})`, (await note()) === "Deck enregistré sur cet appareil.");
 
@@ -67,7 +69,7 @@ async function run(tag, ctxOpts, touch) {
 
   // ---------- renommer / garder les deux
   await ev("localStorage.setItem('rbt-train', 'my:mon-akali'); localStorage.setItem('rbt-mine', 'my:mon-akali'); localStorage.setItem('rbt-plans-test', JSON.stringify({ 'mon-akali': 'plan' }))");
-  await pg.fill("#dkName", "Akali Heron"); await save(); await waitFor("!!$('dkRen')");
+  await sheet("#dkName"); await pg.fill("#dkName", "Akali Heron"); await save(); await waitFor("!!$('dkRen')");
   ok(`${tag} : nom changé → la question est posée`, await ev("/Mon Akali.*Akali Heron/.test($('dkAskTxt').textContent)") && await fits("#dkBoth"));
   await shot("renommer");
   await tap("#dkRen"); await waitFor("/Deck enregistré/.test($('aiLine').textContent)");
@@ -75,14 +77,14 @@ async function run(tag, ctxOpts, touch) {
   ok(`${tag} : renommer ne laisse pas de doublon`, Object.keys(ds).join() === "akali-heron");
   ok(`${tag} : versions, deck d'entraînement, dernier deck joué et données par deck suivent`, await ev("JSON.parse(localStorage.getItem('rbt-dkhist'))['akali-heron'].length === 2 && localStorage.getItem('rbt-train') === 'my:akali-heron' && localStorage.getItem('rbt-mine') === 'my:akali-heron' && JSON.parse(localStorage.getItem('rbt-plans-test'))['akali-heron'] === 'plan'"));
   ok(`${tag} : les parties jouées sous l'ancien nom comptent encore pour ce deck`, await ev("gameWith({ mine: JSON.stringify({ name: 'Mon Akali', legend: DK.legend }) }, 'my:akali-heron')"));
-  await pg.fill("#dkName", "Akali bis"); await save(); await waitFor("!!$('dkBoth')"); await tap("#dkBoth"); await waitFor("/Deck enregistré/.test($('aiLine').textContent)");
+  await sheet("#dkName"); await pg.fill("#dkName", "Akali bis"); await save(); await waitFor("!!$('dkBoth')"); await tap("#dkBoth"); await waitFor("/Deck enregistré/.test($('aiLine').textContent)");
   ds = await decks();
   ok(`${tag} : « Garder les deux » : deux decks, le train ne bouge pas`, Object.keys(ds).sort().join() === "akali-bis,akali-heron" && !ds["akali-bis"].aka && await ev("localStorage.getItem('rbt-train') === 'my:akali-heron'"));
 
   // ---------- stockage plein
   await ev("window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('plein', 'QuotaExceededError'); }");
   const rawBefore = await ev("localStorage.getItem('rbt-decks')");
-  await pg.fill("#dkName", "Deck impossible"); await save(); await waitFor("!!$('dkBoth')"); await tap("#dkRen"); await waitFor("!!$('dkFail')");
+  await sheet("#dkName"); await pg.fill("#dkName", "Deck impossible"); await save(); await waitFor("!!$('dkBoth')"); await tap("#dkRen"); await waitFor("!!$('dkFail')");
   ok(`${tag} : stockage plein → refus annoncé, aucun succès (${await note()})`, /PAS enregistré/.test(await note()) && !/^Deck enregistré|gardé/.test(await note()));
   ok(`${tag} : rien n'a changé, le deck reste « non enregistré »`, (await ev("localStorage.getItem('rbt-decks')")) === rawBefore && await ev("!!MYDECKS['akali-bis'] && !MYDECKS['deck-impossible'] && DK.id === 'akali-bis' && !$('dkUns').hidden"));
   await shot("plein");

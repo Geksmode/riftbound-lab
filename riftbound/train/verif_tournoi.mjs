@@ -17,7 +17,9 @@ async function run(phone) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   pg.on("dialog", d => d.accept());
   const ev = s => pg.evaluate(s);
-  const tap = async s => { await pg.locator(s).first().scrollIntoViewIfNeeded(); return phone ? pg.tap(s) : pg.click(s); };
+  // téléphone : la liste du deck est repliée en bandeau, on la déplie avant d'y toucher
+  const sheet = async s => { if (/^#dk(Name|Save|Del|Side|Vers|Print|Play|Hand|Un)/.test(s)) await ev("(()=>{const x=document.getElementById('dkSheet'); if (x && x.getBoundingClientRect().width && !x.closest('.open')) x.click()})()"); };
+  const tap = async s => { await sheet(s); await pg.locator(s).first().scrollIntoViewIfNeeded(); return phone ? pg.tap(s) : pg.click(s); };
   const waitFor = async (s, ms = 45000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error("attente : " + s); };
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1 && (document.getElementById('modal').hidden || $('mbox').scrollWidth <= $('mbox').clientWidth + 1)");
   const shot = n => pg.screenshot({ path: `${OUT}/${n}-${tag}.png` });

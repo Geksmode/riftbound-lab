@@ -81,7 +81,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   ok(`${T} carte nommée consultable dans le récapitulatif (${nm && nm[0]})`, !!nm && nm[1]);
   if (nm) { await ev("(()=>{ const x = [...document.querySelectorAll('.rcn')].pop(); x.scrollIntoView({ block: 'nearest' }); })()"); await tap(".rcn >> nth=-1"); ok(`${T} la toucher l'ouvre en grand`, await ev("!$('zoom').hidden")); await ev("$('zoom').hidden = true"); }
   await pg.screenshot({ path: `${OUT}/partie-recap-${w}.png` });
-  if (mob) { await tap("#turnInfo, .topbar h1"); ok(`${T} toucher ailleurs le replie`, await ev("$('recapPop').hidden")); }
+  if (mob) { await tap("#mTurn"); ok(`${T} toucher ailleurs le replie`, await ev("$('recapPop').hidden")); }
   const before = await ev("REC.moves.length");
   await tap("#bUndo"); await idle(); await pg.waitForTimeout(1800); await idle();
   ok(`${T} « Reprendre » revient à un vrai choix, sans repasser aussitôt`, !(await ev(passOnly)) && await ev(`!!V.dec && REC.moves.slice(${before}).every(m => m[0] === 'undo') && REC.moves.length > ${before}`));
