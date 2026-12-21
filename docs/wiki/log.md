@@ -530,3 +530,6 @@ Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instr
 
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
+
+## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
+Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)

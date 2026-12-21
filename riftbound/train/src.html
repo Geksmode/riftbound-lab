@@ -6260,7 +6260,16 @@ function bacDecks() {
   return out;
 }
 // « 2 Nom » ou « 2x Nom » : deux fois la carte ; une ligne (ou une virgule) par carte
-const bacList = s => String(s || "").split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).flatMap(x => { const m = x.match(/^(\d+)\s*x?\s+(.+)$/i); return m ? Array(Math.min(+m[1], 40)).fill(m[2].trim()) : [x]; });
+// une virgule sépare deux cartes, sauf si elle fait partie d'un nom du catalogue (« Irelia, Fervent ») : le nom connu le plus long gagne
+const bacList = s => String(s || "").split(/[\n;]+/).flatMap(l => {
+  const w = l.split(",").map(x => x.trim()).filter(Boolean), out = [];
+  while (w.length) {
+    const lit = k => { const x = w.slice(0, k).join(", "), m = x.match(/^(\d+)\s*x?\s+(.+)$/i); return m ? [Math.min(+m[1], 40), m[2].trim()] : [1, x]; };
+    let k = w.length; while (k > 1 && !(CAT && CAT.by[lit(k)[1]])) k--;
+    const [q, n] = lit(k); out.push(...Array(q).fill(n)); w.splice(0, k);
+  }
+  return out;
+});
 const bacTxt = a => { const out = []; for (const n of a || []) { const l = out[out.length - 1]; if (l && l[1] === n) l[0]++; else out.push([1, n]); } return out.map(([q, n]) => (q > 1 ? q + " " : "") + n).join("\n"); };
 function bacForm(spec) {
   const s = spec || { first: 0, seed: null, ai: [null, 6], decks: [], p: [{}, {}] };
