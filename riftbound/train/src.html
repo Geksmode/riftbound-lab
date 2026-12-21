@@ -161,7 +161,7 @@ details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 22
 /* prévision de combat, repères et notes du replay (2026-12-21) */
 .pv { font-size: 12.5px; line-height: 1.45; text-align: left; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border-left: 3px solid var(--brass); color: var(--ink); max-width: 460px; }
 .pv .pvt { display: block; font-size: 11px; color: var(--ink-2); } .pv .me { color: var(--akali); } .pv .opp { color: var(--leblanc); } .pv .pvd { color: var(--ink-2); }
-.rpmk { position: relative; height: 20px; margin: 0 8px -6px; }
+.rpmk { position: relative; flex: none; height: 20px; margin: 0 8px -6px; }
 .rpmk button { position: absolute; top: 0; width: 18px; height: 20px; min-height: 0; min-width: 0; margin-left: -9px; padding: 0; font-size: 12px; line-height: 20px; border: 0; background: none; box-shadow: none; }
 .mk-ex { color: var(--leblanc); } .mk-an { color: var(--ink-2); } .mk-ia { color: var(--warn); } .mk-no { color: var(--brass); }
 .rpmk button.on { outline: 1px solid var(--brass); border-radius: 6px; }
@@ -171,7 +171,7 @@ details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 22
 .rpmark { font-size: 12.5px; line-height: 1.4; } .rpnote { display: flex; flex-direction: column; gap: 6px; }
 .rpnote textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical; font: 400 16px/1.35 var(--f-body); color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
 .rpnote .nt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; border-left: 3px solid var(--brass); padding-left: 8px; }
-.gfil { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .gfil select { min-height: 40px; max-width: 100%; } .gfil label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; min-height: 40px; }
+#gfBar { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-start; } #gfBar select { flex: 1 1 130px; min-width: 0; max-width: 260px; min-height: 40px; } #gfBar label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; min-height: 40px; }
 .gmk { font-size: 12px; color: var(--ink-2); }
 body.replay #boardHelp { display: none; }
 /* bilan par matchup, testeur de main, exercices (2026-11-24) */
@@ -839,6 +839,8 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .p0 .hand .card:hover, .p0 .hand .card:focus-visible, .p0 .hand .card.can:hover { transform: translateY(-16px) scale(1.2); }
   .ctrlcol, .track { contain: size; }
   .ctrlcol .stackcol { min-height: 0; overflow-y: auto; justify-content: flex-start; scrollbar-width: thin; }
+  /* replay (2026-12-21) : la barre défile si elle dépasse, la chaîne garde une place, « Quitter » reste atteignable */
+  .rpbar { overflow-y: auto; scrollbar-width: thin; } .rpbar > * { flex: none; } .ctrlcol .rpbar ~ .stackcol { min-height: 72px; }
   .stackcol .empty { margin: auto; }
   /* chaîne : seulement le haut de chaque carte (coût, illustration) ; la carte entière s'ouvre en la touchant */
   .sitem .card { --cw: 180px; --chh: 251px; width: 180px; height: 251px; margin: 0 auto -151px; clip-path: inset(0 0 151px 0 round 9px); }
@@ -2952,7 +2954,7 @@ function pvHTML() {
   const p = PV && PV.p; if (!p) return "";
   // une phrase par morceau : chacune est traduite telle quelle
   const list = a => { const m = new Map(); for (const u of a) { const k = u.p + "|" + u.n, e = m.get(k) || { n: u.n, p: u.p, q: 0 }; e.q++; m.set(k, e); }
-    return [...m.values()].map(e => `<b class="${e.p === MEP ? "me" : "opp"}">${esc(e.n)}${e.q > 1 ? " ×" + e.q : ""}</b>`).join(", "); };
+    return [...m.values()].map(e => `<b class="${e.p === MEP ? "me" : "opp"}">${esc(e.n)}${e.q > 1 ? " ×" + e.q : ""}</b>${e.p === MEP ? "" : ` <span>(adverse)</span>`}`).join(", ") + "."; };
   const L = [], opp = esc(PN[OPP()]);
   if (p.dead.length) L.push(`<span>${p.dead.length > 1 ? "Meurent :" : "Meurt :"}</span> ${list(p.dead)}`);
   else if (!p.maybe.length && p.sure) L.push(`<span>Aucune unité ne meurt.</span>`);
@@ -4681,10 +4683,10 @@ function rpMarksHTML(k, n) {
   const M = RP.mk = rpMarks(); if (!M.length) return "";
   const ks = [...new Set(M.map(m => m.k))], pv = ks.filter(x => x < k).pop(), nx = ks.find(x => x > k);
   const at = x => M.filter(m => m.k === x), order = ["no", "ia", "ex", "an"];
-  return `<div class="rpmk" role="group" aria-label="Repères">${ks.map(x => { const a = at(x), c = order.find(o => a.some(m => m.c === o));
-      return `<button class="mk-${c}${x === k ? " on" : ""}" data-rpg="${x}" data-mk="${a.map(m => m.c).join(" ")}" style="left:${(x / Math.max(1, n - 1) * 100).toFixed(2)}%" tabindex="-1" title="${esc(a[0].t)}" aria-label="${esc(a[0].t)}">${MKI[c]}</button>`; }).join("")}</div>
-    <div class="rpnav rpjump rpmknav" role="group" aria-label="Repères"><button data-rpg="${pv === undefined ? k : pv}" id="rpMkP" title="Repère précédent" aria-label="Repère précédent"${pv === undefined ? " disabled" : ""}>◀ Repère</button><button id="rpMkL" aria-expanded="${!!RP.list}">${ks.length > 1 ? `${ks.length} repères` : "1 repère"} ${RP.list ? "▴" : "▾"}</button><button data-rpg="${nx === undefined ? k : nx}" id="rpMkN" title="Repère suivant" aria-label="Repère suivant"${nx === undefined ? " disabled" : ""}>Repère ▶</button></div>
-    ${RP.list ? `<div class="rpmklist" id="rpMkList">${M.map(m => `<button data-rpg="${m.k}" data-c="${m.c}"><span class="mk-${m.c}" aria-hidden="true">${MKI[m.c]}</span><span><span>${esc(m.t)}</span>${m.x ? ` <span data-raw>${esc(m.x)}</span>` : ""}</span></button>`).join("")}</div>` : ""}`;
+  return `<div class="rpnav rpjump rpmknav" role="group" aria-label="Repères"><button data-rpg="${pv === undefined ? k : pv}" id="rpMkP" title="Repère précédent" aria-label="Repère précédent"${pv === undefined ? " disabled" : ""}>◀ Repère</button><button id="rpMkL" aria-expanded="${!!RP.list}">${ks.length > 1 ? `${ks.length} repères` : "1 repère"} ${RP.list ? "▴" : "▾"}</button><button data-rpg="${nx === undefined ? k : nx}" id="rpMkN" title="Repère suivant" aria-label="Repère suivant"${nx === undefined ? " disabled" : ""}>Repère ▶</button></div>
+    ${RP.list ? `<div class="rpmklist" id="rpMkList">${M.map(m => `<button data-rpg="${m.k}" data-c="${m.c}"><span class="mk-${m.c}" aria-hidden="true">${MKI[m.c]}</span><span><span>${esc(m.t)}</span>${m.x ? ` <span data-raw>${esc(m.x)}</span>` : ""}</span></button>`).join("")}</div>` : ""}
+    <div class="rpmk" role="group" aria-label="Repères">${ks.map(x => { const a = at(x), c = order.find(o => a.some(m => m.c === o));
+      return `<button class="mk-${c}${x === k ? " on" : ""}" data-rpg="${x}" data-mk="${a.map(m => m.c).join(" ")}" style="left:${(x / Math.max(1, n - 1) * 100).toFixed(2)}%" tabindex="-1" title="${esc(a[0].t)}" aria-label="${esc(a[0].t)}">${MKI[c]}</button>`; }).join("")}</div>`;
 }
 // à l'étape affichée : ce que disent les repères (l'analyse et la note ont leur propre bloc)
 const rpHereHTML = k => (RP.mk || []).filter(m => m.k === k && (m.c === "ex" || m.c === "ia")).map(m => `<div class="rplab rpmark"><span class="mk-${m.c}" aria-hidden="true">${MKI[m.c]}</span> <span>${esc(m.t)}</span>${m.l ? `<br><span>${esc(m.l)}</span>` : ""}${m.x ? `<br><span data-raw>${esc(m.x)}</span>` : ""}</div>`).join("")
@@ -4908,7 +4910,7 @@ function pzTry(s, k, good) {
 }
 function pzState(s, k) {   // [classe, texte, essais]
   const d = (s.done || {})[k], h = (s.hist || {})[k] || [];
-  const tries = h.length ? h.slice(-5).map(([t, g]) => `${g ? "✓" : "✗"} ${t ? fmtDate(t) : "avant"}`).join(", ") : "";
+  const tries = h.length ? h.slice(-5).map(([t, g]) => (g ? "✓" : "✗") + (t ? " " + fmtDate(t) : "")).join(", ") : "";
   return d === 1 ? ["fav", "réussi ✓", tries] : d === 0 ? ["def", h.some(x => x[1] === 1) ? "à revoir" : "à refaire", tries] : ["", "à faire", tries];
 }
 function pzList() {
