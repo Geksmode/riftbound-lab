@@ -3,7 +3,8 @@
 //! journal de trace. Le moteur Rust doit écrire exactement le même journal.
 //! Après une correction de règle, les seules parties dont le journal change sont refigées avec le moteur Rust, après
 //! comparaison ligne à ligne avec le moteur d'avant (`docs/wiki/pages/porte.md`). Refigées le 2026-11-24 : 11 parties
-//! des paquets Ornn et Renata (Patched Porobot est une « Gear Unit », règles 178.2 et 178.3).
+//! des paquets Ornn et Renata (Patched Porobot est une « Gear Unit », règles 178.2 et 178.3) ; le 2026-12-21 : 2 parties (7094, 7161), la légende
+//! d'Akali proposée au tour adverse sur Irelia, Fervent (règles 135.2.b.5.b et 355.8).
 //! Les parties de l'IA (lentes) ne tournent qu'avec `RB_GOLDEN_IA=1` ; les parties aléatoires tournent toujours.
 use riftbound::outils::md5::md5_hex;
 use std::sync::atomic::{AtomicUsize, Ordering};

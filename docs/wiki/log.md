@@ -525,5 +525,8 @@ Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train
 ## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
 Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
 
+## [2026-12-21] ingest | Akali : la légende s'active aussi au tour adverse (choisir sans déplacer)
+Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instructions, à la résolution (135.2.b.5.b, qui cite la carte, Core Rules du 2026-10-09) ; la cible est choisie à la mise en chaîne (355.8), donc Irelia, Fervent gagne +1 (383.4.b). Le moteur refusait l'activation. L'humain a toutes les cibles ; l'IA seulement si « choisir » déclenche quelque chose (Irelia, Fervent ; Spirit Wheel ou légende Irelia prêtes). Libellé « choisit sans déplacer ». Test : `rust/tests/akali_choisir.rs` ; 2 parties de référence refigées sur 312 (premier écart : la nouvelle option).
+
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
