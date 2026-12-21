@@ -677,6 +677,18 @@
     ["Moyenne de ${} simulations sur 2 tours, ± erreur type. Écart avec le coup préféré ; 7 vaut environ un point.", "Average of ${} 2-turn simulations, ± standard error. Gap to the preferred move; 7 is worth about one point."],
     ["L'IA peut se tromper : c'est son avis, pas une vérité.", "The AI can be wrong: it is its opinion, not a truth."],
     ["Voir la suite de la partie", "See the rest of the game"], ["Plus d'exercice à faire : lance une analyse sur une autre partie.", "No exercise left to do: run an analysis on another game."],
+    // ---------------------------------------------------------------- mission « partie » (2026-12-21) : récapitulatif, passage seul, concéder, fin de partie
+    ["Passer tout seul quand c'est le seul coup (contre l'IA)", "Pass automatically when it is the only move (vs AI)"],
+    ["Passé tout seul : rien d'autre à jouer.", "Passed automatically: nothing else to play."],
+    ["Depuis ton dernier coup", "Since your last move"], ["IA : ${}", "AI: ${}"],
+    ["Rien à jouer", "Nothing to play"], ["tu passes tout seul…", "passing automatically…"],
+    ["Valider la rune touchée", "Confirm the tapped rune"],
+    ["Concéder", "Concede"], ["Concéder la partie ?", "Concede the game?"], ["Continuer à jouer", "Keep playing"],
+    ["Tu abandonnes et l'IA gagne (règles 650 et 651). La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler.",
+     "You give up and the AI wins (rules 650 and 651). The game counts as a defeat; “↶ Undo” can still cancel it."],
+    ["Tu concèdes la partie.", "You concede the game."], ["Concédée", "Conceded"], ["Partie concédée ${}-${}", "Game conceded ${}-${}"],
+    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concédée ${}-${}", "Conceded ${}-${}"],
+    ["Revanche", "Rematch"], ["Revoir la partie", "Review the game"], ["Trouver mes erreurs", "Find my mistakes"],
   ];
 
   // Motifs écrits à la main : textes assemblés en plusieurs morceaux dans src.html.
