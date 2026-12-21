@@ -38,6 +38,7 @@ async function run1(W, H, mobile, found) {
   const tap = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
   let names = null;
+  const MEMES = new Set(["Observatory", "Puzzles"]);   // même mot dans les deux langues (menu)
   // textes visibles de la page (nœuds texte, attributs) restés en français
   async function scan(where) {
     const texts = await ev(`(() => { const out = new Set(); const SK = new Set(["SCRIPT", "STYLE", "TEXTAREA"]);
@@ -58,7 +59,7 @@ async function run1(W, H, mobile, found) {
       let s = t; for (const nm of names) if (s.includes(nm)) s = s.split(nm).join("X");
       s = s.replace(/\b[a-z0-9]+(-[a-z0-9]+)+\b/g, "X");   // clés de decks (rq-la, hxn-tempete…)
       const inSrc = new RegExp("[>\"'`]\\s*" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[<\"'`$]").test(SRC);
-      const bad = FR.test(s) || (s === t && t.length >= 4 && !names.includes(t) && inSrc && !/^[A-Z0-9 #·./+–-]+$/.test(t));
+      const bad = FR.test(s) || (s === t && t.length >= 4 && !names.includes(t) && !MEMES.has(t) && inSrc && !/^[A-Z0-9 #·./+–-]+$/.test(t));
       if (bad && !found.has(t)) { found.set(t, where); n++; }
     }
     return n;

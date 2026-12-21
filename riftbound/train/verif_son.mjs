@@ -42,6 +42,8 @@ async function start(seed) {
 await start(process.env.RB_SEED || "4");
 ok(`son activé par défaut, ambiance Cartes (bouton ♪ : « ${await ev("$('bSon').getAttribute('aria-label')")} »)`, await ev("$('bSon').getAttribute('aria-label') === 'Sons : Cartes'"));
 await pg.waitForTimeout(1500);
+// machine chargée (six robots à la fois) : laisser aux fichiers jusqu'à 20 s pour arriver ; ils doivent tous arriver
+for (let t = 0, n = (await ev("SFX.cartesFiles()")).length; t < 200 && !sfx.bad.length && [...sfx.ok].filter(f => f.startsWith("cartes/")).length < n; t++) await pg.waitForTimeout(100);
 // ambiance Cartes (Kenney) : tous les fichiers de sfx/cartes/liste.json dont un geste se sert, variantes comprises
 const att = await ev("SFX.cartesFiles()"), cartes = [...sfx.ok].filter(f => f.startsWith("cartes/")).length;
 ok(`fichiers de l'ambiance Cartes chargés : ${cartes}/${att.length} (${["card-place", "card-slide", "card-shove", "cards-pack-take-out", "card-shuffle", "card-fan"].map(b => b + " ×" + att.filter(f => f === b || f.startsWith(b + "-")).length).join(", ")}), aucun en erreur (${sfx.bad.join(", ") || "rien"})`,
@@ -74,6 +76,8 @@ const v30 = +(await ev("$('sonVol').value"));
 ok(`volume réglé au doigt : ${v30} (chiffre affiché ${await ev("$('sonVolN').textContent")}, gardé ${await ev("localStorage.getItem('rbt-sonvol')")})`, v30 >= 20 && v30 <= 40 && await ev("$('sonVolN').textContent === $('sonVol').value && localStorage.getItem('rbt-sonvol') === $('sonVol').value"));
 n = await snd();
 await pg.click("#sonPop [data-pk=cinematic]"); await pg.waitForTimeout(1500);
+const cineOk = () => [...sfx.ok].filter(f => f.startsWith("cinematic/")).length;   // même attente que plus haut : tous, 20 s au plus
+for (let t = 0; t < 200 && !sfx.bad.length && (cineOk() < 21 || (await snd()) <= n); t++) await pg.waitForTimeout(100);
 const cin = [...sfx.ok].filter(f => f.startsWith("cinematic/")).length;
 ok(`ambiance Cinéma : son d'essai (${(await snd()) - n}) et ses fichiers chargés (${cin}/21)`, (await snd()) > n && cin === 21 && !sfx.bad.length);
 await pg.click("#sonPop [data-son]"); await pg.waitForTimeout(100);
