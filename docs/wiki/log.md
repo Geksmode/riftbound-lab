@@ -521,3 +521,6 @@ Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est s
 
 ## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
 Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)
+
+## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
+Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
