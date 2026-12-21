@@ -1,0 +1,38 @@
+---
+titre: Design de la table (refonte « Observatory »)
+resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
+maj: 2026-12-21
+sources: riftbound/train/observatoire.css, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
+---
+## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter)
+1. Identité « Observatory » gardée (nom, nuit marine, or). Conçu pour l'ordinateur d'abord, téléphone ensuite.
+2. **Plateau** : l'illustration officielle du battlefield remplit sa zone, le reste est épuré.
+3. **Menu** : un gros « Jouer », puis Decks, Parties, S'entraîner, Apprendre ; « Ce que vérifie le moteur » en petit.
+4. **Pas d'image qui « fait IA »** : un observatoire steampunk doré a été refusé (« trop slopesque »). Fond choisi parmi trois : une
+   estampe, petite coupole sur la neige et grand ciel vide. Pas de lueur, pas d'icône filigranée, pas de carte encadrée.
+5. **Boutons** : jamais du simple texte ; des blocs d'encre imprimés dans la matière de l'estampe, les mêmes partout.
+6. **Chaîne** : visible seulement si elle contient quelque chose, sans déplacer le plateau.
+7. **Animations** discrètes, décor fixe, mode sobre (`prefers-reduced-motion`) respecté.
+Choix de Claude acceptés sur la maquette : grand chiffre et crans à la place des ronds 0 à 8, totaux de Might au centre de la
+bande du battlefield (ordinateur), bouton principal en bas à droite. Toujours valable : zones délimitées par leurs coins (2026-11-30).
+
+## Code des couleurs des boutons
+| Matière (`observatoire.css`) | Rôle |
+|---|---|
+| `--ocre` | l'action principale, une seule à la fois : Jouer, Terminer le tour, Garder ma main, Commencer, Enregistrer |
+| `--papier` | l'action conseillée ou « Passer » ; aussi l'état survolé |
+| `--bloc` (encre bleue) | tout le reste |
+Bord taillé : `--taille` (clip-path en pixels : en pourcentage, un bouton large se déforme). Un bouton qui **contient** une carte
+(mulligan) est exclu (`:has(.card)`), sinon le coût est rogné. Au clavier : liseré intérieur, un contour serait coupé.
+
+## Fichiers
+- `riftbound/train/observatoire.css` : posé **en dernier** par `build.sh` (marqueur `/*OBS_CSS*/`), après `base.css`, le style de
+  `src.html` et `da.css`. Menu : `.menu.accueil` / `.accin` ; ses boutons gardent la classe `mitem` (les robots s'en servent).
+- `riftbound/train/decors/` : 76 illustrations (780 × 343, ≈ 2,2 Mo en tout) et `menu.webp` (218 Ko, image générée avec Gemini).
+  Nouvelle extension : `python3 riftbound/train/decors.py` ajoute les manquantes ; `--verifier` dit ce qui manque.
+- Artefact claude.ai : 77 fichiers de plus à publier (`decors/`), voir [publication](publication.md).
+
+## Vérifié, et pas
+Robot `verif_accueil.mjs` : menu en français et en anglais sur six tailles d'écran, avec et sans deck, chaque lien ; les 76 décors ;
+trois battlefields ; conquête et point animés, rien en mode sobre. Chaîne de 8 éléments : vue à l'écran, elle défile.
+**Pas essayé sur un vrai téléphone.** Le lecteur de replays (`replays/viewer.html`), les pages « preuve » et puzzles gardent leur ancien style.

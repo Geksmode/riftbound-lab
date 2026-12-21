@@ -57,7 +57,7 @@ async function run(w, h, mob) {
   await kill();
   await waitFor("!!document.querySelector('#dLast [data-rs]')");
   const carte = await ev("$('dLast').textContent");
-  ok(`${w} px : après un onglet tué, l'accueil propose « Partie interrompue … ▶ Continuer » (${carte.slice(0, 60)})`, /Partie interrompue/.test(carte) && /▶ Continuer/.test(carte));
+  ok(`${w} px : après un onglet tué, l'accueil propose « Partie interrompue … Continuer » (${carte.slice(0, 60)})`, /Partie interrompue/.test(carte) && /Continuer/.test(carte));
   await pg.screenshot({ path: `${OUT}/reprise-accueil-${w}.png` });
   await tap("#dLast [data-rs]"); await waitFor("!!(REC && V && !working)");
   ok(`${w} px : même partie au même point (${n1} coups dont un repris) : plateau, coups possibles, journal`, und && await ev("REC.id") === id1 && await ev(vue) === v1);

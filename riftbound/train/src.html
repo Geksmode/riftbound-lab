@@ -506,19 +506,6 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 /* ---------- menu d'accueil (plein écran, au-dessus de la table) */
 .menu { position: fixed; inset: 0; z-index: 58; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(1200px 700px at 30% 0%, #1d2540 0%, #12141c 60%); padding: max(16px, env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .menuin { width: min(960px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.mhead { text-align: center; padding: 18px 0 4px; }
-.mhead h1 { font-size: clamp(26px, 6vw, 40px); color: var(--brass); letter-spacing: .02em; }
-.mhead p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
-.mhead .mlang { margin-top: 10px; min-height: 44px; padding: 4px 14px; font-size: 13px; }
-.mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
-.mitem { display: flex; align-items: center; gap: 14px; text-align: left; min-height: 64px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); text-decoration: none; color: var(--ink); cursor: pointer; min-width: 0; }
-.mitem:hover, .mitem:focus-visible { border-color: var(--brass); background: rgba(255,255,255,.08); }
-.mitem:disabled { opacity: .5; cursor: default; }
-.mitem .ic { font-size: 24px; width: 34px; text-align: center; flex: none; }
-.mitem b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 18px; }
-.mitem span.d { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
-.mitem.hot { background: linear-gradient(180deg, #34806e, #1f5146); border-color: #4fd2b2; }
-.mitem.hot span.d { color: #cdeee4; }
 .mstat { text-align: center; font-size: 12.5px; color: var(--ink-2); min-height: 1.4em; }
 .mstat.err { color: #f0a35b; }
 .msub { display: flex; flex-direction: column; gap: 10px; }
@@ -551,10 +538,6 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .dcard .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
 .dcard .acts button { min-height: 44px; padding: 8px 14px; border-radius: 10px; }
 .dcard .acts button.main { background: linear-gradient(180deg, #34806e, #1f5146); border-color: #4fd2b2; color: #fff; font-weight: 600; }
-.mrow { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; }
-.mrow .mitem { min-height: 52px; padding: 8px 12px; }
-.mrow .mitem b { font-size: 16px; }
-.mrow .mitem span.d { display: none; }
 .pick { --tw: 84px; }
 .pick .vtile.sel { border-color: var(--akali); box-shadow: 0 0 0 1px var(--akali), 0 0 14px rgba(114,226,188,.4); }
 @media (max-width: 700px) {
@@ -1022,7 +1005,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .rclist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.35; }
 .rclist li { border-left: 3px solid var(--leblanc); border-radius: 6px; background: rgba(255,255,255,.05); padding: 4px 8px; overflow-wrap: anywhere; }
 .rclist li.auto { border-left-color: var(--moon-3, #8a90be); color: var(--moon-2, #b9bfe6); }
-.rclist li.pt { border-left-color: var(--gold, #f3d58a); }
+.rclist li.pt { border-left-color: var(--gold, #f3d58a); font: inherit; }
 .rclist .rcn { text-decoration: underline dotted; cursor: pointer; font-weight: 700; }
 #stack .chhead.recap { font-size: 10px; }
 .rchip { flex: 0 1 auto; min-width: 0; min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
@@ -1226,6 +1209,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .deckview.dknocat .dkbody { grid-template-columns: minmax(0, 1fr); }
   .dkdeck { border-left: 1px solid var(--line); border-top: 0; }
 }
+/*OBS_CSS*/
 </style>
 
 <div class="shell">
@@ -2204,8 +2188,9 @@ function fxRun(prev, v) {
   if (drawn.length && drawn.length <= 7) drawn.forEach((k, i) => { const el = B.querySelector(`.half.p0 .hand [data-uid="${CSS.escape(k)}"]`); if (el) { el.style.animationDelay = (i * 70) + "ms"; fxCls(el, "fx-draw"); } });
   now.pts.forEach((p, k) => {
     if (p <= prev.pts[k]) return;
-    const sc = B.querySelector(`.half.${k === MEP ? "p0" : "p1"} .score`); fxCls(sc, "fx-score"); fxFloat(sc, "+" + (p - prev.pts[k]), "pt c" + vp(k));
-    fxCls(document.querySelector(`#track .trk.p${vp(k)} .on`), "fx-score");
+    const sc = B.querySelector(`.half.${k === MEP ? "p0" : "p1"} .score`), big = document.querySelector(`#track .trk.p${vp(k)} .on`);
+    fxCls(sc, "fx-score"); fxCls(big, "fx-score");
+    fxFloat(sc && sc.offsetWidth ? sc : big, "+" + (p - prev.pts[k]), "pt c" + vp(k));   // grand chiffre sur ordinateur, petit score sur téléphone
   });
   const bfs = B.querySelectorAll(".bfrow > .bf");
   now.ctrl.forEach((c, i) => { if (c !== prev.ctrl[i] && c !== null && c !== undefined) fxCls(bfs[i], "fx-conq"); });
@@ -2845,6 +2830,8 @@ function rowHTML(st, pid, srcs) {
   </div>`;
 }
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(PN[pid])}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
+// illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
+const decor = n => "decors/" + n.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".webp";
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i;
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -2867,7 +2854,7 @@ function bfHTML(st, i, srcs) {
   if (fds.length) {
     fd = `<span class="fd">${fds.map((f, k) => { const mine = f[0] === MEP, seen = mine || (f[1] && f[1] !== "?"), u = fdus[k];   // Scuttle Crab : cartes cachées adverses visibles ce tour
       return card(seen ? f[1] : "", { back: !seen, raw: true, style: "width:22px;height:31px;", uid: mine ? u : undefined, can: mine && can(srcs, u) }); }).join("")}${fds.length > 1 ? fds.length + " cachées" : "cachée"}</span>`; }
-  return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}">
+  return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}" style="--art:url('${decor(b.n)}')">
     <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
     <div class="mid"><div class="bfcard" data-card="${esc(b.n)}" tabindex="0" style="${IMG[b.n] ? art(b.n) : ""}">${!IMG[b.n] && ATL[b.n] ? `<span class="bfrot" style="${art(b.n)}"></span>` : ""}</div>
       <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${fd}${ctrl}</div>
@@ -4807,7 +4794,7 @@ function mydecksHTML(back) {
   const by = store.get("rbt-decksort") === "name" ? "name" : "date";
   const ds = Object.values(MYDECKS).sort((a, b) => (by === "date" ? String(b.updated || "").localeCompare(String(a.updated || "")) : 0) || a.name.localeCompare(b.name));
   return `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? `<div class="mdbar"><label>Trier <select id="mdSort"><option value="date"${by === "date" ? " selected" : ""}>par date de modification</option><option value="name"${by === "name" ? " selected" : ""}>par nom</option></select></label></div>` + ds.map(d => { const ok = deckOK(d); return `<div class="mcard row" data-deck="${esc(d.id)}"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}${d.updated ? " · " + esc(fmtDate(d.updated)) : ""}</div>${banTag(deckBans(d))}</div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
-    : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Nouvelle partie ».</div>`)
+    : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Jouer ».</div>`)
     + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button><button data-m="deck">Créer un deck</button></div></div></div>`;
 }
 async function deckDup(id) {
@@ -6511,22 +6498,22 @@ function dashDeckHTML(dis) {
     <div class="dbil" id="dBil"></div>
     ${CAT && !ok ? `<div class="small" style="color:#f0a35b">Ce deck n'est pas jouable en l'état (cartes non modélisées ou deck incomplet).</div>` : ""}
     ${banTag(deckKeyBans(k))}
-    <div class="acts"><button class="main" data-m="trainplay"${ok ? dis : " disabled"}>⚔ Jouer avec ce deck</button><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
+    <div class="acts"><button class="main" data-m="trainplay"${ok ? dis : " disabled"}>Jouer avec ce deck</button><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
 }
 function dashLastHTML(inGame, dis, gs) {
-  if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small">La partie t'attend sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>▶ Reprendre</button>${canConcede() ? `<button data-m="concede"${dis}>Concéder</button>` : ""}</div>`;
+  if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small astuce">La partie t'attend sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>Reprendre</button>${canConcede() ? `<button data-m="concede"${dis}>Concéder</button>` : ""}</div>`;
   if (V) return `<div class="dtag">Dernière partie</div><h3>${V.conceded ? "Concédée" : V.winner === 0 ? "Victoire" : V.winner === 1 ? "Défaite" : "Partie nulle"} ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small">Tour ${V.st.t}. Elle est encore sur la table.</div><div class="acts"><button data-m="resume"${dis}>Revoir la table</button></div>`;
   const g = (gs || []).filter(x => x.result && !x.ex && !x.duel && x.kind !== "duel").sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")))[0];
   const it = interrupted(gs)[0];   // partie ou match à continuer : proposé s'il est plus récent que la dernière partie finie
   if (it && (!g || it.at > String(g.updated || g.started || "") || (it.m && g.match && g.match.id === it.m.id))) { const x = it.g, m = it.m, n = x ? x.names || ["Toi", "IA"] : null;
     return x ? `<div class="dtag">Partie interrompue</div><h3>Tour ${esc(x.turn || "?")} · ${esc((x.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])}${x.match && x.match.mode === "bo3" ? ` · BO3 manche ${esc(x.match.game)}` : ""} · ${esc(fmtDate(x.updated || x.started))}</div>
-      <div class="acts"><button class="main" data-rs="${esc(x.id)}"${dis}>▶ Continuer</button><button data-m="games"${dis}>Toutes mes parties</button></div>`
+      <div class="acts"><button class="main" data-rs="${esc(x.id)}"${dis}>Continuer</button></div>`
       : `<div class="dtag">Match interrompu</div><h3>BO3 · ${esc(scoreTxt(m.st.wins))}</h3><div class="small">Manche ${esc(m.cur.game)} terminée · ${esc(fmtDate(m.updated))}</div>
-      <div class="acts"><button class="main" data-rm="${esc(m.id)}"${dis}>▶ Continuer</button><button data-m="games"${dis}>Toutes mes parties</button></div>`; }
+      <div class="acts"><button class="main" data-rm="${esc(m.id)}"${dis}>Continuer</button></div>`; }
   if (g) { const r = g.result, n = g.names || ["Toi", "IA"];
     return `<div class="dtag">Dernière partie</div><h3>${r.conceded ? "Concédée" : r.winner === 0 ? "Victoire" : r.winner === 1 ? "Défaite" : "Nulle"} ${esc((r.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])} · tour ${esc(r.turn || "?")} · ${esc(fmtDate(g.updated || g.started))}</div>
-      <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis}>Revoir coup par coup</button>` : ""}<button data-m="games"${dis}>Toutes mes parties</button></div>`; }
-  return `<div class="dtag">Dernière partie</div><h3>Pas encore de partie</h3><div class="small">${gs ? "Nouveau sur Riftbound ? Le tutoriel t'apprend les bases en une dizaine de minutes." : "Chargement de tes parties…"}</div><div class="acts"><button data-m="learn"${dis}>★ Apprendre à jouer</button></div>`;
+      <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis}>Revoir coup par coup</button>` : `<button data-m="games"${dis}>Toutes mes parties</button>`}</div>`; }
+  return `<div class="dtag">Dernière partie</div><h3>Pas encore de partie</h3><div class="small astuce">${gs ? "Nouveau sur Riftbound ? Le tutoriel t'apprend les bases en une dizaine de minutes." : "Chargement de tes parties…"}</div><div class="acts"><button data-m="learn"${dis}>Apprendre à jouer</button></div>`;
 }
 async function dashGames() {
   const gs = await fetchGames();
@@ -6568,34 +6555,28 @@ function menuRender(view) {
   if (MENUV === "main") {
     const inGame = V && (V.winner === null || V.winner === undefined);
     const dis = READY ? "" : " disabled";
-    const item = (id, ic, t, d, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}><span class="ic" aria-hidden="true">${ic}</span><span><b>${t}</b><span class="d">${d}</span></span></button>`;
-    h = `<div class="menuin"><div class="mhead"><h1>Riftbound Observatory</h1><p>Choisis ton deck, joue contre l'IA, relis tes parties.</p><button class="mlang" data-lang="${I18N.lang === "en" ? "fr" : "en"}" lang="${I18N.lang === "en" ? "fr" : "en"}">${I18N.lang === "en" ? "Français" : "English"}</button></div>
+    const en = I18N.lang === "en";
+    const b = (id, t, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}>${t}</button>`;
+    const rub = (t, ...l) => `<div><b>${t}</b><span class="l">${l.join("")}</span></div>`;
+    h = `<div class="accin"><div class="accfond" aria-hidden="true"></div><h1>Riftbound<br>Observatory</h1>
       <div class="mstat${ENGERR ? " err" : ""}" id="mstat">${ENGERR ? "Le moteur n'a pas pu se charger : " + esc(ENGERR) + ". Recharge la page." : READY ? "" : "Chargement du moteur de jeu…"}</div>
+      <div class="accjouer">${b("new", "Jouer", "go")}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
+      <nav class="accrub">
+        ${rub("Decks", b("mydecks", "Mes decks"), dkDraft() ? b("deck", "Éditeur ●").replace("<button", `<button title="Un brouillon non enregistré t'attend."`) : b("deck", "Éditeur"))}
+        ${rub("Parties", b("games", "Mes parties"), b("bilan", "Bilan"))}
+        ${rub("S'entraîner", b("puz", "Exercices"), b("puzzles", "Puzzles"), b("bac", "Bac à sable"))}
+        ${rub("Apprendre", b("learn", "Tutoriel"), b("plans", "Plans").replace("<button", `<button title="Fiches par matchup et par légende, avec leur date et leur source."`), b("help", "Aide"))}
+      </nav>
       <div class="dash">${dashDeckHTML(dis)}<section class="dcard lastc" id="dLast">${dashLastHTML(inGame, dis)}</section></div>
-      <div class="mgrid mrow">
-      ${item("new", "⚔", "Nouvelle partie", "Contre l'IA : choisis les deux decks et le niveau.")}
-      ${DU && DU.st ? item("duel", "⇄", "Retour au duel", "Room " + DU.code + " contre " + (DU.names[OPP()] || "ton ami") + ".", "hot") : item("friend", "⇄", "Jouer avec un ami", "Duel en ligne avec un code de room.")}
-      ${item("learn", "★", "Apprendre à jouer", "Tutoriel : une partie guidée en 6 défis.")}
-      ${item("deck", "✎", "Éditeur de deck", dkDraft() ? "● Un brouillon non enregistré t'attend." : "Cartes, runes, battlefields, import et export.")}
-      ${item("mydecks", "▤", "Mes decks", "Modifier ou jouer directement.")}
-      ${item("games", "◷", "Mes parties", "Revois-les coup par coup.")}
-      ${item("bilan", "▥", "Bilan", "Tes résultats par adversaire, par niveau, selon qui commence.")}
-      ${item("puz", "◎", "Exercices", "Rejoue les positions de tes parties où ton coup s'écartait du conseil.")}
-      ${item("bac", "⚑", "Bac à sable", "Pose une position (mains, unités, runes, points) et joue-la, seul ou contre l'IA.")}
-      ${item("puzzles", "◇", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.")}
-      ${item("plans", "❖", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.")}
-      ${item("help", "?", "Aide", "Règles de la table.")}
-      ${item("save", "⛁", "Sauvegarde", "Tout garder dans un fichier, ou le restaurer.")}
-      ${item("preuve", "✓", "Ce que vérifie le moteur", "Cartes jouées ou bloquées, tests, parties de référence : chiffres produits par le moteur.")}
-      </div></div>`;
+      <div class="foot"><button data-m="save"${dis} title="Tout garder dans un fichier, ou le restaurer.">Sauvegarde</button><button data-m="preuve"${dis}>Ce que vérifie le moteur</button><button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button></div></div>`;
   } else if (MENUV === "pick") {
     h = pickHTML(back);
   } else if (MENUV === "help") {
     h = `<div class="menuin msub">${back}<h2>Aide : règles de la table</h2><div class="mcard"><ol class="mhelp">
-      <li><b>Débutant ?</b> « Apprendre à jouer » (menu) : une partie guidée en 6 défis.</li>
+      <li><b>Débutant ?</b> « Tutoriel » (menu) : une partie guidée en 6 défis.</li>
       <li><b>But.</b> Marquer les points de victoire avant l'IA en contrôlant les battlefields. Le moteur applique les Core Rules complètes ; une même donne donne toujours la même partie.</li>
       <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
-      <li><b>Fin de tour.</b> Le gros bouton vert termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
+      <li><b>Fin de tour.</b> Le gros bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
       <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué.</li>
       <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 simulations de deux tours : l'écart est en points (7 vaut environ un point), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
       <li><b>L'IA.</b> Elle ne voit pas ta main. Huit niveaux : de 1 à 5 elle se trompe exprès, de moins en moins ; 6 est son jeu normal ; 7 et 8 elle calcule de plus en plus, et répond plus lentement. Flèches corail : ses derniers coups.</li>
@@ -6617,7 +6598,7 @@ function menuRender(view) {
   } else if (MENUV === "puz") {
     h = `<div class="menuin msub">${back}<h2>Exercices</h2><div id="pzBox"><div class="mcard">Chargement…</div></div></div>`;
   }
-  M.innerHTML = h;
+  M.innerHTML = h; M.classList.toggle("accueil", MENUV === "main");
   M.scrollTop = 0;
   if ((MENUV === "main" || MENUV === "pick") && READY && !CAT) loadCatalog().then(() => { if (CAT && (MENUV === "main" || MENUV === "pick") && !$("menu").hidden) menuRender(MENUV); });
   if (MENUV === "main" && READY) dashGames();

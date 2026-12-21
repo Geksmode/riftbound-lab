@@ -524,3 +524,6 @@ Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train
 
 ## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
 Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
+
+## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
+Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)

@@ -38,6 +38,7 @@ async function run1(W, H, mobile, found) {
   const tap = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
   let names = null;
+  const MEMES = new Set(["Observatory", "Puzzles"]);   // même mot dans les deux langues (menu)
   // textes visibles de la page (nœuds texte, attributs) restés en français
   async function scan(where) {
     const texts = await ev(`(() => { const out = new Set(); const SK = new Set(["SCRIPT", "STYLE", "TEXTAREA"]);
@@ -58,7 +59,7 @@ async function run1(W, H, mobile, found) {
       let s = t; for (const nm of names) if (s.includes(nm)) s = s.split(nm).join("X");
       s = s.replace(/\b[a-z0-9]+(-[a-z0-9]+)+\b/g, "X");   // clés de decks (rq-la, hxn-tempete…)
       const inSrc = new RegExp("[>\"'`]\\s*" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[<\"'`$]").test(SRC);
-      const bad = FR.test(s) || (s === t && t.length >= 4 && !names.includes(t) && inSrc && !/^[A-Z0-9 #·./+–-]+$/.test(t));
+      const bad = FR.test(s) || (s === t && t.length >= 4 && !names.includes(t) && !MEMES.has(t) && inSrc && !/^[A-Z0-9 #·./+–-]+$/.test(t));
       if (bad && !found.has(t)) { found.set(t, where); n++; }
     }
     return n;
@@ -68,7 +69,7 @@ async function run1(W, H, mobile, found) {
   await pg.goto(`http://localhost:${PORT}/train.html?lang=en`);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(300);
   ok("page en anglais (html lang=en, I18N.lang = en)", await ev("document.documentElement.lang === 'en' && I18N.lang === 'en'"));
-  ok("menu en anglais (« New game »)", await ev("document.querySelector('#menu .mitem[data-m=new]').textContent.includes('New game')"));
+  ok("menu en anglais (« Play »)", await ev("document.querySelector('#menu .mitem[data-m=new]').textContent.trim() === 'Play'"));
   await step("menu", "menu");
   // choix du deck d'entraînement
   await tap(".deckc [data-m=pick]"); await waitFor("!!document.querySelector('.pick .roster')");
@@ -175,7 +176,7 @@ async function run1(W, H, mobile, found) {
   await ev("showMenu(); menuRender('main')"); await pg.waitForTimeout(300);
   await Promise.all([pg.waitForNavigation(), tap(".mlang")]);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
-  ok("le bouton « Français » remet la table en français (« Nouvelle partie »)", await ev("I18N.lang === 'fr' && document.querySelector('#menu .mitem[data-m=new]').textContent.includes('Nouvelle partie')"));
+  ok("le bouton « Français » remet la table en français (« Jouer »)", await ev("I18N.lang === 'fr' && document.querySelector('#menu .mitem[data-m=new]').textContent.trim() === 'Jouer'"));
   ok("le choix est gardé (rbt-lang = fr)", await ev("localStorage.getItem('rbt-lang') === 'fr'"));
   ok(`aucun texte en français sur les écrans parcourus (${found.size} relevé${found.size > 1 ? "s" : ""})`, found.size === 0);
   ok("aucune erreur JS", errs.length === 0); if (errs.length) console.log(errs);
