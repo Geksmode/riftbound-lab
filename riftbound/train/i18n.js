@@ -790,7 +790,7 @@
   function walk(n) {
     if (n.nodeType === 3) {
       const p = n.parentNode;
-      if (p && SKIP.has(p.nodeName)) return;
+      if (p && (SKIP.has(p.nodeName) || p.dataset && p.dataset.raw !== undefined)) return;   // data-raw : texte écrit par le joueur
       const r = tx(n.data);
       if (r !== null && r !== n.data) n.data = r;
     } else if (n.nodeType === 1 || n.nodeType === 11) {
