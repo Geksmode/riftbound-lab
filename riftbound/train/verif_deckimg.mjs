@@ -18,7 +18,7 @@ async function run(W, H, mobile) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
-  const tapLoc = async loc => { await loc.scrollIntoViewIfNeeded(); await pg.waitForTimeout(120); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(250); };
+  const tapLoc = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center", inline: "nearest" })); await pg.waitForTimeout(120); /* au centre : sinon sous le bandeau collé du deck (téléphone) */ const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(250); };
   const tap = sel => tapLoc(pg.locator(sel).first());
   const popBtn = re => tapLoc(pg.locator("#dkPop button").filter({ hasText: re }).first());
   const n = z => ev(`document.querySelectorAll('#deckView .dkv[data-vz="${z}"]').length`);
@@ -29,6 +29,7 @@ async function run(W, H, mobile) {
     await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
     await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
     await pg.selectOption("#dkLoad", "leblanc-iq5"); await waitFor("!!document.getElementById('dkSideH')");
+    if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : la liste du deck est repliée en bandeau
   };
 
   await pg.goto(`http://localhost:${PORT}/train.html`);

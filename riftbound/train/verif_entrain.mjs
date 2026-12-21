@@ -27,7 +27,7 @@ async function run(W, H, mobile) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 240000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(120); } throw new Error("attente : " + s); };
-  const tapLoc = async loc => { await loc.scrollIntoViewIfNeeded(); await pg.waitForTimeout(100); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(220); };
+  const tapLoc = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center", inline: "nearest" })); await pg.waitForTimeout(100); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(220); };
   const tap = sel => tapLoc(pg.locator(sel).first());
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const menuReady = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
@@ -75,6 +75,7 @@ async function run(W, H, mobile) {
   // ---------------------------------------------------------------- 2. testeur de main
   await ev("showMenu('main')"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   await pg.selectOption("#dkLoad", key); await waitFor("!!DK.legend && cnt(DK.main) === 39");
+  if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : liste du deck repliée
   await tap("#dkHand"); await waitFor("!!document.getElementById('htHand')");
   const hand = () => ev("[...document.querySelectorAll('#htHand .htc')].map(c=>({n:c.dataset.n,out:c.classList.contains('out'),nw:c.classList.contains('new'),img:/background-image/.test(c.querySelector('.dkimg').getAttribute('style')||'')}))");
   let hd = await hand();

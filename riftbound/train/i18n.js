@@ -20,6 +20,11 @@
   if (q === "en" || q === "fr") { try { localStorage.setItem("rbt-lang", q); } catch (e) {} }
 
   const D = [
+    // ---------------------------------------------------------------- mission « telephone » : tour, éditeur, installation
+    ["Tour adverse", "Opponent's turn"], ["Partie finie", "Game over"], ["Tour ${} · ${}", "Turn ${} · ${}"],
+    ["Filtres", "Filters"], ["Mon deck · ${}/40", "My deck · ${}/40"], ["Mon deck · ${}/40 ●", "My deck · ${}/40 ●"],
+    ["jouable ✓ ▴", "playable ✓ ▴"], ["jouable ✓ ▾", "playable ✓ ▾"], ["pas encore jouable ▴", "not playable yet ▴"], ["pas encore jouable ▾", "not playable yet ▾"],
+    ["Nouvelle version disponible :", "New version available:"], ["recharger", "reload"],
     // ---------------------------------------------------------------- barre du haut, plateau, boutons
     ["Choisis ton deck et celui de l'IA, puis joue.", "Choose your deck and the AI's, then play."],
     ["☰ Menu", "☰ Menu"], ["Nouvelle partie", "New game"], ["Journal", "Log"], ["Sons de la table", "Table sounds"],
