@@ -67,6 +67,11 @@ cp atlas/* $B/atlas/
 cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
 mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
+# plans de jeu (menu « Plans de jeu » et mulligan), chargés à la demande par la table : liste PLANS de src.html
+mkdir -p $B/plans && cp $E/gameplans/{gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
+cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
+cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
+cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
 # lecteur de replays servi à côté de la table (il lit img/index.json, déjà copié ci-dessus, et games/)
 # (build/replays.html est écrit par l'étape Python ci-dessus : modules partagés inlinés)
 mkdir -p $B/games && cp $E/replays/games/* $B/games/
