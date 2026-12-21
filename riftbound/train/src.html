@@ -2262,7 +2262,7 @@ async function resumeGame(g, msg) {
   MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PN = META.names; CARDS = cards;
   LOG = r.log; LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null;
   chip(""); closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null);
-  $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.seed}${bo3() ? " · BO3" : ""} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvlOf(g))}`;
+  $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.ex && g.ex.d ? g.ex.d : g.seed}${bo3() ? " · BO3" : ""} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvlOf(g))}`;
   $("gres").hidden = true; matchChip(); matchSave();
   fxRun.skip = true;   // tout le plateau arrive d'un coup : pas d'animation
   r.v.ai = null;
@@ -4735,7 +4735,7 @@ async function playFrom() {
   if (!f) { toast("Plus de décision à toi après cette étape : recule dans le replay.", "flash"); return; }
   EXB = g;
   const rec = { ...f.rec, id: Date.now().toString(36) + "-" + g.seed + "x", started: new Date().toISOString(), result: null, commit: BUILD.commit, engine: BUILD.engine,
-    ex: { gid: g.id, k, n: f.rec.moves.length } };
+    ex: { gid: g.id, k, n: f.rec.moves.length, d: g.match ? g.match.seed : g.seed } };
   await exitReplay();
   await resumeGame(rec, f.k === k ? "À toi de jouer. Partie d'exercice, hors Bilan : la suite n'est pas une mesure." : `Cette étape n'est pas une décision à toi : tu reprends à la suivante (étape ${f.k + 1}). Partie d'exercice, hors Bilan.`);
 }
