@@ -2049,7 +2049,9 @@ function recSave(now, fresh = true) {
 }
 function recWrite(rec, body) {
   dbh().then(db => {
-    if (!db) { chip(localSave(body) ? "Partie gardée dans ce navigateur" : "Partie non enregistrée", localSave.ok ? "ok" : "off"); return; }
+    if (!db) { chip(localSave(body) ? "Partie gardée dans ce navigateur" : "Partie non enregistrée", localSave.ok ? "ok" : "off");
+      if (!localSave.ok && recWrite.warned !== rec.id) { recWrite.warned = rec.id; toast("Stockage plein : cette partie n'est pas enregistrée."); }
+      return; }
     return db.collection("games").doc(rec.id).set(body).then(() => REC === rec && chip(rec.result ? "Partie enregistrée ✓" : "Enregistrement ✓", "ok"))
       .catch(e => REC === rec && chip(e && e.code === "quota_exceeded" ? "Stockage plein" : "Partie non enregistrée", "off"));
   });
@@ -2059,13 +2061,42 @@ function recWrite(rec, body) {
 // dans le dépôt (riftbound/train/games/games/), où le workflow « Apprentissage » les analyse.
 const LOCAL_GAMES = "rbt-games", LOCAL_MAX = 60;
 function localGames() { try { return JSON.parse(store.get(LOCAL_GAMES) || "{}"); } catch (e) { return {}; } }
+// Écriture qui dit si elle a réussi (store.set avale l'erreur « stockage plein ») : jamais de succès annoncé à tort (2026-12-21).
+function stSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+const jsonObj = s => { try { const o = JSON.parse(s || "{}"); return isObj(o) ? o : {}; } catch (e) { return {}; } };
+// Au-delà de LOCAL_MAX parties, le détail (Revoir) des plus anciennes est effacé, mais leur résumé reste (clé rbt-bilan) :
+// le Bilan reste complet (2026-12-21).
+const LOCAL_BILAN = "rbt-bilan", localBilan = () => jsonObj(store.get(LOCAL_BILAN));
+function gameSummary(g) {
+  if (!g.result || g.duel || g.kind === "duel" || g.imp) return null;   // ce que le Bilan ne compte pas
+  let mine = g.mine;
+  if (typeof mine === "string" && mine[0] === "{") { const x = jsonObj(mine); mine = JSON.stringify({ name: x.name, legend: x.legend }); }   // deck : nom et légende suffisent
+  return { id: g.id, result: g.result, names: g.names, level: g.level, lvs: g.lvs, whoFirst: g.whoFirst, mine, started: g.started, updated: g.updated };
+}
+// retire de « all » les parties au-delà de LOCAL_MAX (jamais keepId) et met leur résumé dans « bilan » ; rend leur nombre
+function pruneGames(all, bilan, keepId) {
+  const when = id => String(all[id].updated || all[id].started || "");
+  const ids = Object.keys(all).filter(id => id !== keepId).sort((a, b) => when(b).localeCompare(when(a)));
+  const drop = ids.slice(LOCAL_MAX - (keepId && all[keepId] ? 1 : 0));
+  for (const id of drop) { const s = gameSummary(all[id]); if (s) bilan[id] = s; delete all[id]; }
+  return drop.length;
+}
+// parties comptées par le Bilan : celles gardées en détail, plus les résumés des plus anciennes, sans double compte
+function withSummaries(gs) {
+  const have = new Set(gs.filter(g => !g.imp).map(g => g.id));
+  return gs.concat(Object.values(localBilan()).filter(s => s && s.result && !have.has(s.id)));
+}
 function localSave(body) {
   const all = localGames(), g = { ...body }; delete g.log;
   all[g.id] = g;
-  const ids = Object.keys(all).sort((a, b) => String(all[b].updated || "").localeCompare(String(all[a].updated || "")));
-  for (const id of ids.slice(LOCAL_MAX)) delete all[id];
-  store.set(LOCAL_GAMES, JSON.stringify(all));
-  localSave.ok = !!localGames()[g.id];
+  const full = { ...all }, bilan = localBilan(), gone = pruneGames(all, bilan, g.id);
+  const summed = !gone || stSet(LOCAL_BILAN, JSON.stringify(bilan));   // résumés d'abord : sinon on n'efface rien
+  localSave.ok = stSet(LOCAL_GAMES, JSON.stringify(summed ? all : full));
+  if (localSave.ok && summed && gone && !localSave.warned) {
+    localSave.warned = true;
+    toast("Plus de 60 parties : le détail de la plus ancienne n'est plus gardé (son résultat reste dans le Bilan).");
+  }
   return localSave.ok;
 }
 // name : nom du fichier sans extension (une seule partie) ; par défaut, toutes les parties datées du téléchargement.
@@ -2163,7 +2194,7 @@ async function linkOpen() {
   try {
     if (m[1] === "deck") {
       if (!CAT) await loadCatalog();
-      if (DK && !$("deckView").hidden && !dkLose()) return;   // deck en cours modifié : question avant de le remplacer
+      dkResume(); if (!dkLose()) return;   // deck en cours modifié (ou brouillon) : question avant de le remplacer
       const r = deckFromLink(o);
       if (RP) await exitReplay();
       hideMenu(); DK = r.deck; dkMark(); await openDecks();
@@ -3449,9 +3480,40 @@ let MYDECKS = {}, DK = null, DKF = { q: "", dom: [], type: "", set: "", cost: ""
 // enregistrement / chargement (DKSNAP), pour prévenir avant d'écraser un deck modifié (Nouveau, Ouvrir, Importer).
 let DKG = ["e", "dom"].includes(store.get("rbt-dkgroup")) ? store.get("rbt-dkgroup") : "type", DKSNAP = "";
 const dkSig = d => d ? JSON.stringify([d.name || "", d.legend, d.champion, d.main, d.sideboard || {}, d.runes, d.battlefields, d.xlegends || []]) : "";
-const dkMark = () => { DKSNAP = dkSig(DK); };
+const dkMark = () => { DKSNAP = dkSig(DK); dkDraftDrop(); };
 const dkDirty = () => !!DK && dkSig(DK) !== DKSNAP;
 const dkLose = () => !dkDirty() || confirm("Ce deck a des modifications non enregistrées. Les abandonner ?");
+// Brouillon (clé rbt-draft, 2026-12-21) : les changements non enregistrés survivent à un rechargement. Jamais écrit dans
+// les decks enregistrés : seul « Enregistrer » le fait. Il disparaît avec l'enregistrement, l'abandon ou « Jeter ».
+const DK_DRAFT = "rbt-draft";
+let DKBACK = null, DKOWN = false, DKDRAFTKO = false, DKFAIL = "";   // date du brouillon repris ; brouillon écrit par cette page
+function dkDraft() { const o = jsonObj(store.get(DK_DRAFT)); return isObj(o.d) && isObj(o.d.main) && isObj(o.d.runes) && Array.isArray(o.d.battlefields) ? o : null; }
+function dkDraftDrop() { DKBACK = null; DKOWN = false; DKDRAFTKO = false; DKFAIL = ""; try { localStorage.removeItem(DK_DRAFT); } catch (e) {} }
+function dkDraftSync() {
+  if (!DK) return;
+  if (dkDirty()) { DKDRAFTKO = !stSet(DK_DRAFT, JSON.stringify({ t: new Date().toISOString(), d: DK })); DKOWN = true; }
+  else if (DKOWN) dkDraftDrop();
+}
+// premier besoin du deck de l'éditeur après un chargement : le brouillon, s'il diffère du deck enregistré
+function dkResume() {
+  const o = !DK && dkDraft(); if (!o) return;
+  const d = o.d, saved = d.id && MYDECKS[d.id];
+  if (saved && dkSig(saved) === dkSig(d)) { dkDraftDrop(); return; }
+  DK = d; DKSNAP = saved ? dkSig(saved) : ""; DKBACK = o.t || ""; DKOWN = true;
+}
+function dkNoteHTML() {
+  if (DKFAIL) return `<div class="dkdraft ko" id="dkFail">${esc(DKFAIL)}</div>`;
+  if (DKDRAFTKO && dkDirty()) return `<div class="dkdraft ko">Stockage plein : ces changements seront perdus si tu fermes la page.</div>`;
+  if (DKBACK === null || !dkDirty()) return "";
+  return `<div class="dkdraft" id="dkDraftNote"><span>Brouillon repris du ${esc(fmtDate(DKBACK))} : ces changements ne sont pas enregistrés.</span> <button id="dkDrop">Jeter le brouillon</button></div>`;
+}
+function dkDiscard() {
+  if (!confirm("Jeter ce brouillon ? Les changements non enregistrés seront perdus.")) return;
+  DK = DK.id && MYDECKS[DK.id] ? JSON.parse(JSON.stringify(MYDECKS[DK.id])) : blankDeck();
+  if (!DK.sideboard) DK.sideboard = {};
+  dkMark(); dkRender(); toast("Brouillon jeté.");
+}
+addEventListener("pagehide", () => dkDraftSync());
 const RUNES = ["Fury", "Calm", "Mind", "Body", "Chaos", "Order"];
 // Une seule fois (les appels simultanés attendent le même chargement) : catalogue, decks, puis vérification de tous les
 // decks connus, pour que les rendus (menus, listes) trouvent leur verdict dans le cache CHK.
@@ -3509,7 +3571,7 @@ function checkCached(x) {
 const check = d => checkCached(toEngine(d));
 const deckOK = d => { try { return !blocking(check(d)); } catch (e) { return false; } };
 const presetOK = p => !blocking(checkCached(p.deck));
-function persist() { store.set("rbt-decks", JSON.stringify(MYDECKS)); }
+function persist() { return stSet("rbt-decks", JSON.stringify(MYDECKS)); }
 // Versions d'un deck (comme Rift Atlas : « saved decks keep their last 30 saved card lists, show added / removed,
 // restore ») : chaque « Enregistrer » qui change la liste garde la liste enregistrée, la plus récente d'abord, 30 au plus,
 // dans ce navigateur seulement (clé rbt-dkhist : { id du deck: [{ t: date, d: liste }] }).
@@ -3521,9 +3583,9 @@ function dkhPush(id, d, oldId) {
   const all = dkhAll();
   if (oldId && oldId !== id && all[oldId]) { all[id] = [...all[oldId], ...(all[id] || [])].slice(0, DKH_MAX); delete all[oldId]; }   // deck renommé : son historique le suit
   const h = all[id] || [], b = dkhBody(d);
-  if (h.length && dkhSig(h[0].d) === dkhSig(b)) { store.set("rbt-dkhist", JSON.stringify(all)); return; }
+  if (h.length && dkhSig(h[0].d) === dkhSig(b)) return stSet("rbt-dkhist", JSON.stringify(all));
   all[id] = [{ t: new Date().toISOString(), d: b }, ...h].slice(0, DKH_MAX);
-  store.set("rbt-dkhist", JSON.stringify(all));
+  return stSet("rbt-dkhist", JSON.stringify(all));
 }
 // cartes ajoutées et retirées entre la version a (ancienne, ou null) et b : [[nom, +n ou -n]], deck principal, sideboard,
 // runes et battlefields confondus par zone ; légende et champion à part
@@ -3553,35 +3615,114 @@ document.addEventListener("click", e => {
   Object.assign(DK, JSON.parse(JSON.stringify(dkhBody(v.d))));
   closeModal(); dkRender(); toast("Version du " + fmtDate(v.t) + " remise dans l'éditeur. Enregistre pour la garder.");
 });
+// identifiant libre pour ce nom (jamais celui d'un deck existant)
+function dkFreeId(name) { let id = slug(name); for (let i = 2; Object.prototype.hasOwnProperty.call(MYDECKS, id); i++) id = slug(name).slice(0, 56) + "-" + i; return id; }
+// Nom changé sur un deck enregistré : renommer, ou garder les deux ? (rend "rename", "both" ou null)
+function dkAskName(from, to) {
+  return new Promise(res => {
+    openModal(`<h3>Le nom a changé</h3><div class="small" id="dkAskTxt">${esc(`« ${from} » devient « ${to} ».`)}</div><div class="big"><button class="main" id="dkRen">Renommer le deck</button><button id="dkBoth">Garder les deux</button><button id="dkAskNo">Annuler</button></div>`, false);
+    const done = v => { closeModal(); res(v); };
+    $("dkRen").onclick = () => done("rename"); $("dkBoth").onclick = () => done("both"); $("dkAskNo").onclick = () => done(null);
+  });
+}
+// Ce qui désigne un deck par son identifiant suit le renommage : « my:<id> » (entraînement, dernier deck joué, duel),
+// rbt-dk, et tout objet rbt-* rangé par identifiant de deck.
+function dkRefsRename(old, nid) {
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  let keys = []; try { keys = Object.keys(localStorage); } catch (e) {}
+  for (const k of keys) {
+    if (!k.startsWith("rbt-") || ["rbt-decks", "rbt-dkhist", "rbt-games", "rbt-bilan", "rbt-puz", "rbt-draft"].includes(k)) continue;
+    const v = store.get(k);
+    if (v === "my:" + old) stSet(k, "my:" + nid);
+    else if (k === "rbt-dk" && v === old) stSet(k, nid);
+    else if (v && v[0] === "{") { const o = jsonObj(v); if (own(o, old) && !own(o, nid)) { o[nid] = o[old]; delete o[old]; stSet(k, JSON.stringify(o)); } }
+  }
+}
 async function saveDeck() {
   const d = DK; d.name = ($("dkName").value || "").trim() || "Mon deck";
-  const old = d.id, nid = slug(d.name);
+  const old = d.id, prev = old && MYDECKS[old] ? MYDECKS[old] : null;
+  const nid = prev && prev.name === d.name ? old : slug(d.name);
+  let rename = false;
+  if (prev && nid !== old) {
+    const c = await dkAskName(prev.name, d.name);
+    if (!c) { toast("Rien n'est enregistré."); return false; }
+    rename = c === "rename";
+  }
   // jamais d'écrasement silencieux : un autre deck porte déjà ce nom (2026-12-10)
   if (nid !== old && MYDECKS[nid] && !confirm(window.I18N ? I18N.t(`Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`) : `Un deck « ${MYDECKS[nid].name} » existe déjà. Le remplacer par celui-ci ?`)) { toast("Rien n'est enregistré : change le nom du deck."); return false; }
+  const before = { id: d.id, updated: d.updated, aka: d.aka }, keep = [nid, ...(rename ? [old] : [])].map(k => [k, MYDECKS[k]]);
   d.id = nid; d.updated = new Date().toISOString();
-  if (old && old !== d.id && MYDECKS[old] && MYDECKS[old] === d) delete MYDECKS[old];
-  MYDECKS[d.id] = JSON.parse(JSON.stringify(d)); persist(); dkMark(); dkhPush(d.id, d, old);
-  await checkAsync(toEngine(MYDECKS[d.id]));
-  const db = await dbh();
-  if (!db) { toast("Deck gardé sur cet appareil (table indisponible)."); dkRender(); return true; }
-  try { await db.collection("decks").doc(d.id).set(MYDECKS[d.id]); toast("Deck enregistré."); }
-  catch (e) { toast("Deck gardé sur cet appareil seulement."); }
+  // anciens noms d'un deck renommé : le Bilan et le tableau de bord retrouvent ses parties (gameWith)
+  if (prev && (rename || nid === old)) { const aka = [...new Set([...(prev.aka || []), prev.name])].filter(n => n !== d.name).slice(-20); if (aka.length) d.aka = aka; else delete d.aka; }
+  else delete d.aka;
+  MYDECKS[nid] = JSON.parse(JSON.stringify(d)); if (rename) delete MYDECKS[old];
+  const local = persist(), db = await dbh();
+  let remote = false;
+  if (db) { try { await db.collection("decks").doc(nid).set(MYDECKS[nid]); remote = true; } catch (e) {} }
+  if (!local && !remote) {   // rien n'est écrit nulle part : on remet tout comme avant, et le deck reste « non enregistré »
+    for (const [k, v] of keep) if (v) MYDECKS[k] = v; else delete MYDECKS[k];
+    d.id = before.id; d.updated = before.updated; if (before.aka) d.aka = before.aka; else delete d.aka;
+    DKFAIL = "Stockage plein : le deck n'est PAS enregistré. Libère de la place, puis réessaie.";
+    dkRender(); toast(DKFAIL); return false;
+  }
+  dkMark();
+  const hist = dkhPush(nid, d, rename ? old : null);
+  if (rename) { dkRefsRename(old, nid); if (remote) { try { await db.collection("decks").doc(old).delete(); } catch (e) {} } }
+  await checkAsync(toEngine(MYDECKS[nid]));
+  if (!local) toast("Deck enregistré dans la base claude.ai, mais pas sur cet appareil (stockage plein).");
+  else if (!hist) toast("Deck enregistré sur cet appareil, mais pas sa version (stockage plein).");
+  else if (remote) toast("Deck enregistré.");
+  else if (db) toast("Deck gardé sur cet appareil seulement.");
+  else toast(window.claude && claude.use ? "Deck gardé sur cet appareil (table indisponible)." : "Deck enregistré sur cet appareil.");
   dkRender();
   return true;
+}
+// Message avec « Annuler », 30 s (suppression d'un deck)
+let undoT = 0;
+function undoBar(msg, run) {
+  let b = $("undoBar");
+  if (!b) { b = document.createElement("div"); b.id = "undoBar"; b.className = "undobar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  clearTimeout(undoT);
+  b.innerHTML = `<span>${esc(msg)}</span><button id="undoGo">Annuler</button><button id="undoNo" aria-label="Fermer">✕</button>`;
+  b.hidden = false;
+  const hide = () => { clearTimeout(undoT); b.hidden = true; };
+  $("undoNo").onclick = hide;
+  $("undoGo").onclick = async () => { if (await run()) hide(); };
+  undoT = setTimeout(hide, 30000);
 }
 async function deleteDeck() {
   const d = DK; if (!d.id || !MYDECKS[d.id]) return;
   if (!confirm(`Supprimer le deck « ${d.name} » ?`)) return;
-  delete MYDECKS[d.id]; persist();
-  { const all = dkhAll(); if (all[d.id]) { delete all[d.id]; store.set("rbt-dkhist", JSON.stringify(all)); } }
-  const db = await dbh(); if (db) { try { await db.collection("decks").doc(d.id).delete(); } catch (e) {} }
-  DK = blankDeck(); dkMark(); dkRender(); toast("Deck supprimé.");
+  const id = d.id, gone = MYDECKS[id], hist = dkhAll()[id], editing = dkDirty() ? JSON.parse(JSON.stringify(d)) : null;
+  delete MYDECKS[id];
+  const db = await dbh();
+  if (!persist() && !db) { MYDECKS[id] = gone; toast("Stockage plein : le deck n'a pas pu être supprimé."); return; }
+  { const all = dkhAll(); if (all[id]) { delete all[id]; stSet("rbt-dkhist", JSON.stringify(all)); } }
+  if (db) { try { await db.collection("decks").doc(id).delete(); } catch (e) {} }
+  DK = blankDeck(); dkMark(); dkRender(); toast("");
+  undoBar(`Deck « ${gone.name} » supprimé.`, () => dkUndelete(id, gone, hist, editing));
+}
+async function dkUndelete(id, gone, hist, editing) {
+  const nid = MYDECKS[id] ? dkFreeId(gone.name) : id, deck = { ...gone, id: nid };
+  MYDECKS[nid] = deck;
+  const local = persist(), db = await dbh();
+  let remote = false;
+  if (db) { try { await db.collection("decks").doc(nid).set(deck); remote = true; } catch (e) {} }
+  if (!local && !remote) { delete MYDECKS[nid]; toast("Stockage plein : le deck n'a pas pu être restauré."); return false; }
+  if (hist) { const all = dkhAll(); all[nid] = hist; stSet("rbt-dkhist", JSON.stringify(all)); }
+  await checkAsync(toEngine(deck));
+  // l'éditeur est resté vide : le deck y revient, avec ses changements non enregistrés s'il y en avait
+  if (DK && !DK.id && !dkDirty()) { DK = JSON.parse(JSON.stringify(editing ? { ...editing, id: nid } : deck)); if (!DK.sideboard) DK.sideboard = {}; DKSNAP = dkSig(deck); }
+  if (!$("deckView").hidden) dkRender(); else if (!$("menu").hidden) menuRender(MENUV);
+  toast("Deck restauré, avec ses versions.");
+  return true;
 }
 const blankDeck = () => ({ id: "", name: "", legend: "", champion: "", main: {}, sideboard: {}, runes: {}, battlefields: [] });
 const MAINT = c => c && !["Legend", "Battlefield", "Rune"].includes(c.t);   // cartes valides pour le Main Deck (et le sideboard)
 
 async function openDecks() {
   await loadCatalog();
+  dkResume();
   if (!DK) { const k = store.get("rbt-dk"); DK = k && MYDECKS[k] ? JSON.parse(JSON.stringify(MYDECKS[k])) : blankDeck(); dkMark(); }
   if (!DK.sideboard) DK.sideboard = {};   // decks enregistrés avant le sideboard
   $("deckView").hidden = false; document.body.classList.add("dkopen");
@@ -3827,6 +3968,7 @@ function dkVerdict() {
 function dkRender() {
   const V_ = $("deckView");
   if (V_.hidden) return;
+  dkDraftSync();
   Z.hidden = true;
   const sc = V_.querySelector(".dkcat"), st0 = sc ? sc.scrollTop : 0, sd = V_.querySelector(".dkdeck"), st1 = sd ? sd.scrollTop : 0;
   { const x = toEngine(DK), e = checkCached(x);   // pas encore vérifié : on garde l'ancien verdict et on redessine au retour
@@ -3862,7 +4004,7 @@ function dkRender() {
         <input id="dkName" placeholder="Nom du deck" value="${esc(DK.name)}">
         <div class="dkst ${ok ? "ok" : "ko"}">${ok ? "Deck jouable ✓" : "Pas encore jouable"}</div>
         <ul class="dkerr"${DKERR.length ? "" : " hidden"}>${DKERR.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
-        ${dkNeekoHTML()}
+        ${dkNoteHTML()}${dkNeekoHTML()}
         <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button><button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
         <div class="dkvw" role="group" aria-label="Affichage du deck"><button id="dkVList" aria-pressed="${DKV === "list"}">Liste</button><button id="dkVImg" aria-pressed="${DKV === "img"}">Images</button><button id="dkVStat" aria-pressed="${DKV === "stats"}">Stats</button>${DKV === "img" ? `<button id="dkCatT" aria-pressed="${!DKCAT}">${DKCAT ? "Masquer le catalogue" : "Afficher le catalogue"}</button>` : ""}${DKV === "list" ? `<select id="dkGrp" aria-label="Grouper le deck">${[["type", "Groupes : type"], ["e", "Groupes : énergie"], ["dom", "Groupes : domaine"]].map(([v, l]) => `<option value="${v}"${DKG === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
         <div class="dklist">${DKV === "img" ? dkVisual() : DKV === "stats" ? dkStats() : dkList()}</div>
@@ -3889,7 +4031,8 @@ function dkRender() {
   if ($("dkGrp")) $("dkGrp").onchange = e => { DKG = e.target.value; store.set("rbt-dkgroup", DKG); dkRender(); };
   $("dkMine").onchange = e => { DKF.mine = e.target.checked; dkRender(); };
   $("dkOnly").onchange = e => { DKF.only = e.target.checked; dkRender(); };
-  $("dkName").oninput = e => { DK.name = e.target.value; const u = $("dkUns"); if (u) u.hidden = !dkDirty(); };
+  if ($("dkDrop")) $("dkDrop").onclick = dkDiscard;
+  $("dkName").oninput = e => { DK.name = e.target.value; dkDraftSync(); const u = $("dkUns"); if (u) u.hidden = !dkDirty(); };
   $("dkToMain").onclick = () => { DKF.to = "main"; dkRender(); };
   $("dkToSide").onclick = () => { DKF.to = "side"; dkRender(); };
   if ($("dkMore")) $("dkMore").onclick = () => { DKF.lim += 120; dkRender(); };
@@ -4134,7 +4277,7 @@ function mydecksHTML(back) {
   const ds = Object.values(MYDECKS).sort((a, b) => (by === "date" ? String(b.updated || "").localeCompare(String(a.updated || "")) : 0) || a.name.localeCompare(b.name));
   return `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? `<div class="mdbar"><label>Trier <select id="mdSort"><option value="date"${by === "date" ? " selected" : ""}>par date de modification</option><option value="name"${by === "name" ? " selected" : ""}>par nom</option></select></label></div>` + ds.map(d => { const ok = deckOK(d); return `<div class="mcard row" data-deck="${esc(d.id)}"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}${d.updated ? " · " + esc(fmtDate(d.updated)) : ""}</div>${banTag(deckBans(d))}</div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
     : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Nouvelle partie ».</div>`)
-    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="deck">Créer un deck</button></div></div></div>`;
+    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button><button data-m="deck">Créer un deck</button></div></div></div>`;
 }
 async function deckDup(id) {
   const src = MYDECKS[id]; if (!src) return;
@@ -4142,6 +4285,7 @@ async function deckDup(id) {
   let name = base + " (copie)", i = 2;
   while (MYDECKS[slug(name)]) name = `${base} (copie ${i++})`;
   const d = { ...JSON.parse(JSON.stringify(src)), id: slug(name), name, updated: new Date().toISOString() };
+  delete d.aka;   // les parties des anciens noms restent à l'original
   MYDECKS[d.id] = d; persist();
   let kept = false; try { kept = !!JSON.parse(store.get("rbt-decks"))[d.id]; } catch (e) {}
   if (!kept) { delete MYDECKS[d.id]; return toast("Copie NON enregistrée : le stockage du navigateur refuse l'écriture.", "flash"); }
@@ -4969,7 +5113,7 @@ function bilanRow(r, label) {
 }
 async function bilanLoad() {
   const box = $("bilBox"); if (!box) return;
-  const gs0 = await fetchGames();
+  let gs0 = await fetchGames(); if (gs0) gs0 = withSummaries(gs0);
   if (MENUV !== "bilan" || !$("bilBox")) return;
   if (!gs0) { box.innerHTML = `<div class="mcard warn">Lecture des parties impossible pour l'instant.</div>`; return; }
   const k = trainKey(), fin = gs0.filter(g => g.result && !g.duel && g.kind !== "duel" && !g.imp);
@@ -5074,7 +5218,7 @@ document.addEventListener("click", e => {
 // type. Un coup n'est dit moins bon que si l'écart dépasse PZ_OK et 2 erreurs types ; sinon on ne sait pas les départager.
 const PZ_KEY = "rbt-puz", PZ_MIN = 3, PZ_OK = 2, PZ_REP = 8, PZ_CAP = 100;   // PZ_CAP : valeur donnée à « perd la partie »
 function pzStore() { try { return JSON.parse(store.get(PZ_KEY) || "{}") || {}; } catch (e) { return {}; } }
-function pzSave(all) { store.set(PZ_KEY, JSON.stringify(all)); }
+function pzSave(all) { return stSet(PZ_KEY, JSON.stringify(all)); }
 const pzLive = () => !!(RP && RP.pz && RP.pz.ans === null && RP.k === RP.pz.k);
 const gapNum = x => x.lose || typeof x.gap !== "number" ? -1000 : x.gap;
 // « -12,4 ± 1,8 » (moyenne ± erreur type), ou « perd la partie » quand la majorité des calculs le disent
@@ -5142,8 +5286,8 @@ async function pzScan(g) {
   if (err && !seen) { toast("Analyse impossible : " + err, "flash"); return; }
   const all = pzStore(), old = all[g.id] || {};
   all[g.id] = { at: new Date().toISOString(), n: seen, total: n, part: stop || !!err || (desync !== null && desync !== undefined), names: g.names || null, date: g.updated || g.started || "", items, done: old.done || {} };
-  pzSave(all);
-  toast(items.length ? `Exercices trouvés : ${items.length}.` : "Aucun écart net d'au moins 3 dans cette partie.");
+  if (!pzSave(all)) toast("Stockage plein : les exercices ne sont pas enregistrés.");
+  else toast(items.length ? `Exercices trouvés : ${items.length}.` : "Aucun écart net d'au moins 3 dans cette partie.");
   if (MENUV === "puz" && !$("menu").hidden) pzLoad();
 }
 async function pzLoad() {
@@ -5695,7 +5839,7 @@ function gameWith(g, k) {
   if (!g || g.duel || g.kind === "duel" || !g.mine) return false;
   if (!k.startsWith("my:")) return g.mine === k;
   const d = MYDECKS[k.slice(3)]; if (!d || g.mine[0] !== "{") return false;
-  try { const x = JSON.parse(g.mine); return x.name === d.name && x.legend === d.legend; } catch (e) { return false; }
+  try { const x = JSON.parse(g.mine); return (x.name === d.name || (d.aka || []).includes(x.name)) && x.legend === d.legend; } catch (e) { return false; }
 }
 function dashDeckHTML(dis) {
   const k = trainKey();
@@ -5726,7 +5870,7 @@ async function dashGames() {
   $("dLast").innerHTML = dashLastHTML(inGame, READY ? "" : " disabled", gs || []);
   const k = trainKey(), bil = $("dBil");
   if (!k || !bil || !gs) return;
-  const mine = gs.filter(g => g.result && !g.imp && gameWith(g, k)), w = mine.filter(g => g.result.winner === 0).length, l = mine.filter(g => g.result.winner === 1).length;
+  const mine = withSummaries(gs).filter(g => g.result && !g.imp && gameWith(g, k)), w = mine.filter(g => g.result.winner === 0).length, l = mine.filter(g => g.result.winner === 1).length;
   bil.textContent = mine.length ? `Bilan avec ce deck : ${w} victoire${w > 1 ? "s" : ""}, ${l} défaite${l > 1 ? "s" : ""} (${mine.length} partie${mine.length > 1 ? "s" : ""} finie${mine.length > 1 ? "s" : ""})` : "Pas encore de partie finie avec ce deck.";
 }
 // Choix du deck d'entraînement : la grille des légendes, puis les listes de la légende touchée (tes decks, puis les
@@ -5767,7 +5911,7 @@ function menuRender(view) {
       ${item("new", "⚔", "Nouvelle partie", "Contre l'IA : choisis les deux decks et le niveau.")}
       ${DU && DU.st ? item("duel", "⇄", "Retour au duel", "Room " + DU.code + " contre " + (DU.names[OPP()] || "ton ami") + ".", "hot") : item("friend", "⇄", "Jouer avec un ami", "Duel en ligne avec un code de room.")}
       ${item("learn", "★", "Apprendre à jouer", "Tutoriel : une partie guidée en 6 défis.")}
-      ${item("deck", "✎", "Éditeur de deck", "Cartes, runes, battlefields, import et export.")}
+      ${item("deck", "✎", "Éditeur de deck", dkDraft() ? "● Un brouillon non enregistré t'attend." : "Cartes, runes, battlefields, import et export.")}
       ${item("mydecks", "▤", "Mes decks", "Modifier ou jouer directement.")}
       ${item("games", "◷", "Mes parties", "Revois-les coup par coup.")}
       ${item("bilan", "▥", "Bilan", "Tes résultats par adversaire, par niveau, selon qui commence.")}
@@ -5776,6 +5920,7 @@ function menuRender(view) {
       ${item("puzzles", "◇", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.")}
       ${item("plans", "❖", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.")}
       ${item("help", "?", "Aide", "Règles de la table.")}
+      ${item("save", "⛁", "Sauvegarde", "Tout garder dans un fichier, ou le restaurer.")}
       ${item("preuve", "✓", "Ce que vérifie le moteur", "Cartes jouées ou bloquées, tests, parties de référence : chiffres produits par le moteur.")}
       </div></div>`;
   } else if (MENUV === "pick") {
@@ -5796,6 +5941,8 @@ function menuRender(view) {
       <li><b>Donne.</b> Même numéro de donne = même partie. Laisse vide pour une donne au hasard.</li></ol></div></div>`;
   } else if (MENUV === "mydecks") {
     h = mydecksHTML(back);
+  } else if (MENUV === "save") {
+    h = bkHTML(back);
   } else if (MENUV === "friend") {
     h = friendHTML(back);
   } else if (MENUV === "games") {
@@ -5812,6 +5959,7 @@ function menuRender(view) {
   if (MENUV === "games") loadGames();
   if (MENUV === "bilan") bilanLoad();
   if (MENUV === "puz") pzLoad();
+  if (MENUV === "save") bkWire();
   if (MENUV === "friend") friendWire();
   if ($("mdSort")) $("mdSort").onchange = e => { store.set("rbt-decksort", e.target.value); menuRender("mydecks"); };
 }
@@ -5831,6 +5979,8 @@ async function loadGames() {
   const local = fetchGames.local;
   if (MENUV !== "games" || !$("gamesBox")) return;
   gs.sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")));
+  const shown = new Set(gs.map(g => g.id)), oldN = Object.keys(localBilan()).filter(id => !shown.has(id)).length;
+  const limit = local && (oldN || gs.length >= 50) ? `<div class="mcard small" id="gamesLimit"><span>Seules les ${LOCAL_MAX} parties les plus récentes gardent leur détail (Revoir). Télécharge celles que tu veux conserver.</span>${oldN ? ` <span>Parties plus anciennes, résultat seul (il compte dans le Bilan) : ${oldN}.</span>` : ""}</div>` : "";
   const html = gs.length ? gs.slice(0, 60).map(g => { const r = g.result, n = g.names || ["Toi", "IA"];
     const me = g.duel ? g.duel.me : 0, pts = r && r.pts ? [r.pts[me], r.pts[1 - me]] : [];
     const res = r ? (r.winner === me ? "Victoire" : r.winner === 1 - me ? "Défaite" : "Nulle") + " " + pts.join("-") : "en cours";
@@ -5843,10 +5993,222 @@ async function loadGames() {
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
     <div class="small">Choisis un fichier de partie (.json, bouton ⤓), ou dépose-le ici : la partie s'ajoute à la liste avec la mention « importée » et se revoit comme les autres. Elle ne compte pas dans ton bilan.</div></div>
     <button id="bImpGames">Ouvrir un fichier</button><input type="file" id="fImpGames" accept=".json,application/json" hidden></div>`;
-  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + html}</div>`;
+  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + limit + html}</div>`;
   const dl = $("bDlGames"); if (dl) dl.addEventListener("click", () => downloadGames(window.__GAMES || []));
   $("bImpGames").addEventListener("click", () => $("fImpGames").click());
   $("fImpGames").addEventListener("change", e => { if (e.target.files[0]) importGames(e.target.files[0]); });
+}
+// ------------------------------------------------------------ sauvegarde complète (menu « Sauvegarde », 2026-12-21)
+// Un fichier : toutes les clés rbt-* du navigateur (dans claude.ai, plus les decks et parties de la base). Exclu : l'état
+// du duel en cours (rbt-duel, rbt-duel-mid), lié à une connexion ouverte. Les réglages propres à l'appareil (taille des
+// cartes, son, écran allumé, affichage) sont gardés dans le fichier mais ne remplacent jamais un réglage déjà choisi ici.
+// Restaurer = fusion : rien de ce qui est sur l'appareil n'est écrasé ni effacé. Le fichier est une donnée non sûre :
+// sa forme est vérifiée et « < » est neutralisé dans tous ses textes (aucun HTML ne peut entrer dans la page).
+const BK_SKIP = ["rbt-duel", "rbt-duel-mid"], BK_OWN = ["rbt-decks", "rbt-dkhist", "rbt-games", "rbt-bilan", "rbt-puz", "rbt-draft"];
+const bkClean = x => typeof x === "string" ? x.replace(/</g, "‹") : Array.isArray(x) ? x.map(bkClean)
+  : isObj(x) ? Object.fromEntries(Object.entries(x).filter(([k]) => !["__proto__", "constructor", "prototype"].includes(k)).map(([k, v]) => [bkClean(k), bkClean(v)])) : x;
+function bkHTML(back) {
+  return `<div class="menuin msub">${back}<h2>Sauvegarde</h2>
+    <div class="mcard row"><div class="grow"><div class="t">Tout sauvegarder</div><div class="small">Un seul fichier : decks et leurs versions, brouillon, parties, résultats anciens, exercices et réglages. Garde-le hors du navigateur.</div></div><button class="go" id="bBkSave">Télécharger la sauvegarde</button></div>
+    <div class="mcard row"><div class="grow"><div class="t">Restaurer une sauvegarde</div><div class="small">Tu vois d'abord ce que le fichier contient. Tout est ajouté à ce qui est déjà là : rien n'est écrasé ni effacé.</div></div><button id="bBkOpen">Choisir un fichier</button><input type="file" id="fBk" accept=".json,application/json" hidden></div></div>`;
+}
+function bkWire() {
+  $("bBkSave").onclick = bkDownload;
+  $("bBkOpen").onclick = () => $("fBk").click();
+  $("fBk").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) bkOpen(f); };
+}
+async function bkData() {
+  if (REC && recT) recSave(true, false);
+  const data = {};
+  for (const k of Object.keys(localStorage)) if (k.startsWith("rbt-") && !BK_SKIP.includes(k)) data[k] = localStorage.getItem(k);
+  if (await dbh()) {   // claude.ai : les decks et les parties sont aussi dans la base
+    await loadCatalog();
+    const gs = await fetchGames(); if (!gs) throw new Error("base illisible");
+    data["rbt-decks"] = JSON.stringify({ ...jsonObj(data["rbt-decks"]), ...MYDECKS });
+    data["rbt-games"] = JSON.stringify({ ...jsonObj(data["rbt-games"]), ...Object.fromEntries(gs.map(g => [g.id, g])) });
+  }
+  return { app: "riftbound-lab", kind: "sauvegarde", version: 1, date: new Date().toISOString(), data };
+}
+async function bkDownload() {
+  let o;
+  try { o = await bkData(); } catch (e) { toast("Sauvegarde impossible : lecture des données refusée."); return; }
+  downloadGames(o, "sauvegarde-riftbound-" + o.date.slice(0, 16).replace(/[:T]/g, "-"));
+  toast("Sauvegarde prête : vérifie tes téléchargements.");
+}
+// fichier → { date, data } avec les parties connues déjà lues ; lève une erreur au message clair
+function bkParse(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw new Error("Fichier illisible : ce n'est pas une sauvegarde. Rien n'est modifié."); }
+  if (!isObj(o) || o.app !== "riftbound-lab" || o.kind !== "sauvegarde" || !isObj(o.data)) throw new Error("Ce fichier n'est pas une sauvegarde de la table. Rien n'est modifié.");
+  if (o.version !== 1) throw new Error("Sauvegarde faite par une version plus récente de la table : recharge la page. Rien n'est modifié.");
+  const bad = () => { throw new Error("Sauvegarde abîmée. Rien n'est modifié."); };
+  const data = {};
+  for (const [k, v] of Object.entries(o.data)) {
+    if (!/^rbt-[\w-]{1,40}$/.test(k) || typeof v !== "string") bad();
+    if (BK_SKIP.includes(k)) continue;
+    let j; try { j = JSON.parse(v); } catch (e) { if (BK_OWN.includes(k)) bad(); data[k] = bkClean(v); continue; }
+    if (BK_OWN.includes(k) && !isObj(j)) bad();
+    data[k] = isObj(j) || Array.isArray(j) ? JSON.stringify(bkClean(j)) : bkClean(v);
+  }
+  return { date: String(o.date || ""), data };
+}
+// deck lu dans un fichier : forme garantie, champs inconnus gardés
+function bkDeck(x) {
+  if (!isObj(x) || !isObj(x.main)) return null;
+  const counts = o => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([, q]) => Number.isInteger(q) && q > 0 && q <= 60));
+  const str = v => typeof v === "string" ? v : "";
+  const d = { ...x, name: (str(x.name) || "Mon deck").slice(0, 60), legend: str(x.legend), champion: str(x.champion), main: counts(x.main), sideboard: counts(x.sideboard), runes: counts(x.runes),
+    battlefields: (Array.isArray(x.battlefields) ? x.battlefields : []).filter(n => typeof n === "string").slice(0, 3) };
+  if (x.xlegends !== undefined) d.xlegends = (Array.isArray(x.xlegends) ? x.xlegends : []).filter(n => typeof n === "string").slice(0, 3);
+  if (x.aka !== undefined) d.aka = (Array.isArray(x.aka) ? x.aka : []).filter(n => typeof n === "string").slice(-20);
+  d.id = /^[a-z0-9-]{1,60}$/.test(str(x.id)) ? x.id : slug(d.name);
+  return d;
+}
+function bkGame(id, g) {
+  const num = v => typeof v === "number" && isFinite(v), opt = (v, f) => v === undefined || v === null || f(v);
+  return /^[\w.-]{1,80}$/.test(id) && isObj(g) && g.id === id
+    && opt(g.result, r => isObj(r) && opt(r.winner, num) && opt(r.turn, num) && opt(r.pts, p => Array.isArray(p) && p.every(num)))
+    && opt(g.names, n => Array.isArray(n) && n.every(x => typeof x === "string")) && opt(g.moves, Array.isArray)
+    && opt(g.seed, s => num(s) || typeof s === "string") && opt(g.level, v => num(+v)) && opt(g.mine, v => typeof v === "string");
+}
+// Ce que deviendrait chaque clé après fusion (rien n'est écrit ici), et les comptes pour l'aperçu.
+async function bkPlan(data) {
+  await loadCatalog();
+  const db = await dbh(), out = {}, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const st = { add: 0, both: 0, same: 0, vers: 0, cut: 0, games: 0, sum: 0, puz: 0, prune: 0, other: 0, kept: 0, bad: 0 };
+  const part = k => jsonObj(data[k]);
+  // decks : même nom mais contenu différent → les deux sont gardés
+  const decks = { ...jsonObj(store.get("rbt-decks")), ...MYDECKS }, idMap = {}, newDecks = [];
+  const body = d => dkhSig(dkhBody(bkClean(d))), isCopyName = (n, of) => n === of || n.startsWith(of + " (sauvegarde");
+  for (const raw of Object.values(part("rbt-decks"))) {
+    const d = bkDeck(raw); if (!d) { st.bad++; continue; }
+    const src = d.id, mine = has(decks, src) ? decks[src] : null;
+    if (mine && bkClean(mine.name) === d.name && body(mine) === body(d)) { idMap[src] = src; st.same++; continue; }
+    if (mine) {
+      const twin = Object.values(decks).find(x => isCopyName(bkClean(x.name), d.name) && body(x) === body(d));   // déjà restauré
+      if (twin) { idMap[src] = twin.id; st.same++; continue; }
+      const free = n => !has(decks, slug(n)) && !Object.values(decks).some(x => x.name === n);
+      let name = `${d.name.slice(0, 40)} (sauvegarde)`; for (let i = 2; !free(name); i++) name = `${d.name.slice(0, 40)} (sauvegarde ${i})`;
+      d.name = name; d.id = slug(name); delete d.aka; st.both++;
+    } else st.add++;
+    idMap[src] = d.id; decks[d.id] = d; newDecks.push(d.id);
+  }
+  if (newDecks.length) out["rbt-decks"] = JSON.stringify(decks);
+  // versions : réunies, la version enregistrée actuelle reste en tête, DKH_MAX au plus
+  const hist = dkhAll(); let hchg = false;
+  for (const [fid, list] of Object.entries(part("rbt-dkhist"))) {
+    const id = has(idMap, fid) ? idMap[fid] : fid; if (!has(decks, id) || !Array.isArray(list)) continue;
+    const cur = hist[id] || [], sig = v => v.t + dkhSig(v.d), seen = new Set(cur.map(sig)), more = [];
+    for (const v of list) { const d = isObj(v) && typeof v.t === "string" && bkDeck(v.d); if (!d) continue;
+      const e = { t: v.t, d: dkhBody(d) }; if (!seen.has(sig(e))) { seen.add(sig(e)); more.push(e); } }
+    if (!more.length) continue;
+    const head = cur.slice(0, 1), all = head.concat(cur.slice(head.length).concat(more).sort((a, b) => b.t.localeCompare(a.t)));
+    hist[id] = all.slice(0, DKH_MAX); hchg = true; st.cut += Math.max(0, all.length - DKH_MAX); st.vers += more.filter(v => hist[id].includes(v)).length;
+  }
+  if (hchg) out["rbt-dkhist"] = JSON.stringify(hist);
+  // parties (réunies par identifiant : la plus avancée gagne) et résultats anciens
+  const cur = db ? Object.fromEntries(((await fetchGames()) || []).map(g => [g.id, g])) : localGames(), games = { ...cur }, bilan = localBilan(), newGames = [];
+  const rank = g => `${g.result ? 1 : 0}${g.imp ? 0 : 1}${g.updated || ""}`;
+  for (const [id, g] of Object.entries(part("rbt-games"))) {
+    if (!bkGame(id, g)) { st.bad++; continue; }
+    if (has(games, id) && !(rank(g) > rank(games[id]))) continue;
+    if (!has(games, id) && !has(bilan, id)) st.games++;
+    games[id] = g; newGames.push(id);
+  }
+  for (const [id, g] of Object.entries(part("rbt-bilan"))) {
+    if (!bkGame(id, g) || !g.result) { st.bad++; continue; }
+    if (!has(bilan, id)) { bilan[id] = g; if (!has(games, id)) st.sum++; }
+  }
+  if (!db) {
+    st.prune = pruneGames(games, bilan);
+    const got = newGames.filter(id => has(games, id)), lost = Object.keys(cur).filter(id => !has(games, id));
+    if (got.length || lost.length) out["rbt-games"] = JSON.stringify(games); else st.prune = 0;   // une partie déjà réduite à son résultat le reste
+  }
+  if (JSON.stringify(bilan) !== JSON.stringify(localBilan())) out["rbt-bilan"] = JSON.stringify(bilan);
+  // exercices : réunis par partie puis par décision ; ce qui est ici gagne
+  const puz = pzStore(); let pchg = false;
+  for (const [gid, s] of Object.entries(part("rbt-puz"))) {
+    if (!isObj(s) || !Array.isArray(s.items)) { st.bad++; continue; }
+    const num = v => typeof v === "number" ? v : null;
+    const items = s.items.filter(it => isObj(it) && Number.isInteger(it.k)).map(it => ({ ...it, gap: num(it.gap) || 0, se: num(it.se), t: num(it.t) }));
+    const mine = has(puz, gid) ? puz[gid] : null, got = new Set(((mine && mine.items) || []).map(it => it.k)), more = items.filter(it => !got.has(it.k));
+    const done = { ...(isObj(s.done) ? s.done : {}), ...((mine && mine.done) || {}) };
+    const next = mine ? { ...mine, items: [...(mine.items || []), ...more], done } : { ...s, n: num(s.n) || 0, total: num(s.total) || 0, items, done };
+    if (JSON.stringify(next) !== JSON.stringify(mine)) { puz[gid] = next; pchg = true; st.puz += more.length; }
+  }
+  if (pchg) out["rbt-puz"] = JSON.stringify(puz);
+  // brouillon : seulement s'il n'y en a pas déjà un ici
+  if (data["rbt-draft"] && !dkDraft() && !dkDirty()) {
+    const o = part("rbt-draft"), d = bkDeck(o.d);
+    if (d) { if (has(idMap, d.id) && idMap[d.id] !== d.id) { d.name = decks[idMap[d.id]].name; d.id = idMap[d.id]; }
+      if (!isObj(o.d) || !o.d.id) d.id = "";
+      if (!(d.id && has(decks, d.id) && dkSig(decks[d.id]) === dkSig(d))) out["rbt-draft"] = JSON.stringify({ t: String(o.t || ""), d }); }
+  }
+  // autres clés (réglages, et ce que de nouvelles fonctions ajouteront) : ajoutées si absentes ; les objets et les listes
+  // sont complétés, sans jamais changer une valeur présente ici
+  const fill = (mine, got) => { for (const [k, v] of Object.entries(got)) { const key = has(idMap, k) ? idMap[k] : k;
+    if (!has(mine, key)) mine[key] = v; else if (isObj(mine[key]) && isObj(v)) fill(mine[key], v); else if (JSON.stringify(mine[key]) !== JSON.stringify(v)) st.kept++; } return mine; };
+  for (let [k, v] of Object.entries(data)) {
+    if (BK_OWN.includes(k)) continue;
+    if (v.startsWith("my:") && has(idMap, v.slice(3))) v = "my:" + idMap[v.slice(3)];
+    else if (k === "rbt-dk" && has(idMap, v)) v = idMap[v];
+    let j = null; try { j = JSON.parse(v); } catch (e) {}
+    const here = store.get(k);
+    let next = null;
+    if (here === null) next = isObj(j) ? JSON.stringify(fill({}, j)) : v;
+    else if (here !== v) {
+      let h = null; try { h = JSON.parse(here); } catch (e) {}
+      if (isObj(h) && isObj(j)) next = JSON.stringify(fill(h, j));
+      else if (Array.isArray(h) && Array.isArray(j)) { const seen = new Set(h.map(x => JSON.stringify(x))); next = JSON.stringify(h.concat(j.filter(x => !seen.has(JSON.stringify(x))))); }
+    }
+    if (next !== null && next !== here) { out[k] = next; st.other++; }
+  }
+  return { out, st, decks, newDecks, games, newGames, db };
+}
+// tout ou rien : si une écriture échoue (stockage plein), les valeurs d'avant sont remises
+function bkWrite(out) {
+  const before = [];
+  try { for (const [k, v] of Object.entries(out)) { before.push([k, localStorage.getItem(k)]); localStorage.setItem(k, v); } return true; }
+  catch (e) {
+    for (const [k] of before) { try { localStorage.removeItem(k); } catch (x) {} }
+    for (const [k, v] of before) if (v !== null) stSet(k, v);
+    return false;
+  }
+}
+async function bkOpen(file) {
+  let b, p;
+  try {
+    if (file.size > 40e6) throw new Error("Fichier trop gros pour une sauvegarde. Rien n'est modifié.");
+    b = bkParse(await file.text()); p = await bkPlan(b.data);
+  } catch (e) { toast(""); openModal(`<h3>Restaurer une sauvegarde</h3><div class="small" id="bkErr">${esc(/Rien n'est modifié\.$/.test(e.message) ? e.message : "Sauvegarde abîmée. Rien n'est modifié.")}</div>`); return; }
+  const s = p.st, total = k => Object.keys(jsonObj(b.data[k])).length;
+  const lines = [
+    `Dans le fichier, decks : ${total("rbt-decks")}, parties : ${total("rbt-games")}, résultats anciens : ${total("rbt-bilan")}.`,
+    s.add && `Decks ajoutés : ${s.add}`, s.both && `Decks différents sous un nom déjà pris, gardés tous les deux avec « (sauvegarde) » : ${s.both}`, s.same && `Decks déjà présents : ${s.same}`,
+    s.vers && `Versions de deck ajoutées : ${s.vers}`, s.cut && `Versions les plus anciennes non gardées (${DKH_MAX} par deck au plus) : ${s.cut}`,
+    s.games && `Parties ajoutées : ${s.games}`, s.sum && `Résultats anciens ajoutés au Bilan : ${s.sum}`, s.puz && `Exercices ajoutés : ${s.puz}`,
+    s.prune && `Parties au-delà des ${LOCAL_MAX} plus récentes, gardées comme résultat seul (sans Revoir) : ${s.prune}`,
+    s.kept && `Éléments différents ici et dans le fichier, ceux d'ici sont gardés : ${s.kept}`, s.bad && `Entrées illisibles ignorées : ${s.bad}`].filter(Boolean);
+  const none = !Object.keys(p.out).length && !(p.db && (p.newDecks.length || p.newGames.length));
+  toast("");
+  openModal(`<h3>Restaurer une sauvegarde</h3><div class="small" id="bkDate">Sauvegarde du ${esc(fmtDate(b.date))}</div><ul class="bklist" id="bkList">${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+    ${none ? `<div class="small" id="bkNone">Tout est déjà là : rien à ajouter.</div>` : `<div class="small">Rien de ce qui est sur cet appareil n'est écrasé ni effacé.</div><div class="big"><button class="main" id="bkGo">Restaurer</button><button id="bkNo">Annuler</button></div>`}`);
+  if (none) return;
+  $("bkNo").onclick = () => closeModal();
+  $("bkGo").onclick = async () => {
+    $("bkGo").disabled = true;
+    const q = await bkPlan(b.data);   // recalculé : une partie a pu être enregistrée entre-temps
+    closeModal();
+    if (!bkWrite(q.out)) { toast("Stockage plein : la sauvegarde n'est pas restaurée, rien n'est modifié."); return; }
+    let lost = 0;
+    Object.assign(MYDECKS, q.decks);
+    if (q.db) for (const [col, ids, src] of [["decks", q.newDecks, q.decks], ["games", q.newGames, q.games]])
+      for (const id of ids) { try { await q.db.collection(col).doc(id).set(src[id]); } catch (e) { lost++; } }
+    for (const id of q.newDecks) await checkAsync(toEngine(MYDECKS[id]));
+    if (!dkDirty()) DK = null;   // l'éditeur relira le deck (ou le brouillon restauré)
+    menuRender("save");
+    toast(lost ? `Restauration incomplète : ${lost} éléments n'ont pas pu être écrits dans la base claude.ai.` : "Sauvegarde restaurée.");
+  };
 }
 // Rouvrir une partie téléchargée (comme Rift Atlas : « drop a downloaded replay file on History ») : le fichier est celui
 // de downloadGames (une partie ou une liste). Une partie importée porte imp: 1 : listée, revue, jamais comptée dans le
@@ -5855,6 +6217,7 @@ async function importGames(file) {
   let gs;
   try { gs = JSON.parse(await file.text()); } catch (e) { toast("Fichier illisible : ce n'est pas un fichier de partie.", "flash"); return; }
   if (!Array.isArray(gs)) gs = [gs];
+  if (gs[0] && gs[0].kind === "sauvegarde") { toast("C'est une sauvegarde complète : menu « Sauvegarde », puis « Restaurer »."); return; }
   const ok = gs.filter(g => g && typeof g === "object" && /^[\w.-]{1,80}$/.test(String(g.id || "")) && Array.isArray(g.moves) && g.seed !== undefined && g.seed !== null && !g.duel && g.kind !== "duel");
   if (!ok.length) { toast("Aucune partie rejouable dans ce fichier.", "flash"); return; }
   const have = new Set(((await fetchGames()) || []).map(g => g.id)), add = ok.filter(g => !have.has(g.id)).slice(0, 60), db = await dbh();
@@ -5890,7 +6253,11 @@ $("menu").addEventListener("click", async e => {
   if (t.dataset.pleg) { if (t.classList.contains("off")) return; PICKLG = t.dataset.pleg; menuRender("pick"); const l = $("menu").querySelector(".pick h3"); if (l) l.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
   if (t.dataset.pick) { store.set("rbt-train", t.dataset.pick); menuRender("main"); return; }
   if (t.dataset.rp) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.rp); if (g) startReplay(g); return; }
-  if (t.dataset.edit) { DK = JSON.parse(JSON.stringify(MYDECKS[t.dataset.edit])); if (!DK.sideboard) DK.sideboard = {}; dkMark(); hideMenu(); await openDecks(); return; }
+  if (t.dataset.edit) { await loadCatalog(); dkResume();
+    if (!(DK && DK.id === t.dataset.edit && dkDirty())) {   // le même deck en cours de modification : on le reprend tel quel
+      if (!dkLose()) return;
+      DK = JSON.parse(JSON.stringify(MYDECKS[t.dataset.edit])); if (!DK.sideboard) DK.sideboard = {}; dkMark(); }
+    hideMenu(); await openDecks(); return; }
   if (t.dataset.play) { store.set("rbt-mine", "my:" + t.dataset.play); hideMenu(); setupForm(); return; }
   const m = t.dataset.m;
   if (m === "new") { if (RP) await exitReplay(); hideMenu(); setupForm(); }

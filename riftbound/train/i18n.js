@@ -768,6 +768,43 @@
     ["envoi impossible : ${}", "can't send: ${}"], ["reçu « ${} »", "received \"${}\""], ["erreur : ${}", "error: ${}"],
     ["réseau direct (ICE) : ${}", "direct network (ICE): ${}"], ["canal direct toujours fermé après 20 s", "direct channel still closed after 20 s"]);
 
+  // ---------------------------------------------------------------- données : brouillon, suppression, sauvegarde, stockage (2026-12-21)
+  D.push(["Plus de 60 parties : le détail de la plus ancienne n'est plus gardé (son résultat reste dans le Bilan).", "More than 60 games: the oldest one's details are no longer kept (its result stays in the Record)."],
+    ["Stockage plein : cette partie n'est pas enregistrée.", "Storage full: this game is not saved."],
+    ["Stockage plein : ces changements seront perdus si tu fermes la page.", "Storage full: these changes will be lost if you close the page."],
+    ["Brouillon repris du ${} : ces changements ne sont pas enregistrés.", "Draft from ${} restored: these changes are not saved."], ["Jeter le brouillon", "Discard draft"],
+    ["Jeter ce brouillon ? Les changements non enregistrés seront perdus.", "Discard this draft? Unsaved changes will be lost."], ["Brouillon jeté.", "Draft discarded."],
+    ["● Un brouillon non enregistré t'attend.", "● An unsaved draft is waiting."],
+    ["Le nom a changé", "The name changed"], ["« ${} » devient « ${} ».", "“${}” becomes “${}”."], ["Renommer le deck", "Rename the deck"], ["Garder les deux", "Keep both"], ["Annuler", "Cancel"], ["Rien n'est enregistré.", "Nothing saved."],
+    ["Stockage plein : le deck n'est PAS enregistré. Libère de la place, puis réessaie.", "Storage full: the deck is NOT saved. Free some space, then try again."],
+    ["Deck enregistré dans la base claude.ai, mais pas sur cet appareil (stockage plein).", "Deck saved in the claude.ai database, but not on this device (storage full)."],
+    ["Deck enregistré sur cet appareil, mais pas sa version (stockage plein).", "Deck saved on this device, but not its version (storage full)."],
+    ["Deck enregistré sur cet appareil.", "Deck saved on this device."],
+    ["Deck « ${} » supprimé.", "Deck “${}” deleted."], ["Deck restauré, avec ses versions.", "Deck restored, with its versions."],
+    ["Stockage plein : le deck n'a pas pu être supprimé.", "Storage full: the deck could not be deleted."], ["Stockage plein : le deck n'a pas pu être restauré.", "Storage full: the deck could not be restored."],
+    ["Stockage plein : les exercices ne sont pas enregistrés.", "Storage full: the exercises are not saved."],
+    ["Seules les ${} parties les plus récentes gardent leur détail (Revoir). Télécharge celles que tu veux conserver.", "Only the ${} most recent games keep their details (Replay). Download the ones you want to keep."],
+    ["Parties plus anciennes, résultat seul (il compte dans le Bilan) : ${}.", "Older games, result only (it counts in the Record): ${}."],
+    ["C'est une sauvegarde complète : menu « Sauvegarde », puis « Restaurer ».", "This is a full backup: “Backup” menu, then “Restore”."],
+    ["Sauvegarde", "Backup"], ["Tout garder dans un fichier, ou le restaurer.", "Keep everything in one file, or restore it."], ["Tout sauvegarder", "Back up everything"],
+    ["Un seul fichier : decks et leurs versions, brouillon, parties, résultats anciens, exercices et réglages. Garde-le hors du navigateur.", "A single file: decks and their versions, draft, games, older results, exercises and settings. Keep it outside the browser."],
+    ["Télécharger la sauvegarde", "Download backup"], ["Restaurer une sauvegarde", "Restore a backup"],
+    ["Tu vois d'abord ce que le fichier contient. Tout est ajouté à ce qui est déjà là : rien n'est écrasé ni effacé.", "You first see what the file contains. Everything is added to what is already here: nothing is overwritten or erased."],
+    ["Choisir un fichier", "Choose a file"], ["Sauvegarde impossible : lecture des données refusée.", "Backup failed: the data could not be read."], ["Sauvegarde prête : vérifie tes téléchargements.", "Backup ready: check your downloads."],
+    ["Fichier illisible : ce n'est pas une sauvegarde. Rien n'est modifié.", "Unreadable file: this is not a backup. Nothing is changed."],
+    ["Ce fichier n'est pas une sauvegarde de la table. Rien n'est modifié.", "This file is not a backup of the table. Nothing is changed."],
+    ["Sauvegarde faite par une version plus récente de la table : recharge la page. Rien n'est modifié.", "Backup made by a newer version of the table: reload the page. Nothing is changed."],
+    ["Sauvegarde abîmée. Rien n'est modifié.", "Damaged backup. Nothing is changed."], ["Fichier trop gros pour une sauvegarde. Rien n'est modifié.", "File too large for a backup. Nothing is changed."],
+    ["Sauvegarde du ${}", "Backup from ${}"], ["Dans le fichier, decks : ${}, parties : ${}, résultats anciens : ${}.", "In the file, decks: ${}, games: ${}, older results: ${}."],
+    ["Decks ajoutés : ${}", "Decks added: ${}"], ["Decks différents sous un nom déjà pris, gardés tous les deux avec « (sauvegarde) » : ${}", "Different decks under a name already taken, both kept with “(sauvegarde)”: ${}"],
+    ["Decks déjà présents : ${}", "Decks already here: ${}"], ["Versions de deck ajoutées : ${}", "Deck versions added: ${}"], ["Versions les plus anciennes non gardées (${} par deck au plus) : ${}", "Oldest versions not kept (${} per deck at most): ${}"],
+    ["Parties ajoutées : ${}", "Games added: ${}"], ["Résultats anciens ajoutés au Bilan : ${}", "Older results added to the Record: ${}"], ["Exercices ajoutés : ${}", "Exercises added: ${}"],
+    ["Parties au-delà des ${} plus récentes, gardées comme résultat seul (sans Revoir) : ${}", "Games beyond the ${} most recent, kept as result only (no Replay): ${}"],
+    ["Éléments différents ici et dans le fichier, ceux d'ici sont gardés : ${}", "Items that differ between here and the file, the ones here are kept: ${}"], ["Entrées illisibles ignorées : ${}", "Unreadable entries skipped: ${}"],
+    ["Tout est déjà là : rien à ajouter.", "Everything is already here: nothing to add."], ["Rien de ce qui est sur cet appareil n'est écrasé ni effacé.", "Nothing on this device is overwritten or erased."],
+    ["Restaurer", "Restore"], ["Stockage plein : la sauvegarde n'est pas restaurée, rien n'est modifié.", "Storage full: the backup is not restored, nothing is changed."],
+    ["Restauration incomplète : ${} éléments n'ont pas pu être écrits dans la base claude.ai.", "Incomplete restore: ${} items could not be written to the claude.ai database."], ["Sauvegarde restaurée.", "Backup restored."]);
+
   // ---------------------------------------------------------------- moteur de traduction
   const EX = new Map(), PATS = [];
   const norm = s => s.replace(/\s+/g, " ").trim();

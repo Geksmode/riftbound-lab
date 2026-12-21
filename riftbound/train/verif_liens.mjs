@@ -57,7 +57,7 @@ ok(`lien de deck : ${deckUrl.length} caractères, bouton « Copier le lien »`, 
   // deck modifié dans l'éditeur ouvert, puis un lien arrive : question (refusée ici), le deck en cours reste
   await B.pg.goto(deckUrl); await B.pg.waitForTimeout(800);
   ok("lien reçu pendant une modification : question refusée, le deck en cours reste", await B.ev("DK.name === 'Deck du robot' && Object.keys(DK.main).length === 0"));
-  await B.ev("closeDecks()");
+  await B.ev("closeDecks(); dkMark()");   // modification abandonnée : sinon le lien suivant demande avant de la remplacer (brouillon, 2026-12-21)
   // carte inconnue
   const bad = await B.ev(`packLink({ v: 1, n: "Mauvais", l: DK.legend, m: { "Carte Qui N'Existe Pas": 3 }, s: {}, b: [], r: {} })`);
   await B.pg.goto(BASE + "#deck=" + bad); await B.waitFor("READY && !$('deckView').hidden && DK && DK.name.startsWith('Mauvais')");

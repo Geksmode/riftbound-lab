@@ -229,3 +229,11 @@ details.diag pre { background: var(--night); border: 1px solid var(--trait); col
 /* libellés décalés pour ne pas toucher les équerres des coins */
 .zone > .label { left: 16px !important; }
 .zrow > .zone:nth-child(2) > .res-line { left: 18px !important; }
+
+/* brouillon, annulation de suppression, aperçu d'une sauvegarde */
+.dkdraft { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--brass); border-radius: 10px; font-size: 13px; }
+.dkdraft.ko { border-color: var(--fury); color: var(--fury); }
+.undobar { position: fixed; z-index: 65; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 16px); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; background: #151a3e; border: 1px solid var(--brass); border-radius: 22px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.undobar[hidden] { display: none; }
+.undobar button { min-height: 40px; min-width: 40px; }
+.bklist { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
