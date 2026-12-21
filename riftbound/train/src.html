@@ -1074,6 +1074,39 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .fxf { position: fixed; z-index: 60; pointer-events: none; font: 800 20px/1 var(--f-body, system-ui); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); animation: fxFloat 1.05s ease-out forwards; translate: -50% 0; }
 .fxf.hit { color: #ff5a5a; } .fxf.up { color: #72e2bc; } .fxf.dn { color: #ff8f7e; } .fxf.pt { color: var(--gold, #f3d58a); font-size: 26px; }
 @media (prefers-reduced-motion: reduce) { .fx-in, .fx-draw, .fx-mv, .fx-hit, .fx-pop, .fx-exh, .fx-rdy, .fx-score, .fx-conq, .fx-chin, .fxf { animation: none !important; } .fxf { display: none; } }
+/* tournoi : plans de side, comparaison, plans de jeu, fiche imprimable */
+.banx { color: #ff9d8a; font-style: normal; }
+.splsel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .splsel select { flex: 1 1 200px; min-width: 0; min-height: 40px; }
+.splcols, .cmpcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.splr { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 8px; } .splr .nm { flex: 1; min-width: 0; }
+.splr.on { background: rgba(63,195,163,.15); } .splr.bad { background: rgba(255,120,100,.25); } .splr b { min-width: 14px; text-align: center; }
+.splr button { min-width: 40px; min-height: 36px; }
+#splStat, .splcols { flex-shrink: 0; }
+.splnote { min-height: 70px; flex-shrink: 0; } .splnt { white-space: pre-wrap; }
+.sbplan { flex-shrink: 0; } .sbplan .a, .cmpz .a, #cmpHead .a { color: #72e2bc; } .sbplan .r, .cmpz .r, #cmpHead .r { color: #ff9d8a; }
+.mdbar { display: flex; justify-content: flex-end; } .mdbar select { min-height: 40px; }
+.pdoc { line-height: 1.5; overflow-wrap: anywhere; } .pdoc section { margin-bottom: 18px; } .pdoc p { margin: 6px 0; }
+.pdoc h3, .pdoc h4, .pdoc h5, .pdoc h6 { margin: 12px 0 4px; } .pdoc a { color: #9fd8ff; }
+.pli { display: flex; gap: 6px; margin: 3px 0; } .pli > span { flex: 0 0 auto; } .pli > div { min-width: 0; }
+.ptab { overflow-x: auto; } .ptab table { border-collapse: collapse; font-size: 13px; } .ptab td, .ptab th { border: 1px solid rgba(255,255,255,.18); padding: 3px 7px; text-align: left; }
+.phead { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 10px; } .phead .t { font-weight: 600; }
+.pmk { display: inline-block; font-size: 11px; border: 1px solid rgba(255,221,115,.6); color: #ffdd73; border-radius: 6px; padding: 0 5px; }
+.pmk.old, .pmk.ban { border-color: rgba(255,120,100,.7); color: #ff9d8a; }
+.pold { border-left: 3px solid #ff9d8a; padding: 4px 8px; font-size: 13px; color: #ff9d8a; }
+.fform { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } .fform label { display: flex; flex-direction: column; gap: 2px; } .fform input { min-height: 40px; min-width: 0; }
+.fiche { background: #fff; color: #000; border-radius: 6px; padding: 14px; font-size: 13px; line-height: 1.35; flex-shrink: 0; }
+.fiche h3, .fiche h4 { color: #000 !important; margin: 0 0 4px; padding: 0; } .fiche h4 { display: flex; justify-content: space-between; border-bottom: 1px solid #000; font-size: 13px; }
+.ffields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 6px 0 10px; } .ffields div { border-bottom: 1px solid #888; min-height: 20px; }
+.fwarn { border: 2px solid #000; padding: 4px 8px; margin-bottom: 8px; font-weight: 700; }
+.fcols { columns: 2 220px; column-gap: 18px; } .fsec { break-inside: avoid; margin-bottom: 8px; } .fline { display: flex; gap: 8px; color: #000; } .fline span { min-width: 14px; text-align: right; }
+.ftot { border-top: 2px solid #000; margin-top: 6px; padding-top: 4px; font-weight: 700; }
+#printSheet { display: none; }
+@media print {
+  body.printing { background: #fff !important; height: auto !important; overflow: visible !important; position: static !important; }
+  body.printing > :not(#printSheet) { display: none !important; }
+  body.printing #printSheet { display: block !important; }
+  body.printing .fiche { padding: 0; font-size: 12px; }
+}
 </style>
 
 <div class="shell">
@@ -1355,7 +1388,7 @@ const planTxt = lg => /^LeBlanc/.test(lg || "") ? "le plan Hook tempo" : /^Akali
 // (toi, l'IA). On touche un panneau pour le rendre actif, puis une légende : elle prend son deck par défaut (meilleure liste
 // de tournoi jouable, avec sideboard : train.default_decks), le même en BO1 et en BO3. « ? » = une légende au hasard pour
 // l'IA, tirée au lancement. Une légende sans deck jouable est grisée.
-const presetLabel = (p, lg = true) => (p.player ? `${lg ? (p.deck.legend || "").split(",")[0] + " · " : ""}${p.player}${p.event ? " · " + p.event.replace(/^Riftbound\s+/, "") : ""}${p.place ? " (" + p.place + "e)" : ""}` : p.name) + (p.ban && p.ban.length ? " ⚠" : "");
+const presetLabel = (p, lg = true) => (p.player ? `${lg ? (p.deck.legend || "").split(",")[0] + " · " : ""}${p.player}${p.event ? " · " + p.event.replace(/^Riftbound\s+/, "") : ""}${p.place ? " (" + p.place + "e)" : ""}` : p.name) + (p.ban && p.ban.length ? " ⚠ " + I18N.t("carte bannie") : "");
 // Menu déroulant d'un panneau : seulement les variantes de la légende choisie (tes decks, puis les listes de tournoi,
 // le deck par défaut en tête avec ★).
 function legendOptions(lg, selKey) {
@@ -1492,7 +1525,7 @@ async function start() {
   GEN++; working = true;   // jusqu'au lancement : l'ancien plateau ne se joue plus pendant que le moteur prépare la partie
   try { st = await J(T.match_new(mode, seed === "" ? null : +seed, mine, opp)); }
   catch (err) { working = false; setupForm(String(err.message || err).split("\n").filter(Boolean).slice(-1)[0]); return; }
-  MATCH = { id: Date.now().toString(36) + "-m" + st.seed, mode, st, mine, opp, mk, ok, lvl, deck: engineDeck(mk), sb: {}, cur: null };
+  MATCH = { id: Date.now().toString(36) + "-m" + st.seed, mode, st, mine, opp, mk, ok, lvl, deck: engineDeck(mk), orig: engineDeck(mk), sb: {}, cur: null };
   if (mode === "bo1") {
     // BO1 : battlefields au hasard des deux côtés (485.5) ; « Ton battlefield » reste une option d'entraînement.
     let nx;
@@ -1595,6 +1628,7 @@ function sbRender() {
     ${champs.length > 1 ? `<label class="sbch" for="sbChamp">Chosen Champion (règle 601.1.c.4)<select id="sbChamp">${champs.map(n => `<option${n === SB.champ ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : `<div class="sbch1">Champion : <b>${esc(SB.champ)}</b></div>`}
     ${chg ? `<div class="small sbchx">${esc(d.champion)} va au sideboard ; ${esc(SB.champ)} vient du ${fromMain ? "Main Deck : fais entrer une carte de plus qu'il n'en sort (403.4.c)" : "sideboard"}.</div>` : ""}
     ${SB.err ? `<div class="small flash">${esc(SB.err)}</div>` : ""}
+    ${splSbHTML()}
     <div class="sbcols"><div class="sbcol"><div class="grp">Main Deck<b>${d.main.length - no + ni - (fromMain ? 1 : 0)}/${d.main.length}</b></div>${sortN(main).map(([n, q]) => row(n, q, "out")).join("")}</div>
     <div class="sbcol"><div class="grp">Sideboard<b>${(d.sideboard || []).length - ni + no + (fromMain ? 1 : 0)}/${(d.sideboard || []).length}</b></div>${sortN(side).map(([n, q]) => row(n, q, "inn")).join("") || `<div class="small">Sideboard vide.</div>`}</div>${prev}</div>
     <div class="small rule">Échanges 1 pour 1 entre ton Main Deck et ton sideboard (règle 403.4) : → fait sortir une carte, ← en fait entrer une. Runes, légende et battlefields ne changent pas (403.4.b). Seul ce match est concerné : ton deck enregistré ne change pas (403.8).</div>
@@ -1614,6 +1648,7 @@ function sbRender() {
     o[n] = (o[n] || 0) + (b.dataset.sbp ? 1 : -1); if (o[n] <= 0) delete o[n];
     SB.err = ""; SB.pv = n; const y = $("mbox").scrollTop; sbRender(); $("mbox").scrollTop = y;
   });
+  if ($("sbPlan")) $("sbPlan").onclick = () => splApply();
   if ($("sbChamp")) $("sbChamp").onchange = e => { SB.champ = e.target.value; sbRender(); };
   $("sbKeep").onclick = () => SB.ctx.done(null, "deck gardé");
   $("sbOk").onclick = async () => {
@@ -2705,7 +2740,7 @@ function askHTML() {
     const n = mode.mull.size;
     // « Lire » sous chaque carte : toucher la carte la met de côté, il faut donc un autre geste pour lire son texte
     return `<span class="ft">Mulligan : touche jusqu'à 2 cartes à remettre.</span><div class="mull mm">${a.options.map((c, i) => `<div class="mc"><button data-m="${i}" aria-pressed="${mode.mull.has(i)}" title="${esc(c)}">${card(c, { raw: true, p: 0, cost: true })}</button><button class="rd" data-rd="${i}" title="Lire la carte">Lire</button></div>`).join("")}</div>
-      <div class="prow"><button class="go" id="bKeep">${n ? `Remettre ${n} carte${n > 1 ? "s" : ""}` : "Garder ma main"}</button></div>`;
+      <div class="prow"><button class="go" id="bKeep">${n ? `Remettre ${n} carte${n > 1 ? "s" : ""}` : "Garder ma main"}</button>${planBtn()}</div>`;
   }
   if (a.show && a.show.length && a.pick && !playPicks(a).length) {
     // Cartes regardées ou révélées par l'effet (Baited Hook, Called Shot, Rift Herald… 2026-11-06) : toutes en grand ;
@@ -2895,6 +2930,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "bSame") { setupForm().then(() => { if ($("sSeed")) $("sSeed").value = MATCH ? MATCH.st.seed : META.seed; }); return; }
   if (b.id === "bSeenOk") { SEENX = JSON.stringify(V.seen); return decorate(); }
   if (b.id === "bKeep") return answer([...mode.mull]);
+  if (b.id === "bPlan") return planVsOpen();
   if (b.dataset.a) return answer(+b.dataset.a);
   if (b.dataset.pp !== undefined && mode && mode.type === "ask") return askPlay(b.dataset.pp);
   if (b.id === "fOk" && mode.type === "ask") return answer(mode.pick);
@@ -3301,10 +3337,22 @@ function sheetHTML(n) {
 }
 function openCard(n) { if (!n || !$("modal").hidden) return false; Z.hidden = true; openModal(sheetHTML(n)); return true; }
 let FD = { res: [], i: 0 };
+// Recherche tolérante (éditeur, Ctrl+K, import) : sans accents, apostrophes, virgules ni tirets (« kaisa » = « Kai'Sa »).
+const sNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’‘`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// Rang d'une carte pour une recherche (chaque mot doit s'y trouver) : 0 nom exact, 1 début du nom, 2 dans le nom, 3 tags
+// et mots-clés, 4 type et texte ; 9 = ne correspond pas.
+function sRank(c, q) {
+  const h = c._h || (c._h = (() => { const n = sNorm(c.n), k = sNorm((c.k || "") + " " + (c.tg || []).join(" ")); return { n, c: n.replace(/ /g, ""), k, all: [n, n.replace(/ /g, ""), k, sNorm([c.s, c.t, c.tx].join(" "))].join(" ") }; })());
+  const w = q.split(" "), j = w.join(""), inName = x => w.every(m => x.includes(m));
+  if (h.n === q || h.c === j) return 0;
+  if (h.n.startsWith(q) || h.c.startsWith(j)) return 1;
+  if (inName(h.n)) return 2;
+  if (w.every(m => h.n.includes(m) || h.k.includes(m))) return 3;
+  return w.every(m => h.all.includes(m)) ? 4 : 9;
+}
 function findCards(q) {
-  q = q.trim().toLowerCase(); if (!q || !CAT) return [];
-  const rank = c => { const n = c.n.toLowerCase(); return n.startsWith(q) ? 0 : n.includes(q) ? 1 : (c.k || "").toLowerCase().includes(q) || c.tg.join(" ").toLowerCase().includes(q) ? 2 : (c.tx || "").toLowerCase().includes(q) ? 3 : 9; };
-  return CAT.cards.map(c => [rank(c), c]).filter(x => x[0] < 9).sort((a, b) => (a[0] - b[0]) || a[1].n.localeCompare(b[1].n)).slice(0, 8).map(x => x[1]);
+  q = sNorm(q); if (!q || !CAT) return [];
+  return CAT.cards.map(c => [sRank(c, q), c]).filter(x => x[0] < 9).sort((a, b) => (a[0] - b[0]) || a[1].n.localeCompare(b[1].n)).slice(0, 8).map(x => x[1]);
 }
 function findRender() {
   const R = $("fdRes"); if (!R) return;
@@ -3413,6 +3461,8 @@ function loadCatalog() {
   if (!CATP) CATP = (async () => {
     const cat = await J(T.catalog());
     cat.by = {}; for (const c of cat.cards) cat.by[c.n] = c;
+    // listes de référence sans champ « ban » (Akali G2, LeBlanc IQ#5) : même calcul que le moteur, sur le catalogue
+    for (const p of cat.presets) if (!p.ban) { const d = p.deck; p.ban = [...new Set([d.legend, d.champion, ...d.main, ...(d.sideboard || []), ...d.battlefields])].filter(n => n && (cat.by[n] || {}).ban).sort(); }
     try { Object.assign(MYDECKS, JSON.parse(store.get("rbt-decks") || "{}")); } catch (e) {}
     const db = await dbh();
     if (db) {
@@ -3467,6 +3517,7 @@ const DKH_MAX = 30, dkhAll = () => { try { return JSON.parse(store.get("rbt-dkhi
 const dkhBody = d => ({ legend: d.legend || "", champion: d.champion || "", main: { ...d.main }, sideboard: { ...(d.sideboard || {}) }, runes: { ...d.runes }, battlefields: [...(d.battlefields || [])], xlegends: [...(d.xlegends || [])] });
 const dkhSig = b => JSON.stringify([b.legend, b.champion, ...[b.main, b.sideboard, b.runes].map(o => Object.keys(o).filter(k => o[k] > 0).sort().map(k => [k, o[k]])), [...b.battlefields].sort(), [...(b.xlegends || [])].sort()]);
 function dkhPush(id, d, oldId) {
+  splMove(oldId, id);
   const all = dkhAll();
   if (oldId && oldId !== id && all[oldId]) { all[id] = [...all[oldId], ...(all[id] || [])].slice(0, DKH_MAX); delete all[oldId]; }   // deck renommé : son historique le suit
   const h = all[id] || [], b = dkhBody(d);
@@ -3601,7 +3652,7 @@ function makeChamp(n) {
 
 const TRANK = c => c.t === "Legend" ? 0 : c.t === "Unit" ? (c.s === "Champion" ? 1 : 2) : c.t === "Spell" ? 3 : c.t === "Gear" ? 4 : c.t === "Battlefield" ? 5 : 6;
 function dkFiltered() {
-  const q = DKF.q.trim().toLowerCase(), id = ident();
+  const q = sNorm(DKF.q), id = ident();
   return CAT.cards.filter(c => {
     if (DKF.only && !c.m) return false;
     if (DKF.type === "Champion" ? !(c.t === "Unit" && c.s === "Champion") : DKF.type && c.t !== DKF.type) return false;
@@ -3610,9 +3661,9 @@ function dkFiltered() {
     if (DKF.dom.length && !c.d.some(d => DKF.dom.includes(d))) return false;
     if (DKF.mine && DK.legend && !["Legend", "Battlefield"].includes(c.t) && c.d.length && !c.d.every(d => d === "Colorless" || id.includes(d))) return false;   // Neutral (103.2.b.5)
     if (DKF.mine && DK.legend && c.s === "Signature" && !c.tg.some(t => ltags().includes(t))) return false;
-    if (q && !(c.n.toLowerCase().includes(q) || c.tx.toLowerCase().includes(q) || c.tg.join(" ").toLowerCase().includes(q) || c.k.toLowerCase().includes(q))) return false;
+    if (q && sRank(c, q) === 9) return false;
     return true;
-  }).sort(DKSORT[DKF.sort] || DKSORT[""]);
+  }).sort(dkOrder(q));
 }
 // Tris du catalogue (comme Rift Atlas : nom, coût, Might, domaine) ; par défaut : type, puis coût, puis nom.
 const DKSORT = (() => {
@@ -3620,6 +3671,13 @@ const DKSORT = (() => {
   return { "": (a, b) => (TRANK(a) - TRANK(b)) || (e(a) - e(b)) || nm(a, b), n: nm, e: (a, b) => (e(a) - e(b)) || nm(a, b),
     mi: (a, b) => (mi(b) - mi(a)) || nm(a, b), d: (a, b) => (a.d.join("/") || "~").localeCompare(b.d.join("/") || "~") || (e(a) - e(b)) || nm(a, b) };
 })();
+// Avec une recherche : le nom exact d'abord ; avec le tri par défaut, puis les noms qui commencent par elle ou la contiennent.
+function dkOrder(q) {
+  const by = DKSORT[DKF.sort] || DKSORT[""];
+  if (!q) return by;
+  const r = c => Math.min(sRank(c, q), DKF.sort ? 1 : 3);
+  return (a, b) => (r(a) - r(b)) || by(a, b);
+}
 function dkCard(c) {
   const n = copies(c.n) + (DK.legend === c.n ? 1 : 0) + (DK.battlefields.includes(c.n) ? 1 : 0) + (c.t === "Rune" ? DK.runes[c.d[0]] || 0 : 0);
   return `<button class="dkc ${c.m ? "" : "todo"} ${c.ban ? "ban" : ""}" data-add="${esc(c.n)}" data-card="${esc(c.n)}" title="${esc(c.n)}${c.m ? "" : " (pas encore modélisée)"}">
@@ -3779,7 +3837,7 @@ function dkRender() {
   const ok = !DKERR.some(e => !e.startsWith("⚠"));
   const modeled = CAT.cards.filter(c => c.m).length;
   V_.innerHTML = `<div class="dkbar"><button id="dkMenu">← Menu</button><h2>Éditeur de deck</h2>
-      <select id="dkLoad" aria-label="Ouvrir un deck"><option value="">Ouvrir…</option><optgroup label="Mes decks">${nm.map(d => `<option value="my:${esc(d.id)}">${esc(d.name)}</option>`).join("")}</optgroup><optgroup label="Copier un deck de référence">${CAT.presets.map(p => `<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</optgroup></select>
+      <select id="dkLoad" aria-label="Ouvrir un deck"><option value="">Ouvrir…</option><optgroup label="Mes decks">${nm.map(d => `<option value="my:${esc(d.id)}">${esc(d.name)}</option>`).join("")}</optgroup><optgroup label="Copier un deck de référence">${CAT.presets.map(p => `<option value="${esc(p.key)}">${esc(p.name)}${p.ban && p.ban.length ? " ⚠ " + I18N.t("carte bannie") : ""}</option>`).join("")}</optgroup></select>
       <button id="dkNew">Nouveau</button><button id="dkImp">Importer</button><button id="dkExp">Exporter</button><button id="dkShare">Partager</button>
       <span class="small">${modeled} cartes jouables sur ${CAT.cards.length}</span>
       <button class="mclose" id="dkClose" aria-label="Fermer">✕</button></div>
@@ -3805,7 +3863,7 @@ function dkRender() {
         <div class="dkst ${ok ? "ok" : "ko"}">${ok ? "Deck jouable ✓" : "Pas encore jouable"}</div>
         <ul class="dkerr"${DKERR.length ? "" : " hidden"}>${DKERR.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         ${dkNeekoHTML()}
-        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button><button id="dkHand">Tester la main</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
+        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button><button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
         <div class="dkvw" role="group" aria-label="Affichage du deck"><button id="dkVList" aria-pressed="${DKV === "list"}">Liste</button><button id="dkVImg" aria-pressed="${DKV === "img"}">Images</button><button id="dkVStat" aria-pressed="${DKV === "stats"}">Stats</button>${DKV === "img" ? `<button id="dkCatT" aria-pressed="${!DKCAT}">${DKCAT ? "Masquer le catalogue" : "Afficher le catalogue"}</button>` : ""}${DKV === "list" ? `<select id="dkGrp" aria-label="Grouper le deck">${[["type", "Groupes : type"], ["e", "Groupes : énergie"], ["dom", "Groupes : domaine"]].map(([v, l]) => `<option value="${v}"${DKG === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
         <div class="dklist">${DKV === "img" ? dkVisual() : DKV === "stats" ? dkStats() : dkList()}</div>
       </aside>
@@ -3853,11 +3911,9 @@ function dkRender() {
     $("dkCopy").onclick = () => { const t = $("dkTxt"); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast("Copié."), () => { document.execCommand && document.execCommand("copy"); toast("Copié."); }); };
   };
   $("dkShare").onclick = () => shareOpen(`Partager « ${DK.name || "deck"} »`, "deck", deckLinkObj(DK));
-  $("dkImp").onclick = () => {
-    if (!dkLose()) return;
-    openModal(`<h3>Importer un deck</h3><div class="small">Colle une liste, une ligne par carte : « 3 Nom de la carte ». Les runes s'écrivent « 6 Fury Rune ». La légende, les battlefields et le champion sont reconnus tout seuls.</div><textarea id="dkTxt" class="dktxt" placeholder="1 Akali, Rogue Assassin&#10;1 Akali, Deadly Weapon&#10;3 Falling Star&#10;…"></textarea><div class="big"><button class="main" id="dkGo">Importer</button></div>`);
-    $("dkGo").onclick = () => { const r = importText($("dkTxt").value); closeModal(); if (r.miss.length) toast("Cartes inconnues : " + r.miss.slice(0, 4).join(", ") + (r.miss.length > 4 ? "…" : "")); else toast("Deck importé."); DK = r.deck; dkRender(); };
-  };
+  $("dkImp").onclick = () => { if (dkLose()) impOpen(); };
+  if ($("dkSide")) $("dkSide").onclick = () => splOpen();
+  $("dkPrint").onclick = () => ficheOpen();
 }
 // Neeko, Blending In (règle 103.1) : « If Neeko is in your deck, choose 3 different legends in addition to your
 // starting legend. » Le choix se fait à la construction du deck : 3 menus, sans la légende de départ ni de doublon.
@@ -3874,40 +3930,75 @@ function exportText(d) {
   const L = [];
   if (d.legend) L.push("Légende :", "1 " + d.legend);
   if ((d.xlegends || []).filter(Boolean).length) { L.push("Légendes de Neeko :"); for (const n of d.xlegends.filter(Boolean)) L.push("1 " + n); }
-  if (d.champion) L.push("Champion :", "1 " + d.champion);
+  L.push("Champion :"); if (d.champion) L.push("1 " + d.champion);   // en-tête même vide : à l'import, rien n'est deviné
   L.push("Deck principal :"); for (const [n, q] of Object.entries(d.main).sort()) L.push(q + " " + n);
   L.push("Battlefields :"); for (const b of d.battlefields) L.push("1 " + b);
   if (cnt(d.sideboard)) { L.push("Sideboard :"); for (const [n, q] of Object.entries(d.sideboard).sort()) L.push(q + " " + n); }
   L.push("Runes :"); for (const [r, q] of Object.entries(d.runes)) if (q) L.push(q + " " + r + " Rune");
   return L.join("\n");
 }
+// Import tolérant : apostrophes, tirets, accents, code d'extension « (OGN-001) », « SB: », en-têtes avec nombre, « 3x »,
+// « x3 ». Un nom inconnu ou ambigu est signalé (miss : { line, why }), jamais deviné. n = nombre de cartes reconnues.
+const IMP_HEAD = [["legend", /^(l[ée]gendes?|legends?)$/i], ["champ", /^(chosen champion|champion( choisi)?)$/i], ["neeko", /^(l[ée]gendes? de neeko|neeko legends?)$/i],
+  ["side", /^(side\s*-?\s*board|side\s*deck|side|sb|r[ée]serve)$/i], ["bf", /^battlefields?$/i], ["runes", /^(runes?( deck)?)$/i],
+  ["", /^(main(\s*deck)?|deck( principal)?|units?|unit[ée]s|spells?|sorts|gears?|[ée]quipements?|cards|cartes|others?|autres)$/i]];
+const impHead = t => IMP_HEAD.find(h => h[1].test(t));
 function importText(txt) {
-  const by = {}; for (const c of CAT.cards) by[c.n.toLowerCase()] = c;
+  const by = {}; for (const c of CAT.cards) (by[sNorm(c.n)] = by[sNorm(c.n)] || []).push(c);
   const d = blankDeck(); d.name = "Deck importé"; const miss = [], champs = [];
-  let sec = "";
-  for (let line of txt.split(/\r?\n/)) {
-    line = line.trim(); if (!line) continue;
-    if (/^(champion|chosen champion)\s*:?$/i.test(line)) { sec = "champ"; continue; }
-    if (/^side\s*-?\s*board\s*:?$/i.test(line)) { sec = "side"; continue; }
-    if (/^l[ée]gendes? de neeko\s*:?$/i.test(line)) { sec = "neeko"; continue; }
-    if (/:$/.test(line) || /^#/.test(line)) { sec = ""; continue; }
-    const m = line.match(/^(\d+)\s*x?\s+(.+)$/i); const q = m ? +m[1] : 1; let n = (m ? m[2] : line).trim();
-    const c = by[n.toLowerCase()] || by[(n + " rune").toLowerCase()];
-    if (!c) { miss.push(n); continue; }
+  let sec = "", sawChamp = false, total = 0;
+  for (const raw of txt.split(/\r?\n/)) {
+    let line = raw.trim().replace(/^[-•*]\s+/, ""); if (!line || /^(#|\/\/)/.test(line)) continue;
+    let here = null;
+    const head = line.replace(/\s*[([]\s*\d+\s*(cards?|cartes?)?\s*[)\]]/i, "").replace(/\s*:\s*$/, "").trim(), H = impHead(head);
+    if (H) { sec = H[0]; if (sec === "champ") sawChamp = true; continue; }
+    const inl = /^([^:\d][^:]*?)\s*(?:\(\d+\))?\s*:\s*(.+)$/.exec(line);
+    if (inl && impHead(inl[1])) { here = impHead(inl[1])[0]; if (here === "champ") sawChamp = true; line = inl[2]; }
+    else if (/:$/.test(line)) { sec = ""; continue; }
+    const s = here === null ? sec : here;
+    let q = 1, n = line, m;
+    n = n.replace(/\s*[([]\s*[A-Z]{2,5}\s*[-·#•]?\s*\d{1,4}[a-z*]?(\s*\/\s*\d+)?\s*[)\]](\s*#?\d+[a-z]?)?/i, "").replace(/\s+[A-Z]{3}-\d{2,4}[a-z]?$/, "").trim();
+    if ((m = /^(\d+)\s*[x×]?\s+(.+)$/i.exec(n)) || (m = /^[x×]\s*(\d+)\s+(.+)$/i.exec(n))) { q = +m[1]; n = m[2]; }
+    else if ((m = /^(.+?)\s+(?:[x×]\s*(\d+)|(\d+)\s*[x×])$/i.exec(n))) { n = m[1]; q = +(m[2] || m[3]); }
+    const key = sNorm(n);
+    const hit = by[key] || by[key + " rune"] || [];
+    if (hit.length !== 1) {
+      const near = hit.length ? hit : key ? CAT.cards.filter(c => sNorm(c.n).startsWith(key + " ")) : [];
+      miss.push({ line: raw.trim(), why: near.length ? "ambigu : " + near.slice(0, 4).map(c => c.n).join(" / ") : "carte inconnue" }); continue;
+    }
+    if (!q || q > 40) { miss.push({ line: raw.trim(), why: "quantité impossible" }); continue; }
+    const c = hit[0]; total += q;
     // la première légende est celle de départ ; les suivantes (ou la section « Légendes de Neeko ») : règle 103.1
-    if (c.t === "Legend") { if (sec === "neeko" || d.legend) { d.xlegends = [...(d.xlegends || []), c.n]; } else d.legend = c.n; }
-    else if (c.t === "Battlefield") { if (!d.battlefields.includes(c.n) && d.battlefields.length < 3) d.battlefields.push(c.n); }
+    if (c.t === "Legend") { if (s === "neeko" || d.legend) { d.xlegends = [...(d.xlegends || []), c.n]; } else d.legend = c.n; }
+    else if (c.t === "Battlefield") { if (!d.battlefields.includes(c.n) && d.battlefields.length < 3) d.battlefields.push(c.n); else { total -= q; miss.push({ line: raw.trim(), why: "battlefield en trop ou en double" }); } }
     else if (c.t === "Rune") d.runes[c.d[0]] = (d.runes[c.d[0]] || 0) + q;
-    else if (sec === "champ") d.champion = c.n;
-    else if (sec === "side") d.sideboard[c.n] = (d.sideboard[c.n] || 0) + q;
+    else if (s === "side") d.sideboard[c.n] = (d.sideboard[c.n] || 0) + q;
+    else if (s === "champ" && !d.champion) { d.champion = c.n; if (q > 1) d.main[c.n] = (d.main[c.n] || 0) + q - 1; }
     else { d.main[c.n] = (d.main[c.n] || 0) + q; if (c.s === "Champion") champs.push(c.n); }
   }
-  if (!d.champion && d.legend) {
+  // sans section « Champion » : seulement s'il n'y a qu'un champion possible dans le deck principal
+  if (!d.champion && d.legend && !sawChamp) {
     const lt = (CAT.by[d.legend] || {}).tg || [];
-    const c = champs.find(n => CAT.by[n].tg.some(t => lt.includes(t)));
-    if (c) { d.champion = c; d.main[c]--; if (!d.main[c]) delete d.main[c]; }
+    const cs = [...new Set(champs.filter(n => CAT.by[n].tg.some(t => lt.includes(t))))];
+    if (cs.length === 1) { d.champion = cs[0]; d.main[cs[0]]--; if (!d.main[cs[0]]) delete d.main[cs[0]]; }
   }
-  return { deck: d, miss };
+  return { deck: d, miss, n: total };
+}
+// Aperçu avant de remplacer le deck de l'éditeur ; rien n'est remplacé si aucune carte n'est reconnue.
+function impOpen(text = "") {
+  openModal(`<h3>Importer un deck</h3><div class="small">Colle une liste, une ligne par carte : « 3 Nom de la carte ». Les runes s'écrivent « 6 Fury Rune ». La légende, les battlefields et le champion sont reconnus tout seuls.</div><textarea id="dkTxt" class="dktxt" placeholder="1 Akali, Rogue Assassin&#10;1 Akali, Deadly Weapon&#10;3 Falling Star&#10;…">${esc(text)}</textarea><div id="impPrev"></div><div class="big"><button class="main" id="dkGo">Voir l'aperçu</button></div>`);
+  $("dkTxt").oninput = () => { $("impPrev").innerHTML = ""; };
+  $("dkGo").onclick = () => {
+    const r = importText($("dkTxt").value), x = r.deck;
+    const list = r.miss.length ? `<div class="mcard warn" id="impMiss"><div class="t">Lignes non reconnues (${r.miss.length})</div>${r.miss.map(m => `<div class="small">${esc(m.line)} <i>${esc(m.why)}</i></div>`).join("")}</div>` : "";
+    $("impPrev").innerHTML = (r.n ? `<div class="mcard" id="impSum"><div class="t">${r.n} carte${r.n > 1 ? "s" : ""} reconnue${r.n > 1 ? "s" : ""}</div>
+        <div class="small">Légende : ${esc(x.legend || "aucune")} · Champion : ${esc(x.champion || "aucun")}</div>
+        <div class="small">Deck principal ${cnt(x.main) + (x.champion ? 1 : 0)}/40 · sideboard ${cnt(x.sideboard)} · runes ${cnt(x.runes)}/12 · battlefields ${x.battlefields.length}/3</div></div>`
+      : `<div class="mcard warn" id="impSum">Aucune carte reconnue : ton deck n'est pas touché.</div>`)
+      + list + (r.n ? `<div class="big"><button class="main" id="impOk">Remplacer le deck de l'éditeur</button></div>` : "");
+    if ($("impOk")) $("impOk").onclick = () => { closeModal(); DK = x; dkRender(); toast("Deck importé."); };
+    $("impPrev").scrollIntoView({ block: "nearest" });
+  };
 }
 document.addEventListener("click", e => {
   if ($("deckView").hidden) return;
@@ -3931,6 +4022,290 @@ document.addEventListener("click", e => {
   else if (t.dataset.dom) { const d = t.dataset.dom; DKF.dom = DKF.dom.includes(d) ? DKF.dom.filter(x => x !== d) : [...DKF.dom, d]; DKF.lim = 120; dkRender(); }
 });
 $("bDecks").onclick = () => { if (T && !working) openDecks(); };
+
+// ------------------------------------------------------------ tournoi : cartes bannies, plans de side, Mes decks, fiche
+const deckBans = d => CAT ? [...new Set([d.legend, d.champion, ...Object.keys(d.main || {}), ...Object.keys(d.sideboard || {}), ...(d.battlefields || [])])].filter(n => n && (CAT.by[n] || {}).ban).sort() : [];
+const deckKeyBans = k => { if (!CAT) return []; if (k.startsWith("my:")) return MYDECKS[k.slice(3)] ? deckBans(MYDECKS[k.slice(3)]) : []; const p = CAT.presets.find(x => x.key === k); return p ? p.ban || [] : []; };
+const banTag = l => l && l.length ? `<div class="small banx">⚠ Carte bannie : ${l.map(esc).join(", ")}</div>` : "";
+
+// Plans de sideboard par légende adverse, dans ce navigateur : rbt-sideplans = { id du deck: { légende: { out, in, note,
+// sig (liste au moment de l'enregistrement), t } } }. Les échanges sont vérifiés par le moteur (match_swap).
+const splAll = () => { try { return JSON.parse(store.get("rbt-sideplans") || "{}") || {}; } catch (e) { return {}; } };
+function splWrite(all) { try { localStorage.setItem("rbt-sideplans", JSON.stringify(all)); return true; } catch (e) { return false; } }
+const splSig = d => JSON.stringify([d.champion || "", ...[d.main, d.sideboard || {}].map(o => Object.keys(o).filter(k => o[k] > 0).sort().map(k => [k, o[k]]))]);
+function splMove(oldId, id) {   // deck renommé : ses plans le suivent (copiés si l'ancien deck existe encore)
+  if (!oldId || oldId === id) return;
+  const all = splAll(); if (!all[oldId]) return;
+  all[id] = { ...JSON.parse(JSON.stringify(all[oldId])), ...(all[id] || {}) };
+  if (!MYDECKS[oldId]) delete all[oldId];
+  splWrite(all);
+}
+const splList = o => Object.entries(o || {}).flatMap(([n, q]) => Array(q).fill(n));
+const splFits = (pl, d) => Object.entries(pl.out).every(([n, q]) => (d.main[n] || 0) >= q) && Object.entries(pl.in).every(([n, q]) => ((d.sideboard || {})[n] || 0) >= q);
+let SPL = null;
+function splOpen(lg) {
+  const d = MYDECKS[DK.id]; if (!d) return;
+  const plans = splAll()[d.id] || {};
+  lg = lg || Object.keys(plans).sort()[0] || (CAT.legends.find(l => l.n !== d.legend) || CAT.legends[0]).n;
+  const cur = plans[lg] || { out: {}, in: {}, note: "" };
+  SPL = { id: d.id, lg, out: { ...cur.out }, in: { ...cur.in }, note: cur.note || "", err: null, seq: 0, msg: "" };
+  splRender();
+}
+function splRender() {
+  const d = MYDECKS[SPL.id], plans = splAll()[d.id] || {}, saved = plans[SPL.lg];
+  const no = cnt(SPL.out), ni = cnt(SPL.in), stale = saved && saved.sig !== splSig(d);
+  const rows = (k, src) => [...new Set([...Object.keys(src), ...Object.keys(SPL[k])])].sort((a, b) => ((+(CAT.by[a] || {}).e || 0) - (+(CAT.by[b] || {}).e || 0)) || a.localeCompare(b)).map(n => { const v = SPL[k][n] || 0, q = src[n] || 0;
+    return `<div class="splr${v ? " on" : ""}${v > q ? " bad" : ""}" data-n="${esc(n)}"><span class="nm">${esc(n)} <small>×${q}</small>${(CAT.by[n] || {}).ban ? ` <i class="banx">bannie</i>` : ""}</span><button data-spm="${k}" data-n="${esc(n)}" aria-label="Moins ${esc(n)}"${v ? "" : " disabled"}>−</button><b>${v}</b><button data-spp="${k}" data-n="${esc(n)}" aria-label="Plus ${esc(n)}"${v < q ? "" : " disabled"}>+</button></div>`; }).join("") || `<div class="small">Sideboard vide.</div>`;
+  openModal(`<h3>Plans de side de « ${esc(d.name)} »</h3>
+    <label class="splsel">Contre <select id="splLg">${CAT.legends.map(l => l.n).sort().map(n => `<option value="${esc(n)}"${n === SPL.lg ? " selected" : ""}>${esc(n)}${plans[n] ? " ●" : ""}${plans[n] && plans[n].sig !== splSig(d) ? " à revoir" : ""}</option>`).join("")}</select></label>
+    ${stale ? `<div class="mcard warn" id="splStale">La liste a changé depuis ce plan : à revoir. Vérifie les cartes, puis enregistre-le à nouveau.</div>` : ""}
+    ${dkDirty() ? `<div class="small">Le plan porte sur la liste enregistrée : tes modifications non enregistrées ne comptent pas.</div>` : ""}
+    <div class="splcols"><div id="splOut"><div class="grp">À sortir <b>${no}</b></div>${rows("out", d.main)}</div><div id="splIn"><div class="grp">À entrer <b>${ni}</b></div>${rows("in", d.sideboard || {})}</div></div>
+    <textarea id="splNote" class="dktxt splnote" placeholder="Note : ce qu'il faut garder en tête contre cette légende" maxlength="1000">${esc(SPL.note)}</textarea>
+    <div class="mstat" id="splStat"></div>
+    <div class="big">${saved ? `<button id="splDel">Supprimer ce plan</button>` : ""}<button class="main" id="splSave" disabled>Enregistrer le plan</button></div>`);
+  $("mbox").classList.add("wide");
+  $("splLg").onchange = e => splOpen(e.target.value);
+  $("splNote").oninput = e => { SPL.note = e.target.value; splVerify(); };
+  $("mbox").querySelectorAll("[data-spp],[data-spm]").forEach(b => b.onclick = () => {
+    const k = b.dataset.spp || b.dataset.spm, n = b.dataset.n;
+    SPL[k][n] = (SPL[k][n] || 0) + (b.dataset.spp ? 1 : -1); if (SPL[k][n] <= 0) delete SPL[k][n];
+    SPL.msg = ""; const y = $("mbox").scrollTop; splRender(); $("mbox").scrollTop = y;
+  });
+  if ($("splDel")) $("splDel").onclick = () => { if (!confirm("Supprimer ce plan de side ?")) return; const all = splAll(); delete all[SPL.id][SPL.lg]; if (splWrite(all)) { splOpen(SPL.lg); toast("Plan supprimé."); } else toast("Écriture impossible : rien n'est supprimé.", "flash"); };
+  $("splSave").onclick = () => {
+    const all = splAll(); (all[SPL.id] = all[SPL.id] || {})[SPL.lg] = { out: SPL.out, in: SPL.in, note: SPL.note.trim(), sig: splSig(d), t: new Date().toISOString() };
+    if (!splWrite(all)) return toast("Plan NON enregistré : le stockage du navigateur refuse l'écriture.", "flash");
+    SPL.msg = "Plan enregistré."; splRender();
+  };
+  splVerify();
+}
+// Contrôle d'un plan : cartes présentes, autant de sorties que d'entrées, puis le deck obtenu vérifié par le moteur.
+async function splVerify() {
+  const d = MYDECKS[SPL.id], no = cnt(SPL.out), ni = cnt(SPL.in), seq = ++SPL.seq, S_ = SPL;
+  const show = (ok, txt) => { if (SPL !== S_ || seq !== S_.seq || !$("splStat")) return; $("splStat").className = "mstat " + (ok ? "ok" : "err"); $("splStat").textContent = [S_.msg, ...[].concat(txt)].filter(Boolean).map(x => I18N.t(x)).join(" "); $("splSave").disabled = !ok || !(no || S_.note.trim()); };
+  if (!splFits(SPL, d)) return show(false, "Des cartes du plan ne sont plus dans la liste (en rouge).");
+  if (no !== ni) return show(false, `Sortent ${no}, entrent ${ni} : il en faut autant de chaque côté (403.4).`);
+  if (!no) return show(true, "Aucun échange : seule la note sera gardée.");
+  try {
+    const nd = await J(T.match_swap(JSON.stringify(toEngine(d)), JSON.stringify(splList(SPL.out)), JSON.stringify(splList(SPL.in)), null));
+    const warn = (await checkAsync(nd)).filter(e => e.startsWith("⚠"));
+    show(true, [`${no} échange${no > 1 ? "s" : ""} : deck valide ✓`, ...warn.map(w => "· " + w)]);
+  } catch (err) { show(false, String(err.message || err).split("\n").filter(Boolean).slice(-1)[0]); }
+}
+// Entre deux manches : le plan enregistré contre la légende adverse, s'il porte bien sur le deck de ce match.
+function splSb() {
+  if (!SB) return null;
+  const d = SB.ctx.deck, id = slug(d.name || ""), saved = MYDECKS[id];
+  if (!saved || (!DU && !(MATCH && MATCH.mk === "my:" + id))) return null;
+  let lg = "";
+  try { if (DU) lg = DU.decks[1 - DU.place].legend; else lg = MATCH.opp && MATCH.opp[0] === "{" ? JSON.parse(MATCH.opp).legend : deckLegend(MATCH.ok); } catch (e) {}
+  const pl = (splAll()[id] || {})[lg]; if (!pl) return null;
+  const base = (!DU && MATCH.orig) || toEngine(saved), tally = x => { const m = {}; for (const n of x) m[n] = (m[n] || 0) + 1; return m; };
+  const pool = x => [x.champion, ...x.main, ...(x.sideboard || [])].sort().join("|");
+  const b = { champion: base.champion, main: tally(base.main), sideboard: tally(base.sideboard || []) };
+  return { lg, pl, base, b, stale: pl.sig !== splSig(b), ok: pool(base) === pool(d) && splFits(pl, b) };
+}
+function splSbHTML() {
+  const x = splSb(); if (!x) return "";
+  return `<div class="mcard sbplan" id="sbPlanBox"><div class="t">Mon plan contre ${esc(x.lg)}</div>
+    <div class="small">${[...Object.entries(x.pl.out).map(([n, q]) => `<span class="r">−${q} ${esc(n)}</span>`), ...Object.entries(x.pl.in).map(([n, q]) => `<span class="a">+${q} ${esc(n)}</span>`)].join(" · ") || "Aucun échange."}</div>
+    ${x.pl.note ? `<div class="splnt" id="sbPlanNote">${esc(x.pl.note)}</div>` : ""}
+    ${x.stale || !x.ok ? `<div class="small banx">La liste a changé depuis ce plan : à revoir.</div>` : ""}
+    ${cnt(x.pl.out) ? `<div class="acts"><button id="sbPlan"${x.ok ? "" : " disabled"}>Appliquer mon plan</button></div>` : ""}</div>`;
+}
+// Le plan vise la liste de départ du match : depuis le deck en cours (peut-être déjà modifié), on calcule les échanges.
+function splApply() {
+  const x = splSb(); if (!x || !x.ok) return;
+  const d = SB.ctx.deck, bc = x.base.champion;
+  const rm = (l, n) => { const i = l.indexOf(n); if (i >= 0) l.splice(i, 1); return i >= 0; };
+  const target = [...x.base.main];
+  splList(x.pl.out).forEach(n => rm(target, n)); target.push(...splList(x.pl.in));
+  if (d.champion !== bc && (target.includes(bc) || !(d.sideboard || []).includes(bc))) target.push(bc);
+  const diff = (a, b) => { const rest = [...b], m = {}; for (const n of a) if (!rm(rest, n)) m[n] = (m[n] || 0) + 1; return m; };
+  SB.out = diff(d.main, target); SB.inn = diff(target, d.main); SB.champ = bc; SB.err = "";
+  const same = !cnt(SB.out) && !cnt(SB.inn) && bc === d.champion;
+  sbRender(); toast(same ? "Ton plan est déjà appliqué : garde le deck." : "Plan appliqué : modifie-le si tu veux, puis valide.");
+}
+
+// « Mes decks » : tri, duplication, comparaison, cartes bannies.
+function mydecksHTML(back) {
+  const by = store.get("rbt-decksort") === "name" ? "name" : "date";
+  const ds = Object.values(MYDECKS).sort((a, b) => (by === "date" ? String(b.updated || "").localeCompare(String(a.updated || "")) : 0) || a.name.localeCompare(b.name));
+  return `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? `<div class="mdbar"><label>Trier <select id="mdSort"><option value="date"${by === "date" ? " selected" : ""}>par date de modification</option><option value="name"${by === "name" ? " selected" : ""}>par nom</option></select></label></div>` + ds.map(d => { const ok = deckOK(d); return `<div class="mcard row" data-deck="${esc(d.id)}"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}${d.updated ? " · " + esc(fmtDate(d.updated)) : ""}</div>${banTag(deckBans(d))}</div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
+    : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Nouvelle partie ».</div>`)
+    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="deck">Créer un deck</button></div></div></div>`;
+}
+async function deckDup(id) {
+  const src = MYDECKS[id]; if (!src) return;
+  const base = src.name.slice(0, 45);
+  let name = base + " (copie)", i = 2;
+  while (MYDECKS[slug(name)]) name = `${base} (copie ${i++})`;
+  const d = { ...JSON.parse(JSON.stringify(src)), id: slug(name), name, updated: new Date().toISOString() };
+  MYDECKS[d.id] = d; persist();
+  let kept = false; try { kept = !!JSON.parse(store.get("rbt-decks"))[d.id]; } catch (e) {}
+  if (!kept) { delete MYDECKS[d.id]; return toast("Copie NON enregistrée : le stockage du navigateur refuse l'écriture.", "flash"); }
+  await checkAsync(toEngine(d));
+  const db = await dbh(); if (db) { try { await db.collection("decks").doc(d.id).set(d); } catch (e) {} }
+  if (MENUV === "mydecks" && !$("menu").hidden) menuRender("mydecks");
+  toast("Deck dupliqué.");
+}
+function cmpBody(k) {
+  if (k.startsWith("my:")) return MYDECKS[k.slice(3)] ? dkhBody(MYDECKS[k.slice(3)]) : null;
+  const p = CAT.presets.find(x => x.key === k); return p ? dkhBody(fromEngine(p.deck, p.name)) : null;
+}
+function cmpOpen(a, b) {
+  const mine = Object.values(MYDECKS).sort((x, y) => x.name.localeCompare(y.name));
+  const lg = k => (cmpBody(k) || {}).legend;
+  const pre = CAT.presets;
+  if (!a) a = mine.length ? "my:" + mine[0].id : pre[0].key;
+  if (!b) b = ((pre.find(p => p.key !== a && p.deck.legend === lg(a) && !(p.ban || []).length) || pre.find(p => p.key !== a && p.deck.legend === lg(a)) || pre.find(p => p.key !== a)) || pre[0]).key;
+  const opts = sel => `<optgroup label="Mes decks">${mine.map(d => `<option value="my:${esc(d.id)}"${sel === "my:" + d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</optgroup><optgroup label="Decks de référence">${pre.map(p => `<option value="${esc(p.key)}"${sel === p.key ? " selected" : ""}>${esc(presetLabel(p))}</option>`).join("")}</optgroup>`;
+  const A = cmpBody(a), B = cmpBody(b), empty = { legend: "", champion: "", main: {}, sideboard: {}, runes: {}, battlefields: [] };
+  const zone = (z, label) => { const only = x => ({ ...empty, [z]: x[z] }), df = dkhDiff(only(A), only(B));
+    return `<div class="cmpz" data-zone="${z}"><div class="grp">${label}</div>${df.length ? df.map(([n, q]) => `<div class="${q > 0 ? "a" : "r"}">${q > 0 ? "+" + q : "−" + -q} ${esc(n.replace(/ \(sideboard\)$/, ""))}</div>`).join("") : `<div class="small">Identique.</div>`}</div>`; };
+  const head = ["legend", "champion"].filter(k => A[k] !== B[k]).map(k => `<div>${k === "legend" ? "Légende" : "Champion"} : <span class="r">${esc(A[k] || "aucun")}</span> → <span class="a">${esc(B[k] || "aucun")}</span></div>`).join("");
+  openModal(`<h3>Comparer deux listes</h3><label class="splsel">De <select id="cmpA">${opts(a)}</select></label>${banTag(deckKeyBans(a))}<label class="splsel">Vers <select id="cmpB">${opts(b)}</select></label>${banTag(deckKeyBans(b))}
+    <div class="small">Ce qu'il faut changer pour passer de la première liste à la seconde : en vert les cartes ajoutées, en rouge les cartes retirées.</div>
+    <div id="cmpHead">${head}</div><div class="cmpcols">${zone("main", "Deck principal")}${zone("sideboard", "Sideboard")}${zone("runes", "Runes")}${zone("battlefields", "Battlefields")}</div>`);
+  $("mbox").classList.add("wide");
+  $("cmpA").onchange = e => cmpOpen(e.target.value, b); $("cmpB").onchange = e => cmpOpen(a, e.target.value);
+}
+
+// Fiche de deck imprimable (fenêtre d'impression du navigateur). Les coordonnées tapées ne sont enregistrées nulle part.
+const FICHE_F = [["name", "Nom du joueur"], ["pid", "Identifiant joueur"], ["event", "Événement"], ["date", "Date"]];
+function ficheHTML(vals) {
+  const C = n => CAT.by[n] || {}, sum = l => l.reduce((a, x) => a + x[1], 0);
+  const sorted = o => Object.entries(o || {}).filter(x => x[1] > 0).sort((a, b) => a[0].localeCompare(b[0]));
+  const tab = (title, rows, total) => rows.length ? `<div class="fsec"><h4>${title}<b>${total === undefined ? sum(rows) : total}</b></h4>${rows.map(([n, q]) => `<div class="fline"><span>${q}</span>${esc(n)}</div>`).join("")}</div>` : "";
+  const main = sorted(DK.main), of = f => main.filter(([n]) => f(C(n).t));
+  const errs = CHK.get(JSON.stringify(toEngine(DK))) || ["Deck pas encore vérifié."], bad = errs.filter(e => !e.startsWith("⚠")), ban = deckBans(DK);
+  return `<div class="fiche"><h3>Fiche de deck : ${esc(DK.name || "Mon deck")}</h3>
+    <div class="ffields">${FICHE_F.map(([k, l]) => `<div>${l} : <span data-fv="${k}">${esc(vals[k] || "")}</span></div>`).join("")}</div>
+    ${bad.length ? `<div class="fwarn">⚠ Deck non valide : ${bad.map(esc).join(" ; ")}</div>` : ""}${ban.length ? `<div class="fwarn">⚠ Cartes bannies en Standard : ${ban.map(esc).join(", ")}</div>` : ""}
+    <div class="fcols">
+    ${tab("Légende", DK.legend ? [[DK.legend, 1]] : [])}${tab("Champion choisi", DK.champion ? [[DK.champion, 1]] : [])}
+    ${tab("Unités", of(t => t === "Unit"))}${tab("Sorts", of(t => t === "Spell"))}${tab("Équipements", of(t => t === "Gear"))}${tab("Autres", of(t => !["Unit", "Spell", "Gear"].includes(t)))}
+    ${tab("Battlefields", DK.battlefields.map(n => [n, 1]))}${tab("Runes", sorted(DK.runes).map(([r, q]) => [r + " Rune", q]))}${tab("Sideboard", sorted(DK.sideboard))}
+    </div><div class="ftot">Deck principal (champion compris) : ${cnt(DK.main) + (DK.champion ? 1 : 0)} · Runes : ${cnt(DK.runes)} · Battlefields : ${DK.battlefields.length} · Sideboard : ${cnt(DK.sideboard)}</div></div>`;
+}
+const ficheVals = () => Object.fromEntries(FICHE_F.map(([k]) => [k, $("f_" + k) ? $("f_" + k).value : ""]));
+async function ficheOpen() {
+  await checkAsync(toEngine(DK));
+  openModal(`<h3>Fiche à imprimer</h3><div class="small">Le format exigé par l'organisateur est à vérifier avant le tournoi. Ce que tu tapes ici n'est pas enregistré.</div>
+    <div class="fform" id="ficheForm">${FICHE_F.map(([k, l]) => `<label>${l}<input id="f_${k}" autocomplete="off"></label>`).join("")}</div>
+    <div id="fichePrev">${ficheHTML({})}</div><div class="big"><button class="main" id="fPrint">Imprimer</button></div>`);
+  $("mbox").classList.add("wide");
+  $("ficheForm").oninput = () => { $("fichePrev").innerHTML = ficheHTML(ficheVals()); };
+  $("fPrint").onclick = () => window.print();
+}
+function fichePrintOff() { const e = $("printSheet"); if (e) e.remove(); document.body.classList.remove("printing"); }
+window.addEventListener("beforeprint", () => {
+  fichePrintOff(); if (!$("ficheForm")) return;
+  const e = document.createElement("div"); e.id = "printSheet"; e.innerHTML = ficheHTML(ficheVals()); document.body.appendChild(e); document.body.classList.add("printing");
+});
+window.addEventListener("afterprint", fichePrintOff);
+
+// ------------------------------------------------------------ tournoi : plans de jeu consultables
+// Fiches du dépôt copiées dans build/plans/ (build.sh), chargées à la demande. Leur texte n'est pas modifié ; la page
+// marque les chiffres (avis d'une source, ou mesure de l'ancien moteur dans les sections « stale ») et les cartes bannies.
+const PLANS = [
+  { id: "akali-yi", file: "akali-yi.md", t: "Akali contre Master Yi, Wuju Bladesman", date: "2026-10-04", src: "Notes du projet : texte des cartes et règles, rien de mesuré" },
+  { id: "akali-leblanc", file: "akali-leblanc.md", t: "Akali contre LeBlanc", date: "2026-10-02", src: "Notes du projet : données terrain et simulations de l'ancien moteur", stale: /Ce qui est mesuré|dans le bruit|Recommandations|Niveau contre/i },
+  { id: "gameplans", file: "gameplans.md", t: "Akali (Gorica) et LeBlanc : synthèse", date: "2026-10-03", src: "Guide Metafy de Gorica, vidéos, guides écrits, simulations de l'ancien moteur", stale: /Résultats|Dans le moteur|LeBlanc comme|ne sait pas/i },
+  { id: "akali-liste", file: "akali-liste.md", t: "Ma liste Akali Heron (Gorica)", date: "2026-10-02", src: "Liste du RQ Singapour ; side contre LeBlanc issu des simulations de l'ancien moteur", stale: /side contre|ne sait pas|Décision/i },
+  { id: "notes-akali", file: "notes_akali_videos.md", t: "Akali : notes de vidéos", date: "2026-10-03", src: "Vidéos et guides (liens dans la fiche)" },
+  { id: "notes-leblanc", file: "notes_leblanc_videos.md", t: "LeBlanc : notes de vidéos", date: "2026-10-03", src: "Vidéos et guides (liens dans la fiche)" },
+  { id: "legendes", file: "legendes.md", t: "Plans par légende", date: "2026-12-06", src: "riftbound.gg, shonentcg, listes de tournoi riftatlas.com (sources dans chaque plan)" },
+];
+const planCache = new Map();
+async function planText(p) {
+  if (planCache.has(p.id)) return planCache.get(p.id);
+  const r = await fetch("plans/" + p.file); if (!r.ok) throw new Error("HTTP " + r.status);
+  const t = (await r.text()).replace(/^---\n[\s\S]*?\n---\n/, "");
+  planCache.set(p.id, t); return t;
+}
+// noms courts employés dans les notes ; seuls les noms bannis d'après le catalogue sont signalés
+const BAN_ALIAS = { "Stellacorn Herder": "Stellacorn|Herder", "Zhonya's Hourglass": "Zhonya", "Baited Hook": "Hook(?! tempo)", "Nocturne, Horrifying": "Nocturne", "Rhasa the Sunderer": "Rhasa", "Brynhir Thundersong": "Brynhir", "Dazzling Aurora": "Aurora", "Riven, Broken Blade": "Broken Blade", "Draven, Vanquisher": "Draven, Vanquisher", "Ekko, Recurrent": "Ekko" };
+const planBans = txt => CAT ? CAT.cards.filter(c => c.ban && new RegExp("(^|[^A-Za-zÀ-ÿ])(" + (BAN_ALIAS[c.n] ? BAN_ALIAS[c.n] + "|" : "") + c.n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![A-Za-zÀ-ÿ])").test(txt)).map(c => c.n) : [];
+const PLAN_FIG = /%|±|\bpts\b|\d (parties|paires)\b|\(\d+-\d+\)|\b(bat|gagne)\b[^.;]*?\d+-\d+/;
+const mdInline = s => esc(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b || a)
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, `<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>`).replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+  .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/~~([^~]+)~~/g, "<s>$1</s>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, "$1<i>$2</i>");
+// Rendu markdown minimal : titres, paragraphes, listes, tableaux. Tout le texte est échappé.
+function planMD(txt, stale) {
+  const out = [], lines = txt.split("\n");
+  let old = 0;   // niveau du titre qui ouvre une section périmée
+  const marks = raw => { const b = planBans(raw);
+    return (PLAN_FIG.test(raw) ? (old ? ` <span class="pmk old">mesure de l'ancien moteur, périmée : ne pas citer</span>` : ` <span class="pmk">avis de la source, non mesuré</span>`) : "")
+      + (b.length ? ` <span class="pmk ban">⚠ carte bannie : ${b.map(esc).join(", ")}</span>` : ""); };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]; let m;
+    if (!l.trim()) continue;
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) {
+      const lv = m[1].length;
+      if (old && lv <= old) old = 0;
+      const flag = !old && stale && stale.test(m[2]);
+      if (flag) old = lv;
+      out.push(`<h${lv + 2}>${mdInline(m[2])}</h${lv + 2}>`);
+      if (flag) out.push(`<div class="pold">Section tirée de simulations de l'ancien moteur : ses conseils chiffrés et ses chiffres sont périmés, à remesurer.</div>`);
+    } else if (/^\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); i--;
+      const cells = r => r.replace(/^\||\|\s*$/g, "").split("|").map(c => c.trim());
+      out.push(`<div class="ptab"><table>${rows.filter(r => !/^[|\s:-]+$/.test(r)).map((r, k) => `<tr>${cells(r).map(c => k ? `<td>${mdInline(c)}</td>` : `<th>${mdInline(c)}</th>`).join("")}</tr>`).join("")}</table></div>${marks(rows.join(" "))}`);
+    } else {
+      const li = /^\s*([-*]|\d+\.)\s+/.exec(l); let t = l.replace(/^\s*([-*]|\d+\.)\s+/, "").replace(/^>\s?/, "");
+      while (i + 1 < lines.length && lines[i + 1].trim() && !/^(\s*([-*]|\d+\.)\s|#|\|)/.test(lines[i + 1])) t += " " + lines[++i].trim();
+      out.push(li ? `<div class="pli" style="margin-left:${Math.floor((l.length - l.trimStart().length) / 2) * 14}px"><span>${/\d/.test(li[1]) ? esc(li[1]) : "•"}</span><div>${mdInline(t)}${marks(t)}</div></div>` : `<p>${mdInline(t)}${marks(t)}</p>`);
+    }
+  }
+  return out.join("");
+}
+function planHead(p, txt) {
+  const b = planBans(txt);
+  return `<div class="phead"><div class="t">${esc(p.t)}</div><div class="small">Fiche du ${esc(p.date)} · Source : ${esc(p.src)}</div>${b.length ? `<div class="small banx">⚠ Cette fiche parle de cartes bannies depuis : ${b.map(esc).join(", ")}.</div>` : ""}</div>`;
+}
+const planSections = txt => txt.split(/\n(?=## )/).filter(s => s.startsWith("## ")).map(s => [s.slice(3, s.indexOf("\n")).trim(), s]);
+let PLANSEQ = 0;
+function planModal(title, extra = "") {
+  openModal(`<h3>${title}</h3>${extra}<div class="pdoc" id="planDoc"><div class="small">Chargement…</div></div>`);
+  $("mbox").classList.add("wide");
+  return ++PLANSEQ;
+}
+async function planShow(seq, parts) {   // parts : [[fiche, filtre du texte ou null]]
+  let h = "";
+  try {
+    try { await loadCatalog(); } catch (e) {}
+    for (const [p, cut] of parts) { let t = await planText(p); if (cut) t = cut(t); if (t) h += `<section data-plan="${p.id}">${planHead(p, t)}${planMD(t, p.stale)}</section>`; }
+  } catch (e) { h = `<div class="mcard warn">Impossible de charger la fiche : vérifie ta connexion et réessaie.</div>`; }
+  if (seq === PLANSEQ && $("planDoc")) { $("planDoc").innerHTML = h || `<div class="small">Aucune fiche pour cette légende.</div>`; $("mbox").scrollTop = 0; }
+}
+const planP = id => PLANS.find(p => p.id === id);
+async function plansOpen(id, lg) {
+  id = id || "akali-yi";
+  const p = planP(id);
+  let legs = "";
+  if (id === "legendes") {
+    let names = []; try { names = planSections(await planText(p)).map(x => x[0]); } catch (e) {}
+    lg = lg || names[0] || "";
+    legs = `<label class="splsel">Légende <select id="planLg">${names.map(n => `<option${n === lg ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+  }
+  const seq = planModal("Plans de jeu", `<label class="splsel">Fiche <select id="planSel">${PLANS.map(x => `<option value="${x.id}"${x.id === id ? " selected" : ""}>${esc(x.t)}</option>`).join("")}</select></label>${legs}`);
+  $("planSel").onchange = e => plansOpen(e.target.value);
+  if ($("planLg")) $("planLg").onchange = e => plansOpen("legendes", e.target.value);
+  planShow(seq, [[p, id === "legendes" ? t => (planSections(t).find(x => x[0] === lg) || [])[1] : null]]);
+}
+const planOpp = () => V && V.st.p[OPP()] && V.st.p[OPP()].leg ? V.st.p[OPP()].leg.n : "";
+const planBtn = () => planOpp() ? `<button id="bPlan">Plan contre ${esc(planOpp().split(",")[0])}</button>` : "";
+// Au mulligan : la fiche du matchup si mon deck est Akali (LeBlanc, Master Yi), puis le plan de la légende adverse.
+function planVsOpen() {
+  const lg = planOpp(); if (!lg) return;
+  const me = V.st.p[MEP].leg.n, parts = [];
+  if (/^Akali/.test(me) && /^LeBlanc/.test(lg)) parts.push([planP("akali-leblanc"), null], [planP("gameplans"), t => (planSections(t).find(x => /^Akali/.test(x[0])) || [])[1]]);
+  if (/^Akali/.test(me) && lg === "Master Yi, Wuju Bladesman") parts.push([planP("akali-yi"), null]);
+  parts.push([planP("legendes"), t => (planSections(t).find(x => x[0].toLowerCase() === lg.toLowerCase()) || [])[1]]);
+  planShow(planModal(`Plan contre ${esc(lg)}`), parts);
+}
 
 // ------------------------------------------------------------ duel entre amis (PeerJS ; moteur : train.duel_new, match_duel_next)
 // Chaque navigateur fait tourner toute la partie ; seules les entrées (act / answer) passent par le réseau, numérotées et
@@ -5332,6 +5707,7 @@ function dashDeckHTML(dis) {
     <h2>${esc(lg ? lg.split(",")[0] : "…")}</h2><div class="small">${esc(CAT ? trainName(k) : "Chargement…")}${lg ? " · " + esc(lg) : ""}</div>
     <div class="dbil" id="dBil"></div>
     ${CAT && !ok ? `<div class="small" style="color:#f0a35b">Ce deck n'est pas jouable en l'état (cartes non modélisées ou deck incomplet).</div>` : ""}
+    ${banTag(deckKeyBans(k))}
     <div class="acts"><button class="main" data-m="trainplay"${ok ? dis : " disabled"}>⚔ Jouer avec ce deck</button><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
 }
 function dashLastHTML(inGame, dis, gs) {
@@ -5366,9 +5742,9 @@ function pickHTML(back) {
     const cur = trainKey(), dk = legendDefault(PICKLG);
     const row = (k, t, d, ok) => `<div class="mcard row"><div class="grow"><div class="t">${esc(t)}</div><div class="small">${d}</div></div><div class="acts"><button class="go" data-pick="${esc(k)}"${ok ? "" : " disabled"}>${cur === k ? "Choisi ✓" : "Choisir"}</button></div></div>`;
     const mine = Object.values(MYDECKS).filter(d => d.legend === PICKLG).sort((a, b) => a.name.localeCompare(b.name))
-      .map(d => row("my:" + d.id, d.name, "mon deck · " + (deckOK(d) ? "jouable" : "pas encore jouable"), deckOK(d)));
+      .map(d => row("my:" + d.id, d.name, "mon deck · " + (deckOK(d) ? "jouable" : "pas encore jouable") + banTag(deckBans(d)), deckOK(d)));
     const pre = CAT.presets.filter(p => p.deck.legend === PICKLG).sort((a, b) => (b.key === dk) - (a.key === dk))
-      .map(p => { const ok = presetOK(p); return row(p.key, presetLabel(p, false), (p.key === dk ? "★ liste conseillée · " : "") + "liste de tournoi" + ((p.deck.sideboard || []).length ? ", sideboard " + p.deck.sideboard.length : "") + (ok ? "" : " · pas encore jouable"), ok); });
+      .map(p => { const ok = presetOK(p); return row(p.key, presetLabel(p, false), (p.key === dk ? "★ liste conseillée · " : "") + "liste de tournoi" + ((p.deck.sideboard || []).length ? ", sideboard " + p.deck.sideboard.length : "") + (ok ? "" : " · pas encore jouable") + banTag(p.ban), ok); });
     list = `<h3 style="margin:4px 0 0;font-family:var(--f-display);font-weight:400">${esc(PICKLG)}</h3>` + [...mine, ...pre].join("");
   }
   return `<div class="menuin msub pick">${back}<h2>Choisir mon deck</h2><div class="small" style="color:var(--ink-2)">Le deck que tu veux travailler. Tu pourras le changer quand tu veux.</div>
@@ -5398,6 +5774,7 @@ function menuRender(view) {
       ${item("puz", "◎", "Exercices", "Rejoue les positions de tes parties où ton coup s'écartait du conseil.")}
       ${item("bac", "⚑", "Bac à sable", "Pose une position (mains, unités, runes, points) et joue-la, seul ou contre l'IA.")}
       ${item("puzzles", "◇", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.")}
+      ${item("plans", "❖", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.")}
       ${item("help", "?", "Aide", "Règles de la table.")}
       ${item("preuve", "✓", "Ce que vérifie le moteur", "Cartes jouées ou bloquées, tests, parties de référence : chiffres produits par le moteur.")}
       </div></div>`;
@@ -5418,10 +5795,7 @@ function menuRender(view) {
       <li><b>Jouer avec un ami.</b> L'un crée une room (BO1 ou BO3) et donne le code ou le lien ; l'autre le tape dans « Rejoindre ». Pas de conseil en duel ; « Reprendre » tant que tu gardes la main. Si l'invité recharge sa page, la partie reprend où elle en était ; si l'hôte ferme la sienne, la room est perdue.</li>
       <li><b>Donne.</b> Même numéro de donne = même partie. Laisse vide pour une donne au hasard.</li></ol></div></div>`;
   } else if (MENUV === "mydecks") {
-    const ds = Object.values(MYDECKS).sort((a, b) => a.name.localeCompare(b.name));
-    h = `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? ds.map(d => { const ok = deckOK(d); return `<div class="mcard row"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}</div></div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
-      : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Nouvelle partie ».</div>`)
-      + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil, et dans la base claude.ai quand elle existe.</div><div class="acts"><button data-m="deck">Créer un deck</button></div></div></div>`;
+    h = mydecksHTML(back);
   } else if (MENUV === "friend") {
     h = friendHTML(back);
   } else if (MENUV === "games") {
@@ -5439,6 +5813,7 @@ function menuRender(view) {
   if (MENUV === "bilan") bilanLoad();
   if (MENUV === "puz") pzLoad();
   if (MENUV === "friend") friendWire();
+  if ($("mdSort")) $("mdSort").onchange = e => { store.set("rbt-decksort", e.target.value); menuRender("mydecks"); };
 }
 // Parties enregistrées (base claude.ai si elle existe, sinon ce navigateur) ; null si la lecture échoue.
 async function fetchGames() {
@@ -5499,7 +5874,9 @@ for (const ev of ["dragover", "drop"]) $("menu").addEventListener(ev, e => {
   if (ev === "drop" && e.dataTransfer.files[0]) importGames(e.dataTransfer.files[0]);
 });
 $("menu").addEventListener("click", async e => {
-  const t = e.target.closest("[data-m],[data-edit],[data-play],[data-rp],[data-dl],[data-sh],[data-pleg],[data-pick],[data-bil],[data-pzscan],[data-pzgo],[data-pzdel],[data-pzsh]"); if (!t || t.disabled) return;
+  const t = e.target.closest("[data-m],[data-edit],[data-play],[data-rp],[data-dl],[data-sh],[data-pleg],[data-pick],[data-bil],[data-pzscan],[data-pzgo],[data-pzdel],[data-pzsh],[data-dup],[data-cmp]"); if (!t || t.disabled) return;
+  if (t.dataset.dup) return deckDup(t.dataset.dup);
+  if (t.dataset.cmp !== undefined) return cmpOpen(t.dataset.cmp);
   if (t.dataset.bil) { BILALL = t.dataset.bil === "all"; bilanLoad(); return; }
   if (t.dataset.pzscan) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.pzscan); if (g) pzScan(g); return; }
   if (t.dataset.pzgo) { const [gid, k] = t.dataset.pzgo.split("|"); pzStart(gid, +k); return; }
@@ -5522,6 +5899,7 @@ $("menu").addEventListener("click", async e => {
   else if (m === "resume") { if (RP) await exitReplay(); hideMenu(); }
   else if (m === "duel") { hideMenu(); if (!(DU.game && !DU.game.done)) duelPrepUI(true); }
   else if (m === "deck") { hideMenu(); openDecks(); }
+  else if (m === "plans") plansOpen();
   else if (m === "preuve") { location.href = "preuve.html" + (I18N.lang === "en" ? "?lang=en" : ""); }
   else if (m === "puzzles") { location.href = "puzzles.html"; }
   else if (m === "bac") { if (!CAT) await loadCatalog(); hideMenu(); bacForm(bacOn() ? BAC.spec : null); }
