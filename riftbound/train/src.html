@@ -1093,7 +1093,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .rpbar input[type=range] { min-height: 44px; }
   .rpbar .rpfold, .rpbar #rpQuit, .rpbar .rpnav button { min-height: 40px; }
   /* éditeur de deck */
-  .deckview button, .deckview select, .deckview input[type=search], .deckview input#dkName, .deckview .dkf .ck { min-height: 40px; }
+  :where(.deckview) button, .deckview select, .deckview input[type=search], .deckview input#dkName, .deckview .dkf .ck { min-height: 40px; }
   .deckview .mclose { min-width: 44px; }
   .dkbar { gap: 6px; padding: 6px 56px 6px 8px; }
   .dkbar h2, .dkbar > .small { display: none; }

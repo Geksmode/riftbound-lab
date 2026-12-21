@@ -20,7 +20,7 @@ async function run(W, H, mobile) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
-  const tapLoc = async loc => { await loc.scrollIntoViewIfNeeded(); await pg.waitForTimeout(120); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(250); };
+  const tapLoc = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center", inline: "nearest" })); await pg.waitForTimeout(120); /* au centre : sinon sous le bandeau collé du deck (téléphone) */ const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(250); };
   const tap = sel => tapLoc(pg.locator(sel).first());
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const open = async () => {
@@ -34,6 +34,7 @@ async function run(W, H, mobile) {
   const key = await ev("(CAT.presets.find(p=>/akali/i.test(p.deck.legend)&&(p.deck.sideboard||[]).length===10)||{}).key");
   ok(`liste de tournoi d'Akali avec sideboard trouvée (${key})`, !!key);
   await pg.selectOption("#dkLoad", key); await waitFor("!!document.getElementById('dkSideH')");
+  if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : la liste du deck est repliée en bandeau
 
   // 1. miniatures de la liste
   ok("Liste : chaque ligne de carte a sa miniature illustrée", await ev("(()=>{const L=[...document.querySelectorAll('.dkdeck .dkr')];return L.length>10&&L.every(r=>{const t=r.querySelector('.th > span');return t&&/background-image/.test(t.getAttribute('style')||'')})})()"));
@@ -63,6 +64,7 @@ async function run(W, H, mobile) {
   await pg.reload(); await open();
   ok("Stats : choix gardé après rechargement", await ev("DKV === 'stats' && document.getElementById('dkVStat').getAttribute('aria-pressed') === 'true'"));
   await pg.selectOption("#dkLoad", key); await waitFor("!!DK.legend && !!document.getElementById('stCurve')");
+  if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");
   await tap("#dkVList");
   ok("Liste : retour à la liste", await ev("document.querySelectorAll('.dkdeck .dkr').length > 10 && !document.getElementById('stCurve')"));
 
