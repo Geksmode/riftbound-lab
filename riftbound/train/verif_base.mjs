@@ -65,9 +65,10 @@ for (const [w, h] of [[393, 851], [360, 740]]) {
   if (!uid) ok("base ouverte : une unité qu'on peut jouer", false);
   else {
     await tap(`#board [data-uid="${uid}"]`); s = await st();
-    ok(`base ouverte : toucher une unité montre ses actions (${JSON.stringify(s.popT.slice(0, 60))}), la base reste ouverte`, s.open && /Déplacer/.test(s.popT));
+    // (2026-12-21) si « Déplacer » est sa seule action, le toucher prépare directement le déplacement, sans menu
+    ok(`base ouverte : toucher une unité montre ses actions ou prépare son déplacement (${JSON.stringify(s.popT.slice(0, 60))}, mode ${s.mode}), la base reste ouverte`, s.open && (/Déplacer/.test(s.popT) || s.mode === "move"));
     await pg.screenshot({ path: `${OUT}/base-menu-${w}.png` });
-    await tap("#pop [data-mv]"); s = await st();
+    if (s.mode !== "move") { await tap("#pop [data-mv]"); s = await st(); }
     ok(`« Déplacer… » : déplacement préparé (mode ${s.mode}), base toujours ouverte`, s.mode === "move" && s.open);
     await tap('#board .bf[data-drop="0"] .mid'); s = await st();
     ok(`toucher un champ de bataille : destination choisie (${s.dest}), base toujours ouverte`, s.mode === "move" && String(s.dest) === "0" && s.open);

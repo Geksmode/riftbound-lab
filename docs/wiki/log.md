@@ -522,6 +522,9 @@ Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est s
 ## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
 Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)
 
+## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
+Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
+
 ## [2026-12-21] ingest | Akali : la légende s'active aussi au tour adverse (choisir sans déplacer)
 Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instructions, à la résolution (135.2.b.5.b, qui cite la carte, Core Rules du 2026-10-09) ; la cible est choisie à la mise en chaîne (355.8), donc Irelia, Fervent gagne +1 (383.4.b). Le moteur refusait l'activation. L'humain a toutes les cibles ; l'IA seulement si « choisir » déclenche quelque chose (Irelia, Fervent ; Spirit Wheel ou légende Irelia prêtes). Libellé « choisit sans déplacer ». Test : `rust/tests/akali_choisir.rs` ; 2 parties de référence refigées sur 312 (premier écart : la nouvelle option).
 
@@ -530,3 +533,6 @@ Menu en estampe, battlefields remplis par leur illustration (76 décors), bouton
 
 ## [2026-12-21] decision | Audit « rendu IA » de la table
 Demande de l'utilisateur (« repère tout ce qui ressemble à de l'IA et corrige »). Visuel et textes FR/EN de la table, pages « preuve » et puzzles. Corrigé au passage : choix BO1/BO3 du duel et ambiance sonore retenus, invisibles depuis la refonte. Règles à garder dans `pages/design.md`. (Claude)
+
+## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
+Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)

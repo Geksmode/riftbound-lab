@@ -240,3 +240,33 @@ en deux séries de questions (contrat `docs/contrats/2026-12-10-cinq-outils.md`)
   sable : unités prêtes, pas de carte cachée (Block en main dans « Il attaque ton Héron »), pas d'état Empowered. Le
   vrai moteur ajoute une ligne : au tour de Yi, le Héron rend Block gratuit après Discipline. Robot `verif_puzzles`.
 - Vérifié par robot (souris 1400×900, toucher simulé 393×851, anglais), **pas sur le PC ni le téléphone de l'utilisateur**.
+
+## Confort d'usage, quatre lots (2026-12-21)
+Demande de l'utilisateur : « swarm le riftbound lab, je veux trouver plus de fonctionnalités QOL », puis « fait tous les lots
+en parallèle ». Cinq éclaireurs (partie, téléphone, decks, progression, parcours), puis six agents en worktrees.
+- **Ne rien perdre.** `rbt-live` : la partie contre l'IA est écrite à chaque coup ; « ▶ Continuer » (accueil, « Mes parties »)
+  la rejoue avec `train.resume`, vérifie chaque libellé et refuse de reprendre si le rejeu s'écarte. Le journal de l'IA garde
+  aussi ses tirages et sa suite prévue. `rbt-match` : 5 derniers BO3 non finis (avec `orig`, la liste d'avant sideboard).
+  `rbt-draft` : brouillon de l'éditeur. Suppression annulable 30 s. Renommer déplace versions, plans de side et références
+  (`d.aka` = anciens noms, pour le Bilan ; une copie n'en hérite pas). Au-delà de 60 parties, résumé dans `rbt-bilan`.
+  Menu « Sauvegarde » : toutes les clés `rbt-*` sauf `rbt-duel*` et `rbt-live` ; restaurer = fusion, rien d'écrasé.
+  **Une nouvelle clé `rbt-*` en objet est fusionnée d'office** ; une clé de `BK_OWN` doit fusionner chaque champ à la main.
+- **« ▶ Jouer d'ici »** (replay) : `train.replay_from`, enregistrement à part (champ `ex`), hors Bilan, exercices et
+  téléchargement groupé. Tout nouveau comptage de parties doit exclure `g.imp` **et** `g.ex`.
+- **En partie.** « Depuis ton dernier coup » ; « Passer » joué tout seul s'il est la SEULE option (`rbt-autopass`, jamais en
+  duel, replay, exercice, tutoriel, bac à sable ; 5e champ `"auto"` du coup) ; runes identiques choisies seules ; unité qui
+  ne peut que se déplacer = destinations directes ; « Concéder » (650, 651 : `result.conceded`, le moteur n'a pas de
+  vainqueur, `train_games` l'accepte) ; fin : Revanche, Revoir, Trouver mes erreurs. Pas de « Concéder » en duel.
+- **Prévision de combat** (`rust/src/train/prevision.rs`) : le moteur joue une copie « si personne ne joue plus rien » ;
+  choix = « dépend de… », carte révélée ou piochée = arrêt. Mesure de l'agent : 10 848 prévisions sur 4 000 graines, aucune
+  contredite. Absente en duel, replay, exercice, puzzle, tutoriel. Limite : « Peut mourir : Poro ×3 » ne dit pas combien.
+- **Tournoi.** Plans de side (`rbt-sideplans`, « Appliquer mon plan » entre deux manches), plans de jeu (`build/plans/`, copiés
+  de `gameplans/` et de trois notes de `docs/vault/`, chiffres marqués avis ou périmés), dupliquer, comparer, cartes bannies
+  visibles, import tolérant avec aperçu, recherche tolérante, fiche imprimable (format de l'organisateur non vérifié).
+- **Progresser.** Repères du replay (exercice, analyse, erreur de l'IA, note), `rbt-notes`, `rbt-ana`, filtres de « Mes
+  parties », essais datés des exercices (`hist` ; le dernier essai décide), Bilan 7 j / 30 j / tout.
+- **Téléphone.** Paysage jouable, score adverse visible, tour affiché, éditeur (filtres et liste repliés), service worker
+  (`train/sw.js` : page = réseau d'abord ; `?v=` = cache d'abord ; cache nommé d'après l'empreinte du build).
+- Robots : `verif_partie`, `verif_reprise`, `verif_donnees`, `verif_tournoi`, `verif_analyse`, `verif_telephone`. Un robot qui
+  compte sur un clic « Passer » seul doit couper `rbt-autopass`.
+- Vérifié par robot (souris, toucher simulé), **pas sur le PC ni le téléphone de l'utilisateur** ; base claude.ai non essayée.

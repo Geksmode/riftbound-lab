@@ -45,4 +45,6 @@ Demande de l'utilisateur : repérer tout ce qui ressemble à de l'IA dans la tab
   dans le tutoriel, crans pour toute progression (comme le score), choix retenu en papier. Marque et dos des cartes : la coupole.
 - **Textes** : pas de « ce n'est pas X, c'est Y », de félicitation, de slogan, ni de consigne de développement (Claude, dépôt, nom de
   fichier). « Moteur », « modélisée », les ± et les numéros de règle restent : ce sont les mots et les règles de l'utilisateur.
+- Écrans du lot « confort d'usage » (reprise, notes de replay, plans, prévision, fiche, sauvegarde) audités aussi. Icône de l'appli et de
+  l'onglet (`pwa/`, SVG dans `src.html`) : la coupole sur la neige, à la place du croissant étoilé.
 - Les pages `preuve.html` et `puzzles.html` ont les polices, les couleurs et les blocs de la table.

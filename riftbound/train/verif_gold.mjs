@@ -17,6 +17,7 @@ let fails = 0; const ok = (n, v) => { if (!v) fails++; console.log((v ? "OK   " 
 const ev = s => pg.evaluate(s);
 const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error("attente : " + s); };
 const py = code => ev(`pyExec(${JSON.stringify(code)})`);
+// Sans Gold, des runes identiques se recyclent sans question (2026-12-21) : la 3e est alors épuisée, pour que la question reste.
 const fresh = async (withGold = true) => {   // nouvelle partie (graine 4) ; 3 runes Body prêtes, un Gold prêt en base (ou pas), Staunch Survivor en main
   await ev("showMenu('main')").catch(() => {});
   await pg.click("[data-m=new]"); await waitFor("!!document.getElementById('bStart')");
@@ -28,7 +29,7 @@ const fresh = async (withGold = true) => {   // nouvelle partie (graine 4) ; 3 r
     if (await ev("!!(V.dec && V.dec.kind === 'main')")) break;
     await ev("(async()=>{ await pump(J(T.act(0))) })()");
   }
-  await py(JSON.stringify([["runes", "me", ["Body", "Body", "Body"]], ["pool_e", "me", 0],
+  await py(JSON.stringify([["runes", "me", ["Body", "Body", "Body"], withGold ? [] : [false, false, true]], ["pool_e", "me", 0],
     { as: "SS", op: ["card", "me", "Staunch Survivor", "hand"] },
     withGold ? { as: "GO", op: ["token", "me", "Gold", "base", true] } : ["set", "GO", -1], ["d_none"]]));
   await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working)"); await pg.waitForTimeout(300);

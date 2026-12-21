@@ -30,6 +30,7 @@ async function run(W, H, mobile, SEED) {
   // ---------- (a) éditeur : copie de LeBlanc IQ#5, sideboard
   await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   await pg.selectOption("#dkLoad", "leblanc-iq5"); await waitFor("!!document.getElementById('dkSideH')");
+  if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : liste du deck repliée
   ok("éditeur : copie de LeBlanc IQ#5, section « Sideboard 10/10 »", await sideN() === 10 && /Sideboard/.test(await ev("document.getElementById('dkSideH').textContent")));
   ok("éditeur : deck copié jouable", await ev("document.querySelector('.dkst').classList.contains('ok')"));
   await pg.screenshot({ path: `${OUT}/editeur-sideboard-${tag}.png` });

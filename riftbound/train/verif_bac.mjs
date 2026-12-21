@@ -43,7 +43,12 @@ ok(`deux camps sur un battlefield : refusé (« ${(await A.ev("$('bacErr').textC
 await fill(A, { bac_bf01: "", bac_hand0: "2 Stalwart Poro, Carte Qui N'Existe Pas" });
 await A.ev("$('bacGo').click()"); await A.pg.waitForTimeout(200);
 ok("carte inconnue : signalée avant le moteur", /Carte Qui N'Existe Pas/.test(await A.ev("$('bacErr').textContent")));
-await fill(A, { bac_hand0: "2 Stalwart Poro" });
+ok("noms à virgule reconnus, séparés par des virgules ou des lignes", await A.ev(`JSON.stringify(bacList("2 Irelia, Fervent, Stalwart Poro, Kai'Sa, Survivor\\nAkali, Silent; Pit Rookie"))`) === JSON.stringify(["Irelia, Fervent", "Irelia, Fervent", "Stalwart Poro", "Kai'Sa, Survivor", "Akali, Silent", "Pit Rookie"]));
+await fill(A, { bac_hand0: "Irelia, Fervent", bac_base0: "Akali, Silent" });
+await A.ev("$('bacGo').click()"); await settle(A);
+ok("position avec des noms à virgule posée depuis le formulaire", JSON.stringify(await names(A, 0)) === '["Irelia, Fervent"]' && await A.ev("V.st.p[0].base.some(u => u.n === 'Akali, Silent')"));
+await A.ev("showMenu('main'); document.querySelector('[data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacGo')");
+await fill(A, { ...POS, bacAi1: "", bac_base0: "" });
 await A.ev("$('bacGo').click()"); await settle(A);
 ok(`position posée : main du joueur 1 ${JSON.stringify(await names(A, 0))}`, JSON.stringify(await names(A, 0)) === '["Stalwart Poro","Stalwart Poro"]');
 ok("main du joueur 2 visible (pas de dos de carte)", JSON.stringify(await names(A, 1)) === '["Stalwart Poro"]' && await A.ev("document.querySelectorAll('#board .hand.top .card.back, #board .hand.top [data-back]').length === 0"));
