@@ -84,6 +84,10 @@ async function run(W, H, mobile) {
   const exp = seen.length ? ks.filter(k => k >= seen[0]) : ks;
   ok(`« Repère suivant » : étapes ${seen.join(", ")}`, seen.length > 0 && seen.join() === exp.join());
   if (seen.length > 1) { await tap("#rpMkP"); await waitFor(`RP.k === ${seen[seen.length - 2]} && RP.shown === RP.k`); ok("« Repère précédent » revient au repère d'avant", true); }
+  await ev("rpGo(RP.r.flags[0][0])"); await waitFor("RP.k === RP.r.flags[0][0] && RP.shown === RP.k");
+  // le coup marqué (déterministe : même donne, mêmes coups) finit le tour de l'IA, ou porte son nom dans le journal
+  const fl = await ev("({ l: RP.r.flags[0][2], k: RP.r.flags[0][0], log: RP.r.log.filter(x => x[2] === RP.r.flags[0][0]).map(x => x[1]) })");
+  ok(`la marque est à l'étape du coup marqué (« ${fl.l} » → étape ${fl.k + 1} : « ${fl.log[0]} »)`, fl.l === "termine son tour" ? /^Tour \d+, à Akali/.test(fl.log[0]) : fl.log.length > 0);
   await tap("#rpMkL"); await waitFor("!!$('rpMkList')");
   ok("la liste montre la marque de l'IA et sa précision, en texte seul", await ev("[...document.querySelectorAll('#rpMkList button[data-c=ia]')].some(x => /Erreur de l'IA : Autre erreur/.test(x.textContent) && x.textContent.includes('il <b>devait</b> attaquer')) && !document.querySelector('#rpMkList b')"));
   await shot("reperes"); await tap("#rpMkL"); await waitFor("!$('rpMkList')");
