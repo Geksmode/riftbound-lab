@@ -521,3 +521,6 @@ Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est s
 
 ## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
 Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)
+
+## [2026-12-21] ingest | Akali : la légende s'active aussi au tour adverse (choisir sans déplacer)
+Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instructions, à la résolution (135.2.b.5.b, qui cite la carte, Core Rules du 2026-10-09) ; la cible est choisie à la mise en chaîne (355.8), donc Irelia, Fervent gagne +1 (383.4.b). Le moteur refusait l'activation. L'humain a toutes les cibles ; l'IA seulement si « choisir » déclenche quelque chose (Irelia, Fervent ; Spirit Wheel ou légende Irelia prêtes). Libellé « choisit sans déplacer ». Test : `rust/tests/akali_choisir.rs` ; 2 parties de référence refigées sur 312 (premier écart : la nouvelle option).

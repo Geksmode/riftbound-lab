@@ -143,6 +143,9 @@ fn loc_key(l: Option<Loc>) -> String {
 // ---------------------------------------------------------------------------------------------- légendes
 // Akali, Rogue Assassin — "[Empower] [3][A]. [Action][>] [E]: If it's your turn, move a friendly unit in a
 // showdown to base and if I'm [Empowered], ready it."
+// « If it's your turn » ne conditionne que les instructions, à la résolution (135.2.b.5.b, qui cite cette carte) ; la
+// cible est choisie à la mise en chaîne (355.8). Au tour adverse, la capacité s'active donc : rien ne bouge, mais
+// l'unité est choisie (383.4.b : Irelia, Fervent).
 fn akali_retreat() -> Value {
     Value::func("_akali_retreat", |g, a| {
         let it = a[0].item();
@@ -162,16 +165,19 @@ fn akali_retreat() -> Value {
     })
 }
 
-fn akali_retreat_choices() -> Value {
-    Value::func("_akali_retreat_choices", |g, a| {
+/// `all` : toutes les cibles légales (humain, `all_choices`). Sinon (IA), au tour adverse, seulement si « choisir »
+/// cette unité déclenche quelque chose : ailleurs, activer ne ferait qu'épuiser la légende.
+fn akali_retreat_choices(all: bool) -> Value {
+    Value::func("_akali_retreat_choices", move |g, a| {
         let pid = pid_of(&a[0]);
         let Some(sdbf) = g.sd.as_ref().map(|s| s.bf) else { return Ok(Value::List(vec![])) };
-        if g.tp != pid {
-            return Ok(Value::List(vec![]));
-        }
+        let toutes = all
+            || g.tp == pid
+            || g.legends(pid).into_iter().any(|l| g.cname(l) == "Irelia, Blade Dancer" && !g.exhausted(l))
+            || g.board.iter().any(|&o| g.o(o).ctrl == pid && g.cname(o) == "Spirit Wheel" && !g.exhausted(o));
         let out: Vec<Map> = friends(g, pid, false, None)?
             .into_iter()
-            .filter(|&u| g.o(u).loc == Some(Loc::Bf(sdbf)))
+            .filter(|&u| g.o(u).loc == Some(Loc::Bf(sdbf)) && (toutes || g.cname(u) == "Irelia, Fervent"))
             .map(|u| map! { tg = tup(vec![g.o(u).uid.into()]) })
             .collect();
         Ok(maps(out))
@@ -197,8 +203,9 @@ fn akali_rogue_assassin() -> Impl {
     retreat.set("name", "Retreat");
     retreat.set("timing", "action");
     retreat.set("exhaust", true);
-    retreat.set("can", Value::func("can", |g, a| Ok((g.sd.is_some() && g.tp == pid_of(&a[0])).into())));
-    retreat.set("choices", akali_retreat_choices());
+    retreat.set("can", Value::func("can", |g, _a| Ok(g.sd.is_some().into())));
+    retreat.set("choices", akali_retreat_choices(false));
+    retreat.set("all_choices", akali_retreat_choices(true));
     retreat.set("cost", Value::func("cost", |_g, _a| Ok(cost_v(0, vec![]))));
     retreat.set(
         "preds",
