@@ -5,21 +5,41 @@ use super::*;
 // ------------------------------------------------------------------ mode replay (« Mes parties » → « Revoir »)
 pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
     let game = load_state(game_json)?;
-    let prev = W.with(|w| {
-        let mut w = w.borrow_mut();
-        // une position du bac à sable n'est pas reprise après le replay (ses deux places ne se rejouent pas hors du bac)
-        if w.g.is_some() && bac().is_none() {
-            Some(save(&mut w))
-        } else {
-            None
+    // une position du bac à sable n'est pas reprise après le replay (ses deux places ne se rejouent pas hors du bac)
+    let garde = bac().is_none();
+    let prev = mettre_de_cote();
+    match replay_load_inner(&game) {
+        Ok(r) => {
+            if garde && prev.a_une_partie() {
+                W.with(|w| w.borrow_mut().rp.as_mut().unwrap().prev = Some(prev));
+            }
+            Ok(r)
         }
-    });
+        Err(e) => {
+            rendre(prev); // rejeu impossible : la partie en cours reste sur la table
+            Err(e)
+        }
+    }
+}
+
+/// Crée la partie enregistrée ; l'IA suit ses coups enregistrés (fidèle même si l'IA a changé).
+fn recreer(game: &Json) -> Result<Json, String> {
     let level = saved_level(&game);
     let meta = parse(&new(game.g("seed"), game.g("bf"), game.g("first"), &level, game.g("mine"), game.g("opp"), game.g("obf"))?)
         .unwrap();
     if game.g("ai").truthy() {
-        with_w(|w| ai_replay(w, game.g("ai")))?; // coups de l'IA enregistrés : fidèle même si l'IA a changé
+        with_w(|w| ai_replay(w, game.g("ai")))?;
     }
+    Ok(meta)
+}
+
+fn ailog_len() -> usize {
+    AILOG.with(|l| l.borrow().len())
+}
+
+fn replay_load_inner(game: &Json) -> Result<String, String> {
+    let meta = recreer(game)?;
+    let mut points: Vec<(usize, usize, usize)> = vec![];
     let mut frames: Vec<String> = vec![];
     let mut svs: BTreeMap<usize, Option<Save>> = BTreeMap::new();
     let mut logs: Vec<Json> = vec![];
@@ -51,7 +71,8 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
         }
     };
     let mut v = drain(&mut frames, &mut logs, parse(&step()?).unwrap(), tr("Début de la partie", "Start of the game"), "jeu")?;
-    for mv in game.g("moves").arr() {
+    let moves = game.g("moves").arr();
+    for (mi, mv) in moves.iter().enumerate() {
         let ma = mv.arr();
         let k = ma.first().and_then(|x| x.str()).unwrap_or("");
         if k == "hint" || k == "flag" {
@@ -75,8 +96,16 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
             let lab = v.g("dec").g("options").arr()[ii].g("label").str().unwrap_or("").to_string();
             let sv = W.with(|w| save(&mut w.borrow_mut()));
             svs.insert(j, Some(sv));
+            points.push((j, mi, ailog_len()));
             mine.push(Json::Arr(vec![j.into(), (tr("Tu joues : ", "You play: ") + &lab).into()]));
-            v = drain(&mut frames, &mut logs, parse(&act(&Json::Int(i))?).unwrap(), tr("Toi : ", "You: ") + &lab, "moi")?;
+            // moteur changé depuis (l'IA ne retrouve plus son coup enregistré) : le replay s'arrête à cette décision
+            match act(&Json::Int(i)).and_then(|r| drain(&mut frames, &mut logs, parse(&r).unwrap(), tr("Toi : ", "You: ") + &lab, "moi")) {
+                Ok(x) => v = x,
+                Err(_) => {
+                    desync = Some(mine.len() - 1);
+                    break;
+                }
+            }
         } else if k == "ans" && v.g("ask").truthy() {
             let a = v.g("ask").clone();
             let ao = a.g("options").arr();
@@ -98,6 +127,7 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
                 }
                 x => py_str_json(x),
             };
+            points.push((j, mi, ailog_len()));
             svs.insert(j, None); // une réponse à une question : pas de conseil possible
             let title = a.g("title").str().unwrap_or("").to_string();
             let l2 = if lab.is_empty() { tr("rien", "nothing") } else { lab.clone() };
@@ -105,14 +135,27 @@ pub(super) fn replay_load(game_json: &Json) -> Result<String, String> {
                 j.into(),
                 tr(format!("Tu réponds ({title}) : {l2}"), format!("You answer ({title}): {l2}")).into(),
             ]));
-            v = drain(&mut frames, &mut logs, parse(&answer(&Json::Str(x.dump()))?).unwrap(), tr("Toi : ", "You: ") + &l2, "moi")?;
+            // moteur changé depuis (l'IA ne retrouve plus son coup enregistré) : le replay s'arrête à cette décision
+            match answer(&Json::Str(x.dump())).and_then(|r| drain(&mut frames, &mut logs, parse(&r).unwrap(), tr("Toi : ", "You: ") + &l2, "moi")) {
+                Ok(x) => v = x,
+                Err(_) => {
+                    desync = Some(mine.len() - 1);
+                    break;
+                }
+            }
         } else {
             desync = Some(mine.len());
+            if v.g("dec").truthy() || v.g("ask").truthy() {
+                points.push((j, mi, ailog_len()));
+            }
             break;
         }
     }
     let n = frames.len();
-    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev }));
+    if desync.is_none() && (v.g("dec").truthy() || v.g("ask").truthy()) {
+        points.push((n - 1, moves.len(), ailog_len())); // partie non finie : ta décision en attente
+    }
+    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev: None, game: game.clone(), points }));
     let res = game.g("result");
     let same = !res.truthy() || (res.g("winner") == v.g("winner") && res.g("pts") == v.g("st").g("pts"));
     Ok(jo! {
@@ -162,13 +205,156 @@ pub(super) fn replay_hint(k: &Json, n: &Json) -> Result<String, String> {
 
 /// `replay_exit()` : la partie en cours avant le replay est rendue telle quelle.
 pub(super) fn replay_exit() -> String {
-    W.with(|w| {
-        let mut w = w.borrow_mut();
-        let rp = w.rp.take();
-        if let Some(Rp { prev: Some(prev), .. }) = rp {
-            restore(&mut w, &prev);
-            return jo! { "prev" => true }.dumps(true);
+    let prev = W.with(|w| w.borrow_mut().rp.take()).and_then(|rp| rp.prev);
+    jo! { "prev" => prev.is_some_and(rendre) }.dumps(true)
+}
+
+// ------------------------------------------------------------------ « Jouer d'ici » et reprise d'une partie enregistrée
+/// `replay_from(k)` : partie d'exercice qui reprend le replay à ta décision de l'image k (sinon ta décision suivante) :
+/// mêmes donne, decks et niveau, tes coups et ceux de l'IA jusque-là ; ensuite l'IA joue elle-même. Rend `null` s'il n'y
+/// a plus de décision à toi. Le replay n'est pas touché ; les marques et conseils demandés ne sont pas repris.
+pub(super) fn replay_from(k: &Json) -> Result<String, String> {
+    let k = jint(k)?.max(0) as usize;
+    with_w(|w| {
+        let rp = w.rp.as_ref().ok_or("KeyError: 'rp'")?;
+        let Some(&(j, mi, na)) = rp.points.iter().find(|p| p.0 >= k) else { return Ok("null".into()) };
+        let mut rec = jo! {};
+        for c in ["ver", "seed", "bf", "first", "obf", "mine", "opp", "names", "level", "lvs", "bfs", "whoFirst"] {
+            if let Some(v) = rp.game.get(c) {
+                rec.set(c, v.clone());
+            }
         }
-        jo! { "prev" => false }.dumps(true)
+        let moves = rp.game.g("moves").arr()[..mi].iter().filter(|m| !matches!(m.arr().first().and_then(|x| x.str()), Some("hint" | "flag")));
+        rec.set("moves", Json::Arr(moves.cloned().collect()));
+        rec.set("ai", Json::Arr(AILOG.with(|l| l.borrow()[..na].to_vec())));
+        Ok(jo! { "k" => j, "rec" => rec }.dumps(false))
     })
+}
+
+/// Libellé enregistré avec un coup = libellé du même coup dans la partie rejouée, dans l'une des deux langues (la partie
+/// a pu être commencée dans l'autre). Sans libellé enregistré (vieille partie), rien à comparer.
+fn meme_libelle(note: Option<&Json>, lab: impl Fn(&mut St) -> String) -> Result<bool, String> {
+    let Some(note) = note.and_then(|x| x.str()).filter(|s| !s.is_empty()) else { return Ok(true) };
+    with_w(|w| {
+        if lab(w) == note {
+            return Ok(true);
+        }
+        let en = lang::en();
+        lang::set_en(!en);
+        let r = lab(w) == note;
+        lang::set_en(en);
+        Ok(r)
+    })
+}
+
+/// `resume(game)` : remet sur la table une partie enregistrée non finie, au point exact où elle s'était arrêtée :
+/// { meta, v, log, stack (longueurs du journal avant chacun de tes coups, pour « Reprendre »), lastai, aii }. Si l'IA
+/// était en train de jouer, `v.busy` : la page appelle step() comme d'habitude. Si le rejeu s'écarte de la partie
+/// enregistrée (moteur changé depuis) : { desync: n° de ta décision, why } et la table reste comme avant l'appel.
+pub(super) fn reprendre(game_json: &Json) -> Result<String, String> {
+    let game = load_state(game_json)?;
+    if game.g("duel").truthy() || game.g("kind").str() == Some("duel") {
+        return Err("ValueError: duel".into());
+    }
+    let avant = mettre_de_cote();
+    let r = reprendre_inner(&game);
+    if !matches!(&r, Ok(j) if j.get("desync").is_none()) {
+        rendre(avant);
+    }
+    r.map(|j| j.dumps(false))
+}
+
+fn reprendre_inner(game: &Json) -> Result<Json, String> {
+    let meta = recreer(game)?;
+    let script = game.g("ai").arr().len();
+    let moves: Vec<&Json> =
+        game.g("moves").arr().iter().filter(|m| !matches!(m.arr().first().and_then(|x| x.str()), Some("hint" | "flag"))).collect();
+    let mut log: Vec<Json> = vec![];
+    let mut stack: Vec<usize> = vec![];
+    let (mut lastai, mut aii) = (Json::Null, Json::Null);
+    let mut n = 0usize;
+    let ecart = |n: usize, why: String| Ok(jo! { "desync" => n, "why" => why });
+    // comme la page : note le journal et le dernier coup de l'IA, puis avance jusqu'à ta décision. Après ton dernier
+    // coup, l'IA ne va pas au-delà de ses coups enregistrés : sa réflexion se fait ensuite sur la table, sous tes yeux.
+    let mut avance = |v: Json, log: &mut Vec<Json>, dernier: bool| -> Result<Json, String> {
+        let mut v = v;
+        aii = Json::Null; // la page efface la flèche du dernier coup de l'IA quand tu joues
+        loop {
+            log.extend(v.g("log").arr().iter().cloned());
+            if v.g("ai").truthy() {
+                lastai = v.g("ai").clone();
+            }
+            if v.g("aii").truthy() {
+                aii = v.g("aii").clone();
+            }
+            if !v.g("busy").truthy() || (dernier && ailog_len() >= script) {
+                return Ok(v);
+            }
+            v = parse(&step()?).unwrap();
+        }
+    };
+    let mut v = match step().and_then(|s| avance(parse(&s).unwrap(), &mut log, moves.is_empty())) {
+        Ok(v) => v,
+        Err(e) => return ecart(0, e),
+    };
+    for (mi, mv) in moves.iter().enumerate() {
+        let ma = mv.arr();
+        let x = ma.get(1).cloned().unwrap_or(Json::Null);
+        let dernier = mi + 1 == moves.len();
+        let r = match ma.first().and_then(|x| x.str()).unwrap_or("") {
+            "undo" => {
+                if W.with(|w| w.borrow().hist.is_empty()) {
+                    return ecart(n, "rien à reprendre".into());
+                }
+                log.truncate(stack.pop().unwrap_or(log.len()));
+                undo()
+            }
+            "act" => {
+                n += 1;
+                let nopts = v.g("dec").g("options").arr().len() as i64;
+                let Some(i) = x.int().filter(|i| v.g("dec").truthy() && (0..nopts).contains(i)) else {
+                    return ecart(n, "coup impossible".into());
+                };
+                let ok = meme_libelle(ma.get(2), |w| {
+                    let a = w.d.as_ref().unwrap().options.as_ref().unwrap()[i as usize].clone();
+                    let g = w.g();
+                    if a.list()[0].str() == "act" { act_label(g, &a) } else { describe(g, &a, 0, None) }
+                })?;
+                if !ok {
+                    return ecart(n, "coup différent".into());
+                }
+                stack.push(log.len());
+                act(&Json::Int(i))
+            }
+            "ans" => {
+                n += 1;
+                let ask = v.g("ask").clone();
+                let no = ask.g("options").arr().len() as i64;
+                let ids: Vec<i64> = match &x {
+                    Json::Arr(l) => l.iter().map(|i| i.int().unwrap_or(-1)).collect(),
+                    i => vec![i.int().unwrap_or(-1)],
+                };
+                if !ask.truthy() || ids.iter().any(|i| !(0..no).contains(i)) {
+                    return ecart(n, "réponse impossible".into());
+                }
+                let ok = meme_libelle(ma.get(2), |w| {
+                    let e = w.retry.as_ref().unwrap().1.clone();
+                    let g = w.g();
+                    let l: Vec<String> = ids.iter().map(|&i| alabel(g, &e, i as usize, &e.options[i as usize])).collect();
+                    format!("{} : {}", e.kind, l.join(", "))
+                })?;
+                if !ok {
+                    return ecart(n, "question différente".into());
+                }
+                answer(&Json::Str(x.dump()))
+            }
+            k => return ecart(n, format!("coup inconnu : {k}")),
+        };
+        v = match r.and_then(|s| avance(parse(&s).unwrap(), &mut log, dernier)) {
+            Ok(v) => v,
+            Err(e) => return ecart(n, e),
+        };
+    }
+    v.set("log", Json::Arr(vec![]));
+    Ok(jo! { "meta" => meta, "v" => v, "log" => Json::Arr(log), "stack" => stack, "lastai" => lastai, "aii" => aii, "n" => n })
 }

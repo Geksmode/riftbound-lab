@@ -23,7 +23,54 @@ pub(super) enum Op {
 pub(super) struct Rp {
     pub(super) frames: Vec<String>,
     pub(super) svs: BTreeMap<usize, Option<Save>>,
-    pub(super) prev: Option<Save>,
+    pub(super) prev: Option<Box<Avant>>,
+    /// la partie rejouée et tes décisions : (image, coups joués avant, longueur du journal de l'IA) (« Jouer d'ici »)
+    pub(super) game: Json,
+    pub(super) points: Vec<(usize, usize, usize)>,
+}
+
+/// Tout l'état de la table, mis de côté pendant un replay ou un essai de reprise : la partie en cours (« Reprendre »,
+/// conseil et journal de l'IA compris), le mode et les noms.
+pub(super) struct Avant {
+    st: St,
+    ailog: Vec<Json>,
+    mode: (usize, usize, bool),
+    bac: Option<[bool; 2]>,
+    noms: [String; 2],
+    nums: (u32, u32),
+}
+
+pub(super) fn mettre_de_cote() -> Box<Avant> {
+    Box::new(Avant {
+        st: W.with(|w| std::mem::take(&mut *w.borrow_mut())),
+        ailog: AILOG.with(|l| std::mem::take(&mut *l.borrow_mut())),
+        mode: MODE.with(|m| m.get()),
+        bac: bac(),
+        noms: rp::names(),
+        nums: get_counters(),
+    })
+}
+
+impl Avant {
+    pub(super) fn a_une_partie(&self) -> bool {
+        self.st.g.is_some()
+    }
+}
+
+/// Rend l'état mis de côté ; vrai s'il y avait une partie sur la table.
+pub(super) fn rendre(a: Box<Avant>) -> bool {
+    let a = *a;
+    set_counters(a.nums.0, a.nums.1);
+    MODE.with(|m| m.set(a.mode));
+    BAC.with(|b| b.set(a.bac));
+    rp::set_names(a.noms);
+    AILOG.with(|l| *l.borrow_mut() = a.ailog);
+    W.with(|w| {
+        let mut w = w.borrow_mut();
+        *w = a.st;
+        w.set_main();
+        w.g.is_some()
+    })
 }
 
 #[derive(Default)]
