@@ -591,7 +591,7 @@
     ["Nom du joueur", "Player name"], ["Identifiant joueur", "Player ID"], ["Événement", "Event"], ["Imprimer", "Print"], ["Fiche de deck : ${}", "Deck sheet: ${}"], ["${} :", "${}:"],
     ["⚠ Deck non valide : ${}", "⚠ Invalid deck: ${}"], ["⚠ Cartes bannies en Standard : ${}", "⚠ Cards banned in Standard: ${}"], ["Champion choisi", "Chosen champion"],
     ["Deck principal (champion compris) : ${} · Runes : ${} · Battlefields : ${} · Sideboard : ${}", "Main deck (champion included): ${} · Runes: ${} · Battlefields: ${} · Sideboard: ${}"],
-    ["Plans de jeu", "Game plans"], ["Plans", "Plans"], ["Fiches par matchup et par légende, avec leur date et leur source.", "Sheets by matchup and by legend (in French), with date and source."], ["Fiche", "Sheet"], ["Légende", "Legend"], ["Chargement…", "Loading…"],
+    ["Plans de jeu", "Game plans"], ["Plans", "Guides"], ["Fiches par matchup et par légende, avec leur date et leur source.", "Sheets by matchup and by legend (in French), with date and source."], ["Fiche", "Sheet"], ["Légende", "Legend"], ["Chargement…", "Loading…"],
     ["Plan contre ${}", "Plan against ${}"], ["Fiche du ${} · Source : ${}", "Sheet of ${} · Source: ${}"], ["⚠ Cette fiche parle de cartes bannies depuis : ${}.", "⚠ This sheet mentions cards banned since: ${}."],
     ["avis de la source, non mesuré", "source's opinion, not measured"], ["mesure de l'ancien moteur, périmée : ne pas citer", "measured with the old engine, out of date: do not quote"], ["⚠ carte bannie : ${}", "⚠ banned card: ${}"],
     ["Section tirée de simulations de l'ancien moteur : ses conseils chiffrés et ses chiffres sont périmés, à remesurer.", "Section based on simulations of the old engine: its figures and the advice built on them are out of date."],
