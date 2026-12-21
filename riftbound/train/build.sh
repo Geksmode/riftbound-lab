@@ -43,7 +43,7 @@ def min_css(css):
     return ''.join(parts).strip()
 S = '../web/shared/'
 rd = lambda f: open(f).read()
-s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css')))
+s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css')))
 # français : amorce minimale (i18n-boot.js) ; en anglais elle charge i18n.js, copié à côté de la page (dictionnaire de 116 Ko)
 s = s.replace('/*I18N_JS*/', rd('i18n-boot.js'))
 s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*/', rd(S + 'cards.js'))
@@ -63,6 +63,8 @@ cp preuve.html $B/
 python3 ../../scripts/preuve.py $B/preuve.json "$(git rev-parse --short=12 HEAD 2>/dev/null)" "$ENGINE" >/dev/null
 cp $E/replays/img/* $B/img/
 cp atlas/* $B/atlas/
+# illustrations des battlefields et estampe du menu (decors.py)
+mkdir -p $B/decors && cp decors/*.webp $B/decors/
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)
 cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
