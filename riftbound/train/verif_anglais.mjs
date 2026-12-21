@@ -68,7 +68,7 @@ async function run1(W, H, mobile, found) {
   await pg.goto(`http://localhost:${PORT}/train.html?lang=en`);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(300);
   ok("page en anglais (html lang=en, I18N.lang = en)", await ev("document.documentElement.lang === 'en' && I18N.lang === 'en'"));
-  ok("menu en anglais (« New game »)", await ev("document.querySelector('#menu .mitem[data-m=new]').textContent.includes('New game')"));
+  ok("menu en anglais (« Play »)", await ev("document.querySelector('#menu .mitem[data-m=new]').textContent.trim() === 'Play'"));
   await step("menu", "menu");
   // choix du deck d'entraînement
   await tap(".deckc [data-m=pick]"); await waitFor("!!document.querySelector('.pick .roster')");
@@ -175,7 +175,7 @@ async function run1(W, H, mobile, found) {
   await ev("showMenu(); menuRender('main')"); await pg.waitForTimeout(300);
   await Promise.all([pg.waitForNavigation(), tap(".mlang")]);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
-  ok("le bouton « Français » remet la table en français (« Nouvelle partie »)", await ev("I18N.lang === 'fr' && document.querySelector('#menu .mitem[data-m=new]').textContent.includes('Nouvelle partie')"));
+  ok("le bouton « Français » remet la table en français (« Jouer »)", await ev("I18N.lang === 'fr' && document.querySelector('#menu .mitem[data-m=new]').textContent.trim() === 'Jouer'"));
   ok("le choix est gardé (rbt-lang = fr)", await ev("localStorage.getItem('rbt-lang') === 'fr'"));
   ok(`aucun texte en français sur les écrans parcourus (${found.size} relevé${found.size > 1 ? "s" : ""})`, found.size === 0);
   ok("aucune erreur JS", errs.length === 0); if (errs.length) console.log(errs);

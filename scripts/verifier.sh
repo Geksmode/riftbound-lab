@@ -48,12 +48,12 @@ esac
 # Répartition des robots navigateur en 4 parties de durée voisine, par plus longue durée d'abord (LPT). Secondes
 # mesurées le 2026-12-18 (4 robots à la fois, moyenne de deux passes de la porte `tout` ; machine partagée très chargée,
 # donc durées gonflées mais proportions utilisables ; duel non mesuré ici : ~90 s comptées, CI seulement) :
-#   1 ≈ 696 s : entrain, deploy, duel, mobile, qol, base, cout, son, hidden, showoff, preuve (+ puzzles, non mesuré)
+#   1 ≈ 696 s : entrain, deploy, duel, mobile, qol, base, cout, son, hidden, showoff, preuve (+ puzzles et accueil, non mesurés)
 #   2 ≈ 694 s : anglais, nashor, match, drapeau, deckimg, riftduels, charm, predict, vs, mulligan, cibles
 #   3 ≈ 695 s : reactif, neeko, tuto, liens, charge, bac, stats, fizz, banish, flow, dash
 #   4 ≈ 694 s : atlas2, replay, fleches, espace, regard, multi, unclic, resonating, repeat, gold, revele
 declare -A PARTIE=(
-  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1 [verif_puzzles]=1
+  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1 [verif_puzzles]=1 [verif_accueil]=1
   [verif_anglais]=2 [verif_charm]=2 [verif_cibles]=2 [verif_deckimg]=2 [verif_drapeau]=2 [verif_match]=2 [verif_mulligan]=2 [verif_nashor]=2 [verif_predict]=2 [verif_riftduels]=2 [verif_vs]=2
   [verif_bac]=3 [verif_banish]=3 [verif_charge]=3 [verif_dash]=3 [verif_fizz]=3 [verif_flow]=3 [verif_liens]=3 [verif_neeko]=3 [verif_reactif]=3 [verif_stats]=3 [verif_tuto]=3
   [verif_atlas2]=4 [verif_espace]=4 [verif_fleches]=4 [verif_gold]=4 [verif_multi]=4 [verif_regard]=4 [verif_repeat]=4 [verif_replay]=4 [verif_resonating]=4 [verif_revele]=4 [verif_unclic]=4
@@ -138,7 +138,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_mulligan:600 cache:verif_vs:600 cache:verif_revele:600 cache:verif_cibles:600 cache:verif_charm:600 cache:verif_resonating:600 cache:verif_drapeau:900
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900
-  cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200"
+  cache:verif_accueil:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200"
 NROB="${RB_ROBOTS:-$JOBS}"
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
