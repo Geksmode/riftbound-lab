@@ -88,7 +88,7 @@ async function run(w, h, mob) {
   // ---------- « Jouer d'ici »
   const orig = await ev(`JSON.stringify(localGames()['${id1}'])`), live = await ev("REC.id");
   await tap(`[data-rp="${id1}"]`); await waitFor("!!(RP && RP.shown === RP.k && $('rpFrom'))");
-  const k = await ev("(async()=>{ for (const [j, l] of RP.r.mine.slice(2)) if (/^Tu joues/.test(l)) { await rpGo(j); return j; } })()");
+  const k = await ev("(async()=>{ for (const [j, l] of RP.r.mine.slice(2)) if (/^Tu joues/.test(l)) { await rpGo(j); if (RP.f.v.dec && RP.f.v.dec.options.length > 1) return j; } })()   /* un vrai choix : « Passer » seul est joué tout seul (rbt-autopass) */");
   const img = await ev("JSON.stringify([RP.f.v.st, RP.f.v.dec])");
   await pg.screenshot({ path: `${OUT}/reprise-replay-${w}.png` });
   await tap("#rpFrom"); await waitFor("!!(REC && REC.ex && V && !working && !RP)");
