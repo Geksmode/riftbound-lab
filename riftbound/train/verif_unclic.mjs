@@ -26,7 +26,7 @@ async function session(viewport, touch) {
   await pg.goto(`http://localhost:${PORT}/train.html`);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
   // nouvelle partie (graine 4), jusqu'à ma phase principale ; puis main vidée, 3 runes Body prêtes, la carte en main
-  const fresh = async (name, runes = ["Body", "Body", "Body"]) => {
+  const fresh = async (name, runes = ["Body", "Body", "Body"], exh = []) => {
     await ev("showMenu('main')").catch(() => {});
     await ev("document.querySelector('[data-m=new]').click()"); await waitFor("!!document.getElementById('bStart')");
     await ev("document.getElementById('sSeed').value='4'; document.getElementById('sFirst').value='0'; document.getElementById('bStart').click()");
@@ -37,7 +37,7 @@ async function session(viewport, touch) {
       if (await ev("!!(V.dec && V.dec.kind === 'main')")) break;
       await ev("(async()=>{ await pump(J(T.act(0))) })()");
     }
-    await py(JSON.stringify([["hand_clear", "me"], ["runes", "me", runes], ["pool_e", "me", 0],
+    await py(JSON.stringify([["hand_clear", "me"], ["runes", "me", runes, exh], ["pool_e", "me", 0],
       { as: "C", op: ["card", "me", name, "hand"] }, ["d_none"]]));
     await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working && V.dec)"); await pg.waitForTimeout(300);
     return String(await get("C"));
@@ -83,7 +83,8 @@ if (name) {
 }
 // ---------- 2. paiement à choisir : la question du moteur reste
 {
-  const u = await S.fresh("Staunch Survivor");
+  // une rune épuisée parmi les 3 : des runes identiques se recyclent sans question (2026-12-21)
+  const u = await S.fresh("Staunch Survivor", ["Body", "Body", "Body"], [false, false, true]);
   ok("Staunch Survivor : un seul coup, mais coût en puissance : pas de jeu en un clic", await S.ev(`uniq(optsFor(${JSON.stringify(u)})).length === 1 && !oneClick(${JSON.stringify(u)})`));
   await S.tap(u); await S.pg.waitForTimeout(300);
   ok("1 clic sur Staunch Survivor : le menu s'ouvre, la carte reste en main", await S.ev(`!$('pop').hidden && !!$('pop').querySelector('button[data-i]') && V.st.p.some(p => (p.hand || []).some(x => String(x[0]) === ${JSON.stringify(String(u))}))`));

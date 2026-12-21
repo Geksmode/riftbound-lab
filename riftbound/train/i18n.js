@@ -737,6 +737,18 @@
     ["Un duel ne se continue pas contre l'IA : les choix de ton ami n'y sont pas ceux d'une IA.", "A duel can't be continued against the AI: your friend's choices aren't an AI's."],
     ["Impossible de jouer d'ici : ${}", "Can't play from here: ${}"],
     ["Exercice (hors Bilan) · donne ${} · ${} contre ${} · ${} · ${} / ${} · IA ${}", "Practice (not in your Record) · deal ${} · ${} vs ${} · ${} · ${} / ${} · ${} AI"],
+    // ---------------------------------------------------------------- mission « partie » (2026-12-21) : récapitulatif, passage seul, concéder, fin de partie
+    ["Passer tout seul quand c'est le seul coup (contre l'IA)", "Pass automatically when it is the only move (vs AI)"],
+    ["Passé tout seul : rien d'autre à jouer.", "Passed automatically: nothing else to play."],
+    ["Depuis ton dernier coup", "Since your last move"], ["IA : ${}", "AI: ${}"],
+    ["Rien à jouer", "Nothing to play"], ["tu passes tout seul…", "passing automatically…"],
+    ["Valider la rune touchée", "Confirm the tapped rune"],
+    ["Concéder", "Concede"], ["Concéder la partie ?", "Concede the game?"], ["Continuer à jouer", "Keep playing"],
+    ["Tu abandonnes et l'IA gagne (règles 650 et 651). La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler.",
+     "You give up and the AI wins (rules 650 and 651). The game counts as a defeat; “↶ Undo” can still cancel it."],
+    ["Tu concèdes la partie.", "You concede the game."], ["Concédée", "Conceded"], ["Partie concédée ${}-${}", "Game conceded ${}-${}"],
+    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concédée ${}-${}", "Conceded ${}-${}"],
+    ["Revanche", "Rematch"], ["Revoir la partie", "Review the game"], ["Trouver mes erreurs", "Find my mistakes"],
   ];
 
   // Motifs écrits à la main : textes assemblés en plusieurs morceaux dans src.html.
