@@ -47,6 +47,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   await pg.click("#menu [data-m=deck]");
   await waitFor("!!document.querySelector('#deckView .dkst')");
   await waitFor("document.querySelectorAll('#deckView [data-xleg]').length === 3");
+  await ev("(()=>{const s=document.getElementById('dkSheet'); if (s && s.getBoundingClientRect().width && !s.closest('.open')) s.click()})()");   // téléphone : liste du deck repliée
   await waitFor("document.querySelector('#deckView .dkst').classList.contains('ko')", 20000).catch(() => {});
   const avant = await ev("({ ko: document.querySelector('#deckView .dkst').classList.contains('ko'), err: [...document.querySelectorAll('#deckView .dkerr li')].map(l => l.textContent) })");
   ok(`${w} px : sans ses 3 légendes, le deck avec Neeko n'est pas jouable (${JSON.stringify(avant.err)})`, avant.ko && avant.err.some(e => e.includes("Neeko")));
