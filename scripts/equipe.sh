@@ -83,7 +83,12 @@ launch)
     if git -C "$REPO" show-ref -q --verify "refs/heads/agent/$a"; then git -C "$REPO" worktree add -q "$d" "agent/$a"
     else git -C "$REPO" worktree add -q "$d" -b "agent/$a" "$BASE"; fi
   fi
-  TOOLS="${RB_TOOLS:-Read Edit Write Glob Grep WebFetch WebSearch Bash(git:*) Bash(python3:*) Bash(bash:*) Bash(node:*) Bash(npm:*) Bash(npx:*) Bash(ls:*) Bash(cat:*) Bash(cd:*) Bash(mkdir:*) Bash(cp:*) Bash(mv:*) Bash(grep:*) Bash(sed:*) Bash(head:*) Bash(tail:*) Bash(wc:*) Bash(sort:*) Bash(diff:*) Bash(date:*) Bash(echo:*) Bash(time:*)}"
+  # Moteur Rust : cargo et les binaires, par les chemins qu'emploient les fiches (racine, rust/, riftbound/engine, absolu) ;
+  # réglages RB_* : « export RB_X=1; commande ». Les formes « RB_X=1 commande » et « env RB_X=1 commande » restent refusées
+  # par claude -p même avec une règle dédiée (essayé le 2026-12-22).
+  RUST="Bash(cargo:*) Bash(export RB_*)"
+  for p in rust/ ../rust/ ../../rust/ "" ./ "$d/rust/"; do RUST="$RUST Bash(${p}target/release/*)"; done
+  TOOLS="${RB_TOOLS:-Read Edit Write Glob Grep WebFetch WebSearch Bash(git:*) Bash(python3:*) Bash(bash:*) Bash(node:*) Bash(npm:*) Bash(npx:*) Bash(ls:*) Bash(cat:*) Bash(cd:*) Bash(mkdir:*) Bash(cp:*) Bash(mv:*) Bash(grep:*) Bash(sed:*) Bash(head:*) Bash(tail:*) Bash(wc:*) Bash(sort:*) Bash(diff:*) Bash(date:*) Bash(echo:*) Bash(time:*) $RUST}"
   R="$RB_EQUIPE/logs/$a.run.sh"
   {
     echo '#!/usr/bin/env bash'

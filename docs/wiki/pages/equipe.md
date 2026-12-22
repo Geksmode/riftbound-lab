@@ -9,7 +9,7 @@ sources: scripts/equipe.sh, .claude/chef.md, .claude/agents/, docs/MISSIONS.md
   `simulation` (matchups, statistiques), `retex` (relecture critique, mémoire, vault). Rôles et périmètres : `.claude/agents/<nom>.md`.
 - **Isolation** : un worktree `../rb-<agent>` et une branche `agent/<nom>` par agent ; boîte aux lettres partagée `$RB_EQUIPE`
   (`rapports/`, `logs/`, `taches/`), hors git.
-- **Deux modes** : `start` (sessions interactives, l'utilisateur les pilote) ; `launch <agent> <fichier>` (`claude -p`, non interactif, outils limités,
+- **Deux modes** : `start` (sessions interactives, l'utilisateur les pilote) ; `launch <agent> <fichier>` (`claude -p`, non interactif, outils limités (dont `cargo` et les binaires Rust ; réglages : `export RB_X=1; commande`),
   journal à la fin de l'exécution, marqueur `.done`).
 - **Intégration** : chaque agent pousse sa branche `agent/<nom>` (décision de l'utilisateur, 2026-12-22), porte `cible` verte si du code a changé, jamais `main` ; le chef fusionne leurs branches dans la branche de travail, relance `cargo test --release`, et l'utilisateur fusionne dans `main`.
 - **Missions décidées par l'utilisateur** : `docs/MISSIONS.md`. Chaque agent met à jour les pages de son périmètre (voir `WIKI.md`).
