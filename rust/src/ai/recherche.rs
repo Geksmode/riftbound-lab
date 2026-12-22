@@ -620,8 +620,8 @@ impl SearchAgent {
             }
             rollout_policy(&mut c, s.horizon, 600, Some(&s.cfg));
             if h_mix != 0.0 && s.horizon == 0 && c.winner.is_none() {
-                // cfg `h_mix` = m : m fois la note après trois tours simulés (adverse, moi, adverse), bornée à ±H_MIX_BORNE autour de la note de fin de
-                // tour : la simulation avertit (défaite, contre-attaque) sans imposer ses erreurs
+                // cfg `h_mix` = m : m fois la note après trois tours simulés (adverse, moi, adverse), bornée à
+                // ±H_MIX_BORNE autour de la note de fin de tour : la simulation avertit (défaite, contre-attaque) sans imposer ses erreurs
                 let v0 = s.value(&mut c, me)?;
                 // cfg `h_men_mix` (2026-12-22) : sans lui, `h_menace` n'est jamais lu quand `h_mix` est allumé (retour ci-dessous)
                 if men_mix && w_menace != 0.0 && crate::vod::menace(&mut c, me)? {
