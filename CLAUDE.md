@@ -44,7 +44,7 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
    ne comptent pas (elle se trompe sur ce qui fait gagner). Détails : `docs/memoire/ia-realisme.md`.
 11. **Sous-agents** (2026-11-24) : choisir le modèle selon la tâche pour économiser les tokens : un modèle léger
    (Sonnet, Haiku) pour le travail mécanique ou de recherche, le plus fort seulement pour ce qui exige un jugement fin
-   (architecture, débogage difficile, fidélité aux règles).
+   (architecture, débogage difficile, fidélité aux règles). L'avis d'un autre agent est à vérifier, ce n'est pas une règle.
 
 ## Conventions
 - Moteur : **Rust** (`rust/`, depuis le 2026-11-24 ; le moteur Python est supprimé, dernier état : étiquette git

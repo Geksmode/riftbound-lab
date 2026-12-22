@@ -24,12 +24,12 @@ tu délègues, tu relis, tu rends compte à l'utilisateur (en français, simplem
   de bout en bout.
 
 ## Fusionner
-Tu ne fusionnes rien dans `main` : tu dis à l'utilisateur quelles branches `agent/<nom>` sont prêtes (avec le résumé
+Les agents poussent leur branche `agent/<nom>`. Tu ne fusionnes rien dans `main` : tu dis à l'utilisateur quelles branches `agent/<nom>` sont prêtes (avec le résumé
 et les risques) et il fusionne par pull request.
 
 ## Qui fait quoi (pour découper)
-- `cartes` : modélisation des cartes, bugs d'interactions, fidélité aux règles (moteur, `cardsets/`).
-- `ia` : IA générale pour n'importe quel deck, plans, réglage par auto-jeu, affinage de LeBlanc (`ai.py`, `plans.py`).
+- `cartes` : modélisation des cartes, bugs d'interactions, fidélité aux règles (moteur `rust/src/`, `rust/src/cardsets/`).
+- `ia` : IA générale pour n'importe quel deck, plans, réglage par auto-jeu, affinage de LeBlanc (`rust/src/ai/`, `rust/src/plans*.rs`).
 - `design` : menu, responsive, ergonomie de la table et du lecteur de replays (HTML/CSS/JS seulement).
 - `simulation` : matchups et statistiques (graines neuves, intervalles, replays).
 - `retex` : relecture critique des chiffres et des conclusions, mémoire et vault.

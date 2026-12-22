@@ -551,3 +551,6 @@ Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »)
 
 ## [2026-12-22] decision | Porte ciblée sur le PC, porte complète dans la CI
 `verifier.sh cible` avant un push de branche ; main exige la CI verte sur le commit exact ou `tout` ici. Une seule porte à la fois par PC, port occupé évité. Détail : `pages/porte.md`.
+
+## [2026-12-22] decision | Fiches d'agents à jour pour le moteur Rust ; les agents poussent leur branche
+Les fiches de `.claude/agents/` et `chef.md` citaient encore le moteur Python et Pyodide. Chaque agent pousse `agent/<nom>` (décision de l'utilisateur) ; l'avis d'un autre agent est à vérifier (`CLAUDE.md`, règle 11). Voir `pages/equipe.md`. (Claude)
