@@ -7,20 +7,22 @@
 <!-- Page « preuve » (2026-12-10, idée d'UltraRift) : chaque chiffre est produit par ce qu'il décrit, jamais tapé à la
      main. Cartes : demandées au moteur lui-même (riftbound.wasm, fonction catalog, dans engine.worker.js). Le reste :
      preuve.json, écrit au build par scripts/preuve.py à partir du dépôt. Français / anglais : ?lang=en ou rbt-lang. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400..700&display=swap">
 <style>
-  :root { --bg: #0d1226; --card: #151b36; --line: #2a3360; --ink: #e9ecf7; --ink-2: #aab2d4; --ink-3: #7a83a8; --gold: #d6b25e; --ok: #7fd1a2; --ko: #f08a7a; }
+  :root { --bg: #0E1230; --line: #3A4380; --ink: #EDEBFA; --ink-2: #A9AED6; --ink-3: #8A90BE; --gold: #F3D58A; --ok: #7fd1a2; --ko: #f08a7a; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 880px; margin: 0 auto; padding: 24px 18px 60px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 Figtree, system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  h1 { font-size: 26px; margin: 8px 0 4px; font-weight: 600; }
-  h2 { font-size: 18px; margin: 0 0 6px; color: var(--gold); font-weight: 600; }
+  h1 { font: 400 40px/1.1 "Instrument Serif", Georgia, serif; margin: 22px 0 10px; }
+  h2 { font: 400 24px/1.2 "Instrument Serif", Georgia, serif; margin: 0 0 8px; }
   a { color: var(--gold); }
   .lead { color: var(--ink-2); margin: 4px 0 18px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
-  .big { font-size: 28px; font-weight: 700; margin-right: 6px; }
-  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; margin: 6px 0; }
-  .num { min-width: 150px; }
+  section { border-top: 1px solid var(--line); padding: 18px 0 8px; margin: 18px 0 0; }
+  .big { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .row { display: grid; gap: 2px; margin: 6px 0; }
+  .num { display: grid; grid-template-columns: 3.2em 1fr; gap: 10px; }
   .num span { color: var(--ink-2); }
   code, pre { font: 12.5px/1.45 ui-monospace, Consolas, monospace; background: #0a0e1e; border: 1px solid var(--line); border-radius: 6px; }
   code { padding: 1px 5px; }
@@ -33,7 +35,7 @@
   details { margin-top: 8px; } summary { cursor: pointer; color: var(--ink-2); }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .chips span { background: #0a0e1e; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font: 12px ui-monospace, Consolas, monospace; color: var(--ink-2); }
-  button.lang, a.back { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; text-decoration: none; }
+  button.lang, a.back { color: var(--ink); clip-path: polygon(0 2px, 2px 0, calc(100% - 2px) 1px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 1px calc(100% - 1px)); border: 0; border-radius: 2px; background: linear-gradient(rgba(34,82,114,.58), rgba(34,82,114,.58)), url("decors/menu.webp") 92% 62% / 2100px auto; padding: 9px 16px; font: inherit; cursor: pointer; text-decoration: none; }
   #err { color: var(--ko); }
 </style>
 </head>
@@ -57,12 +59,12 @@
 const LANG = (() => { const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "fr") return q; try { return localStorage.getItem("rbt-lang") === "en" ? "en" : "fr"; } catch (e) { return "fr"; } })();
 const TX = {
   fr: {
-    title: "Ce que vérifie le moteur · Riftbound Observatory", h1: "Ce que vérifie le moteur, et comment on le sait",
-    lead: "Aucun chiffre de cette page n'est tapé à la main. Les cartes sont demandées à l'instant au moteur que la table fait tourner. Le reste est compté dans le dépôt quand la page est construite : ce sont les vérifications écrites et réglées (tests, parties, robots), pas leur résultat. Le résultat, c'est la règle de publication : cette table n'est mise en ligne que si toutes ces vérifications passent. La commande de chaque vérification est écrite à côté.",
+    title: "Ce que vérifie le moteur · Riftbound Observatory", h1: "Ce que vérifie le moteur",
+    lead: "Le nombre de cartes vient du moteur de la table, à l'instant. Les autres chiffres sont comptés dans le dépôt à la construction de la page : ils disent combien de vérifications existent, sans donner leur résultat. La table n'est mise en ligne que si toutes passent. La commande de chaque vérification est écrite à côté.",
     loading: "Le moteur se charge…", lang: "English", back: "← Table",
     cards_h: "Cartes : jouées par le moteur, ou bloquées par leur nom",
     cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>cartes jouables</span></div><div class="num"><b class="big">${b}</b><span>cartes bloquées</span></div><div class="num"><b class="big">${t}</b><span>cartes au catalogue (hors jetons)</span></div></div>
-      <p>Une carte est soit modélisée (le moteur applique son texte), soit <b>bloquée</b> : l'éditeur refuse de la mettre dans un deck. Il n'y a pas de troisième état : jamais une carte qui fait « à peu près » ce qu'elle dit. Une carte bloquée vaut mieux qu'une carte fausse.</p>`,
+      <p>Une carte est soit modélisée (le moteur applique son texte), soit <b>bloquée</b> : l'éditeur refuse de la mettre dans un deck. Une carte dont l'effet serait approximatif reste bloquée.</p>`,
     blocked_none: "Aucune carte bloquée.", blocked_h: "Cartes bloquées, par leur nom :", marker: "aide-mémoire imprimé (pas une carte de deck)", by_set: "Par extension", set: "Extension", playable: "jouables", total: "total",
     cards_cmd: "Calculé à l'instant par le moteur de cette page (riftbound.wasm, fonction catalog).",
     golden_h: "Non-régression : parties identiques à la référence",
@@ -78,20 +80,20 @@ const TX = {
     rules_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>numéros de règle distincts cités dans le code des cartes</span></div></div><p class="small">Chaque effet cite la règle des Core Rules qu'il applique (par exemple 355.8 : deux cibles obligatoires). En cas de doute, la lecture la plus fidèle aux règles est retenue.</p>`,
     rules_list: "Voir la liste",
     same_h: "Une partie se rejoue à l'identique",
-    same_txt: "<p>Même graine et mêmes réponses = même partie, coup pour coup : aucun ordre aléatoire caché (pas d'ordre de table de hachage qui compte). C'est ce qui permet de revoir une partie, de la partager par un lien, ou d'en tirer un exercice. Si le moteur a changé depuis, le replay le dit et s'arrête au dernier coup fidèle au lieu d'inventer la suite.</p>",
+    same_txt: "<p>Même graine et mêmes réponses = même partie, coup pour coup : aucun ordre aléatoire caché (pas d'ordre de table de hachage qui compte). C'est ce qui permet de revoir une partie, de la partager par un lien, ou d'en tirer un exercice. Si le moteur a changé depuis, le replay le dit et s'arrête au dernier coup fidèle.</p>",
     not_h: "Ce que cette page ne prouve pas",
     not_txt: "<ul><li>Qu'une carte modélisée est juste : les tests vérifient des cas choisis, pas toutes les situations. Une erreur se signale, se corrige, et reçoit son test.</li><li>Qu'un test échouerait si la carte était fausse : il n'y a pas encore de tests de mutation (abîmer une carte et vérifier que son test casse).</li><li>Qu'un juge a validé les décisions : aucun recueil de décisions arbitrales n'est rejoué.</li></ul>",
     ver_h: "Version",
-    ver_txt: (c, e) => `<p>Moteur <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">Voir les vérifications de ce commit</a>.` : ""}</p><p>La table publiée ne l'est que si toutes ces vérifications passent dans l'intégration continue.</p>`,
+    ver_txt: (c, e) => `<p>Moteur <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">Voir les vérifications de ce commit</a>.` : ""}</p>`,
     cmd: "Commande :", err: "Chiffres du dépôt introuvables (preuve.json) : ", eng_err: "Le moteur n'a pas pu se charger : ",
   },
   en: {
-    title: "What the engine checks · Riftbound Observatory", h1: "What the engine checks, and how we know",
-    lead: "No figure on this page is typed by hand. Cards are asked right now of the engine the table runs. The rest is counted in the repository when the page is built: these are the checks as written and configured (tests, games, robots), not their outcome. The outcome is the publishing rule: this table goes online only if all these checks pass. Each check's command is written beside it.",
+    title: "What the engine checks · Riftbound Observatory", h1: "What the engine checks",
+    lead: "The number of cards comes from the table's engine, live. The other figures are counted in the repository when the page is built: they say how many checks exist, without giving their result. The table goes online only if all of them pass. Each check's command is written beside it.",
     loading: "Loading the engine…", lang: "Français", back: "← Table",
     cards_h: "Cards: played by the engine, or blocked by name",
     cards_txt: (t, m, b) => `<div class="row"><div class="num"><b class="big">${m}</b><span>playable cards</span></div><div class="num"><b class="big">${b}</b><span>blocked cards</span></div><div class="num"><b class="big">${t}</b><span>cards in the catalogue (tokens aside)</span></div></div>
-      <p>A card is either modelled (the engine applies its text) or <b>blocked</b>: the deck editor refuses it. There is no third state: never a card that does “roughly” what it says. A blocked card is better than a wrong one.</p>`,
+      <p>A card is either modelled (the engine applies its text) or <b>blocked</b>: the deck editor refuses it. A card whose effect would be approximate stays blocked.</p>`,
     blocked_none: "No blocked card.", blocked_h: "Blocked cards, by name:", marker: "printed reminder (not a deck card)", by_set: "By set", set: "Set", playable: "playable", total: "total",
     cards_cmd: "Computed just now by this page's engine (riftbound.wasm, catalog function).",
     golden_h: "Non-regression: games identical to the reference",
@@ -107,11 +109,11 @@ const TX = {
     rules_txt: n => `<div class="row"><div class="num"><b class="big">${n}</b><span>distinct rule numbers cited in the card code</span></div></div><p class="small">Each effect cites the Core Rules rule it applies (for example 355.8: two required targets). When in doubt, the reading closest to the rules is kept.</p>`,
     rules_list: "See the list",
     same_h: "A game replays identically",
-    same_txt: "<p>Same seed and same answers = same game, move for move: no hidden random order (no hash-table order that matters). That is what lets you review a game, share it by link, or turn it into an exercise. If the engine has changed since, the replay says so and stops at the last faithful move instead of inventing the rest.</p>",
+    same_txt: "<p>Same seed and same answers = same game, move for move: no hidden random order (no hash-table order that matters). That is what lets you review a game, share it by link, or turn it into an exercise. If the engine has changed since, the replay says so and stops at the last faithful move.</p>",
     not_h: "What this page does not prove",
     not_txt: "<ul><li>That a modelled card is right: tests check chosen cases, not every situation. An error gets reported, fixed, and gets its test.</li><li>That a test would fail if the card were wrong: there are no mutation tests yet (damaging a card and checking that its test breaks).</li><li>That a judge validated the rulings: no set of judge rulings is replayed.</li></ul>",
     ver_h: "Version",
-    ver_txt: (c, e) => `<p>Engine <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">See this commit's checks</a>.` : ""}</p><p>The published table is published only if all these checks pass in continuous integration.</p>`,
+    ver_txt: (c, e) => `<p>Engine <code>${e || "?"}</code>, commit <code>${c || "?"}</code>.${c ? ` <a href="https://github.com/Geksmode/riftbound-lab/commit/${c}">See this commit's checks</a>.` : ""}</p>`,
     cmd: "Command:", err: "Repository figures not found (preuve.json): ", eng_err: "The engine could not load: ",
   },
 }[LANG];

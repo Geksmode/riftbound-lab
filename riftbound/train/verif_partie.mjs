@@ -122,9 +122,11 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   await ev("rpGo(RP.r.n - 1)"); await waitFor("RP.shown === RP.r.n - 1");
   ok(`${T} fin du replay : « Partie concédée »`, await ev("/Partie concédée/.test($('rpbar').textContent)"));
   await tap("#rpQuit"); await idle();
-  await tap("#bMistakes"); await waitFor("!!document.getElementById('pzStop')");
+  // « Arrêter » n'existe que pendant la recherche, parfois très courte : il est touché dès qu'il apparaît
+  await ev("(() => { window.__arret = 0; new MutationObserver((m, o) => { const b = $('pzStop'); if (b) { o.disconnect(); window.__arret = 1; b.click(); } }).observe($('modal'), { childList: true, subtree: true }); })()");
+  await tap("#bMistakes"); await waitFor("window.__arret === 1");
   ok(`${T} « Trouver mes erreurs » lance la recherche d'exercices sur cette partie`, await ev("MENUV === 'puz' && !$('menu').hidden"));
-  await ev("$('pzStop').click()"); await waitFor("!working && $('modal').hidden"); await ev("hideMenu()");
+  await waitFor("!working && $('modal').hidden"); await ev("hideMenu()");
   const old = await ev("({ id: REC.id, seed: REC.seed, mine: REC.mine, opp: REC.opp, level: REC.level })");
   await tap("#bRematch"); await waitFor(`!!(V && !working && REC && REC.id !== ${JSON.stringify(old.id)})`);
   ok(`${T} « Revanche » : un toucher, mêmes decks et niveau, nouvelle donne`, await ev(`REC.mine === ${JSON.stringify(old.mine)} && REC.opp === ${JSON.stringify(old.opp)} && REC.level === ${old.level} && REC.seed !== ${old.seed} && V.winner === null`));

@@ -16,11 +16,11 @@ body { background-image:
 .bf > .side { background: linear-gradient(to bottom, rgba(14,18,48,.52), rgba(14,18,48,.16)); }
 .bf > .side:not(.top) { background: linear-gradient(to top, rgba(14,18,48,.52), rgba(14,18,48,.16)); }
 .bf::after { inset: 0 !important; z-index: 2 !important; background: none !important; box-shadow: inset 0 0 0 1px rgba(237,235,250,.16), inset 0 0 46px 10px rgba(14,18,48,.75); transition: box-shadow .35s ease-out; }
-.bf.c0::after { box-shadow: inset 0 0 0 2px var(--akali), inset 0 0 40px 0 rgba(114,226,188,.30); }
-.bf.c1::after { box-shadow: inset 0 0 0 2px var(--leblanc), inset 0 0 40px 0 rgba(255,143,126,.30); }
-.bf.sd::after { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 56px 6px rgba(243,213,138,.42); }
-.bf.cbt { box-shadow: none !important; }
-.bf.cbt::after { box-shadow: inset 0 0 0 2px #d8434f, inset 0 0 56px 6px rgba(216,67,79,.5); }
+.bf.c0::after { box-shadow: inset 0 0 0 2px var(--akali), inset 0 0 46px 10px rgba(14,18,48,.75); }
+.bf.c1::after { box-shadow: inset 0 0 0 2px var(--leblanc), inset 0 0 46px 10px rgba(14,18,48,.75); }
+.bf.sd::after { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 46px 10px rgba(14,18,48,.75); }
+.bf.sd, .bf.cbt { box-shadow: none !important; }
+.bf.cbt::after { box-shadow: inset 0 0 0 3px #d8434f, inset 0 0 46px 10px rgba(14,18,48,.75); }
 
 /* bande du milieu : un trait fin et le nom ; toute la bande ouvre la carte (texte de règle) */
 .bf .mid { background: linear-gradient(90deg, rgba(14,18,48,.86), rgba(14,18,48,.62) 50%, rgba(14,18,48,.86)) !important; min-height: 34px; padding: 3px 14px; }
@@ -55,8 +55,8 @@ body { background-image:
   .trk.p0 span.on ~ span { background: var(--akali); }
   .trk.p1 span:has(~ .on) { background: var(--leblanc); }
   .trk span.on { position: absolute; left: 26px; width: 58px; height: 84px; background: none !important; border: 0 !important; box-shadow: none !important; font: 400 88px/84px var(--f-display); text-align: center; transform-origin: center; }
-  .trk.p0 span.on { bottom: -6px; color: var(--akali); text-shadow: 0 0 26px rgba(114,226,188,.45); }
-  .trk.p1 span.on { top: -6px; color: var(--leblanc); text-shadow: 0 0 26px rgba(255,143,126,.45); }
+  .trk.p0 span.on { bottom: -6px; color: var(--akali); }
+  .trk.p1 span.on { top: -6px; color: var(--leblanc); }
   .zone.pile .score { display: none; }
   .zone.pile .who { font-size: 20px; }
 
@@ -169,7 +169,7 @@ body { background-image:
 .bf, .bf::after { border-radius: 4px !important; }
 .ctrl, .sdtag, #gmeta, .savechip, .res { border-radius: 2px !important; }
 .mbox button:not(.vtile), .mbox select, .mbox input, .mbox .mcard, .mbox .vpad, .mbox .vpart, .mbox .vtile, #stack .sitem, .menu .mcard, .menu .dcard { border-radius: 3px !important; }
-.mbox .big button.main { font: 400 24px/1 var(--f-display) !important; min-height: 54px; }
+.mbox .big button.main { font: 400 24px/1 var(--f-display) !important; min-height: 54px; } .mbox .big button.main:not([hidden]) { display: grid; place-content: center; }
 @media (min-width: 1000px) { .ctrlcol .stackcol { border-radius: 4px !important; } .endbtn { min-height: 62px !important; } }
 @media (max-width: 999px) { .endbtn { font-size: 21px !important; } }
 
@@ -181,3 +181,93 @@ body { background-image:
 .dkact button.main { background: var(--ocre) !important; color: #2A1C04 !important; }
 .deckview button:not(.mclose), .deckview select, .deckview input:not([type="checkbox"]) { border-radius: 3px !important; }
 @media (max-width: 999px) { .stackcol { border: 1px solid var(--trait-2) !important; border-radius: 4px !important; } }
+
+/* ---------- audit « rendu IA » (2026-12-21, docs/wiki/pages/design.md) : ni lueur, ni verre dépoli, ni pilule, ni étoile
+   décorative. Une information de jeu garde un contour net de la même couleur. */
+.prompt, .pop, .toast, .coach, .modal, .panel.drawer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.prompt, .pop, .toast, .mbox, .coach, .zoom, .panel.drawer { background: var(--deep) !important; box-shadow: 0 0 0 1px var(--night) !important; }
+.modal { background: rgba(7,9,26,.86) !important; }
+.zoom, .coach { border-radius: 4px !important; }
+.coach { border-color: var(--trait-2); }
+
+/* cartes et runes : l'anneau suffit */
+.card.can { box-shadow: 0 0 0 2px var(--akali) !important; }
+.card.sel, .card.isel, .card.grp-sel, .card.hl { box-shadow: 0 0 0 3px var(--halo) !important; }
+.card.drop-ok { box-shadow: 0 0 0 3px var(--gold) !important; }
+.card.picked { box-shadow: 0 0 0 3px var(--fury) !important; }
+#stack .sitem.c0 .card { box-shadow: 0 0 0 1px var(--akali); } #stack .sitem.c1 .card { box-shadow: 0 0 0 1px var(--leblanc); }
+.ghost { box-shadow: 0 0 0 2px var(--halo) !important; }
+.rune:not(.img, .drop-ok), .runeslot .rune:not(.img, .drop-ok), .dmg, .floatpool .fl-e, .think i, .dkn { box-shadow: none; }
+.trk span.on, .trk span.goal { box-shadow: none !important; }
+.half.p0.active { box-shadow: inset 0 -2px 0 rgba(243,213,138,.7) !important; } .half.p1.active { box-shadow: inset 0 2px 0 rgba(243,213,138,.7) !important; }
+.dd.on, .dkv.champ, .dkv.on { box-shadow: 0 0 0 2px var(--gold); }
+.vtile.p1, .pick .vtile.sel { box-shadow: 0 0 0 1px var(--akali); } .vtile.cpu { box-shadow: 0 0 0 1px var(--leblanc); }
+.vpad, .vpad.p1, .vpad.cpu { background: var(--night); border-radius: 4px; box-shadow: none !important; }
+.vtile, .vpad .vpart { border-radius: 3px; }
+/* dos des cartes et marque : la coupole de l'estampe, sur un aplat */
+.card.back { background: var(--relief); } .pl.deck:not(.known) { background: var(--relief); }
+.card.back::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13a8 8 0 0 1 6.500-7.860V13zM13.500 5.140A8 8 0 0 1 20 13h-6.500zM3 14.500h18V16H3zM5 17.500h14V21H5z' fill='%236F78B4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.topbar h1::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13a8 8 0 0 1 6.500-7.860V13zM13.500 5.140A8 8 0 0 1 20 13h-6.500zM3 14.500h18V16H3zM5 17.500h14V21H5z' fill='%23EDEBFA'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pl.deck.known .eye { display: inline-flex; align-items: center; gap: 2px; border-radius: 2px; } .pl.deck.known .eye svg { width: 11px; height: 11px; }
+
+/* étiquettes : casse normale, police du texte */
+.label, .grp, .sbcol .grp, .pop .pg, .dkg, .dtag, .vtag, .pl i, .sdtag, .coach .chh .who, .tintro .tcards figcaption, .sbhead h3, #stack .chhead, #stack .chfoot, .bfsum i {
+  text-transform: none; letter-spacing: 0; font-family: var(--f-body); }
+.sbhead h3 { font-family: var(--f-display); font-size: 22px; }
+.vtag, .coach .chh .who, .tintro .tcards figcaption { font-size: 13px; font-weight: 500; }
+.tchip, .vtile.p1::before, .vtile.cpu::after { font-family: var(--f-body); }
+
+/* boutons restés en pilule ou en dégradé : mêmes blocs que le reste */
+.coach .chb button, .mbox .seg button, .mbox .choices:not(.bfch, .bfbig) button, .menu:not(.accueil) .seg button, .vlvl button, .dkto button, .dkvw button, #bJClose, .rpnav button, .rpfold, .rpmine button, #rpQuit, #rpFrom, .rpnote button, .pzacts button, .rpmklist button, .undobar button, .newver button, .dkdraft button, .rchip {
+  border: 0 !important; border-radius: 2px !important; clip-path: var(--taille); box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
+.coach .chb .go { color: #2A1C04 !important; background: var(--ocre) !important; }
+/* choix retenu : papier (l'état survolé et l'état retenu ont la même matière, comme partout) */
+.mbox .seg button[aria-checked="true"], .menu:not(.accueil) .mcard .seg button[aria-checked="true"]:not(:disabled), .vlvl button[aria-checked="true"], .dkto button[aria-pressed="true"], .dkvw button[aria-pressed="true"], .sonpk button[aria-pressed="true"], .mbox .choices:not(.bfch, .bfbig) button[aria-pressed="true"] { color: var(--encre) !important; background: var(--papier) !important; }
+.seg button[aria-checked="true"]::before, .choices button[aria-pressed="true"]::before { content: none; }
+.seg button[aria-checked="true"] small { color: inherit; }
+.coach .chb button:focus-visible, .seg button:focus-visible, .vlvl button:focus-visible, .dkto button:focus-visible, .dkvw button:focus-visible, .rpmine button:focus-visible, #rpQuit:focus-visible, #rpFrom:focus-visible, .rpnote button:focus-visible, .pzacts button:focus-visible, .rpmklist button:focus-visible, .undobar button:focus-visible, .newver button:focus-visible, .dkdraft button:focus-visible, .rchip:focus-visible, .choices button:focus-visible, .rpnav button:focus-visible, .rpfold:focus-visible, #bJClose:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--gold) !important; }
+.bfbig button[aria-pressed="true"], .choices button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
+.mclose { border-radius: 2px !important; }
+.coach .kw, .coach .kw.on { border: 0; border-bottom: 1px dashed var(--akali); border-radius: 0; padding: 3px 1px; background: none; }
+.coach .kws { gap: 4px 14px; }
+.coach .kwdef { border-left: 0; border-radius: 3px; background: var(--relief); }
+.rplab { border-left: 0; border-radius: 3px; background: var(--relief); }
+.rpmine { border: 0; border-top: 1px solid var(--trait-2); border-radius: 0; background: none; padding: 8px 0; }
+/* sideboard : une flèche par ligne, donc en encre bleue (l'ocre reste à « Valider ») */
+.mbox .sbr button.go { background: var(--bloc) !important; color: #EDEBFA !important; } .mbox .sbr button.go:not(:disabled):hover { background: var(--papier) !important; color: var(--encre) !important; }
+.log div.pt, .log div.cb { box-shadow: none; }
+.tchip, .step, .step i, .bilv, .log div .lx, .shead .st { border-radius: 2px !important; }
+
+/* tutoriel : progression en crans, comme le score ; contour fixe */
+.stars { display: inline-flex; gap: 4px; } .stars > span { width: 16px; height: 3px; background: var(--trait-2); animation: none !important; } .stars > .on { background: var(--gold); }
+.tintro > .stars > span { width: 34px; height: 4px; }
+.tintro .dots { gap: 4px; } .tintro .dots i { width: 16px; height: 3px; border-radius: 0; }
+.tintro .tig { text-shadow: none; }
+.tintro ul li::before { content: "• "; }
+.tchip.tbump { animation: none; }
+.tfocus { animation: none; border-radius: 4px; }
+
+/* écrans du menu et lexique : des filets, plus de piles de cartes encadrées */
+.menu:not(.accueil) .mcard, .menu:not(.accueil) .mcard.warn { background: none; border: 0; border-top: 1px solid var(--trait-2); border-radius: 0 !important; padding: 14px 0 6px; }
+.glist { gap: 0 24px; } .glist .gl { background: none; border: 0; border-top: 1px solid var(--trait-2); border-radius: 0; padding: 9px 0; }
+.prep, .sbcol, .sttile { background: none; border: 0; border-top: 1px solid var(--trait-2); border-radius: 0; padding-inline: 0; }
+.menu input:not([type="checkbox"], [type="radio"], [type="range"]), .menu select, .mbox input:not([type="checkbox"], [type="radio"], [type="range"]), .mbox select, .mbox textarea { border-radius: 3px !important; }
+.mbox textarea { background: var(--night); border: 1px solid var(--trait-2); color: var(--moon); }
+
+/* effets ponctuels : sans halo coloré */
+.bf.fx-conq { animation: none; }   /* obsConq, sur ::after, suffit */
+@keyframes fxRdy { from { filter: brightness(1.9); } to { filter: none; } }
+@keyframes fxScore { 0% { scale: 1; } 35% { scale: 1.25; } 100% { scale: 1; } }
+.dkc:hover { transform: none; }
+@media (max-width: 999px) { .ctrlcol { border-radius: 0 !important; box-shadow: none; } }
+
+/* confort d'usage (reprise, notes, plans, prévision, récapitulatif) : mêmes règles */
+.rpmklist button.on { color: var(--encre) !important; background: var(--papier) !important; }
+.pv, .rclist li, .pold { border-left: 0; border-radius: 3px; background: var(--relief); }
+.rpnote .nt { border-left: 0; padding-left: 0; }
+.rpnote textarea { border-radius: 3px; background: var(--night); }
+.undobar, .newver { border-color: var(--trait-2); border-radius: 4px; box-shadow: 0 0 0 1px var(--night); }
+.dkdraft { border-radius: 3px; border-color: var(--trait-2); }
+.phead { border: 0; border-bottom: 1px solid var(--trait-2); border-radius: 0; padding: 0 0 10px; }
+.pmk { border: 0; padding: 0; } .pmk::before { content: "("; } .pmk::after { content: ")"; }
+.exchip { border-radius: 2px !important; background: none; }

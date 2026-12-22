@@ -6,7 +6,7 @@ sources: riftbound/train/src.html, rust/src/outils/train_games.rs, .github/workf
 ---
 1. **Jouer** : sur claude.ai la table enregistre dans sa base (collection `games`) ; ailleurs (GitHub Pages) elle garde les parties
    dans le navigateur (`localStorage`, 60 au plus, sans le journal). Chaque partie note `commit` et `engine` de la construction (build.sh).
-2. **Déposer** : menu → Mes parties → « Tout télécharger », ou ⤓ sur une partie pour elle seule (`partie-riftbound-<date>-donne-<n>.json`, liste d'une partie) → fichier JSON à ajouter dans `riftbound/train/games/games/`. Les parties sont repérées par leur id : déposer une partie seule puis le fichier complet ne crée pas de doublon (`bilan_parties`).
+2. **Déposer** : menu → Mes parties → « Tout télécharger », ou « Télécharger » sur une partie pour elle seule (`partie-riftbound-<date>-donne-<n>.json`, liste d'une partie) → fichier JSON à ajouter dans `riftbound/train/games/games/`. Les parties sont repérées par leur id : déposer une partie seule puis le fichier complet ne crée pas de doublon (`bilan_parties`).
 3. **Rejouer** : `rust/target/release/train_games <fichiers> --frozen --coach` rejoue chaque partie avec le moteur Rust actuel et signale celles qui ne sont pas fidèles (depuis la bascule du 2026-11-24 les copies Python figées `train/engine_versions/` et le rejeu au moteur exact d'un commit n'existent plus ; les parties enregistrées avec le moteur Python se rejouent avec l'étiquette git `moteur-python-final`).
    `RB_ANALYSES=<dossier>` écrit ailleurs que `train/analyses/`.
 4. **Bilan** : `bilan_parties` → `train/analyses/BILAN.md` (résultats avec intervalle de Wilson, parties inachevées et biais de
