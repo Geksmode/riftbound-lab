@@ -619,6 +619,19 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .seg .segl { width: 100%; font-size: 12px; color: var(--ink-2); }
 .seg button { flex: 1 1 130px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 600; border-radius: 10px; }
 .seg button small { font-weight: 400; font-size: 11.5px; color: var(--ink-2); }
+.seg.s3 button { flex-basis: 92px; padding-left: 6px; padding-right: 6px; }
+.tourn, .tourh { display: flex; align-items: center; gap: 10px; }
+.tourn[hidden] { display: none; }
+.tourn b { min-width: 1.5em; text-align: center; font-size: 18px; }
+.tourn button { width: 44px; min-height: 44px; font-size: 18px; }
+.tourn button:disabled { opacity: .4; }
+.tourh { justify-content: space-between; font-size: 13.5px; }
+.tourh button { min-height: 44px; padding: 8px 16px; }
+.tourl { list-style: none; margin: 0; padding: 0; }
+.tourl li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto 34px; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.tourl b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.tourl .tw { font-family: var(--f-mono); text-align: right; }
+.tourl .w span:nth-child(3) { color: var(--akali); }
 .setup label { grid-template-columns: minmax(0, 1fr); }
 .setup select, .setup input { min-width: 0; width: 100%; }
 .seg button[aria-checked="false"] { border-color: var(--line); }
@@ -1521,7 +1534,7 @@ async function setupForm(msg) {
   await loadCatalog();
   const last = k => store.get("rbt-" + k) || "";
   const mk = last("mine") || "akali-g2", ok = last("opp") || "leblanc-iq5";
-  const lm = last("mode") === "bo3" ? "bo3" : "bo1";
+  const lm = ["bo3", "tour"].includes(last("mode")) ? last("mode") : "bo1";
   const legs = (CAT ? CAT.legends : []).slice().sort((x, y) => x.n.localeCompare(y.n));
   const short = l => l.split(",")[0], dup = l => legs.filter(x => short(x.n) === short(l)).length > 1;
   const tname = l => dup(l) ? short(l).split(" ").pop() + " " + l.split(",")[1].trim().split(" ").pop() : short(l);   // Master Yi ×2
@@ -1537,15 +1550,17 @@ async function setupForm(msg) {
     <div class="roster" role="group" aria-label="Légendes">${tiles}</div>
     <div class="vpads">${pad("p1", "Toi")}<div class="vsx">VS</div>${pad("cpu", "IA")}</div>
     <input type="hidden" id="sLvl" value="${+last("niv") > 8 ? "8" : LVL_NAMES[+last("niv")] ? last("niv") : ({ 3: "7", 6: "8" })[last("lvl")] || "6"}">
-    <div class="seg" role="radiogroup" aria-label="Mode de match"><span class="segl">Mode</span>
+    <div class="seg s3" role="radiogroup" aria-label="Mode de match"><span class="segl">Mode</span>
       <button role="radio" id="sBo1" data-mode="bo1" aria-checked="${lm === "bo1"}">BO1<small>une manche</small></button>
-      <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes, sideboard</small></button></div>
+      <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes, sideboard</small></button>
+      <button role="radio" id="sTour" data-mode="tour" aria-checked="${lm === "tour"}">Tournoi<small>plusieurs BO3 à la suite</small></button></div>
+    <div class="tourn" id="sTourN" hidden><span>Nombre de rondes</span><button data-trn="-1" aria-label="Une ronde de moins">−</button><b id="sTourNb"></b><button data-trn="1" aria-label="Une ronde de plus">+</button></div>
     <div class="small rule" id="sModeHelp"></div>
     <div class="big"><button class="main" id="bStart">Commencer</button></div>
     <details class="vopt"><summary>Plus d'options</summary>
     <label for="sBf" class="bo1only">Ton battlefield<select id="sBf"></select></label>
     <label for="sFirst" class="bo1only">Qui commence<select id="sFirst"><option value="">Pile ou face</option><option value="0"${last("first") === "0" ? " selected" : ""}>Moi</option><option value="1"${last("first") === "1" ? " selected" : ""}>L'IA</option></select></label>
-    <label for="sSeed">Donne (vide = au hasard, même numéro = même partie)<input id="sSeed" inputmode="numeric" placeholder="au hasard"></label>
+    <label for="sSeed" class="notour">Donne (vide = au hasard, même numéro = même partie)<input id="sSeed" inputmode="numeric" placeholder="au hasard"></label>
     <div class="small"><button class="linkb" id="bOpenDecks">Créer ou modifier mes decks</button></div></details>
     <div class="small" id="sPlan"></div></div>`, true);
   $("mbox").classList.add("wide");
@@ -1553,19 +1568,27 @@ async function setupForm(msg) {
   const setDeck = (id, k) => { $(id).innerHTML = legendOptions(deckLegend(k), k); $(id).value = k; };
   const setMode = m => {
     MODE = m; $("bStart").dataset.mode = m;
+    const tr = m === "tour", run = tr && tourOn();
+    setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run;
+    for (const x of document.querySelectorAll(".notour")) x.hidden = tr;
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === m);
-    for (const x of document.querySelectorAll(".bo1only")) x.hidden = m === "bo3";
-    $("sModeHelp").innerHTML = m === "bo3"
+    for (const x of document.querySelectorAll(".bo1only")) x.hidden = m !== "bo1";
+    $("sModeHelp").innerHTML = tr ? "À chaque ronde, l'IA tire une légende selon sa part dans la méta d'après ban ; la même peut revenir. Pas de « Conseil », et « Reprendre » n'annule que ton dernier coup, tant que l'IA n'a pas joué. Le guide s'ouvre avant la manche 1 et entre les manches. Ta liste est figée au départ, et tu peux t'arrêter puis reprendre plus tard."
+      : m === "bo3"
       ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA sideboarde aussi, contre la liste habituelle de ta légende."
       : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et l'IA (règle 485.5), sauf si tu imposes le tien (plus d'options).";
-    $("bStart").textContent = m === "bo3" ? "Commencer le match" : "Commencer";
+    $("bStart").textContent = run ? "Voir le tournoi en cours" : tr ? "Commencer le tournoi" : m === "bo3" ? "Commencer le match" : "Commencer";
+    fill();
   };
+  let TN = Math.min(TOUR_MAX, Math.max(TOUR_MIN, +last("tourn") || 5));
+  const setTN = n => { TN = Math.min(TOUR_MAX, Math.max(TOUR_MIN, n)); $("sTourNb").textContent = TN; for (const b of document.querySelectorAll("[data-trn]")) b.disabled = +b.dataset.trn < 0 ? TN <= TOUR_MIN : TN >= TOUR_MAX; };
+  for (const b of document.querySelectorAll("[data-trn]")) b.onclick = () => setTN(TN + +b.dataset.trn);
   for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => setMode(b.dataset.mode);
   const setLvl = v => { $("sLvl").value = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
   for (const b of document.querySelectorAll("[data-lvl]")) b.onclick = e => { e.stopPropagation(); setLvl(b.dataset.lvl); };
   // téléphone : « − » et « + » à la place des dix boutons (ils ne tiennent pas sur une rangée)
   for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(8, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
-  const setSide = s => { SIDE = s; for (const x of document.querySelectorAll(".vpad")) x.classList.toggle("act", x.dataset.side === s); };
+  const setSide = s => { if (MODE === "tour") s = "p1"; SIDE = s; for (const x of document.querySelectorAll(".vpad")) x.classList.toggle("act", x.dataset.side === s); };
   for (const x of document.querySelectorAll(".vpad")) {
     x.onclick = e => { if (!e.target.closest("select, button")) setSide(x.dataset.side); };
     x.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === x) { e.preventDefault(); setSide(x.dataset.side); } };
@@ -1575,27 +1598,27 @@ async function setupForm(msg) {
     const isG2 = mine === "akali-g2";
     $("sBf").innerHTML = `<option value="">Au hasard (règle 485.5)</option>` + (isG2 ? `<option value="plan"${lb === "plan" ? " selected" : ""}>Choix du plan Gorica (Sigil si LeBlanc prend Windswept, sinon Void Gate)</option>` : "") + deckBfs(mine).map(b => `<option${lb === b ? " selected" : ""}>${esc(b)}</option>`).join("");
     const l1 = deckLegend(mine), l2 = deckLegend(opp);
-    for (const [who, lg, rnd] of [["p1", l1, false], ["cpu", l2, RND]]) {
+    for (const [who, lg, rnd] of [["p1", l1, false], ["cpu", l2, RND || MODE === "tour"]]) {
       const P = document.querySelector(".vpad." + who);
       P.classList.toggle("rnd", rnd);
       P.querySelector(".vpart").setAttribute("style", rnd ? "" : tileArt(lg));
       P.querySelector(".vpart").textContent = rnd ? "?" : "";
       P.querySelector(".vlg").textContent = rnd ? "Au hasard" : tname(lg || "");
-      P.querySelector("select").disabled = rnd;
+      P.querySelector("select").disabled = rnd; P.querySelector("select").hidden = who === "cpu" && MODE === "tour";
     }
     const sb = k => { const d = engineDeck(k); return d ? (d.sideboard || []).length : 0; };
     const ban = k => { const p = CAT && CAT.presets.find(x => x.key === k); return p && p.ban && p.ban.length ? ` · ⚠ bannies depuis : ${p.ban.join(", ")}` : ""; };
     for (const [who, k, lg] of [["p1", mine, l1], ["cpu", opp, l2]])
-      document.querySelector(`.vpad.${who} .vdk`).textContent = who === "cpu" && RND ? "deck par défaut de la légende tirée" :
+      document.querySelector(`.vpad.${who} .vdk`).textContent = who === "cpu" && (RND || MODE === "tour") ? "deck par défaut de la légende tirée" :
         (k === legendDefault(lg) ? "par défaut · " : "") + (sb(k) ? `sideboard ${sb(k)}` : "sans sideboard") + ban(k);
-    for (const t of document.querySelectorAll(".vtile")) { t.classList.toggle("p1", t.dataset.leg === l1); t.classList.toggle("cpu", RND ? t.dataset.leg === "?" : t.dataset.leg === l2); }
-    $("sPlan").textContent = RND ? "L'IA tire une légende au hasard parmi celles qui ont un deck jouable, avec son deck par défaut. Elle ne voit pas ta main."
+    for (const t of document.querySelectorAll(".vtile")) { t.classList.toggle("p1", t.dataset.leg === l1); t.classList.toggle("cpu", MODE === "tour" ? false : RND ? t.dataset.leg === "?" : t.dataset.leg === l2); }
+    $("sPlan").textContent = MODE === "tour" ? "" : RND ? "L'IA tire une légende au hasard parmi celles qui ont un deck jouable, avec son deck par défaut. Elle ne voit pas ta main."
       : `L'IA joue ${planTxt(l2)} avec l'IA « gagner à tout prix ». Elle ne voit pas ta main.`;
   };
   for (const t of document.querySelectorAll(".vtile")) t.onclick = () => {
     if (t.classList.contains("off")) return;
     const lg = t.dataset.leg;
-    if (lg === "?") { RND = true; setSide("cpu"); fill(); return; }
+    if (lg === "?") { if (MODE === "tour") return; RND = true; setSide("cpu"); fill(); return; }
     if (SIDE === "cpu") { RND = false; setDeck("sOpp", legendDefault(lg)); }
     else { const mineK = legendDecks(lg).filter(k => k.startsWith("my:")); setDeck("sMine", mineK.includes(last("mine")) ? last("mine") : (mineK[0] || legendDefault(lg))); }
     fill();
@@ -1605,11 +1628,12 @@ async function setupForm(msg) {
   if (!$("sOpp").value || ($("sOpp").selectedOptions[0] && $("sOpp").selectedOptions[0].disabled)) setDeck("sOpp", "leblanc-iq5");
   $("bOpenDecks").onclick = () => { closeModal(); openDecks(); };
   $("bStart").onclick = () => {
+    if (MODE === "tour") return tourOn() ? tourOpen() : tourStart($("sMine").value, $("sLvl").value, TN);
     store.set("rbt-rnd", RND ? "1" : "");
     if (RND) { const ls = legs.filter(l => legendDecks(l.n).length); const l = ls[Math.floor(Math.random() * ls.length)]; $("sOpp").disabled = false; setDeck("sOpp", legendDefault(l.n)); }
     start();
   };
-  setSide("cpu"); setLvl($("sLvl").value); fill(); setMode(lm);
+  setLvl($("sLvl").value); setTN(TN); setMode(lm);
   if (!$("board").querySelector(".half")) $("board").innerHTML = `<div class="loading">Choisis ta légende, celle de l'IA, puis Commencer.</div>`;
 }
 
@@ -1629,12 +1653,14 @@ const MATCH_KEY = "rbt-match", MATCH_MAX = 5;
 function matchAll() { try { return JSON.parse(store.get(MATCH_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function matchSave() {
   if (!bo3() || !MATCH.cur) return;
+  tourSync();
   const all = matchAll();
   if (MATCH.st.over) delete all[MATCH.id];
   else {
     const { nx, pick, old, cur, ...m } = MATCH;
     all[m.id] = { ...m, cur: { game: cur.game, done: !!cur.done, prev: cur.prev || null }, updated: new Date().toISOString() };
-    for (const id of Object.keys(all).sort((a, b) => String(all[b].updated).localeCompare(String(all[a].updated))).slice(MATCH_MAX)) delete all[id];
+    const live = tourMid();   // le match du tournoi en cours n'est jamais effacé
+    for (const id of Object.keys(all).sort((a, b) => (b === live) - (a === live) || String(all[b].updated).localeCompare(String(all[a].updated))).slice(MATCH_MAX)) delete all[id];
   }
   store.set(MATCH_KEY, JSON.stringify(all));
 }
@@ -1647,17 +1673,105 @@ function prepLeave() {
 function tableWake() { if (T && V && V.busy && !working && !RP && !DU) pump(J(T.step())); }
 const scoreTxt = w => `toi ${w[0]} – ${w[1]} IA`;
 
+// ---------- tournoi (2026-12-22) : 3 à 9 BO3 à la suite, sans « Conseil », « Reprendre » limité au dernier coup. Clé rbt-tour : un seul tournoi, liste
+// figée au départ, r = rondes déjà tirées { lg, ok, seed, mid (match), w (manches), res (w, l, d) }. L'adversaire et la donne
+// sont écrits dès le tirage : fermer la page ne les change pas. Méta : riftbound/decks/meta_parts.json (build.sh).
+const META_PARTS = /*META*/{ parts: [] };
+const TOUR_KEY = "rbt-tour", TOUR_MIN = 3, TOUR_MAX = 9;
+const tourGet = () => { const t = jsonObj(store.get(TOUR_KEY)); return t.id && Array.isArray(t.r) ? t : null; };
+const tourLeft = t => t.r.length < t.n || t.r.some(r => !r.res);
+const tourOn = () => { const t = tourGet(); return t && tourLeft(t) ? t : null; };
+const tourMid = () => { const t = tourOn(), r = t && t.r.find(x => !x.res); return r ? r.mid : null; };
+function tourSet(t) { if (stSet(TOUR_KEY, JSON.stringify(t))) return true; toast("Tournoi NON enregistré : le stockage du navigateur refuse l'écriture.", "flash"); return false; }
+// La partie sur la table est-elle une manche de tournoi ? (REC d'abord : MATCH peut déjà être le match suivant en préparation)
+const strict = () => !DU && !RP && !!(REC ? REC.match && REC.match.tour : MATCH && MATCH.tour);
+// « Reprendre » en tournoi (demande de l'utilisateur, 2026-12-22) : le dernier coup seulement, comme contre un humain. Même règle
+// qu'en duel (jamais un « Passer » ni un « Terminer le tour », ni après une décision de l'IA), et pas deux reprises de suite.
+// TBASE : nombre de décisions de l'IA (T.flag) juste avant ton coup ; s'il n'a pas bougé quand tu reprends la main, TUNDO s'allume.
+let TUNDO = false, TBASE = null;
+const tourUndo = () => TUNDO && tourLive() && !!V.dec && !V.ask && !V.busy && !!V.undo;
+const tourLive = () => strict() && !!V && (V.winner === null || V.winner === undefined);
+const tourTag = () => MATCH && MATCH.tour ? ` · Tournoi, ronde ${MATCH.tour.k + 1}/${MATCH.tour.n}` : "";
+const tourPool = () => META_PARTS.parts.map(([lg, q]) => ({ lg, q, ok: legendDefault(lg) })).filter(x => x.ok);
+function tourDraw(rnd = Math.random) {   // tirage avec remise, au poids de la légende dans la méta
+  const P = tourPool(); let x = rnd() * P.reduce((a, p) => a + p.q, 0);
+  return P.find(p => (x -= p.q) < 0) || P[P.length - 1];
+}
+function tourStart(mk, lvl, n) {
+  if (tourOn()) return tourOpen();
+  store.set("rbt-mine", mk); store.set("rbt-niv", lvl); store.set("rbt-mode", "tour"); store.set("rbt-tourn", n);
+  if (tourSet({ id: Date.now().toString(36) + "-t", mk, mine: deckArg(mk), deck: engineDeck(mk), lvl, n, r: [], at: new Date().toISOString() })) tourPlay();
+}
+let TOURBUSY = false;
+async function tourPlay() {   // lance ou continue la ronde en cours ; un double appui ne tire qu'un adversaire
+  const t = tourOn(); if (!t || TOURBUSY) return;
+  if (DU) { toast("Quitte d'abord le duel en cours.", "flash"); return; }
+  if (working) { toast("L'IA réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  TOURBUSY = true;
+  try {
+    await loadCatalog();
+    let k = t.r.findIndex(r => !r.res);
+    if (k < 0) {
+      const d = tourDraw(); k = t.r.length;
+      t.r.push({ lg: d.lg, ok: d.ok, seed: Math.floor(Math.random() * 1e6), w: [0, 0] });
+      if (!tourSet(t)) return;
+    }
+    const r = t.r[k];
+    closeModal();
+    if (r.mid && matchAll()[r.mid]) {
+      const g = V && V.winner !== null && V.winner !== undefined ? null : REC;
+      if (g && onTable(g.id) && g.match && g.match.id === r.mid) { hideMenu(); tableWake(); return; }
+      return await matchResume(r.mid);
+    }
+    hideMenu();
+    await start({ bf: "", first: "", lvl: t.lvl, seed: String(r.seed), mk: t.mk, ok: r.ok, mode: "bo3", tour: { mine: t.mine, deck: t.deck, ref: { id: t.id, k, n: t.n } } });
+  } finally { TOURBUSY = false; }
+}
+function tourSync() {   // appelé par matchSave : score de la ronde, puis son résultat
+  const x = MATCH.tour, t = x && tourGet(), r = t && t.id === x.id && t.r[x.k];
+  if (!r || r.res) return;
+  r.mid = MATCH.id; r.w = MATCH.st.wins.slice();
+  if (MATCH.st.over) r.res = MATCH.st.winner === 0 ? "w" : MATCH.st.winner === 1 ? "l" : "d";
+  tourSet(t);
+}
+function tourOpen() {
+  const t = tourGet(); if (!t) return setupForm();
+  const cur = t.r.find(r => !r.res), n = k => t.r.filter(r => r.res === k).length, left = tourLeft(t);
+  const row = i => { const r = t.r[i], st = !r ? "à jouer" : r.res === "w" ? "Gagnée" : r.res === "l" ? "Perdue" : r.res === "d" ? "Nulle" : "en cours";
+    return `<li class="${r && r.res || (r ? "on" : "")}"><span>Ronde ${i + 1}</span><b>${r ? esc(r.lg) : "?"}</b><span>${st}</span><span class="tw">${r ? r.w[0] + "-" + r.w[1] : ""}</span></li>`; };
+  openModal(`<h3>Tournoi</h3><div class="small">${esc((t.deck && t.deck.name) || "")} · IA ${lvlName(t.lvl)}</div>
+    <div class="mscore" id="tScore">Gagnées ${n("w")} · Perdues ${n("l")} · Nulles ${n("d")}</div>
+    <ol class="tourl">${Array.from({ length: t.n }, (_, i) => row(i)).join("")}</ol>
+    ${left ? `<div class="big"><button id="tStop">Abandonner le tournoi</button><button class="main" id="tGo">${cur ? "Continuer la ronde" : "Jouer la ronde"} ${(cur ? t.r.indexOf(cur) : t.r.length) + 1}</button></div>`
+      : `<div class="big"><button class="main" id="tNew">Nouveau tournoi</button></div>`}`, true);
+  if ($("tGo")) $("tGo").onclick = () => tourPlay();
+  if ($("tNew")) $("tNew").onclick = () => { store.set("rbt-mode", "tour"); setupForm(); };
+  if ($("tStop")) $("tStop").onclick = () => {
+    openModal(`<h3>Abandonner le tournoi ?</h3><div class="small">Les rondes restantes ne seront pas jouées. Les parties finies restent dans « Mes parties » et dans le Bilan.</div>
+      <div class="prow"><button class="go" id="tNo">Garder le tournoi</button><button id="tYes">Abandonner</button></div>`, true);
+    $("tNo").onclick = () => tourOpen();
+    $("tYes").onclick = () => { const all = matchAll(), id = tourMid(); if (id) { delete all[id]; store.set(MATCH_KEY, JSON.stringify(all)); } try { localStorage.removeItem(TOUR_KEY); } catch (e) {} setupForm(); };
+  };
+}
+// Préparation d'une manche de tournoi : ronde, adversaire et bouton « Guide » (back : l'écran à retrouver).
+const tourHead = () => MATCH && MATCH.tour && !DU ? `<div class="tourh"><span>Ronde ${MATCH.tour.k + 1} sur ${MATCH.tour.n} · contre <b>${esc(deckLegend(MATCH.ok))}</b></span><button id="tGuide">Guide</button></div>` : "";
+function tourModal(html, back) {
+  openModal(html, true);
+  if ($("tGuide")) $("tGuide").onclick = () => planVsOpen(deckLegend(MATCH.ok), MATCH.deck.legend, back);
+}
+
 async function start(again) {
   if (DU) duelLeave();
   const { bf, first, lvl, seed, mk, ok, mode } = again || { bf: $("sBf").value, first: $("sFirst").value, lvl: $("sLvl").value,
     seed: $("sSeed").value.trim(), mk: $("sMine").value, ok: $("sOpp").value, mode: $("bStart").dataset.mode === "bo3" ? "bo3" : "bo1" };
-  const mine = deckArg(mk), opp = deckArg(ok);
-  store.set("rbt-bf", bf); store.set("rbt-first", first); store.set("rbt-niv", lvl); store.set("rbt-mine", mk); store.set("rbt-opp", ok); store.set("rbt-mode", mode);
+  const tr = again && again.tour;   // ronde de tournoi : liste figée au départ, aucun réglage de l'écran changé
+  const mine = tr ? tr.mine : deckArg(mk), opp = deckArg(ok);
+  if (!tr) { store.set("rbt-bf", bf); store.set("rbt-first", first); store.set("rbt-niv", lvl); store.set("rbt-mine", mk); store.set("rbt-opp", ok); store.set("rbt-mode", mode); }
   let st;
   GEN++; working = true;   // jusqu'au lancement : l'ancien plateau ne se joue plus pendant que le moteur prépare la partie
   try { st = await J(T.match_new(mode, seed === "" ? null : +seed, mine, opp)); }
   catch (err) { working = false; setupForm(String(err.message || err).split("\n").filter(Boolean).slice(-1)[0]); return; }
-  MATCH = { id: Date.now().toString(36) + "-m" + st.seed, mode, st, mine, opp, mk, ok, lvl, deck: engineDeck(mk), orig: engineDeck(mk), sb: {}, cur: null, old: V ? (MATCH && !MATCH.cur ? MATCH.old : MATCH) : undefined };
+  MATCH = { id: Date.now().toString(36) + "-m" + st.seed, mode, st, mine, opp, mk, ok, lvl, deck: tr ? tr.deck : engineDeck(mk), orig: tr ? tr.deck : engineDeck(mk), sb: {}, cur: null, ...(tr ? { tour: tr.ref } : {}), old: V ? (MATCH && !MATCH.cur ? MATCH.old : MATCH) : undefined };
   if (mode === "bo1") {
     // BO1 : battlefields au hasard des deux côtés (485.5) ; « Ton battlefield » reste une option d'entraînement.
     let nx;
@@ -1689,15 +1803,15 @@ async function matchPrep() {
 }
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
-  const head = `<h3>Manche ${nx.game} · BO3</h3><div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `L'IA a échangé ${nx.ai_swaps} cartes` : "L'IA a échangé 1 carte")}</span>` : ""}</div>
+  const head = `<h3>Manche ${nx.game} · BO3</h3>${tourHead()}<div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `L'IA a échangé ${nx.ai_swaps} cartes` : "L'IA a échangé 1 carte")}</span>` : ""}</div>
     <ol class="psteps"><li class="${P.step === "bf" ? "on" : "done"}">Battlefield</li><li class="${P.step === "first" ? "on" : ""}">Qui commence</li></ol>`;
   if (P.step === "bf") {
     const gone = st.bfs[0].filter(b => !nx.allowed.includes(b));
-    openModal(`${head}<section class="prep"><div class="prepq">Choisis ton battlefield</div>
+    tourModal(`${head}<section class="prep"><div class="prepq">Choisis ton battlefield</div>
       <div class="bfbig">${nx.allowed.map(b => `<button data-pbf="${esc(b)}" aria-pressed="${P.bf === b}">${bfThumb(b)}<span>${esc(b)}</span></button>`).join("")}</div>
       ${gone.length ? `<div class="small rule" id="pGone">Déjà joué${gone.length > 1 ? "s" : ""} lors d'une manche gagnée par un joueur, retiré${gone.length > 1 ? "s" : ""} pour le reste du match (règle 486.5 ; après une nulle ils resservent, 486.5.a) : ${gone.map(esc).join(", ")}.</div>` : ""}
       <div class="small rule">Choix simultanés : l'IA a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5). Le premier joueur se décide ensuite (règle 115).</div></section>
-      <div class="big"><button id="pRand">Au hasard</button><button class="main" id="pNext"${P.bf ? "" : " disabled"}>Continuer</button></div>`, true);
+      <div class="big"><button id="pRand">Au hasard</button><button class="main" id="pNext"${P.bf ? "" : " disabled"}>Continuer</button></div>`, prepRender);
     $("mbox").classList.add("wide");
     $("mbox").querySelectorAll("[data-pbf]").forEach(b => b.onclick = () => { P.bf = b.dataset.pbf; prepRender(); });
     $("pRand").onclick = () => { P.bf = nx.allowed[Math.floor(Math.random() * nx.allowed.length)]; prepRender(); };
@@ -1715,9 +1829,9 @@ function prepRender() {
       <button data-pf="0" aria-pressed="${P.first === 0}">Jouer en premier</button><button data-pf="1" aria-pressed="${P.first === 1}">Jouer en second</button></div>`;
   else who += `<div class="prepdec" id="pDecision">${nx.chooser === 1 ? (nx.first === 1 ? "L'IA choisit de jouer en premier." : "L'IA choisit de jouer en second : tu commences.") : (nx.first === 0 ? "Tu commences." : "L'IA commence.")}</div>`;
   const ready = P.first !== null && P.first !== undefined && P.bf;
-  openModal(`${head}<section class="prep pbfdone"><span class="pbfth">${bfThumb(P.bf)}</span><div class="grow"><div class="grp">Ton battlefield</div><div id="pBf">${esc(P.bf)}</div></div>${nx.allowed.length > 1 ? `<button id="pBack">Changer</button>` : ""}</section>
+  tourModal(`${head}<section class="prep pbfdone"><span class="pbfth">${bfThumb(P.bf)}</span><div class="grow"><div class="grp">Ton battlefield</div><div id="pBf">${esc(P.bf)}</div></div>${nx.allowed.length > 1 ? `<button id="pBack">Changer</button>` : ""}</section>
     <section class="prep"><div class="grp">Qui commence</div>${who}</section>
-    <div class="big"><button class="main" id="bLaunch"${ready ? "" : " disabled"}>Lancer la manche ${nx.game}</button></div>`, true);
+    <div class="big"><button class="main" id="bLaunch"${ready ? "" : " disabled"}>Lancer la manche ${nx.game}</button></div>`, prepRender);
   $("mbox").querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { P.first = +b.dataset.pf; prepRender(); });
   if ($("pBack")) $("pBack").onclick = () => { P.step = "bf"; prepRender(); };
   $("bLaunch").onclick = () => { if (!$("bLaunch").disabled) { closeModal(); launchGame(nx, P.bf, P.first); } };
@@ -1759,7 +1873,7 @@ function sbRender() {
   const need = no + (fromMain ? 1 : 0), bal = ni === need, changed = no || chg;
   const pv = SB.pv && (main[SB.pv] || side[SB.pv] || SB.pv === SB.champ) ? SB.pv : (sortN(side)[0] || sortN(main)[0] || [null])[0];
   const prev = pv ? `<aside class="sbp" id="sbPrev">${sbPrevHTML(pv)}</aside>` : "";
-  openModal(`<div class="sbhead"><h3>Sideboard</h3><span class="mscore">Manche ${SB.ctx.game} · Match : ${SB.ctx.score}</span></div>
+  tourModal(`<div class="sbhead"><h3>Sideboard</h3><span class="mscore">Manche ${SB.ctx.game} · Match : ${SB.ctx.score}</span></div>${tourHead()}
     ${champs.length > 1 ? `<label class="sbch" for="sbChamp">Chosen Champion (règle 601.1.c.4)<select id="sbChamp">${champs.map(n => `<option${n === SB.champ ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : `<div class="sbch1">Champion : <b>${esc(SB.champ)}</b></div>`}
     ${chg ? `<div class="small sbchx">${esc(d.champion)} va au sideboard ; ${esc(SB.champ)} vient du ${fromMain ? "Main Deck : fais entrer une carte de plus qu'il n'en sort (403.4.c)" : "sideboard"}.</div>` : ""}
     ${SB.err ? `<div class="small flash">${esc(SB.err)}</div>` : ""}
@@ -1768,7 +1882,7 @@ function sbRender() {
     <div class="sbcol"><div class="grp">Sideboard<b>${(d.sideboard || []).length - ni + no + (fromMain ? 1 : 0)}/${(d.sideboard || []).length}</b></div>${sortN(side).map(([n, q]) => row(n, q, "inn")).join("") || `<div class="small">Sideboard vide.</div>`}</div>${prev}</div>
     <div class="small rule">Échanges 1 pour 1 entre ton Main Deck et ton sideboard (règle 403.4) : → fait sortir une carte, ← en fait entrer une. Runes, légende et battlefields ne changent pas (403.4.b). Seul ce match est concerné : ton deck enregistré ne change pas (403.8).</div>
     <div class="sbbar"><div class="sbstat ${bal ? "ok" : "ko"}" id="sbStat">Sortent <b>${no}</b>${fromMain ? " + champion" : ""} · entrent <b>${ni}</b>${bal ? "" : fromMain ? ` : il en faut ${need} qui entrent (403.4.c)` : " : il en faut autant de chaque côté (403.4)"}</div>
-    <div class="big"><button id="sbKeep">Garder le deck</button><button class="main" id="sbOk"${changed && bal ? "" : " disabled"}>Valider les échanges</button></div></div>`, true);
+    <div class="big"><button id="sbKeep">Garder le deck</button><button class="main" id="sbOk"${changed && bal ? "" : " disabled"}>Valider les échanges</button></div></div>`, sbRender);
   $("mbox").classList.add("wide", "sbbox");
   // aperçu : survol à la souris, toucher la ligne (hors boutons) sur téléphone
   $("mbox").querySelectorAll("[data-pv]").forEach(r => {
@@ -1809,11 +1923,11 @@ async function launchGame(nx, bf, first) {
   PN = META.names;
   try { CARDS = await J(T.cards()); } catch (err) { working = false; throw err; }
   LOG = []; LOGSTACK = []; V = null; lastAI = null; toast(""); recapReset();
-  MATCH.cur = { game: nx.game, done: false, prev: null }; delete MATCH.old; matchSave();
+  TUNDO = false; TBASE = null; MATCH.cur = { game: nx.game, done: false, prev: null }; delete MATCH.old; matchSave();
   // bf et first enregistrés tels que joués : la partie se rejoue à l'identique avec obf (battlefield de l'IA).
   recStart(META, META.bf[0], String(META.first), lvl, MATCH.mine, MATCH.opp);
-  REC.obf = nx.ai_bf; REC.match = { id: MATCH.id, mode: MATCH.mode, game: nx.game, seed: MATCH.st.seed };
-  $("gmeta").textContent = `Donne ${MATCH.st.seed}${bo3() ? " · BO3" : ""} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvl)}`;
+  REC.obf = nx.ai_bf; REC.match = { id: MATCH.id, mode: MATCH.mode, game: nx.game, seed: MATCH.st.seed, ...(MATCH.tour ? { tour: MATCH.tour } : {}) };
+  $("gmeta").textContent = `Donne ${MATCH.st.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvl)}`;
   $("gres").hidden = true;
   matchChip();
   if (kept) toast(KEPT); else if (bo3()) toast(`Battlefields révélés : toi ${META.bf[0]} · IA ${META.bf[1]}`);
@@ -1873,6 +1987,11 @@ async function pump(v) {
       if (gen !== GEN) return;
       show(v);
     }
+    if (TBASE && strict() && v.dec && !v.ask) {
+      const a = await TBASE, b = await J(T.flag());
+      if (gen !== GEN) return;
+      TUNDO = !!a && a.n === b.n;
+    }
   } catch (err) {
     if (gen !== GEN) return;
     // une erreur du moteur ne doit pas figer la table : on la montre et on rend la main (Reprendre reste possible)
@@ -1905,6 +2024,7 @@ function autoPlay(v, au) {
   mode = null; sel = null;
   if (au === "rune") { recMove(["ans", 0, v.ask.kind + " : " + v.ask.options[0], v.st.t]); return J(T.answer("0")); }
   const o = v.dec.options[0];
+  TBASE = null;   // passé tout seul : le coup d'avant ne se reprend plus en tournoi
   LOGSTACK.push(LOG.length);
   SFX.play("pass");
   recMove(["act", o.i, o.label, v.st.t, "auto"]);
@@ -2499,7 +2619,8 @@ function interrupted(gs) {
 function resumeFail(g, r) {
   console.warn("reprise :", r);
   openModal(`<h3>Reprise impossible</h3><div class="mcard"><p id="rsWhy">${r.desync ? `Le rejeu s'écarte de ta partie à ta décision n° ${r.desync} : le moteur a changé depuis.` : "Le moteur n'a pas pu recréer cette partie."}</p><div class="small">Continuer donnerait une autre partie que la tienne. Tu peux encore essayer de la revoir, jusqu'au point où le rejeu s'arrête.</div></div>
-    <div class="big"><button class="main" id="rsView">Revoir</button><button id="rsNo">Fermer</button></div>`);
+    <div class="big">${g.match && g.match.tour && matchAll()[g.match.id] ? `<button class="main" id="rsAgain">Rejouer cette manche</button>` : ""}<button class="main" id="rsView">Revoir</button><button id="rsNo">Fermer</button></div>`);
+  if ($("rsAgain")) $("rsAgain").onclick = () => { closeModal(); matchResume(g.match.id, true); };
   $("rsView").onclick = () => { closeModal(); startReplay(g); };
   $("rsNo").onclick = () => closeModal(true);
 }
@@ -2529,10 +2650,10 @@ async function resumeGame(g, msg) {
   const { log, updated, turn, pts, ...rec } = g;
   REC = { ...rec, moves: g.moves.slice(), result: null };
   if (g.engine !== BUILD.engine) { REC.engine = BUILD.engine; REC.commit = BUILD.commit; }   // rejouée sans écart jusqu'ici par ce moteur
-  MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PN = META.names; CARDS = cards;
+  TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PN = META.names; CARDS = cards;
   LOG = r.log; LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
   chip(""); closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null);
-  $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.ex && g.ex.d ? g.ex.d : g.seed}${bo3() ? " · BO3" : ""} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvlOf(g))}`;
+  $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.ex && g.ex.d ? g.ex.d : g.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvlOf(g))}`;
   $("gres").hidden = true; matchChip(); matchSave();
   fxRun.skip = true;   // tout le plateau arrive d'un coup : pas d'animation
   r.v.ai = null;
@@ -2540,19 +2661,19 @@ async function resumeGame(g, msg) {
   await pump(r.v);
 }
 // Match BO3 arrêté entre deux manches : score, sideboard et préparation de la manche suivante.
-async function matchResume(id) {
+async function matchResume(id, again) {   // again : manche de tournoi relancée depuis son début (partie perdue ou moteur changé)
   const m = matchAll()[id]; if (!m || !T) return;
   if (DU) { toast("Quitte d'abord le duel en cours.", "flash"); return; }
   if (RP) await exitReplay();
   if (working) { toast("L'IA réfléchit encore : réessaie dans un instant.", "flash"); return; }
   if (MATCH && MATCH.id === id && V) { hideMenu(); if (MATCH.cur && MATCH.cur.done) matchPrep(); return; }
   if (!m.cur.done) {   // page fermée avant que la fin de la manche entre dans le score : son résultat est dans la partie
-    const g = ((await fetchGames()) || []).find(x => x.match && x.match.id === id && x.match.game === m.cur.game);
-    if (!g) return;
-    if (!g.result) return resumeGame(g);
-    const w = g.result.winner;
-    m.cur.prev = m.st; m.cur.done = true;
-    try { m.st = await J(T.match_record(JSON.stringify(m.st), g.whoFirst, JSON.stringify(g.bfs), w === 0 || w === 1 ? w : -1)); }
+    const g = again ? null : ((await fetchGames()) || []).find(x => x.match && x.match.id === id && x.match.game === m.cur.game);
+    if (!g && !m.tour) return;
+    if (g && !g.result) return resumeGame(g);
+    const w = g && g.result.winner;
+    if (g) { m.cur.prev = m.st; m.cur.done = true; }
+    if (g) try { m.st = await J(T.match_record(JSON.stringify(m.st), g.whoFirst, JSON.stringify(g.bfs), w === 0 || w === 1 ? w : -1)); }
     catch (err) { toast("Erreur du moteur : " + errTxt(err), "flash"); return; }
   }
   recKeep();
@@ -2560,7 +2681,7 @@ async function matchResume(id) {
   $("board").innerHTML = `<div class="loading">Prépare la manche suivante.</div>`; $("stack").innerHTML = ""; $("gres").hidden = true; exChip();
   for (const b of ["bMain", "bHint", "bUndo", "bFlag"]) $(b).disabled = true;   // rallumés au premier rendu de la manche
   matchChip(); hideMenu();
-  if (MATCH.st.over) { showMenu("games"); return; }
+  if (MATCH.st.over) { if (MATCH.tour) tourOpen(); else showMenu("games"); return; }
   matchPrep();
 }
 // Partie d'exercice (« Jouer d'ici ») : pastille de la barre du haut, pour revenir au replay à la même étape.
@@ -2613,10 +2734,10 @@ function renderCtrl(v) {
   $("bFlag").hidden = !!DU || !!RP;   // pas d'IA en duel ; en replay, rien à enregistrer
   $("bFlag").disabled = working || !REC || !lastAIlab;
   if (RP && !pzLive()) return rpCtrl(v);
-  $("bUndo").disabled = working || !(DU ? duelUndoIdx() >= 0 : v.undo);
+  $("bUndo").disabled = working || !(DU ? duelUndoIdx() >= 0 : strict() ? tourUndo() : v.undo);
   $("bHint").disabled = working || !v.dec;
-  $("bHint").hidden = !!DU || !!RP;   // en duel : pas de conseil ; « Reprendre » seulement tant que tu as la main (duelUndoIdx)
-  $("bUndo").hidden = !!RP;
+  $("bHint").hidden = !!DU || !!RP || strict();   // en duel : pas de conseil ; « Reprendre » seulement tant que tu as la main (duelUndoIdx)
+  $("bUndo").hidden = !!RP || (strict() && v.winner !== null && v.winner !== undefined);   // tournoi : manche finie = définitive
   M.className = "endbtn"; M.onclick = null;
   if (v.winner !== null && v.winner !== undefined) {
     if (DU) return duelCtrlEnd(v);
@@ -2627,7 +2748,7 @@ function renderCtrl(v) {
     $("gres").hidden = false; $("gres").className = "res " + (w ? "w" : "l"); $("gres").textContent = `${w ? "Victoire" : "Défaite"} ${v.st.pts[0]}-${v.st.pts[1]}`;
     M.disabled = !!(MATCH && MATCH.cur && MATCH.cur.rec); M.id = "bMain";
     if (bo3() && !MATCH.st.over) { I.innerHTML += `<span class="tn">Match : ${scoreTxt(MATCH.st.wins)}</span>`; M.textContent = "Manche suivante"; M.onclick = () => matchPrep(); }
-    else if (bo3()) { const mw = MATCH.st.winner === 0; I.innerHTML += `<span class="tn">${matchOverTxt()}</span>`; $("gres").className = "res " + (mw ? "w" : "l"); $("gres").textContent = matchOverTxt(); M.textContent = "Nouveau match"; M.onclick = () => setupForm(); }
+    else if (bo3()) { const mw = MATCH.st.winner === 0; I.innerHTML += `<span class="tn">${matchOverTxt()}</span>`; $("gres").className = "res " + (mw ? "w" : "l"); $("gres").textContent = matchOverTxt(); if (MATCH.tour) { M.textContent = "Voir le tournoi"; M.onclick = () => tourOpen(); } else { M.textContent = "Nouveau match"; M.onclick = () => setupForm(); } }
     else { M.textContent = "Nouvelle partie"; M.onclick = () => setupForm(); }
     return;
   }
@@ -2663,6 +2784,7 @@ async function choose(i) {
   recapReset();
   LOGSTACK.push(LOG.length);
   const o = V.dec.options.find(x => x.i === i);
+  TUNDO = false; TBASE = strict() && o && o.k !== "pass" && o.k !== "end" ? J(T.flag()).catch(() => null) : null;
   SFX.play(o && { play: "play", hide: "hide", act: "act", move: "move", end: "end", pass: "pass" }[o.k] || "click");
   if (DU) duelLocal("act", i, o ? o.label : "", o ? o.k : ""); else recMove(["act", i, o ? o.label : "", V.st.t]);
   working = true;
@@ -2671,6 +2793,7 @@ async function choose(i) {
 
 $("bHint").onclick = async e => {
   e.stopPropagation();
+  if (strict()) return;
   const P = $("hpop");
   if (!P.hidden) { P.hidden = true; return; }
   P.innerHTML = `<div class="pt">Conseil de l'IA</div><div class="think"><i style="background:var(--akali)"></i>Calcul…</div>`;
@@ -2747,6 +2870,8 @@ async function answer(x) {
 
 $("bUndo").onclick = async () => {
   if (DU) return duelUndo();
+  if (strict() && !tourUndo()) return;
+  TUNDO = false; TBASE = null;
   if (!working && V && V.conceded) return unconcede();
   if (working || !V || !V.undo) return;
   working = true;
@@ -3297,7 +3422,7 @@ let CONCEDED = null;   // vue et longueur du journal avant la concession
 const canConcede = () => !!(V && REC && !REC.result && !DU && !RP && !bacOn() && !(TUTO && TUTO.meta === META) && (V.winner === null || V.winner === undefined));
 function concedeAsk() {
   hideMenu();
-  openModal(`<h3>Concéder la partie ?</h3><div class="small">Tu abandonnes et l'IA gagne (règles 650 et 651). La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler.</div>
+  openModal(`<h3>Concéder la partie ?</h3><div class="small">Tu abandonnes et l'IA gagne (règles 650 et 651). ${strict() ? "La manche compte comme une défaite. En tournoi, c'est définitif." : "La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler."}</div>
     <div class="prow"><button class="go" id="cNo">Continuer à jouer</button><button id="cYes">Concéder</button></div>`, true);
   $("cNo").onclick = () => closeModal();
   $("cYes").onclick = () => concede();
@@ -3343,10 +3468,10 @@ function fbarHTML() {
     const head = `<span class="ft big ${w ? "me" : "opp"}">${V.conceded ? "Partie concédée" : w ? "Victoire !" : V.winner === 1 ? "Défaite" : "Partie nulle"} ${V.st.pts[0]}-${V.st.pts[1]}</span>`;
     if (bo3() && MATCH.cur && MATCH.cur.done) {
       if (!MATCH.st.over) return head + `<span class="ft" id="fScore">Manche ${MATCH.cur.game} terminée · Match : ${scoreTxt(MATCH.st.wins)}</span>
-        <div class="prow"><button class="go" id="bNextGame">Manche suivante</button>${endMore()}<button id="bAgain">Nouveau match</button></div>`;
+        <div class="prow"><button class="go" id="bNextGame">Manche suivante</button>${MATCH.tour ? "" : `${endMore()}<button id="bAgain">Nouveau match</button>`}</div>`;
       const mw = MATCH.st.winner === 0;
       return head + `<span class="ft big ${mw ? "me" : "opp"}" id="fScore">${matchOverTxt()}</span>
-        <div class="prow"><button class="go" id="bRematch">Revanche</button>${endMore()}<button id="bAgain">Nouveau match</button></div>`;
+        <div class="prow">${MATCH.tour ? `<button class="go" id="bTour">Voir le tournoi</button>${endMore()}` : `<button class="go" id="bRematch">Revanche</button>${endMore()}<button id="bAgain">Nouveau match</button>`}</div>`;
     }
     return head + `<div class="prow">${MATCH ? `<button class="go" id="bRematch">Revanche</button>` : ""}${endMore()}<button class="${MATCH ? "" : "go"}" id="bAgain">Nouvelle partie</button><button id="bSame">Rejouer la même donne</button></div>`;
   }
@@ -3420,6 +3545,7 @@ $("fbar").addEventListener("click", e => {
   }
   if (b.id === "bAgain") return setupForm();
   if (b.id === "bRematch") return rematch();
+  if (b.id === "bTour") return tourOpen();
   if (b.id === "bReview") return working ? null : recGame().then(g => startReplay(g));
   if (b.id === "bMistakes") return working ? null : recGame().then(g => { showMenu("puz"); pzScan(g); });
   if (b.id === "fRead" && mode && mode.type === "move") { const el = srcEl(mode.units[mode.units.length - 1]); if (el) showZoom(el); return; }
@@ -4889,6 +5015,7 @@ window.addEventListener("afterprint", fichePrintOff);
 // Fiches du dépôt copiées dans build/plans/ (build.sh), chargées à la demande. Leur texte n'est pas modifié ; la page
 // marque les chiffres (avis d'une source, ou mesure de l'ancien moteur dans les sections « stale ») et les cartes bannies.
 const PLANS = [
+  { id: "akali-guide", file: "guide_akali_chateauroux.md", t: "Akali : guide d'après ban, 18 adversaires", date: "2026-12-22", src: "Matchs de tournoi filmés, listes et guides ; la marque [vu] ou [déduit] suit chaque conseil", legs: true },
   { id: "akali-yi", file: "akali-yi.md", t: "Akali contre Master Yi, Wuju Bladesman", date: "2026-10-04", src: "Notes du projet : texte des cartes et règles, rien de mesuré" },
   { id: "akali-leblanc", file: "akali-leblanc.md", t: "Akali contre LeBlanc", date: "2026-10-02", src: "Notes du projet : données terrain et simulations de l'ancien moteur", stale: /Ce qui est mesuré|dans le bruit|Recommandations|Niveau contre/i },
   { id: "gameplans", file: "gameplans.md", t: "Akali (Gorica) et LeBlanc : synthèse", date: "2026-10-03", src: "Guide Metafy de Gorica, vidéos, guides écrits, simulations de l'ancien moteur", stale: /Résultats|Dans le moteur|LeBlanc comme|ne sait pas/i },
@@ -4961,29 +5088,35 @@ async function planShow(seq, parts) {   // parts : [[fiche, filtre du texte ou n
 }
 const planP = id => PLANS.find(p => p.id === id);
 async function plansOpen(id, lg) {
-  id = id || "akali-yi";
+  if (tourLive()) { toast("En tournoi, le guide s'ouvre avant et entre les manches.", "flash"); return; }
+  id = id || "akali-guide";
   const p = planP(id);
   let legs = "";
-  if (id === "legendes") {
+  const byLeg = id === "legendes" || p.legs;
+  if (byLeg) {
     let names = []; try { names = planSections(await planText(p)).map(x => x[0]); } catch (e) {}
     lg = lg || names[0] || "";
     legs = `<label class="splsel">Légende <select id="planLg">${names.map(n => `<option${n === lg ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
   }
   const seq = planModal("Plans de jeu", `<label class="splsel">Fiche <select id="planSel">${PLANS.map(x => `<option value="${x.id}"${x.id === id ? " selected" : ""}>${esc(x.t)}</option>`).join("")}</select></label>${legs}`);
   $("planSel").onchange = e => plansOpen(e.target.value);
-  if ($("planLg")) $("planLg").onchange = e => plansOpen("legendes", e.target.value);
-  planShow(seq, [[p, id === "legendes" ? t => (planSections(t).find(x => x[0] === lg) || [])[1] : null]]);
+  if ($("planLg")) $("planLg").onchange = e => plansOpen(id, e.target.value);
+  planShow(seq, [[p, byLeg ? t => (planSections(t).find(x => x[0] === lg) || [])[1] : null]]);
 }
 const planOpp = () => V && V.st.p[OPP()] && V.st.p[OPP()].leg ? V.st.p[OPP()].leg.n : "";
-const planBtn = () => planOpp() ? `<button id="bPlan">Plan contre ${esc(planOpp().split(",")[0])}</button>` : "";
+const planBtn = () => planOpp() && !strict() ? `<button id="bPlan">Plan contre ${esc(planOpp().split(",")[0])}</button>` : "";
 // Au mulligan : la fiche du matchup si mon deck est Akali (LeBlanc, Master Yi), puis le plan de la légende adverse.
-function planVsOpen() {
-  const lg = planOpp(); if (!lg) return;
-  const me = V.st.p[MEP].leg.n, parts = [];
+// Avec « back » (tournoi, avant une manche) : légendes données par le match, et un bouton pour revenir à la préparation.
+function planVsOpen(lg = planOpp(), me = V && V.st.p[MEP].leg.n, back) {
+  if (!lg) return;
+  const parts = [], sect = n => t => (planSections(t).find(x => x[0].toLowerCase() === n.toLowerCase()) || [])[1];
+  if (/^Akali/.test(me)) parts.push([planP("akali-guide"), sect(lg)], [planP("akali-guide"), sect("Usage général")]);
   if (/^Akali/.test(me) && /^LeBlanc/.test(lg)) parts.push([planP("akali-leblanc"), null], [planP("gameplans"), t => (planSections(t).find(x => /^Akali/.test(x[0])) || [])[1]]);
   if (/^Akali/.test(me) && lg === "Master Yi, Wuju Bladesman") parts.push([planP("akali-yi"), null]);
   parts.push([planP("legendes"), t => (planSections(t).find(x => x[0].toLowerCase() === lg.toLowerCase()) || [])[1]]);
-  planShow(planModal(`Plan contre ${esc(lg)}`), parts);
+  const seq = planModal(`Plan contre ${esc(lg)}`, back ? `<div class="big planback"><button class="main" id="planBack">Retour à la préparation</button></div>` : "");
+  if (back) $("planBack").onclick = $("mClose").onclick = back;
+  planShow(seq, parts);
 }
 
 // ------------------------------------------------------------ duel entre amis (PeerJS ; moteur : train.duel_new, match_duel_next)
@@ -6603,7 +6736,7 @@ function menuRender(view) {
       <li><b>But.</b> Marquer les points de victoire avant l'IA en contrôlant les battlefields. Le moteur applique les Core Rules complètes ; une même donne donne toujours la même partie.</li>
       <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
       <li><b>Fin de tour.</b> Le bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
-      <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué.</li>
+      <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué. En tournoi, un seul coup, avec la même limite.</li>
       <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 simulations de deux tours : l'écart est en points (7 vaut environ un point), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
       <li><b>L'IA.</b> Elle ne voit pas ta main. Huit niveaux : de 1 à 5 elle se trompe exprès, de moins en moins ; 6 est son jeu normal ; 7 et 8 elle calcule de plus en plus, et répond plus lentement. Flèches corail : ses derniers coups.</li>
       <li><b>Raccourcis et recherche.</b> Touche « ? » : la liste des raccourcis (J journal, C conseil, Entrée valider, chiffres 1 à 9 pour choisir une réponse). Ctrl+K ou le bouton ⌕ : chercher n'importe quelle carte et la lire. Clic droit sur une carte : sa fiche en grand.</li>

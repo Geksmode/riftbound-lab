@@ -1,7 +1,7 @@
 ---
 titre: Match BO1 / BO3 et sideboard
 resume: déroulé d'un match fidèle aux règles (tirage, premier joueur, battlefields, sideboard) et où c'est codé
-maj: 2026-10-08
+maj: 2026-12-22
 sources: rust/src/match_.rs, rust/src/train.rs (match_*), Core Rules 485-486, règles de tournoi 403, 407, 601.1.c
 ---
 **Règles appliquées** (texte officiel du dépôt, `riftbound/rules/source/`)
@@ -42,3 +42,18 @@ tours (115). Étape 1 : les battlefields permis en grandes cartes, « Au hasard 
 battlefield (« Changer » ramène à l'étape 1), tirage ou perdant de la manche précédente (407), « Lancer la manche ». Une seule
 étape si un seul battlefield reste permis. `prepRender` / `MATCH.pick.step` dans `src.html` ; robots `verif_match.mjs`,
 `verif_anglais.mjs`. Le BO1 tire les battlefields au hasard (485.5) et n'a pas cet écran ; le duel entre amis garde sa préparation.
+
+## Mode Tournoi (2026-12-22)
+Demande de l'utilisateur, pour s'entraîner dans les conditions de Châteauroux. Ses choix : bouton « Tournoi » à côté de BO1 et BO3, 3 à 9 rondes
+(5 par défaut), adversaires tirés selon **la méta seule** (avec remise, Akali comprise), guide consultable avant la manche 1 et entre les manches.
+- **Code** (`src.html`) : `tourStart`, `tourPlay`, `tourOpen`, `tourSync` ; clé `rbt-tour`, un seul tournoi. L'adversaire et la donne sont écrits dès le
+  tirage : fermer la page ne les change pas. Liste figée au départ. Le moteur ne voit qu'un BO3 normal ; `match.tour` marque la partie.
+- **« Reprendre »** (demande de l'utilisateur) : le dernier coup seulement, comme contre un humain (`tourUndo`). Règle du duel : ni « Passer », ni
+  « Terminer le tour », ni après une décision de l'IA ; pas deux reprises de suite, ni après un rechargement.
+- **Aides coupées** (`strict()`) : « Conseil », « Plan contre », « Plans » pendant la manche, annulation d'une concession ; « Trouver mes
+  erreurs » et « Revoir » seulement après le match. « Erreur de l'IA » reste (règle 10). La prévision de combat reste aussi.
+- **Méta** : `riftbound/decks/meta_parts.json` (45 légendes, 1 177 listes), seul fichier à remplacer quand la méta est refaite ; `build.sh` refuse un nom inconnu.
+- **Guide** : `riftbound/gameplans/guide_akali_chateauroux.md`, fiche « Akali : guide d'après ban » de « Plans ». Le robot vérifie que chaque échange de
+  sideboard est possible avec la liste lovestorm et 1 pour 1 ; aucun échange n'est testé en parties.
+- **Vérifié** par `verif_rondes.mjs` (1400×900, 393×851 et 375×667 au toucher simulé, anglais) : reprise après rechargement, manches perdues par
+  « Concéder », rondes gagnées par résultat injecté. **Pas testé** : un tournoi joué en entier à la main, une ronde nulle, le stockage plein.

@@ -51,6 +51,12 @@ s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*
 v = re.sub(r'<script src="\.\./web/shared/([\w.-]+)"></script>', lambda m: '<script>' + rd(S + m.group(1)) + '</script>', rd('../replays/viewer.html'))
 open('build/replays.html', 'w').write(v)
 commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip() or None
+# parts de la méta (tirage des adversaires du mode Tournoi) : chaque nom doit être une légende de la base de cartes
+import csv
+mp = json.load(open('../decks/meta_parts.json')); legs = {r['name'] for r in csv.DictReader(open('../cards/cards_unique.csv')) if r['type'] == 'Legend'}
+bad = [n for n, q in mp['parts'] if n not in legs or q <= 0]
+if bad or '/*META*/{ parts: [] }' not in s: raise SystemExit(f'meta_parts.json : légendes inconnues {bad}, ou repère /*META*/ absent de src.html')
+s = s.replace('/*META*/{ parts: [] }', json.dumps(dict(date=mp['date'], parts=mp['parts']), ensure_ascii=False).replace('</', '<\\/'))
 s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=commit, engine=os.environ["ENGINE"])))
 open('build/train.html', 'w').write(s)
 # page des puzzles (../puzzles) : la liste, chaque puzzle ouvre sa position du bac à sable dans la table (#pos=)
@@ -70,7 +76,7 @@ cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
 mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
 # plans de jeu (menu « Plans de jeu » et mulligan), chargés à la demande par la table : liste PLANS de src.html
-mkdir -p $B/plans && cp $E/gameplans/{gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
+mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
 cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
 cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md

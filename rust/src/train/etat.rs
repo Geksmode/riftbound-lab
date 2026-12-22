@@ -149,6 +149,7 @@ pub(super) fn tgame(decks: [&TDeck; 2], agents: Vec<Box<dyn Agent>>, seed: i64, 
         ask_pre: tg_ask_pre,
         ask_post: tg_ask_post,
         emit: tg_emit,
+        mulligan: tg_mulligan,
     });
     g.tg = Some(Box::default());
     g

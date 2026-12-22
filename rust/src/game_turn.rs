@@ -740,6 +740,9 @@ impl Game {
             let r = agent.mulligan(self, pid);
             self.agents[pid] = agent;
             let keep_out: Vec<O> = r?.into_iter().filter(|c| self.p[pid].hand.contains(c)).take(2).collect();
+            if self.tg.is_some() {
+                (crate::observateurs::table().mulligan)(self, pid, &keep_out);
+            }
             for c in &keep_out {
                 let i = self.p[pid].hand.iter().position(|x| x == c).unwrap();
                 self.p[pid].hand.remove(i);
