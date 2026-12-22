@@ -1,0 +1,49 @@
+# legend: Mordekaiser, Iron Revenant
+# player: RDR CyberDreigon
+# event: São Paulo Showdown
+# date: 2026-12-12
+# placement: 3
+# players: 710
+# record: 11-2-1
+# url: https://riftwatch.gg/decks/sao-paulo-showdown-2026-rdr-cyberdreigon/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Mordekaiser, Iron Revenant
+[champion]
+1 Mordekaiser, Dominating
+[main]
+3 Carrion Dredger
+3 Gem Jammer
+3 Honest Broker
+2 Kennen, Keeper of Balance
+3 Pyke, Dockside Butcher
+1 Shen, Kinkou
+3 Jhin, Murderous Artist
+3 Kai'Sa, Survivor
+1 Rengar, Unseen
+2 Vi, Peacekeeper
+3 Ferrous Forerunner
+1 Harnessed Dragon
+1 Deathgrip
+1 Hidden Blade
+3 Realm of Death
+1 Salvage
+1 Perfect Execution
+2 Long Sword
+2 Blighted Battleaxe
+[runes]
+7 Fury Rune
+5 Order Rune
+[battlefields]
+1 Minefield
+1 Ruined Monastery
+1 Zaun Warrens
+[sideboard]
+2 Decree of Unity
+2 Falling Star
+2 Salvage
+2 Safety Inspector
+1 Mordekaiser, Twice Slain
+1 Harnessed Dragon

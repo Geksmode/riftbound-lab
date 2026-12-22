@@ -1,0 +1,498 @@
+[
+ {
+  "video": "AzWT4R_RRME",
+  "t": "0:42",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Kennen contre un Master Yi sans vrai removal dur, Baron en liste.",
+  "coup": "Jouer le Baron dès que possible (Zaun Warrens/défausse pour le mettre en défausse).",
+  "raison": "Force Yi à gaspiller ses pumps et lui refuse un conquer.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Baron Nashor",
+   "Zaun Warrens",
+   "The Harrowing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "2:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "1-1",
+  "situation": "Scuttle Crab (2) face à un Hunting Dog.",
+  "coup": "Laisse mourir le crabe : donne seulement de l'information.",
+  "raison": "Le contrôle du terrain vaut plus que la main révélée.",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Hunting Dog"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "3:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Rebuke dans la main adverse connue, pas de counter en deck.",
+  "coup": "Choisit bien où mettre Master Yi ou laisse le défi en attente.",
+  "raison": "Un Rebuke gratuit reprend le tempo : ne pas y exposer l'unité chère.",
+  "type": "attaque",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "4:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Defy en main, cibles adverses faibles (Ride the Wind, Gust, Up from the Deep).",
+  "coup": "Défausse Defy et développe plutôt.",
+  "raison": "Contre peu utile dans ce match-up ; Ruin Runner plus important.",
+  "type": "sideboard",
+  "cartes": [
+   "Defy",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "5:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Kennen (unité) jouée en base.",
+  "coup": "La pose en base juste pour étourdir une unité.",
+  "raison": "Le stun marche sans aller au combat ; l'unité reste prête à attaquer.",
+  "type": "reaction",
+  "cartes": [
+   "Kennen, Keeper of Balance"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "6:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Ruin Runner sur un terrain, l'adversaire sans Baron.",
+  "coup": "Garde le contrôle de ce terrain sans en faire plus.",
+  "raison": "Kennen ne peut ni cibler ni dépasser la Runner.",
+  "type": "tenue",
+  "cartes": [
+   "Ruin Runner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "7:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Cherche à mettre le Baron en défausse.",
+  "coup": "Lightning Rush pour creuser.",
+  "raison": "Prépare Harrowing.",
+  "type": "tempo",
+  "cartes": [
+   "Lightning Rush",
+   "The Harrowing"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "9:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Plateau large, Baron bientôt.",
+  "coup": "Rentre des unités au lieu de tenir à tout prix.",
+  "raison": "Le Baron donne ensuite trois terrains et le saut à 7.",
+  "type": "tenue",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "10:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "5-?",
+  "situation": "Toutes runes ouvertes, adversaire sans information de main.",
+  "coup": "Passe sans rien engager.",
+  "raison": "Attendre la réaction (Rengar ambush, pumps).",
+  "type": "garder_runes",
+  "cartes": [
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "11:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "4-?",
+  "situation": "Kennen a engagé ses runes (reste 2).",
+  "coup": "Joue Rengar en ambush sur le terrain.",
+  "raison": "Avec 2 runes adverses, l'échange est gagné.",
+  "type": "reaction",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Elnuk Herd"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "12:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen prépare le retour du Baron via The Harrowing.",
+  "coup": "Sabotage pour retirer The Harrowing (Sabotage ne prend que des cartes non-unité).",
+  "raison": "Sans Harrowing, le Baron en défausse reste bloqué.",
+  "type": "removal",
+  "cartes": [
+   "Sabotage",
+   "The Harrowing"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "14:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Le Baron n'a pas été joué un tour plus tôt.",
+  "coup": "Avait préféré Illaoi et attendre un tour.",
+  "raison": "Sabotage a ensuite retiré The Harrowing : le montage pour sortir le Baron n'était plus possible.",
+  "type": "erreur",
+  "cartes": [
+   "Baron Nashor",
+   "Illaoi, Prophet of the Great Kraken",
+   "Sabotage",
+   "The Harrowing"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "16:37",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Attaque de 18 puissance avec Illaoi.",
+  "coup": "Punch First + Discipline pour passer 19 à 18.",
+  "raison": "Les pumps à réaction gagnent le calcul.",
+  "type": "defense",
+  "cartes": [
+   "Punch First",
+   "Discipline"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "17:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Illaoi grossit avec les tentacules.",
+  "coup": "Laisse mourir les jetons et concentre la puissance sur Illaoi (ride) pour reprendre l'autre terrain.",
+  "raison": "Les jetons perdus sont compensés ; Illaoi reste la menace.",
+  "type": "attaque",
+  "cartes": [
+   "Illaoi, Prophet of the Great Kraken",
+   "Ride The Wind"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "22:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "retard",
+  "situation": "Kennen en retard au score.",
+  "coup": "Laisse l'adversaire prendre les points tôt.",
+  "raison": "Peut remonter : le plan est tardif.",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "24:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "4-?",
+  "situation": "Baron en main, Sabotage possible sur la défausse.",
+  "coup": "Le joue directement depuis la main.",
+  "raison": "Sabotage ne prend pas les unités : un Baron payé depuis la main ne peut pas être retiré.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "25:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "4-?",
+  "situation": "Deux Defy en main, rien à contrer.",
+  "coup": "Garde les deux (critiqué).",
+  "raison": "Une seule copie suffit ; l'autre bloque la main.",
+  "type": "erreur",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "26:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "5-?",
+  "situation": "Baron en jeu, carte cachée Tideturner sur l'autre terrain.",
+  "coup": "La garde pour échanger le Baron si attaqué.",
+  "raison": "L'adversaire ne peut pas nettoyer les trois terrains.",
+  "type": "cache",
+  "cartes": [
+   "Tideturner",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "30:23",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Yi en premier avec Grove of the God-Willow.",
+  "coup": "Pose Lonely Poro pour viser la tenue et la pioche.",
+  "raison": "Battlefield de tenue en jouant premier.",
+  "type": "pose",
+  "cartes": [
+   "Grove of the God-Willow",
+   "Lonely Poro"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "31:06",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen peut attaquer le Poro avec stun et +2.",
+  "coup": "Ne pose pas Master Yi tout de suite ; prend la pioche et attaque au 2e tour.",
+  "raison": "La grosse unité seule se ferait échanger.",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "32:08",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Ruin Runner adverse attaque à 5.",
+  "coup": "Kha'Zix (6) pour l'affronter.",
+  "raison": "Attaquant/défenseur seul avec +2 : contre Yi qui joue seul.",
+  "type": "attaque",
+  "cartes": [
+   "Kha'Zix, Mutating Horror",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "34:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Ruin Runner engagée avec un Scuttle Crab sur le même terrain, face à 6 de puissance.",
+  "coup": "Engage sans pump avant : la Runner n'est pas seule, le +2 de la légende Yi ne s'applique pas.",
+  "raison": "Faute de séquence, Ruin Runner perdue.",
+  "type": "erreur",
+  "cartes": [
+   "Ruin Runner",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "36:38",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Scuttle Crab veut conquérir, Gust adverse possible.",
+  "coup": "Defy sur le Gust : le crabe marque.",
+  "raison": "Un contre à 1 vaut un point.",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Gust",
+   "Scuttle Crab"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "37:21",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Trade First Mate contre Scuttle Crab.",
+  "coup": "Refuser : le crabe avait déjà fait son travail, l'information de main est un bonus.",
+  "raison": "Trade jugé douteux.",
+  "type": "erreur",
+  "cartes": [
+   "First Mate",
+   "Scuttle Crab"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "37:50",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "3-5",
+  "situation": "Harrowing/Soulgorger : sortir le Baron.",
+  "coup": "Joue Soulgorger pour ressortir le Baron et garde 2 runes.",
+  "raison": "Menace 3 terrains tout en gardant le bluff.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Soulgorger",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "39:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Baron et Illaoi établis, adversaire à pumps.",
+  "coup": "Garde 2 runes (Rebuke/Gust possibles) sans rien faire.",
+  "raison": "Forcer l'adversaire à tester la réponse.",
+  "type": "garder_runes",
+  "cartes": [
+   "Rebuke",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "40:09",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Alpha Strike contre le plateau.",
+  "coup": "Alpha Strike préféré à Rampage.",
+  "raison": "L'unité qui frappe ne prend pas de dégâts.",
+  "type": "removal",
+  "cartes": [
+   "Alpha Strike",
+   "Rampage"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AzWT4R_RRME",
+  "t": "42:12",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Deux Punch First mis sur un Scuttle Crab pour un échange.",
+  "coup": "Devait garder l'Alpha Strike/pumps ; concède ensuite.",
+  "raison": "Pumps consommés sans ouvrir les trois terrains.",
+  "type": "erreur",
+  "cartes": [
+   "Punch First",
+   "Scuttle Crab",
+   "Alpha Strike"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -1,0 +1,528 @@
+[
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "0:21",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Main sans carte de tour 1.",
+  "coup": "Mulligan puis passe si rien.",
+  "raison": "Un tour 1 vide est très mauvais contre Rek'Sai.",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "2:45",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Bellows Breath en main, peu de cibles.",
+  "coup": "Attend d'avoir des combat tricks et plusieurs cibles.",
+  "raison": "Diana joue la patience et élimine plus tard.",
+  "type": "garder_runes",
+  "cartes": [
+   "Bellows Breath",
+   "Smoke Screen"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "4:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Diana menacée, Smoke Screen ou Predict possible au showdown.",
+  "coup": "Paie le Predict de la légende/Diana pour piocher et laisse Diana mourir.",
+  "raison": "La carte vaut plus que l'unité tôt.",
+  "type": "tempo",
+  "cartes": [
+   "Smoke Screen",
+   "Diana, Lunari"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "5:09",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Ressources en place.",
+  "coup": "Développe toute la base avec Honest Broker, Carrion Dredger et jetons.",
+  "raison": "Les Deathknell donnent or et pioche : moteur lancé.",
+  "type": "pose",
+  "cartes": [
+   "Honest Broker",
+   "Carrion Dredger"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "6:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "3-?",
+  "situation": "Base adverse pleine d'unités à faible puissance.",
+  "coup": "Bellows Breath répété sur la ligne arrière.",
+  "raison": "Couper le développement avant qu'il prenne.",
+  "type": "removal",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "8:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Falling Star disponible mais une seule cible.",
+  "coup": "Ne la joue pas tout de suite.",
+  "raison": "Chaque moitié doit avoir une cible.",
+  "type": "garder_runes",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "9:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Fizz en main, gros impact en mid/late.",
+  "coup": "Passe sans le jouer.",
+  "raison": "Fizz sert à rejouer un sort plus tard.",
+  "type": "tenue",
+  "cartes": [
+   "Fizz, Trickster"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "10:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "The Empyrean en main.",
+  "coup": "Le pose et pioche 2 en ne montrant rien.",
+  "raison": "Avantage de cartes avant le gros plateau.",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "12:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "5-?",
+  "situation": "Dragon adverse, deux Falling Star en main.",
+  "coup": "Deux tirs sur The Empyrean.",
+  "raison": "Très cher pour une seule cible (discuté) : garder un Cull the Weak serait mieux.",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Cull the Weak",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "13:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Jeton oiseau Deflect à côté d'une unité.",
+  "coup": "Fizz + Bellows Breath envisagés pour balayer quand l'oiseau se retire.",
+  "raison": "Une seule carte suffit alors.",
+  "type": "removal",
+  "cartes": [
+   "Fizz, Trickster",
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "14:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Cull the Weak adverse (en fait le sien) avec jeton à sacrifier.",
+  "coup": "Aurait dû garder le jeton oiseau sur le terrain.",
+  "raison": "Il aurait pu gagner la manche ; jeton = victime gratuite de Cull.",
+  "type": "erreur",
+  "cartes": [
+   "Cull the Weak"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "15:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Adversaire a Gust.",
+  "coup": "Unités avec Ambush (Inferna) jouées en réaction après le Gust.",
+  "raison": "Le trick est aussi une unité : on reprend le point.",
+  "type": "reaction",
+  "cartes": [
+   "Inferna",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "16:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Fizz adverse qui peut rejouer un sort.",
+  "coup": "Double Cull the Weak en réserve.",
+  "raison": "Removal non ciblé contre les grosses menaces de Diana.",
+  "type": "garder_runes",
+  "cartes": [
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "17:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Temporal Breach en main, unités adverses.",
+  "coup": "Temporal Breach et The Empyrean pour ré-empiler les triggers d'arrivée.",
+  "raison": "Rejouer les effets d'entrée donne la valeur.",
+  "type": "tempo",
+  "cartes": [
+   "Temporal Breach",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "18:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "7-?",
+  "situation": "Adversaire va jouer Temporal Breach sur The Empyrean.",
+  "coup": "Nettoie le plateau avec Falling Star sur Fizz et The Empyrean.",
+  "raison": "Fermer avant que le moteur de Diana repasse devant.",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Cull the Weak",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "21:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "L'adversaire avance deux unités vers un terrain.",
+  "coup": "Gust + Star-Crossed pour qu'il ne conquière qu'un terrain.",
+  "raison": "Gagner un tour face au double conquer.",
+  "type": "defense",
+  "cartes": [
+   "Gust",
+   "Star-Crossed"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "22:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "7-?",
+  "situation": "À 7 points.",
+  "coup": "Constance Rek'Sai : une unité à chaque tour, Gust ne suffit plus.",
+  "raison": "Le flux d'unités dépasse les réponses à une cible.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rek'sai, Void Burrower"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "23:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "0-0",
+  "situation": "Choix des battlefields.",
+  "coup": "Rockfall Path contre Diana.",
+  "raison": "Empêche l'adversaire de poser directement et freine le renfort.",
+  "type": "battlefield",
+  "cartes": [
+   "Rockfall Path",
+   "Frozen Fortress"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "25:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Vex adverse, peu d'unités jetables.",
+  "coup": "Attend avec Cull the Weak ; pose d'abord des unités.",
+  "raison": "Cull doit coûter un jeton, pas une bonne unité.",
+  "type": "garder_runes",
+  "cartes": [
+   "Cull the Weak"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "25:42",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Match-up agressif.",
+  "coup": "Sprite Burst entré en sideboard.",
+  "raison": "Met la pression sans risquer les autres unités.",
+  "type": "sideboard",
+  "cartes": [
+   "Sprite Burst"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "26:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "1-?",
+  "situation": "Frozen Fortress avec Sprite Fountain.",
+  "coup": "Convertit vite deux terrains.",
+  "raison": "Les unités temporaires marquent avant le dégât de Fortress.",
+  "type": "tempo",
+  "cartes": [
+   "Frozen Fortress",
+   "Sprite Fountain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "27:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Ligne arrière nettoyée, reste Vex.",
+  "coup": "Cull the Weak pour l'achever.",
+  "raison": "Le non-ciblage passe outre Deflect.",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "28:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "A gardé deux cartes chères en main.",
+  "coup": "Devait développer plus tôt.",
+  "raison": "Main lourde = retard que Rek'Sai punit.",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "29:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Blood Rush utile ou développement.",
+  "coup": "Recycle et développe la base plutôt que tout engager.",
+  "raison": "La menace suivante compte plus qu'un conquer marginal.",
+  "type": "tempo",
+  "cartes": [
+   "Void Rush",
+   "Blood Rush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "30:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Trois terrains/base, Bellows Breath adverse.",
+  "coup": "Répartit les unités.",
+  "raison": "Le balayage par sorts ne prend pas tout.",
+  "type": "defense",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "30:49",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Grosses unités possibles, runes à zéro après.",
+  "coup": "Pose The Empyrean + Thousand-Tailed Watcher.",
+  "raison": "Prive l'adversaire d'un trigger et oblige à retirer deux grosses unités.",
+  "type": "pose",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Rockfall Path",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "31:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Safety Inspector venu du sideboard.",
+  "coup": "Le pose : chaque joueur sacrifie, ciblage inutile.",
+  "raison": "Balaye les grosses menaces de Diana.",
+  "type": "removal",
+  "cartes": [
+   "Safety Inspector"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "33:10",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Void Rush, gros attaquant.",
+  "coup": "Attaque sur l'The Empyrean puis Inspector pour vider le reste.",
+  "raison": "Combat puis removal pour obtenir la tenue gagnante.",
+  "type": "attaque",
+  "cartes": [
+   "Void Rush",
+   "Safety Inspector",
+   "The Empyrean"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "34:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "x",
+  "situation": "Lecturing Yordle seul défenseur adverse.",
+  "coup": "Cull the Weak (tiré par Void Rush) alors qu'il n'a pas d'unité à lui.",
+  "raison": "Retire le dernier défenseur.",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Void Rush"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ryrrEVw_pYc",
+  "t": "35:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Diana",
+  "score": "x",
+  "situation": "Adversaire sans unités.",
+  "coup": "Développe Carrion Dredger pour le point final.",
+  "raison": "Un corps de 2 suffit à gagner.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Carrion Dredger"
+  ],
+  "certitude": "haute"
+ }
+]

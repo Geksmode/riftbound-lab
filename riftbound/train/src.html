@@ -1398,7 +1398,7 @@ async function setupForm(msg) {
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === m);
     for (const x of document.querySelectorAll(".bo1only")) x.hidden = m === "bo3";
     $("sModeHelp").innerHTML = m === "bo3"
-      ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA ne sideboarde pas encore : elle garde son deck de la manche 1."
+      ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA sideboarde aussi, contre la liste habituelle de ta légende."
       : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et l'IA (règle 485.5), sauf si tu imposes le tien (plus d'options).";
     $("bStart").textContent = m === "bo3" ? "Commencer le match" : "Commencer";
   };
@@ -1495,9 +1495,12 @@ async function matchPrep() {
   if (!MATCH) return setupForm();
   if (MATCH.cur && MATCH.cur.rec) return;   // fin de manche pas encore enregistrée (matchFinish)
   let nx;
-  try { nx = await J(T.match_next(JSON.stringify(MATCH.st), MATCH.mine, MATCH.opp)); }
+  // l'IA repart de son deck de la manche 1 (opp0) ; ses échanges (moteur : match_::sideboard_ia) ne valent que pour cette manche
+  if (!MATCH.opp0) MATCH.opp0 = MATCH.opp;
+  try { nx = await J(T.match_next(JSON.stringify(MATCH.st), MATCH.mine, MATCH.opp0)); }
   catch (err) { toast("Erreur du moteur : " + String(err.message || err).split("\n").filter(Boolean).slice(-1)[0], "flash"); return; }
   MATCH.nx = nx; if (!MATCH.sb[nx.game]) MATCH.sbDone = "";
+  MATCH.opp = nx.ai_deck ? JSON.stringify(nx.ai_deck) : MATCH.opp0;
   MATCH.pick = { first: nx.chooser === 0 ? null : nx.first, bf: nx.allowed.length === 1 ? nx.allowed[0] : null };
   MATCH.pick.step = MATCH.pick.bf ? "first" : "bf";   // battlefield d'abord (113, 486.5), puis l'ordre des tours (115)
   if (nx.sideboard && !MATCH.sb[nx.game]) return sbOpen();
@@ -1505,7 +1508,7 @@ async function matchPrep() {
 }
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
-  const head = `<h3>Manche ${nx.game} · BO3</h3><div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}</div>
+  const head = `<h3>Manche ${nx.game} · BO3</h3><div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `L'IA a échangé ${nx.ai_swaps} cartes` : "L'IA a échangé 1 carte")}</span>` : ""}</div>
     <ol class="psteps"><li class="${P.step === "bf" ? "on" : "done"}">Battlefield</li><li class="${P.step === "first" ? "on" : ""}">Qui commence</li></ol>`;
   if (P.step === "bf") {
     const gone = st.bfs[0].filter(b => !nx.allowed.includes(b));

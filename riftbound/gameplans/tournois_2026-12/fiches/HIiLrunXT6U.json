@@ -1,0 +1,170 @@
+[
+ {
+  "video": "HIiLrunXT6U",
+  "t": "0:10:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fury non identifié",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "miroir Nasus",
+  "coup": "Falling Star sur deux cibles de Nasus en payant le Deflect",
+  "raison": "deux unités retirées",
+  "type": "removal",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "0:12:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fury non identifié",
+  "score": "?",
+  "situation": "unités en arrière adverses",
+  "coup": "Bellows Breath sur la ligne arrière",
+  "raison": "balayage",
+  "type": "removal",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "0:13:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fury non identifié",
+  "score": "?",
+  "situation": "unité clé",
+  "coup": "Guardian Angel en Quick-Draw",
+  "raison": "la sauver",
+  "type": "reaction",
+  "cartes": [
+   "Guardian Angel"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "0:33:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fury non identifié",
+  "score": "?",
+  "situation": "3 dégâts adverses",
+  "coup": "Discipline",
+  "raison": "survivre",
+  "type": "reaction",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "1:37:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sprite Queen visée par un retour en main",
+  "coup": "Defy",
+  "raison": "garder la reine",
+  "type": "reaction",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "2:06:28",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "débrief du miroir",
+  "coup": "jouer Guardian Angel en Nasus",
+  "raison": "avec Nasus Empower, la menace redouble",
+  "type": "sideboard",
+  "cartes": [
+   "Guardian Angel",
+   "Nasus, Ascended"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "2:08:51",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "9-10 runes sans carte à 7+",
+  "coup": "Empower Nasus surtout avec Guardian Angel",
+  "raison": "seul, il attend et se fait retirer",
+  "type": "tempo",
+  "cartes": [
+   "Guardian Angel",
+   "Nasus, Ascended"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "2:10:53",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "side",
+  "coup": "une carte dédiée à un seul matchup",
+  "raison": "gagne la partie contre Evelynn",
+  "type": "sideboard",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "2:16:22",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "?",
+  "score": "?",
+  "situation": "débrief",
+  "coup": "regret : pas assez de Charm",
+  "raison": "Charm fort mais moins que chez Master Yi",
+  "type": "sideboard",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HIiLrunXT6U",
+  "t": "2:13:15",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "?",
+  "score": "?",
+  "situation": "débrief",
+  "coup": "en premier, Imperion au tour 3",
+  "raison": "gagne souvent la course",
+  "type": "pose",
+  "cartes": [],
+  "certitude": "basse"
+ }
+]

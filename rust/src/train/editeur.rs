@@ -44,6 +44,11 @@ pub(super) fn modeled(n: &str) -> bool {
     impl_of(n).is_some()
 }
 
+/// Carte jouable par le moteur (outils hors de la table : `outils::prefs`).
+pub fn carte_modelisee(n: &str) -> bool {
+    modeled(n)
+}
+
 /// `catalog()` : toutes les cartes du jeu pour l'éditeur : m=1 si la carte est modélisée (jouable).
 pub fn catalog() -> String {
     let mut out = vec![];

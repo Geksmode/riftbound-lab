@@ -1,0 +1,427 @@
+[
+ {
+  "video": "06UXeHm_EUs",
+  "t": "0:21",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Ouverture.",
+  "coup": "Shepherd's Heirloom sur Fiora (6 de might).",
+  "raison": "Mighty d'entrée, donc runes en plus.",
+  "type": "tempo",
+  "cartes": [
+   "Shepherd's Heirloom"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "2:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia en base avec toutes ses runes.",
+  "coup": "Ne laisse rien sur les terrains, empower Kayle.",
+  "raison": "Exposer une unité face à Irelia prête est un désastre.",
+  "type": "tenue",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "3:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia menace.",
+  "coup": "Mordekaiser sec, attaque à deux, défausse pour tuer Irelia.",
+  "raison": "La retire avant tout Defiant Dance, au prix de runes et d'une carte.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "4:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Deuxième Irelia posée.",
+  "coup": "Deuxième Mordekaiser dans le combat, qui la retire aussi.",
+  "raison": "Chaque attaque supprime une unité ou un gear.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "7:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Deux Mordekaiser en jeu côté Fiora.",
+  "coup": "Gust, conquête de Monastery of Hirana et repli ; Vex en base.",
+  "raison": "Marquer sans laisser d'unité au déclencheur.",
+  "type": "tempo",
+  "cartes": [
+   "Gust",
+   "Monastery of Hirana"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "7:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "4-4",
+  "situation": "Deux Mordekaiser.",
+  "coup": "Quitte les terrains, même en payant des cartes.",
+  "raison": "Aucun déclencheur d'attaque : priorité sur la main.",
+  "type": "defense",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "9:22",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Kayle pas assez empowered malgré 11 runes.",
+  "coup": "Edge of Night sur Vex et attaque Kayle.",
+  "raison": "Fenêtre ouverte ; les commentateurs critiquent l'absence d'empower.",
+  "type": "attaque",
+  "cartes": [
+   "Edge of Night",
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "9:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Attaque avec Discipline.",
+  "coup": "Riposte : contre le sort et donne sa might à l'unité.",
+  "raison": "Gagne le combat tout en annulant la carte.",
+  "type": "reaction",
+  "cartes": [
+   "Riposte",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "12:26",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Attaque de deux Mordekaiser.",
+  "coup": "Not So Fast sur un déclencheur.",
+  "raison": "Ne contre qu'une capacité ; le second déborde.",
+  "type": "reaction",
+  "cartes": [
+   "Not So Fast",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "13:25",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Main de Fiora vide au début.",
+  "coup": "Scuttle Crab et unités accélérées, pression immédiate.",
+  "raison": "Punir l'ouverture ratée.",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "14:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Petites unités d'Irelia.",
+  "coup": "Double conquête même si elles peuvent être repoussées.",
+  "raison": "Unités jetables ; Targon's Peak redresse 2 runes pour les tricks.",
+  "type": "tempo",
+  "cartes": [
+   "Targon's Peak",
+   "Lonely Poro"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "16:34",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Irelia menace de conclure.",
+  "coup": "Star-Crossed sur le défenseur, puis attaque à deux.",
+  "raison": "Ouvre le terrain ; ne pas s'étendre trop vite.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "19:22",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "1-?",
+  "situation": "Sunken Temple.",
+  "coup": "First Mate puis retour en base.",
+  "raison": "Point pris sans exposer.",
+  "type": "tempo",
+  "cartes": [
+   "First Mate",
+   "Sunken Temple"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "19:42",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia paie du power pour se replier.",
+  "coup": "Économise ses power pour Mordekaiser puis Elder Dragon.",
+  "raison": "Chaque tour épargné rapproche la bombe.",
+  "type": "garder_runes",
+  "cartes": [
+   "Elder Dragon",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "22:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Elder Dragon possible côté Fiora.",
+  "coup": "Commentaire : ne pas trop se répartir, garder de l'énergie pour répondre.",
+  "raison": "Elder met 1 dégât à une unité par lieu et tout dégât tue.",
+  "type": "garder_runes",
+  "cartes": [
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "23:08",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora s'est exposée en double conquête.",
+  "coup": "Attaque à 10 avec redressement d'Irelia.",
+  "raison": "Punit pour presque rien et garde Not So Fast et Star-Crossed.",
+  "type": "attaque",
+  "cartes": [
+   "Not So Fast",
+   "Star-Crossed"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "24:09",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora lance Elder Dragon avec 5 power.",
+  "coup": "Star-Crossed : le dragon repart en main.",
+  "raison": "Fiora perd son tour et ses runes.",
+  "type": "reaction",
+  "cartes": [
+   "Star-Crossed",
+   "Elder Dragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "25:32",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "6-?",
+  "situation": "Irelia à 6, main pleine.",
+  "coup": "Continue à piocher avec The Good Stuff et Scuttle Crab.",
+  "raison": "La pioche remplace le moteur banni (Stellacorn Herder).",
+  "type": "pose",
+  "cartes": [
+   "The Good Stuff",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "26:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Poppy et Pit Rookie disponibles.",
+  "coup": "Commencer par une unité moyenne pour faire dépenser une carte.",
+  "raison": "Garde la grosse might en réserve.",
+  "type": "leurre",
+  "cartes": [
+   "Pit Rookie",
+   "Poppy, Paragon"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "28:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "4 énergie, 7 cartes chez Fiora.",
+  "coup": "Attaque pour aspirer les ressources avant Kayle.",
+  "raison": "Chaque dépense réduit la réponse ; risque de perdre la fenêtre Star-Crossed.",
+  "type": "attaque",
+  "cartes": [
+   "Star-Crossed",
+   "Kayle, Justified"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "31:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora peut avoir Riposte.",
+  "coup": "Defiant Dance, mais vise l'échange au lieu du gain.",
+  "raison": "Commentateurs : probable erreur, l'autre cible gagnait ; raison supposée : Poppy/Riposte.",
+  "type": "erreur",
+  "cartes": [
+   "Defiant Dance",
+   "Riposte"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "34:59",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Kayle complètement empowered.",
+  "coup": "Ganking pour une double conquête.",
+  "raison": "Deflect 3 et Ganking menacent les deux terrains.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "36:44",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia tente Star-Crossed en payant Deflect 3.",
+  "coup": "Riposte sur Star-Crossed.",
+  "raison": "Selon le commentaire, Defy ne peut pas contrer Riposte (2 power).",
+  "type": "reaction",
+  "cartes": [
+   "Riposte",
+   "Star-Crossed",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "06UXeHm_EUs",
+  "t": "38:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "16 de might à passer, 4 énergie.",
+  "coup": "Creuse avec Scuttle Crab et trouve un 2e Star-Crossed.",
+  "raison": "Quand une seule carte sauve, investir dans la pioche.",
+  "type": "reaction",
+  "cartes": [
+   "Scuttle Crab",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ }
+]

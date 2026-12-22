@@ -1,0 +1,426 @@
+[
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "1:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Plan de la liste après ban (présentation)",
+  "coup": "Agressif tôt pour les points, puis ralentir et garder de gros corps à la base",
+  "raison": "En retard aux points, de grands tours de might restent possibles",
+  "type": "tempo",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "6:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Falling Star sans Heron",
+  "coup": "Ne jouer que 2 Falling Star",
+  "raison": "Plus de coût offert par Heron : économie de runes",
+  "type": "pose",
+  "cartes": [
+   "Falling Star",
+   "Astral Heron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "7:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Kai’Sa] L’adversaire tire les unités",
+  "coup": "Rentrer Akali, Silent",
+  "raison": "Impossible à choisir hors combat",
+  "type": "sideboard",
+  "cartes": [
+   "Akali, Silent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "7:58",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Scuttle Crab / petites unités] On joue en second",
+  "coup": "Rentrer Bilgewater Tracker à la place de deux drops",
+  "raison": "Tue la petite unité du tour 1 (idée non testée dans la vidéo)",
+  "type": "sideboard",
+  "cartes": [
+   "Bilgewater Tracker"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "8:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs deck non Chaos] Side",
+  "coup": "3e Ferrous Forerunner quand il ne risque pas d’être renvoyé en main",
+  "raison": "Fort contre Calm, Body et Fury",
+  "type": "sideboard",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "8:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Body/Punch First] Side",
+  "coup": "Rentrer Hush",
+  "raison": "Contre les gros sorts comme Punch First (selon l’auteur)",
+  "type": "sideboard",
+  "cartes": [
+   "Hush",
+   "Punch First"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "8:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Choix du battlefield",
+  "coup": "Toujours Void Gate ; Back-Alley Bar en aveugle",
+  "raison": "Shuriken Flip tire 3, la légende relance : très fort ; aide aussi Kai’Sa adverse",
+  "type": "battlefield",
+  "cartes": [
+   "Void Gate",
+   "Back-Alley Bar",
+   "Shuriken Flip"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "9:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Threshold of the Gray",
+  "coup": "L’exploiter en entrant, sortant et rentrant avec la légende",
+  "raison": "Deux ressources flottantes, mais le battlefield aide aussi l’adversaire",
+  "type": "battlefield",
+  "cartes": [
+   "Threshold of the Gray"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "10:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Master Yi] Rengar probable en face",
+  "coup": "Jouer Kai’Sa et passer en gardant 5 runes",
+  "raison": "Ne pas laisser le Rengar entrer gratuitement",
+  "type": "garder_runes",
+  "cartes": [
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "12:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Master Yi] Punch First possible sur une unité attaquante",
+  "coup": "Sortir l’unité du combat",
+  "raison": "Perdre le battlefield coûte moins que l’unité",
+  "type": "defense",
+  "cartes": [
+   "Punch First"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "15:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Master Yi] Rengar sur Void Gate, adversaire à 6",
+  "coup": "Shuriken Flip pour 3 et tuer Rengar",
+  "raison": "Void Gate ajoute 1 par instance",
+  "type": "removal",
+  "cartes": [
+   "Shuriken Flip",
+   "Void Gate"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "19:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Master Yi] Attaque possible pour 2 sans intérêt",
+  "coup": "Poser Ferrous Forerunner et finir le tour",
+  "raison": "Développer plutôt qu’attaquer à perte",
+  "type": "tempo",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "22:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Star-Crossed probable",
+  "coup": "Poser une unité, garder runes pour En Garde et Defy",
+  "raison": "Protéger avant de développer",
+  "type": "garder_runes",
+  "cartes": [
+   "En Garde",
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "24:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Unité adverse seule qui compte",
+  "coup": "Charm dessus au lieu d’attaquer directement",
+  "raison": "Gros retournement possible",
+  "type": "removal",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "28:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Adversaire joue Ride the Wind",
+  "coup": "Le contrer (le youtubeur dit « on va l’arrêter » ; seul Defy peut le faire, Ride The Wind ne choisit pas une unité adverse)",
+  "raison": "Casse sa ligne de mouvement",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Ride The Wind"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "31:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Irelia sur Abandoned Hall",
+  "coup": "Entrer et jouer Discipline",
+  "raison": "+5 et pioche grâce à Abandoned Hall",
+  "type": "attaque",
+  "cartes": [
+   "Irelia, Fervent",
+   "Discipline",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "34:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] Deux drop ou Long Sword disponibles tôt",
+  "coup": "Poser une unité et temporiser au lieu de Long Sword + Noxus Hopeful",
+  "raison": "L’auteur juge ensuite ce tour comme une grosse erreur d’ordre (attribution floue)",
+  "type": "erreur",
+  "cartes": [
+   "Long Sword",
+   "Noxus Hopeful"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "35:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] En retard sur le board",
+  "coup": "Ferrous Forerunner comme tour de rattrapage",
+  "raison": "Même si ses mechs risquent d’être gênés",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "37:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] Retour après un début raté",
+  "coup": "Accélérer Kai’Sa puis attaquer",
+  "raison": "Kai’Sa conquiert et pioche : lance la remontée",
+  "type": "tempo",
+  "cartes": [
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "38:40",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] Forerunner au combat",
+  "coup": "Garder 2 énergie pour Not So Fast ou Long Sword",
+  "raison": "La mort du Forerunner rend deux mechs : la perte est acceptable",
+  "type": "garder_runes",
+  "cartes": [
+   "Not So Fast",
+   "Long Sword"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "40:46",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] Deux Concert Poster et unités adverses groupées",
+  "coup": "Falling Star sur Rek’Sai et Dredger à l’arrière",
+  "raison": "Deux cibles",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Carrion Dredger"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "44:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek'Sai] Hold à 6, adversaire 7-8 de might à la base",
+  "coup": "Sortir Kai’Sa et laisser le Forerunner tenir",
+  "raison": "Faire dépenser une carte adverse ; le Forerunner laisse des mechs",
+  "type": "tenue",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "49:13",
+  "manche": 4,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs ? (Shen ou autre, début de partie)] Unité adverse tuable tout de suite",
+  "coup": "Ne pas la tuer, jouer lentement Kai’Sa et passer",
+  "raison": "Choix assumé de tempo lent",
+  "type": "tempo",
+  "cartes": [
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "foPxQjTfd6Q",
+  "t": "49:58",
+  "manche": 4,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs ?] Carte cachée probable",
+  "coup": "Charm sur l’unité au lieu d’entrer",
+  "raison": "Éviter Back Off / Hidden Blade",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Back Off",
+   "Hidden Blade"
+  ],
+  "certitude": "basse"
+ }
+]

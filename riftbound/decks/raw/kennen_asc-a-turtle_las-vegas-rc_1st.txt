@@ -1,0 +1,47 @@
+# legend: Kennen, Heart of the Tempest
+# player: ASC A Turtle
+# event: Las Vegas Regional Championship
+# date: 2026-12-11
+# placement: 1
+# players: 373
+# record: 12-1-2
+# url: https://riftwatch.gg/decks/rc-las-vegas-2026-asc-a-turtle/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Kennen, Heart of the Tempest
+[champion]
+1 Kennen, Keeper of Balance
+[main]
+1 Bedeviling Stranger
+3 Carrion Dredger
+3 Tideturner
+3 Traveling Merchant
+3 Hunting Dog
+1 Vex, Apathetic
+3 Illaoi, Prophet of the Great Kraken
+1 Soulgorger
+3 Baron Nashor
+1 Gust
+3 Lightning Rush
+2 Rebuke
+2 Ride the Wind
+2 Switcheroo
+3 Up from the Deep
+3 The Harrowing
+2 Edge of Night
+[runes]
+12 Chaos Rune
+[battlefields]
+1 Minefield
+1 Ruined Monastery
+1 Zaun Warrens
+[sideboard]
+1 Gust
+1 Abandon
+3 An Offer You Can't Refuse
+1 Ezreal, Prodigy
+1 Kha'Zix, Mutating Horror
+1 Vex, Apathetic
+2 Soulgorger

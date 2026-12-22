@@ -1,0 +1,46 @@
+# legend: Sett, The Boss
+# player: 100T Collin K
+# event: Las Vegas Regional Championship
+# date: 2026-12-11
+# placement: 2
+# players: 373
+# record: 11-2-2
+# url: https://riftwatch.gg/decks/rc-las-vegas-2026-argan/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Sett, The Boss
+[champion]
+1 Sett, Kingpin
+[main]
+3 Irresistible Faefolk
+3 Pit Rookie
+3 Trifarian Captain
+3 First Mate
+2 Kayle, Justified
+1 Kinkou Initiate
+1 Nidalee, Cat Form
+3 Fiora, Victorious
+2 Rengar, Trophy Hunter
+2 Vi, Peacekeeper
+2 Ruin Runner
+3 Punch First
+3 Showstopper
+3 Call to Glory
+2 Rampage
+3 Pillaged Armory
+[runes]
+6 Body Rune
+6 Order Rune
+[battlefields]
+1 Amateur Recital
+1 Monastery of Hirana
+1 Valley of Idols
+[sideboard]
+3 Decree of Strength
+2 Repulse
+1 Rampage
+2 Stalwart Goatherd
+1 Vi, Peacekeeper
+1 Mordekaiser, Dominating

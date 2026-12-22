@@ -1,0 +1,50 @@
+# legend: Kai'Sa, Daughter of the Void
+# player: NBC Prohell
+# event: Rift Atlas Convergence V
+# date: 2026-12-06
+# placement: 4
+# players: 269
+# record: 7-2-0
+# url: https://riftwatch.gg/decks/convergence-v-2026-12-06-4/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Kai'Sa, Daughter of the Void
+[champion]
+1 Kai'Sa, Survivor
+[main]
+3 Plundering Poro
+3 Bilgewater Tracker
+2 Lecturing Yordle
+3 Noxus Hopeful
+2 Ferrous Forerunner
+3 Thousand-Tailed Watcher
+3 The Empyrean
+2 Bellows Breath
+3 Hextech Ray
+3 Stupefy
+1 Brittle Steel
+3 Falling Star
+2 Smoke Screen
+1 Temporal Breach
+1 Perfect Execution
+2 Sky Splitter
+2 Time Warp
+[runes]
+7 Fury Rune
+5 Mind Rune
+[battlefields]
+1 Frozen Fortress
+1 The Candlelit Sanctum
+1 Void Gate
+[sideboard]
+1 Decree of Insight
+1 Brittle Steel
+1 Get Excited!
+1 Sprite Fountain
+2 Pickpocket
+1 Thermo Beam
+1 Ferrous Forerunner
+1 Icathian Rain
+1 Unchecked Power

@@ -17,6 +17,7 @@ pub mod humain;
 pub mod md5;
 pub mod mesures;
 pub mod pool;
+pub mod prefs;
 pub mod replays;
 pub mod run_session;
 pub mod py;

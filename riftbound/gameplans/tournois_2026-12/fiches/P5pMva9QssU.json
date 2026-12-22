@@ -1,0 +1,272 @@
+[
+ {
+  "video": "P5pMva9QssU",
+  "t": "0:21",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Construction",
+  "coup": "Garder le 3e Ferrous Forerunner au side",
+  "raison": "Il rentre sauf contre le Chaos (Star-Crossed, Rebuke)",
+  "type": "sideboard",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "0:41",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Deux drops",
+  "coup": "2 Lonely Poro, 2 Mournful Witness, 2 Scuttle Crab",
+  "raison": "Poro faible en fin de partie, Scuttle repioche toujours",
+  "type": "pose",
+  "cartes": [
+   "Lonely Poro",
+   "Mournful Witness",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "1:02",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Sterak's Gage avec Jhin",
+  "coup": "Jouer 1 Sterak's Gage",
+  "raison": "Deux déplacements de Jhin le paient presque entièrement",
+  "type": "pose",
+  "cartes": [
+   "Sterak's Gage",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "1:45",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] On commence, main moyenne",
+  "coup": "Garder la main",
+  "raison": "Jugée bonne en premier",
+  "type": "mulligan",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "2:33",
+  "manche": 1,
+  "tour": 2,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] Choix au tour 2 : champion, Kai'Sa ou Jhin",
+  "coup": "Poser Jhin",
+  "raison": "Le mettre en route : Falling Star presque gratuit au tour suivant",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "3:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] Jhin et Falling Star, cibles en base et devant",
+  "coup": "Ne bouger Jhin qu’une fois et payer Falling Star 1+1",
+  "raison": "Suffit à nettoyer",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "5:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] Adversaire cache une carte, Guardian Angel en main",
+  "coup": "Guardian Angel en Quick-Draw",
+  "raison": "Si Hidden Blade, il reste Kai’Sa",
+  "type": "defense",
+  "cartes": [
+   "Guardian Angel",
+   "Hidden Blade"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "6:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] Unité à 4 de might sur un battlefield",
+  "coup": "Shuriken Flip puis légende pour ressortir",
+  "raison": "Le tir ne suffit pas à tuer : ne pas laisser Akali sur place",
+  "type": "defense",
+  "cartes": [
+   "Shuriken Flip",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "7:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir] Après la conquête",
+  "coup": "Garder 4 runes pour Sterak's Gage, ou Discipline + Long Sword",
+  "raison": "Deux réponses possibles au tour adverse",
+  "type": "garder_runes",
+  "cartes": [
+   "Sterak's Gage",
+   "Discipline",
+   "Long Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "10:31",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Kennen] On joue en second, Kai’Sa en main",
+  "coup": "Akali tour 1, Irelia tour 2 ; Kai’Sa rendable au mulligan",
+  "raison": "Courbe prioritaire",
+  "type": "mulligan",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Irelia, Fervent",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "13:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Kennen] Rift Herald adverse, unité à capacité au déplacement",
+  "coup": "Rester en défense : sortir Akali, laisser Irelia",
+  "raison": "Attaquer ou Charm déclencherait l’adversaire",
+  "type": "defense",
+  "cartes": [
+   "Irelia, Fervent",
+   "Charm"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "16:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Kennen] Retour sur le tour précédent",
+  "coup": "(Critique) Sortir Akali par la légende pour conquérir avec Kai’Sa et piocher",
+  "raison": "Une pioche de perdue",
+  "type": "erreur",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "23:20",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Riven/Nasus] Champion adverse à 5",
+  "coup": "Déplacer Jhin d’abord, payer Guardian Angel avec la ressource flottante, puis Charm",
+  "raison": "Dépenser la ressource de Jhin au lieu de la perdre",
+  "type": "attaque",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Guardian Angel",
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "27:27",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Nasus] Defy en main, menace inconnue",
+  "coup": "Recycler autre chose et garder Defy",
+  "raison": "Couverture contre une surprise",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "P5pMva9QssU",
+  "t": "27:47",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Nasus] Unité adverse étourdie hors battlefield",
+  "coup": "Pousser la victoire",
+  "raison": "Plus de défense possible",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Back Off"
+  ],
+  "certitude": "basse"
+ }
+]

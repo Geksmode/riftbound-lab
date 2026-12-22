@@ -1,0 +1,381 @@
+[
+ {
+  "video": "AZXzSLAEbds",
+  "t": "01:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "0-0",
+  "situation": "Main très chargée en sorts (deux Falling Star), Ahri a peu d'unités",
+  "coup": "Jouer contrôle : tuer chaque unité adverse",
+  "raison": "Sans unités Ahri ne peut pas gagner",
+  "type": "tempo",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "02:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Falling Star adverse attendus",
+  "coup": "Garder Not So Fast en réaction",
+  "raison": "Un Falling Star contré fait perdre énormément",
+  "type": "garder_runes",
+  "cartes": [
+   "Not So Fast",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "04:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Tracker posé contre un Poro isolé",
+  "coup": "(Critiqué) Piercing Light pour tuer le Poro",
+  "raison": "Cible sans enjeu ; Ahri répond Stupefy + En Garde puis Charm et perd le Tracker",
+  "type": "erreur",
+  "cartes": [
+   "Piercing Light",
+   "Bilgewater Tracker",
+   "Stupefy",
+   "En Garde",
+   "Charm"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "06:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Falling Star lancé",
+  "coup": "Not So Fast",
+  "raison": "Rek'Sai n'a plus le power rouge pour un second",
+  "type": "reaction",
+  "cartes": [
+   "Not So Fast",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "06:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "En avance au tempo de points",
+  "coup": "Ne pas conquérir ni sur-engager ; défendre et garder Frigid Touch",
+  "raison": "L'avance permet d'attaquer plus tard avec la défense comme avantage",
+  "type": "defense",
+  "cartes": [
+   "Frigid Touch"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "07:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Board favorable à Ahri",
+  "coup": "Imperial Decree en dépensant tout",
+  "raison": "Retourne le board, coût jugé acceptable",
+  "type": "removal",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "08:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Combat avec unités adverses et légende Ahri (-1)",
+  "coup": "Frigid Touch avec Repeat",
+  "raison": "Nettoie tout en ne perdant qu'une unité",
+  "type": "defense",
+  "cartes": [
+   "Frigid Touch"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "10:26",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Ahri pourrait attaquer Forbidding Waste",
+  "coup": "Ne pas attaquer, encaisser la pioche et garder Inferna en défense",
+  "raison": "Inferna surprend l'attaquant, mais Discipline adverse punirait",
+  "type": "garder_runes",
+  "cartes": [
+   "Forbidding Waste",
+   "Inferna",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "12:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Ahri menace de gagner au prochain tour",
+  "coup": "Shimmering Swimmer pour tuer le Poro",
+  "raison": "Il faut pouvoir défendre les battlefields",
+  "type": "defense",
+  "cartes": [
+   "Shimmering Swimmer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "14:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "0-1",
+  "situation": "Manche 1 perdue sur un jeu trop agressif",
+  "coup": "Jouer plus prudemment, ne pas dépenser le removal sur une cible sauvée par un sort à 1",
+  "raison": "Le Stupefy sur le Tracker a retourné la partie",
+  "type": "tempo",
+  "cartes": [
+   "Bilgewater Tracker",
+   "Stupefy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "16:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "0-1",
+  "situation": "Swimmer possible mais En Garde connu chez Ahri",
+  "coup": "Ne pas jouer le Swimmer ; passer par Carrion Dredger puis Cull the Weak",
+  "raison": "La cible peut être sauvée par En Garde",
+  "type": "tempo",
+  "cartes": [
+   "Shimmering Swimmer",
+   "En Garde",
+   "Carrion Dredger",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "17:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Cull the Weak lancé, pas de Defy",
+  "coup": "En déduire qu'Ahri n'a pas Defy",
+  "raison": "Un Defy aurait été utilisé ici",
+  "type": "leurre",
+  "cartes": [
+   "Cull the Weak",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "17:28",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Piercing Light vise une unité en base, aucune unité adverse au battlefield",
+  "coup": "(Coûteux) tuer sa propre unité en première cible pour atteindre la base",
+  "raison": "La première cible de Piercing Light doit être au battlefield ; perte de tempo et de board",
+  "type": "erreur",
+  "cartes": [
+   "Piercing Light"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "19:10",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Ahri conquiert Abandoned Hall",
+  "coup": "Y tenir avec Ahri et Charm la seule menace",
+  "raison": "Le battlefield donne +1 à chaque sort ; très dur à reprendre",
+  "type": "tenue",
+  "cartes": [
+   "Abandoned Hall",
+   "Charm",
+   "Noxus Hopeful",
+   "Ahri, Confident"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "19:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Reprendre un battlefield adverse",
+  "coup": "Attaquer avec Ahri Confident",
+  "raison": "Disarm + bonus : elle attaque à 6 et affaiblit le défenseur",
+  "type": "attaque",
+  "cartes": [
+   "Ahri, Confident"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "20:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Falling Star adverse, Hush et Decree of Focus en main",
+  "coup": "Répondre par Decree of Focus et garder Hush pour Imperial Decree",
+  "raison": "Ne pas gaspiller le contre sur la menace qu'une autre carte couvre",
+  "type": "reaction",
+  "cartes": [
+   "Falling Star",
+   "Decree of Focus",
+   "Hush",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "21:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "[3 Ahri] Kai'Sa Evolutionary conquiert, sorts dans la défausse",
+  "coup": "Aller à 4 points puis relancer Charm depuis la défausse",
+  "raison": "Sa capacité demande un coût en énergie inférieur aux points : le 4e point débloque",
+  "type": "attaque",
+  "cartes": [
+   "Kai'Sa, Evolutionary",
+   "Charm"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "22:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "[4 Ahri] Board fort, quatre cartes en main, réactions prêtes",
+  "coup": "Passer sans rien faire",
+  "raison": "Forcer Rek'Sai à agir et répondre ensuite",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "22:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Imperial Decree en main face à un passe",
+  "coup": "Ne pas l'engager tout de suite (tout le tour, succès peu probable) ; jouer Inferna",
+  "raison": "Trop cher contre des réponses ouvertes",
+  "type": "leurre",
+  "cartes": [
+   "Imperial Decree",
+   "Inferna"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "23:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Attaque avec mights serrés",
+  "coup": "Fox-Fire ou Back Off en combat, plus le -1 de la légende",
+  "raison": "Le bonus de la légende compte en défense",
+  "type": "reaction",
+  "cartes": [
+   "Fox-Fire",
+   "Back Off",
+   "Ahri, Nine-Tailed Fox"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AZXzSLAEbds",
+  "t": "25:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai lance Imperial Decree",
+  "coup": "Hush immédiat",
+  "raison": "Dernière sortie adverse : le hold passe et l'adversaire concède",
+  "type": "reaction",
+  "cartes": [
+   "Hush",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ }
+]

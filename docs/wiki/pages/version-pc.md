@@ -18,7 +18,5 @@ sources: riftbound/pc/serveur.py, riftbound/pc/installer.py, riftbound/pc/test_s
 - **Séparé de GitHub Pages** : parties et decks enregistrés là-bas ne s'y voient pas ; une partie importée est marquée
   « importée », hors bilan.
 - **Parties de l'utilisateur** : servent à analyser son jeu et à corriger l'IA, pas à entraîner le mini-Maia.
-- **Vérifié par script** (coups injectés, dans le navigateur intégré) : `test_serveur.py` ; un BO3 de deux manches jusqu'au bout,
-  erreur marquée, page rechargée, trois parties rejouées fidèlement par `train_games` ; robots `drapeau`, `atlas2` et `liens`
-  verts sur la version GitHub. **Pas vérifié** : `verifier.sh table` en entier, sideboard modifié, decks enregistrés depuis
-  l'éditeur, partie jouée par l'utilisateur.
+- **Vérifié** : porte `tout` verte le 2026-12-21 (46 robots, sur la version GitHub de la page) ; `test_serveur.py` ; quatre BO3 joués par l'utilisateur,
+  enregistrés et rejoués fidèlement. **Pas vérifié** : decks enregistrés depuis l'éditeur de la version PC.

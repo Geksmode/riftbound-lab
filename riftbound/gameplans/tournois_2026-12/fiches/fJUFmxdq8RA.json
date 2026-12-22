@@ -1,0 +1,467 @@
+[
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "03:03",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "0-0",
+  "situation": "Vex commence",
+  "coup": "Petite unité qui pioche (probablement Scuttle Crab)",
+  "raison": "Chercher la bonne main et prendre pied tôt",
+  "type": "pose",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "03:46",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "0-0",
+  "situation": "Fin du tour 1-2",
+  "coup": "Prendre le battlefield et cacher une carte en gardant une rune",
+  "raison": "Hold = pioche par la légende Vex",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "04:30",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex tient un battlefield avec carte cachée",
+  "coup": "Aller marquer sur l'autre battlefield et reprendre plus tard",
+  "raison": "Sans bonne main, ne pas attaquer le Vex",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "05:31",
+  "manche": 1,
+  "tour": 2,
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Mel en second",
+  "coup": "Poser Mel tôt selon la courbe",
+  "raison": "Menacer Empower et profiter des runes avant",
+  "type": "pose",
+  "cartes": [
+   "Mel, Newly Awakened"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "07:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Adversaire attaque le battlefield",
+  "coup": "Retourner Evelynn pour amener une unité et gonfler Vex (à 6)",
+  "raison": "Vex devient imprenable ce combat",
+  "type": "reaction",
+  "cartes": [
+   "Evelynn, Entrancing",
+   "Vex, Apathetic"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "09:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex veut bloquer le mouvement adverse",
+  "coup": "Gust sur une unité adverse",
+  "raison": "Gagne du temps ; au tour 2 il retarde beaucoup le score (M2 aussi)",
+  "type": "removal",
+  "cartes": [
+   "Gust"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "10:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Mel peut jouer Watcher en se vidant",
+  "coup": "Le défausser (Traveling Merchant) pour le ressusciter plus tard",
+  "raison": "Plan de réanimation : Soulgorger / Heedless Resurrection",
+  "type": "tempo",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Soulgorger",
+   "Heedless Resurrection"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "11:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex a Astral Heron",
+  "coup": "Poser le Heron puis jouer Switcheroo/équipement à coût réduit",
+  "raison": "La carte suivante coûte 2 énergie et 2 runes de moins",
+  "type": "pose",
+  "cartes": [
+   "Astral Heron",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "12:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Battlefield tenu, carte cachée",
+  "coup": "Ne pas forcer : tenir et marquer point par point",
+  "raison": "Vex gagne la course au hold",
+  "type": "tenue",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "16:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex à 4 peut prendre le second battlefield",
+  "coup": "Équiper les Boots et ganker pour forcer le combat et voir la main (Scuttle)",
+  "raison": "L'information sur la main permet de jouer autour",
+  "type": "attaque",
+  "cartes": [
+   "Boots of Swiftness",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "21:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Main adverse connue : Soulgorger + Watcher",
+  "coup": "Priorité : garder Vex en vie",
+  "raison": "Sans Vex, les Watchers passent",
+  "type": "defense",
+  "cartes": [
+   "Vex, Apathetic",
+   "Soulgorger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "22:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex tient les deux battlefields",
+  "coup": "Garder runes et carte cachée après la main vue",
+  "raison": "Double hold : l'adversaire doit casser les deux",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "24:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Mel joue Tideturner avant de faire entrer The Empyrean",
+  "coup": "Retourner Bedeviling Stranger en réponse",
+  "raison": "Après, il n'y aurait plus d'unité à rebondir : la carte aurait été perdue",
+  "type": "reaction",
+  "cartes": [
+   "Bedeviling Stranger",
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "24:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Mel attaque avec un sort adverse possible",
+  "coup": "Garder Rebuttal jusqu'au Switcheroo",
+  "raison": "Protège l'attaque décisive",
+  "type": "garder_runes",
+  "cartes": [
+   "Rebuttal",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "25:09",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Mel attaque avec Imperian à 8",
+  "coup": "Switcheroo depuis la main et Defy sur le contre",
+  "raison": "Passe l'Imperian à 0 Might",
+  "type": "reaction",
+  "cartes": [
+   "Switcheroo",
+   "Defy",
+   "Rebuttal"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "27:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "7-3?",
+  "situation": "Vex proche de la victoire",
+  "coup": "Se renforcer sur les deux battlefields sans risquer (double hold)",
+  "raison": "Ne gagner qu'en tenant un seul battlefield suffit",
+  "type": "tenue",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "29:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex tape sa mana",
+  "coup": "Toujours cacher la carte avant de passer (Switcheroo + Defy/Discipline gardé)",
+  "raison": "Oubli de cacher = perte de la manche, selon les commentateurs",
+  "type": "cache",
+  "cartes": [
+   "Switcheroo",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "34:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Adversaire hors position",
+  "coup": "Garder des unités à la base en réserve",
+  "raison": "Cela a permis de conquérir les deux battlefields",
+  "type": "tenue",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "35:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Dernier tour, Rebuke pioché",
+  "coup": "Rebuke pour retirer une unité puis conquérir",
+  "raison": "Au tour de la victoire, dépenser tout",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "39:09",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Heedless Resurrection pour rejouer Bedeviling Stranger",
+  "coup": "La tenter (Defy adverse)",
+  "raison": "Defy contre le sort mais l'unité sacrifiée est perdue quand même : mauvais risque contre Defy en main",
+  "type": "erreur",
+  "cartes": [
+   "Heedless Resurrection",
+   "Defy",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "43:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex au tour 2, Mel menace de tenir avec une petite unité",
+  "coup": "Gust sur le 2 drop de Mel (Traveling Merchant)",
+  "raison": "Vole des holds à Mel ; sans ce Gust, Mel serait à 4 points (commentaire 49:05)",
+  "type": "removal",
+  "cartes": [
+   "Gust",
+   "Traveling Merchant"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "47:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Mel joue le clock",
+  "coup": "Tenir avec deux Rebuttal en main",
+  "raison": "Contre les sorts, achète des tours",
+  "type": "garder_runes",
+  "cartes": [
+   "Rebuttal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "49:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Mel a Time Warp en main",
+  "coup": "Le montrer à The Empyrean et garder Unchecked Power",
+  "raison": "Time Warp donne le point d'avance ; Unchecked Power pour nettoyer",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean",
+   "Time Warp",
+   "Unchecked Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "52:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "3-3",
+  "situation": "Mel a trois Rebuttal",
+  "coup": "Bloquer tous les sorts adverses",
+  "raison": "Vex ne peut plus manoeuvrer",
+  "type": "reaction",
+  "cartes": [
+   "Rebuttal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "54:10",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Vex cumule équipements",
+  "coup": "Tout mettre sur Vex pour défier les deux battlefields",
+  "raison": "Vex doit survivre ; mais Unchecked Power peut tout effacer ensuite",
+  "type": "attaque",
+  "cartes": [
+   "Vex, Apathetic",
+   "Unchecked Power"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "55:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mel",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Temps bientôt écoulé",
+  "coup": "Unchecked Power puis Time Warp pour compenser le tour perdu",
+  "raison": "Vider les défenseurs avant de marquer en double",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Unchecked Power",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "fJUFmxdq8RA",
+  "t": "55:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Mel",
+  "score": "?",
+  "situation": "Stun de Vex, déclencheurs en vitesse",
+  "coup": "Surveiller le déclencheur de Vex (unité jouée = étourdie)",
+  "raison": "Déclencheur facile à manquer sous la pression",
+  "type": "erreur",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -1,0 +1,566 @@
+[
+ {
+  "video": "uPN57txbRCs",
+  "t": "4:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Ravenbloom Student en jeu, Stupefy et Discipline en main (jusqu'à +3 et -1).",
+  "coup": "Lance Stupefy d'abord (pour creuser) puis pousse.",
+  "raison": "Faute de séquence : Stupefy d'abord laisse l'adversaire répondre à Discipline avec Gust (Student repasse à 3 ou moins).",
+  "type": "erreur",
+  "cartes": [
+   "Ravenbloom Student",
+   "Stupefy",
+   "Discipline",
+   "Gust"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "6:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Lillia vient d'engager son tour sur le Student boosté.",
+  "coup": "Répond avec Gust au bon moment.",
+  "raison": "Coup à 1 énergie qui retire tout le tempo, refuse la pioche et garde Evelynn et Pyke en vie.",
+  "type": "reaction",
+  "cartes": [
+   "Gust",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "7:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Main presque vide, carte cachée sur le terrain.",
+  "coup": "Pose Vex, Apathetic, tient et joue la carte cachée pour piocher.",
+  "raison": "La légende pioche : les cartes cachées refont la main.",
+  "type": "tenue",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "8:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Manche 1 : 2 runes inutilisées, Sprite en jeu, Life from Stone en main.",
+  "coup": "Joue Life from Stone pendant le showdown plutôt que d'attendre.",
+  "raison": "Ces runes auraient été perdues ; attendre la phase de début aurait dépensé une rune du tour suivant pour rien.",
+  "type": "tempo",
+  "cartes": [
+   "Life from Stone"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "9:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Pyke caché sur un terrain à son tour.",
+  "coup": "Ne le révèle pas tout de suite.",
+  "raison": "Critiqué : mieux vaut le révéler, piocher, avoir une unité 3 et éventuellement recacher.",
+  "type": "cache",
+  "cartes": [
+   "Pyke, Returned"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "11:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "6-0",
+  "situation": "Ravenbloom Student devient la menace, Vex éteint les Sprites, Punch First en main.",
+  "coup": "Garde Punch First au lieu de sauver Vex tout de suite.",
+  "raison": "Contre Discipline + un autre sort on perdrait runes, carte et Vex ; finalement une autre Vex est piochée.",
+  "type": "garder_runes",
+  "cartes": [
+   "Punch First",
+   "Vex, Apathetic",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "14:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "6-0",
+  "situation": "En avance, Student adverse.",
+  "coup": "Force le Student à se gonfler au tour de Lillia.",
+  "raison": "Les bonus du tour ne serviront plus quand le Student défendra ensuite.",
+  "type": "defense",
+  "cartes": [
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "16:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "6-?",
+  "situation": "Le Student a utilisé Hunker Down : il (ou Lillia) ne peut plus bouger ce tour.",
+  "coup": "Attaque avec Rengar et/ou Punch First après ce point.",
+  "raison": "Unité immobilisée : la sortie par Smoke and Mirrors ne marche plus ; 3 runes seulement en face.",
+  "type": "attaque",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Punch First",
+   "Hunker Down",
+   "Smoke and Mirrors"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "19:19",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Avant de tout engager : alternative citée par les commentateurs.",
+  "coup": "A lancé Stupefy avant Discipline.",
+  "raison": "Ligne manquée citée : accélérer Lillia, entrer, Smoke and Mirrors pour envoyer les Sprites (6) sur Rengar et rentrer Lillia.",
+  "type": "erreur",
+  "cartes": [
+   "Lillia, Fae Fawn",
+   "Smoke and Mirrors",
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "21:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Evelynn en main, Gust possible, Reckless Innovator piochée.",
+  "coup": "Pose Evelynn plutôt que l'Innovator ; ne fait pas Gust sur Scuttle Crab.",
+  "raison": "Gust sur Scuttle Crab est mauvais (elle repioche en la rejouant). Avis partagé sur l'Innovator, préférée par les commentateurs.",
+  "type": "tempo",
+  "cartes": [
+   "Gust",
+   "Scuttle Crab",
+   "Reckless Innovator",
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "23:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Terrains de la manche 2.",
+  "coup": "Packed Amphitheater.",
+  "raison": "Nombreux champions chez Evelynn (+1, plus avec Evelynn et Vex ensemble) ; Lillia en profite aussi un peu (Lillia, Irelia).",
+  "type": "battlefield",
+  "cartes": [
+   "Packed Amphitheater"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "25:34",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Vex tient un terrain (les Sprites arrivent étourdis), Rengar possible en face.",
+  "coup": "Monte Lillia pour cacher Smoke and Mirrors.",
+  "raison": "Acceptable mais la tenue reste faible : le Sprite arrive étourdi par Vex.",
+  "type": "cache",
+  "cartes": [
+   "Lillia, Fae Fawn",
+   "Smoke and Mirrors",
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "26:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Irelia Fervent en face, Vex bien installée.",
+  "coup": "Rampage de Vex sur Irelia en payant Deflect.",
+  "raison": "Osé : s'il passe, partie quasi gagnée ; si Defy, on rentre.",
+  "type": "removal",
+  "cartes": [
+   "Rampage",
+   "Irelia, Fervent",
+   "Vex, Apathetic",
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "28:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Irelia visée.",
+  "coup": "Révèle Smoke and Mirrors en la ciblant (+1, sans déplacement, pioche) puis Hunker Down pour échanger contre Vex.",
+  "raison": "Smoke and Mirrors n'exige pas d'unité temporaire : deux unités à des lieux différents suffisent. Chaque ciblage donne +1 à Irelia.",
+  "type": "reaction",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Irelia, Fervent",
+   "Hunker Down",
+   "Vex, Apathetic"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "31:10",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Pioche une nouvelle Irelia ; Scuttle Crab montre Pyke et la main.",
+  "coup": "Pose Irelia et ramène Lillia à la base.",
+  "raison": "La main adverse ne punit pas Irelia ; laisser Lillia dehors l'expose à un Rengar pioché.",
+  "type": "pose",
+  "cartes": [
+   "Irelia, Fervent",
+   "Lillia, Fae Fawn",
+   "Scuttle Crab",
+   "Pyke, Returned",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "34:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Pyke sur Packed Amphitheater, Irelia peut le battre ; Abandoned Hall tenu.",
+  "coup": "Mène Irelia à Abandoned Hall et lance Twilight Shroud pour battre Pyke.",
+  "raison": "Tenue presque imprenable qui donne l'avance ; la carte reste rejouable par Flow plus tard.",
+  "type": "tenue",
+  "cartes": [
+   "Irelia, Fervent",
+   "Abandoned Hall",
+   "Twilight Shroud",
+   "Hunker Down",
+   "Life from Stone"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "37:29",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "K'Sante avec Edge of Night propose l'échange.",
+  "coup": "Back Off sur K'Sante, gardé en main plutôt que caché.",
+  "raison": "Gardé en main il se joue sur l'un ou l'autre terrain et fait piocher ; couvert par Defy.",
+  "type": "reaction",
+  "cartes": [
+   "Back Off",
+   "K'Sante, Courageous",
+   "Edge of Night",
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "40:24",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Terrains de la manche 3 (l'autre est Startipped Peak).",
+  "coup": "Ravenbloom Conservatory.",
+  "raison": "La défense peut piocher un sort, et chaque sort gonfle le Student.",
+  "type": "battlefield",
+  "cartes": [
+   "Ravenbloom Conservatory",
+   "Startipped Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "43:12",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Gutter Guardian sur le terrain, 1 énergie libre et une carte cachée.",
+  "coup": "Garde 1 énergie et la carte cachée pour défendre.",
+  "raison": "Menace Gust et Hold 'Em : Lillia n'ose pas entrer.",
+  "type": "garder_runes",
+  "cartes": [
+   "Gutter Guardian",
+   "Gust",
+   "Hold 'Em"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "43:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Adversaire avec Gust possible qui durerait toute la partie.",
+  "coup": "Entre quand même avec Lillia sur Ravenbloom Conservatory.",
+  "raison": "Si Gust : 3 énergie contre 1, on rejoue Lillia ; rester passif fait perdre.",
+  "type": "attaque",
+  "cartes": [
+   "Lillia, Fae Fawn",
+   "Ravenbloom Conservatory",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "45:35",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Student et Lillia en main, Hunker Down cyclable.",
+  "coup": "Cycle pour chercher mieux.",
+  "raison": "Critiqué : chaque sort dépensé tôt retire de la puissance future au Student.",
+  "type": "erreur",
+  "cartes": [
+   "Hunker Down",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "46:16",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "K'Sante en main et Gust.",
+  "coup": "Accélère K'Sante sur le Conservatory.",
+  "raison": "Tenir avec lui donne une rune à canaliser.",
+  "type": "tempo",
+  "cartes": [
+   "K'Sante, Courageous",
+   "Ravenbloom Conservatory",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "47:00",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Sprite temporaire encore en jeu à son tour, Life from Stone en main.",
+  "coup": "Life from Stone en réponse au déclencheur Temporary, en épuisant le Sprite.",
+  "raison": "Ordre réveil puis phase de début : une rune et une carte sur une unité qui allait mourir ; +1 aussi au Student.",
+  "type": "tempo",
+  "cartes": [
+   "Life from Stone",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "47:43",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Deux Pyke cachés, main vide.",
+  "coup": "N'en révèle pas les deux pour l'or.",
+  "raison": "La pioche d'une carte cachée révélée au tour suivant vaut plus qu'un or.",
+  "type": "cache",
+  "cartes": [
+   "Pyke, Returned"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "49:05",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "0-5",
+  "situation": "Student à protéger, K'Sante adverse, Lillia en base.",
+  "coup": "Lance Stupefy.",
+  "raison": "Ligne proposée et non jouée : accélérer Lillia, envoyer le Student, Smoke and Mirrors avec 2 Sprites pour tuer K'Sante et passer sur Pyke.",
+  "type": "erreur",
+  "cartes": [
+   "Stupefy",
+   "K'Sante, Courageous",
+   "Smoke and Mirrors",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "52:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "5-0",
+  "situation": "Large avance, tient avec K'Sante sur Startipped Peak.",
+  "coup": "Développe calmement, ralentit, joue Boots of Swiftness.",
+  "raison": "L'avance permet d'attendre ; les bottes donnent une entrée surprise (Ganking).",
+  "type": "tenue",
+  "cartes": [
+   "K'Sante, Courageous",
+   "Startipped Peak",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "55:54",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Discipline posée sur Lillia qui doit sortir avec Smoke and Mirrors.",
+  "coup": "Discipline sur Lillia puis échange.",
+  "raison": "Faute : en la rentrant on perd le bonus placé sur elle ; la cible devait être une autre.",
+  "type": "erreur",
+  "cartes": [
+   "Discipline",
+   "Lillia, Fae Fawn",
+   "Smoke and Mirrors"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "57:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Student peut aller sur Peak.",
+  "coup": "Charm sur K'Sante pour le tirer et l'affronter avec plus de puissance.",
+  "raison": "Charm déplace le défenseur là où le combat est favorable.",
+  "type": "attaque",
+  "cartes": [
+   "Charm",
+   "K'Sante, Courageous",
+   "Ravenbloom Student"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "58:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Unchecked Power en main, Evelynn garde ses unités en base grâce à son avance.",
+  "coup": "Charm pour amener une unité sur un terrain, puis Unchecked Power ; conquiert et pioche.",
+  "raison": "Charm crée la cible d'Unchecked Power ; suffit pour tenir un tour de plus. Il restait des runes à Evelynn.",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Unchecked Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "uPN57txbRCs",
+  "t": "61:15",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Attaque/défense finale.",
+  "coup": "Pose Graves, Blasting Through en défense.",
+  "raison": "Ses dégâts à tous les ennemis ne ciblent pas : Twilight Shroud n'y fait rien ; il faut le déplacer ou le tuer avant le combat. Hold 'Em, lent, ne l'aide pas en défense.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Graves, Blasting Through",
+   "Twilight Shroud",
+   "Hold 'Em"
+  ],
+  "certitude": "haute"
+ }
+]

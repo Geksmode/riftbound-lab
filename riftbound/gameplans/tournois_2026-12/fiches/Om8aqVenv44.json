@@ -1,0 +1,1024 @@
+[
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:22:04",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "0-0",
+  "situation": "Diana (premier joueur) sans 2-drop, a Vex Apathetic",
+  "coup": "pose Vex Apathetic",
+  "raison": "Deflect : Falling Star coûte une rune de plus et Akali la retire mal",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:23:30",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "1-0",
+  "situation": "Vex et Ravenbloom Student adverses ; Akali et Irelia à la base",
+  "coup": "Shuriken Flip sur le Student puis Irelia entre",
+  "raison": "entamer la petite unité avant le combat",
+  "type": "attaque",
+  "cartes": [
+   "Shuriken Flip",
+   "Ravenbloom Student",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:24:42",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "1-0",
+  "situation": "combat engagé, Akali garde des runes",
+  "coup": "Star-Crossed sur son Student et Irelia en payant le Deflect",
+  "raison": "pari : plus on attend, plus Akali aura pioché Defy",
+  "type": "reaction",
+  "cartes": [
+   "Star-Crossed",
+   "Ravenbloom Student",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:25:23",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "1-0",
+  "situation": "Star-Crossed adverse sur la pile",
+  "coup": "Defy",
+  "raison": "le sort n entre pas en résolution : Abandoned Hall adverse ne se déclenche pas, Vex meurt ensuite",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Star-Crossed",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:27:10",
+  "manche": 1,
+  "tour": "3-4",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Kai'Sa et Irelia adverses, Diana en retard",
+  "coup": "Sprite Fountain puis Moonfall (-2 aux ennemis)",
+  "raison": "retire les deux unités d Akali et marque, mais coûte beaucoup de runes recyclées",
+  "type": "removal",
+  "cartes": [
+   "Sprite Fountain",
+   "Moonfall",
+   "Kai'Sa, Survivor",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:28:51",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Jhin posé, adversaire a recyclé beaucoup de runes",
+  "coup": "garder Jhin en vie comme moteur",
+  "raison": "énergie et puissance gratuites à chaque mouvement : l écart de runes grandit",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:29:51",
+  "manche": 1,
+  "tour": "5",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "unités adverses à Void Gate",
+  "coup": "Falling Star, puis Akali jouée à la base",
+  "raison": "reprend le tempo ; Void Gate ajoute 1 par instance",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Void Gate",
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:30:19",
+  "manche": 1,
+  "tour": "5",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "3-?",
+  "situation": "Akali reprise en main par Gust plus tôt, runes abondantes",
+  "coup": "rejouer Akali Deadly Weapon et l Empower",
+  "raison": "4 de puissance ; son tir fait 3 à Void Gate",
+  "type": "pose",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:30:41",
+  "manche": 1,
+  "tour": "6",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "?-5",
+  "situation": "plus de jeu possible",
+  "coup": "passer sans concéder",
+  "raison": "voir les cartes adverses pour les manches 2 et 3",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:31:01",
+  "manche": 1,
+  "tour": "6",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "5-?",
+  "situation": "deux battlefields tenus",
+  "coup": "Empower la légende Akali",
+  "raison": "double hold ; la légende redresse alors l unité ramenée",
+  "type": "tenue",
+  "cartes": [
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:31:44",
+  "manche": 1,
+  "tour": "7",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "6-?",
+  "situation": "Vex adverse seule, Jhin à Void Gate",
+  "coup": "bouger Jhin (pas Akali), dépenser la ressource dans Falling Star",
+  "raison": "Jhin a bougé 3 fois : seul 1 rune à recycler malgré Deflect",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Falling Star",
+   "Vex, Apathetic",
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:33:05",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "?-7",
+  "situation": "Diana a mis Student et Vex au battlefield tôt en comptant sur Moonfall",
+  "coup": "surengagement (critiqué)",
+  "raison": "Akali joue Defy et Falling Star ; Diana s est retrouvée sans unités",
+  "type": "erreur",
+  "cartes": [
+   "Ravenbloom Student",
+   "Vex, Apathetic",
+   "Moonfall",
+   "Defy",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:38:35",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "0-0",
+  "situation": "Targon's Peak disponible, Akali a une Akali prête",
+  "coup": "poser les deux unités au Peak dès le tour 2",
+  "raison": "prendre les points et les runes redressées avant le retrait",
+  "type": "tenue",
+  "cartes": [
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:38:55",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Student au Peak (Stupefy possible), Akali Empower (4)",
+  "coup": "attaquer avec Akali (tir de 2), Discipline en réponse à Stupefy",
+  "raison": "annule le -1 et pioche une carte",
+  "type": "attaque",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Discipline",
+   "Stupefy",
+   "Ravenbloom Student",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:40:41",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "combat indécis après les sorts",
+  "coup": "légende : ramener Akali à la base, 2 dégâts de plus au Student en partant",
+  "raison": "tirer en entrant ET en sortant, sans perdre Akali",
+  "type": "attaque",
+  "cartes": [
+   "Akali, Rogue Assassin",
+   "Akali, Deadly Weapon",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:42:23",
+  "manche": 2,
+  "tour": "3",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "0-2",
+  "situation": "Diana invite au combat au Peak",
+  "coup": "garder Akali à la base et passer",
+  "raison": "ne pas donner la cible ; l adversaire gaspille ses runes",
+  "type": "tempo",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:45:14",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana tient le Peak avec Diana Lunari (pioche)",
+  "coup": "attaquer avec Irelia (Deflect)",
+  "raison": "ne pas laisser Diana piocher ; Deflect renchérit les -4 adverses",
+  "type": "attaque",
+  "cartes": [
+   "Irelia, Fervent",
+   "Diana, Lunari",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:46:17",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "sort adverse en combat, puis Tideturner au battlefield",
+  "coup": "Defy, puis Akali entre : 2 dégâts tuent Tideturner, légende encore prête",
+  "raison": "le tir d entrée retire sans combat",
+  "type": "removal",
+  "cartes": [
+   "Defy",
+   "Akali, Deadly Weapon",
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:46:59",
+  "manche": 2,
+  "tour": "5",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana mène aux points",
+  "coup": "ajouter Akali Silent",
+  "raison": "non ciblable hors combat, +2 en se déplaçant",
+  "type": "pose",
+  "cartes": [
+   "Akali, Silent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:47:43",
+  "manche": 2,
+  "tour": "5",
+  "joueur": "Diana",
+  "adv": "Akali",
+  "score": "4-2",
+  "situation": "Akali Deadly Weapon à Back-Alley Bar",
+  "coup": "Eclipse (-4) sur Akali",
+  "raison": "à 0 de puissance elle ne contribue plus ; la légende Akali ne joue qu au tour d Akali",
+  "type": "reaction",
+  "cartes": [
+   "Eclipse",
+   "Akali, Deadly Weapon",
+   "Back-Alley Bar"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:49:44",
+  "manche": 2,
+  "tour": "7",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "2-5",
+  "situation": "Vex adverse protégée",
+  "coup": "Falling Star, Akali Silent au combat, Defy sur Smoke Screen",
+  "raison": "garder Defy pour le -4 qui décide le combat",
+  "type": "attaque",
+  "cartes": [
+   "Falling Star",
+   "Akali, Silent",
+   "Defy",
+   "Smoke Screen",
+   "Vex, Apathetic"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "4:50:31",
+  "manche": 2,
+  "tour": "7",
+  "joueur": "Akali",
+  "adv": "Diana",
+  "score": "2-5",
+  "situation": "Bedeviling Stranger révélé : combat trop juste",
+  "coup": "légende : sortir Akali Silent puis la faire rentrer",
+  "raison": "re-déclenche +2 (et +1 Back-Alley Bar) : 3 de puissance en plus",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Akali, Rogue Assassin",
+   "Akali, Silent",
+   "Bedeviling Stranger",
+   "Back-Alley Bar"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:38:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Steel Paws adverse non Empower mais pouvant l être",
+  "coup": "4 runes gardées en défense, restées inutilisées",
+  "raison": "la menace d Empower suffit à faire gaspiller les runes",
+  "type": "garder_runes",
+  "cartes": [
+   "Steel Paws"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:40:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Scuttle Crab meurt",
+  "coup": "laisser le Scuttle mourir pour voir la main",
+  "raison": "information sur les réponses adverses",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:41:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "5-?",
+  "situation": "Temporal Breach vu dans la main adverse",
+  "coup": "pousser sur Ruin Runner et ramener les autres à la base",
+  "raison": "non ciblable : ni Breach ni Back Off",
+  "type": "defense",
+  "cartes": [
+   "Ruin Runner",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:45:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?-6",
+  "situation": "Yi à 6 points",
+  "coup": "deux unités sur Rockfall Path pour bloquer",
+  "raison": "l empêcher de dépasser 6 ; limite : elles quittent difficilement ce battlefield",
+  "type": "tenue",
+  "cartes": [
+   "Rockfall Path",
+   "Seat of Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:46:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?-6",
+  "situation": "plusieurs petites unités adverses en arrière",
+  "coup": "Bellows Breath sur la ligne arrière",
+  "raison": "balayage ; les commentateurs jugent la ligne perdante",
+  "type": "removal",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:47:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "6-?",
+  "situation": "Bellows puis échange de Defy",
+  "coup": "Defy, puis Discipline au travers du Defy adverse",
+  "raison": "Discipline a repioché un 2e Defy : guerre de contres gagnée",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:49:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "6-?",
+  "situation": "dernière défense",
+  "coup": "Elnuk Herd sur l unité impossible à cibler",
+  "raison": "+3 non contrable (unité), la partie est gagnée",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Elnuk Herd",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:54:47",
+  "manche": 2,
+  "tour": "3",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Yi garde 2 runes pour Discipline",
+  "coup": "appâter avec un Decree, puis Charm",
+  "raison": "faire dépenser la Discipline avant le vrai coup ; rampe Find Your Center",
+  "type": "leurre",
+  "cartes": [
+   "Find Your Center",
+   "Charm",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "6:57:22",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "2-1",
+  "situation": "Steel Paws adverses, Nasus à 1 rune",
+  "coup": "Rengar en réaction + Sterak's Gage",
+  "raison": "surprise ; le Gage se réutilise et tue les deux Paws",
+  "type": "attaque",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Sterak's Gage",
+   "Steel Paws"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "7:00:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Rengar renforcé en défense, Nasus sans runes",
+  "coup": "Charm : tirer Nasus Ascended sur Rengar",
+  "raison": "le tuer pendant qu il ne peut pas pomper",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "7:02:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "5-?",
+  "situation": "veut marquer au Power Nexus",
+  "coup": "erreur de calcul : pas assez de runes avant le Channel",
+  "raison": "le paiement se fait avant de recevoir les runes du tour",
+  "type": "erreur",
+  "cartes": [
+   "Power Nexus"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "7:06:28",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "5-6",
+  "situation": "dernier tour, Rengar tient",
+  "coup": "Temporal Breach tardif sur Rengar après Discipline",
+  "raison": "le Breach a aussi effacé le malus et la Discipline : mauvais ordre",
+  "type": "erreur",
+  "cartes": [
+   "Temporal Breach",
+   "Discipline",
+   "Thousand-Tailed Watcher",
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:14:26",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "1-0",
+  "situation": "Yi sans aucune carte anti-équipement",
+  "coup": "Sprite Fountain + Mask of Foresight à Ornn's Forge",
+  "raison": "pression et équipements permanents que Yi ne peut pas retirer",
+  "type": "pose",
+  "cartes": [
+   "Sprite Fountain",
+   "Mask of Foresight",
+   "Ornn's Forge"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:17:53",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "3-1",
+  "situation": "Charm en main, Yi à 1 rune",
+  "coup": "garder le Charm, ne pas tuer Master Yi",
+  "raison": "un Defy ou Punch First gaspillerait le Charm et donnerait une conquête",
+  "type": "garder_runes",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:19:36",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "Master Yi",
+  "adv": "Ornn",
+  "score": "1-3",
+  "situation": "ne peut pas suivre aux équipements",
+  "coup": "jouer contrôle : unités à la base, runes ouvertes",
+  "raison": "viser le Power Nexus plutôt que la course",
+  "type": "tempo",
+  "cartes": [
+   "Power Nexus"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:22:25",
+  "manche": 1,
+  "tour": "6",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "3-2",
+  "situation": "Patched Porobot adverse en défense possible",
+  "coup": "Charm pour le tuer gratuitement",
+  "raison": "prend l unité ; critiqué ensuite : plus de Charm",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Patched Porobot"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:29:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Ornn",
+  "score": "?",
+  "situation": "tient le Power Nexus, 4 runes payables",
+  "coup": "empiler la puissance sur le Nexus, payer au prochain hold",
+  "raison": "horloge de deux tours ; mais chaque défense recycle des runes",
+  "type": "tenue",
+  "cartes": [
+   "Power Nexus",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:33:15",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "5-4",
+  "situation": "attaque finale au Nexus",
+  "coup": "tout envoyer avec équipements",
+  "raison": "gagne 15 contre 14 grâce au +1 de Mask of Foresight",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Mask of Foresight",
+   "Brutalizer"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:35:43",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "0-0",
+  "situation": "Yi a un battlefield Grove of the God-Willow (pioche au hold)",
+  "coup": "Sprite Fountain : prendre le battlefield avant Yi",
+  "raison": "le prive de la pioche dès le début",
+  "type": "pose",
+  "cartes": [
+   "Sprite Fountain",
+   "Grove of the God-Willow"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:38:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Ornn",
+  "score": "2-?",
+  "situation": "unité sur Grove condamnée",
+  "coup": "Rengar à la base, sans la défendre",
+  "raison": "elle ne marquera pas : ne pas y gaspiller de cartes",
+  "type": "tempo",
+  "cartes": [
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "8:57:50",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Ornn",
+  "adv": "Master Yi",
+  "score": "7-6",
+  "situation": "Yi sans pioche, doit tenir les deux côtés",
+  "coup": "Ornn gagne 2-0",
+  "raison": "Yi n a jamais eu la pioche du Grove et pas d anti-équipement",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "9:49:39",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "0-0",
+  "situation": "premier joueur avec Sprite Fountain",
+  "coup": "le poser au tour 1",
+  "raison": "2 points avant que Irelia n agisse",
+  "type": "pose",
+  "cartes": [
+   "Sprite Fountain"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "9:50:40",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "2-0",
+  "situation": "plan contre Irelia",
+  "coup": "atteindre 6 vite puis double conquête",
+  "raison": "difficile de tenir contre ses déplacements",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "9:53:24",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Irelia",
+  "adv": "Ornn",
+  "score": "0-4",
+  "situation": "premier point à prendre",
+  "coup": "Irelia à Ornn's Forge, Tideturner pour la ramener et la redresser",
+  "raison": "marquer sans la laisser exposée",
+  "type": "attaque",
+  "cartes": [
+   "Irelia, Fervent",
+   "Tideturner",
+   "Ornn's Forge"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "9:55:07",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "5-3",
+  "situation": "Irelia prête, runes ouvertes à Abandoned Hall",
+  "coup": "ne pas l attaquer : développer les équipements",
+  "raison": "ses runes restent inutilisées",
+  "type": "leurre",
+  "cartes": [
+   "Irelia, Fervent",
+   "Abandoned Hall",
+   "Guardian Angel",
+   "Sterak's Gage"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:00:23",
+  "manche": 1,
+  "tour": "6",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "5-3",
+  "situation": "Irelia a peu de ressources",
+  "coup": "attaquer avec Clockwork Keeper à Abandoned Hall",
+  "raison": "faire sortir les derniers sorts, puis Charm sur Evelynn : Irelia et Evelynn tombent",
+  "type": "attaque",
+  "cartes": [
+   "Charm",
+   "Evelynn, Entrancing",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:04:18",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "7-?",
+  "situation": "Vex adverse tient le dernier battlefield",
+  "coup": "Charm (pioché) : renvoyer Vex",
+  "raison": "déplacer le défenseur donne le 8e point",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Charm",
+   "Vex, Apathetic"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:09:21",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "0-0",
+  "situation": "Sprite Fountain en ouverture, pas de 2-drop",
+  "coup": "Sprite au Targon's Peak",
+  "raison": "points précoces + 2 runes pour défendre",
+  "type": "pose",
+  "cartes": [
+   "Sprite Fountain",
+   "Targon's Peak"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:11:06",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Irelia",
+  "adv": "Ornn",
+  "score": "0-2",
+  "situation": "Irelia posée, Defy en main",
+  "coup": "la garder à la base",
+  "raison": "à la base et avec Defy, Charm ne la prend pas",
+  "type": "defense",
+  "cartes": [
+   "Irelia, Fervent",
+   "Defy",
+   "Charm"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:13:10",
+  "manche": 2,
+  "tour": "3",
+  "joueur": "Irelia",
+  "adv": "Ornn",
+  "score": "2-4",
+  "situation": "Sprite Fountain adverse",
+  "coup": "Vex Apathetic sur un battlefield",
+  "raison": "elle étourdit les unités jouées : les jetons ne menacent plus",
+  "type": "defense",
+  "cartes": [
+   "Vex, Apathetic",
+   "Sprite Fountain"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:17:06",
+  "manche": 2,
+  "tour": "5",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "4-3",
+  "situation": "l adversaire garde tout en main",
+  "coup": "attaquer avec Guardian Angel même si l attaque échoue",
+  "raison": "sans engagement il garde ses sorts pour toujours",
+  "type": "attaque",
+  "cartes": [
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:18:06",
+  "manche": 2,
+  "tour": "5",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "4-3",
+  "situation": "Boots of Swiftness adverses (ganking)",
+  "coup": "Disarming Rake (side) : tuer les bottes",
+  "raison": "-2 de puissance et plus de ganking",
+  "type": "sideboard",
+  "cartes": [
+   "Disarming Rake",
+   "Boots of Swiftness"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:21:34",
+  "manche": 2,
+  "tour": "8",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "6-5",
+  "situation": "à 6 points, Irelia à 5",
+  "coup": "développer deux Brutalizer et passer",
+  "raison": "préparer le tour gagnant plutôt que dépenser en attaque",
+  "type": "tempo",
+  "cartes": [
+   "Brutalizer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Om8aqVenv44",
+  "t": "10:25:40",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Ornn",
+  "adv": "Irelia",
+  "score": "7-?",
+  "situation": "pile de bonus sur Irelia, défense adverse : Defiant Dance",
+  "coup": "Disarming Rake sur Edge of Night, tout envoyer, garder Sterak's Gage pour la fin",
+  "raison": "retirer un équipement puis répondre en dernier : champion 2-0",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Disarming Rake",
+   "Edge of Night",
+   "Sterak's Gage",
+   "Defiant Dance",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ }
+]

@@ -1,0 +1,340 @@
+[
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "0:41",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Début de manche.",
+  "coup": "Pose le champion tôt et pioche avec Trifarian Captain.",
+  "raison": "Captain est décrit comme le nouveau moteur de pioche d'Order.",
+  "type": "tempo",
+  "cartes": [
+   "Trifarian Captain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "1:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Kayle en début de partie.",
+  "coup": "La sortir tôt, la buffer via Pillaged Armory et la protéger.",
+  "raison": "Plus forte à chaque empower, avec Deflect.",
+  "type": "pose",
+  "cartes": [
+   "Kayle, Justified",
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "3:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Master Yi est tapé.",
+  "coup": "Cherche à piocher avant de contester.",
+  "raison": "Sett, Kingpin grossit avec les buffs.",
+  "type": "tenue",
+  "cartes": [
+   "Sett, Kingpin"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "4:09",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Combat contre Sett.",
+  "coup": "Utilise deux Discipline.",
+  "raison": "Gagner le combat et piocher ; puise dans les tricks.",
+  "type": "attaque",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "4:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Unité de Sett menacée.",
+  "coup": "Dépense le buff via la légende et répond par En Garde.",
+  "raison": "La légende de Sett sert de Zhonya.",
+  "type": "defense",
+  "cartes": [
+   "Sett, The Boss",
+   "En Garde"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "5:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Master Yi a utilisé ses sorts de buff.",
+  "coup": "Showstopper pour réutiliser l'unité sauvée et conquérir.",
+  "raison": "La voie est libre une fois les tricks adverses vidés.",
+  "type": "attaque",
+  "cartes": [
+   "Showstopper",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "6:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Call to Glory adverse.",
+  "coup": "Échange l'unité.",
+  "raison": "Acceptable pour revenir à la marque, mais pas propre.",
+  "type": "removal",
+  "cartes": [
+   "Call to Glory",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "7:56",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Sett tient un terrain.",
+  "coup": "Pose Faefolk, garde Showstopper et Call to Glory.",
+  "raison": "Aucune fenêtre laissée à Master Yi.",
+  "type": "tenue",
+  "cartes": [
+   "Tasty Faefolk",
+   "Showstopper",
+   "Call to Glory"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "8:59",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Récapitulatif de la manche 1 : Master Yi sans Lonely Poro ni Scuttle Crab au tour 1.",
+  "coup": "(Malchance) pas de pose au tour 1.",
+  "raison": "Sans point tôt, Sett construit et domine.",
+  "type": "mulligan",
+  "cartes": [
+   "Lonely Poro",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "10:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Liste commentée.",
+  "coup": "Stalwart Goatherd contre les gears ; Ruin Runner en main deck contre le contrôle.",
+  "raison": "Retirer un gear compte sur la durée (Azir, Boots, Guardian Angel).",
+  "type": "sideboard",
+  "cartes": [
+   "Stalwart Goatherd",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "12:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Lonely Poro seul sur un terrain.",
+  "coup": "Le frapper avec deux buffs et First Mate.",
+  "raison": "Prise sûre avec une unité qui ramène.",
+  "type": "attaque",
+  "cartes": [
+   "First Mate",
+   "Lonely Poro"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "15:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Irelia en tech chez Master Yi, 2 runes ouvertes.",
+  "coup": "Avance Irelia, que chaque sort qui la cible grossit.",
+  "raison": "Difficile à battre à la pompe.",
+  "type": "attaque",
+  "cartes": [
+   "Irelia, Fervent"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "17:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Sett se sauve avec son buff.",
+  "coup": "(Constat) puis subit un Rampage.",
+  "raison": "Après la sauvegarde, plus de runes ni de buff.",
+  "type": "erreur",
+  "cartes": [
+   "Sett, The Boss",
+   "Rampage"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "19:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Trois unités à Deflect.",
+  "coup": "Garder le plateau Deflect.",
+  "raison": "Sett paie une rune par sort ciblant.",
+  "type": "tenue",
+  "cartes": [
+   "Steel Paws"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "21:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett a un gros pion.",
+  "coup": "Force la dépense du buff, puis Charm sur l'unité.",
+  "raison": "Contourne la sauvegarde, coûteuse en runes pour Sett.",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Sett, The Boss"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "25:11",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Une seule rune côté Yi.",
+  "coup": "Avance Ruin Runner en comptant avec Punch First.",
+  "raison": "Il ne peut être choisi par Rampage ou Charm.",
+  "type": "pose",
+  "cartes": [
+   "Ruin Runner",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "26:32",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Sett joue Sabotage ; main adverse : Charm, En Garde.",
+  "coup": "Ne retire pas Charm mais une pompe.",
+  "raison": "Le commentateur voulait Charm, seule carte qui défait la base ; un Charm conclut ensuite la manche.",
+  "type": "erreur",
+  "cartes": [
+   "Sabotage",
+   "Charm",
+   "En Garde"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "28:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Combat à 11 contre 11.",
+  "coup": "Répond Call to Glory, accepte l'échange.",
+  "raison": "Un échange vaut mieux que céder.",
+  "type": "defense",
+  "cartes": [
+   "Call to Glory",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "nDbzjC7fVRM",
+  "t": "28:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Adversaire proche de la victoire sans pouvoir finir ce tour.",
+  "coup": "(Avis du commentateur, coup joué non montré) garder Pit Rookie en base.",
+  "raison": "Plus d'options pour répartir ensuite.",
+  "type": "garder_runes",
+  "cartes": [
+   "Pit Rookie"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -1,0 +1,447 @@
+[
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "2:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Choix du terrain dans le paquet Kai'Sa, méta avec beaucoup d'unités Deflect (Vex).",
+  "coup": "Prend un terrain inhabituel (nom mal audible) à la place des choix courants (Void Gate etc.).",
+  "raison": "Aide contre Deflect, selon le commentateur.",
+  "type": "battlefield",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "4:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Début de manche, l'adversaire a 1 rune libre (Hextech Ray possible).",
+  "coup": "Joue Rek'Sai sans l'accélérer et l'envoie.",
+  "raison": "Avis : l'accélération compte peu tôt ; une unité à 3 se fait tuer par le Ray. Garder la capitaine en réserve était discutable.",
+  "type": "tempo",
+  "cartes": [
+   "Rek'Sai, Breacher",
+   "Hextech Ray"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "5:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Trifarian Captain en main contre un deck à Bilgewater Tracker.",
+  "coup": "Joue la capitaine et prend une carte avec son effet (Immortal Phoenix).",
+  "raison": "La défausse/les dégâts adverses alimentent la défausse ; Phoenix est une carte qu'on préfère avoir au cimetière.",
+  "type": "pose",
+  "cartes": [
+   "Trifarian Captain",
+   "Immortal Phoenix",
+   "Bilgewater Tracker"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "6:37",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Unités adverses petites sur le terrain.",
+  "coup": "Smoke Screen puis Bilgewater Tracker pour nettoyer.",
+  "raison": "Rek'Sai serait mort au seul Smoke Screen : le Tracker était en partie redondant, mais développer restait utile.",
+  "type": "removal",
+  "cartes": [
+   "Smoke Screen",
+   "Bilgewater Tracker",
+   "Rek'Sai, Breacher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "7:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Falling Star en double, adversaire avec deux petites unités, Time Warp dans le deck adverse.",
+  "coup": "Falling Star.",
+  "raison": "Contre Kai'Sa à Time Warp on ne peut pas laisser filer les points.",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "8:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Kai'Sa en main et Time Warp en main, peu de runes.",
+  "coup": "Accélère Kai'Sa.",
+  "raison": "Les commentateurs doutent : l'accélération brûle une rune et retarde Time Warp ; utile seulement si l'on craint une réponse.",
+  "type": "garder_runes",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "9:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Capitaine trouve Soaring Scout ; Falling Star + Stupefy possibles en face.",
+  "coup": "Développer tout (Phoenix, Scout) et ramener l'unité à la base.",
+  "raison": "Une unité de 3 en ligne arrière reste exposée à Falling Star.",
+  "type": "pose",
+  "cartes": [
+   "Immortal Phoenix",
+   "Soaring Scout",
+   "Falling Star",
+   "Stupefy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "11:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Adversaire proche de 10 runes avec Time Warp connu et capable de conquérir puis tenir.",
+  "coup": "N'a pas lancé Falling Star.",
+  "raison": "Il fallait la lancer pour empêcher l'adversaire de marquer : sinon on se résigne à perdre sur Time Warp (sans garantie de gagner avec).",
+  "type": "erreur",
+  "cartes": [
+   "Falling Star",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "12:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Time Warp prêt, adversaire sans contre (rouge/ordre).",
+  "coup": "Time Warp et ferme la manche.",
+  "raison": "Un tour supplémentaire ne se contre pas sans contre-sort.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Time Warp"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "13:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Sideboard contre un deck lent à larges plateaux.",
+  "coup": "Envisage Bellows Breath, Bilgewater Tracker, Consult the Past en plus.",
+  "raison": "Bellows contre les plateaux larges, pioche contre un deck d'usure ; Brittle Steel avait peu servi.",
+  "type": "sideboard",
+  "cartes": [
+   "Bellows Breath",
+   "Bilgewater Tracker",
+   "Consult the Past",
+   "Brittle Steel"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "13:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Sideboard contre Kai'Sa, qui a peu de moyens propres contre une grosse unité récurrente.",
+  "coup": "Met Mordekaiser, Twice Slain en champion choisi et garde Dominating dans le paquet.",
+  "raison": "Kai'Sa gère mal Twice Slain ; Dominating se rejoue depuis la main.",
+  "type": "sideboard",
+  "cartes": [
+   "Mordekaiser, Twice Slain",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "14:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Main de départ avec Ruination et Phoenix, pas de 2 drop.",
+  "coup": "Renvoie Ruination et Phoenix, garde Forerunner et cherche un 2.",
+  "raison": "Trois Ruination dans le paquet : on en retrouvera ; il faut une courbe.",
+  "type": "mulligan",
+  "cartes": [
+   "The Ruination",
+   "Immortal Phoenix",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "15:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Tracker adverse vu, 2 drop disponibles.",
+  "coup": "Préfère poser deux 2 drop plutôt qu'une carte accélérée.",
+  "raison": "Kai'Sa peut être accélérée plus tard.",
+  "type": "tempo",
+  "cartes": [
+   "Bilgewater Tracker"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "16:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "5 runes, unités adverses fragiles, Hopeful à activer.",
+  "coup": "Temporal Breach / Tracker pour tuer puis activer la Legion de Noxus Hopeful ; empiler les effets.",
+  "raison": "Active le rabais et joue autour d'une Kai'Sa accélérée.",
+  "type": "tempo",
+  "cartes": [
+   "Temporal Breach",
+   "Noxus Hopeful",
+   "Bilgewater Tracker"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "17:29",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Partie figée, Dominating en main, Kai'Sa adverse à 2 points.",
+  "coup": "Pose Mordekaiser, Dominating et garde la base ; défie l'adversaire d'entrer sur un terrain.",
+  "raison": "Son effet tue une unité à chaque attaque : il verrouille le plateau.",
+  "type": "pose",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "18:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Choix de la cible entre Forerunner (première vie) et Noxus Hopeful ; Stupefy vu en main adverse.",
+  "coup": "Tue plutôt Hopeful et laisse Forerunner debout.",
+  "raison": "Forerunner résiste à un simple Stupefy puisqu'il laisse des Mechs.",
+  "type": "removal",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Noxus Hopeful",
+   "Stupefy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "19:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "En avance sur le plateau et en ressources, deux The Empyrean en main, partie d'usure.",
+  "coup": "Garde Smoke Screen et ne force rien ; envoie deux 3 pour prendre la première vie de Forerunner sans laisser d'unité sur le terrain.",
+  "raison": "Une unité laissée sur le terrain permet à Mordekaiser d'attaquer et de tuer The Empyrean.",
+  "type": "defense",
+  "cartes": [
+   "Smoke Screen",
+   "The Empyrean",
+   "Ferrous Forerunner",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "20:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Ashe en main, adversaire avec dragons et Sky Splitter.",
+  "coup": "Joue Ashe et bannit Sky Splitter.",
+  "raison": "Les commentateurs auraient pris le dragon : Sky Splitter n'est jouable qu'avec un dragon, et le dragon fait piocher.",
+  "type": "removal",
+  "cartes": [
+   "Ashe, Focused",
+   "Sky Splitter",
+   "The Empyrean",
+   "Realm of Death"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "22:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "The Empyrean en face.",
+  "coup": "Utiliser Realm of Death / Ashe contre le dragon plutôt que le laisser.",
+  "raison": "La main actuelle de Kai'Sa ne battait pas Mord : il faut lui refuser la pioche.",
+  "type": "removal",
+  "cartes": [
+   "The Empyrean",
+   "Realm of Death",
+   "Ashe, Focused"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "22:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Verrou établi avec Mordekaiser, Dominating ; Smoke Screen adverse connu (vu par Ashe) et 2 runes ouvertes ; deux The Empyrean en face.",
+  "coup": "Realm of Death pour tuer un dragon, en acceptant l'échange quand Smoke Screen répond.",
+  "raison": "Erreur principale relevée : le Smoke Screen était connu. Perdre Dominating, qui bloquait les terrains, coûte bien plus que le dragon gagné.",
+  "type": "erreur",
+  "cartes": [
+   "Realm of Death",
+   "Smoke Screen",
+   "Mordekaiser, Dominating",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "24:02",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Kai'Sa",
+  "score": "5-?",
+  "situation": "Verrou déjà perdu ; Hextech Ray et Smoke Screen connus.",
+  "coup": "Pousse Ashe (5 points) puis joue Mordekaiser, Twice Slain sans l'accélérer sur Void Gate.",
+  "raison": "Commentaire : risqué, Void Gate donne +1 dégât et le Ray est connu ; Kai'Sa nettoie avec Ray et Stupefy.",
+  "type": "erreur",
+  "cartes": [
+   "Ashe, Focused",
+   "Mordekaiser, Twice Slain",
+   "Void Gate",
+   "Hextech Ray",
+   "Stupefy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "24:28",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Mordekaiser arrivé sur Void Gate, sorts en main.",
+  "coup": "Hextech Ray (renforcé par Void Gate) puis Noxus Hopeful + Stupefy pour nettoyer ; Stupefy pioche Smoke Screen.",
+  "raison": "Casse le verrou et renverse la partie.",
+  "type": "removal",
+  "cartes": [
+   "Hextech Ray",
+   "Noxus Hopeful",
+   "Stupefy",
+   "Smoke Screen",
+   "Void Gate"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "26:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Après le renversement, The Empyrean/Watcher disponible, main adverse vide de réponses.",
+  "coup": "Aurait pu garder de quoi payer plutôt que s'engager à fond (Shen / autre menace non envisagée).",
+  "raison": "Les commentateurs jugent le tapage de runes risqué ; détail peu audible.",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "2nGQ9UWSXUQ",
+  "t": "27:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Il tient un terrain et récupère Sky Splitter devenu jouable.",
+  "coup": "Protège son porteur avec un Tank et ferme avec Sky Splitter.",
+  "raison": "La puissance du dragon rend Sky Splitter gratuit ou presque.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Sky Splitter",
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ }
+]

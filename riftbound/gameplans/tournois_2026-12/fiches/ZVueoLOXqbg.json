@@ -1,0 +1,481 @@
+[
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "01:42",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Rengar commence, Rockfall Path + Hunters' Circle",
+  "coup": "Garder une main à unités Ambush",
+  "raison": "Hunters' Circle réduit de 1 la première unité du tour",
+  "type": "mulligan",
+  "cartes": [
+   "Hunters' Circle",
+   "Rockfall Path"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "03:08",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "0-0",
+  "situation": "Ouverture Nasus",
+  "coup": "Scuttle Crab puis Retreat : de 3 à 6 runes",
+  "raison": "Atteindre vite le palier 8 Might (The Empyrean)",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Retreat",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "04:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Rengar avec Kai'Sa et First Mate",
+  "coup": "Développer sur Hunters' Circle",
+  "raison": "Pression et pioche avant les grosses unités",
+  "type": "pose",
+  "cartes": [
+   "First Mate",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "05:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus a The Empyrean en vue",
+  "coup": "Garder 4 runes (menace Grim Apothecary) plutôt que poser",
+  "raison": "Répondre au tour adverse",
+  "type": "garder_runes",
+  "cartes": [
+   "Grim Apothecary"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "05:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Empyrean posée, Rengar peut utiliser Thrill of the Hunt",
+  "coup": "Montrer/garder Defy pour le Thrill",
+  "raison": "Protège la grosse menace",
+  "type": "reaction",
+  "cartes": [
+   "The Empyrean",
+   "Defy",
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "07:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Scuttle attaqué, Empyrean en jeu",
+  "coup": "Regarder la main avant de décider d'un Retreat",
+  "raison": "Mieux vaut reprendre l'Empyrean (et repiocher 2) que la perdre",
+  "type": "reaction",
+  "cartes": [
+   "Retreat",
+   "Scuttle Crab",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "11:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Kai'Sa en position de reconquérir",
+  "coup": "Tuer une unité plutôt que sauver tout",
+  "raison": "Réduire le double conquer adverse",
+  "type": "defense",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "14:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Combat à Hunters' Circle contre Watcher",
+  "coup": "Doubler Punch First sur la même unité",
+  "raison": "Une seule cible à 8 : étaler l'expose aux malus",
+  "type": "attaque",
+  "cartes": [
+   "Punch First",
+   "Thousand-Tailed Watcher",
+   "Grim Apothecary"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "21:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Watcher + Temporal Breach en main, Rockfall",
+  "coup": "Cacher Temporal Breach sur les deux battlefields",
+  "raison": "À Rockfall le Breach sert d'entrée (bannir et rejouer sur place)",
+  "type": "cache",
+  "cartes": [
+   "Temporal Breach",
+   "Rockfall Path"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "22:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Rengar tient Thrill",
+  "coup": "Attendre pour ne pas être obligé de s'engager",
+  "raison": "Rockfall limite Thrill à une seule case : un seul côté à défendre",
+  "type": "garder_runes",
+  "cartes": [
+   "Thrill of the Hunt"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "24:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Temporal Breach retourné",
+  "coup": "Déclencher le Breach sur la unité Rockfall",
+  "raison": "Rejoue l'unité et ses effets ; Rengar n'a pas de réponse",
+  "type": "attaque",
+  "cartes": [
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "26:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus à 2 Watchers joués",
+  "coup": "Accepter l'échange et tenir",
+  "raison": "La seule issue de Nasus est un 3e Watcher ; inutile de donner de la valeur au Breach",
+  "type": "tenue",
+  "cartes": [
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "28:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Rockfall à nettoyer, petits défenseurs",
+  "coup": "Bellows Breath avec Repeat (+ Stupefy)",
+  "raison": "Balaie plusieurs petites unités",
+  "type": "removal",
+  "cartes": [
+   "Bellows Breath",
+   "Stupefy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "29:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Un seul Defy adverse connu",
+  "coup": "Chercher à faire sortir le Defy avant Thrill",
+  "raison": "Ensuite le Thrill au tour adverse ne peut plus être contré",
+  "type": "leurre",
+  "cartes": [
+   "Defy",
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "32:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Watcher en jeu, Bellows pioché tard",
+  "coup": "Bellows Breath sur la ligne arrière",
+  "raison": "Élimine la dernière présence de Rengar, victoire de la manche",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "33:24",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "0-1",
+  "situation": "Rengar manque son 2 drop",
+  "coup": "Scuttle Crab",
+  "raison": "Aucune petite unité agressive à craindre côté Nasus",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "34:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "0-1",
+  "situation": "Side contre les cartes cachées",
+  "coup": "Noxus Saboteur posé sur un battlefield",
+  "raison": "Les cartes cachées de Nasus (Temporal Breach) ne se retournent plus ici",
+  "type": "sideboard",
+  "cartes": [
+   "Noxus Saboteur",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "35:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Board Rengar fort en Might (Ferrous Forerunner + Kai'Sa)",
+  "coup": "Poser Nasus, Ascended au coût plein",
+  "raison": "Deflect 2 et 2 points par conquer une fois empowered",
+  "type": "pose",
+  "cartes": [
+   "Nasus, Ascended"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "36:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Main adverse visible (Scuttle)",
+  "coup": "Decree of Strength pour recycler un Bellows Breath",
+  "raison": "Retire le balayage qui protège ses battlefields",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Strength",
+   "Bellows Breath",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "39:59",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Balayages adverses possibles",
+  "coup": "Revenir et garder Ferrous Forerunner : deux Mech après sa mort",
+  "raison": "Résiste à un nettoyage",
+  "type": "defense",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "45:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Irresistible Faefolk de Rengar menace de conquérir",
+  "coup": "Decree of Insight (-5) sur la Faefolk",
+  "raison": "Aucun pump ne suffit ; Rengar la sauve pourtant avec Thrill of the Hunt et monte à 4",
+  "type": "removal",
+  "cartes": [
+   "Decree of Insight",
+   "Irresistible Faefolk",
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "47:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Board Rengar développé",
+  "coup": "Thousand-Tailed Watcher accéléré",
+  "raison": "-3 à tout le camp adverse, élimine et tient",
+  "type": "attaque",
+  "cartes": [
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "49:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Saboteur adverse sur le battlefield",
+  "coup": "Passer en gardant des runes plutôt que cacher le Breach",
+  "raison": "Le Saboteur rendrait la carte cachée inutile",
+  "type": "garder_runes",
+  "cartes": [
+   "Noxus Saboteur",
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "51:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "4-4",
+  "situation": "Échange possible 8 contre 8",
+  "coup": "Nidalee en Ambush pour forcer l'échange",
+  "raison": "Nettoie le board ; la manche 1 avait été perdue par mauvais séquencement",
+  "type": "reaction",
+  "cartes": [
+   "Nidalee, Cat Form"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "52:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Rengar",
+  "score": "4-4",
+  "situation": "Board vide, Time Warp mort en main",
+  "coup": "Montrer Time Warp à The Empyrean pour regarder 4 et piocher 2",
+  "raison": "Transforme la carte morte en pioche (Watcher + Discipline)",
+  "type": "tempo",
+  "cartes": [
+   "The Empyrean",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "62:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Bellows adverse en main, Saboteur à 1 Might",
+  "coup": "Elnuk Herd donne +3 au Saboteur",
+  "raison": "Le met hors de portée d'un Bellows seul et garde les cachés bloqués",
+  "type": "defense",
+  "cartes": [
+   "Elnuk Herd",
+   "Noxus Saboteur",
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ZVueoLOXqbg",
+  "t": "65:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Nasus",
+  "score": "prolongation",
+  "situation": "Un decree inconnu chez Nasus, double conquer possible",
+  "coup": "Tout envoyer (pari sur le decree adverse)",
+  "raison": "Prendre le point avant la nullité ; 50/50 entre Focus et Insight",
+  "type": "fin_de_partie",
+  "cartes": [
+   "First Mate"
+  ],
+  "certitude": "basse"
+ }
+]

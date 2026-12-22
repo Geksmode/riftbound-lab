@@ -1,0 +1,458 @@
+[
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:44:16",
+  "manche": 1,
+  "tour": "1-2",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "0-0",
+  "situation": "Irelia a un Poro / Tideturner au battlefield",
+  "coup": "poser Ravenbloom Student",
+  "raison": "force l adversaire à passer par dessus ou à céder : un seul sort suffit à grossir le Student",
+  "type": "pose",
+  "cartes": [
+   "Ravenbloom Student",
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:45:18",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "offre d échange, adversaire joue Stupefy",
+  "coup": "Discipline",
+  "raison": "bat le Stupefy et pioche",
+  "type": "reaction",
+  "cartes": [
+   "Discipline",
+   "Stupefy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:45:39",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus marque rarement 2 points par tour",
+  "coup": "garder un point d avance sans aller vite",
+  "raison": "brûler des runes pour le tempo coûte la main et la suite",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:47:45",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Watcher accéléré + Bellows possibles en face",
+  "coup": "envisager de garder Irelia Fervent ou de la poser en arrière",
+  "raison": "la combinaison tue un champion exposé ; ne pas non plus jouer contre trois cartes",
+  "type": "defense",
+  "cartes": [
+   "Irelia, Fervent",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:49:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus pose une grosse unité chaque tour",
+  "coup": "tenter de grossir Irelia et Charm",
+  "raison": "jugé insuffisant : plusieurs menaces et des Defy",
+  "type": "erreur",
+  "cartes": [
+   "Charm",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:52:05",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia Fervent sans occasion de grandir",
+  "coup": "Time Warp pour la mise à mort",
+  "raison": "contrôle complet",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:52:47",
+  "manche": 2,
+  "tour": "-",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "0-1",
+  "situation": "cartes Irelia à runes de power",
+  "coup": "plan critiqué : Bottes + légende pour un point",
+  "raison": "a pris du tempo en points mais perdu un tour de runes",
+  "type": "erreur",
+  "cartes": [
+   "Boots of Swiftness",
+   "Tideturner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:55:10",
+  "manche": 2,
+  "tour": "3",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Raven Bloom adverse, attaque avec Reckless Innovator",
+  "coup": "Defy sur Stupefy puis sur Back Off",
+  "raison": "obtient la conquête mais dé-rampe de deux runes",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Stupefy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:55:53",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "1-up",
+  "situation": "Nasus devant en unités",
+  "coup": "ne pas empower Nasus tout de suite, garder l option",
+  "raison": "aucune course : la menace suffit",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:56:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Charm + Defy en main",
+  "coup": "marcher sur un battlefield et Charm Irelia, Defy en soutien",
+  "raison": "retire le champion ; Defy couvre",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Defy",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:57:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Charm adverse sur Irelia",
+  "coup": "répondre Defiant Dance / On Guard plutôt que Defy seul",
+  "raison": "Defiant Dance fait grossir Irelia en la choisissant",
+  "type": "reaction",
+  "cartes": [
+   "Defiant Dance",
+   "Defy",
+   "Irelia, Fervent"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:59:04",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Guardian Angel disponible",
+  "coup": "laisser le Guardian Angel sauver l unité, ne pas jouer le 2e Defiant Dance",
+  "raison": "garder les runes vaut plus qu un point",
+  "type": "garder_runes",
+  "cartes": [
+   "Guardian Angel",
+   "Defiant Dance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "1:59:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Guardian Angel encore en main",
+  "coup": "le garder en main jusqu au moment utile",
+  "raison": "évite de le perdre sur un retrait d équipement",
+  "type": "garder_runes",
+  "cartes": [
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "2:02:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Defiant Dance sur Watcher",
+  "coup": "dépenser le 3e Defiant Dance pour préparer Charm",
+  "raison": "pari nécessaire avant de perdre le tempo ; puni",
+  "type": "attaque",
+  "cartes": [
+   "Defiant Dance",
+   "Thousand-Tailed Watcher",
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "2:03:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Charm et Defiant Dance seuls prévus",
+  "coup": "jouer d abord la carte qui pioche (Discipline)",
+  "raison": "la pioche donnait des réponses à 1 énergie : erreur de séquence",
+  "type": "erreur",
+  "cartes": [
+   "Discipline",
+   "Charm",
+   "Defiant Dance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "2:07:03",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Nasus tient des Temporal Breach",
+  "coup": "double Breach sur le champion",
+  "raison": "abandon adverse",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "3:53:12",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "0-0",
+  "situation": "pas de 2-drop, a la Frigid Jewel",
+  "coup": "poser le Jewel, préparer une double conquête au tour 3",
+  "raison": "les Sprites passent avec la puissance du Jewel",
+  "type": "pose",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "3:54:57",
+  "manche": 1,
+  "tour": "3",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "0-2",
+  "situation": "main avec trois Sacrifice",
+  "coup": "forcer une unité au combat puis Sacrifice",
+  "raison": "creuser vers les cartes de fin et ramper",
+  "type": "tempo",
+  "cartes": [
+   "Sacrifice"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "3:58:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Rift Herald pioché",
+  "coup": "sortir Elder Dragon par Sacrifice sur le Rift Herald",
+  "raison": "pas besoin de payer 12",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rift Herald",
+   "Sacrifice",
+   "Elder Dragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:03:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Sprites temporaires en face",
+  "coup": "attendre qu une unité entre puis Sacrifice en réaction",
+  "raison": "Elder frappe les deux battlefields au bon moment",
+  "type": "reaction",
+  "cartes": [
+   "Sacrifice",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:19:01",
+  "manche": 2,
+  "tour": "1-2",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Lillia sans jeu au tour 1",
+  "coup": "Rengar pour manger Lillia",
+  "raison": "le champion adverse ne peut plus être protégé",
+  "type": "removal",
+  "cartes": [
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:25:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "1-?",
+  "situation": "départ lent",
+  "coup": "constat : il faut déjà être à 6",
+  "raison": "le deck agressif perd la course face à Elder",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:30:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Fiora avec ganking, Mordekaiser et Elder à la base",
+  "coup": "faire la navette avec Fiora, garder les gros à la base",
+  "raison": "ne pas exposer les cartes qui gagnent",
+  "type": "tenue",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Elder Dragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:33:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "pas de développement possible",
+  "coup": "variante proposée : attendre (Unchecked Power protégé par Lullaby possible)",
+  "raison": "jouer patient quand l adversaire n a qu une sortie",
+  "type": "tempo",
+  "cartes": [
+   "Riposte",
+   "Unchecked Power",
+   "Lilting Lullaby"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:38:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "une seule sortie : Unchecked Power qui doit passer",
+  "coup": "lancer Unchecked Power sans préparer",
+  "raison": "les sorts d appât laissent à l adversaire des occasions de répondre",
+  "type": "erreur",
+  "cartes": [
+   "Unchecked Power",
+   "Lilting Lullaby"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "52ZJ4Nw0NCU",
+  "t": "4:38:57",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Elder au battlefield",
+  "coup": "oubli de la contrainte d Elder (fatigue)",
+  "raison": "une carte de l adversaire changeait tout le calcul",
+  "type": "erreur",
+  "cartes": [
+   "Elder Dragon",
+   "Lilting Lullaby"
+  ],
+  "certitude": "basse"
+ }
+]

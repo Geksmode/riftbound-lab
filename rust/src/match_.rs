@@ -238,6 +238,68 @@ pub fn sideboard_swap(deck: &Json, out_cards: &[String], in_cards: &[String], ch
     Ok(d)
 }
 
+/// Sideboard de l'IA (2026-12-22, `docs/wiki/pages/match.md`) : (sorties, entrées) contre un deck de référence `adv` de la
+/// légende adverse. L'IA connaît la légende et la liste habituelle, comme un joueur qui a vu la manche 1 ; jamais la
+/// liste exacte. Lecture des textes de cartes : une carte qui vise un domaine (« enemy Fury ») sert ou est morte ; une
+/// carte qui tue un équipement vaut selon le nombre d'équipements ; un contre selon les sorts qu'il prend. Les cartes
+/// mortes du Main Deck sortent d'abord, puis des sorts en un ou deux exemplaires. `cles` : cartes jamais sorties.
+pub fn sideboard_ia(deck: &Json, adv: &Json, cles: &[&str]) -> (Vec<String>, Vec<String>) {
+    use crate::spec::spec;
+    const DOM: [&str; 6] = ["Body", "Calm", "Chaos", "Fury", "Mind", "Order"];
+    let am = strs(adv.g("main"));
+    let ar = strs(adv.g("runes"));
+    let dom_adv: Vec<&str> = DOM.iter().copied().filter(|d| ar.iter().any(|r| r.starts_with(d))).collect();
+    let n = |f: &dyn Fn(&str) -> bool| am.iter().filter(|c| f(c)).count();
+    let gears = n(&|c| spec(c).type_ == "Gear");
+    let gros = n(&|c| spec(c).type_ == "Spell" && spec(c).p >= 2);
+    let vises = n(&|c| spec(c).type_ == "Spell" && spec(c).text.to_lowercase().contains("unit"));
+    let val = |c: &str| -> f64 {
+        let t = spec(c).text.to_lowercase();
+        let vise: Vec<&&str> = DOM.iter().filter(|d| t.contains(&format!("enemy {}", d.to_lowercase()))).collect();
+        if !vise.is_empty() {
+            return if vise.iter().any(|d| dom_adv.contains(d)) { 3.0 } else { -5.0 };
+        }
+        if c == "Decree of Strength" {
+            return if dom_adv.contains(&"Mind") { 3.0 } else { -5.0 };
+        }
+        if t.contains("kill a gear") || t.contains("kill all gear") || t.contains("choose an enemy gear") {
+            return if gears >= 6 { 2.5 } else if gears >= 4 { 1.0 } else if t.contains("may kill a gear") { 0.0 } else { -3.0 };
+        }
+        if t.contains("counter a spell with power cost 2") {
+            return if gros >= 3 { 2.2 } else { -3.0 };
+        }
+        if t.contains("counter an enemy spell or ability that chooses") {
+            return if vises >= 10 { 1.0 } else { 0.0 };
+        }
+        0.0
+    };
+    let main = strs(deck.g("main"));
+    let ex = |c: &str| main.iter().filter(|x| x.as_str() == c).count();
+    let mut entrees: Vec<(f64, String)> = strs(deck.g("sideboard")).into_iter().map(|c| (val(&c), c)).filter(|x| x.0 >= 1.0).collect();
+    entrees.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap().then(a.1.cmp(&b.1)));
+    let mut sorties: Vec<(f64, String)> = main
+        .iter()
+        .filter(|c| !cles.contains(&c.as_str()))
+        .filter_map(|c| {
+            let v = val(c);
+            // carte sans effet particulier : seulement un sort ou un équipement en un ou deux exemplaires
+            let souple = spec(c).type_ != "Unit" && ex(c) <= 2;
+            (v < 0.0 || v == 0.0 && souple).then(|| (v + if v == 0.0 { 0.1 * ex(c) as f64 } else { 0.0 }, c.clone()))
+        })
+        .collect();
+    sorties.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap().then(a.1.cmp(&b.1)));
+    let (mut o, mut i) = (vec![], vec![]);
+    for ((vi, ci), (vo, co)) in entrees.into_iter().zip(sorties) {
+        // une carte morte se remplace par tout ce qui sert ; une carte correcte, seulement par une carte forte
+        if i.len() >= 5 || vi - vo < 2.0 {
+            break;
+        }
+        i.push(ci);
+        o.push(co);
+    }
+    (o, i)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

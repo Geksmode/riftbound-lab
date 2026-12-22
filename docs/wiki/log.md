@@ -530,3 +530,9 @@ L'IA est le seul adversaire de l'utilisateur ; plan en 6 étapes validé, mini-M
 
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
+
+## [2026-12-21] decision | Niveau 8 sans simulation ; réglage `lutte` à l'essai
+56,2 % ± 1,4 contre l'ancien niveau 8 (400 paires `meta`), adopté par l'utilisateur. `lutte` départage les coups quand toutes les suites perdent (l'IA passait ses tours) : éteint, mesures en cours. Voir `pages/plan-tournoi.md`, `pages/entrainement-tournoi.md`. (Claude, session locale)
+
+## [2026-12-22] resultat | Règles des matchs de pros dans le niveau 8 ; mini-Maia écarté
+38 vidéos d'après ban relevées, 6 idées codées, mesurées une par une ; retenues : tour adverse simulé et borné, fin de tour prudente, attaquer avant le sort, garder son contre (deux tests de non-infériorité gardés). Préférences humaines (`h_humain`) : 46,5 % ± 1,3, éteintes. L'IA sideboarde ; 10 decks adverses renouvelés. Voir `pages/nuit-2026-12-22.md`, `pages/mini-maia.md`. (Claude, session locale)

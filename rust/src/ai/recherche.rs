@@ -66,6 +66,10 @@ pub struct SearchAgent {
     pub sh_extra: f64,
     /// mode "turn" : ((tour, joueur), coups restants de la suite choisie)
     pub tplan: Option<((i64, usize), Vec<Value>)>,
+    /// cfg `h_ordre` : sorts de combat retenus pour le showdown que l'on vient d'ouvrir (tour, coup)
+    pub retenus: Vec<(i64, Value)>,
+    /// cfg `h_replan` : ce que l'on savait en choisissant la suite (`vu`)
+    pub tvu: (std::collections::BTreeSet<u32>, usize),
     /// PlanAgent : plan du joueur (None : SearchAgent simple)
     pub plan: Option<Arc<dyn Plan>>,
     /// PlanAgent : plan prêté à l'adversaire dans les simulations
@@ -82,6 +86,14 @@ pub struct SearchAgent {
 
 /// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
 pub type Picked = (Value, f64, Vec<(f64, Value)>);
+
+/// Borne de `h_mix`, en points de note (un peu moins de 6 points de partie).
+const H_MIX_BORNE: f64 = 40.0;
+
+/// Uids de sa main et nombre de cartes de la main adverse.
+fn vu(g: &Game, me: usize) -> (std::collections::BTreeSet<u32>, usize) {
+    (g.p[me].hand.iter().map(|&c| g.o(c).uid).collect(), g.p[1 - me].hand.len())
+}
 
 /// Nœud du faisceau de `turn_search`.
 pub(super) struct Node {
@@ -132,6 +144,8 @@ impl SearchAgent {
             ev,
             sh_extra: o.sh_extra.unwrap_or(cf.sh_extra),
             tplan: None,
+            retenus: vec![],
+            tvu: Default::default(),
             plan: None,
             opp_plan: None,
             wrng: PyRandom::new(seed * 31 + 7),
@@ -237,7 +251,18 @@ impl SearchAgent {
 
     /// `value(c, me)` (PlanAgent : plus `plan.shape`)
     pub fn value(&self, c: &mut Game, me: usize) -> Res<f64> {
-        let v = evaluate_res(c, me, self.ev.as_ref())?;
+        let mut v = evaluate_res(c, me, self.ev.as_ref())?;
+        // cfg `lutte` = x (2026-12-21, BO3 de l'utilisateur) : une défaite prévue vaut -10000 + 25 par tour gagné, la même
+        // note pour tous les coups qui perdent au même tour ; « finir son tour », premier de la liste, était alors choisi
+        // (3 tours vides, dont un à 1-5 avec 12 runes et 11 cartes). On départage par la position au moment de la défaite.
+        // Bornes ±300 et x = 0,04 : écart de 24 au plus, donc jamais plus qu'un tour gagné (25) ni qu'une partie gagnée.
+        let lutte = self.cfg.num("lutte", 0.0);
+        if lutte != 0.0 && c.winner == Some(1 - me as i64) {
+            let w = c.winner.take();
+            let pos = evaluate_res(c, me, self.ev.as_ref());
+            c.winner = w;
+            v += lutte * pos?.clamp(-300.0, 300.0);
+        }
         match &self.plan {
             Some(p) => Ok(v + p.shape(c, me)?),
             None => Ok(v),
@@ -473,6 +498,7 @@ impl SearchAgent {
         set_counters(g, n0);
         let (seq, v, scored) = r?;
         self.tplan = Some(((g.turn_no, me), seq[1..].to_vec()));
+        self.tvu = vu(g, me);
         Ok((seq[0].clone(), v, scored))
     }
 
@@ -525,6 +551,12 @@ impl SearchAgent {
         // replays ; 0,49 ± 0,09 sur 8 replays neufs), le niveau 8 0,22 ± 0,02 : avec `on_bf` = -4,6 (Texel), une
         // seconde unité sur un battlefield déjà tenu ne rapporte rien à l'évaluation.
         let w_renfort = self.cfg.num("renfort", 0.0);
+        let w_menace = self.cfg.num("h_menace", 0.0); // `vod::menace`
+        let h_mix = self.cfg.num("h_mix", 0.0);
+        let w_cle = self.cfg.num("h_cle", 0.0); // `vod::cles_exposees`
+        let pioche = if self.cfg.truthy("h_replan", false) { 0.5 } else { 0.0 };
+        let w_humain = self.cfg.num("h_humain", 0.0); // préférences des humains : `ai::humain`
+        let (pts0, adv0) = (g.p[me].points, g.units(Some(1 - me), None).len());
         let end = tup(&["end"]);
         let value = |s: &SearchAgent, st: &Game, a: &Value| -> Res<f64> {
             let mut bonus = if *a == end && w_open != 0.0 && (open_ctx == 0 || held_and_threatened(st, me, open_ctx)) {
@@ -538,11 +570,28 @@ impl SearchAgent {
             }
             let mut c = st.clone_game();
             set_ags(&mut c);
+            if *a == end && w_cle != 0.0 {
+                bonus -= w_cle * crate::vod::cles_exposees(&mut c, me)? as f64;
+            }
+            if *a == end && w_humain != 0.0 {
+                bonus += w_humain * humain::score(&mut c, me, pts0, adv0)?;
+            }
             c.apply(a);
             if kind_of(a) != "end" {
                 settle(&mut c)?;
             }
             rollout_policy(&mut c, s.horizon, 600, Some(&s.cfg));
+            if h_mix != 0.0 && s.horizon == 0 && c.winner.is_none() {
+                // cfg `h_mix` = m : m fois la note après le tour adverse simulé, bornée à ±H_MIX_BORNE autour de la note de fin de
+                // tour : la simulation avertit (défaite, contre-attaque) sans imposer ses erreurs
+                let v0 = s.value(&mut c, me)?;
+                rollout_policy(&mut c, 2, 600, Some(&s.cfg));
+                let v2 = s.value(&mut c, me)?.clamp(v0 - H_MIX_BORNE, v0 + H_MIX_BORNE);
+                return Ok((1.0 - h_mix) * v0 + h_mix * v2 + bonus);
+            }
+            if w_menace != 0.0 && s.horizon == 0 && crate::vod::menace(&mut c, me)? {
+                bonus -= w_menace;
+            }
             Ok(s.value(&mut c, me)? + bonus)
         };
         let advance = |st: &Game, a: &Value| -> Res<(Game, Option<Decision>)> {
@@ -567,7 +616,10 @@ impl SearchAgent {
                     acts.truncate(self.max_cands);
                 }
                 for a in acts {
-                    let pri = nd.pri + self.prior_of(&mut nd.states[0], me, &a)?;
+                    let mut pri = nd.pri + self.prior_of(&mut nd.states[0], me, &a)?;
+                    if pioche != 0.0 && crate::vod::fait_piocher(&nd.states[0], &a) {
+                        pri += pioche - 0.1 * lvl as f64; // piocher d'abord : la suite est recalculée avec la carte (`h_replan`)
+                    }
                     let mut vals = Vec::with_capacity(nd.states.len());
                     for st in &nd.states {
                         vals.push(value(self, st, &a)?);
@@ -759,10 +811,19 @@ impl SearchAgent {
             }
         }
         if self.search == "turn" && d.kind == "main" && !self.cfg.truthy("turn_replan", false) {
+            // cfg `h_replan` (2026-12-22, 9 matchs de pros) : une carte piochée ou une réaction adverse depuis le plan : on
+            // cherche à nouveau
+            if self.cfg.truthy("h_replan", false) && self.tplan.as_ref().is_some_and(|t| t.0 == (g.turn_no, me)) {
+                let v = vu(g, me);
+                if v.0.iter().any(|u| !self.tvu.0.contains(u)) || v.1 < self.tvu.1 {
+                    self.tplan = None;
+                }
+            }
             // on suit la suite choisie tant que son prochain coup est légal
             if let Some(tp) = self.tplan.as_mut() {
                 if tp.0 == (g.turn_no, me) && !tp.1.is_empty() && opts.contains(&tp.1[0]) {
-                    return Ok(tp.1.remove(0));
+                    let a = tp.1.remove(0);
+                    return Ok(self.ordre(g, me, a, all));
                 }
             }
         }
@@ -777,6 +838,11 @@ impl SearchAgent {
             o2.extend(self.rng.sample(&opts[1..], self.max_cands - 1));
             opts = o2;
         }
+        if d.kind != "main" {
+            if let Some(a) = self.retenu(g, me, all) {
+                return Ok(a);
+            }
+        }
         if self.cfg.truthy("react_n", false) && d.kind != "main" {
             // « Très fort » (2026-10-27) : budget réduit (react_n tirages) pour les décisions autres que « main »
             let n0 = self.samples;
@@ -786,7 +852,52 @@ impl SearchAgent {
             return r;
         }
         let p = self.pick(g, d, &opts)?;
-        self.tie_break(g, d, &opts, p)
+        let a = self.tie_break(g, d, &opts, p)?;
+        Ok(if d.kind == "main" { self.ordre(g, me, a, all) } else { a })
+    }
+
+    /// cfg `h_ordre` (2026-12-22, marques « mauvais moment » de l'utilisateur) : la suite choisie joue un sort de combat
+    /// puis envoie des unités au battlefield concerné ; un humain attaque d'abord et joue le sort pendant le showdown, une
+    /// fois l'adversaire engagé. Renvoie le déplacement et retient le sort (`retenu` le joue au showdown).
+    fn ordre(&mut self, g: &Game, me: usize, a: Value, opts: &[Value]) -> Value {
+        if !self.cfg.truthy("h_ordre", false) || g.sd.is_some() || !g.chain.is_empty() || !crate::vod::est_sort_de_combat(g, &a) {
+            return a;
+        }
+        let Some(tp) = self.tplan.as_mut().filter(|t| t.0 == (g.turn_no, me)) else { return a };
+        // le sort attend si un déplacement prévu plus loin dans la suite mène au combat qu'il sert ; en attendant, la suite
+        // continue avec son prochain coup (unités posées avant l'attaque comprises)
+        if !tp.1.iter().any(|mv| kind_of(mv) == "move" && crate::vod::sert_a_l_attaque(g, &a, mv)) {
+            return a;
+        }
+        let Some(j) = tp.1.iter().position(|x| !crate::vod::est_sort_de_combat(g, x)) else { return a };
+        if !opts.contains(&tp.1[j]) {
+            return a;
+        }
+        let suite = tp.1.remove(j);
+        let avant: Vec<Value> = tp.1.drain(..j).collect();
+        self.retenus.retain(|x| x.0 == g.turn_no);
+        self.retenus.push((g.turn_no, a));
+        self.retenus.extend(avant.into_iter().map(|x| (g.turn_no, x)));
+        suite
+    }
+
+    /// Sort retenu par `ordre` : joué au showdown ouvert par `me`, quand la chaîne est vide, si sa cible y est encore et
+    /// qu'il reste un défenseur ; sinon il est gardé en main.
+    fn retenu(&mut self, g: &Game, me: usize, opts: &[Value]) -> Option<Value> {
+        if self.retenus.is_empty() || g.tp != me || !g.chain.is_empty() {
+            return None;
+        }
+        g.sd.as_ref()?;
+        self.retenus.retain(|x| x.0 == g.turn_no);
+        while !self.retenus.is_empty() {
+            let a = self.retenus.remove(0).1;
+            if let Some(o) = opts.iter().find(|o| crate::vod::meme_carte_et_cibles(o, &a)) {
+                if crate::vod::utile_au_showdown(g, me, o) {
+                    return Some(o.clone());
+                }
+            }
+        }
+        None
     }
 }
 

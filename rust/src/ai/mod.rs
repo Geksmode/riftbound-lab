@@ -13,6 +13,7 @@
 // Découpé le 2026-12-18 (déplacement pur, étape 5 de docs/wiki/pages/architecture.md) : réglages et outils ici,
 // le reste dans les sous-modules ; tous les chemins `crate::ai::X` restent valides.
 mod eval;
+pub mod humain;
 mod heur;
 mod recherche;
 mod niveaux;

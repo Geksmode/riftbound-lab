@@ -1,0 +1,52 @@
+# legend: Nasus, Curator of the Sands
+# player: 2AM AlyGu_25
+# event: Rift Atlas Convergence V
+# date: 2026-12-06
+# placement: 3
+# players: 269
+# record: 7-1-1
+# url: https://riftwatch.gg/decks/convergence-v-2026-12-06-3/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Nasus, Curator of the Sands
+[champion]
+1 Nasus, Ascended
+[main]
+2 Lonely Poro
+3 Ravenbloom Student
+3 Scuttle Crab
+1 Tasty Faefolk
+3 Thousand-Tailed Watcher
+3 The Empyrean
+2 Bellows Breath
+1 Charm
+3 Defy
+1 En Garde
+1 Life from Stone
+3 Stupefy
+1 Twilight Shroud
+3 Discipline
+2 Temporal Breach
+2 Back Off
+3 Find Your Center
+1 Consult the Past
+1 Time Warp
+[runes]
+6 Calm Rune
+6 Mind Rune
+[battlefields]
+1 Rockfall Path
+1 Sigil of the Storm
+1 Targon's Peak
+[sideboard]
+1 Bellows Breath
+1 Charm
+1 Decree of Focus
+1 Decree of Insight
+1 Hush
+1 Twilight Shroud
+2 Tomb-Raider Barbara
+1 Unchecked Power
+1 Vilemaw

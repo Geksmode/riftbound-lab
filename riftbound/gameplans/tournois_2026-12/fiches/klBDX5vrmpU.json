@@ -1,0 +1,501 @@
+[
+ {
+  "video": "klBDX5vrmpU",
+  "t": "2:45",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "0-0",
+  "situation": "Akali commence",
+  "coup": "Poser Lonely Poro au premier tour",
+  "raison": "Unité à 2 pour 2 énergie ; elle pioche si elle meurt seule",
+  "type": "tempo",
+  "cartes": [
+   "Lonely Poro"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "6:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Akali garde deux Defy en main contre Seraphine",
+  "coup": "Protéger Akali avec les Defy au lieu de les jouer sur les premiers sorts",
+  "raison": "Akali est une des vraies conditions de victoire : elle tue les petites unités et entre et sort librement",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "7:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "3-0",
+  "situation": "Falling Star en main, Heimerdinger adverse sur le board",
+  "coup": "Jouer Falling Star pour retirer la menace",
+  "raison": "Akali passe devant aux points ; la réserve : Akali reste coincée sans Shuriken Flip",
+  "type": "removal",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "7:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "3-0",
+  "situation": "Akali bloquée à Vilemaw's Lair (pas de retour base), Shuriken Flip en main, deflect à payer côté adverse",
+  "coup": "Garder Shuriken Flip pour le moment où Void Gate compte",
+  "raison": "Le commentateur aurait préféré prendre tout de suite le 4e point et rentrer : sans retraite, Akali seule ne peut être relayée",
+  "type": "tempo",
+  "cartes": [
+   "Shuriken Flip",
+   "Vilemaw's Lair",
+   "Void Gate"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "13:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Seraphine peu défendue, Akali à 5 points",
+  "coup": "Shuriken Flip pour préparer un létal à deux points (Lonely Poro)",
+  "raison": "Met Seraphine dans l’obligation de tenir à chaque tour",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Shuriken Flip",
+   "Lonely Poro"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "14:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Seraphine",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Unité à Disarm (attaque seulement) utilisée en défense",
+  "coup": "(Commentaire) Ne pas compter Disarm en défense",
+  "raison": "Le texte ne s’applique qu’à l’attaque",
+  "type": "defense",
+  "cartes": [
+   "Seraphine, Inspiring"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "16:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Seraphine",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "B.F. Sword à attacher, Akali adverse avec légende",
+  "coup": "Mettre l’équipement sur un gros corps plutôt que sur une petite unité",
+  "raison": "Sur une petite unité, le tir d’Akali plus le retour par la légende suffit à la retirer",
+  "type": "pose",
+  "cartes": [
+   "B.F. Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "17:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Cartes cachées adverses et Weeping/Wages of Pain possibles, deux Defy en main",
+  "coup": "Avancer malgré les cartes cachées en comptant sur les Defy",
+  "raison": "Aucun sort caché n’a besoin de résoudre",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Wages of Pain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "19:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Létal calculé par les commentateurs (Long Sword + 2 Discipline + Shuriken Flip)",
+  "coup": "Perfect Execution seule pour monter Akali, sans poser Long Sword",
+  "raison": "Erreur relevée : avec Long Sword (rattachable ensuite à Poro) le double conquer passait ; il a manqué un point après la perte de Guardian Angel",
+  "type": "erreur",
+  "cartes": [
+   "Perfect Execution",
+   "Long Sword",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "21:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Akali doit nettoyer deux battlefields avec peu de runes",
+  "coup": "(Critique) Poser Long Sword avant le combat pour pouvoir l’équiper ensuite sur Poro",
+  "raison": "Compter les runes du deuxième déplacement (Flow de Shuriken Flip) avant de dépenser",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Long Sword",
+   "Shuriken Flip"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "24:55",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Seraphine garde Singularity, Akali a Jhin et Poro",
+  "coup": "Ne poser que Lonely Poro, garder Jhin en main",
+  "raison": "Singularity (6 dégâts sur deux unités) balaie un arrière trop rempli (lecture des commentateurs ; Singularity nettoie quand même l’arrière)",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Lonely Poro",
+   "Singularity"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "27:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Fin de manche 1, Kai’Sa en main",
+  "coup": "(Critique) Jouer Kai’Sa accélérée au dernier tour",
+  "raison": "Les commentateurs pensent que les runes suffisaient",
+  "type": "erreur",
+  "cartes": [
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "28:26",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "0-0",
+  "situation": "Manche 2",
+  "coup": "Scuttle Crab tour 1",
+  "raison": "Bon départ ; Brittle Steel rentré du side contre les gears",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Brittle Steel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "30:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Seraphine",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Jhin adverse, Seraphine voudrait l’attaquer en nombre ; Against the Odds côté Akali",
+  "coup": "(Commentaire) Against the Odds punit les attaques en essaim",
+  "raison": "+2 par unité adverse présente",
+  "type": "reaction",
+  "cartes": [
+   "Against the Odds"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "31:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Jhin posé sur un battlefield à -2 en défense isolée, 1 énergie",
+  "coup": "Prendre le battlefield avec Jhin seul",
+  "raison": "Risqué si Singularity ; il a joué autour juste le temps d’un tour",
+  "type": "pose",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "35:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Seraphine sans Singularity, Akali a Jhin, Akali et Falling Star",
+  "coup": "Occuper les deux battlefields puis Falling Star sur Seraphine et une recrue",
+  "raison": "Falling Star retire deux cibles pour peu de runes",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Jhin, Murderous Artist",
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "36:43",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Jhin peut rentrer par la légende avant Falling Star",
+  "coup": "Ne pas rentrer : garder la conquête de Zaun Warrens",
+  "raison": "La conquête apporte la défausse-pioche, qui a donné Hush",
+  "type": "tenue",
+  "cartes": [
+   "Zaun Warrens",
+   "Hush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "37:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Hush pioché, adversaire avec Singularity",
+  "coup": "(Avis commentateur) Toujours laisser 3 runes pour Hush",
+  "raison": "Hush contre les sorts à 2 pips ou plus : la Singularity ne passe plus",
+  "type": "garder_runes",
+  "cartes": [
+   "Hush",
+   "Singularity"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "40:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Heimerdinger seul sur un battlefield à -2 en défense isolée",
+  "coup": "Tirer l’unité seule et faire ganker Jhin dessus",
+  "raison": "La pénalité de défense seule permet à Jhin de tuer une grosse unité, quitte à donner un point ailleurs",
+  "type": "attaque",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "41:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Seraphine joue Encore, Akali a Defy + Hush",
+  "coup": "Défendre immédiatement avec Defy sur Encore",
+  "raison": "Ne laisser aucun outil quand Seraphine manque de runes ; décisif",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Encore"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "41:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Déplacement de Jhin",
+  "coup": "(Commentaire) Erreur : il n’a pas gardé l’énergie et la rune flottantes de Jhin",
+  "raison": "Jhin produit 1 énergie et 1 rune quand il bouge : les dépenser",
+  "type": "erreur",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "43:54",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Seraphine",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Akali peut tirer des recrues isolées",
+  "coup": "Poser les petites unités sur Trifarian War Camp",
+  "raison": "+1 might : Akali ne peut plus tuer la recrue en entrant puis conquérir",
+  "type": "defense",
+  "cartes": [
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "46:58",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Seraphine",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Menace sur War Camp",
+  "coup": "Cacher une carte sur War Camp pour simuler Keeper of Masks",
+  "raison": "Un bluff de 6 might fait hésiter Irelia à entrer",
+  "type": "leurre",
+  "cartes": [
+   "Trifarian War Camp",
+   "Keeper of Masks"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "48:03",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Recrue sur un battlefield, Irelia et Discipline en main",
+  "coup": "Defy, puis légende pour replacer sur Abandoned Hall et y défendre gros",
+  "raison": "Sur Abandoned Hall chaque sort donne +1 à l’unité : Discipline vaut +5 sur Irelia",
+  "type": "defense",
+  "cartes": [
+   "Defy",
+   "Discipline",
+   "Abandoned Hall",
+   "Irelia, Fervent"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "50:49",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Seraphine a 8 unités à l’arrière, Falling Star et Forerunner en main",
+  "coup": "Poser Ferrous Forerunner (side) et Falling Star sur Seraphine",
+  "raison": "Deux corps de 6 puis 2 mechs : très dur à passer pour un essaim",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "58:23",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Irelia tient Abandoned Hall",
+  "coup": "Rester dessus et laisser les holds monter à 8",
+  "raison": "Un hold installé gagne sans bouger",
+  "type": "tenue",
+  "cartes": [
+   "Irelia, Fervent",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "59:24",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Encore adverse qui cible une unité d’Akali",
+  "coup": "(Avis commentateur) Garder Not So Fast pour le sort qui cible",
+  "raison": "Encore contré, War Camp ne peut plus être pris",
+  "type": "reaction",
+  "cartes": [
+   "Not So Fast",
+   "Encore"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "klBDX5vrmpU",
+  "t": "61:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Seraphine",
+  "score": "?",
+  "situation": "Discipline jouée sur une unité adverse (Dredger) déplacée",
+  "coup": "(Critique) Discipline gaspillée ; la légende sert à rentrer Irelia",
+  "raison": "L’unité perd le bonus de War Camp et meurt avant le combat : vérifier les dégâts marqués",
+  "type": "erreur",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "basse"
+ }
+]

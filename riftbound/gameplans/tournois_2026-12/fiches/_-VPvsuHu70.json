@@ -1,0 +1,409 @@
+[
+ {
+  "video": "_-VPvsuHu70",
+  "t": "0:21",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus commence avec Ravenbloom Student.",
+  "coup": "Irresistible Faefolk puis Pillaged Armory pour le buffer tout de suite.",
+  "raison": "Buff dès le tour 1, qui alimente le moteur de Sett.",
+  "type": "tempo",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Pillaged Armory",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "1:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Packed Amphitheater en jeu avec l'Armory.",
+  "coup": "Entre avec Rengar, renforcé par le terrain.",
+  "raison": "Nasus aurait besoin de deux Discipline pour l'arrêter.",
+  "type": "attaque",
+  "cartes": [
+   "Packed Amphitheater"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "1:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett occupe le terrain de l'Armory.",
+  "coup": "Back Off sur Rengar pour l'empêcher de marquer.",
+  "raison": "Force Sett à choisir entre sauver l'Armory et concéder.",
+  "type": "tempo",
+  "cartes": [
+   "Back Off",
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "3:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sett craint un En Garde de Nasus sur le combat.",
+  "coup": "Tire le Ravenbloom Student vers Rockfall Path avec Faefolk au lieu de combattre sur place.",
+  "raison": "Joue autour du trick et garde l'Armory, jugée la pièce clé.",
+  "type": "defense",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Ravenbloom Student",
+   "Rockfall Path",
+   "En Garde"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "5:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sabotage montre la main de Nasus, avec Bellows Breath.",
+  "coup": "Sabotage (carte recyclée non montrée clairement), puis Sett avance vers l'Amphitheater.",
+  "raison": "Le commentateur conseillait Bellows Breath, mais dit ensuite ce sort encore actif.",
+  "type": "removal",
+  "cartes": [
+   "Sabotage",
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "6:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "7-?",
+  "situation": "Sett à 7 points, unités buffées ; l'Armory a donné environ quatre buffs.",
+  "coup": "Passe avec un probable Punch First.",
+  "raison": "Nasus doit nettoyer les deux terrains.",
+  "type": "garder_runes",
+  "cartes": [
+   "Pillaged Armory",
+   "Punch First"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "8:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus pose Thousand-Tailed Watcher.",
+  "coup": "Répond par Punch First (might 10).",
+  "raison": "Le trick gardé ferme la manche malgré le -3.",
+  "type": "reaction",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "9:57",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Nasus a Ruined Monastery.",
+  "coup": "Utilise le terrain pour accélérer ses runes et patiente.",
+  "raison": "Nasus veut atteindre vite ses grosses unités.",
+  "type": "tempo",
+  "cartes": [
+   "Ruined Monastery"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "10:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett n'a pas pris d'avance au score ni tué les premières unités.",
+  "coup": "Poro et Faefolk restent sur la table pour les pioches à la mort.",
+  "raison": "Lonely Poro et Tasty Faefolk paient même en mourant.",
+  "type": "pose",
+  "cartes": [
+   "Lonely Poro",
+   "Tasty Faefolk"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "13:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus garde une grosse carte Mind (nom non identifié).",
+  "coup": "Decree of Strength : voit la main et recycle cette carte Mind.",
+  "raison": "Retire le balayage avant qu'il n'arrive.",
+  "type": "removal",
+  "cartes": [
+   "Decree of Strength"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "14:00",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett n'a qu'une unité, peu d'énergie (6).",
+  "coup": "Watcher sur Sett avec Discipline en main.",
+  "raison": "Au-delà de 8-10 de might, peu de decks suivent.",
+  "type": "attaque",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "15:01",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Commentaire sur la dépendance de Nasus.",
+  "coup": "Chercher Thousand-Tailed Watcher au mulligan.",
+  "raison": "Selon le commentateur, sans lui les parties de Nasus sont tout autres.",
+  "type": "mulligan",
+  "cartes": [
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "18:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus à 7 points avec une unité 8 de might ; Sett a Sabotage.",
+  "coup": "Prendre Stupefy, seule vraie interaction de la main adverse.",
+  "raison": "Enlever le seul moyen de gagner un combat ; la manche est quand même perdue.",
+  "type": "removal",
+  "cartes": [
+   "Sabotage",
+   "Stupefy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "19:29",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sett commence sans 2-drop.",
+  "coup": "(Malchance) aucune pose à 2.",
+  "raison": "En premier, l'absence de 2-drop se paie cher.",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "22:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Back Off adverse attendu sur la conquête.",
+  "coup": "Garde Rengar en réaction pour récupérer le point.",
+  "raison": "Rengar en Reaction répond au repousse.",
+  "type": "reaction",
+  "cartes": [
+   "Back Off"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "22:30",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Aucune unité buffée.",
+  "coup": "(Constat) la légende de Sett est inutile.",
+  "raison": "Maintenir des buffs avant d'engager.",
+  "type": "erreur",
+  "cartes": [
+   "Sett, The Boss"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "23:13",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus n'a rien joué à son tour 3.",
+  "coup": "Kinkou Initiate après les autres unités, pour piocher.",
+  "raison": "Une unité 3 pour 3 punit le tour vide.",
+  "type": "tempo",
+  "cartes": [
+   "Kinkou Initiate",
+   "Irresistible Faefolk"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "24:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Plateau large avec deux buffs d'Armory.",
+  "coup": "Développe et garde peu de runes.",
+  "raison": "Plateau établi : la légende de Sett coûte peu à alimenter.",
+  "type": "pose",
+  "cartes": [
+   "Pillaged Armory",
+   "Sett, The Boss"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "25:35",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett joue Punch First ; Nasus a Hush.",
+  "coup": "Garder Hush pour les sorts à 2 power.",
+  "raison": "Coût élevé mais il faut le respecter dès 1 énergie adverse ouverte.",
+  "type": "garder_runes",
+  "cartes": [
+   "Hush",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "26:57",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Kayle en base.",
+  "coup": "Showstopper sur Kayle pour l'envoyer au combat.",
+  "raison": "Buff + déplacement ; Kayle empowered a Deflect 3 et Ganking.",
+  "type": "attaque",
+  "cartes": [
+   "Showstopper",
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "27:37",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Combat décisif avec pompe de Sett.",
+  "coup": "Hush contre la pompe.",
+  "raison": "Gagne le combat mais épuise la seule réponse.",
+  "type": "reaction",
+  "cartes": [
+   "Hush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "28:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Échange possible avec Fiora pour sauver l'Armory.",
+  "coup": "Refuse et laisse mourir l'Armory.",
+  "raison": "Perdre Fiora et une rune coûte plus qu'un gear à 1.",
+  "type": "tenue",
+  "cartes": [
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "_-VPvsuHu70",
+  "t": "30:20",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus à 2 runes ouvertes.",
+  "coup": "Kayle sur le Watcher et le Faefolk pour tirer une unité vers l'autre terrain.",
+  "raison": "Ligne qui joue autour de Discipline et conclut.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Kayle, Justified",
+   "Irresistible Faefolk",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ }
+]

@@ -15,12 +15,14 @@ annie_prismaticism_rq-hartford_7th: A VERIFIER cartes bannies aujourd'hui: ['Sta
 annie_syn_aserty-invitational_50th: OK 
 azir_mice-squirtle_rq-la_3rd: OK 
 azir_patrizio-spadoni_budapest-showdown_34th: OK 
+azir_pvh_runes-rift-9k_1st: OK 
 azir_zefran-castillo_otv-5k_1st: OK 
 darius_anonyme_riftatlas-communaute: OK 
 darius_mice-diamondhat_rq-utrecht_6th: A VERIFIER cartes bannies aujourd'hui: ['Baited Hook', "Emperor's Dais", "The Arena's Greatest"] (liste antérieure au ban)
 diana_asc-nalkpas_rq-los-angeles_22nd: OK 
 diana_david-penaloza_ldxp-sacramento-challenge_3rd: OK 
 diana_matteo-scian_budapest-showdown_16th: OK 
+diana_romani_sao-paulo-showdown_1st: OK 
 draven_dynamic_rq-utrecht_51st: A VERIFIER cartes bannies aujourd'hui: ['Stacked Deck', 'Brynhir Thundersong'] (liste antérieure au ban)
 draven_pogofz_budapest-showdown_20th: OK 
 draven_sean-barmapov_ccs-sunday5_14th: OK 
@@ -35,6 +37,7 @@ ezreal_bradykin_rq-hartford_3rd: A VERIFIER cartes bannies aujourd'hui: ['Stacke
 ezreal_mateusz-gadzina_budapest-showdown_51st: OK 
 fiora_diego_otv-5k_9th: OK 
 fiora_fr0zen_rq-singapore_8th: A VERIFIER cartes bannies aujourd'hui: ['Dazzling Aurora'] (liste antérieure au ban)
+fiora_jouwwi_convergence-v_1st: OK 
 garen_duality_rq-sydney_288th: A VERIFIER cartes bannies aujourd'hui: ['Dazzling Aurora', "Aspirant's Climb"] (liste antérieure au ban)
 garen_sayonara-ame_aserty-invitational_35th: OK 
 irelia_david-garza_otv-5k_3rd: OK 
@@ -58,7 +61,9 @@ jinx_htpiper151_rq-sydney_86th: A VERIFIER cartes bannies aujourd'hui: ['Stacked
 jinx_koko_aserty-invitational_5th: OK 
 kaisa_cc-jey_budapest-showdown_8th: OK 
 kaisa_kamryn-luppino-copeland_mfg-2k_5th: OK 
+kaisa_nbc-prohell_convergence-v_4th: OK 
 kaisa_william-n_rq-los-angeles_9th: A VERIFIER cartes bannies aujourd'hui: ['Brynhir Thundersong'] (liste antérieure au ban)
+kennen_asc-a-turtle_las-vegas-rc_1st: OK 
 kennen_dsg-awesumrosum_rq-los-angeles_13th: A VERIFIER cartes bannies aujourd'hui: ['Rhasa the Sunderer'] (liste antérieure au ban)
 kennen_lorenzo-dyogi_manila-showdown_3rd: OK 
 kennen_vitor-grassato_pps-orlando-10k_26th: OK 
@@ -83,6 +88,7 @@ leona_elle-xv_rq-sydney_140th: A VERIFIER cartes bannies aujourd'hui: ['Stellaco
 lillia_duncan_rq-sydney_33rd: OK 
 lillia_michael-fladung_ldxp-sacramento-25k_46th: OK 
 lillia_redik_budapest-showdown_5th: OK 
+lillia_subops-peninha_convergence-v_2nd: OK 
 lucian_banrate-demon_rq-barcelona_25th: OK 
 lucian_joshua-moises-mares_ccs-iq5_143rd: OK 
 lux_ctcg-relivia_rq-hartford_6th: A VERIFIER cartes bannies aujourd'hui: ['Ekko, Recurrent', "Aspirant's Climb"] (liste antérieure au ban)
@@ -95,7 +101,9 @@ miss-fortune_battle-cattle_rq-sydney_35th: A VERIFIER cartes bannies aujourd'hui
 miss-fortune_maddie-judge-azooka_aserty-invitational_32nd: OK 
 mordekaiser_christian-mukai_ldxp-sacramento-25k_89th: OK 
 mordekaiser_christian-mukai_showdown-sacramento_89th: OK 
+mordekaiser_cyberdreigon_sao-paulo-showdown_3rd: OK 
 mordekaiser_papagathangelou-michail_budapest-showdown_18th: OK 
+nasus_2am-alygu-25_convergence-v_3rd: OK 
 nasus_drinkmaker888_rq-barcelona_80th: OK 
 nasus_kenny-tran_ldxp-sacramento-25k_34th: OK 
 nasus_wojtek_budapest-showdown_6th: OK 
@@ -111,6 +119,7 @@ poppy_rowanno1_rq-sydney_21st: A VERIFIER cartes bannies aujourd'hui: ['Dazzling
 pyke_james-feliciano_manila-showdown_56th: OK 
 pyke_nizmosity_ldxp-sacramento-nexus-night_19th: OK 
 pyke_royy_rebound-la_2nd: OK 
+reksai_ddragon999_las-vegas-rc_3rd: OK 
 reksai_funnyanger_convergence-4_18th: OK 
 reksai_sashkoenaislabiq_rq-singapore_14th: OK 
 reksai_td-youjulzz_manila-showdown_28th: OK 
@@ -130,6 +139,7 @@ rumble_evan-m-nouchi_ldxp-sacramento-nexus-night_7th: OK
 seraphine_bradykin_convergence-4_31st: OK 
 seraphine_cheeserdude_showdown-orlando_190th: OK 
 seraphine_robert-keglevic_budapest-showdown_100th: OK 
+sett_collin-k_las-vegas-rc_2nd: OK 
 sett_ctcg-collin-k_rq-utrecht_3rd: OK 
 sett_dave-salinas_otv-5k_6th: OK 
 sett_jstr-batz_budapest-showdown_23rd: OK 

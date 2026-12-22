@@ -8,7 +8,7 @@
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAADVSAAAAMDAAAAJBQHB2X3UAEBQARIBAYADYBADAAAFOXL2AEBQAUABAUAEEAIGAABQGBQAAAMCO2PXAGRQFKACAEBQAFIBAQANIAIAAIAQAAASAEBQASQDAMAAAFT37AAQCAYACUBAKAADHUAQAABH&name=CC+Jey+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=8
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
 # note: tournoi joué avec la ban list du 2026-11-23
-# defaut: 2026-12-06
+# ancien-defaut: 2026-12-06
 [legend]
 1 Kai'Sa, Daughter of the Void
 [champion]

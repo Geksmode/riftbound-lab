@@ -1,0 +1,215 @@
+[
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "2:44",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Construction après ban (vidéo de deck, pas un match)",
+  "coup": "Ne plus jouer Astral Heron sans Stellacorn Herder",
+  "raison": "Avis d’un joueur local : le plan Heron ne fonctionne plus",
+  "type": "pose",
+  "cartes": [
+   "Astral Heron",
+   "Stellacorn Herder"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "3:25",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Choix du battlefield",
+  "coup": "Void Gate en aveugle",
+  "raison": "Avis de youtubeur",
+  "type": "battlefield",
+  "cartes": [
+   "Void Gate"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "3:25",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Base commune des listes Akali",
+  "coup": "Toujours Defy, Shuriken Flip, Discipline",
+  "raison": "Noyau jugé non négociable",
+  "type": "pose",
+  "cartes": [
+   "Defy",
+   "Shuriken Flip",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "3:45",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Nombre de Long Sword",
+  "coup": "En jouer 2 ou 3",
+  "raison": "3 peut encombrer la main",
+  "type": "pose",
+  "cartes": [
+   "Long Sword"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "5:08",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Rôle de Jhin",
+  "coup": "Jouer 3 Jhin et le déplacer pour produire la ressource de fin de partie",
+  "raison": "Pièce maîtresse selon l’auteur",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "5:50",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Ferrous Forerunner",
+  "coup": "Le poser dans la courbe à 6",
+  "raison": "9 de might en tout avec les mechs ; 3 exemplaires encombrent",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "6:10",
+  "manche": "?",
+  "tour": 3,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "En premier : unité à 2, puis Jhin",
+  "coup": "Déplacer Jhin, le rentrer, poser Tryndamere pour 5",
+  "raison": "Board dur à gérer dès le tour 3 (carte de side chez lovestorm)",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Tryndamere, Barbarian"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "8:55",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Liste à une grosse unité en hold",
+  "coup": "Blitzcrank qui revient en main au hold puis est rejoué pour tirer une unité",
+  "raison": "Réutilisable tour après tour",
+  "type": "tenue",
+  "cartes": [
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "9:16",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Gear hate et coûts en pips",
+  "coup": "Prendre Barbara plutôt que Brittle Steel si le deck a déjà beaucoup de coûts en power",
+  "raison": "Économise le power",
+  "type": "sideboard",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Brittle Steel"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "9:37",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Réponses à mettre au side",
+  "coup": "Twilight Shroud, Not So Fast, Hush, Decree of Focus selon le méta local",
+  "raison": "Side à adapter au méta",
+  "type": "sideboard",
+  "cartes": [
+   "Twilight Shroud",
+   "Not So Fast",
+   "Hush",
+   "Decree of Focus"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "16:16",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Defy contre des decks à sorts chers",
+  "coup": "Ne pas compter sur Defy face aux sorts à 2 power ou plus",
+  "raison": "De plus en plus de decks jouent des sorts à 2 pips ou plus",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Hush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "xmTQ1e1FJGE",
+  "t": "23:05",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Fin de partie à 6",
+  "coup": "Charm pour sortir une unité et passer de 6 à 8 par double conquer",
+  "raison": "Liste différente (Charm non joué par lovestorm)",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -1,0 +1,50 @@
+# legend: Diana, Scorn of the Moon
+# player: Romani
+# event: São Paulo Showdown
+# date: 2026-12-12
+# placement: 1
+# players: 710
+# record: 14-0-1
+# url: https://riftwatch.gg/decks/sao-paulo-showdown-2026-romani/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Diana, Scorn of the Moon
+[champion]
+1 Diana, Lunari
+[main]
+2 Patched Porobot
+3 Ravenbloom Student
+3 Tideturner
+1 Fizz, Trickster
+3 Vex, Apathetic
+3 Hwei, Brooding Painter
+3 The Empyrean
+1 Acceptable Losses
+2 Gust
+2 Retreat
+3 Stupefy
+1 Flash
+2 Hard Bargain
+3 Ride the Wind
+1 Eclipse
+3 Moonfall
+2 Star-Crossed
+1 Singularity
+[runes]
+7 Chaos Rune
+5 Mind Rune
+[battlefields]
+1 Abandoned Hall
+1 Ripper's Bay
+1 Targon's Peak
+[sideboard]
+2 Acceptable Losses
+2 Decree of Insight
+1 Gust
+1 Abandon
+1 Switcheroo
+1 Fizz, Trickster
+1 Star-Crossed
+1 Baron Nashor

@@ -1,0 +1,321 @@
+[
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "01:44",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "0-0",
+  "situation": "Packed Amphitheater en jeu",
+  "coup": "Sortir Evelynn (2 drop de la zone champion) sur ce battlefield",
+  "raison": "Champion = +1 Might : 3 Might dès le tour 1",
+  "type": "pose",
+  "cartes": [
+   "Evelynn, Entrancing",
+   "Packed Amphitheater"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "03:45",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "0-0",
+  "situation": "Adversaire tient l'Amphitheater",
+  "coup": "Vi au prix fort pour étourdir Ambessa",
+  "raison": "Retire les dégâts du défenseur ; ne passe pas car Might trop haut",
+  "type": "attaque",
+  "cartes": [
+   "Vi, Peacekeeper",
+   "Ambessa, The Wolf"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "04:08",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "0-0",
+  "situation": "Mordekaiser attaque",
+  "coup": "Retourner Tornado Warrior pour empower Ambessa (à 7+)",
+  "raison": "Le défenseur survit et tue Vi",
+  "type": "reaction",
+  "cartes": [
+   "Tornado Warrior",
+   "Ambessa, The Wolf"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "06:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Carte cachée inconnue chez Evelynn",
+  "coup": "Aller sur l'autre battlefield et laisser le point",
+  "raison": "L'adversaire doit dépenser sa carte cachée pour peu de valeur ; garder de l'énergie",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "08:41",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Mordekaiser en retard",
+  "coup": "Prendre pied tôt pour ne pas laisser grossir l'écart",
+  "raison": "Il scale mais l'écart doit se réduire",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "09:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Vex adverse gênante",
+  "coup": "Long Sword et ressource Gold pour monter à 8-10 runes, puis retirer Vex au gros coup",
+  "raison": "Le champion et Realm of Death répondent à Vex",
+  "type": "removal",
+  "cartes": [
+   "Long Sword",
+   "Realm of Death"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "13:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Vex bloque l'attaque",
+  "coup": "Défausser Realm of Death pour tuer Vex à l'entrée de Mordekaiser",
+  "raison": "Ouvre la voie à Rengar",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Realm of Death",
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "15:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "6-?",
+  "situation": "Evelynn hésite entre cacher et attaquer",
+  "coup": "Attaquer avec Tornado Warrior et jouer Switcheroo en attaque",
+  "raison": "Perdu : laisse une ouverture et le Long Sword",
+  "type": "erreur",
+  "cartes": [
+   "Tornado Warrior",
+   "Switcheroo",
+   "Sacrifice"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "17:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Mordekaiser attaque",
+  "coup": "Défausser Rek'Sai pour tuer le Pyke avant tout Switcheroo",
+  "raison": "Évite de perdre le combat à un échange de Might",
+  "type": "attaque",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Pyke, Returned",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "18:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "2-7?",
+  "situation": "Evelynn à 7 avec K'Sante",
+  "coup": "Realm of Death (3e exemplaire) pour le tuer",
+  "raison": "Vide le board : plus de défenseur, remontée gagnante",
+  "type": "removal",
+  "cartes": [
+   "Realm of Death",
+   "K'Sante, Courageous"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "21:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "0-1",
+  "situation": "Mordekaiser doit poser Rek'Sai",
+  "coup": "Cacher une carte pour l'envoyer ailleurs, puis Gust",
+  "raison": "Gust annule un tour entier pour 1 énergie",
+  "type": "removal",
+  "cartes": [
+   "Gust",
+   "Rek'Sai, Breacher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "22:00",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Mordekaiser a tout en haut de courbe",
+  "coup": "Passer avec 5 runes plutôt que poser Long Sword seule",
+  "raison": "La Long Sword vaut surtout en Quick-Draw en combat",
+  "type": "garder_runes",
+  "cartes": [
+   "Long Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "22:43",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Sept runes disponibles",
+  "coup": "Jarvan puis, au tour suivant, Mordekaiser en le payant avec la légende",
+  "raison": "Deux utilisations du déclencheur en un tour",
+  "type": "pose",
+  "cartes": [
+   "Jarvan IV, Royal Heir",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "23:04",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Jarvan adverse posé",
+  "coup": "Star-Crossed pour le renvoyer",
+  "raison": "Punit un deck à grosses unités : tour entier perdu",
+  "type": "removal",
+  "cartes": [
+   "Star-Crossed",
+   "Jarvan IV, Royal Heir"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "25:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Evelynn proche de la victoire, menace Mordekaiser en attaque",
+  "coup": "Ne pas laisser d'unité sur un battlefield attaquable",
+  "raison": "Sans défenseur Mordekaiser n'est pas attaquant et ne tue rien",
+  "type": "defense",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "26:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Adversaire à 6-7 mais sans double conquer possible",
+  "coup": "Temporiser : Rift Herald, puis sortir avec deux Realm of Death",
+  "raison": "Le 7e point ne fait pas perdre tant qu'il n'y a pas double conquer",
+  "type": "tenue",
+  "cartes": [
+   "Rift Herald",
+   "Realm of Death"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "29:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Mordekaiser",
+  "score": "?",
+  "situation": "Rift Herald à battre",
+  "coup": "Rengar, Trophy Hunter en Ambush, garder la punch lady",
+  "raison": "Total 9 suffit ; mais Mordekaiser arrive derrière",
+  "type": "reaction",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Nidalee, Cat Form"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "OkcuV2FIo0s",
+  "t": "30:43",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Mordekaiser",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Evelynn sans rune",
+  "coup": "Realm of Death pour vider le board au lieu d'équiper Mordekaiser",
+  "raison": "Commentateurs : un peu gourmand, expose à un Rengar",
+  "type": "erreur",
+  "cartes": [
+   "Realm of Death",
+   "Long Sword"
+  ],
+  "certitude": "moyenne"
+ }
+]

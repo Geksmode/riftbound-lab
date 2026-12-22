@@ -1,0 +1,456 @@
+[
+ {
+  "video": "h5VKKh99x0g",
+  "t": "02:03",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "0-0",
+  "situation": "Ahri a une main de grosses cartes",
+  "coup": "Mulligan les coûts élevés",
+  "raison": "Il faut des premiers tours",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "03:25",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "0-0",
+  "situation": "Vex pose Orianna tôt",
+  "coup": "Orianna, Exquisite en corps à 5 (avec Shield) même sans gear",
+  "raison": "Il faut 5 Might pour la déloger ; équiper ensuite",
+  "type": "pose",
+  "cartes": [
+   "Orianna, Exquisite"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "04:08",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "0-0",
+  "situation": "Durand Memorial / Threshold of the Gray",
+  "coup": "Poros en ouverture, avancer sur Threshold",
+  "raison": "Une énergie de plus pour un sort en combat",
+  "type": "tempo",
+  "cartes": [
+   "Lonely Poro",
+   "Threshold of the Gray"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "04:48",
+  "manche": 1,
+  "tour": 2,
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Vex avec Orianna sur le battlefield",
+  "coup": "Poser Vex ensuite pour ralentir l'adversaire",
+  "raison": "Forcer Ahri à reprendre un 2e battlefield",
+  "type": "pose",
+  "cartes": [
+   "Orianna, Exquisite",
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "05:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex a une carte cachée (Evelynn)",
+  "coup": "Développer chez soi avant d'attaquer",
+  "raison": "Deflect à payer ; garder la main",
+  "type": "tempo",
+  "cartes": [
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "06:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Ahri pose Allay",
+  "coup": "Allay, Eager Admirer au battlefield pour donner Deflect aux autres",
+  "raison": "Rend l'agression adverse plus chère",
+  "type": "defense",
+  "cartes": [
+   "Allay, Eager Admirer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "08:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Poro menacé sur Durand Memorial",
+  "coup": "Abandonner le Poro au lieu de surinvestir",
+  "raison": "La différence de Might est trop grande",
+  "type": "tenue",
+  "cartes": [
+   "Lonely Poro"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "09:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Orianna sans équipement",
+  "coup": "Poser Edge of Night sur Orianna",
+  "raison": "Elle peut alors attaquer n'importe où (dégâts de combat actifs)",
+  "type": "pose",
+  "cartes": [
+   "Edge of Night",
+   "Orianna, Exquisite"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "14:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Combat clé avec Discipline des deux côtés",
+  "coup": "Defy sur le sort adverse pour garder le battlefield",
+  "raison": "Tournant du début de manche",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "20:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Ahri en retard",
+  "coup": "Jouer Whiteflame Protector (+8)",
+  "raison": "Seul moyen de dépasser les défenseurs",
+  "type": "attaque",
+  "cartes": [
+   "Whiteflame Protector"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "20:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Ahri pose une unité +8",
+  "coup": "Switcheroo sur les Might",
+  "raison": "Retourne l'investissement adverse ; Ahri n'a plus d'autre action",
+  "type": "reaction",
+  "cartes": [
+   "Switcheroo",
+   "Whiteflame Protector"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "21:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "6-?",
+  "situation": "Vex mène",
+  "coup": "Tenir avec deux Defy et cartes cachées (dont Back Off)",
+  "raison": "Aucun sort adverse ne passe ; l'attaquant doit deviner",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Back Off"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "23:58",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Ahri tente Charm",
+  "coup": "Defy sur Charm",
+  "raison": "Charm était la seule façon de sortir Vex",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Charm"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "25:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "7-?",
+  "situation": "Dernière attaque d'Ahri",
+  "coup": "Retourner Back Off",
+  "raison": "Stun, manche gagnée",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Back Off"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "26:21",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "0-1",
+  "situation": "Ahri repart en premier",
+  "coup": "Changer de champion (Ahri à hold) et jouer plus agressif",
+  "raison": "Gagner des points tôt",
+  "type": "sideboard",
+  "cartes": [
+   "Ahri, Alluring"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "27:13",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "0-1",
+  "situation": "Targon's Peak en jeu",
+  "coup": "Ravenbloom Student sur Targon's Peak",
+  "raison": "Conquer redresse 2 runes, donc sorts qui gonflent l'unité",
+  "type": "tempo",
+  "cartes": [
+   "Ravenbloom Student",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "28:14",
+  "manche": 2,
+  "tour": 2,
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Ahri développe vite",
+  "coup": "Établir Vex, cacher une carte, puis l'autre battlefield",
+  "raison": "Répéter le plan de la manche 1",
+  "type": "tempo",
+  "cartes": [
+   "Vex, Apathetic",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "33:04",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Irelia (Vex) attaque Diana",
+  "coup": "Defy sur la Discipline adverse (seul Defy)",
+  "raison": "Évite de dépenser une Discipline et protège Irelia/le board",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "36:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Étudiant adverse swinguant sur Bandle Tree",
+  "coup": "Tornado Warrior caché pour empower puis Discipline",
+  "raison": "Annule le -3 et tient le battlefield",
+  "type": "reaction",
+  "cartes": [
+   "Tornado Warrior",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "38:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Watcher adverse",
+  "coup": "Switcheroo pour voler le Might du Watcher",
+  "raison": "Choisi au meilleur moment plutôt que dépensé avant",
+  "type": "reaction",
+  "cartes": [
+   "Switcheroo",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "41:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "The Empyrean en main",
+  "coup": "La montrer pour trier et piocher 2",
+  "raison": "Renforce la main quand le board est vide",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "43:00",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Vex a l'Astral Heron et peu d'information",
+  "coup": "Attendre, garder Switcheroo caché au lieu de se vider",
+  "raison": "Le Heron peut rendre la carte suivante gratuite plus tard",
+  "type": "garder_runes",
+  "cartes": [
+   "Astral Heron",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "44:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Vex accumule du gear",
+  "coup": "Deux Boots + Edge of Night puis Sprite en renfort côté Ahri",
+  "raison": "Tous les corps deviennent menaçants ; Ahri doit se battre",
+  "type": "pose",
+  "cartes": [
+   "Boots of Swiftness",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "47:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Ahri",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Menace d'Ahri chez Vex",
+  "coup": "Charm pour déplacer une unité équipée",
+  "raison": "Retire le gain de Might décisif",
+  "type": "removal",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "50:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "?",
+  "situation": "Heron sur le battlefield",
+  "coup": "Twilight Shroud (gratuit) sur Vex",
+  "raison": "Elle devient intargetable : Ahri doit passer par le Might",
+  "type": "reaction",
+  "cartes": [
+   "Twilight Shroud",
+   "Astral Heron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "h5VKKh99x0g",
+  "t": "54:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Ahri",
+  "score": "7-?",
+  "situation": "Vex au score de match point",
+  "coup": "Conserver 2 runes à chaque tour adverse",
+  "raison": "Ces deux runes ont cassé les fins de manche d'Ahri (manches 1 et 2)",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "moyenne"
+ }
+]

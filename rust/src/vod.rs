@@ -9,6 +9,20 @@
 //! - `vod_moteur` : un sort sur une unité adverse vise de préférence une unité clé du plan adverse ;
 //! - `vod_sc`     : Star-Crossed propose tous ses alliés (pas seulement les 2 de plus faible valeur) ;
 //! - `vod_lache`  : en réponse à l'adversaire, ne pas payer un sort pour sauver une petite unité (coût 2 ou moins).
+//! Règles du 2026-12-22 (marques de l'utilisateur et replays, `docs/wiki/pages/nuit-2026-12-22.md`) :
+//! - `h_truc` = x   : un sort de combat (Might « this turn », étourdir) joué en phase principale, sans showdown, coûte x
+//!                    (la moitié s'il fait piocher). Humains : 28 % de ces sorts avant un showdown (151 sorts, 77 replays),
+//!                    niveau 8 : 56 % (40 sorts) ;
+//! - `h_ordre`      : attaquer d'abord, jouer le sort de combat pendant le showdown (`SearchAgent::ordre`) ;
+//! - `h_offre` = x  : déplacer une unité adverse vers un battlefield où l'on n'a personne lui offre une conquête : coûte x ;
+//! - `h_menace` = x : fin de tour sans simulation : coûte x si l'adversaire peut gagner à son prochain tour par ses
+//!                    conquêtes, à Might imprimée au plateau (`menace`).
+//! Règles tirées de 34 vidéos de tournois d'après ban (2026-12-22, `docs/wiki/pages/nuit-2026-12-22.md`) :
+//! - `h_replan` (recherche.rs)   : chercher à nouveau après une pioche ou une réaction ; piocher d'abord ;
+//! - `h_contre` (politique.rs)   : l'adversaire simulé contre les gros sorts hors showdown ;
+//! - `h_cle` = x                 : fin de tour, coûte x par unité clé prenable (`cles_exposees`) ;
+//! - `h_garde` = x               : garder son dernier contre pour le sort qui compte (`garde_contre`) ;
+//! - `h_mix` = m (recherche.rs)  : part de la note prise après un tour adverse simulé, bornée.
 //! Les règles ne lisent que ce que voit le joueur (runes prêtes et taille de la main adverses, plateau, main révélée).
 
 use crate::ai::Cfg;
@@ -85,7 +99,9 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
     let dk = cfg.truthy("vod_dk", false);
     let nu = cfg.truthy("vod_nu", false);
     let mo = cfg.truthy("vod_moteur", false);
-    if !(dk || nu || mo) {
+    let (truc, offre) = (cfg.num("h_truc", 0.0), cfg.num("h_offre", 0.0));
+    let garde = cfg.num("h_garde", 0.0);
+    if !(dk || nu || mo || truc != 0.0 || offre != 0.0 || garde != 0.0) {
         return Ok(0.0);
     }
     let Some(c) = played(g, a) else { return Ok(0.0) };
@@ -93,6 +109,15 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
     let sp = g.spec(c);
     let ab = cfg.truthy("vod_cles", false);
     let mut v = 0.0;
+    if truc != 0.0 && g.sd.is_none() && g.chain.is_empty() && sort_de_combat(g, c) {
+        v -= if sp.text.to_lowercase().contains("draw 1") { truc / 2.0 } else { truc };
+    }
+    if offre != 0.0 && offre_conquete(g, me, a) {
+        v -= offre;
+    }
+    if garde != 0.0 {
+        v += garde * garde_contre(g, me, a);
+    }
     if sp.type_ == "Spell" {
         let bounce = is_bounce(g, c);
         let karthus = g.board.iter().any(|&o| g.o(o).ctrl == opp && g.cname(o) == "Karthus, Eternal");
@@ -116,6 +141,196 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
         }
     }
     Ok(v)
+}
+
+/// Sort jouable en showdown ([Action] ou [Reaction]) qui ne compte que pour un combat : Might « this turn » ou étourdir.
+pub fn sort_de_combat(g: &Game, c: O) -> bool {
+    let sp = g.spec(c);
+    let t = sp.text.to_lowercase();
+    sp.type_ == "Spell"
+        && (t.contains("[action]") || t.contains("[reaction]"))
+        && (t.contains("might this turn") || t.contains("stun") || t.contains("swap the might"))
+}
+
+/// L'action joue un sort de combat depuis la main.
+pub fn est_sort_de_combat(g: &Game, a: &Value) -> bool {
+    played(g, a).is_some_and(|c| sort_de_combat(g, c))
+}
+
+/// Unités et destination d'une action « move ».
+fn mouvement(a: &Value) -> Option<(Vec<O>, crate::value::Loc)> {
+    let l = a.list();
+    let us = match l.get(1)? {
+        Value::List(x) | Value::Tuple(x) => x.iter().filter_map(|u| u.opt_obj()).collect(),
+        _ => vec![],
+    };
+    Some((us, l.get(2)?.opt_loc()?))
+}
+
+/// Le sort `a` vise une unité du déplacement `mv` ou une unité déjà au battlefield attaqué.
+pub fn sert_a_l_attaque(g: &Game, a: &Value, mv: &Value) -> bool {
+    let Some((us, dest)) = mouvement(mv) else { return false };
+    let tg = targets(g, a);
+    crate::value::is_bf(Some(dest)) && !tg.is_empty() && tg.iter().all(|&u| us.contains(&u) || g.o(u).loc == Some(dest))
+}
+
+/// Même carte, jouée du même endroit, sur les mêmes cibles.
+pub fn meme_carte_et_cibles(a: &Value, b: &Value) -> bool {
+    let tg = |x: &Value| match x.list().get(3) {
+        Some(Value::Map(m)) => m.get("tg").cloned(),
+        _ => None,
+    };
+    kind(a) == "play" && kind(b) == "play" && a.list().get(1) == b.list().get(1) && tg(a) == tg(b)
+}
+
+/// Showdown en cours : toutes les cibles y sont, et il reste une unité adverse à combattre.
+pub fn utile_au_showdown(g: &Game, me: usize, a: &Value) -> bool {
+    let tg = targets(g, a);
+    let Some(loc) = tg.first().and_then(|&u| g.o(u).loc) else { return false };
+    crate::value::is_bf(Some(loc)) && tg.iter().all(|&u| g.o(u).loc == Some(loc)) && !g.units(Some(1 - me), Some(loc)).is_empty()
+}
+
+/// L'action joue une carte de la main qui fait piocher tout de suite, hors sort de combat.
+pub fn fait_piocher(g: &Game, a: &Value) -> bool {
+    played(g, a).is_some_and(|c| {
+        let t = g.spec(c).text.to_lowercase();
+        !sort_de_combat(g, c) && (t.contains("when you play me, draw") || t.contains("when you play this, draw") || g.spec(c).type_ == "Spell" && t.contains("draw "))
+    })
+}
+
+/// `h_cle` (12 matchs de pros) : en fin de tour, nombre d'unités clés de `me` seules face à une Might adverse supérieure
+/// sur leur battlefield (+2 si l'adversaire a 2 runes et une carte), sans réaction payable. Rien si tenir gagne la partie.
+pub fn cles_exposees(g: &mut Game, me: usize) -> Res<i64> {
+    let opp = 1 - me;
+    if crate::ai::open_count(g, me) > 0 || g.p[me].points >= g.victory - 1 {
+        return Ok(0);
+    }
+    let cles = crate::plans_legendes::cles_table(legend(g, me), true);
+    let sur = if ready(g, opp) >= 2 && !g.p[opp].hand.is_empty() { 2 } else { 0 };
+    let mut n = 0;
+    for b in 0..g.bfs.len() {
+        let loc = crate::value::Loc::Bf(b);
+        let us = g.units(Some(me), Some(loc));
+        let k = us.iter().filter(|&&u| cles.contains(&g.cname(u))).count() as i64;
+        if k == 0 {
+            continue;
+        }
+        let mut d = 0;
+        for &u in &us {
+            d += g.might(u)?.max(0);
+        }
+        let mut a = sur;
+        for u in g.units(Some(opp), None) {
+            if g.o(u).loc != Some(loc) {
+                a += g.might(u)?.max(0);
+            }
+        }
+        if a > d {
+            n += k;
+        }
+    }
+    Ok(n)
+}
+
+/// `h_garde` (13 matchs de pros) : l'action est le seul contre de la main ; malus si le sort adverse ne compte pas, bonus
+/// s'il compte et que l'adversaire ne peut pas le rejouer.
+fn garde_contre(g: &Game, me: usize, a: &Value) -> f64 {
+    let Some(Value::Map(m)) = a.list().get(3) else { return 0.0 };
+    let Some(Value::Int(id)) = m.get("item") else { return 0.0 };
+    let Some(&it) = g.chain.iter().find(|&&i| g.it(i).id as i64 == *id as i64) else { return 0.0 };
+    let i = g.it(it);
+    let Some(c) = i.card.filter(|_| i.ctrl != me && i.kind == "spell") else { return 0.0 };
+    let contres = g.p[me].hand.iter().filter(|&&h| g.spec(h).type_ == "Spell" && g.spec(h).text.contains("Counter")).count();
+    if contres != 1 {
+        return 0.0;
+    }
+    let sp = g.spec(c);
+    let cles = crate::plans_legendes::cles_table(legend(g, me), true);
+    let mes: Vec<O> = i.targets.iter().filter_map(|t| t.0).filter_map(|u| g.obj(u)).filter(|&u| g.o(u).ctrl == me).collect();
+    let compte = sp.e + sp.p >= 5 || mes.len() >= 2 || mes.iter().any(|&u| cles.contains(&g.cname(u))) || g.sd.is_some();
+    if !compte {
+        -3.0
+    } else if ready(g, 1 - me) < sp.e as i64 {
+        1.5
+    } else {
+        0.0
+    }
+}
+
+/// Le coup déplace une unité adverse vers un battlefield qu'elle ne contrôle pas et où `me` n'a aucune unité.
+fn offre_conquete(g: &Game, me: usize, a: &Value) -> bool {
+    let Some(Value::Map(m)) = a.list().get(3) else { return false };
+    let Some(vers @ crate::value::Loc::Bf(b)) = m.get("dest").and_then(|d| d.opt_loc()) else { return false };
+    let Some(bf) = g.bfs.get(b) else { return false };
+    targets(g, a).iter().any(|&u| g.o(u).ctrl != me && g.o(u).loc != Some(vers)) && bf.ctrl != Some(1 - me) && g.units(Some(me), Some(vers)).is_empty()
+}
+
+/// `h_menace` : début de la phase principale adverse. Vrai si l'adversaire peut prendre dans ce tour tous les battlefields
+/// qu'il n'a pas encore marqués et arriver ainsi à la victoire (règle du dernier point : tous les battlefields
+/// marqués). Might actuelle, sans les cartes en main : une menace visible au plateau.
+pub fn menace(g: &mut Game, me: usize) -> Res<bool> {
+    let opp = 1 - me;
+    let libres: Vec<usize> = (0..g.bfs.len()).filter(|&b| !g.bfs[b].scored.contains(&opp)).collect();
+    if g.winner.is_some() || libres.is_empty() || g.p[opp].points + (libres.len() as i64) < g.victory {
+        return Ok(false);
+    }
+    peut_prendre(g, me, &libres)
+}
+
+/// Même question en fin de tour de `me` : l'adversaire marquera d'abord ce qu'il tient.
+pub fn menace_brute(g: &mut Game, me: usize) -> Res<bool> {
+    let opp = 1 - me;
+    let tenus = g.bfs.iter().filter(|b| b.ctrl == Some(opp)).count() as i64;
+    let libres: Vec<usize> = (0..g.bfs.len()).filter(|&b| g.bfs[b].ctrl != Some(opp)).collect();
+    let pts = g.p[opp].points + tenus;
+    if pts >= g.victory {
+        return Ok(true);
+    }
+    if libres.is_empty() || pts + (libres.len() as i64) < g.victory {
+        return Ok(false);
+    }
+    peut_prendre(g, me, &libres)
+}
+
+/// Les unités adverses de la base peuvent prendre ensemble tous les battlefields `libres` (Might strictement supérieure).
+fn peut_prendre(g: &mut Game, me: usize, libres: &[usize]) -> Res<bool> {
+    let opp = 1 - me;
+    let mut def = vec![];
+    for &b in libres {
+        let mut d = 0;
+        for u in g.units(Some(me), Some(crate::value::Loc::Bf(b))) {
+            d += g.might(u)?.max(0);
+        }
+        def.push(d);
+    }
+    let mut att = vec![];
+    for u in g.units(Some(opp), Some(crate::value::Loc::Base)) {
+        if !g.o(u).exh {
+            att.push(g.might(u)?.max(0));
+        }
+    }
+    att.truncate(10);
+    // chaque attaquant va vers un des battlefields libres (ou reste) : essai de toutes les répartitions
+    fn essai(att: &[i64], i: usize, s: &mut Vec<(i64, usize)>, def: &[i64]) -> bool {
+        if s.iter().zip(def).all(|(&(m, n), &d)| n > 0 && m >= d && (m > d || d == 0)) {
+            return true;
+        }
+        if i == att.len() {
+            return false;
+        }
+        for b in 0..def.len() {
+            s[b].0 += att[i];
+            s[b].1 += 1;
+            let r = essai(att, i + 1, s, def);
+            s[b].0 -= att[i];
+            s[b].1 -= 1;
+            if r {
+                return true;
+            }
+        }
+        essai(att, i + 1, s, def)
+    }
+    Ok(essai(&att, 0, &mut vec![(0, 0); def.len()], &def))
 }
 
 /// Carte d'interaction : un sort ou une réaction qui vise, abîme, étourdit, renvoie ou contre une unité ou un sort.

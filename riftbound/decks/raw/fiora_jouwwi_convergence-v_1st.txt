@@ -1,0 +1,46 @@
+# legend: Fiora, Grand Duelist
+# player: Jouwwi
+# event: Rift Atlas Convergence V
+# date: 2026-12-06
+# placement: 1
+# players: 269
+# record: 9-1-0
+# url: https://riftwatch.gg/decks/convergence-v-2026-12-06-1/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Fiora, Grand Duelist
+[champion]
+1 Fiora, Victorious
+[main]
+3 Pit Rookie
+3 Kayle, Justified
+2 Kinkou Initiate
+2 Poppy, Paragon
+3 Rengar, Trophy Hunter
+3 Rift Herald
+3 Mordekaiser, Dominating
+2 Elder Dragon
+3 Punch First
+3 Sacrifice
+3 Riposte
+2 Rampage
+2 Divining Shells
+2 Portable Portal
+3 Shepherd's Heirloom
+[runes]
+7 Body Rune
+5 Order Rune
+[battlefields]
+1 Packed Amphitheater
+1 Risen Altar
+1 Sunken Temple
+[sideboard]
+2 Decree of Strength
+2 Repulse
+1 Sabotage
+1 Rampage
+2 Stalwart Goatherd
+1 Poppy, Paragon
+1 The Ruination
