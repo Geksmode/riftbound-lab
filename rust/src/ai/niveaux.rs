@@ -51,6 +51,11 @@ pub fn level_opts(level: i64) -> SearchOpts {
             c.set(k, CfgV::Num(v));
         }
     }
+    // Mulligan `mull2` (2026-12-22, règle 9 : gardé par deux tests séquentiels à +2 points, graines 76000000 et 79000000,
+    // `docs/wiki/pages/swarm-ia-2026-12-22.md`) ; 2 = remplace aussi le mulligan des plans. Sans : « niv8@mull2=0 ».
+    if level >= LEVELS {
+        c.set("mull2", CfgV::Num(2.0));
+    }
     let horizon = if level >= LEVELS { 0 } else { SearchOpts::default().horizon };
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
     // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8.

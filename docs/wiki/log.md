@@ -557,3 +557,6 @@ Le menu débordait sur le téléphone de l'utilisateur (329 px de large). Corrig
 
 ## [2026-12-22] resultat | Swarm sur le niveau 8 : deux bugs, mulligan gardé une première fois
 `h_menace` jamais lu avec `h_mix`, coups sur jetons jamais prévus ; corrections et réglages éteints. `mull2=2` : premier sprt « garde » (872 paires), confirmation en cours. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-22] decision | Nouveau mulligan au niveau 8
+`mull2=2` gardé par deux tests séquentiels (872 et 544 paires), allumé dans `level_opts(8)` ; remplace aussi le mulligan des plans de légende. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
