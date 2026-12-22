@@ -13,7 +13,7 @@ cartes Action et Reaction » (2026-10-17).
 1. **Neuf écrans d'intro** (« Passer l'intro » possible) : ce qu'est Riftbound, le but (8 points), trois sortes de cartes
    (vraies images d'une unité, d'un sort, d'un équipement), les runes, l'ordre d'un tour (redresser, tenir, 2 runes,
    piocher, jouer, terminer : 315), les combats, Action et Reaction (vraies cartes Punch First et Discipline),
-   « chacun son tour de parole » (priorité 312, 338-339 ; focus 313, 345-347 ; passer n'est pas perdre son tour),
+   « priorité et focus » (priorité 312, 338-339 ; focus 313, 345-347 ; passer n'est pas perdre son tour),
    puis la liste des 6 défis. Lien « Lexique » sur chaque écran.
 2. Une **vraie partie**, moteur complet (aucune règle simplifiée) : seuls la donne et l'adversaire sont choisis.
 3. **18 étapes dans l'ordre** : 12 leçons et 6 défis à étoile. Une **leçon** surligne une partie de la table (contour doré

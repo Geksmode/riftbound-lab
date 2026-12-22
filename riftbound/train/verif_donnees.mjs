@@ -43,7 +43,7 @@ async function run(tag, ctxOpts, touch) {
   const edited = await ev("JSON.stringify(DK.main)"), savedMain = JSON.stringify((await decks())["mon-akali"].main);
   ok(`${tag} : une modification écrit le brouillon, pas le deck enregistré`, await ev("!!localStorage.getItem('rbt-draft')") && edited !== savedMain && !!champ0);
   await reload();
-  ok(`${tag} : le menu signale le brouillon`, /brouillon/.test(await ev("document.querySelector('#menu .mitem[data-m=deck]').title")));
+  ok(`${tag} : le menu signale le brouillon`, /brouillon/i.test(await ev("document.querySelector('#menu .mitem[data-m=deck]').title")));
   await editor();
   ok(`${tag} : après rechargement, le brouillon est repris (« ● non enregistré », bandeau)`, (await ev("JSON.stringify(DK.main)")) === edited && await ev("!!$('dkDraftNote') && !$('dkUns').hidden"));
   ok(`${tag} : le deck enregistré n'a pas bougé`, JSON.stringify((await decks())["mon-akali"].main) === savedMain);
@@ -85,7 +85,7 @@ async function run(tag, ctxOpts, touch) {
   await ev("window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('plein', 'QuotaExceededError'); }");
   const rawBefore = await ev("localStorage.getItem('rbt-decks')");
   await sheet("#dkName"); await pg.fill("#dkName", "Deck impossible"); await save(); await waitFor("!!$('dkBoth')"); await tap("#dkRen"); await waitFor("!!$('dkFail')");
-  ok(`${tag} : stockage plein → refus annoncé, aucun succès (${await note()})`, /PAS enregistré/.test(await note()) && !/^Deck enregistré|gardé/.test(await note()));
+  ok(`${tag} : stockage plein → refus annoncé, aucun succès (${await note()})`, /pas enregistré/.test(await note()) && !/^Deck enregistré|gardé/.test(await note()));
   ok(`${tag} : rien n'a changé, le deck reste « non enregistré »`, (await ev("localStorage.getItem('rbt-decks')")) === rawBefore && await ev("!!MYDECKS['akali-bis'] && !MYDECKS['deck-impossible'] && DK.id === 'akali-bis' && !$('dkUns').hidden"));
   await shot("plein");
   ok(`${tag} : stockage plein → une partie déjà gardée n'est pas annoncée enregistrée`, await ev("(() => { const g = { id: 'p1', result: null, updated: 'x' }; Storage.prototype.setItem = window.__set; const a = localSave(g); Storage.prototype.setItem = function () { throw 1; }; const c = localSave({ ...g, updated: 'y' }); Storage.prototype.setItem = window.__set; localStorage.removeItem('rbt-games'); return a === true && c === false; })()"));

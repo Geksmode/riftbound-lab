@@ -6,8 +6,8 @@
   "enonce": "Prends Grove of the God-Willow ce tour-ci. Tu sais que Yi a Punch First en main.",
   "objectif": "Tu contrôles Grove of the God-Willow à la fin de ton tour.",
   "solution": "Shuriken Flip sur le Pit Rookie (2 dégâts), et le déplacement du sort envoie Kai'Sa de ta base sur Grove.",
-  "lecon": "Hors combat, le Rookie n'a que 2 de puissance : la légende de Yi ne compte qu'en défense. En réponse à ton sort, Yi ne peut jouer que des Réactions : Punch First est une Action, elle ne sort qu'à son tour ou dans un showdown (le moteur ne lui propose que « passe »). Le Rookie meurt, Grove est vide, Kai'Sa conquiert et pioche. Si tu attaques directement, le Rookie vaut 4 en défense et Punch First le monte à 9.",
-  "ecart": "Mournful Witness est prête : le bac à sable pose les unités prêtes (elle était épuisée dans l'ancien puzzle). Ça ne change rien : depuis Sigil, elle ne peut que rentrer en base.",
+  "lecon": "Hors combat, le Rookie n'a que 2 de puissance : la légende de Yi ne compte qu'en défense. En réponse à ton sort, Yi ne peut jouer que des Réactions : Punch First est une Action, elle ne sort qu'à son tour ou dans un showdown. Le Rookie meurt, Grove est vide, Kai'Sa conquiert et pioche. Si tu attaques directement, le Rookie vaut 4 en défense et Punch First le monte à 9.",
+  "ecart": "",
   "position": {
    "seed": 1,
    "first": 0,
@@ -271,7 +271,7 @@
   "objectif": "À la fin du tour de Yi, l'Astral Heron est vivant, sur un champ de bataille que tu contrôles.",
   "solution": "Jouer l'Astral Heron directement sur Sigil of the Storm (tu le contrôles), et finir le tour avec Defy et une rune ouverte. Au tour de Yi, Defy contre Charm.",
   "lecon": "Règle 355.2.a : une unité se joue dans ta base ou sur un champ de bataille que tu contrôles. Le Héron ne marche pas vers un champ de bataille, il s'y pose. Charm ne se joue qu'au tour de Yi, et il passe sous Defy (1 énergie, 1 rune) : garde Defy ouvert à la fin de ton tour. Une rune épuisée peut encore être recyclée pour la puissance Calm de Defy : il suffit d'une rune prête pour l'énergie.",
-  "ecart": "Mournful Witness est prête (épuisée dans l'ancien puzzle). Yi n'a pas exactement Calm et Body à son tour : il canalise ses vraies runes ; les cartes qu'il pioche sont posées (Ruin Runner, trop chères pour lui).",
+  "ecart": "À son tour, Yi canalise ses vraies runes, pas forcément Calm et Body. Il pioche Ruin Runner, trop cher pour lui.",
   "position": {
    "seed": 1,
    "first": 0,
@@ -424,8 +424,8 @@
   "enonce": "C'est le tour de Yi (joué par l'IA) : Master Yi en base, Punch First en main, trois runes. Garde ton Astral Heron, posé sur Sigil of the Storm, en vie. Tu as Block, Discipline et Defy en main, et deux runes Calm.",
   "objectif": "L'Astral Heron est encore en vie à la fin du tour de Yi.",
   "solution": "Quand Yi attaque Sigil et joue Punch First (Yi à 9), passe, puis joue Block sur le Héron quand tu reprends la main dans le showdown : Shield 3 le monte à 10. Il survit et tue Yi.",
-  "lecon": "Punch First coûte 2 runes : Defy ne peut pas le contrer (un sort d'une rune au plus). Discipline seule ne suffit pas (9 contre 9, les deux meurent). Block est une Action : il ne répond pas à Punch First sur la chaîne, il se joue quand tu as la main dans le showdown du combat. Le vrai moteur montre une deuxième ligne : le Héron réduit aussi la carte suivante au tour de Yi (2 énergie et 2 runes de moins après ta première carte), donc Discipline puis Block devenu gratuit marche aussi. La légende de Yi ne l'aide pas quand c'est lui qui attaque.",
-  "ecart": "Block est en main (2 énergie) au lieu d'être caché sur Sigil : le bac à sable ne pose pas de carte cachée. Yi est joué par l'IA ; avec cette donne il attaque, mais s'il ne le fait plus après un changement de l'IA, Réessayer ne changera rien : joue alors son attaque toi-même dans le bac à sable (deux camps humains).",
+  "lecon": "Punch First coûte 2 runes : Defy ne peut pas le contrer (un sort d'une rune au plus). Discipline seule ne suffit pas (9 contre 9, les deux meurent). Block est une Action : il ne répond pas à Punch First sur la chaîne, il se joue quand tu as la main dans le showdown du combat. Une deuxième ligne marche aussi : le Héron réduit aussi la carte suivante au tour de Yi (2 énergie et 2 runes de moins après ta première carte), donc Discipline puis Block, devenu gratuit. La légende de Yi ne l'aide pas quand c'est lui qui attaque.",
+  "ecart": "Block est en main (2 énergie). Yi est joué par l'IA : s'il n'attaque pas, joue son attaque toi-même dans le bac à sable, avec deux camps humains.",
   "position": {
    "seed": 1,
    "first": 1,
@@ -713,7 +713,7 @@
   "objectif": "Tu contrôles Grove of the God-Willow et tu n'as perdu aucune unité à la fin de ton tour.",
   "solution": "Attaquer avec l'Astral Heron seul. Autre ligne : attaquer avec le Héron et Witness, puis utiliser le repli de la légende d'Akali pour ramener Witness en base avant les dégâts.",
   "lecon": "Decree of Focus donne +4 à son unité en combat contre une unité Fury (Kai'Sa). Avec le Héron seul (Calm), son meilleur tour est En Garde : Rookie 2 + 2 + 2 = 6, le Héron (7) survit et le tue. Dès que Kai'Sa vient, le Rookie passe à 8. Avec Witness en plus, ses 6 dégâts tuent Witness, sauf si tu la sors du combat avec le repli de ta légende (gratuit, une fois par tour, pendant un showdown à ton tour).",
-  "ecart": "Mournful Witness n'est pas Empowered (le bac à sable ne pose pas cet état) : elle a 2 de puissance au lieu de 4. La solution et la leçon tiennent.",
+  "ecart": "Mournful Witness n'est pas Empowered : elle a 2 de puissance.",
   "position": {
    "seed": 1,
    "first": 0,

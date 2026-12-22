@@ -79,7 +79,7 @@ async function run(w, h, mob) {
 
   // ---------- une autre partie : la première reste à continuer
   await nouvelle(22);
-  ok(`${w} px : lancer une autre partie dit que la première est gardée`, await ev("!$('aiLine').hidden && /pas perdue/.test($('aiLine').textContent)"));
+  ok(`${w} px : lancer une autre partie dit que la première est gardée`, await ev("!$('aiLine').hidden && /continuer ta partie d'avant/.test($('aiLine').textContent)"));
   await jouer(1); await ev("recSave(true)"); await pg.waitForTimeout(300);
   await ev("showMenu('games')"); await waitFor("!!document.querySelector('[data-rp]')");
   ok(`${w} px : « Mes parties » : ▶ Continuer sur les deux parties`, await ev("document.querySelectorAll('#menu [data-rs]').length") === 2);
@@ -92,7 +92,7 @@ async function run(w, h, mob) {
   const img = await ev("JSON.stringify([RP.f.v.st, RP.f.v.dec])");
   await pg.screenshot({ path: `${OUT}/reprise-replay-${w}.png` });
   await tap("#rpFrom"); await waitFor("!!(REC && REC.ex && V && !working && !RP)");
-  ok(`${w} px : « Jouer d'ici » (étape ${k + 1}) : même position, à toi de décider, dit hors Bilan`, await ev("JSON.stringify([V.st, V.dec])") === img && await ev("/pas une mesure/.test($('aiLine').textContent)"));
+  ok(`${w} px : « Jouer d'ici » (étape ${k + 1}) : même position, à toi de décider, dit hors Bilan`, await ev("JSON.stringify([V.st, V.dec])") === img && await ev("/hors Bilan/.test($('aiLine').textContent)"));
   ok(`${w} px : main de l'IA toujours cachée`, await ev("V.st.p[1].hand.every(c => c[1] === '?')"));
   await pg.waitForTimeout(200); await pg.screenshot({ path: `${OUT}/reprise-exercice-${w}.png` });
   await jouer(2); await ev("recSave(true)"); await pg.waitForTimeout(300);

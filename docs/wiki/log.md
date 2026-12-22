@@ -540,6 +540,9 @@ Menu en estampe, battlefields remplis par leur illustration (76 décors), bouton
 ## [2026-12-21] decision | Niveau 8 sans simulation ; réglage `lutte` à l'essai
 56,2 % ± 1,4 contre l'ancien niveau 8 (400 paires `meta`), adopté par l'utilisateur. `lutte` départage les coups quand toutes les suites perdent (l'IA passait ses tours) : éteint, mesures en cours. Voir `pages/plan-tournoi.md`, `pages/entrainement-tournoi.md`. (Claude, session locale)
 
+## [2026-12-21] decision | Audit « rendu IA » de la table
+Demande de l'utilisateur (« repère tout ce qui ressemble à de l'IA et corrige »). Visuel et textes FR/EN de la table, pages « preuve » et puzzles. Corrigé au passage : choix BO1/BO3 du duel et ambiance sonore retenus, invisibles depuis la refonte. Règles à garder dans `pages/design.md`. (Claude)
+
 ## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
 Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)
 
