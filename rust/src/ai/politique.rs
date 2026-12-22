@@ -445,6 +445,13 @@ impl Agent for PolicyAgent {
 /// `rollout_policy(g, horizon, max_steps, cfg)` : la politique joue jusqu'à ce que `horizon` tours soient passés (ou
 /// la fin de la partie).
 pub fn rollout_policy(g: &mut Game, horizon: i64, max_steps: usize, cfg: Option<&Arc<Cfg>>) {
+    rollout_suite(g, horizon, max_steps, cfg, 0, &[])
+}
+
+/// `rollout_policy`, mais les coups « main » de `me` pendant le tour en cours sont d'abord ceux de `suite` (cfg
+/// `react_plan`), tant qu'ils sont légaux ; au premier coup illégal, ou la suite finie, la politique reprend la main.
+pub fn rollout_suite(g: &mut Game, horizon: i64, max_steps: usize, cfg: Option<&Arc<Cfg>>, me: usize, suite: &[Value]) {
+    let (t0, mut suite) = (g.turn_no, suite.iter());
     let pol = PolicyAgent { cfg: cfg.cloned().unwrap_or_default(), plan: None };
     let stop = g.turn_no + horizon;
     // Même déplacement refait plus de `SAME_MOVE` fois dans un tour simulé : le tour est terminé à la place. Sans cela,
@@ -456,6 +463,18 @@ pub fn rollout_policy(g: &mut Game, horizon: i64, max_steps: usize, cfg: Option<
         let Some(d) = g.advance(true) else { return }; // coups générés par la politique, selon son besoin
         if d.kind == "main" && g.turn_no > stop {
             return;
+        }
+        if d.kind == "main" && d.player == me && g.turn_no == t0 {
+            if let Some(a) = suite.next() {
+                match g.options_main(me) {
+                    Ok(o) if o.contains(a) => {
+                        g.apply(a);
+                        continue;
+                    }
+                    Ok(_) => suite = [].iter(),
+                    Err(_) => return,
+                }
+            }
         }
         match pol.decide_pol(g, &d) {
             Ok(mut a) => {

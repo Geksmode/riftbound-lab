@@ -82,6 +82,10 @@ pub struct SearchAgent {
     /// (sans effet sur les tirages ni sur le coup choisi)
     pub noter: bool,
     pub note: Option<Picked>,
+    /// décision hors « main » en cours, cfg `react_plan` : suite prévue du tour, jouée par la simulation (`one`)
+    pub suite_react: Vec<Value>,
+    /// décision hors « main » en cours, cfg `react_mix` : part de la note prise plus loin (`one`)
+    pub mix_react: f64,
 }
 
 /// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
@@ -154,6 +158,8 @@ impl SearchAgent {
             seen: ((0, 0), vec![]),
             noter: false,
             note: None,
+            suite_react: vec![],
+            mix_react: 0.0,
         }
     }
 
@@ -309,8 +315,17 @@ impl SearchAgent {
         }
         c.agents = Agents(self.policies(me));
         c.apply(a);
-        rollout_policy(&mut c, self.horizon, 600, Some(&self.cfg));
-        let r = self.value(&mut c, me);
+        rollout_suite(&mut c, self.horizon, 600, Some(&self.cfg), me, &self.suite_react);
+        let mut r = self.value(&mut c, me);
+        if self.mix_react != 0.0 && c.winner.is_none() {
+            // cfg `react_mix` = m (2026-12-22) : `h_mix` pour les réactions. À l'horizon 0, une réaction jouée à mon tour est
+            // notée au début de la phase principale adverse : la contre-attaque n'est pas vue (graine 73000007, tour 12, à
+            // 6-6 : Gust sur sa propre unité qui tient un battlefield, même note que passer).
+            let v0 = r?;
+            rollout_policy(&mut c, 2, 600, Some(&self.cfg));
+            let v2 = self.value(&mut c, me)?.clamp(v0 - H_MIX_BORNE, v0 + H_MIX_BORNE);
+            r = Ok((1.0 - self.mix_react) * v0 + self.mix_react * v2);
+        }
         if world.is_some() {
             set_counters(g, n0);
         }
@@ -929,6 +944,15 @@ impl SearchAgent {
                 return Ok(a);
             }
         }
+        // Réglages des décisions hors « main » (2026-12-22, éteints par défaut), lus par `one` :
+        // - `react_plan` : à mon tour, la simulation joue la suite déjà choisie par `turn_search` au lieu de la politique, qui
+        //   vide la main (« passer » semblait alors ne rien garder) ;
+        // - `react_mix` = m : part de la note prise trois tours simulés plus loin (horizon 2 de plus), comme `h_mix`.
+        self.suite_react = match &self.tplan {
+            Some((t, s)) if d.kind != "main" && *t == (g.turn_no, me) && self.cfg.truthy("react_plan", false) => s.clone(),
+            _ => vec![],
+        };
+        self.mix_react = if d.kind != "main" { self.cfg.num("react_mix", 0.0) } else { 0.0 };
         if self.cfg.truthy("react_n", false) && d.kind != "main" {
             // « Très fort » (2026-10-27) : budget réduit (react_n tirages) pour les décisions autres que « main »
             let n0 = self.samples;
