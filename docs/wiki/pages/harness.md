@@ -1,7 +1,7 @@
 ---
 titre: Garde-fous automatiques (harness)
 resume: ce que les hooks de .claude/ font respecter mécaniquement, contrat de tâche, escalade, worktrees
-maj: 2026-11-24
+maj: 2026-12-22
 sources: .claude/settings.json, scripts/hooks/, scripts/porte_etat.mjs, .worktreeinclude, https://github.com/walkinglabs/learn-harness-engineering, https://code.claude.com/docs/en/worktrees
 ---
 Principe (« double encodage ») : une règle importante est écrite dans `CLAUDE.md` **et** tenue par un contrôle
@@ -12,13 +12,13 @@ versions du moteur, dont Rust contre Python), l'éditeur qui bloque les cartes n
 | Hook | Fichier | Effet |
 |---|---|---|
 | SessionStart | `scripts/hooks/demarrage.mjs` | 4 à 6 lignes d'état réel : branche, commits non poussés, porte, worktrees perdus, `etat.md` périmée (> 7 j) |
-| PreToolUse (Bash) | `scripts/hooks/porte_push.mjs` | `git push` refusé si du code a changé depuis la branche suivie (ou `origin/main`) et que la porte n'est pas verte **sur ce code** |
+| PreToolUse (Bash) | `scripts/hooks/porte_push.mjs` | `git push` refusé si du code a changé depuis la branche suivie (ou `origin/main`) et que la porte n'est pas verte **sur ce code**. Branche : `cible` suffit. Vers main : porte complète ici, ou CI verte sur ce commit exact (`gh run list`) ; destination illisible (variable, `--all`) = main |
 | Stop | `scripts/hooks/arret.mjs` | une relance avant de rendre la main si du code a changé sans porte verte : lancer la porte, ou dire ce qui n'est pas vérifié |
 | permissions.deny | `Bash(pkill -f:*)` | interdit `pkill -f` (il tue le shell de l'agent) |
 
 - « Code » = `riftbound/**/*.{py,mjs,js,html,css,sh}` et `scripts/` ; données, résultats, journaux et docs n'exigent rien.
 - Code de `riftbound/train|puzzles|replays/` : il faut `verifier.sh table` ou `tout`, entier (sans `RB_PART`, sans `RB_NAV=0`) ;
-  le reste : `moteur` ou `tout`. Une porte allégée (`RB_FUZZ` < 200, `RB_RAND` < 30) ne compte pas.
+  le reste : `moteur` ou `tout`. Pour une branche, `cible` remplace les trois ([porte.md](porte.md)). Une porte allégée (`RB_FUZZ` < 200, `RB_RAND` < 30) ne compte pas.
 - État : `verifier.sh` appelle `node scripts/porte_etat.mjs ecrire …` à la fin ; il note dans `.claude/state/porte.json`
   (non versionné) l'empreinte du **contenu** des fichiers de code (committer sans rien changer ne la casse pas).
   Lire : `node scripts/porte_etat.mjs etat`.

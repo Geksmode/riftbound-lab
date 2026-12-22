@@ -11,6 +11,7 @@ Ici : file de 256 connexions, un fil par requête, écoute IPv6 et IPv4 à la fo
 """
 import functools
 import http.server
+import os
 import socket
 import sys
 
@@ -23,6 +24,7 @@ class Muet(http.server.SimpleHTTPRequestHandler):
 class Serveur(http.server.ThreadingHTTPServer):
     request_queue_size = 256
     daemon_threads = True
+    allow_reuse_address = os.name != "nt"  # Windows : sinon deux serveurs acceptent le même port sans erreur
 
 
 class ServeurDouble(Serveur):

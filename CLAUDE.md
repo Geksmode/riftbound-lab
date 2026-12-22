@@ -53,7 +53,8 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
   `r.card(Impl { ... })` dans `rust/src/cardsets/` ; les numéros de règle sont cités en commentaire. Non-régression :
   `rust/tests/golden.rs` (journaux identiques au moteur Python de référence). Les petits scripts qui ne jouent pas de
   parties (wiki, listes de paquets, base de cartes) restent en Python. Contrat et conventions : `docs/memoire/portage-rust.md`.
-- Avant d'intégrer ou de publier : `scripts/verifier.sh` doit être vert (tests, fuzz de chaque paquet, parties aléatoires,
+- Avant de pousser une **branche** : `scripts/verifier.sh cible` vert (seulement ce que touchent les fichiers modifiés). Avant
+  **main** : tout doit être vert, par la CI GitHub sur ce commit exact ou par `scripts/verifier.sh` ici (tests, fuzz de chaque paquet, parties aléatoires,
   build et partie jouée dans un navigateur ; `docs/wiki/pages/porte.md`). Commandes et carte du dépôt : `docs/wiki/pages/depot.md`.
 - Les résultats de simulation d'avant le 2026-10-06 sont périmés (énergie flottante) : les remesurer avant de les citer.
 - Processus de fond (serveur http, PeerJS) : les arrêter par leur PID enregistré, jamais `pkill -f` (il tue ton propre shell).
@@ -66,7 +67,8 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
   les deux ont existé, `rust/tests/boucle.rs`). Ajouter la graine à ce test (retex 2026-12-01).
 
 ## Garde-fous (hooks de `.claude/`, détail : `docs/wiki/pages/harness.md`)
-- Un `git push` de code est refusé tant que `scripts/verifier.sh` n'est pas vert sur ce code ; en fin de session avec du
+- Un `git push` de code est refusé tant que la porte n'est pas verte sur ce code (`cible` pour une branche ; vers main, porte
+  complète ou CI verte) ; en fin de session avec du
   code non vérifié, tu seras relancé une fois : lance la porte, ou dis clairement ce qui n'est pas vérifié.
 - Tâche non triviale : écris d'abord le contrat (livrable, contraintes, hors périmètre, critère de fin mesurable).
 - Même erreur deux fois de suite : arrête d'éditer, montre la sortie exacte, propose la cause, attends l'utilisateur.

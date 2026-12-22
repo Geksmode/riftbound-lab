@@ -1,10 +1,21 @@
 ---
 titre: Porte d'intégration
 resume: le contrôle unique à passer avant d'intégrer une branche (agent ou travail) et avant main
-maj: 2026-12-21
-sources: scripts/verifier.sh, rust/Cargo.toml, riftbound/train/engine_id.sh, rust/tests/golden.rs, riftbound/train/verif_mobile.mjs, .github/workflows/ci.yml, .github/workflows/apprentissage.yml
+maj: 2026-12-22
+sources: scripts/verifier.sh, scripts/robots_cibles.mjs, rust/Cargo.toml, riftbound/train/engine_id.sh, rust/tests/golden.rs, riftbound/train/verif_mobile.mjs, .github/workflows/ci.yml, .github/workflows/apprentissage.yml
 ---
 `scripts/verifier.sh [moteur|table|tout]` (défaut `tout`) imprime un résumé OK / ÉCHEC et sort avec le code 1 au moindre échec.
+
+**Au quotidien (décision de l'utilisateur, 2026-12-22)** : `scripts/verifier.sh cible` avant de pousser une branche, puis la CI
+GitHub joue **tout** ; main n'est poussé que si la CI est verte sur ce commit exact (ou `tout` vert ici). Le hook le contrôle.
+- `cible` compare à `origin/main` (commits et arbre de travail). Moteur modifié : partie moteur **entière**, puis table et robots.
+  Table modifiée : table et robots choisis par `scripts/robots_cibles.mjs` : robots modifiés, socle (`mobile`, `partie`, `vs`),
+  `anglais` si un texte affiché change, et les 12 robots (`RB_CIBLES`) qui nomment le plus les identifiants du diff.
+- Limite : c'est un tri, pas une preuve. Sur 78 commits passés (102 robots modifiés avec la page), les 12 premiers en
+  retrouvaient 89 %, 16 : 92 %, 26 : 96 % ; mesure optimiste, car faite avec le texte actuel des robots. Le reste se voit dans la CI.
+- Une seule porte à la fois par PC (verrou `porte.verrou` dans le dossier git commun ; `RB_FILE=0` pour passer outre).
+  Avant, sous Windows, deux serveurs acceptaient le port 8771 et les robots de la 2e porte lisaient la table de la 1re, sans
+  erreur (reproduit le 2026-12-22). Port occupé : le suivant libre est pris.
 
 | Étape | Ce qui est vérifié |
 |---|---|

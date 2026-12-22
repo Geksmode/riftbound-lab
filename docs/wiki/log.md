@@ -536,3 +536,6 @@ Demande de l'utilisateur (« repère tout ce qui ressemble à de l'IA et corrige
 
 ## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
 Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)
+
+## [2026-12-22] decision | Porte ciblée sur le PC, porte complète dans la CI
+`verifier.sh cible` avant un push de branche ; main exige la CI verte sur le commit exact ou `tout` ici. Une seule porte à la fois par PC, port occupé évité. Détail : `pages/porte.md`.

@@ -92,13 +92,15 @@ export function lire(root) {
 }
 
 // La porte couvre-t-elle ces fichiers ? (moteur pour le code Python et les scripts, table pour la page)
-export function couvre(etat, fichiers) {
+// cible = true : la porte ciblée suffit (push de branche, fin de session) ; jamais pour main, où il faut tout.
+export function couvre(etat, fichiers, cible = false) {
   if (!etat || etat.code !== 0) return false;
   // Une porte allégée (RB_FUZZ, RB_RAND sous les valeurs par défaut, RB_NAV=0, une seule partie RB_PART) ne compte pas.
   if (Number(etat.fuzz ?? 200) < 200 || Number(etat.rand ?? 30) < 30) return false;
   const moteur = fichiers.some((f) => !TABLE.test(f));
   const table = fichiers.some((f) => TABLE.test(f) || LES_DEUX.test(f));
   const q = etat.quoi;
+  if (q === "cible") return cible && !etat.part && etat.nav !== "0";
   if (moteur && !(q === "moteur" || q === "tout")) return false;
   if (table && !((q === "table" || q === "tout") && !etat.part && etat.nav !== "0")) return false;
   return true;
@@ -110,6 +112,7 @@ export function resume(root) {
   const verte = e.code === 0 ? "verte" : "ROUGE";
   const ici = e.empreinte === empreinte(root) ? "sur le code actuel" : `sur ${e.head.slice(0, 7)} ; le code a changé depuis`;
   const extra = [
+    e.quoi === "cible" && "robots liés aux changements : ne vaut pas pour main",
     e.part && `partie ${e.part}`,
     e.nav === "0" && "sans robots navigateur",
     (Number(e.fuzz ?? 200) < 200 || Number(e.rand ?? 30) < 30) && `allégée : fuzz ${e.fuzz}, hasard ${e.rand}, ne compte pas`,

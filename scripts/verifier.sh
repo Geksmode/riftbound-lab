@@ -4,6 +4,8 @@
 #   scripts/verifier.sh            tout : wiki, moteur, table (+ robot navigateur si Playwright et Chromium sont là)
 #   scripts/verifier.sh moteur     wiki + tests + empreinte du jeu de l'IA + fuzz de chaque paquet + parties aléatoires
 #   scripts/verifier.sh table      construction de la table (+ robots navigateur : téléphone, Hidden, match, duel)
+#   scripts/verifier.sh cible      avant un push de BRANCHE : wiki, puis seulement ce que touchent les fichiers modifiés depuis
+#                                  origin/main (moteur entier, robots choisis par scripts/robots_cibles.mjs). La CI joue tout.
 #
 # Variables : RB_FUZZ (parties par paquet, défaut 200), RB_RAND (parties t_rand, défaut 30),
 #             RB_NAV=0 pour sauter les robots navigateur, RB_MATCH=0 pour sauter le robot du match BO3 (~6 min),
@@ -12,6 +14,8 @@
 #             RB_PORT (défaut 8771), RB_JOBS (processus en parallèle pour tests, fuzz et t_rand : défaut, un par cœur),
 #             RB_ROBOTS (robots navigateur lancés en même temps : défaut, un par cœur ; 1 = en série comme avant),
 #             RB_PREBUILT=1 : la table est déjà dans riftbound/train/build/ (job amont de la CI), ne pas la recompiler,
+#             RB_BASE (mode cible : comparer à autre chose qu'origin/main ; pour essayer, ne débloque pas le push),
+#             RB_FILE=0 : ne pas attendre qu'une autre porte finisse sur ce PC (défaut : une seule à la fois, ≤ 1 h d'attente),
 #             RB_PART=k/4 : seulement la k-ième des 4 parties des robots navigateur (CI : une machine par partie,
 #             répartition dans PARTIE ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
 # Code de sortie 0 seulement si tout passe ; un résumé est imprimé à la fin.
@@ -20,6 +24,7 @@ export PYTHONUTF8=1   # Windows lit en cp1252 par défaut : wiki_lint et test_du
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 E="$ROOT/riftbound/engine"; TR="$ROOT/riftbound/train"
 QUOI="${1:-tout}"; FUZZ="${RB_FUZZ:-200}"; RAND="${RB_RAND:-30}"; PORT="${RB_PORT:-8771}"
+case "$QUOI" in moteur|table|tout|cible) ;; *) sed -n '2,8p' "${BASH_SOURCE[0]}"; exit 2 ;; esac
 LOG="$(mktemp -d)"; RES=(); ECHEC=0; JOBS="${RB_JOBS:-$(nproc 2>/dev/null || echo 2)}"
 
 # Windows (Git Bash), 2026-11-29. Rien de ceci ne s'applique sous Linux (CI, sessions cloud).
@@ -44,6 +49,34 @@ case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*)
   PEERHOST="::"   # `localhost` est d'abord essayé en IPv6 ; « :: » écoute en IPv6 et en IPv4
   ;;
 esac
+
+# Une seule porte à la fois sur ce PC, tous worktrees confondus (verrou dans le dossier git commun). À plusieurs, elles se
+# ralentissent, et sous Windows deux serveurs de pages acceptent le même port : les robots de l'une lisaient la table de l'autre.
+VERROU=""
+libere() { [ -n "$VERROU" ] && [ "$(cat "$VERROU/pid" 2>/dev/null)" = "$$" ] && rm -rf "$VERROU"; }
+file_attente() {
+  local v p dit=0 t0=$SECONDS vide=0
+  v="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)/porte.verrou" || return 0
+  until mkdir "$v" 2>/dev/null; do
+    p="$(cat "$v/pid" 2>/dev/null)"
+    # verrou sans PID : son propriétaire vient de le créer, ou il est mort juste après (10 s de grâce)
+    if [ -z "$p" ]; then vide=$((vide + 1)); else vide=0; fi
+    if { [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null; } || [ $vide -ge 5 ]; then   # porte tuée : reprendre son verrou
+      if mv "$v" "$v.$$" 2>/dev/null; then
+        if [ "$(cat "$v.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$v.$$"; else mv "$v.$$" "$v"; fi
+      fi
+      vide=0; continue
+    fi
+    [ $dit = 0 ] && { echo "Une autre porte tourne ($(cat "$v/dossier" 2>/dev/null)) : j'attends mon tour." >&2; dit=1; }
+    [ $((SECONDS - t0)) -ge 3600 ] && { echo "Toujours occupé après 1 h : porte NON lancée ($v)." >&2; exit 3; }
+    sleep 2
+  done
+  echo $$ > "$v/pid"; echo "$ROOT" > "$v/dossier"; VERROU="$v"
+  trap libere EXIT; trap 'exit 130' INT TERM
+  [ $dit = 1 ] && echo "À mon tour, après $((SECONDS - t0)) s d'attente." >&2
+  return 0
+}
+[ "${RB_FILE:-1}" = 0 ] || file_attente
 
 # Répartition des robots navigateur en 4 parties de durée voisine, par plus longue durée d'abord (LPT). Secondes
 # mesurées le 2026-12-18 (4 robots à la fois, moyenne de deux passes de la porte `tout` ; machine partagée très chargée,
@@ -140,7 +173,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900
   cache:verif_accueil:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200
   cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900"
-NROB="${RB_ROBOTS:-$JOBS}"
+NROB="${RB_ROBOTS:-$JOBS}"; SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
 saute() {   # saute <groupe> <robot> : pourquoi ce robot ne tourne pas ici (rien = il tourne)
@@ -148,6 +181,7 @@ saute() {   # saute <groupe> <robot> : pourquoi ce robot ne tourne pas ici (rien
   [ "$1" = match ] && [ "${RB_MATCH:-1}" = 0 ] && { echo "sauté (RB_MATCH=0)"; return; }
   [ "$1" = anglais ] && [ "${RB_EN:-1}" = 0 ] && { echo "sauté (RB_EN=0)"; return; }
   [ "$1" = duel ] && [ "${RB_DUEL:-1}" = 0 ] && { echo "sauté (RB_DUEL=0)"; return; }
+  [ "$QUOI" = cible ] && [[ " $SEULS " != *" $2 "* ]] && { echo "pas lié aux fichiers modifiés (joué par la CI)"; return; }
   mine "$2" || { echo "dans une autre partie ($PART)"; return; }
   havepw || { echo "sauté (Playwright absent)"; return; }
   [ "$1" = duel ] && ! peerjs >/dev/null && { echo "sauté (serveur PeerJS absent : npm install peer@1.0.2 dans riftbound/train)"; return; }
@@ -167,6 +201,10 @@ robots() {   # lance tous les robots qui tournent ici, NROB à la fois ; le bila
   local x g r t afaire=() psrv="" srv
   for x in $ROBOTS; do IFS=: read -r g r t <<<"$x"; [ -z "$(saute "$g" "$r")" ] && afaire+=("$x"); done
   [ ${#afaire[@]} = 0 ] && { echo "aucun robot navigateur à lancer ici"; return 0; }
+  # port déjà pris (serveur oublié) : le suivant, sinon les robots liraient la table d'un autre dossier
+  local p0="$PORT"
+  while (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; do PORT=$((PORT + 10)); [ $PORT -gt $((p0 + 200)) ] && return 1; done
+  [ "$PORT" = "$p0" ] || echo "port $p0 occupé : $PORT utilisé"
   # serveur_statique.py et non `python3 -m http.server` : file d'attente de 5 connexions, refus sous Windows
   (exec python3 "$ROOT/scripts/serveur_statique.py" "$PORT" "$TR/build" >/dev/null 2>&1) & srv=$!
   if printf '%s\n' "${afaire[@]}" | grep -q "^duel:"; then
@@ -207,15 +245,31 @@ navig() {   # tous les robots, puis une ligne de résumé par étape, comme quan
   bilan duel "robot du duel entre amis"
 }
 
+cible() {   # étapes et robots donnés par robots_cibles.mjs : « moteur », « table », puis « verif_x<tabulation>raison »
+  local base liste r
+  base="$(cd "$ROOT" && { git merge-base HEAD "${RB_BASE:-origin/main}" || git merge-base HEAD main; } 2>/dev/null)"
+  if [ -z "$base" ] || ! liste="$(cd "$ROOT" && node scripts/robots_cibles.mjs "$base")"; then
+    RES+=("ÉCHEC  cible : fichiers modifiés introuvables (origin/main absent ? node absent ?)"); ECHEC=1; return; fi
+  echo "Depuis ${base:0:7} :"; echo "${liste:-aucun code modifié}"
+  SEULS="$(grep -o '^verif_[a-z0-9_]*' <<<"$liste" | tr '\n' ' ')"
+  for r in $SEULS; do [[ "$ROBOTS" == *":$r:"* ]] || { RES+=("ÉCHEC  $r : absent de la liste ROBOTS de verifier.sh"); ECHEC=1; }; done
+  if grep -qx moteur <<<"$liste"; then etape tests tests; parallele empreinte fuzz hasard; fi
+  if grep -qx table <<<"$liste"; then
+    # sans Playwright, les robots seraient sautés et la porte verte sans avoir rien ouvert
+    havepw || { RES+=("ÉCHEC  robots : Playwright absent (dans riftbound/train : npm install --no-save playwright@1.63.0 peer@1.0.2)"); ECHEC=1; return; }
+    etape table table; navig
+  fi
+}
+
 case "$QUOI" in
+  cible)  etape wiki wiki; cible ;;
   moteur) etape wiki wiki; etape tests tests; parallele empreinte fuzz hasard ;;
   table)  etape table table; navig ;;
   tout)   etape wiki wiki; etape tests tests; parallele empreinte fuzz hasard; etape table table; navig ;;
-  *) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 
 echo; echo "=== Porte d'intégration ($QUOI) ==="; printf '%s\n' "${RES[@]}"
 [ $ECHEC = 0 ] && echo "=== TOUT PASSE ===" || echo "=== ÉCHEC : ne pas intégrer ==="
 # État noté pour les hooks de .claude/ (push et fin de session) : voir scripts/porte_etat.mjs
-command -v node >/dev/null 2>&1 && (cd "$ROOT" && node scripts/porte_etat.mjs ecrire "$QUOI" "$ECHEC" "$PART" "${RB_NAV:-1}" "$FUZZ" "$RAND") || true
+command -v node >/dev/null 2>&1 && (cd "$ROOT" && node scripts/porte_etat.mjs ecrire "$QUOI" "$ECHEC" "${RB_BASE:+depuis $RB_BASE}$PART" "${RB_NAV:-1}" "$FUZZ" "$RAND") || true
 exit $ECHEC
