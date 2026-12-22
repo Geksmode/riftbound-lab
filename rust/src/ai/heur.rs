@@ -23,6 +23,15 @@ pub fn heur_mulligan(cfg: &Cfg, g: &mut Game, pid: usize) -> Res<Vec<O>> {
     if mode == "none" {
         return Ok(vec![]);
     }
+    // cfg `mull2` (2026-12-22, éteint par défaut) : on garde toutes les unités et les cartes chères, et l'on renvoie au
+    // plus 2 cartes non-unités (sorts, équipements) à 2 énergie ou moins, les plus chères d'abord (règle 117).
+    if cfg.truthy("mull2", false) {
+        let mut out: Vec<O> =
+            h.iter().copied().filter(|&c| g.spec(c).type_ != "Unit" && g.spec(c).e <= 2).collect();
+        out.sort_by_key(|&c| -g.spec(c).e);
+        out.truncate(2);
+        return Ok(out);
+    }
     let mut out: Vec<O> = vec![];
     let cheap = h.iter().any(|&c| g.spec(c).type_ == "Unit" && g.spec(c).e <= 3);
     let mut by = h.clone();
