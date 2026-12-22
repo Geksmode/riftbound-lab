@@ -55,7 +55,7 @@ fn les_jetons_du_tour_sont_prevus() {
             break; // assez de cas (chaque partie coûte ~20 s)
         }
         positions(graine, 60, |g, d| {
-            for (i, r) in [&[][..], &[("jetons", 1.0)][..]].into_iter().enumerate() {
+            for (i, r) in [&[("jetons", 0.0)][..], &[("jetons", 1.0)][..]].into_iter().enumerate() {
                 let mut a = ia(r);
                 let n0 = g.counters.obj.load(std::sync::atomic::Ordering::Relaxed) as i64;
                 let premier = a.decide(g, d).unwrap();

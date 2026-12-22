@@ -569,3 +569,6 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-22] decision | Réactions du niveau 8
 `react_plan=1,react_mix=0.35` gardé par deux tests séquentiels (584 et 280 paires, par-dessus `mull2=2`), allumé dans `level_opts(8)`. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-22] decision | Deux bugs de la recherche corrigés au niveau 8
+`h_men_mix=1,jetons=1` : deux tests de non-infériorité gardés (144 et 80 paires), allumés dans `level_opts(8)`. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)

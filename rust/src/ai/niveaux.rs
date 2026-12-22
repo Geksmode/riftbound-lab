@@ -59,6 +59,10 @@ pub fn level_opts(level: i64) -> SearchOpts {
         // suite prévue du tour, et 35 % de sa note vient de trois tours plus loin. Sans : « niv8@react_plan=0,react_mix=0 ».
         c.set("react_plan", CfgV::Num(1.0));
         c.set("react_mix", CfgV::Num(0.35));
+        // Deux corrections (même page, règle 10 : non-infériorité gardée deux fois, graines 75100000 et 82000000) : `h_menace` lu
+        // malgré `h_mix`, et coups prévus sur les jetons créés dans le tour. Sans : « niv8@h_men_mix=0,jetons=0 ».
+        c.set("h_men_mix", CfgV::Num(1.0));
+        c.set("jetons", CfgV::Num(1.0));
     }
     let horizon = if level >= LEVELS { 0 } else { SearchOpts::default().horizon };
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
