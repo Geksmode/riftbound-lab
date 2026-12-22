@@ -1,4 +1,4 @@
-//! Réglages des réactions `react_plan` et `react_mix` (2026-12-22, éteints par défaut).
+//! Réglages des réactions `react_plan` et `react_mix` (2026-12-22), allumés au niveau 8 seulement.
 use riftbound::ai::{counters, level_opts, rollout_policy, rollout_suite, set_counters, CfgV, PolicyAgent, SearchAgent};
 use riftbound::game::{Agent, Agents, Game};
 use riftbound::outils::exp_search::{agents, play, setup};
@@ -52,7 +52,7 @@ fn la_simulation_suit_la_suite_prevue() {
 }
 
 #[test]
-fn react_mix_est_borne_et_eteint_par_defaut() {
+fn react_mix_est_borne() {
     let (g, me, opts) = position(73000100, 5);
     let mut a = SearchAgent::new(1, level_opts(8));
     assert_eq!((a.mix_react, a.suite_react.len()), (0.0, 0));
@@ -72,10 +72,11 @@ fn react_mix_est_borne_et_eteint_par_defaut() {
 /// Partie entière avec les deux réglages : elle finit, et la même graine donne la même partie.
 #[test]
 fn partie_entiere_reproductible() {
-    assert!(matches!(level_opts(8).cfg.get("react_plan"), None) && matches!(level_opts(8).cfg.get("react_mix"), None::<&CfgV>));
-    let v = "niv8@react_plan=1,react_mix=0.35";
+    let regl = |n: i64| ["react_plan", "react_mix"].map(|k| level_opts(n).cfg.get(k).cloned());
+    assert_eq!(regl(8), [Some(CfgV::Num(1.0)), Some(CfgV::Num(0.35))], "allumés au niveau 8");
+    assert_eq!(regl(7), [None, None], "éteints en dessous");
     let f = || {
-        let p = play(73000101, "meta", v, "niv8");
+        let p = play(73000101, "meta", "niv8", "niv8@react_plan=0,react_mix=0");
         (p.w, p.turns, p.tm[0].len(), p.tm[1].len())
     };
     let x = f();
