@@ -2762,7 +2762,7 @@ $("bUndo").onclick = async () => {
   fxRun.skip = true;   // reprendre un coup : pas d'animation à rebours
   LOG = LOG.slice(0, n);
   SFX.play("undo");
-  recMove(["undo"]); handT = Date.now();
+  handT = Date.now();
   recapReset();
   if (REC && REC.result) { REC.result = null; recLive(); }   // reprendre un coup après la fin : la partie continue
   matchUndoFinish();
