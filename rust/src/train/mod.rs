@@ -181,6 +181,20 @@ pub fn tg_ask_post(g: &mut Game, pid: usize, kind: &str, options: &[Value], r: &
     }
 }
 
+/// Mulligan de l'IA dans son journal : `["m", [places dans la main], "mulligan", taille de la main]` (2026-12-22). Sans lui, un
+/// changement du mulligan de l'IA rendait toutes les parties enregistrées impossibles à rejouer. Une partie plus ancienne
+/// garde son journal sans cette ligne : les indices de ses coups (et des erreurs marquées) ne bougent pas.
+pub fn tg_mulligan(g: &mut Game, pid: usize, out: &[O]) {
+    let main = MAIN.with(|m| m.get()) == g as *const Game as usize;
+    if pid != AI() || DUEL() || !main || agents::sans_mulligan(&mut g.agents.0[pid]) {
+        return;
+    }
+    let h = &g.p[pid].hand;
+    let i: Vec<Json> = out.iter().filter_map(|c| h.iter().position(|x| x == c)).map(|i| i.into()).collect();
+    let n = h.len();
+    AILOG.with(|l| l.borrow_mut().push(Json::Arr(vec!["m".into(), Json::Arr(i), "mulligan".into(), n.into()])));
+}
+
 /// Même objet au sens de `is` en Python, au mieux : les poignées, booléens, None et petits entiers se comparent par
 /// valeur ; le reste par égalité (la réponse est toujours une des options).
 pub(super) fn enc(ans: &Value, options: &[Value]) -> Json {

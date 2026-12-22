@@ -49,6 +49,8 @@ pub struct CrochetsTable {
     pub ask_pre: fn(&mut Game, usize, &[Value]),
     pub ask_post: fn(&mut Game, usize, &str, &[Value], &Value),
     pub emit: fn(&mut Game, &str, &Map),
+    /// cartes rendues au mulligan (117), avant qu'elles quittent la main
+    pub mulligan: fn(&mut Game, usize, &[O]),
 }
 
 /// Crochets de la sonde des combats, appelés seulement quand `active()` est vrai dans le fil courant.

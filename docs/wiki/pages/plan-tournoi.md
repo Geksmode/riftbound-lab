@@ -59,7 +59,7 @@ Demande de l'utilisateur (« que l'IA imite directement les humains, réseau de 
   la main, `renfort=4` d'abord.
 - Vrai réseau de type Maia : après le tournoi, si Rift Atlas fournit un export de parties.
 ### 5. Entraînement (dès l'étape 1, en parallèle)
-- BO3 contre l'IA niveau 8, en alternant les 8 decks. À partir de janvier, ajouter Lillia, Orianna, Riven et Irelia (les suivants de la méta) si le rythme tient : environ 37 BO3 au total, soit 3 par
+- BO3 contre l'IA niveau 8 : [mode Tournoi](match.md) depuis le 2026-12-22 (adversaires tirés selon la méta seule, choix de l'utilisateur), ou en alternant les 8 decks. À partir de janvier, ajouter Lillia, Orianna, Riven et Irelia (les suivants de la méta) si le rythme tient : environ 37 BO3 au total, soit 3 par
   deck.
 - Pendant la partie : bouton « Erreur de l'IA » à chaque coup qu'un humain ne ferait pas. Parties et marques arrivent seules avec la [version PC](version-pc.md).
 - Chaque semaine : bilan par deck avec intervalle, erreurs marquées par partie, matchups à retravailler.

@@ -245,7 +245,16 @@ fn json_coup(j: &Json) -> Option<Value> {
     })
 }
 
+/// Partie enregistrée avant le 2026-12-22 : son journal ne dit pas ce que l'IA a rendu au mulligan.
+pub(super) fn sans_mulligan(a: &mut Box<dyn Agent>) -> bool {
+    a.as_any().and_then(|x| x.downcast_mut::<ScriptAI>()).is_some_and(|s| s.ancien())
+}
+
 impl ScriptAI {
+    fn ancien(&self) -> bool {
+        !self.script.is_empty() && !self.script.iter().any(|e| e.arr().first().and_then(|x| x.str()) == Some("m"))
+    }
+
     /// L'IA vient de suivre le coup enregistré `a` : sa mémoire devient celle qu'elle avait dans la partie d'origine
     /// (`m` ; absente des parties enregistrées avant le 2026-12-21 : ses générateurs restent où ils sont).
     fn souvenir(&mut self, g: &mut Game, d: &Decision, a: &Value, m: Option<&Json>) {
@@ -311,8 +320,35 @@ impl Agent for ScriptAI {
             None => self.ag.choose(g, pid, kind, options, ctx),
         }
     }
+    /// Mulligan enregistré ; partie plus ancienne : celui que l'IA avait alors, avant `mull2`.
     fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
-        self.ag.mulligan(g, pid)
+        if self.ancien() {
+            if let Some(s) = chercheur(&mut self.ag) {
+                let cfg = s.cfg.clone();
+                std::sync::Arc::make_mut(&mut s.cfg).set("mull2", crate::ai::CfgV::Num(0.0));
+                let r = s.mulligan(g, pid);
+                s.cfg = cfg;
+                return r;
+            }
+            return self.ag.mulligan(g, pid);
+        }
+        let hand = g.p[pid].hand.clone();
+        // L'IA commence : son mulligan est refait après la réponse du joueur (`run` reprend l'étape), donc noté deux fois.
+        // Journal coupé entre les deux : la première ligne vaut pour la seconde.
+        let deja = || self.script.iter().rev().find(|e| e.arr().first().and_then(|x| x.str()) == Some("m")).cloned();
+        match self.e("m", "mulligan", hand.len())?.or_else(deja) {
+            None => self.ag.mulligan(g, pid),
+            Some(e) => {
+                let mut r = vec![];
+                for i in e.arr()[1].arr() {
+                    match py_index(i, hand.len()) {
+                        Ok(j) => r.push(hand[j]),
+                        Err(x) => return raise(x),
+                    }
+                }
+                Ok(r)
+            }
+        }
     }
     fn start(&mut self, g: &mut Game) {
         self.ag.start(g)
