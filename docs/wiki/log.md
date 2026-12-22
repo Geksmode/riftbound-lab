@@ -560,3 +560,9 @@ Le menu débordait sur le téléphone de l'utilisateur (329 px de large). Corrig
 
 ## [2026-12-22] decision | Nouveau mulligan au niveau 8
 `mull2=2` gardé par deux tests séquentiels (872 et 544 paires), allumé dans `level_opts(8)` ; remplace aussi le mulligan des plans de légende. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-22] ingest | Mode Tournoi de la table et guide Akali branché
+3 à 9 BO3 à la suite sans aides, adversaires tirés selon la méta ; guide d'après ban dans « Plans » : `pages/match.md`.
+
+## [2026-12-22] ingest | Rejeu : le mulligan de l'IA est enregistré
+Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejouer ; les anciennes gardent l'ancien mulligan : `pages/version-pc.md`.

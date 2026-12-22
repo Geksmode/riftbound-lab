@@ -3,6 +3,7 @@
   python riftbound/pc/installer.py [dossier]     défaut : Documents/Riftbound PC de l'utilisateur
 
 Remplace table/, serveur.py et l'icône ; ne touche jamais à parties/, decks/ ni corbeille/. Crée l'icône du bureau.
+Un fichier guide_akali.md posé dans le dossier (guide personnel, hors du dépôt public) remplace le guide Akali de la table.
 Un serveur déjà lancé sert tout de suite la nouvelle table ; si serveur.py a changé, il faut le relancer.
 """
 import filecmp, shutil, subprocess, sys
@@ -21,6 +22,9 @@ def installer(dest):
     shutil.rmtree(neuf, ignore_errors=True)
     shutil.rmtree(vieux, ignore_errors=True)
     shutil.copytree(BUILD, neuf)
+    perso = dest / "guide_akali.md"
+    if perso.is_file():
+        shutil.copy2(perso, neuf / "plans" / "guide_akali_chateauroux.md")
     if (dest / "table").exists():
         (dest / "table").rename(vieux)
     neuf.rename(dest / "table")

@@ -99,6 +99,7 @@ async function run1(W, H, mobile, found) {
   await pg.click(".vopt summary"); await pg.waitForTimeout(200); await step("plus d'options");
   await tap(".vpad.cpu .vtag"); await pg.waitForTimeout(200); await step("panneau IA");
   await tap('.vtile[data-leg="LeBlanc, Deceiver"], .vtile[data-leg^="LeBlanc"]'); await pg.waitForTimeout(200);
+  await tap("#sTour"); await pg.waitForTimeout(200); await step("nouvelle partie Tournoi", "new-tournoi");
   await tap("#sBo3"); await pg.waitForTimeout(200); await step("nouvelle partie BO3", "new-bo3");
   await pg.fill("#sSeed", "12");
   await tap("#bStart"); await waitFor("!!document.getElementById('pNext')");

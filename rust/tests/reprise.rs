@@ -261,3 +261,43 @@ fn ecart_dit_et_table_intacte() {
     call("set_lang", &["fr".into()]).unwrap();
     assert!(r.get("desync").is_none(), "{}", r.dump());
 }
+
+/// Le mulligan de l'IA est dans son journal et le rejeu le suit (2026-12-22) : un changement du mulligan de l'IA ne rend plus
+/// les parties impossibles à rejouer. Une partie plus ancienne (journal sans « m ») garde ses indices.
+#[test]
+fn mulligan_de_l_ia_enregistre_et_rejoue() {
+    let _seul = seul();
+    let m = |ai: &Json| ai.arr().iter().filter(|e| e.arr()[0].str() == Some("m")).cloned().collect::<Vec<_>>();
+    let (mut rendus, mut deux) = (0, 0);
+    for (graine, mine, opp) in [(41, "akali-g2", "leblanc-iq5"), (42, "leblanc-iq5", "akali-g2"), (43, "akali-g2", "leblanc-iq5"), (44, "leblanc-iq5", "akali-g2")] {
+        let mut t = Table::neuve(graine, 8, mine, opp);
+        for _ in 0..4 {
+            t.coup();
+        }
+        let rec = t.partie(graine, 8, mine, opp);
+        let e = m(rec.g("ai"));
+        // deux lignes identiques si l'IA commence : l'étape est refaite après le mulligan du joueur
+        assert!(matches!(e.len(), 1 | 2) && e.iter().all(|x| x.dump() == e[0].dump()), "mulligan au journal : {e:?}");
+        deux += (e.len() == 2) as usize;
+        assert_eq!((e[0].arr()[2].str(), e[0].arr()[3].int()), (Some("mulligan"), Some(4)));
+        assert_eq!(rec.g("ai").arr()[0].dump(), e[0].dump(), "avant tous ses coups");
+        rendus += e[0].arr()[1].arr().len();
+        let r = Table::reprise(&rec, PyRandom::new(1));
+        assert_eq!(r.empreinte(), t.empreinte(), "graine {graine}");
+        // autre mulligan écrit au journal : c'est lui qui est suivi, pas celui que l'IA ferait aujourd'hui
+        let autre = if e[0].arr()[1].arr().len() == 2 { "[]" } else { "[0, 1]" };
+        let mut faux = rec.clone();
+        faux.set("moves", Json::Arr(rec.g("moves").arr()[..1].to_vec()));
+        faux.set("ai", Json::Arr(vec![Json::Arr(vec!["m".into(), parse(autre).unwrap(), "mulligan".into(), 4.into()])]));
+        let suivi = Table::reprise(&faux, PyRandom::new(1)).partie(graine, 8, mine, opp);
+        assert!(m(suivi.g("ai")).iter().all(|x| x.arr()[1].dump() == parse(autre).unwrap().dump()), "{}", suivi.g("ai").dump());
+        // journal d'avant (un seul coup, sans « m ») : aucune ligne « m » ajoutée, les indices des coups ne bougent pas
+        let mut vieux = faux.clone();
+        vieux.set("ai", parse(r#"[["x", 0, "x", 0]]"#).unwrap());
+        if let Some(v) = j("resume", &[Json::Str(vieux.dump())]).get("v") {
+            assert!(!v.is_null());
+            assert!(m(j("ai_script", &[]).g("ai")).is_empty());
+        }
+    }
+    assert!(rendus > 0 && deux > 0, "aucune carte rendue, ou l'IA ne commence jamais : le test ne prouve rien");
+}

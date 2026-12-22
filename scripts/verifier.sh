@@ -86,7 +86,7 @@ file_attente() {
 #   3 ≈ 695 s : reactif, neeko, tuto, liens, charge, bac, stats, fizz, banish, flow, dash
 #   4 ≈ 694 s : atlas2, replay, fleches, espace, regard, multi, unclic, resonating, repeat, gold, revele
 declare -A PARTIE=(
-  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1 [verif_puzzles]=1 [verif_tournoi]=1 [verif_accueil]=1
+  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1 [verif_puzzles]=1 [verif_tournoi]=1 [verif_rondes]=1 [verif_accueil]=1
   [verif_anglais]=2 [verif_charm]=2 [verif_cibles]=2 [verif_deckimg]=2 [verif_drapeau]=2 [verif_match]=2 [verif_mulligan]=2 [verif_nashor]=2 [verif_predict]=2 [verif_riftduels]=2 [verif_vs]=2 [verif_partie]=2
   [verif_bac]=3 [verif_banish]=3 [verif_charge]=3 [verif_dash]=3 [verif_fizz]=3 [verif_flow]=3 [verif_liens]=3 [verif_neeko]=3 [verif_reactif]=3 [verif_stats]=3 [verif_tuto]=3 [verif_reprise]=3 [verif_donnees]=3
   [verif_atlas2]=4 [verif_espace]=4 [verif_fleches]=4 [verif_gold]=4 [verif_multi]=4 [verif_regard]=4 [verif_repeat]=4 [verif_replay]=4 [verif_resonating]=4 [verif_revele]=4 [verif_unclic]=4 [verif_telephone]=4 [verif_analyse]=4
@@ -172,7 +172,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900
   cache:verif_accueil:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200 cache:verif_sideboard_ia:600
-  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900"
+  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900"
 NROB="${RB_ROBOTS:-$JOBS}"; SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }

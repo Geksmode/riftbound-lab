@@ -121,7 +121,10 @@ async function run(phone) {
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
   const loaded = () => ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/')).length");
   ok("aucune fiche chargée avant d'ouvrir « Plans de jeu »", await loaded() === 0);
-  await tap("[data-m=plans]"); await waitFor("!!document.querySelector('#planDoc section')");
+  await tap("[data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
+  await pg.selectOption("#planLg", "Nasus, Curator of the Sands"); await waitFor("/Nasus/.test((document.querySelector('[data-plan=akali-guide] h4') || {}).textContent || '')");
+  ok("guide Akali d'après ban ouvert en premier, un adversaire à la fois", await ev("document.querySelectorAll('[data-plan=akali-guide] h4').length === 1 && document.querySelectorAll('#planLg option').length === 20"));
+  await pg.selectOption("#planSel", "akali-yi"); await waitFor("!!document.querySelector('[data-plan=akali-yi]')");
   ok("fiche Master Yi : date, source, plan de jeu", await ev("/2026-10-04/.test(document.querySelector('.phead').textContent) && /Source/.test(document.querySelector('.phead').textContent) && /Plan de jeu/.test($('planDoc').textContent)"));
   await pg.selectOption("#planSel", "akali-leblanc"); await waitFor("!!document.querySelector('[data-plan=akali-leblanc]')");
   ok("fiche LeBlanc : chiffres marqués, sections périmées et carte bannie (Zhonya) signalées", await ev("!!document.querySelector('.pmk.old') && !!document.querySelector('.pold') && /Zhonya/.test(document.querySelector('.phead .banx').textContent) && [...document.querySelectorAll('.pmk.ban')].some(x => /Zhonya/.test(x.textContent))"));
@@ -144,7 +147,7 @@ async function run(phone) {
   ok("mulligan : bouton « Plan contre LeBlanc »", await ev("$('bPlan').textContent === 'Plan contre LeBlanc'"));
   await shot("mulligan");
   await tap("#bPlan"); await waitFor("!!document.querySelector('#planDoc [data-plan=legendes]')");
-  ok("plan au mulligan : matchup Akali contre LeBlanc puis plan de la légende adverse", await ev("!!document.querySelector('[data-plan=akali-leblanc]') && /LeBlanc, Deceiver/.test(document.querySelector('[data-plan=legendes]').textContent)"));
+  ok("plan au mulligan : matchup Akali contre LeBlanc puis plan de la légende adverse", await ev("!!document.querySelector('[data-plan=akali-guide]') && !!document.querySelector('[data-plan=akali-leblanc]') && /LeBlanc, Deceiver/.test(document.querySelector('[data-plan=legendes]').textContent)"));
   await shot("mulligan-plan"); await close();
   ok("fiche fermée : le mulligan est toujours là", await ev("!!document.getElementById('bKeep')"));
   await tap("#bKeep"); await waitFor("!!(V && !working && !(V.ask && V.ask.kind === 'mulligan'))");
