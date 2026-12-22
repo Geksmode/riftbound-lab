@@ -554,3 +554,6 @@ Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »)
 
 ## [2026-12-22] decision | Menu sans défilement au téléphone
 Le menu débordait sur le téléphone de l'utilisateur (329 px de large). Corrigé dans `observatoire.css`, contrôlé par `verif_accueil.mjs`. Voir `pages/design.md`.
+
+## [2026-12-22] resultat | Swarm sur le niveau 8 : deux bugs, mulligan gardé une première fois
+`h_menace` jamais lu avec `h_mix`, coups sur jetons jamais prévus ; corrections et réglages éteints. `mull2=2` : premier sprt « garde » (872 paires), confirmation en cours. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)

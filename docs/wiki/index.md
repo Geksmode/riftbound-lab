@@ -42,6 +42,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Attaques et placement des humains](pages/attaques-humaines.md) : 69 replays, renforts, libre ou attaque, unités laissées à la base, cible la plus faible, comparés au niveau 8 (`attaques.js`)
 - [Jeu humain dans les VOD](pages/vod-humains.md) : fiches tirées de VOD de tournois sur simulateur (1 072 fiches, 48 parties), 6 règles codées dans `vod.rs` (interrupteurs `vod_*`), comptage et tests
 - [Plan : IA d'entraînement pour le tournoi](pages/plan-tournoi.md) : Akali à Châteauroux, IA seul adversaire ; décisions, étapes, mini-Maia, calendrier
+- [Swarm du 22 décembre](pages/swarm-ia-2026-12-22.md) : bugs `h_menace` et jetons, réglages mulligan, réactions, évaluation (éteints), tests de force
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)

@@ -4,6 +4,8 @@ resume: où en est le projet aujourd'hui, ce qui est fait, en cours, à faire
 maj: 2026-12-22
 sources: docs/REPRISE.md, git log, CI
 ---
+**En cours (2026-12-22)** : quatre pistes pour le niveau 8 codées et éteintes, tests de force en cours : [swarm](swarm-ia-2026-12-22.md).
+
 **Fait et vérifié**
 - **IA niveau 8 et version PC (2026-12-22)** : [règles des matchs de pros](nuit-2026-12-22.md), 53,9 % ± 1,3 contre le niveau 8 de la veille ; l'IA sideboarde en BO3 ; 10 decks adverses renouvelés ; [version PC](version-pc.md) installée, 5 BO3 joués ([bilan](entrainement-tournoi.md), [préparation au tournoi](plan-tournoi.md)). Plans d'après ban d'Akali et de LeBlanc codés, éteints.
 - **Confort d'usage, quatre lots (2026-12-21)** : demande de l'utilisateur (« trouver plus de fonctionnalités QOL », puis « fait tous les lots en parallèle »). (1) Ne rien perdre : partie et BO3 repris après un rechargement, brouillon de deck, sauvegarde complète PC ↔ téléphone, Bilan gardé au-delà de 60 parties ; (2) en partie : récapitulatif de l'IA, passage automatique, Concéder, écran de fin ; (3) tournoi : plans de side, plans de jeu consultables, comparer, import et recherche tolérants, fiche imprimable ; (4) progresser et téléphone : repères et notes du replay, « Jouer d'ici », prévision de combat par le moteur, paysage, éditeur, hors ligne. Onze bugs corrigés. Vérifié par robot, pas sur le PC ni le téléphone de l'utilisateur. **À décider par l'utilisateur** : remplacer Stellacorn Herder et Zhonya's Hourglass (bannies le 2026-11-23) dans Akali G2. Détail : [mémoire](../../memoire/riftbound-training-table.md).
