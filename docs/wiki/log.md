@@ -566,3 +566,6 @@ Le menu débordait sur le téléphone de l'utilisateur (329 px de large). Corrig
 
 ## [2026-12-22] ingest | Rejeu : le mulligan de l'IA est enregistré
 Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejouer ; les anciennes gardent l'ancien mulligan : `pages/version-pc.md`.
+
+## [2026-12-22] decision | Réactions du niveau 8
+`react_plan=1,react_mix=0.35` gardé par deux tests séquentiels (584 et 280 paires, par-dessus `mull2=2`), allumé dans `level_opts(8)`. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
