@@ -101,6 +101,8 @@ pub(super) struct Node {
     states: Vec<Game>,
     options: Vec<Value>,
     pri: f64,
+    /// cfg `jetons` : compteurs d'objets propres à chaque monde (vide sans le réglage)
+    ctr: Vec<(u32, u32)>,
 }
 
 impl SearchAgent {
@@ -520,8 +522,7 @@ impl SearchAgent {
         let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
         let ags = self.policies(me);
         let set_ags = |c: &mut Game| c.agents = Agents(ags.iter().map(|a| a.clone_box()).collect());
-        let mut roots = vec![];
-        for &w in worlds {
+        let racine = |w: i128| -> Game {
             let mut c = g.clone_game();
             set_ags(&mut c);
             // `voit=1` (diagnostic seulement, ia-apprentissage.md) : l'IA voit la vraie main adverse et l'ordre des decks
@@ -529,8 +530,15 @@ impl SearchAgent {
                 determinize(&mut c, me, &mut PyRandom::new(w));
             }
             c.rng = PyRandom::new(w * 2 + 1);
-            roots.push(c);
-        }
+            c
+        };
+        let roots: Vec<Game> = worlds.iter().map(|&w| racine(w)).collect();
+        let n0 = counters(g);
+        // cfg `jetons` (2026-12-22) : les mondes partagent le compteur d'objets (`Arc<Counters>`), donc un jeton créé pendant la
+        // suite avait un numéro différent dans chaque monde ; aucun coup qui le nomme (le déplacer, le cibler) n'était commun
+        // aux 6 mondes, et l'IA ne les prévoyait jamais. Avec le réglage, chaque monde reprend son propre compteur, parti de
+        // celui de la vraie partie : mêmes numéros partout, et la suite retenue reste jouable telle quelle.
+        let jetons = self.cfg.truthy("jetons", false);
 
         // avance jusqu'à la prochaine décision « main » de me (fenêtres de réaction : politique de simulation)
         let settle = |c: &mut Game| -> Res<Option<Decision>> {
@@ -620,8 +628,10 @@ impl SearchAgent {
             Ok((c, dd))
         };
 
-        let mut beam = vec![Node { seq: vec![], states: roots, options: opts.to_vec(), pri: 0.0 }];
+        let ctr0 = if jetons { vec![n0; roots.len()] } else { vec![] };
+        let mut beam = vec![Node { seq: vec![], states: roots, options: opts.to_vec(), pri: 0.0, ctr: ctr0 }];
         let mut done: Vec<(f64, Vec<Value>, bool)> = vec![]; // [valeur, suite, complète]
+        let mut pris: Vec<f64> = vec![]; // a priori de chaque suite de `done`
         for lvl in 0..depth {
             // (v, rang, nœud, coup, a priori, indice dans done)
             let mut kids: Vec<(f64, usize, usize, Value, f64, usize)> = vec![];
@@ -636,13 +646,17 @@ impl SearchAgent {
                         pri += pioche - 0.1 * lvl as f64; // piocher d'abord : la suite est recalculée avec la carte (`h_replan`)
                     }
                     let mut vals = Vec::with_capacity(nd.states.len());
-                    for st in &nd.states {
+                    for (i, st) in nd.states.iter().enumerate() {
+                        if let Some(&n) = nd.ctr.get(i) {
+                            set_counters(g, n);
+                        }
                         vals.push(value(self, st, &a)?);
                     }
                     let v = fsum(vals.iter().copied()) / nd.states.len() as f64 + pri;
                     let mut seq = nd.seq.clone();
                     seq.push(a.clone());
                     done.push((v, seq, a == end || lvl == depth - 1));
+                    pris.push(pri);
                     if a != end {
                         kids.push((v, kids.len(), ni, a, pri, done.len() - 1));
                     }
@@ -653,8 +667,15 @@ impl SearchAgent {
             for (_, _, ni, a, pri, di) in kids.into_iter().take(wid) {
                 let nd = &beam[ni];
                 let mut nxt = vec![];
-                for st in &nd.states {
+                let mut ctr = vec![];
+                for (i, st) in nd.states.iter().enumerate() {
+                    if let Some(&n) = nd.ctr.get(i) {
+                        set_counters(g, n);
+                    }
                     nxt.push(advance(st, &a)?);
+                    if jetons {
+                        ctr.push(counters(g));
+                    }
                 }
                 if nxt.iter().any(|(_, dd)| dd.is_none()) {
                     done[di].2 = true;
@@ -669,7 +690,7 @@ impl SearchAgent {
                 if common.contains(&end) {
                     let mut seq = nd.seq.clone();
                     seq.push(a);
-                    nbeam.push(Node { seq, states: nxt.into_iter().map(|(c, _)| c).collect(), options: common, pri });
+                    nbeam.push(Node { seq, states: nxt.into_iter().map(|(c, _)| c).collect(), options: common, pri, ctr });
                 } else {
                     done[di].2 = true; // (pas de suite commune possible : on la garde telle quelle)
                 }
@@ -681,6 +702,56 @@ impl SearchAgent {
         }
         // Suites retenues (2026-10-10) : seulement les suites complètes (« end », partie finie, profondeur atteinte).
         let full = self.cfg.truthy("turn_full", conf().turn_full) && done.iter().any(|x| x.2);
+        // cfg `renote` = m (2026-12-22) : la meilleure note parmi des dizaines de suites, toutes jouées dans les mêmes mondes, est
+        // surestimée (malédiction de l'optimiseur). Les `renote_k` meilleures suites (5 par défaut) sont rejouées dans m mondes
+        // NEUFS, les mêmes pour toutes, et l'on choisit parmi elles sur la moyenne de tous les mondes. Les
+        // graines sortent de celles du faisceau : aucun tirage de plus dans `self.rng`.
+        let m = self.cfg.num("renote", 0.0) as usize;
+        if m > 0 {
+            // Rejoue une suite dans un monde neuf (graine `w`) et la note comme le faisceau ; un coup impossible dans ce monde est
+            // sauté.
+            let rejoue = |s: &SearchAgent, seq: &[Value], w: i128| -> Res<f64> {
+                set_counters(g, n0);
+                let mut c = racine(w);
+                let (last, debut) = seq.split_last().expect("suite vide");
+                let mut legal: Option<Vec<Value>> = None;
+                for a in debut {
+                    if legal.as_ref().is_some_and(|l| !l.contains(a)) {
+                        continue;
+                    }
+                    let (c2, dd) = advance(&c, a)?;
+                    let Some(dd) = dd else {
+                        // partie finie avant la fin de la suite
+                        c = c2;
+                        rollout_policy(&mut c, s.horizon, 600, Some(&s.cfg));
+                        return s.value(&mut c, me);
+                    };
+                    (c, legal) = (c2, dd.options);
+                }
+                let ok = legal.is_none_or(|l| l.contains(last));
+                value(s, &c, if ok { last } else { &end })
+            };
+            let mut cand: Vec<usize> = (0..done.len()).filter(|&i| !full || done[i].2).collect();
+            cand.sort_by(|&x, &y| done[y].0.partial_cmp(&done[x].0).unwrap_or(std::cmp::Ordering::Equal).then(x.cmp(&y)));
+            cand.truncate((self.cfg.num("renote_k", 5.0) as usize).max(1));
+            if cand.len() > 1 {
+                let mut r = PyRandom::new(worlds[0] * 31 + 17);
+                let neufs: Vec<i128> = (0..m).map(|_| r.getrandbits(30) as i128).collect();
+                let n = worlds.len() as f64;
+                for &i in &cand {
+                    let mut tot = 0.0;
+                    for &w in &neufs {
+                        tot += rejoue(self, &done[i].1, w)? + pris[i];
+                    }
+                    done[i].0 = (n * done[i].0 + tot) / (n + m as f64);
+                }
+            }
+            // les autres suites gardent leur note du faisceau mais ne sont plus éligibles
+            for (i, x) in done.iter_mut().enumerate() {
+                x.2 = cand.contains(&i);
+            }
+        }
+        let full = full || m > 0;
         let (mut best_v, mut best) = (-1e18, None);
         let mut first: Vec<(String, (f64, Value))> = vec![];
         let mut part: Vec<(String, (f64, Value))> = vec![];
