@@ -206,7 +206,16 @@ pub(super) fn evaluate_res(g: &mut Game, me: usize, w: Option<&Ev>) -> Res<f64> 
         return Ok(0.0);
     }
     let mut s = 0.0;
+    let commun = w;
+    if let Some(a) = &commun.actif {
+        s += if g.tp == me { -a.1 } else { a.1 };
+    }
     for (pid, sign) in [(me, 1.0), (1 - me, -1.0)] {
+        // cfg `ev_fin` : poids du joueur dont c'est le tour
+        let w = match &commun.actif {
+            Some(a) if g.tp == pid => &a.0,
+            _ => commun,
+        };
         let mut v = point_value(g.p[pid].points, g.victory, w);
         let mut held = 0;
         for b in &g.bfs {

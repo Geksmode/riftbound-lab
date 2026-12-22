@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::commun::args::arg_ou;
 use super::commun::partie::{jouer, nouvelle};
-use super::texel::{features, linear, KEYS};
+use super::texel::{ajoute_cote, features, linear, KEYS};
 use crate::ai::{self, conf};
 use crate::game::{Agent, Counters};
 use crate::pyrandom::PyRandom;
@@ -53,6 +53,20 @@ pub fn run(n: i64) -> (usize, usize, f64, [usize; 17]) {
                         for i in 0..17 {
                             seen[i] += (f[i] != 0.0) as usize;
                         }
+                        // poids selon le trait (`Ev::fin`) : critères de chaque joueur avec ses propres poids
+                        let fin = ai::Ev::fin();
+                        let (act, k) = (&fin.actif.as_ref().unwrap().0, fin.actif.as_ref().unwrap().1);
+                        let mut lin = if g.tp == me { -k } else { k };
+                        for (pid, sign) in [(me, 1.0), (1 - me, -1.0)] {
+                            let (mut c, mut f) = (0.0, [0.0; 17]);
+                            ajoute_cote(g, pid, sign, &mut c, &mut f);
+                            let w = if g.tp == pid { act } else { &fin };
+                            lin += linear(c, &f, &|k| w.get(k).unwrap());
+                        }
+                        let e = ai::evaluate(g, me, Some(&fin));
+                        worst = worst.max((e - lin).abs());
+                        tot += 1;
+                        ok += ((e - lin).abs() < 1e-6 * 1.0f64.max(e.abs())) as usize;
                         for w in &ws {
                             let e = ai::evaluate(g, me, Some(w));
                             let lin = linear(c, &f, &|k| w.get(k).unwrap());

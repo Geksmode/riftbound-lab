@@ -120,6 +120,8 @@ pub struct Ev {
     pub trick: f64,
     pub open: f64,
     pub amb_hold: Option<f64>,
+    /// poids du joueur dont c'est le tour, s'ils diffèrent, et constante du trait (`Ev::fin`) ; None : mêmes poids
+    pub actif: Option<Box<(Ev, f64)>>,
 }
 
 impl Ev {
@@ -147,6 +149,7 @@ impl Ev {
             trick: 2.0,
             open: 1.0,
             amb_hold: None,
+            actif: None,
         }
     }
     /// `EV` (poids du réglage Texel du 2026-10-20, avant RB_EV et RB_TRICK)
@@ -168,6 +171,57 @@ impl Ev {
             xp: 1.103,
             trick: 2.371,
             ..Ev::old()
+        }
+    }
+    /// Poids selon le trait (2026-12-22, cfg `ev_fin`, éteint) : un jeu pour le joueur dont c'est le tour, un pour l'autre.
+    /// Le niveau 8 note au début de la phase principale adverse (`rust/tests/ev_fin.rs`) ; vue de l'autre siège, c'est la
+    /// position de l'ancien réglage Texel, donc des poids communs aux deux joueurs n'y gagnent rien de démontré (contrôle
+    /// -0,007 ± 0,004). Appris par `riftbound/engine/texel/fit_fin.py` (modèle `trait`, 2 340 parties, graines 72000000 et
+    /// 72100000) : log-loss du contrôle -0,011 ± 0,004. Même échelle que `tuned` (K commun) ; `fd`, `leg_emp`, `deck_low`
+    /// gardés. La constante garde le niveau moyen de `tuned` des deux côtés du trait : sans elle, la note de `h_mix` prise
+    /// à notre tour monterait d'environ 23 points contre celle de fin de tour, pour une borne de 40.
+    pub fn fin() -> Ev {
+        let actif = Ev {
+            pts: 9.946,
+            pts_hi: 10.164,
+            bf: 4.633,
+            hold_win: 8.063,
+            unit0: 3.083,
+            might: 3.374,
+            cost: 1.4,
+            on_bf: -11.148,
+            card0: -2.485,
+            card_e: 1.887,
+            react: 0.729,
+            rune: 5.053,
+            xp: 3.428,
+            trick: 3.907,
+            ..Ev::tuned()
+        };
+        Ev {
+            pts: 9.537,
+            pts_hi: 11.866,
+            bf: 4.679,
+            hold_win: -9.127,
+            unit0: 1.786,
+            might: 3.183,
+            cost: 0.738,
+            on_bf: -8.407,
+            card0: -3.046,
+            card_e: 1.792,
+            react: 0.963,
+            rune: 4.408,
+            xp: 4.947,
+            trick: 3.422,
+            actif: Some(Box::new((actif, 11.3))),
+            ..Ev::tuned()
+        }
+    }
+    /// Même changement aux deux jeux de poids (ou au seul, sans `actif`).
+    pub(super) fn partout(&mut self, f: impl Fn(&mut Ev)) {
+        f(self);
+        if let Some(a) = self.actif.as_mut() {
+            f(&mut a.0);
         }
     }
     /// clés de `EV` (ordre du dict Python)

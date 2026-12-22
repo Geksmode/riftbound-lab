@@ -2,12 +2,18 @@
 //!
 //! ```text
 //!   texel_gen <parties> <graine0> <sh|turn|pol> <sortie.jsonl> [processus]
+//!   texel_gen <parties> <graine0> fin:<defaut|meta>:<pol|version d'exp_search> <sortie.jsonl> [processus]
 //!   texel_fit <données.jsonl> [processus] [boot]
 //! ```
 //! `features` : critères de l'évaluation sous forme linéaire (miroir exact de `ai::evaluate`) ; `gen` : parties IA
 //! contre IA, critères de chaque début de tour et gagnant final ; `fit` : régression logistique « position -> gagnant
 //! final » (Newton, validation croisée par partie, bootstrap par partie). Mêmes fichiers lus et écrits que Python
 //! (`results_texel.json`).
+//!
+//! Mode `fin` (2026-12-22) : l'instant où le niveau 8 (horizon 0) prend sa note, vu par le joueur qui vient de jouer. Cet
+//! instant est la première décision « main » du tour SUIVANT (`rollout_policy` : l'adversaire a déjà redressé, marqué ses
+//! tenues, reçu ses runes et pioché). Lignes au même format, plus `cotes` : actif, puis constante et critères de chaque
+//! joueur séparément (celui qui note, puis l'autre), pour des poids qui dépendraient du trait.
 //!
 //! Écarts : la sortie de `gen` est écrite dans l'ordre d'arrivée des parties comme `imap_unordered` (ici : l'ordre
 //! des graines) ; les lignes sont en JSON compact.
@@ -44,81 +50,86 @@ pub fn features(g: &mut Game, me: usize) -> (f64, [f64; 17]) {
     let mut f = [0.0f64; 17];
     let mut cst = 0.0f64;
     for (pid, sign) in [(me, 1.0f64), (1 - me, -1.0f64)] {
-        let p = g.p[pid].points;
-        f[ki("pts")] += sign * p as f64;
-        f[ki("pts_hi")] += sign * 0.max(p - (g.victory - 3)) as f64;
-        let mut held = 0;
-        for b in &g.bfs {
-            if b.ctrl == Some(pid) {
-                f[ki("bf")] += sign;
-                held += 1;
-                if let Some(fd) = b.facedown() {
-                    if g.o(fd).owner == pid {
-                        f[ki("fd")] += sign;
-                    }
+        ajoute_cote(g, pid, sign, &mut cst, &mut f);
+    }
+    (cst, f)
+}
+
+/// Critères d'un seul joueur, multipliés par `sign` et ajoutés à `cst` et `f`.
+pub fn ajoute_cote(g: &mut Game, pid: usize, sign: f64, cst: &mut f64, f: &mut [f64; 17]) {
+    let p = g.p[pid].points;
+    f[ki("pts")] += sign * p as f64;
+    f[ki("pts_hi")] += sign * 0.max(p - (g.victory - 3)) as f64;
+    let mut held = 0;
+    for b in &g.bfs {
+        if b.ctrl == Some(pid) {
+            f[ki("bf")] += sign;
+            held += 1;
+            if let Some(fd) = b.facedown() {
+                if g.o(fd).owner == pid {
+                    f[ki("fd")] += sign;
                 }
             }
         }
-        if conf().tempo && held > 0 && g.p[pid].points >= g.victory - 1 {
-            f[ki("hold_win")] += sign;
+    }
+    if conf().tempo && held > 0 && g.p[pid].points >= g.victory - 1 {
+        f[ki("hold_win")] += sign;
+    }
+    let mut has_unit = false;
+    for o in g.board.clone() {
+        if g.o(o).ctrl != pid {
+            continue;
         }
-        let mut has_unit = false;
-        for o in g.board.clone() {
-            if g.o(o).ctrl != pid {
-                continue;
-            }
-            if g.spec(o).type_ != "Unit" {
-                cst += sign * ai::gear_v(g.cname(o)).unwrap_or(1.0);
-                continue;
-            }
-            has_unit = true;
-            // ai.unit_eval
-            let m = 0.max(ai::lasting_might(g, o).expect("GameOver")) as f64;
-            let sp = g.spec(o);
-            if g.cname(o) == "Mech" {
-                // dernier remplacement dans unit_eval : il l'emporte
-                cst += sign * (0.8 + 0.8 * m);
-            } else if g.o(o).token && g.cname(o) == "Reflection" || g.has_kw(o, "Temporary").expect("GameOver") {
-                cst += sign * (0.4 + 0.4 * m);
-            } else {
-                f[ki("unit0")] += sign;
-                f[ki("might")] += sign * m;
-                f[ki("cost")] += sign * (sp.e as f64 + 1.5 * sp.p as f64);
-            }
-            if g.cname(o) == "Karthus, Eternal" {
-                cst += sign * 2.5;
-            }
-            if g.o(o).empowered {
-                cst += sign * 0.5;
-            }
-            if is_bf(g.o(o).loc) {
-                f[ki("on_bf")] += sign;
-            }
+        if g.spec(o).type_ != "Unit" {
+            *cst += sign * ai::gear_v(g.cname(o)).unwrap_or(1.0);
+            continue;
         }
-        for &c in &g.p[pid].hand {
-            // ai.card_value (react_kw = 0)
-            if REACTIVE.contains(&g.cname(c)) {
-                f[ki("react")] += sign;
-            } else {
-                f[ki("card0")] += sign;
-                f[ki("card_e")] += sign * g.spec(c).e.min(8) as f64;
-            }
+        has_unit = true;
+        // ai.unit_eval
+        let m = 0.max(ai::lasting_might(g, o).expect("GameOver")) as f64;
+        let sp = g.spec(o);
+        if g.cname(o) == "Mech" {
+            // dernier remplacement dans unit_eval : il l'emporte
+            *cst += sign * (0.8 + 0.8 * m);
+        } else if g.o(o).token && g.cname(o) == "Reflection" || g.has_kw(o, "Temporary").expect("GameOver") {
+            *cst += sign * (0.4 + 0.4 * m);
+        } else {
+            f[ki("unit0")] += sign;
+            f[ki("might")] += sign * m;
+            f[ki("cost")] += sign * (sp.e as f64 + 1.5 * sp.p as f64);
         }
-        if has_unit {
-            let nr = g.p[pid].runes.len() as i64;
-            let n = g.p[pid].hand.iter().filter(|&&c| ai::is_trick(g.spec(c)) && (g.spec(c).e + g.spec(c).p) as i64 <= nr).count();
-            f[ki("trick")] += sign * n as f64;
+        if g.cname(o) == "Karthus, Eternal" {
+            *cst += sign * 2.5;
         }
-        f[ki("rune")] += sign * g.p[pid].runes.len() as f64;
-        if g.o(g.p[pid].legend).empowered {
-            f[ki("leg_emp")] += sign;
+        if g.o(o).empowered {
+            *cst += sign * 0.5;
         }
-        f[ki("xp")] += sign * g.p[pid].xp as f64;
-        if g.p[pid].deck.len() < 3 {
-            f[ki("deck_low")] -= sign;
+        if is_bf(g.o(o).loc) {
+            f[ki("on_bf")] += sign;
         }
     }
-    (cst, f)
+    for &c in &g.p[pid].hand {
+        // ai.card_value (react_kw = 0)
+        if REACTIVE.contains(&g.cname(c)) {
+            f[ki("react")] += sign;
+        } else {
+            f[ki("card0")] += sign;
+            f[ki("card_e")] += sign * g.spec(c).e.min(8) as f64;
+        }
+    }
+    if has_unit {
+        let nr = g.p[pid].runes.len() as i64;
+        let n = g.p[pid].hand.iter().filter(|&&c| ai::is_trick(g.spec(c)) && (g.spec(c).e + g.spec(c).p) as i64 <= nr).count();
+        f[ki("trick")] += sign * n as f64;
+    }
+    f[ki("rune")] += sign * g.p[pid].runes.len() as f64;
+    if g.o(g.p[pid].legend).empowered {
+        f[ki("leg_emp")] += sign;
+    }
+    f[ki("xp")] += sign * g.p[pid].xp as f64;
+    if g.p[pid].deck.len() < 3 {
+        f[ki("deck_low")] -= sign;
+    }
 }
 
 /// `features.linear(const, f, w)`
@@ -206,15 +217,65 @@ fn play(seed: i64, mode: &str) -> Json {
     out
 }
 
+/// Mode `fin:<decks>:<agent>` : (decks d'`exp_search`, `pol` ou version d'`exp_search`).
+fn mode_fin(mode: &str) -> Option<(&str, &str)> {
+    mode.strip_prefix("fin:")?.split_once(':')
+}
+
+/// Une partie du mode `fin` (voir l'en-tête) : une ligne par tour à partir du deuxième.
+fn play_fin(seed: i64, mode: &str) -> Json {
+    let (decks, ver) = mode_fin(mode).unwrap();
+    let s = setup(seed, decks);
+    let ag: Vec<Box<dyn Agent>> = if ver == "pol" {
+        vec![Box::new(ai::PolicyAgent::new()), Box::new(ai::PolicyAgent::new())]
+    } else {
+        agents(seed, &s, ver, ver).into_iter().map(|a| Box::new(a) as Box<dyn Agent>).collect()
+    };
+    let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), seed as i128, Arc::new(Counters::default()));
+    demarrer_agents(&mut g);
+    let (mut rows, mut cotes): (Vec<Json>, Vec<Json>) = (vec![], vec![]);
+    // (tour, joueur dont c'est le tour) : un tour supplémentaire redonne la main au même joueur
+    let mut last: Option<(i64, usize)> = None;
+    let nombres = |c: f64, f: &[f64; 17]| std::iter::once(c).chain(f.iter().copied()).map(|x| Json::Float(py::round_n(x, 6))).collect::<Vec<_>>();
+    jouer(
+        &mut g,
+        usize::MAX,
+        |g, d| {
+            if d.kind == "main" && last.map(|x| x.0) != Some(g.turn_no) && g.winner.is_none() {
+                if let Some((_, me)) = last {
+                    let (c, f) = features(g, me);
+                    let mut r = vec![Json::Int(g.turn_no), Json::Int(me as i64)];
+                    r.extend(nombres(c, &f));
+                    rows.push(Json::Arr(r));
+                    let mut r = vec![Json::Int(d.player as i64)];
+                    for pid in [me, 1 - me] {
+                        let (mut c, mut f) = (0.0, [0.0; 17]);
+                        ajoute_cote(g, pid, 1.0, &mut c, &mut f);
+                        r.extend(nombres(c, &f));
+                    }
+                    cotes.push(Json::Arr(r));
+                }
+                last = Some((g.turn_no, d.player));
+            }
+            true
+        },
+        |_, _, _| {},
+    );
+    jo! {
+        "seed" => seed, "mode" => mode, "legends" => vec![s.decks[0].legend.clone(), s.decks[1].legend.clone()], "first" => s.first,
+        "winner" => g.winner, "turns" => g.turn_no, "rows" => Json::Arr(rows), "cotes" => Json::Arr(cotes),
+    }
+}
+
 /// `gen.py <parties> <graine0> <sh|turn|pol> <sortie.jsonl> [processus]`
 pub fn gen_main(a: &[String]) -> i32 {
     if a.len() < 4 {
-        eprintln!("texel_gen <parties> <graine0> <sh|turn|pol> <sortie.jsonl> [processus]");
+        eprintln!("texel_gen <parties> <graine0> <sh|turn|pol|fin:decks:agent> <sortie.jsonl> [processus]");
         return 2;
     }
     let (n, seed0, mode, out): (i64, i64, String, PathBuf) = (arg(a, 0, "parties"), arg(a, 1, "graine0"), a[2].clone(), PathBuf::from(&a[3]));
     let procs: usize = procs(a, 4, (cpu().saturating_sub(4)).max(1));
-    assert!(["sh", "turn", "pol"].contains(&mode.as_str()));
+    assert!(["sh", "turn", "pol"].contains(&mode.as_str()) || mode_fin(&mode).is_some(), "mode inconnu : {mode}");
     let ver = super::version::engine_md5();
     let mut done: Vec<i64> = vec![];
     if out.exists() {
@@ -236,7 +297,7 @@ pub fn gen_main(a: &[String]) -> i32 {
         |&seed| {
             let t = Instant::now();
             pool::attempt(|| {
-                let mut r = play(seed, &mode);
+                let mut r = if mode_fin(&mode).is_some() { play_fin(seed, &mode) } else { play(seed, &mode) };
                 r.set("sec", py::round_n(t.elapsed().as_secs_f64(), 1));
                 r
             })

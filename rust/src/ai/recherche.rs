@@ -114,15 +114,19 @@ impl SearchAgent {
     pub fn new(seed: i128, o: SearchOpts) -> SearchAgent {
         let cf = conf();
         let cfg = o.cfg;
+        // cfg `ev_fin` : poids selon le trait (`Ev::fin`) à la place de `EV`
+        let base: Option<Ev> = cfg.truthy("ev_fin", false).then(Ev::fin);
         let mut ev: Option<Ev> = match cfg.get("ev") {
             Some(CfgV::Ev(kv)) if !kv.is_empty() => {
-                let mut e = cf.ev.clone();
+                let mut e = base.unwrap_or_else(|| cf.ev.clone());
                 for (k, v) in kv {
-                    e.set(k, *v);
+                    e.partout(|e| {
+                        e.set(k, *v);
+                    });
                 }
                 Some(e)
             }
-            _ => None,
+            _ => base,
         };
         let amb = match cfg.get("ambush") {
             None => cf.pol_ambush,
@@ -136,7 +140,7 @@ impl SearchAgent {
         };
         if amb != 0.0 {
             let mut e = ev.unwrap_or_else(|| cf.ev.clone());
-            e.amb_hold = Some(amb);
+            e.partout(|e| e.amb_hold = Some(amb));
             ev = Some(e);
         }
         SearchAgent {
