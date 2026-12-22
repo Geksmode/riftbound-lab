@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 // Robot de la refonte « Observatory » (2026-12-21) : menu d'accueil et plateau.
 // 1. Menu (ordinateur, grand écran, tablette dans les deux sens, téléphones ; français et anglais ; sans deck puis avec un
-//    deck et une partie en cours) : pas de défilement horizontal, aucun libellé coupé, boutons assez grands au doigt,
+//    deck et une partie en cours) : pas de défilement horizontal, ni vertical au téléphone (dès 329 × 640), aucun libellé coupé, boutons assez grands au doigt,
 //    rien de cliquable caché, chaque bouton mène à son écran.
 // 2. Chaque battlefield du catalogue a son illustration (decors/) et elle se charge.
 // 3. Plateau : illustration posée dans chaque zone ; chaîne vide invisible ; trois battlefields (posés par l'état) : noms,
@@ -27,15 +27,15 @@ const POS = { seed: 1, first: 0, decks: ["akali-g2", "leblanc-iq5"], bf: ["Sigil
   { hand: ["Defy", "Defy"], base: ["Watchful Sentry"], bfs: [[], ["Watchful Sentry"]], runes: [...X(4, "Mind", false), ...X(3, "Order", false)], pts: 5 }] };
 const MENU = `(() => { const M = $('menu'), B = [...M.querySelectorAll('.accin button')], vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1; };
   const hit = e => { e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.contains(x); };
-  return { n: B.length, sw: M.scrollWidth, w: innerWidth, coupe: B.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), dehors: B.filter(e => !vis(e)).map(e => e.textContent),
+  return { n: B.length, sw: M.scrollWidth, w: innerWidth, dy: M.scrollHeight - M.clientHeight, coupe: B.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), dehors: B.filter(e => !vis(e)).map(e => e.textContent),
     cache: B.filter(e => !hit(e)).map(e => e.textContent), petit: Math.min(...B.map(e => e.offsetHeight)),
     rub: [...M.querySelectorAll('.accrub b')].filter(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right > e.nextElementSibling.getBoundingClientRect().left + 1; }).map(e => e.textContent) }; })()`;
-const TAILLES = [[1280, 800], [1920, 1080], [1024, 768], [820, 1180, true], [375, 812, true], [360, 640, true]];
+const TAILLES = [[1280, 800], [1920, 1080], [1024, 768], [820, 1180, true], [375, 812, true], [360, 640, true], [329, 685, true], [320, 640, true]];
 for (const lang of ["fr", "en"]) for (const [w, h, touch] of TAILLES) {
   const P = await open({ width: w, height: h }, { touch, url: `${BASE}?lang=${lang}` });
   const juge = async quoi => {
     const m = await P.ev(MENU), min = touch ? 44 : 32;
-    const bon = m.n >= 13 && m.sw <= m.w && !m.coupe.length && !m.dehors.length && !m.cache.length && !m.rub.length && m.petit >= min;
+    const bon = m.n >= 13 && m.sw <= m.w && (!touch || w < 329 || m.dy <= 0) && !m.coupe.length && !m.dehors.length && !m.cache.length && !m.rub.length && m.petit >= min;
     ok(`menu ${lang} ${w}×${h}, ${quoi} : ${m.n} boutons lisibles, atteignables, ≥ ${min} px${bon ? "" : " " + JSON.stringify(m)}`, bon);
   };
   await juge("sans deck");

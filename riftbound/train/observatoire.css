@@ -149,6 +149,28 @@ body { background-image:
   .accin .dcard.lastc { grid-template-columns: auto auto; justify-content: start; column-gap: 24px; }
   .accin .foot { justify-content: flex-end; } .accin .foot button { min-height: 44px; margin-bottom: 4px; padding: 0 10px; }
 }
+/* téléphone étroit ou affichage agrandi (320 à 359 px) : tout tient en largeur */
+@media (max-width: 359px) {
+  .accin { padding-inline: 16px; }
+  .accin .go { padding-inline: 16px; } .accin .ami { padding-inline: 14px; font-size: 15px; }
+  .accrub > div { grid-template-columns: 78px minmax(0, 1fr); } .accrub b { font-size: 19px; } .accrub .l { gap: 4px; }
+  .accin .accrub button { padding-inline: 0; font-size: 13px; }
+  .accin .dcard.lastc { column-gap: 14px; }
+  .accin .foot { gap: 4px; } .accin .foot button { padding-inline: 5px; font-size: 12px; }
+}
+/* téléphone peu haut : le menu tient sans défiler ; avec un deck choisi (fiche plus longue), titre sur une ligne */
+@media (max-width: 820px) and (max-height: 800px) {
+  .accin { padding-top: 20px; gap: 12px; }
+  .accjouer { margin-top: 0; }
+  .accin .dash { gap: 12px; padding-top: 12px; }
+  .accin:has(.deckc:not(.none)) { padding-top: 14px; gap: 9px; }
+  .accin:has(.deckc:not(.none)) h1 { font-size: min(34px, 9.4vw); white-space: nowrap; } .accin:has(.deckc:not(.none)) h1 br { display: none; }
+  .accin:has(.deckc:not(.none)) :is(.go, .ami) { min-height: 50px; }
+  .accin:has(.deckc:not(.none)) .accrub { gap: 4px; } .accin:has(.deckc:not(.none)) .dash { gap: 8px; padding-top: 9px; }
+  .accin:has(.deckc:not(.none)) .accrub button, .accin:has(.deckc:not(.none)) .dcard .acts button { min-height: 44px; }
+  .accin .deckc:not(.none) { gap: 12px; } .accin .deckc:not(.none) .dart { --aw: 54px; width: 54px; height: 72px; }
+  .accin .deckc:not(.none) .acts { margin-left: -66px; }   /* les boutons passent sous la carte, sur toute la largeur */
+}
 
 /* ---------- les mêmes blocs dans la partie : barre du haut, colonne d'actions, questions, bulles et fenêtres */
 .topbar .tbtns button, .endbtn, .ctrlrow button, .prompt button:not(.pk, :has(.card)), .pop button, .mbox .big button, .mbox button.go, .menu:not(.accueil) .mback, .menu:not(.accueil) .mcard button {

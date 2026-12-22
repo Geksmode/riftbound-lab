@@ -6584,7 +6584,7 @@ function menuRender(view) {
     const en = I18N.lang === "en";
     const b = (id, t, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}>${t}</button>`;
     const rub = (t, ...l) => `<div><b>${t}</b><span class="l">${l.join("")}</span></div>`;
-    h = `<div class="accin"><div class="accfond" aria-hidden="true"></div><h1>Riftbound<br>Observatory</h1>
+    h = `<div class="accin"><div class="accfond" aria-hidden="true"></div><h1>Riftbound <br>Observatory</h1>
       <div class="mstat${ENGERR ? " err" : ""}" id="mstat">${ENGERR ? "Le moteur n'a pas pu se charger : " + esc(ENGERR) + ". Recharge la page." : READY ? "" : "Chargement du moteur de jeu…"}</div>
       <div class="accjouer">${b("new", "Jouer", "go")}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
       <nav class="accrub">

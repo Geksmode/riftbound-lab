@@ -551,3 +551,6 @@ Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »)
 
 ## [2026-12-22] decision | Porte ciblée sur le PC, porte complète dans la CI
 `verifier.sh cible` avant un push de branche ; main exige la CI verte sur le commit exact ou `tout` ici. Une seule porte à la fois par PC, port occupé évité. Détail : `pages/porte.md`.
+
+## [2026-12-22] decision | Menu sans défilement au téléphone
+Le menu débordait sur le téléphone de l'utilisateur (329 px de large). Corrigé dans `observatoire.css`, contrôlé par `verif_accueil.mjs`. Voir `pages/design.md`.

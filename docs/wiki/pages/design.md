@@ -1,7 +1,7 @@
 ---
 titre: Design de la table (refonte « Observatory »)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-21
+maj: 2026-12-22
 sources: riftbound/train/observatoire.css, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
 ## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter)
@@ -32,8 +32,14 @@ Bord taillé : `--taille` (clip-path en pixels : en pourcentage, un bouton large
   Nouvelle extension : `python3 riftbound/train/decors.py` ajoute les manquantes ; `--verifier` dit ce qui manque.
 - Artefact claude.ai : 77 fichiers de plus à publier (`decors/`), voir [publication](publication.md).
 
+## Menu au téléphone (2026-12-22)
+Demande de l'utilisateur : aucun défilement dans le menu. Son téléphone affiche environ 329 × 685 px (affichage agrandi) : le menu y
+dépassait de 17 px en largeur et de 37 px en hauteur (207 avec un deck choisi). Deux paliers dans `observatoire.css` : moins de
+360 px de large, et moins de 800 px de haut (avec un deck, titre sur une ligne). Boutons toujours ≥ 44 px. Reste un défilement
+vertical sur les écrans plus petits (320 × 640 en français) et en paysage.
+
 ## Vérifié, et pas
-Robot `verif_accueil.mjs` : menu en français et en anglais sur six tailles d'écran, avec et sans deck, chaque lien ; les 76 décors ;
+Robot `verif_accueil.mjs` : menu en français et en anglais sur huit tailles d'écran (329 × 685 et 320 × 640 compris), avec et sans deck, chaque lien ; les 76 décors ;
 trois battlefields ; conquête et point animés, rien en mode sobre. Chaîne de 8 éléments : vue à l'écran, elle défile.
 **Pas essayé sur un vrai téléphone.** Le lecteur de replays (`replays/viewer.html`), que le menu n'ouvre plus, garde son ancien style.
 
