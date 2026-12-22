@@ -1,0 +1,324 @@
+[
+ {
+  "video": "rdofYvksSno",
+  "t": "2:44",
+  "manche": "?",
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Joueur 2 ou joueur 1 au premier tour, peu de deux drops",
+  "coup": "Passer le tour 1 puis poser Akali au tour 2",
+  "raison": "Akali tire les petites unités : anti-agression",
+  "type": "tempo",
+  "cartes": [
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "3:05",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Petite unité adverse sur un battlefield",
+  "coup": "Entrer avec Akali, tirer, puis ressortir",
+  "raison": "Protège les tours suivants",
+  "type": "removal",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "1:21",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Blitzcrank joué sur un battlefield",
+  "coup": "Tirer une unité adverse puis rentrer Blitzcrank par la légende",
+  "raison": "Évite qu’il revienne en main ; il reste 5 de might disponibles",
+  "type": "tempo",
+  "cartes": [
+   "Blitzcrank, Impassive",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "7:34",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Unité amie (Noxus Hopeful) à côté de Blitzcrank",
+  "coup": "Tirer une unité à 3, sortir Blitzcrank, laisser l’autre tuer ; légende empowered pour le redresser",
+  "raison": "Permet des double conquers impossibles autrement",
+  "type": "attaque",
+  "cartes": [
+   "Blitzcrank, Impassive",
+   "Noxus Hopeful"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "5:30",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Combat défensif mauvais",
+  "coup": "Emperor's Divide pour rentrer les unités clés",
+  "raison": "Protège la pièce du tour suivant (carte hors liste lovestorm)",
+  "type": "defense",
+  "cartes": [
+   "Emperor's Divide"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "6:12",
+  "manche": "?",
+  "tour": 2,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Kai'Sa à 4 énergie au tour 2",
+  "coup": "Poser Kai'Sa",
+  "raison": "Meilleur tour 2 selon l’auteur ; pioche au conquer",
+  "type": "pose",
+  "cartes": [
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "10:22",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Astral Heron actif",
+  "coup": "Équiper Long Sword ou jouer Falling Star à coût réduit",
+  "raison": "Synergie Heron (hors liste lovestorm)",
+  "type": "pose",
+  "cartes": [
+   "Astral Heron",
+   "Long Sword",
+   "Falling Star"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "11:02",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Choix du battlefield",
+  "coup": "Void Gate avec Akali, Falling Star",
+  "raison": "Chaque instance de dégâts +1",
+  "type": "battlefield",
+  "cartes": [
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "11:24",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Rek’Sai / Rengar] Decks agressifs à jetons",
+  "coup": "Frozen Fortress ou Forbidding Waste",
+  "raison": "Les dégâts en plus nettoient les jetons",
+  "type": "battlefield",
+  "cartes": [
+   "Frozen Fortress",
+   "Forbidding Waste"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "12:46",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Akali déjà sur Hunters' Circle, Blitzcrank en main",
+  "coup": "Blitzcrank sur Hunters' Circle, tirer l’unité clé, rentrer Blitzcrank par la légende",
+  "raison": "Laisse Akali tenir et Blitzcrank prêt pour le tour suivant",
+  "type": "tempo",
+  "cartes": [
+   "Blitzcrank, Impassive",
+   "Hunters' Circle"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "13:05",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs deck Fury / Calm] Side",
+  "coup": "2 Decree of Focus et 2 Decree of Rage",
+  "raison": "Beaucoup de rouge et de vert attendus",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Focus",
+   "Decree of Rage"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "13:26",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Azir ou decks à gear] Side",
+  "coup": "Tomb-Raider Barbara ; Thermo Beam contre Azir",
+  "raison": "Barbara pour un gear, Thermo Beam pour tous",
+  "type": "sideboard",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Thermo Beam"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "13:47",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs decks sans bounce (ni prep ni Chaos)] Side",
+  "coup": "Rentrer Ferrous Forerunner",
+  "raison": "Très fort sans Star-Crossed ou Rebuke, et contre l’agression (Rengar, Victor)",
+  "type": "sideboard",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Star-Crossed",
+   "Rebuke"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "15:32",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Unité moteur adverse sur le board",
+  "coup": "La retirer en priorité",
+  "raison": "Jugé très important",
+  "type": "removal",
+  "cartes": [
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "18:24",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Diana] Stupefy possible, Discipline en main",
+  "coup": "Envoyer Heron malgré tout",
+  "raison": "L’adversaire aurait déjà utilisé Stupefy à son tour",
+  "type": "attaque",
+  "cartes": [
+   "Discipline",
+   "Astral Heron"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "20:31",
+  "manche": "?",
+  "tour": 2,
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Nasus] Adversaire à 1 rune, Defy en main",
+  "coup": "Kai’Sa sur Hunters’ Circle avec Defy gardé",
+  "raison": "Defy couvre Stupefy",
+  "type": "tempo",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Defy",
+   "Hunters' Circle"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "22:36",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Nasus] Adversaire tente d’échanger contre Heron avec Discipline",
+  "coup": "Tenir Defy, avec Discipline en second rideau",
+  "raison": "Gagner la guerre des réactions protège la grosse unité",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "rdofYvksSno",
+  "t": "25:01",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "[vs Nasus] Dernier tour avant les gros corps adverses",
+  "coup": "Compter les points et jouer le létal maintenant",
+  "raison": "Un tour de plus et l’adversaire stabilise",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Discipline",
+   "Shuriken Flip"
+  ],
+  "certitude": "moyenne"
+ }
+]

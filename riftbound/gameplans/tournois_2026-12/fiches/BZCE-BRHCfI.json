@@ -1,0 +1,450 @@
+[
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "2:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Nidalee (ambush) en main, Faefolk peut tirer une unité adverse sur Sunken Temple.",
+  "coup": "Faefolk déplace le Pit Rookie et Nidalee ambush + +1 de légende.",
+  "raison": "Gagner le combat pour piocher et marquer.",
+  "type": "attaque",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Nidalee, Cat Form",
+   "Sunken Temple"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "2:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Peut payer 1 pour piocher au Sunken Temple.",
+  "coup": "Passe et garde 2 runes pour Long Sword.",
+  "raison": "La réaction vaut plus que la pioche.",
+  "type": "garder_runes",
+  "cartes": [
+   "Long Sword",
+   "Sunken Temple"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "5:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "2-0",
+  "situation": "Aucun pump pour défendre.",
+  "coup": "N'avance pas, développe et attend que l'autre attaque.",
+  "raison": "Attaquer sans soutien est mal placé.",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "6:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "3-0",
+  "situation": "Kai'Sa sur Sunken Temple, Elnuk Herd et Thrill of the Hunt en main.",
+  "coup": "Cache Elnuk Herd pour tenir / peut plutôt aller sniper une unité en base avec Faefolk.",
+  "raison": "Position défensive difficile à déloger.",
+  "type": "cache",
+  "cartes": [
+   "Elnuk Herd",
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "9:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "4-0",
+  "situation": "Gros retard, Mordekaiser en main.",
+  "coup": "Joue Mordekaiser, défausse Elder Dragon pour tuer Nidalee.",
+  "raison": "Trigger d'attaque/pose = removal d'une unité clé.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "9:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "4-0",
+  "situation": "Nidalee ciblée par le kill de Mordekaiser.",
+  "coup": "Thrill of the Hunt : bannit et rejoue Nidalee (+1 avec la légende).",
+  "raison": "Esquive le removal et déclenche un nouveau « quand je joue ».",
+  "type": "reaction",
+  "cartes": [
+   "Thrill of the Hunt",
+   "Nidalee, Cat Form"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "11:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Peut rappeler ou redéployer les unités.",
+  "coup": "Ramène le Forerunner, garde Kai'Sa dehors, First Mate le redresse vers l'autre terrain pour tuer le Pit Rookie, puis paie 1 au Temple.",
+  "raison": "Double pression et pioche au lieu de tenir.",
+  "type": "attaque",
+  "cartes": [
+   "Ferrous Forerunner",
+   "First Mate",
+   "Sunken Temple"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "12:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "6",
+  "situation": "À 6 points avec Forerunner.",
+  "coup": "Le Forerunner qui meurt donne deux Mechs : menace tenir 7.",
+  "raison": "Deathknell rend le removal adverse peu rentable.",
+  "type": "tenue",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "14:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "6",
+  "situation": "Adversaire a une rune ouverte (Punch First possible).",
+  "coup": "Ne pas forcer la victoire : poser des unités en base.",
+  "raison": "Le risque de pump non vu justifie la patience ; 12 de puissance en base.",
+  "type": "tempo",
+  "cartes": [
+   "Punch First"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "18:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "6",
+  "situation": "Il faut conquérir les deux Temples, Rengar en main.",
+  "coup": "Double showdown : Rengar ambush, Grim Apothecary +2, Divining Shells, Long Sword.",
+  "raison": "Attendre d'avoir assez pour les deux, puis tout d'un coup.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Grim Apothecary",
+   "Divining Shells",
+   "Long Sword"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "21:33",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Hunters' Circle réduit le premier coût, Pact Amphitheater.",
+  "coup": "Forerunner au tour 2.",
+  "raison": "Une grosse menace précoce via la remise.",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Hunters' Circle"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "22:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Pact Amphitheater donne +1 aux champions.",
+  "coup": "Fiora sur l'Amphitheater puis Kayle et empower.",
+  "raison": "+1 rend Fiora Mighty et ramp par la légende.",
+  "type": "tempo",
+  "cartes": [
+   "Fiora, Victorious",
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "23:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora à 8 avec shield et Amphitheater, attaque 8.",
+  "coup": "Sacrifie le Forerunner dans Fiora (First Mate +2).",
+  "raison": "L'échange laisse deux Mechs ; Fiora avec l'Heirloom disparaît.",
+  "type": "attaque",
+  "cartes": [
+   "Ferrous Forerunner",
+   "First Mate"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "24:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Kayle en jeu.",
+  "coup": "Empower deux fois encore jusqu'à 3 (ganking, deflect).",
+  "raison": "Une Kayle pleine est très dure à tuer.",
+  "type": "pose",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "26:01",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "4",
+  "situation": "Unités exposées sur deux terrains.",
+  "coup": "Marque Hunters' Circle, Grim Apothecary rend First Mate en main, First Mate redresse le Mech qui rentre : tout en base, à 4.",
+  "raison": "Marquer puis ne laisser aucune cible.",
+  "type": "tempo",
+  "cartes": [
+   "Grim Apothecary",
+   "First Mate"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "27:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Unités adverses en base.",
+  "coup": "Mordekaiser (remise du Circle) en défaussant, puis Rampage sur un Apothecary.",
+  "raison": "Vider la base bien posée.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Rampage"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "28:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "4",
+  "situation": "Adversaire a une rune et de grosses menaces.",
+  "coup": "Sabotage et retire Punch First, puis calcule l'attaque.",
+  "raison": "Voir la main et ôter le seul trick avant un all-in.",
+  "type": "removal",
+  "cartes": [
+   "Sabotage",
+   "Punch First"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "29:28",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "4",
+  "situation": "19 de puissance disponible pour prendre les deux.",
+  "coup": "Ne fait pas le gros échange ; prend 1 point avec Grim Apothecary + Forerunner et accumule.",
+  "raison": "Avec l'avance, avancer un outil à la fois.",
+  "type": "tempo",
+  "cartes": [
+   "Grim Apothecary",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "30:53",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "5",
+  "situation": "Kayle à 9 et Mordekaiser en défense.",
+  "coup": "Offre les deux cibles et enlève Mordekaiser avec de petits corps + shells.",
+  "raison": "L'adversaire doit choisir lequel sauver : il garde Kayle.",
+  "type": "attaque",
+  "cartes": [
+   "Divining Shells",
+   "Pit Rookie"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "31:55",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Elder Dragon disponible.",
+  "coup": "Elder Dragon pour tuer le Forerunner d'entrée.",
+  "raison": "Tout dégât tue : dégage la menace.",
+  "type": "removal",
+  "cartes": [
+   "Elder Dragon",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "32:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "5",
+  "situation": "Elder Dragon adverse établi.",
+  "coup": "Prend encore un terrain avec Pit Rookie (6) et repose Forerunner + Kai'Sa en base.",
+  "raison": "Aller à 6 puis préparer le dernier tour en base.",
+  "type": "tempo",
+  "cartes": [
+   "Pit Rookie",
+   "Ferrous Forerunner",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "35:02",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Deux terrains à défendre (15-16 chacun).",
+  "coup": "Deux Poppy (dont une en réaction via Ambush) et Heirloom pour égaliser les deux terrains.",
+  "raison": "Ne laisser aucun terrain plus faible.",
+  "type": "defense",
+  "cartes": [
+   "Poppy, Paragon",
+   "Poppy, Defender of the Meek",
+   "Shepherd's Heirloom"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "36:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "6",
+  "situation": "Grosses défenses des deux côtés, Rengar en réserve.",
+  "coup": "Sacrifie le Forerunner dans Elder Dragon (2 Mechs), envoie Kai'Sa 8 contre 7 sur le terrain faible.",
+  "raison": "Un échange qui ouvre un conquer à 1 point de la victoire et pioche.",
+  "type": "attaque",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Kai'Sa, Survivor",
+   "Elnuk Herd"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "37:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "6",
+  "situation": "Rengar ne suffit pas pour passer.",
+  "coup": "Garde Rengar et tue seulement Kayle avec les petits corps.",
+  "raison": "Ne pas brûler la carte d'ambush ; ôter la menace qui bouge.",
+  "type": "defense",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BZCE-BRHCfI",
+  "t": "38:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Fiora",
+  "score": "x",
+  "situation": "Adversaire à court de réponses.",
+  "coup": "Termine avec la puissance accumulée.",
+  "raison": "Fiora n'a pas tiré la réponse.",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "moyenne"
+ }
+]

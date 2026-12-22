@@ -1,0 +1,100 @@
+[
+ {
+  "video": "NxIlk_ualVE",
+  "t": "0:42",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "?",
+  "adv": "?",
+  "score": "?",
+  "situation": "données Manila + Budapest (topdeck.gg)",
+  "coup": "lire les taux avec prudence",
+  "raison": "petits écarts non prouvés avec deux tournois",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "NxIlk_ualVE",
+  "t": "9:19",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "?",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "contre Irelia et Vex, on paie le Deflect et tout est contré",
+  "coup": "éviter de dépendre du retrait ciblé",
+  "raison": "Deflect + Defy",
+  "type": "removal",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "NxIlk_ualVE",
+  "t": "11:45",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "?",
+  "adv": "?",
+  "score": "?",
+  "situation": "top 8 Manila",
+  "coup": "le vert domine (Nasus, Vex, Akali nommés)",
+  "raison": "méta vert / violet",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "NxIlk_ualVE",
+  "t": "15:55",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Kai'Sa",
+  "adv": "?",
+  "score": "?",
+  "situation": "taux cités",
+  "coup": "Kai'Sa en recul : mauvais contre Yi, Irelia, Vex",
+  "raison": "contres et Deflect",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "NxIlk_ualVE",
+  "t": "17:57",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Irelia",
+  "adv": "?",
+  "score": "?",
+  "situation": "méta locale qui tient",
+  "coup": "choisir Irelia (Abandoned Hall : grosses pointes de puissance)",
+  "raison": "elle casse les battlefields tenus",
+  "type": "attaque",
+  "cartes": [
+   "Abandoned Hall",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "NxIlk_ualVE",
+  "t": "18:39",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Master Yi",
+  "adv": "?",
+  "score": "?",
+  "situation": "méta agressive en Irelia",
+  "coup": "choisir Yi : Ruin Runner, Punch First",
+  "raison": "non ciblable contre les cartes cachées violettes",
+  "type": "tenue",
+  "cartes": [
+   "Ruin Runner",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ }
+]

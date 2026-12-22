@@ -1,5 +1,5 @@
 //! Anti-boucle de l'IA (`ai::SearchAgent::no_repeat`, 2026-11-29). Graine 920045, decks par défaut (Vi contre Ziggs),
-//! IA de la table au niveau 8 : avant la correction, le joueur 0 envoyait 658 fois Jhin, Murderous Artist sur Packed
+//! IA de la table au niveau 8 d'alors (« niv8@h=2 », avec simulation) : avant la correction, le joueur 0 envoyait 658 fois Jhin, Murderous Artist sur Packed
 //! Amphitheater au tour 9 (combo légal d'énergie avec Fiora, Worthy, jamais dépensée). Après : 9 fois.
 use riftbound::game::Agent;
 use riftbound::outils::exp_search::{agents, setup};
@@ -9,7 +9,7 @@ use riftbound::replay_rec::play_rec;
 fn pas_de_coup_repete_sans_fin() {
     let seed = 920045;
     let s = setup(seed, "defaut");
-    let ag: Vec<Box<dyn Agent>> = agents(seed, &s, "niv8", "niv8").into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect();
+    let ag: Vec<Box<dyn Agent>> = agents(seed, &s, "niv8@h=2", "niv8@h=2").into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect();
     let g = play_rec([s.decks[0].list(), s.decks[1].list()], ag, seed, s.first);
     // nombre de lignes « déplace » par (tour, texte de la ligne)
     let mut n: std::collections::BTreeMap<(i64, String), usize> = Default::default();
@@ -81,7 +81,7 @@ fn partie_bornee(seed: i64) {
     let s = setup(seed, "defaut");
     let n = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let a = "turn@n=6,turn_w=6,react_n=3,ambush=0.5,tie_react=1,open=12,react_utile=1";
-    let ag: Vec<Box<dyn Agent>> = agents(seed, &s, "niv8", a)
+    let ag: Vec<Box<dyn Agent>> = agents(seed, &s, "niv8@h=2", a)
         .into_iter()
         .map(|x| Box::new(Compteur { inner: Box::new(x), n: n.clone() }) as Box<dyn Agent>)
         .collect();

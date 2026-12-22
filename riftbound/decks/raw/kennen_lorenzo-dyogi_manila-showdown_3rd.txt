@@ -8,7 +8,7 @@
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAQCAAAUYAQAAIBAAANMAIAAQBQAAFVAG5ADRYBAECABMYBAECQBHABAEDABAIBAQCAAAFJAGWQDWAB3IAQEAYARQA2GAICAQAJGANNAEAQMAEJAECQGAAAYYAZ6AVKAIAQGAERAEAQIAEAAEBAKADRTMAQCBQAUYAQAAQBAQAJMAIBAYAGKAYBAAAMIAIEAQAIAAMDAGCADNABAECQBAYBAECQA4I&name=Lorenzo+Dyogi+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=3
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
 # note: tournoi joué avec la ban list du 2026-11-23
-# defaut: 2026-12-06
+# ancien-defaut: 2026-12-06
 [legend]
 1 Kennen, Heart of the Tempest
 [champion]

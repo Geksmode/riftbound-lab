@@ -8,7 +8,7 @@
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAAAD5MAIAAACAMAAAAQGB3UIB2IA5GAIBAMAK6AICAQAAFGIBAIDAAA3UAIAQAAG5AEAQMAAOAUAQAAFDAIBQGAA5VAA3WAIBAQANEAIBAUAH6AIGACRQCAABAEAABYABAUBAAAAW2UAQEAYACW6ACAIEAAOACBIAQMAQEBQACWEQCAIDAAOQ&name=TD+YouJulzz+%C2%B7+Riftbound+Showdown+Manila+2026&event=riftbound-showdown-manila-2026&rank=28
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
 # note: tournoi joué avec la ban list du 2026-11-23
-# defaut: 2026-12-06
+# ancien-defaut: 2026-12-06
 [legend]
 1 Rek'sai, Void Burrower
 [champion]

@@ -194,9 +194,11 @@ pub const META: [&str; 16] = [
 /// `EXISTING`
 pub const EXISTING: [(&str, &str); 2] = [("Akali, Rogue Assassin", "Gorica"), ("LeBlanc, Deceiver", "Hook tempo")];
 
-/// Unités clés d'une légende, comme les plans de la table (`LEG_LISTES`, sinon `leg()`) ; vide sans fiche.
-pub fn cles_table(legend: &str) -> &'static [&'static str] {
-    match LEG_LISTES.iter().find(|x| x.0 == legend) {
+/// Unités clés d'une légende, comme les plans de la table (`LEG_LISTES`, sinon `leg()`) ; vide sans fiche. `apres_ban`
+/// (réglage `vod_cles`) : Akali et LeBlanc suivent leur guide d'après ban, leurs fiches `LEG_LISTES` datent d'avant.
+pub fn cles_table(legend: &str, apres_ban: bool) -> &'static [&'static str] {
+    let guide = apres_ban && AVANT_BAN.iter().any(|x| x.0 == legend);
+    match LEG_LISTES.iter().find(|x| x.0 == legend && !guide) {
         Some(x) => x.1.cles,
         None => leg().iter().find(|x| x.0 == legend).map(|x| x.1.cles).unwrap_or(&[]),
     }
@@ -308,7 +310,17 @@ pub fn plan_for(deck: &DeckList) -> Arc<dyn Plan> {
     Arc::new(NoPlan)
 }
 
-/// Plans mesurés, ceux de la table (« @plan=leg1 ») : plan existant pour Akali et LeBlanc quelle que soit la liste,
+/// Plans de la table (« @plan=leg2 », 2026-12-21) : ceux de `plan_mesure`, sauf Akali et LeBlanc avec une liste d'après
+/// ban (sans Stellacorn Herder, sans Baited Hook) : fiche du guide d'après ban.
+pub fn plan_table(deck: &DeckList) -> Arc<dyn Plan> {
+    let lg = deck.legend.as_str();
+    match AVANT_BAN.iter().find(|x| x.0 == lg) {
+        Some((_, carte)) if !deck.main.iter().any(|c| c == carte) => Arc::new(LegendPlan::new(lg)),
+        _ => plan_mesure(deck),
+    }
+}
+
+/// Plans mesurés le 2026-12-06 (« @plan=leg1 ») : plan existant pour Akali et LeBlanc quelle que soit la liste,
 /// fiches `LEG_LISTES` pour les autres légendes méta, fiches de 2026-10-11 pour le reste.
 pub fn plan_mesure(deck: &DeckList) -> Arc<dyn Plan> {
     let lg = deck.legend.as_str();

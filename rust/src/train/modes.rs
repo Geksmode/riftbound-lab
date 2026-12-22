@@ -134,8 +134,9 @@ pub(super) fn load_state(s: &Json) -> Result<Json, String> {
 
 pub(super) fn match_next(state: &Json, mine: &Json, opp: &Json, human_bf: &Json) -> Result<String, String> {
     let st = load_state(state)?;
-    let _md = deck_arg(mine, g2)?;
+    let md = deck_arg(mine, g2)?;
     let od = deck_arg(opp, leblanc)?;
+    let ai_side = if m::can_sideboard(&st) { deck_ia_sideboard(&od, &md.legend) } else { None };
     let ch = m::chooser(&st);
     let mut first = m::forced_first(&st);
     if first.is_none() && ch == Some(m::AI as i64) {
@@ -151,8 +152,22 @@ pub(super) fn match_next(state: &Json, mine: &Json, opp: &Json, human_bf: &Json)
         "allowed" => m::allowed_bfs(&st, 0), "ai_bf" => bfs[1].clone(),
         "human_bf" => if st.g("mode").str() == Some("bo1") { Json::from(bfs[0].clone()) } else { Json::Null },
         "sideboard" => m::can_sideboard(&st), "seed" => m::seed_of(&st), "wins" => st.g("wins").clone(), "over" => m::over(&st),
+        "ai_deck" => ai_side.as_ref().map(|x| x.0.clone()).unwrap_or(Json::Null), "ai_swaps" => ai_side.map(|x| x.1).unwrap_or(0),
     }
     .dumps(true))
+}
+
+/// Deck de l'IA après son sideboard (`match_::sideboard_ia`) et nombre d'échanges ; None sans échange. `opp` est le deck
+/// de la manche 1 : chaque manche repart de lui.
+pub fn deck_ia_sideboard(od: &TDeck, legende_adv: &str) -> Option<(Json, i64)> {
+    let adv = tload(default_decks().get(legende_adv)?).json();
+    let d = od.json();
+    let (o, i) = m::sideboard_ia(&d, &adv, crate::plans_legendes::cles_table(&od.legend, true));
+    if i.is_empty() {
+        return None;
+    }
+    let nd = m::sideboard_swap(&d, &o, &i, None).ok()?;
+    validate(&nd).iter().all(|e| e.starts_with('⚠')).then_some((nd, i.len() as i64))
 }
 
 pub(super) fn match_duel_next(state: &Json) -> Result<String, String> {

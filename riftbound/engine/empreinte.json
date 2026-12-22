@@ -1,7 +1,7 @@
 {
- "engine_md5": "1fb7c2134c-rust",
+ "engine_md5": "c3038a20c2-rust",
  "rust": "0.1.0",
- "seconds": 5.1,
+ "seconds": 11.4,
  "games": [
   {
    "seed": 910001,
@@ -14,7 +14,7 @@
    "winner": 1,
    "turns": 17,
    "md5": "2fd1c4c496ca5ea28257c631a30640ce",
-   "s": 2.1
+   "s": 5.8
   },
   {
    "seed": 910002,
@@ -23,11 +23,11 @@
     "Vi, Piltover Enforcer",
     "Azir, Emperor of the Sands"
    ],
-   "decisions": 140,
+   "decisions": 112,
    "winner": 0,
-   "turns": 16,
-   "md5": "97930d30094af17c15882ef2cded8fc7",
-   "s": 5.1
+   "turns": 14,
+   "md5": "ed36ef42a0221b9954852e9c694add22",
+   "s": 2.2
   },
   {
    "seed": 910003,
@@ -40,7 +40,7 @@
    "winner": 1,
    "turns": 12,
    "md5": "bbbe92d79e9c0f32238d34acaa998212",
-   "s": 0.4
+   "s": 0.8
   },
   {
    "seed": 910004,
@@ -53,7 +53,7 @@
    "winner": 1,
    "turns": 15,
    "md5": "f14ea2f692c434dce1d73016c95f4388",
-   "s": 1.4
+   "s": 4.1
   },
   {
    "seed": 910005,
@@ -66,7 +66,7 @@
    "winner": 0,
    "turns": 16,
    "md5": "d57476e4ad714076f616f9399df91a28",
-   "s": 3.9
+   "s": 10.3
   }
  ]
 }

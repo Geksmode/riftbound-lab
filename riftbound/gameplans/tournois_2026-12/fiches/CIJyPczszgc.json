@@ -1,0 +1,251 @@
+[
+ {
+  "video": "CIJyPczszgc",
+  "t": "0:00",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "Budapest, 500 joueurs",
+  "coup": "trois Akali dans le top 16 : 9e, 11e, 14e",
+  "raison": "elle reste jouable après le ban",
+  "type": "tempo",
+  "cartes": [
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "0:20",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "liste du 9e",
+  "coup": "battlefields Packed Amphitheater, Abandoned Hall, Void Gate ; cœur Irelia Fervent",
+  "raison": "autre deck que la version Heron",
+  "type": "battlefield",
+  "cartes": [
+   "Irelia, Fervent",
+   "Abandoned Hall",
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "1:01",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "pas de ganking ni de redressement entre battlefields",
+  "coup": "combattre avec Blitzcrank / Charm puis légende : ramener l unité prête à la base",
+  "raison": "elle pourra repartir vers l autre battlefield",
+  "type": "tempo",
+  "cartes": [
+   "Charm",
+   "Blitzcrank, Impassive",
+   "Akali, Rogue Assassin",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "2:03",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "à Abandoned Hall avec Irelia Fervent",
+  "coup": "Hunker Down",
+  "raison": "redresse et choisit Irelia : plus de puissance pour 1 énergie, et pare Charm",
+  "type": "reaction",
+  "cartes": [
+   "Hunker Down",
+   "Irelia, Fervent",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "3:24",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "unités nommées",
+  "coup": "Packed Amphitheater + Void Gate",
+  "raison": "Irelia, Akali, Kai'Sa profitent du bonus ; Void Gate amplifie Shuriken Flip et Falling Star",
+  "type": "battlefield",
+  "cartes": [
+   "Void Gate",
+   "Shuriken Flip",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "4:25",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "liste du 14e : Tryndamere",
+  "coup": "Shuriken Flip puis Tryndamere au combat",
+  "raison": "dégâts en excès pour un point surprise (analyse, pas vu en jeu)",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Tryndamere, Barbarian",
+   "Shuriken Flip"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "6:07",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "side : Yasuo vert",
+  "coup": "Shuriken Flip puis Yasuo",
+  "raison": "tue pile un Imperion (seuil fréquent)",
+  "type": "sideboard",
+  "cartes": [
+   "Shuriken Flip"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "6:47",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "?",
+  "situation": "liste du 11e, plus classique",
+  "coup": "milieu de courbe, Jhin, Irelia Fervent ; Back-Alley Bar et Void Gate",
+  "raison": "Jhin bâtit énergie et puissance",
+  "type": "battlefield",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Back-Alley Bar",
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "12:12",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Irelia",
+  "adv": "?",
+  "score": "?",
+  "situation": "listes Irelia à équipements",
+  "coup": "Abandoned Hall en premier, Targon's Peak si on commence",
+  "raison": "Hall rend Irelia très dure à tuer",
+  "type": "battlefield",
+  "cartes": [
+   "Abandoned Hall",
+   "Targon's Peak"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "16:18",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Irelia",
+  "adv": "?",
+  "score": "?",
+  "situation": "liste championne",
+  "coup": "Hunker Down, Defiant Dance, Vex",
+  "raison": "le bloc le plus fort cité",
+  "type": "sideboard",
+  "cartes": [
+   "Hunker Down",
+   "Defiant Dance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "16:59",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Master Yi",
+  "adv": "?",
+  "score": "?",
+  "situation": "Power Nexus",
+  "coup": "menace permanente de point à 4 runes",
+  "raison": "mais pas utilisable en phase principale",
+  "type": "battlefield",
+  "cartes": [
+   "Power Nexus"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "10:10",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Ornn",
+  "adv": "?",
+  "score": "?",
+  "situation": "liste championne : 5 Decrees en side",
+  "coup": "Decree de la couleur adverse",
+  "raison": "réaction à très bon ratio, avec beaucoup de pioche",
+  "type": "sideboard",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "17:39",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Master Yi",
+  "adv": "Ornn",
+  "score": "?",
+  "situation": "aucun anti-équipement",
+  "coup": "erreur de construction",
+  "raison": "une carte équipement reste incontestée",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "CIJyPczszgc",
+  "t": "8:28",
+  "manche": 0,
+  "tour": "-",
+  "joueur": "Ornn",
+  "adv": "?",
+  "score": "?",
+  "situation": "champion : 3 Defy, 2 Guardian Angel, Twilight Shroud",
+  "coup": "copie affinée de la liste de Barcelone",
+  "raison": "gagne sans perdre un match",
+  "type": "sideboard",
+  "cartes": [
+   "Defy",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ }
+]

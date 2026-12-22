@@ -1,0 +1,424 @@
+[
+ {
+  "video": "g0gmOtNleSY",
+  "t": "03:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "0-0",
+  "situation": "Lonely Poro en main contre des unités à 2",
+  "coup": "Ne pas se battre tôt avec le Student ; utiliser le Poro pour piocher",
+  "raison": "Le Poro sert à renouveler la main",
+  "type": "tempo",
+  "cartes": [
+   "Lonely Poro",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "03:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "0-0",
+  "situation": "Tideturner adverse dehors, runes disponibles",
+  "coup": "Poser Ravenbloom Student pour forcer un choix",
+  "raison": "Un seul sort rendra le Student plus gros ; l'adversaire doit choisir où aller",
+  "type": "pose",
+  "cartes": [
+   "Ravenbloom Student",
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "04:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Faut-il accélérer avec des runes brûlées face à Nasus ?",
+  "coup": "Rester environ un point devant sans se dé-ramper",
+  "raison": "Nasus marque un point puis cherche des holds ; brûler des runes fait perdre un tour",
+  "type": "tempo",
+  "cartes": [
+   "The Good Stuff"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "06:56",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Jouer le champion Irelia alors que Watcher accéléré est possible",
+  "coup": "Passer ou développer, ne pas exposer Irelia",
+  "raison": "Watcher puis Bellows Breath tue Irelia quand on est tapé",
+  "type": "defense",
+  "cartes": [
+   "Irelia, Fervent",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "08:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus pose une grosse unité chaque tour",
+  "coup": "Sortir le champion et commencer à Charm tant que c'est utile",
+  "raison": "Trop attendre laisse Nasus empiler des Empyrean",
+  "type": "tempo",
+  "cartes": [
+   "Irelia, Fervent",
+   "Charm",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "10:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Gros might en face, Defy adverse",
+  "coup": "Passer au-dessus demande Charm ou Star-Crossed, contrables",
+  "raison": "Defy à 1 d'énergie bat ces solutions : garder de quoi le contrer",
+  "type": "reaction",
+  "cartes": [
+   "Charm",
+   "Star-Crossed",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "11:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Nasus contrôle la partie avec le plateau",
+  "coup": "Time Warp pour conclure",
+  "raison": "Tour supplémentaire = létal",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Time Warp"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "13:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "[1-0 Nasus] Irelia joue Guardian Angel et Boots",
+  "coup": "Entrer une unité destructrice d'équipement (nom mal entendu)",
+  "raison": "Sans équipement ses unités rapetissent et perdent leur protection",
+  "type": "sideboard",
+  "cartes": [
+   "Guardian Angel",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "13:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "[1-0 Nasus] Construction Nasus",
+  "coup": "Jouer 4 Find Your Center (un commentateur juge 9 sources de ramp idéales)",
+  "raison": "La vitesse de ramp décide de l'arrivée des gros",
+  "type": "sideboard",
+  "cartes": [
+   "Find Your Center",
+   "Life from Stone",
+   "Retreat"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "14:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "[1-0 Nasus] Irelia attaque Ravenbloom Student avec Reckless Innovator",
+  "coup": "Stupefy puis Back Off (tous deux contrés)",
+  "raison": "Tentative de protéger le board",
+  "type": "reaction",
+  "cartes": [
+   "Reckless Innovator",
+   "Ravenbloom Student",
+   "Stupefy",
+   "Back Off",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "14:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[1-0 Nasus] Deux réponses adverses sur l'attaque",
+  "coup": "Defy les deux et conquérir, en se dé-rampant de deux runes",
+  "raison": "Point pris mais retard de ressources",
+  "type": "tempo",
+  "cartes": [
+   "Defy",
+   "Reckless Innovator"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "14:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Nasus à huit runes, derrière au score",
+  "coup": "Poser la grosse unité et tenir ; Nasus empowered plus tard",
+  "raison": "Les points se rattrapent quand le gros peut attaquer",
+  "type": "tenue",
+  "cartes": [
+   "Nasus, Ascended"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "15:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia sans réponse, Charm et Defy en main",
+  "coup": "Empower Nasus, garder des runes, attaquer et Charm l'Irelia ensuite avec Defy en couverture",
+  "raison": "Charm seul gagne ; Defy protège le sort",
+  "type": "attaque",
+  "cartes": [
+   "Nasus, Ascended",
+   "Charm",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "16:04",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Sauver l'unité adverse est possible par un buff",
+  "coup": "Se méfier d'En Garde et Defiant Dance : Defy ne suffit pas toujours",
+  "raison": "Le buff passe en ciblant l'unité",
+  "type": "reaction",
+  "cartes": [
+   "En Garde",
+   "Defiant Dance",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "17:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia tente En Garde et ré-incline avec la légende",
+  "coup": "Contrer avec Defy",
+  "raison": "L'unité meurt et la menace principale disparaît",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "En Garde"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "18:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Attaque sur le gros Nasus, Guardian Angel disponible",
+  "coup": "Échanger via le Guardian Angel sans dépenser les Defiant Dance restantes",
+  "raison": "Garder les runes vaut plus que laisser l'unité sur le battlefield",
+  "type": "garder_runes",
+  "cartes": [
+   "Guardian Angel",
+   "Defiant Dance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "19:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Combo Watcher en main, un Gold/équipement adverse sur le board",
+  "coup": "Poser le destructeur d'équipement plutôt que le Watcher",
+  "raison": "Il détruit le Guardian Angel et bat l'unité adverse en might ; garder Watcher",
+  "type": "removal",
+  "cartes": [
+   "Guardian Angel",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "21:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Watcher vient d'entrer, Defiant Dance est le seul moyen de dépasser",
+  "coup": "Defiant Dance sur Watcher pour préparer Charm",
+  "raison": "Risque nécessaire : Irelia devait gagner maintenant avant que les menaces manquent ; puni",
+  "type": "attaque",
+  "cartes": [
+   "Defiant Dance",
+   "Charm",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "23:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Charm et Defiant Dance en main avec The Good Stuff et une rune de reste",
+  "coup": "Jouer The Good Stuff d'abord, puis Charm et Dance",
+  "raison": "La pioche trouvait des sorties à 1 d'énergie",
+  "type": "erreur",
+  "cartes": [
+   "The Good Stuff",
+   "Charm",
+   "Defiant Dance"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "24:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia doit tenir ou rentrer",
+  "coup": "Tenir à 6 et conquérir l'autre côté pour passer à 7",
+  "raison": "Prend l'avance au tempo de points",
+  "type": "attaque",
+  "cartes": [
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "25:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "6-7",
+  "situation": "Empyrean en main, deux battlefields",
+  "coup": "Poser l'Empyrean là où il y en a déjà un et laisser Watcher + Breach caché de l'autre côté",
+  "raison": "Menaces des deux côtés : l'adversaire doit garder un Defy",
+  "type": "tenue",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher",
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "26:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Deux Temporal Breach, quatre runes",
+  "coup": "(Critiqué) garder le deuxième en main au lieu de le cacher",
+  "raison": "En main il permet de doubler sur Watcher même après un Defy",
+  "type": "erreur",
+  "cartes": [
+   "Temporal Breach",
+   "Thousand-Tailed Watcher",
+   "En Garde"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "g0gmOtNleSY",
+  "t": "27:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Poussée finale d'Irelia sans plus de pumps",
+  "coup": "Double Temporal Breach",
+  "raison": "L'adversaire concède",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ }
+]

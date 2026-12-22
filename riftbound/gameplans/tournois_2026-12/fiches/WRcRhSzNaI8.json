@@ -1,0 +1,451 @@
+[
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "02:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Yi a une unité à 2 en main d'ouverture",
+  "coup": "La garder et la jouer",
+  "raison": "Yi en a peu (environ six) : l'avoir tôt compte",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "03:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "0-0",
+  "situation": "Deux Empyrean en main, rien de tôt",
+  "coup": "Jouer Find Your Center deux fois pour ramper vers 7-8 runes",
+  "raison": "Poser les gros au plus vite sans rester trop en retard",
+  "type": "tempo",
+  "cartes": [
+   "Find Your Center",
+   "The Empyrean"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "03:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Seat of Power en jeu, un seul battlefield tenu",
+  "coup": "Ne pas conquérir tout de suite avec Scuttle Crab",
+  "raison": "Conquérir plus tard rapporte la pioche de Seat of Power, quitte à laisser des points",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Seat of Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "05:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Yi attaque avec Elnuk Herd et lance Charm",
+  "coup": "Defy sur Charm ; ne pas ajouter Stupefy pour offrir l'échange",
+  "raison": "Carte contre carte à coût égal ; le Stupefy serait gâché",
+  "type": "reaction",
+  "cartes": [
+   "Charm",
+   "Defy",
+   "Stupefy",
+   "Elnuk Herd"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "06:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "2-4",
+  "situation": "En retard au score, une Empyrean posée",
+  "coup": "Poser une deuxième Empyrean sur le même battlefield et garder les pioches cachées",
+  "raison": "La première est protégée par la masse ; la pioche s'accumule",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean",
+   "Consult the Past"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "07:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Carte cachée adverse probablement Temporal Breach, Punch First en main",
+  "coup": "Ne pas lancer Punch First",
+  "raison": "Breach rejoue l'unité et efface le boost",
+  "type": "garder_runes",
+  "cartes": [
+   "Temporal Breach",
+   "Punch First"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "09:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Deux Defy en main, Nasus a beaucoup de sorts à jouer",
+  "coup": "Ne développer qu'Irelia",
+  "raison": "Garder des runes pour Defy ; mais cela laisse à Nasus un gros tour libre",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "10:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Ligne arrière adverse résistante, Defy adverse possible",
+  "coup": "Ne pas lancer Watcher + Bellows tout de suite",
+  "raison": "Un Defy sur Bellows fait perdre le combo ; le tempo est déjà rattrapé",
+  "type": "garder_runes",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "15:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Yi vise une Empyrean",
+  "coup": "Charm avec son Defy en couverture du Defy adverse",
+  "raison": "Les deux Defy s'échangent et l'Empyrean meurt ; la ligne arrière de Yi reste large",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Defy",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "16:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Yi n'a plus aucune rune disponible, ligne arrière large",
+  "coup": "Jouer Watcher (accéléré) puis Bellows Breath pour tuer presque tout sur les deux battlefields",
+  "raison": "Fenêtre sans Defy possible ; seule Ruin Runner survit, et un seul Watcher au main deck",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Ruin Runner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "17:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Board adverse détruit par le combo",
+  "coup": "Conquérir tout de suite avec Scuttle Crab et Watcher et piocher",
+  "raison": "Convertir le nettoyage en points et en cartes",
+  "type": "attaque",
+  "cartes": [
+   "Scuttle Crab",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "19:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Watcher en face avec Temporal Breach caché",
+  "coup": "Punch First sur Ruin Runner plutôt que sur une unité ciblable",
+  "raison": "Ruin Runner ne peut pas être choisie par Breach",
+  "type": "reaction",
+  "cartes": [
+   "Punch First",
+   "Ruin Runner",
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "22:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[7 partout environ] Les deux joueurs près de 7 points",
+  "coup": "Passer en défense",
+  "raison": "C'est le mode préféré de Yi Bladesman (+2 en défense seul)",
+  "type": "defense",
+  "cartes": [
+   "Master Yi, Wuju Bladesman"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "23:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Combat décisif : Yi répond avec Rengar et Punch First",
+  "coup": "Temporal Breach sur Watcher (-3 à chaque ennemie) et +1 à Ravenbloom Student",
+  "raison": "Calcul exact des might : passe d'un point",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Temporal Breach",
+   "Thousand-Tailed Watcher",
+   "Ravenbloom Student",
+   "Twilight Shroud"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "25:34",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[1-0 Nasus] Time Warp chez Nasus",
+  "coup": "Entrer Hush côté Yi",
+  "raison": "Hush contre les sorts à 2 power ou plus",
+  "type": "sideboard",
+  "cartes": [
+   "Hush",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "25:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[1-0 Nasus] Side de Yi contre Mind",
+  "coup": "Entrer Decree of Strength (deux) et Trinity Force",
+  "raison": "Decree retire Watcher ou Empyrean de la main ; Trinity Force accélère le jeu",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Strength",
+   "Trinity Force",
+   "Thousand-Tailed Watcher",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "27:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "[1-0 Nasus] Rockfall Path en jeu, Yi a Rengar et deux Defy",
+  "coup": "Aller sur Rockfall Path pour éviter le combat et Rengar",
+  "raison": "On ne peut pas y jouer d'unité, donc pas d'embuscade ; un Breach défensif resterait exposé à Defy",
+  "type": "battlefield",
+  "cartes": [
+   "Rockfall Path",
+   "Rengar, Trophy Hunter",
+   "Temporal Breach",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "29:24",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[3 Yi] Conquête possible qui tue une petite unité, Breach adverse caché",
+  "coup": "Attaquer avec Pit Rookie",
+  "raison": "Peu importe si Breach vise une unité faible",
+  "type": "attaque",
+  "cartes": [
+   "Pit Rookie",
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "30:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Master Yi",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "[3 Yi] Yi retiré, garde quatre runes debout avec deux options",
+  "coup": "(Critiqué) garder tout au lieu de poser un Lonely Poro",
+  "raison": "Aucun scénario où tout servirait ce tour : dépenser le maximum chaque tour",
+  "type": "erreur",
+  "cartes": [
+   "Lonely Poro",
+   "Discipline",
+   "Defy",
+   "Punch First"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "31:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Main de Yi vue grâce au Scuttle Crab, Punch First connu",
+  "coup": "Montrer Hush pour l'Empyrean (predict et pioche 2)",
+  "raison": "Hush est la réponse parfaite à une carte déjà connue",
+  "type": "reaction",
+  "cartes": [
+   "The Empyrean",
+   "Hush",
+   "Punch First",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "32:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Defy adverse qu'on peut contrer avec son Defy",
+  "coup": "Laisser passer et cacher Temporal Breach, garder Defy",
+  "raison": "Defy gardé pour Charm ; la carte cachée menace plus",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Temporal Breach",
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "36:01",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Hold solide avec deux Empyrean, beaucoup de runes",
+  "coup": "Poser Nasus à la base et garder des runes",
+  "raison": "Le plus de might qui ne puisse pas être accéléré, et toutes les réponses restent disponibles",
+  "type": "pose",
+  "cartes": [
+   "Nasus, Ascended",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "37:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "Yi lance En Garde sur Irelia",
+  "coup": "Répondre avec Stupefy, au prix du Deflect",
+  "raison": "Maintient Irelia sous les 8 d'une Empyrean et pioche",
+  "type": "reaction",
+  "cartes": [
+   "En Garde",
+   "Stupefy",
+   "Irelia, Fervent",
+   "The Empyrean"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WRcRhSzNaI8",
+  "t": "39:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Master Yi",
+  "score": "?",
+  "situation": "[4 Nasus] Rengar attaque avec bonus de Yi (11 de might)",
+  "coup": "Decree of Insight sur Rengar, puis Defy sur le Defy",
+  "raison": "Retire 5 de might à une unité Body pour une rune",
+  "type": "reaction",
+  "cartes": [
+   "Decree of Insight",
+   "Defy",
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ }
+]

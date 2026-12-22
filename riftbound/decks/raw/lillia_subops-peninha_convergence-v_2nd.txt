@@ -1,0 +1,49 @@
+# legend: Lillia, Bashful Bloom
+# player: Subops Peninha
+# event: Rift Atlas Convergence V
+# date: 2026-12-06
+# placement: 2
+# players: 269
+# record: 8-2-0
+# url: https://riftwatch.gg/decks/convergence-v-2026-12-06-2/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Lillia, Bashful Bloom
+[champion]
+1 Lillia, Fae Fawn
+[main]
+3 Ravenbloom Student
+2 Scuttle Crab
+3 Irelia, Fervent
+2 Charm
+2 Defy
+3 Hunker Down
+3 Life from Stone
+3 Stupefy
+1 Twilight Shroud
+2 Battle Preparations
+3 Discipline
+1 Lilting Lullaby
+3 Smoke and Mirrors
+2 Consult the Past
+3 Frigid Jewel
+2 Sprite Fountain
+1 Heart of Dark Ice
+[runes]
+7 Calm Rune
+5 Mind Rune
+[battlefields]
+1 Abandoned Hall
+1 Ravenbloom Conservatory
+1 Seat of Power
+[sideboard]
+2 Decree of Focus
+1 Decree of Insight
+1 Twilight Shroud
+1 Not So Fast
+1 Janna, Savior
+2 Tomb-Raider Barbara
+1 Astral Heron
+1 Unchecked Power

@@ -1,0 +1,521 @@
+[
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "0:00",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Avant la finale.",
+  "coup": "(Analyse) Fiora a besoin d'Elder Dragon.",
+  "raison": "Trois Mordekaiser ne suffisent pas contre la largeur d'Azir.",
+  "type": "pose",
+  "cartes": [
+   "Elder Dragon",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "0:41",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Hall of Legends en jeu.",
+  "coup": "Paie 1 à la conquête pour redresser la légende et faire un Sand Soldier.",
+  "raison": "Plus de corps que l'adversaire.",
+  "type": "tempo",
+  "cartes": [
+   "Hall of Legends"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "2:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Fiora empile ses ressources sur une seule unité.",
+  "coup": "(Critique) gros investissement vulnérable pour un point.",
+  "raison": "Azir a beaucoup plus de corps.",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "4:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir n'a presque rien à opposer.",
+  "coup": "Rift Herald : à chaque mouvement, regarde 3 cartes et pioche une unité.",
+  "raison": "Difficile à gêner et prépare Elder à sa mort.",
+  "type": "pose",
+  "cartes": [
+   "Rift Herald"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "4:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Rift Herald en jeu, Elder Dragon probable en main.",
+  "coup": "(Spéculation des commentateurs) Sacrifice pourrait tuer le Herald.",
+  "raison": "Démentie en manche 2 : la liste Fiora n'a pas Sacrifice. Seule la mort du Herald sort Elder.",
+  "type": "pose",
+  "cartes": [
+   "Rift Herald",
+   "Elder Dragon"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "5:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora a chargé sa base avec 4 cartes en main.",
+  "coup": "Commentaire : si Azir voit une fenêtre, frapper maintenant.",
+  "raison": "Attendre laisse la bombe s'installer.",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "7:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "3 énergies ouvertes côté Fiora.",
+  "coup": "Passe avec Riposte possible contre Arise!.",
+  "raison": "Defy ne prend pas Arise!, Riposte oui.",
+  "type": "garder_runes",
+  "cartes": [
+   "Riposte",
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "9:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Deux terrains tenus par Azir.",
+  "coup": "Le Herald meurt et sort Elder Dragon, qui retire des unités d'un dégât.",
+  "raison": "Étouffe Arise! ; le dragon menace au tour suivant.",
+  "type": "removal",
+  "cartes": [
+   "Elder Dragon",
+   "Rift Herald"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "10:41",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Azir craint Riposte.",
+  "coup": "Paie un soldat de plus et sort de la portée d'Arise!.",
+  "raison": "Commentaire : trop respecter une réponse se fait prendre en otage.",
+  "type": "erreur",
+  "cartes": [
+   "Arise!",
+   "Riposte"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "13:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Rift Herald de Fiora bouge.",
+  "coup": "Back Off puis Hidden Blade sur le Herald.",
+  "raison": "Arrête la conquête, mais la mort du Herald ressort une unité.",
+  "type": "removal",
+  "cartes": [
+   "Back Off",
+   "Hidden Blade",
+   "Rift Herald"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "17:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Soldat bardé de gears au combat final.",
+  "coup": "Lance En Garde pour passer.",
+  "raison": "Fiora contre avec Riposte et gagne la manche.",
+  "type": "attaque",
+  "cartes": [
+   "En Garde",
+   "Riposte"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "19:18",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Carte cachée dès le tour 2.",
+  "coup": "Investit tôt la carte cachée.",
+  "raison": "Commentaire : coût élevé, il retarde les tours forts.",
+  "type": "cache",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "22:23",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "La liste adverse n'a pas de Sacrifice (liste ouverte).",
+  "coup": "Moins respecter la sortie d'Elder à la demande.",
+  "raison": "Adapter le respect aux cartes réellement jouées.",
+  "type": "sideboard",
+  "cartes": [
+   "Sacrifice",
+   "Rift Herald"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "23:23",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir a beaucoup de soldats.",
+  "coup": "Mordekaiser : défausse un Rift Herald et tue une unité.",
+  "raison": "Réduit la largeur.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "23:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Fiora joue des Rift Herald.",
+  "coup": "Ne garder que des unités à faible might.",
+  "raison": "Évite les trades qui profitent au Herald et prépare la double conquête.",
+  "type": "tenue",
+  "cartes": [
+   "Rift Herald"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "25:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Azir pose son champion en avance.",
+  "coup": "(Critique) il aurait dû l'accélérer au bon moment.",
+  "raison": "Exposé à Mordekaiser.",
+  "type": "erreur",
+  "cartes": [
+   "Azir, Sovereign",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "27:57",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Riposte possible avec l'énergie adverse.",
+  "coup": "Retarde Arise! et attaque avec les soldats équipés.",
+  "raison": "Un Arise! contré pourrait coûter toute la conquête.",
+  "type": "leurre",
+  "cartes": [
+   "Arise!",
+   "Riposte"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "28:42",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Un Mordekaiser défend.",
+  "coup": "Battle Preparations et un B.F. Sword de plus, sans Arise!.",
+  "raison": "La Riposte adverse perd sa valeur.",
+  "type": "attaque",
+  "cartes": [
+   "Battle Preparations",
+   "B.F. Sword",
+   "Riposte"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "30:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Trois unités contre un Elder possible.",
+  "coup": "Double conquête.",
+  "raison": "Même Elder ne bloque pas les deux.",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "31:30",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Trifarian War Camp.",
+  "coup": "Ouvre avec Eye of the Herald et multiplie les corps.",
+  "raison": "Terrain de confort d'Azir.",
+  "type": "tempo",
+  "cartes": [
+   "Eye of the Herald",
+   "Trifarian War Camp"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "32:32",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Début de manche.",
+  "coup": "Cache une carte tôt.",
+  "raison": "Réponse disponible plus tard sans payer.",
+  "type": "cache",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "32:54",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir développe des corps.",
+  "coup": "Rampage précoce pour freiner ; Azir répond Battle Preparations.",
+  "raison": "Usure des cartes d'Azir.",
+  "type": "removal",
+  "cartes": [
+   "Rampage",
+   "Battle Preparations"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "33:58",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Rampage sur la table.",
+  "coup": "Discipline : Fiora meurt à la place du soldat.",
+  "raison": "Retire le champion, mais consomme la main.",
+  "type": "reaction",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "37:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Azir a très peu de cartes.",
+  "coup": "Garder au moins 4 runes pour un Arise! pioché.",
+  "raison": "La menace reste vivante même à main vide.",
+  "type": "garder_runes",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "38:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Attaque à plus de 15.",
+  "coup": "Hidden Blade tue le soldat chargé, l'adversaire pioche 2.",
+  "raison": "Frein d'urgence : 3 énergies manquent au tour de Fiora et la main d'Azir se refait.",
+  "type": "removal",
+  "cartes": [
+   "Hidden Blade"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "39:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Fiora n'a que 2 cartes.",
+  "coup": "Poppy jouée sans remise ni accélération.",
+  "raison": "Faute d'autre option.",
+  "type": "pose",
+  "cartes": [
+   "Poppy, Paragon"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "39:50",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Poppy défend seule.",
+  "coup": "Met juste 1 de might de plus que Poppy.",
+  "raison": "Elle ne passe plus seule : nouvel investissement obligé.",
+  "type": "tenue",
+  "cartes": [
+   "Poppy, Paragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "41:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Fiora a surinvesti pour protéger Rengar.",
+  "coup": "(Constat) manque 2 énergies pour Herald et First Mate.",
+  "raison": "La protection chère coûte le tour suivant.",
+  "type": "erreur",
+  "cartes": [
+   "Rift Herald",
+   "First Mate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "42:12",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Une carte cachée adverse, probablement l'unique Back Off.",
+  "coup": "Rampage avec Rengar sur War Camp.",
+  "raison": "Raisonner : Back Off n'est pas caché sur le terrain qu'Azir veut garder.",
+  "type": "removal",
+  "cartes": [
+   "Rampage",
+   "Back Off",
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "WeXPWhoRbsM",
+  "t": "44:16",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Deux runes Order seulement.",
+  "coup": "Weaponmaster pour équiper deux gears calm et passer.",
+  "raison": "Contourne la contrainte de rune.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Brutalizer",
+   "Hand Hammer"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -274,7 +274,7 @@ impl PolicyAgent {
         let pass = tup(&["pass"]);
         let bf = match &g.sd {
             Some(sd) if sd.stage == "open" => sd.bf,
-            _ => return Ok(pass),
+            _ => return Ok(if self.cfg.truthy("h_contre", false) { self.contre(g, d)?.unwrap_or(pass) } else { pass }),
         };
         let pr = self.pol_react();
         if pr && g.units(Some(pid), Some(Loc::Bf(bf))).is_empty() {
@@ -300,6 +300,35 @@ impl PolicyAgent {
             return Ok(plays[0].clone());
         }
         Ok(pass)
+    }
+
+    /// cfg `h_contre` (2026-12-22, 12 matchs de pros) : hors showdown, le joueur simulé contre un gros sort adverse (4 en
+    /// énergie et power, ou qui vise une de ses unités de coût 4) avec son contre le moins cher. Les mondes tirés
+    /// (`determinize`) donnent la probabilité qu'il en ait un.
+    fn contre(&self, g: &mut Game, d: &Decision) -> Res<Option<Value>> {
+        let pid = d.player;
+        let Some(&it) = g.chain.last() else { return Ok(None) };
+        let i = g.it(it);
+        if i.ctrl == pid || i.kind != "spell" || i.uncounterable {
+            return Ok(None);
+        }
+        let Some(c) = i.card else { return Ok(None) };
+        let sp = g.spec(c);
+        let chere = i.targets.iter().filter_map(|t| t.0).filter_map(|u| g.obj(u)).any(|u| g.o(u).ctrl == pid && g.spec(u).e >= 4);
+        if sp.e + sp.p < 4 && !chere {
+            return Ok(None);
+        }
+        if !g.p[pid].hand.iter().any(|&h| g.spec(h).type_ == "Spell" && g.spec(h).text.contains("Counter")) {
+            return Ok(None);
+        }
+        let plays: Vec<Value> = match &d.options {
+            None => crate::actions::play_options(g, pid, true, false, false)?,
+            Some(o) => o.iter().filter(|x| kind_of(x) == "play").cloned().collect(),
+        };
+        Ok(plays
+            .into_iter()
+            .filter(|p| matches!(p.list().get(3), Some(Value::Map(m)) if m.get("item").is_some()))
+            .min_by_key(|p| self.card_of(g, p).map_or(99, |c| g.spec(c).e + g.spec(c).p)))
     }
 
     /// `react_best(g, pid, bf, plays)` : chaque sort jouable (REACT_CANDS au plus) est essayé sur une copie, la chaîne

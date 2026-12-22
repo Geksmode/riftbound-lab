@@ -1,0 +1,587 @@
+[
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "00:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Liste d'après ban : plus de Stellacorn Herder",
+  "coup": "Jouer Jhin à la place, avec Packed Amphitheater",
+  "raison": "Jhin crée de l'énergie et des runes en se déplaçant ; jugé trop lent tant que Stellacorn existait",
+  "type": "battlefield",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Packed Amphitheater",
+   "Stellacorn Herder"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "01:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Akali",
+  "score": "0-0",
+  "situation": "Vex commence",
+  "coup": "Poser tôt une unité sur Hunters' Circle et cacher une carte",
+  "raison": "Prendre le battlefield en premier est le plan voulu par Vex",
+  "type": "tempo",
+  "cartes": [
+   "Hunters' Circle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "02:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex tient un battlefield avec une petite unité et une carte cachée",
+  "coup": "Empower Akali et utiliser son tir de 2 en se déplaçant sur la petite unité (Stranger)",
+  "raison": "Contester le board tout de suite ; tue les unités à 2 et annule la valeur de la carte cachée",
+  "type": "removal",
+  "cartes": [
+   "Akali, Deadly Weapon",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "02:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Akali a tiré, Vex (5 de might) reste sur place",
+  "coup": "Rentrer à la base avec la légende et laisser Vex pour plus tard",
+  "raison": "Garder Akali en vie vaut plus que de disputer ce hold ; Vex marque mais a perdu unités et power",
+  "type": "defense",
+  "cartes": [
+   "Akali, Rogue Assassin",
+   "Vex, Cheerless"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "03:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Main avec deux Switcheroo, Akali connue pour jouer Blitzcrank",
+  "coup": "Ne pas tout engager pour ramper avec Heron en main",
+  "raison": "Vider ses runes ouvre la porte à un Blitzcrank ; aucune ligne propre",
+  "type": "garder_runes",
+  "cartes": [
+   "Astral Heron",
+   "Blitzcrank, Impassive",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "02:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex a une unité et une carte cachée sur Hunters' Circle",
+  "coup": "Twilight Shroud sur Akali avant de l'envoyer",
+  "raison": "Elle ne peut pas être choisie par les sorts et capacités adverses : la carte cachée ne la gère pas",
+  "type": "attaque",
+  "cartes": [
+   "Twilight Shroud",
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "03:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex pose Irelia et recache une carte",
+  "coup": "Rejouer Twilight Shroud (Flow depuis la défausse ou seconde copie, non précisé)",
+  "raison": "Protège l'attaquant contre les cartes cachées",
+  "type": "reaction",
+  "cartes": [
+   "Twilight Shroud"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "04:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Tornado Warrior révélé par Vex",
+  "coup": "L'écarter avec la légende Akali (repli)",
+  "raison": "Retirer l'attaquant de la menace sans dépenser de carte",
+  "type": "reaction",
+  "cartes": [
+   "Tornado Warrior",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "04:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Adversaire sans runes, unité adverse à 7",
+  "coup": "Perfect Execution : ré-incliner Akali avec Assault 3, atteindre 8 et passer par-dessus",
+  "raison": "Aucune réponse possible quand l'adversaire est tapé",
+  "type": "attaque",
+  "cartes": [
+   "Perfect Execution"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "04:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Après Perfect Execution, il reste une unité adverse exploitable",
+  "coup": "Charm pour la déplacer et finir de vider son board",
+  "raison": "Vex joue mal depuis la main : sans board la partie est presque finie, mais coût élevé en power",
+  "type": "removal",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "05:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Heron équipé des Boots en face (9 de might)",
+  "coup": "Blitzcrank pour l'attirer et échanger, puis détruire les Boots ; réfléchir avant de foncer",
+  "raison": "Tuer Heron et l'équipement laisse Vex sans rien, d'autant qu'il lui reste peu d'unités",
+  "type": "removal",
+  "cartes": [
+   "Blitzcrank, Impassive",
+   "Astral Heron",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "06:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Board favorable, possibilité de prendre Void Gate",
+  "coup": "Équiper et garder des runes, laisser les Boots ; pousser Irelia sur Void Gate pour monter à 4",
+  "raison": "Les runes gardées servent aux réactions ; les points comptent plus que l'équipement",
+  "type": "garder_runes",
+  "cartes": [
+   "Void Gate",
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "08:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex a des équipements (Guardian Angel, Boots) qui activent Orianna",
+  "coup": "Lost to the Sands sur un équipement ; Vex répond Defy",
+  "raison": "Orianna n'inflige pas de dégâts sans équipement allié ; issue exacte peu claire à l'écoute",
+  "type": "removal",
+  "cartes": [
+   "Lost to the Sands",
+   "Defy",
+   "Guardian Angel",
+   "Orianna, Exquisite"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "09:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Main et carte cachée de Vex inconnues",
+  "coup": "Envoyer Scuttle Crab mourir pour voir la main et les cartes cachées",
+  "raison": "Information sur Discipline, Switcheroo et Evelynn cachée avant de s'engager",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "09:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Akali déjà utilisée ce tour",
+  "coup": "Entrer puis ressortir pour l'Empower et la garder prête ; viser le porteur des Boots",
+  "raison": "Une Akali empowered est ré-inclinable par la légende",
+  "type": "tempo",
+  "cartes": [
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "12:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Evelynn encore cachée, Switcheroo connu : Akali envoie les deux attaquants",
+  "coup": "Pousser Akali et Irelia ensemble (le board ne se vide pas, Evelynn se révèle, Switcheroo)",
+  "raison": "Il fallait n'envoyer qu'Akali, ou Irelia seule si elle était prête : l'échange global est mauvais",
+  "type": "erreur",
+  "cartes": [
+   "Evelynn, Entrancing",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "12:30",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Les joueurs/commentateurs comptaient sans Evelynn cachée, pourtant vue par le Scuttle",
+  "coup": "Toujours inclure les cartes cachées déjà révélées dans le calcul",
+  "raison": "La cible qu'on voulait tirer n'était pas ciblable : elle était face cachée",
+  "type": "erreur",
+  "cartes": [
+   "Scuttle Crab",
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "13:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Vex veut garder Gust et Back Off contre une attaque",
+  "coup": "Ne pas dépenser en Boots ce qui empêcherait de jouer les deux",
+  "raison": "Deux réactions valent mieux qu'un équipement",
+  "type": "garder_runes",
+  "cartes": [
+   "Gust",
+   "Back Off",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "13:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex garde Gust",
+  "coup": "Entrer avec Jhin : ressources en plus et force Gust ou donne le conquer",
+  "raison": "L'attaque force une réaction et la conquête rapporte une pioche (Discipline)",
+  "type": "leurre",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Gust",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "14:37",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Perfect Execution dans la défausse, oubliée des commentateurs",
+  "coup": "Le rejouer par Flow pour que Jhin passe par-dessus",
+  "raison": "Une carte en défausse avec Flow compte dans le calcul",
+  "type": "attaque",
+  "cartes": [
+   "Perfect Execution",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "14:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Jhin va passer par-dessus",
+  "coup": "Back Off plutôt que Star-Crossed",
+  "raison": "Stun : Jhin n'inflige pas de dégâts ce tour",
+  "type": "defense",
+  "cartes": [
+   "Back Off",
+   "Star-Crossed",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "14:55",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex joue Back Off",
+  "coup": "Ne pas répondre par Hunker Down pour chercher le Defy ; épauler Jhin avec Akali",
+  "raison": "Garder les réponses ; les ressources de Jhin financent la suite",
+  "type": "garder_runes",
+  "cartes": [
+   "Hunker Down",
+   "Defy",
+   "Back Off"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "15:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Presque sans runes, Kai'Sa en main, victoire à portée",
+  "coup": "Accompagner Jhin avec Akali : les déplacements produisent les ressources pour accélérer Kai'Sa et conclure",
+  "raison": "La létale passe par les ressources des déplacements, pas par les runes",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "16:49",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "[1-0 Akali] Side de Vex après la manche 1",
+  "coup": "Sortir Gust et Switcheroo ; entrer Not So Fast, Star-Crossed, un Vex et un Decree",
+  "raison": "Réponses plus adaptées aux sorts d'Akali",
+  "type": "sideboard",
+  "cartes": [
+   "Gust",
+   "Switcheroo",
+   "Not So Fast",
+   "Star-Crossed"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "17:49",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[1-0 Akali] Side d'Akali contre Vex",
+  "coup": "Entrer Blood Rush et Brittle Steel à la place de Lost to the Sands ; Twilight Shroud probablement en plus",
+  "raison": "Blood Rush casse les holds ; Brittle Steel tue l'équipement ; Shroud protège des cartes cachées",
+  "type": "sideboard",
+  "cartes": [
+   "Blood Rush",
+   "Brittle Steel",
+   "Lost to the Sands",
+   "Twilight Shroud"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "18:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[1-0 Akali] Vex pose une unité à 2 et cache une carte : deux unités à 2 might",
+  "coup": "Empower Akali et tirer sur ces cibles",
+  "raison": "Cibles parfaites pour le tir de 2",
+  "type": "removal",
+  "cartes": [
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "18:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[1-0 Akali] Carte cachée probable Stranger sur un battlefield",
+  "coup": "Shuriken Flip : 2 dégâts puis entrer",
+  "raison": "Battre même la carte cachée ; force Defy",
+  "type": "leurre",
+  "cartes": [
+   "Shuriken Flip",
+   "Defy",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "19:12",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[1-0 Akali] Vex répond Defy à Shuriken Flip ; Akali a aussi un Defy",
+  "coup": "Ne pas contrer le Defy adverse, garder son Defy et passer par Falling Star",
+  "raison": "Une autre carte fait le travail ; le Defy caché contre ensuite Star-Crossed, que Vex croit sans risque",
+  "type": "garder_runes",
+  "cartes": [
+   "Shuriken Flip",
+   "Defy",
+   "Falling Star",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "19:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[1-0 Akali] L'adversaire a défendu ce battlefield avec Defy : la carte cachée compte pour lui",
+  "coup": "Falling Star sur deux unités, forcer la révélation puis entrer, même à zéro rune",
+  "raison": "Deux cibles d'un coup ; Akali reste et conquiert, trop grosse pour être chassée",
+  "type": "attaque",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "20:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex joue Edge of Night sur son unité face à Akali",
+  "coup": "Répondre avec Long Sword en Quick-Draw",
+  "raison": "Regagner l'avantage de might en réaction",
+  "type": "reaction",
+  "cartes": [
+   "Long Sword",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "21:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex tente Star-Crossed pour sauver son unité",
+  "coup": "Contrer avec le Defy gardé depuis Shuriken Flip",
+  "raison": "Vex perd l'unité et les runes qui devaient payer Heron ce tour",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Star-Crossed",
+   "Astral Heron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "-pCeeYs9eqc",
+  "t": "22:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "[7 points Akali] Akali à 7, Heron adverse ne peut tenir qu'un battlefield",
+  "coup": "Attaquer l'autre battlefield",
+  "raison": "Une seule unité adverse ne couvre pas les deux",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Astral Heron"
+  ],
+  "certitude": "moyenne"
+ }
+]

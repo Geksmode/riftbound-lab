@@ -1,0 +1,500 @@
+[
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "3:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Terrains de la finale.",
+  "coup": "Risen Altar (Fiora) face à Abandoned Hall (Lillia).",
+  "raison": "Risen Altar rend Kayle moins chère à Empower ; Abandoned Hall profite du volume de sorts ciblés de Lillia.",
+  "type": "battlefield",
+  "cartes": [
+   "Risen Altar",
+   "Abandoned Hall",
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "3:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "0-0",
+  "situation": "Pas de 2 drop, Frigid Jewel en main.",
+  "coup": "Pose Jewel tour 1, Lillia tour 2, Sprites ensuite (double conquête au tour 3).",
+  "raison": "Jewel est le meilleur 2 sans unité et aide les combats ensuite.",
+  "type": "tempo",
+  "cartes": [
+   "Frigid Jewel",
+   "Lillia, Fae Fawn"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "4:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Kinkou Initiate et Divining Shells.",
+  "coup": "Joue Divining Shells d'abord.",
+  "raison": "Pas de pression : garder l'Initiate pour qu'il pioche, lisser le dessus du paquet.",
+  "type": "tempo",
+  "cartes": [
+   "Divining Shells",
+   "Kinkou Initiate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "5:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "0-2",
+  "situation": "Trois Sacrifice en main et pas de cible.",
+  "coup": "Plan : pousser Fiora avec les Shells, ramper, poser l'Initiate derrière, puis Sacrifice.",
+  "raison": "Sortir d'une main bloquée en transformant Fiora Mighty en pioche + rampe.",
+  "type": "tempo",
+  "cartes": [
+   "Sacrifice",
+   "Divining Shells",
+   "Kinkou Initiate"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "7:19",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Avant de sacrifier sa Fiora.",
+  "coup": "N'entre pas sur Risen Altar avant Sacrifice.",
+  "raison": "Critiqué : entrer force la carte cachée ou un sort, et on peut toujours sacrifier en réponse.",
+  "type": "erreur",
+  "cartes": [
+   "Sacrifice",
+   "Risen Altar"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "9:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Pioche Rift Herald.",
+  "coup": "Plan : marquer puis Sacrifice sur le Herald pour faire sortir Elder Dragon.",
+  "raison": "La mort du Herald joue une unité de la main gratuitement.",
+  "type": "tempo",
+  "cartes": [
+   "Rift Herald",
+   "Sacrifice",
+   "Elder Dragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "10:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Lilting Lullaby piochée contre Fiora.",
+  "coup": "La réserve pour Riposte.",
+  "raison": "Seul usage important ici.",
+  "type": "garder_runes",
+  "cartes": [
+   "Lilting Lullaby",
+   "Riposte"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "12:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Elder disponible via Sacrifice sur Herald, Lillia doit venir.",
+  "coup": "N'engage pas Elder tout de suite ; pose Kayle/Poppy et attend.",
+  "raison": "Elder en réaction quand le Student/Lillia entre tue les deux (1 dégât suffit).",
+  "type": "leurre",
+  "cartes": [
+   "Elder Dragon",
+   "Sacrifice",
+   "Rift Herald",
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "15:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "6-?",
+  "situation": "Elder possible en face, main de Discipline.",
+  "coup": "Creuse avec Discipline sur le Student pour monter très haut et échanger.",
+  "raison": "Il faut supposer que l'adversaire n'a pas la combinaison, sinon rien à faire.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Discipline",
+   "Ravenbloom Student",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "17:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Student et Lillia adverses sur deux lieux différents.",
+  "coup": "Sacrifice : Elder arrive et tue les deux.",
+  "raison": "Elder touche une unité par lieu : les deux meurent, en réaction.",
+  "type": "reaction",
+  "cartes": [
+   "Sacrifice",
+   "Elder Dragon",
+   "Lillia, Fae Fawn",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "18:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "7-?",
+  "situation": "Elder sorti, Consult the Past en main.",
+  "coup": "Envoie un Sprite pour aller à 7 sans cacher Consult.",
+  "raison": "Critiqué : cacher Consult aurait fait piocher plus profond.",
+  "type": "erreur",
+  "cartes": [
+   "Consult the Past"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "20:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Kayle Ganking à 9 peut aller et venir.",
+  "coup": "La cibler en priorité avec un Sprite gonflé.",
+  "raison": "Sinon elle marque indéfiniment.",
+  "type": "removal",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "21:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "En avance avec Elder, Mordekaiser et Rengar en réserve.",
+  "coup": "Garde Mordekaiser et Elder à la base.",
+  "raison": "Toute attaque de Lillia meurt au Elder ; ne pas risquer les pièces clés.",
+  "type": "defense",
+  "cartes": [
+   "Elder Dragon",
+   "Mordekaiser, Dominating",
+   "Rengar, Trophy Hunter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "24:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Sacrifices, Riposte, Punch First, Rengar en main.",
+  "coup": "Ferme la manche.",
+  "raison": "Lullaby de Lillia bloque les sorts mais pas une unité comme Rengar.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Sacrifice",
+   "Riposte",
+   "Punch First",
+   "Rengar, Trophy Hunter",
+   "Lilting Lullaby"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "30:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Sideboard contre Lillia.",
+  "coup": "Envisage Stalwart Goatherd (contre Jewel et Fountain), Rampage pour Irelia, Decree of Strength.",
+  "raison": "Goatherd ne coûte pas de pouvoir et détruit le moteur.",
+  "type": "sideboard",
+  "cartes": [
+   "Stalwart Goatherd",
+   "Rampage",
+   "Decree of Strength",
+   "Frigid Jewel",
+   "Sprite Fountain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "30:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Sideboard contre Fiora.",
+  "coup": "Janna, Unchecked Power, Decree of Insight, Not So Fast attendus.",
+  "raison": "Réponses aux grosses unités et aux sorts ciblés.",
+  "type": "sideboard",
+  "cartes": [
+   "Janna, Savior",
+   "Unchecked Power",
+   "Decree of Insight",
+   "Not So Fast"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "31:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Sideboard entre les manches, Fiora sera second.",
+  "coup": "Sort les Pit Rookie et un Rampage ; entre Stalwart Goatherd, un Poppy et Decree of Strength.",
+  "raison": "Peu de bonnes cibles pour Rampage (Sprites rapides) ; Irelia sera gérée par Elder.",
+  "type": "sideboard",
+  "cartes": [
+   "Pit Rookie",
+   "Rampage",
+   "Stalwart Goatherd",
+   "Decree of Strength",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "32:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "0-0",
+  "situation": "Main de départ.",
+  "coup": "Renvoie Lilting Lullaby et Consult the Past.",
+  "raison": "Ces cartes étaient restées mortes en main à la manche 1.",
+  "type": "mulligan",
+  "cartes": [
+   "Lilting Lullaby",
+   "Consult the Past"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "33:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Decree of Strength disponible tôt.",
+  "coup": "Le joue tout de suite et recycle Smoke and Mirrors.",
+  "raison": "Voir la main et retirer la protection de Lillia ; un second Decree reste pour Decree of Insight.",
+  "type": "removal",
+  "cartes": [
+   "Decree of Strength",
+   "Smoke and Mirrors",
+   "Decree of Insight"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "33:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Lillia sans protection sur le terrain.",
+  "coup": "Rengar tue Lillia puis reste en place ; équipement à 8.",
+  "raison": "Un Sprite ne ferait qu'égaliser : Rengar contrôle la partie.",
+  "type": "removal",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Lillia, Fae Fawn"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "36:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "En avance, Rift Herald et Fiora posés.",
+  "coup": "Pose Mordekaiser, Dominating.",
+  "raison": "Il tue unités permanentes et Frigid Jewel : Lillia perd ses moyens de grossir.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Frigid Jewel",
+   "Rift Herald"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "37:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Irelia visée, Not So Fast non trouvé.",
+  "coup": "Enchaîne les sorts qui piochent pour chercher la réponse.",
+  "raison": "Sans Not So Fast Irelia meurt au Mord.",
+  "type": "reaction",
+  "cartes": [
+   "Not So Fast",
+   "Irelia, Fervent",
+   "Stupefy",
+   "Hunker Down"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "41:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Fiora a Ganking, Mord et Elder en base.",
+  "coup": "Fait aller et venir Fiora seule pour marquer.",
+  "raison": "Ne pas exposer les pièces que Unchecked Power pourrait tuer sur un terrain.",
+  "type": "defense",
+  "cartes": [
+   "Fiora, Victorious",
+   "Mordekaiser, Dominating",
+   "Elder Dragon",
+   "Unchecked Power"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "43:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Peut envoyer Elder pour gagner avec Punch First et Riposte.",
+  "coup": "Envoie Elder Dragon sur un terrain.",
+  "raison": "Cherche à conclure avec Punch First et Riposte ; le commentateur préférait patienter, Unchecked Power + Lullaby restant possibles.",
+  "type": "attaque",
+  "cartes": [
+   "Elder Dragon",
+   "Punch First",
+   "Riposte",
+   "Unchecked Power",
+   "Lilting Lullaby"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "45:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Elder exposé sur un terrain.",
+  "coup": "Stupefy pour chercher Lullaby puis Unchecked Power.",
+  "raison": "Seule sortie ; les commentateurs auraient soit lancé Unchecked directement, soit d'abord fait dépenser des ressources.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Stupefy",
+   "Unchecked Power",
+   "Lilting Lullaby",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "L2zNgwRt-I8",
+  "t": "48:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Avant Unchecked Power.",
+  "coup": "Smoke and Mirrors pour piocher ; Sprite Fountain à garder pour après.",
+  "raison": "La Fountain jouée après Unchecked pourrait marquer.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Sprite Fountain",
+   "Unchecked Power"
+  ],
+  "certitude": "basse"
+ }
+]

@@ -1,0 +1,625 @@
+[
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "1:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "LeBlanc joue des Deathknell qui rapportent gros dans la durée.",
+  "coup": "Plan : marquer tôt et pousser le rythme, garder Gust et Star-Crossed pour renvoyer les unités.",
+  "raison": "Renvoyer vaut mieux que tuer contre LeBlanc : aucun Deathknell ne se déclenche.",
+  "type": "tempo",
+  "cartes": [
+   "Gust",
+   "Star-Crossed"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "2:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana passe avec 6 énergie libres.",
+  "coup": "N'attaque pas un terrain et préfère laisser mourir Soaring Scout pour prendre des runes.",
+  "raison": "Entrer contre de l'énergie ouverte est un champ de mines ; la rampe compte à long terme.",
+  "type": "garder_runes",
+  "cartes": [
+   "Soaring Scout",
+   "Karthus, Eternal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "4:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Huit énergie approchent, The Empyrean en main.",
+  "coup": "Pose The Empyrean et cache Temporal Breach sur Dusk Rose Lab.",
+  "raison": "Grosse unité qui pioche ; la carte cachée la rejoue.",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean",
+   "Temporal Breach",
+   "Dusk Rose Lab"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "7:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Clocktower Guardian et Karthus en jeu, dessus du deck connu par Predict.",
+  "coup": "Force le Deathknell doublé : bannit deux cartes et les joue gratuitement, dont Mordekaiser.",
+  "raison": "Met un énorme plateau sans payer l'énergie, au prix d'un recul en runes.",
+  "type": "tempo",
+  "cartes": [
+   "Clocktower Guardian",
+   "Karthus, Eternal",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "7:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Effet de destruction de Mordekaiser ; Temporal Breach possible en face.",
+  "coup": "Vise une unité de l'arrière plutôt que The Empyrean.",
+  "raison": "The Empyrean pouvait être rejoué par Temporal Breach et esquiver l'effet.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "The Empyrean",
+   "Temporal Breach"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "8:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Plateau large en face.",
+  "coup": "Joue Thousand-Tailed Watcher, puis Temporal Breach pour le rejouer, puis Bellows Breath répété.",
+  "raison": "Deux fois -3 puis les dégâts nettoient tout le plateau.",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Temporal Breach",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "9:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Plateau nettoyé, deux terrains tenus par Diana, main sans réponse.",
+  "coup": "Concède.",
+  "raison": "Impossible de reprendre les deux terrains ; garder l'horloge du match.",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "11:13",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Ni Soaring Scout au tour 1, main lente.",
+  "coup": "Entre quand même contester Diana avec l'unité disponible.",
+  "raison": "Sans le départ Scout vers Windswept Hillock, pas de double conquête rapide.",
+  "type": "mulligan",
+  "cartes": [
+   "Soaring Scout",
+   "Windswept Hillock",
+   "Watchful Sentry"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "11:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Adversaire avec petites unités qui arrivent.",
+  "coup": "Développe Vex, Apathetic sur le terrain en gardant de l'énergie ouverte.",
+  "raison": "Les unités adverses sont étourdies à l'arrivée ; les Reflection ne font pas de dégâts le tour même.",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic",
+   "Reflection"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "13:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Legend LeBlanc prête, Gust possible en face.",
+  "coup": "Joue Soaring Scout puis Karthus pour avancer de deux runes.",
+  "raison": "Utiliser ces cartes pour la rampe établit le contrôle ; Karthus est nécessaire sur le plateau.",
+  "type": "tempo",
+  "cartes": [
+   "Soaring Scout",
+   "Karthus, Eternal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "13:59",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Adversaire à 1 énergie, Karthus au premier rang.",
+  "coup": "Moonfall : deux unités tuées pour une carte et conquête.",
+  "raison": "Le -2 de zone atteint aussi les unités de l'arrière ; le moteur Deathknell disparaît.",
+  "type": "removal",
+  "cartes": [
+   "Moonfall",
+   "Karthus, Eternal"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "15:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "LeBlanc active sa légende (défausse) pour créer un Reflection.",
+  "coup": "Répond par Gust au jeton Reflection avant qu'il copie.",
+  "raison": "Le jeton à 0 might est renvoyé et disparaît : la défausse adverse est perdue.",
+  "type": "reaction",
+  "cartes": [
+   "Gust",
+   "Reflection",
+   "LeBlanc, Deceiver"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "17:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Clocktower Guardian adverse, trois Vex, Cheerless inutiles en main, Moonfall disponible.",
+  "coup": "Utilise Moonfall pour forcer le combat et tuer l'unité, en se découvrant entièrement.",
+  "raison": "Pari : l'empêcher de conquérir et doubler le Guardian, si l'adversaire n'a pas la réponse.",
+  "type": "removal",
+  "cartes": [
+   "Moonfall",
+   "Clocktower Guardian",
+   "Vex, Cheerless"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "17:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Moonfall adverse sur son unité, Sacrifice en main.",
+  "coup": "Sacrifie sa propre unité en réponse, pioche 2 et canalise, et obtient Rift Herald.",
+  "raison": "L'unité risquait d'être perdue au tour adverse : la mort choisie donne la pioche et la rune.",
+  "type": "reaction",
+  "cartes": [
+   "Sacrifice",
+   "Rift Herald",
+   "Moonfall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "18:12",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana tapée.",
+  "coup": "Rift Herald entre sur Windswept Hillock sans opposition.",
+  "raison": "Adversaire sans énergie : c'est l'angle pour revenir ; le déplacement fait piocher.",
+  "type": "attaque",
+  "cartes": [
+   "Rift Herald",
+   "Windswept Hillock"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "21:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana vient d'engager toutes ses runes pour The Empyrean.",
+  "coup": "En réponse, Deathgrip tue Rift Herald et joue Mordekaiser pour retirer une unité.",
+  "raison": "Faire cela au tour adverse annule tout son tour et lui refuse la pioche.",
+  "type": "reaction",
+  "cartes": [
+   "Deathgrip",
+   "Rift Herald",
+   "Mordekaiser, Dominating",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "24:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Trois Rift Herald (copies comprises) après la tenue.",
+  "coup": "Copie Rift Herald au déclencheur de tenue et attend.",
+  "raison": "Chaque mort pose une autre unité : la boule de neige est imparable.",
+  "type": "tenue",
+  "cartes": [
+   "Rift Herald",
+   "LeBlanc, Deceiver"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "25:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Cartes et unités en abondance.",
+  "coup": "Ajoute Sprite Queen.",
+  "raison": "Valeur continue ; les Sprites défendent.",
+  "type": "pose",
+  "cartes": [
+   "Sprite Queen"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "26:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Moonfall joué plus tôt comme carte de désespoir.",
+  "coup": "Critiqué : il fallait que l'adversaire n'ait pas le sacrifice ; il l'avait.",
+  "raison": "Décision discutable vue après coup.",
+  "type": "erreur",
+  "cartes": [
+   "Moonfall",
+   "Sacrifice"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "26:49",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "LeBlanc tapé ; Thousand-Tailed Watcher en main.",
+  "coup": "Accélère le Watcher et lance Bellows Breath d'abord sur Karthus.",
+  "raison": "Tuer Karthus avant évite le double Deathknell.",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Karthus, Eternal",
+   "Frozen Fortress"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "30:36",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Premier tour avec l'unité de départ.",
+  "coup": "Pose tôt et utilise la légende pour développer Karthus.",
+  "raison": "Diana n'a pas répondu avec Gust : on prend un tour d'avance.",
+  "type": "tempo",
+  "cartes": [
+   "Karthus, Eternal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "31:00",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "LeBlanc active sa légende ; Gust éventuel.",
+  "coup": "Laisse passer le premier Reflection sans Gust (on ne sait pas si Gust était en main).",
+  "raison": "Avec 1 énergie libre, Gust aurait fait sortir un Reflection à 0 et gardé le tempo.",
+  "type": "reaction",
+  "cartes": [
+   "Gust",
+   "Reflection"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "31:40",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Karthus adverse sur le plateau, main de sorts.",
+  "coup": "Joue Moonfall pour tuer deux unités dont Karthus.",
+  "raison": "Trois pour un et menace sur l'autre terrain.",
+  "type": "removal",
+  "cartes": [
+   "Moonfall",
+   "Karthus, Eternal"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "32:41",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Karthus donne deux Soaring Scout à 2 runes chacun.",
+  "coup": "Ordonne les morts pour provoquer deux combats.",
+  "raison": "Deux combats = deux pioches avec Diana, Lunari.",
+  "type": "tempo",
+  "cartes": [
+   "Diana, Lunari",
+   "Moonfall"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "33:44",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Seule Diana sur le plateau, The Empyrean entrant.",
+  "coup": "Une seule unité : impossible de menacer l'autre terrain, manque de points.",
+  "raison": "Les commentateurs relèvent le déficit d'unités.",
+  "type": "tenue",
+  "cartes": [
+   "Diana, Lunari"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "36:08",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Déclencheur de Clocktower Guardian sur la pile.",
+  "coup": "Lance Star-Crossed en réponse pour renvoyer.",
+  "raison": "Renvoyer avant que les Deathknell et copies profitent.",
+  "type": "reaction",
+  "cartes": [
+   "Star-Crossed",
+   "Clocktower Guardian"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "36:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Star-Crossed adverse sur la pile.",
+  "coup": "Deathgrip en réponse sur sa propre unité : le Guardian meurt et le Deathknell joue la carte du dessus.",
+  "raison": "Annule la valeur de Star-Crossed ; coup incertain sans Predict préalable.",
+  "type": "reaction",
+  "cartes": [
+   "Deathgrip",
+   "Star-Crossed",
+   "Clocktower Guardian"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "39:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Spectacles obtenus gratuitement, Diana seule en face.",
+  "coup": "Équipe Shady Spectacles pour copier The Empyrean.",
+  "raison": "Deux terrains défendus par 8 might face à une unité unique.",
+  "type": "pose",
+  "cartes": [
+   "Shady Spectacles",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "42:38",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Peu de cartes en main.",
+  "coup": "Sacrifice une unité puis Spectacles copie une autre en Rift Herald, quitte à perdre de la might.",
+  "raison": "La pioche immédiate et le Deathknell valent plus que 8 de might.",
+  "type": "tempo",
+  "cartes": [
+   "Sacrifice",
+   "Shady Spectacles",
+   "Rift Herald",
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "44:02",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Main de LeBlanc presque vide.",
+  "coup": "Plan : tuer les Rift Herald pour que Mordekaiser et la légende dépensent ses dernières cartes, puis Moonfall.",
+  "raison": "Sans cartes à défausser ni unités à poser, LeBlanc retombe sur la pioche du dessus.",
+  "type": "removal",
+  "cartes": [
+   "Rift Herald",
+   "Mordekaiser, Dominating",
+   "Moonfall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "45:05",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "The Empyrean seulement révélé (effet du Herald).",
+  "coup": "Le laisse sur le plateau et tente de marquer avec : erreur sanctionnée par les juges.",
+  "raison": "Piège du pilotage : carte révélée confondue avec une unité prête.",
+  "type": "erreur",
+  "cartes": [
+   "Rift Herald",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "46:50",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Deux Rift Herald adverses, Fizz et Star-Crossed en main.",
+  "coup": "Utilise Fizz pour rejouer Star-Crossed et renvoyer une unité.",
+  "raison": "Renvoyer évite le Deathknell ; l'ordre compte car un Herald copié peut reposer l'unité renvoyée.",
+  "type": "removal",
+  "cartes": [
+   "Fizz, Trickster",
+   "Star-Crossed",
+   "Rift Herald"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "49:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Spectacles / copie disponibles, Ravenbloom Student en base adverse.",
+  "coup": "Copie Mordekaiser, défausse une carte pour tuer le Student et conquiert à 7 points.",
+  "raison": "Retirer la dernière unité adverse donne les deux terrains.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "Xok2-2g8bkg",
+  "t": "50:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "LeBlanc",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Gust connu dans la main adverse.",
+  "coup": "N'utilise pas la légende et développe deux unités par terrain.",
+  "raison": "Ne pas défausser pour un jeton que Gust annulera.",
+  "type": "tenue",
+  "cartes": [
+   "Gust",
+   "LeBlanc, Deceiver"
+  ],
+  "certitude": "haute"
+ }
+]

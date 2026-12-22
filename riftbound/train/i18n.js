@@ -119,8 +119,8 @@
     ["Pile ou face", "Coin toss"], ["Moi", "Me"], ["L'IA", "The AI"],
     ["Donne (vide = au hasard, même numéro = même partie)", "Deal (empty = random, same number = same game)"], ["au hasard", "random"],
     ["Créer ou modifier mes decks", "Create or edit my decks"],
-    ["Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA ne sideboarde pas encore : elle garde son deck de la manche 1.",
-     "Coin toss, then the loser of each game chooses who goes first (rules 407.1, 407.4). You choose your battlefield each game; those of a won game are removed (486.5). Sideboarding between games, 1 for 1 (403.4). The AI doesn't sideboard yet: it keeps its game 1 deck."],
+    ["Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA sideboarde aussi, contre la liste habituelle de ta légende.",
+     "Coin toss, then the loser of each game chooses who goes first (rules 407.1, 407.4). You choose your battlefield each game; those of a won game are removed (486.5). Sideboarding between games, 1 for 1 (403.4). The AI sideboards too, against the usual list of your legend."],
     ["Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et l'IA (règle 485.5), sauf si tu imposes le tien (plus d'options).",
      "One game, with the same deck as in BO3. Battlefields drawn at random for you and the AI (rule 485.5), unless you pick yours (more options)."],
     ["Commencer le match", "Start the match"], ["Au hasard (règle 485.5)", "Random (rule 485.5)"],
@@ -793,6 +793,7 @@
   const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   const P = [
     // ajouts du 2026-11-25 : import de parties, versions d'un deck, détail d'une colonne des stats
+    [/^L'IA a échangé (\d+) cartes?$/, m => `The AI swapped ${m[1]} card${+m[1] > 1 ? "s" : ""}`],
     [/^(\d+) parties? importées?\.$/, m => `${m[1]} game${+m[1] > 1 ? "s" : ""} imported.`],
     [/^(.+) · version enregistrée actuelle$/, "$1 · current saved version"],
     [/^première version gardée : (\d+) cartes, (\d+) runes$/, "first version kept: $1 cards, $2 runes"],

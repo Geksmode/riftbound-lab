@@ -53,3 +53,20 @@ fn legendes_meta_ont_deck_et_plan() {
         }
     }
 }
+
+/// Plans de la table (2026-12-21) : une liste d'après ban d'Akali ou de LeBlanc suit son guide, une liste d'avant ban
+/// garde son plan existant (Gorica, Hook tempo).
+#[test]
+fn plan_table_suit_le_ban() {
+    use riftbound::plans_legendes::{plan_mesure, plan_table};
+    let dd = riftbound::train::default_decks();
+    for (lg, carte) in [("Akali, Rogue Assassin", "Stellacorn Herder"), ("LeBlanc, Deceiver", "Baited Hook")] {
+        let mut d = riftbound::train::tload(&dd[lg]).list();
+        assert!(!d.main.iter().any(|c| c == carte), "{lg} : liste par défaut d'avant ban");
+        assert_ne!(plan_table(&d).name(), plan_mesure(&d).name(), "{lg}");
+        d.main.push(carte.to_string());
+        assert_eq!(plan_table(&d).name(), plan_mesure(&d).name(), "{lg} avec {carte}");
+    }
+    let vex = riftbound::train::tload(&dd["Vex, Gloomist"]).list();
+    assert_eq!(plan_table(&vex).name(), plan_mesure(&vex).name());
+}

@@ -1,0 +1,620 @@
+[
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "1:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Début de manche, Hunters' Circle en jeu, Tornado Warrior adverse en face.",
+  "coup": "Pose tôt Tideturner sur le Circle puis Reckless Innovator à coût réduit, en gardant des runes pour un sort.",
+  "raison": "Prendre un point tôt avec la réduction du battlefield.",
+  "type": "tempo",
+  "cartes": [
+   "Tideturner",
+   "Reckless Innovator",
+   "Hunters' Circle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "3:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex est installé sur Abandoned Hall ; le Circle devient disputable.",
+  "coup": "Pose Irelia sur Hunters' Circle et fait rentrer Innovator en base.",
+  "raison": "Irelia est la meilleure unité pour casser une grosse tenue ; l'Innovator reste disponible.",
+  "type": "tempo",
+  "cartes": [
+   "Irelia, Fervent",
+   "Reckless Innovator",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "4:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Main faible mais Defy en main, Irelia sur un battlefield.",
+  "coup": "Temporise, garde Defy et pioche avec l'Innovator en le déplaçant.",
+  "raison": "Defy suffit à protéger Irelia ; pas besoin d'attaquer un terrain tenu avec une main d'attente.",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy",
+   "Reckless Innovator"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "5:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia seule sur le Circle, et Irelia en un seul exemplaire (listes ouvertes) ; le joueur Irelia est tapé.",
+  "coup": "Double Boots sur l'unité chat, retourne Tornado Warrior caché et attaque Irelia à 11 contre 4.",
+  "raison": "Occasion de sortir la seule Irelia ; le joueur Vex accepte de se taper à fond malgré le risque d'un Ride The Wind.",
+  "type": "removal",
+  "cartes": [
+   "Boots of Swiftness",
+   "Tornado Warrior",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "6:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia morte ; le chat retombe petit après le combat.",
+  "coup": "Ramène Vex et Tornado Warrior en base et cache une carte sur le Circle.",
+  "raison": "Se reposer et réévaluer après le tour adverse plutôt que rester exposé.",
+  "type": "defense",
+  "cartes": [
+   "Vex, Apathetic",
+   "Tornado Warrior",
+   "Hunters' Circle"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "8:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Irelia est morte ; Vex tient Abandoned Hall sans rune debout.",
+  "coup": "Attaque avec Reckless Innovator, le relève avec la légende, gagne 5 contre 3 et nettoie.",
+  "raison": "Adversaire sans rune : le combat passe sans risque.",
+  "type": "attaque",
+  "cartes": [
+   "Reckless Innovator",
+   "Irelia, Blade Dancer",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "9:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Charm en main, Innovator sur le terrain après le combat.",
+  "coup": "Renvoie l'Innovator en base et garde Charm.",
+  "raison": "D'autres Innovator à poser ; rester en base prudent, au prix de laisser l'adversaire se réinstaller sur le Circle.",
+  "type": "tenue",
+  "cartes": [
+   "Charm",
+   "Reckless Innovator"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "10:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex peut recevoir les deux Boots et devenir une double menace.",
+  "coup": "Lance Charm sur Vex pour l'amener dans le combat et le tue.",
+  "raison": "Chaque unité adverse est dangereuse avec les Boots ; retirer Vex ne laisse qu'un Tornado Warrior.",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Vex, Apathetic",
+   "Boots of Swiftness"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "12:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Reste Tornado Warrior ; Irelia a Ride The Wind et En Garde.",
+  "coup": "Pose Orianna, Exquisite en défense sur Abandoned Hall.",
+  "raison": "Shield, et avec un gear elle inflige ses dégâts : environ 12 de défense, très solide sans Irelia en face.",
+  "type": "tenue",
+  "cartes": [
+   "Orianna, Exquisite",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "13:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Ride The Wind et Defy en main, double Boots en face.",
+  "coup": "Monte la puissance d'une unité (+2) pour échanger contre Tornado Warrior.",
+  "raison": "Échange de ressources qui retire une unité adverse ; l'adversaire finit sans runes ni cartes.",
+  "type": "attaque",
+  "cartes": [
+   "Tornado Warrior"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "16:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Irelia sèche, besoin de ressources ; Evelynn/carte cachée suspectée en face.",
+  "coup": "Joue Scuttle Crab pour piocher et attend avant d'engager.",
+  "raison": "Piocher avant d'investir ; ne pas offrir une unité à une carte cachée.",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "17:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Reckless Innovator arrive sur un terrain avec 4 unités ; carte cachée dessous.",
+  "coup": "Révèle Bedeviling Stranger et renvoie l'Innovator en main.",
+  "raison": "Le Stranger ne renvoie qu'avec 4 unités ou plus : attendre ce moment maximise son effet.",
+  "type": "reaction",
+  "cartes": [
+   "Bedeviling Stranger",
+   "Reckless Innovator"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "18:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Cherche à casser un terrain ; Battle Preparations en main.",
+  "coup": "Battle Preparations avec Show Off pour relever 2 runes, en tapant d'abord 2 runes et sans dépenser tout de suite l'énergie flottante.",
+  "raison": "Séquence : engager les runes avant de les relever rend le sort presque gratuit.",
+  "type": "tempo",
+  "cartes": [
+   "Battle Preparations"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "19:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Reckless Innovator déjà à 6, Abandoned Hall disponible ; Ride The Wind et Defiant Dance en main.",
+  "coup": "La seule menace de ces sorts fait concéder le joueur Vex.",
+  "raison": "Might supérieure (environ 9 contre 7 après -2) et plus de réponse en face.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Ride The Wind",
+   "Defiant Dance",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "21:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Vex joue en premier (Irelia second) ; Tornado Warrior caché en attente.",
+  "coup": "Garde Vex à la maison et représente Tornado Warrior pour inviter l'entrée adverse.",
+  "raison": "En jouant premier, inutile de risquer Vex à l'attaque : c'est à Irelia d'avancer sur la carte cachée.",
+  "type": "leurre",
+  "cartes": [
+   "Vex, Apathetic",
+   "Tornado Warrior"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "22:53",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Tornado Warrior caché en face du Peak ; si Irelia s'investit dans un échange, Vex arrive et bloque.",
+  "coup": "Développe en base et ne casse pas le terrain tout de suite.",
+  "raison": "Attaquer en dépensant des sorts ferait perdre deux tours à cause de Vex ; la base donne rune et pioche.",
+  "type": "tempo",
+  "cartes": [
+   "Irelia, Fervent",
+   "Vex, Apathetic",
+   "Tornado Warrior"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "24:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Guardian Angel disponible, Steel Paws adverse sur la table.",
+  "coup": "Équipe Guardian Angel sur Irelia avant d'attaquer.",
+  "raison": "Irelia devient très difficile à tuer hors effets de renvoi.",
+  "type": "defense",
+  "cartes": [
+   "Guardian Angel",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "25:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Irelia équipée ; Battle Preparations et Hunker Down en main.",
+  "coup": "Ne dépense que Battle Preparations (Hunker Down se remplace), prend le terrain et pousse l'Innovator pour le 2e point.",
+  "raison": "Peu de cartes réellement perdues et la pioche continue.",
+  "type": "attaque",
+  "cartes": [
+   "Battle Preparations",
+   "Hunker Down",
+   "Guardian Angel",
+   "Reckless Innovator"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "26:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex sur le plateau ; Rebuke et Star-Crossed peuvent traverser Guardian Angel.",
+  "coup": "Joue un Reckless Innovator en base plutôt que d'engager les Boots sur Irelia.",
+  "raison": "Toujours garder une unité en base contre Vex, pour ne pas perdre un tour de points si Irelia est renvoyée.",
+  "type": "tempo",
+  "cartes": [
+   "Reckless Innovator",
+   "Boots of Swiftness",
+   "Rebuke",
+   "Star-Crossed"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "27:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia équipée en face, Astral Heron en main, peu de défense sur le terrain.",
+  "coup": "Pose le Heron en base au lieu d'épuiser toutes les runes pour un jeu risqué sur le terrain.",
+  "raison": "Surinvestir dans un terrain qui casse perdrait la partie ; on monte au tour suivant avec toutes les runes et une pioche de plus.",
+  "type": "tempo",
+  "cartes": [
+   "Astral Heron"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "28:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex exposé sur Sunken Temple.",
+  "coup": "Boots sur Irelia, prend une rune sur Startipped Peak, puis conquiert le Temple, tue Vex et pioche.",
+  "raison": "Irelia mène le rythme ; conquérir avec une unité à 5+ au Temple paie une carte.",
+  "type": "attaque",
+  "cartes": [
+   "Boots of Swiftness",
+   "Startipped Peak",
+   "Sunken Temple"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "29:43",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Seulement 3 runes, deux Heron en approche.",
+  "coup": "Évalue l'assaut du Temple en respectant Defiant Dance et garde l'Innovator en défense.",
+  "raison": "Avec une telle carte en main on a l'avantage des tours, inutile de se découvrir.",
+  "type": "defense",
+  "cartes": [
+   "Defiant Dance",
+   "Reckless Innovator",
+   "Sunken Temple"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "30:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Plateau de tenue : deux Astral Heron, Orianna à coût réduit par le Heron, Boots, carte cachée.",
+  "coup": "Concentre tout sur Startipped Peak pour tenir.",
+  "raison": "Plus de 20 de might : une seule grosse tenue plus une carte cachée.",
+  "type": "tenue",
+  "cartes": [
+   "Astral Heron",
+   "Orianna, Exquisite",
+   "Boots of Swiftness",
+   "Startipped Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "31:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Veut grossir Irelia et la mettre à l'abri.",
+  "coup": "Twilight Shroud sur Irelia puis Tideturner qui la choisit.",
+  "raison": "Chaque ciblage d'Irelia donne +1 et Shroud la rend inciblable pour le tour.",
+  "type": "attaque",
+  "cartes": [
+   "Twilight Shroud",
+   "Tideturner",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "32:29",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Il manque encore de la might face au Heron équipé.",
+  "coup": "Defiant Dance sur Irelia (+2) et le Heron (-2), et Blade Dancer la relève.",
+  "raison": "Un même sort pompe son attaquant, affaiblit le défenseur et relève Irelia.",
+  "type": "attaque",
+  "cartes": [
+   "Defiant Dance",
+   "Irelia, Blade Dancer",
+   "Astral Heron",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "33:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Defiant Dance sur la pile ; Defy et Discipline en main.",
+  "coup": "Retourne Bedeviling Stranger caché d'abord, ce qui réduit le coût, puis lance Defy gratuitement.",
+  "raison": "Le Heron réduit la deuxième carte jouée après la première : ordre des cartes décisif.",
+  "type": "reaction",
+  "cartes": [
+   "Bedeviling Stranger",
+   "Defy",
+   "Astral Heron",
+   "Defiant Dance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "33:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Orianna défend avec des Boots sur le terrain.",
+  "coup": "Concentre tout sur Startipped Peak ; sans gear ami restant sur le battlefield, Orianna ne fait plus de dégâts.",
+  "raison": "Retirer le gear désarme Orianna, Irelia survit.",
+  "type": "attaque",
+  "cartes": [
+   "Orianna, Exquisite",
+   "Startipped Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "36:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Steel Paws à 7, Evelynn cachée, Discipline et Switcheroo en main.",
+  "coup": "Garde Evelynn et les tours en réserve ; Scuttle Crab montre la carte à l'adversaire.",
+  "raison": "Permet de tenir puis de conquérir au tour suivant ; inconvénient : l'adversaire joue avec l'information parfaite.",
+  "type": "cache",
+  "cartes": [
+   "Evelynn, Entrancing",
+   "Switcheroo",
+   "Discipline",
+   "Steel Paws",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "38:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Main adverse révélée : Discipline et Switcheroo, carte Evelynn cachée.",
+  "coup": "Devrait envoyer juste assez de might pour échanger avec Steel Paws, forcer Evelynn à se retourner, puis lancer les Boots sur une autre unité.",
+  "raison": "Ligne proposée par les commentateurs : faire sortir les réponses une par une avant le coup décisif.",
+  "type": "leurre",
+  "cartes": [
+   "Boots of Swiftness",
+   "Switcheroo",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "41:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Evelynn retournée sur un Reckless Innovator, Steel Paws ganke avec les Boots vers le Temple.",
+  "coup": "Fait manger l'Innovator à Evelynn puis envoie Steel Paws conquérir et piocher.",
+  "raison": "Le joueur Vex n'a plus qu'un des deux points à tenir et passe devant.",
+  "type": "tempo",
+  "cartes": [
+   "Evelynn, Entrancing",
+   "Steel Paws",
+   "Boots of Swiftness",
+   "Sunken Temple"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "42:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Pendant le tour adverse, une carte Edge of Night en main.",
+  "coup": "La cache sur le terrain pour la might surprise.",
+  "raison": "Cartes cachées : révélées à l'adversaire jusqu'à la fin du tour mais jouables à 0 ensuite.",
+  "type": "cache",
+  "cartes": [
+   "Edge of Night"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "43:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Defy probable en face ; deux Star-Crossed en main.",
+  "coup": "Enchaîne les Star-Crossed pour passer à travers Defy et renvoie l'Innovator.",
+  "raison": "Deux copies forcent le contre à ne n'en arrêter qu'une.",
+  "type": "reaction",
+  "cartes": [
+   "Star-Crossed",
+   "Reckless Innovator",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "k6a5sLOtxcE",
+  "t": "45:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Dernières runes, Edge of Night caché en face.",
+  "coup": "Discipline puis Defiant Dance (12 contre 11) et gagne le dernier combat, puis détruit Edge of Night.",
+  "raison": "Les trois Defiant Dance piochés donnent juste la marge.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Discipline",
+   "Defiant Dance",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ }
+]

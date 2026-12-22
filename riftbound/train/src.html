@@ -1556,7 +1556,7 @@ async function setupForm(msg) {
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === m);
     for (const x of document.querySelectorAll(".bo1only")) x.hidden = m === "bo3";
     $("sModeHelp").innerHTML = m === "bo3"
-      ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA ne sideboarde pas encore : elle garde son deck de la manche 1."
+      ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). L'IA sideboarde aussi, contre la liste habituelle de ta légende."
       : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et l'IA (règle 485.5), sauf si tu imposes le tien (plus d'options).";
     $("bStart").textContent = m === "bo3" ? "Commencer le match" : "Commencer";
   };
@@ -1676,9 +1676,12 @@ async function matchPrep() {
   if (!MATCH) return setupForm();
   if (MATCH.cur && MATCH.cur.rec) return;   // fin de manche pas encore enregistrée (matchFinish)
   let nx;
-  try { nx = await J(T.match_next(JSON.stringify(MATCH.st), MATCH.mine, MATCH.opp)); }
+  // l'IA repart de son deck de la manche 1 (opp0) ; ses échanges (moteur : match_::sideboard_ia) ne valent que pour cette manche
+  if (!MATCH.opp0) MATCH.opp0 = MATCH.opp;
+  try { nx = await J(T.match_next(JSON.stringify(MATCH.st), MATCH.mine, MATCH.opp0)); }
   catch (err) { toast("Erreur du moteur : " + String(err.message || err).split("\n").filter(Boolean).slice(-1)[0], "flash"); return; }
   MATCH.nx = nx; if (!MATCH.sb[nx.game]) MATCH.sbDone = "";
+  MATCH.opp = nx.ai_deck ? JSON.stringify(nx.ai_deck) : MATCH.opp0;
   MATCH.pick = { first: nx.chooser === 0 ? null : nx.first, bf: nx.allowed.length === 1 ? nx.allowed[0] : null };
   MATCH.pick.step = MATCH.pick.bf ? "first" : "bf";   // battlefield d'abord (113, 486.5), puis l'ordre des tours (115)
   if (nx.sideboard && !MATCH.sb[nx.game]) return sbOpen();
@@ -1686,7 +1689,7 @@ async function matchPrep() {
 }
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
-  const head = `<h3>Manche ${nx.game} · BO3</h3><div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}</div>
+  const head = `<h3>Manche ${nx.game} · BO3</h3><div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `L'IA a échangé ${nx.ai_swaps} cartes` : "L'IA a échangé 1 carte")}</span>` : ""}</div>
     <ol class="psteps"><li class="${P.step === "bf" ? "on" : "done"}">Battlefield</li><li class="${P.step === "first" ? "on" : ""}">Qui commence</li></ol>`;
   if (P.step === "bf") {
     const gone = st.bfs[0].filter(b => !nx.allowed.includes(b));
@@ -1880,6 +1883,7 @@ async function pump(v) {
     return;
   }
   working = false;
+  handT = Date.now();
   show(v);
   if (REC && !DU && !REC.result && REC.moves.length) recSave(false);   // coups de l'IA compris : une reprise n'a rien à recalculer
 }
@@ -1897,6 +1901,7 @@ function autoStep(v) {
 }
 // Enregistré comme un coup normal (la partie se rejoue à l'identique) ; le 5e champ « auto » dit qu'il a été passé tout seul.
 function autoPlay(v, au) {
+  handT = Date.now();   // coup joué tout seul : temps de réflexion nul
   mode = null; sel = null;
   if (au === "rune") { recMove(["ans", 0, v.ask.kind + " : " + v.ask.options[0], v.st.t]); return J(T.answer("0")); }
   const o = v.dec.options[0];
@@ -2243,9 +2248,19 @@ function recStart(meta, bf, first, lvl, mine, opp) {
     mine: mine || null, opp: opp || null, names: meta.names,
     level: +lvl, lvs: 10, bfs: meta.bf, whoFirst: meta.first, started: new Date().toISOString(), moves: [], result: null,
     commit: BUILD.commit, engine: BUILD.engine };
+  if (window.RB_PC) REC.tm = [];
   chip("");
 }
-function recMove(m) { if (!REC) return; REC.moves.push(m); recLive(); recSave(false); }
+// Version PC (riftbound/pc/serveur.py, window.RB_PC) : « tm », un nombre par coup de « moves », millisecondes écoulées depuis
+// que la table t'a rendu la main (animations et coups de l'IA non comptés ; une pause loin du PC est comptée ; null : coup
+// repris d'une autre partie, « Jouer d'ici » ; un coup joué tout seul vaut 0).
+let handT = 0;
+function recMove(m) {
+  if (!REC) return;
+  if (window.RB_PC && REC.tm) { while (REC.tm.length < REC.moves.length) REC.tm.push(null); REC.tm.push(Math.max(0, Date.now() - handT)); }
+  REC.moves.push(m);
+  recLive(); recSave(false);
+}
 // Coups de l'IA (2026-10-28, champ « ai » : train.ai_script) : rejeu fidèle même après un changement de l'IA, et position
 // exacte des coups marqués « Erreur de l'IA ». fresh = false (page qui se ferme) : pas d'appel au moteur, dernier script connu.
 function recSave(now, fresh = true) {
@@ -2748,6 +2763,7 @@ $("bUndo").onclick = async () => {
   fxRun.skip = true;   // reprendre un coup : pas d'animation à rebours
   LOG = LOG.slice(0, n);
   SFX.play("undo");
+  handT = Date.now();
   recapReset();
   if (REC && REC.result) { REC.result = null; recLive(); }   // reprendre un coup après la fin : la partie continue
   matchUndoFinish();
@@ -6681,7 +6697,7 @@ async function loadGames() {
     return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}${g.ex ? `<span class="imp ex"> · exercice, hors Bilan</span>` : ""}</div>${gameMarksHTML(g)}</div><div class="acts">${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">Manche suivante</button>` : ""}${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button></div></div>`; }).join("")
     : `<div class="mcard row" id="gamesNone"><div class="grow"><div class="t">Aucune partie enregistrée pour l'instant</div><div class="small">Tes parties s'enregistrent ici. Tu peux les revoir coup par coup, y écrire des notes et en tirer des exercices.</div></div><button class="go" data-m="new">Nouvelle partie</button></div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
-    <div class="small">Télécharge-les pour les garder, les rouvrir ailleurs ou les faire analyser.</div></div>
+    <div class="small">${window.RB_PC ? "Rangées sur ce PC, dans le dossier « Riftbound PC », « parties » : rien à télécharger." : "Télécharge-les pour les garder, les rouvrir ailleurs ou les faire analyser."}</div></div>
     <button class="go" id="bDlGames">Tout télécharger</button></div>` : "") +
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
     <div class="small">Choisis un fichier de partie (.json) ou dépose-le ici. Elle s'ajoute à la liste, marquée « importée », et ne compte pas dans ton bilan.</div></div>

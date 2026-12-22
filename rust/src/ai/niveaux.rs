@@ -41,10 +41,20 @@ pub fn level_opts(level: i64) -> SearchOpts {
     for k in ["vod_dk", "vod_nu", "vod_moteur", "vod_sc", "vod_lache"] {
         c.set(k, CfgV::Num(1.0));
     }
+    // Niveau 8 sans simulation de la suite (horizon 0) depuis le 2026-12-21, décision de l'utilisateur : 56,2 % ± 1,4 contre
+    // l'ancien niveau 8 (400 paires `meta` à taille fixe, graines 21000000), 2,6 fois plus rapide. Ancien : « niv8@h=2 ».
+    // Règles de la nuit du 2026-12-22 (matchs de pros d'après ban et erreurs marquées par l'utilisateur, règle 10 ;
+    // mesures : `docs/wiki/pages/nuit-2026-12-22.md`). Sans elles : « niv8@h_mix=0,lutte=0,h_menace=0,h_cle=0,h_garde=0,
+    // h_ordre=0,h_offre=0 ».
+    if level >= LEVELS {
+        for (k, v) in [("h_mix", 0.35), ("lutte", 0.04), ("h_menace", 25.0), ("h_cle", 4.0), ("h_garde", 1.0), ("h_ordre", 1.0), ("h_offre", 6.0)] {
+            c.set(k, CfgV::Num(v));
+        }
+    }
+    let horizon = if level >= LEVELS { 0 } else { SearchOpts::default().horizon };
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
-    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8 ; « niv8@h=0 » garde
-    // l'essai sans simulation (`docs/wiki/pages/ia-apprentissage.md`).
-    SearchOpts { samples: n, search: Some("turn".into()), cfg: c, ..SearchOpts::default() }
+    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8.
+    SearchOpts { samples: n, search: Some("turn".into()), horizon, cfg: c, ..SearchOpts::default() }
 }
 
 /// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le

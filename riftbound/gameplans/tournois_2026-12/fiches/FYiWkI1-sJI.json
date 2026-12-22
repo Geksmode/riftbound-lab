@@ -1,0 +1,282 @@
+[
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:01:12",
+  "manche": 1,
+  "tour": "mulligan",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "main avec un jeu au tour 1",
+  "coup": "garder, remettre une carte",
+  "raison": "le 2-drop + Azir au tour 2",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:02:22",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "une rampe vaut plus qu un combat",
+  "coup": "jouer Scuttle Crab puis le 1-drop",
+  "raison": "main sans combat possible",
+  "type": "pose",
+  "cartes": [
+   "Scuttle Crab",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:03:44",
+  "manche": 1,
+  "tour": "2-3",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "unité adverse à 0 de puissance",
+  "coup": "ramener l unité à la base",
+  "raison": "garde une ligne de hold au tour suivant",
+  "type": "defense",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:07:47",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Raven Bloom adverse (Stupefy)",
+  "coup": "préférer cacher une carte que se surexposer",
+  "raison": "main pauvre : faire tourner les cartes",
+  "type": "cache",
+  "cartes": [
+   "Ravenbloom Student"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:12:43",
+  "manche": 1,
+  "tour": "5",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "deux cartes cachées, Rockfall Path",
+  "coup": "cacher sur deux battlefields",
+  "raison": "empêcher l adversaire de savoir laquelle",
+  "type": "cache",
+  "cartes": [
+   "Rockfall Path"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:16:47",
+  "manche": 1,
+  "tour": "6",
+  "joueur": "Nasus",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Nasus a Watcher, sait que Arise est en face",
+  "coup": "attendre un tour avant de finir",
+  "raison": "laisser l adversaire à 7 puis tout faire d un coup ; risque Defy",
+  "type": "tempo",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:18:11",
+  "manche": 1,
+  "tour": "7",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus peut avoir Watcher + Bellows",
+  "coup": "garder Discipline pour répondre",
+  "raison": "ne pas la dépenser sur rien",
+  "type": "garder_runes",
+  "cartes": [
+   "Discipline",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:21:14",
+  "manche": 1,
+  "tour": "8",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Bellows répété possible",
+  "coup": "étaler au moins 5 unités",
+  "raison": "un seul Bellows ne nettoie pas tout",
+  "type": "defense",
+  "cartes": [
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:32:28",
+  "manche": 2,
+  "tour": "mulligan",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "besoin d un 2-drop et de rampe",
+  "coup": "garder les deux, remettre le reste",
+  "raison": "plan de la main",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:34:54",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "unité adverse à affronter",
+  "coup": "annuler et jouer dans le bon ordre",
+  "raison": "l ordre des actions change le combat",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:36:42",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "7 de puissance déjà posés",
+  "coup": "passer",
+  "raison": "adversaire sans Watcher visible ; garder la carte",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:38:02",
+  "manche": 2,
+  "tour": "3",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Heron et focus adverse",
+  "coup": "ne pas répondre et passer",
+  "raison": "attaquer ferait se faire punir",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "0:39:45",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Watcher + Bellows possibles",
+  "coup": "ne pas jouer Azir",
+  "raison": "il mourrait aussitôt",
+  "type": "defense",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "1:06:45",
+  "manche": 3,
+  "tour": "mulligan",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "contre Nasus",
+  "coup": "remettre deux cartes pour chercher le gros",
+  "raison": "carte clé du matchup",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "1:10:13",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir avec beaucoup de puissance",
+  "coup": "Nasus : montrer Defy et jouer Imperion à la base",
+  "raison": "ne pas attaquer sans raison",
+  "type": "tempo",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "1:12:40",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Defy adverse connu",
+  "coup": "jouer Azir prudemment",
+  "raison": "un Azir contré coûte la partie",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "FYiWkI1-sJI",
+  "t": "1:39:14",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Azir",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "débrief",
+  "coup": "la perte d équipements (Brutalizer, épée) a décidé",
+  "raison": "Nasus fort contre Azir avant side",
+  "type": "sideboard",
+  "cartes": [
+   "Brutalizer"
+  ],
+  "certitude": "moyenne"
+ }
+]

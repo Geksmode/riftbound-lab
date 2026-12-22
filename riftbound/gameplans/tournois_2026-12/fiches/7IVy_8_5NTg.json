@@ -1,0 +1,326 @@
+[
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "0:41",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Kennen en mid-range face à Sett.",
+  "coup": "Vex, Apathetic sur un terrain pour bloquer l'accélération.",
+  "raison": "Ni unités prêtes ni showstopper immédiat en face.",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "4:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen (unité) exposée.",
+  "coup": "La tuer dès qu'elle est posée.",
+  "raison": "Contrôle du plateau avant que le Kennen ne déclenche.",
+  "type": "removal",
+  "cartes": [
+   "Kennen, Keeper of Balance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "5:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Call to Glory en main, adversaire violet.",
+  "coup": "Ne force pas l'échange tout de suite ; garde une ligne arrière remplie.",
+  "raison": "Contre violet, l'échange peut devenir désavantageux (Star-Crossed).",
+  "type": "tenue",
+  "cartes": [
+   "Call to Glory",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "9:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Vex équipée à 8 sur un terrain.",
+  "coup": "Call to Glory en dépensant le buff d'une unité en base.",
+  "raison": "Réduit le coût ; Sett sauve les siens via la légende.",
+  "type": "reaction",
+  "cartes": [
+   "Call to Glory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "10:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Repulse (1 copie) piochée un tour trop tard.",
+  "coup": "La garder contre Rebuke, Star-Crossed, Switcheroo.",
+  "raison": "Indispensable dans le match-up violet.",
+  "type": "garder_runes",
+  "cartes": [
+   "Repulse",
+   "Rebuke",
+   "Star-Crossed",
+   "Switcheroo"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "12:00",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Switcheroo adverse.",
+  "coup": "Repulse (garder Hard Bargain adverse en tête) puis échange.",
+  "raison": "Contrer le swap qui retournerait le combat.",
+  "type": "reaction",
+  "cartes": [
+   "Repulse",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "16:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Grove of the God-Willow, Trifarian Warcamp.",
+  "coup": "Tient le Grove, cache Switcheroo avec Trifarian Captain en face.",
+  "raison": "Prendre le terrain de pioche adverse et rendre Switcheroo léthal.",
+  "type": "cache",
+  "cartes": [
+   "Switcheroo",
+   "Trifarian Captain",
+   "Grove of the God-Willow"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "17:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Combat contre Sett.",
+  "coup": "Switcheroo (+2/-2) pour gonfler Hunting Dog à 5.",
+  "raison": "Petit échange de might suffisant.",
+  "type": "reaction",
+  "cartes": [
+   "Switcheroo",
+   "Hunting Dog"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "17:51",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Punch First + Nidalee probables en face, Rebuke (1 copie) en main.",
+  "coup": "Rebuke dans le showdown.",
+  "raison": "Force la dépense de runes ; mais perd la seule copie (discuté).",
+  "type": "removal",
+  "cartes": [
+   "Rebuke",
+   "Punch First",
+   "Nidalee, Cat Form"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "18:52",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Sett, runes basses.",
+  "coup": "Pillaged Armory pour buffer plutôt que bluffer Punch First.",
+  "raison": "La buff protège par la légende.",
+  "type": "pose",
+  "cartes": [
+   "Pillaged Armory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "20:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Peu de cartes, Fizz/Tornado Warrior.",
+  "coup": "Réagit tôt avec la carte cachée pour ne pas perdre sa valeur.",
+  "raison": "Si l'adversaire ne donne rien à contrer, la carte reste morte.",
+  "type": "reaction",
+  "cartes": [
+   "Tornado Warrior"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "21:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Unité « Matriarch » (nom non identifié) adverse dans un combat.",
+  "coup": "Showstopper pour amener une unité buffée, quitte à dépenser du pouvoir.",
+  "raison": "Priorité aux points et à la survie, même en ramp retardé.",
+  "type": "attaque",
+  "cartes": [
+   "Showstopper"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "23:57",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Nidalee connue en main adverse.",
+  "coup": "Joue Kennen sur le terrain et cache Edge of Night (critiqué).",
+  "raison": "L'adversaire a déjà la sortie (Nidalee, Rampage).",
+  "type": "erreur",
+  "cartes": [
+   "Kennen, Keeper of Balance",
+   "Edge of Night",
+   "Rampage",
+   "Nidalee, Cat Form"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "26:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Switcheroo ou Edge of Night possible en caché.",
+  "coup": "Attaque à 4 contre 4 / 4 contre 3 pour limiter le swap.",
+  "raison": "Des petits écarts de might réduisent la valeur de Switcheroo.",
+  "type": "attaque",
+  "cartes": [
+   "Switcheroo",
+   "Edge of Night"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "28:01",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "4-6",
+  "situation": "Sett à l'avance, 6 de might adverses.",
+  "coup": "Envoie Sett buffé pour écraser ; laisse 2 runes et une unité prête.",
+  "raison": "L'avance se consolide quand la main adverse est vide.",
+  "type": "attaque",
+  "cartes": [
+   "Sett, Kingpin"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "30:03",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Doit survivre, sorts en défausse.",
+  "coup": "Flow Rebuke après un conquer, puis Innovator accéléré pour les points.",
+  "raison": "La réutilisation par Flow est la seule ligne.",
+  "type": "removal",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "32:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "x",
+  "situation": "Rengar, Nidalee, Showstopper en main, carte cachée probable.",
+  "coup": "Choisit la ligne : attaque avec une unité, Irresistible Faefolk tire Kennen, Rengar en ambush en réaction.",
+  "raison": "Toutes les lignes gagnent ; garder Rengar pour répondre à la carte cachée.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Irresistible Faefolk",
+   "Showstopper",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7IVy_8_5NTg",
+  "t": "34:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "x",
+  "situation": "Carte cachée inconnue (Switcheroo ou unité).",
+  "coup": "Bouger d'abord, réagir ensuite avec Rengar seulement si une unité apparaît.",
+  "raison": "Si c'est Switcheroo, l'ordre ne change rien ; si c'est un corps, on peut répondre.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ }
+]

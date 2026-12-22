@@ -1,0 +1,618 @@
+[
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "0:20",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Tour 1, priorité importante dans ce match-up.",
+  "coup": "Poser n'importe quel deux-drop tout de suite.",
+  "raison": "S'établir tôt compte plus que la qualité du corps.",
+  "type": "pose",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "1:01",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Gust possible avec 1 énergie, deux-drop en trop en main.",
+  "coup": "Laisser 1 énergie ouverte pour menacer Gust.",
+  "raison": "L'adversaire doit respecter la menace, même en bluff.",
+  "type": "garder_runes",
+  "cartes": [
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "2:45",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Baron Nashor déjà en défausse, liste avec peu de coûts en pouvoir.",
+  "coup": "Peut payer Rebuke ou Switcheroo tôt.",
+  "raison": "La Harrowing remplace le coût du Baron ; le début est la fenêtre fragile de Sett, sans buffs.",
+  "type": "tempo",
+  "cartes": [
+   "Rebuke",
+   "Switcheroo",
+   "The Harrowing",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "4:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Attaque avec la légende Kennen disponible.",
+  "coup": "Prend seulement l'Assaut de la légende sans payer le stun ; garde 1 énergie.",
+  "raison": "Le stun est inutile tant que Punch First n'est pas la menace réelle.",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "5:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Retard à rattraper.",
+  "coup": "Pose Pillaged Armory, buffe Fiora, conquiert puis buffe Ruin Runner en base.",
+  "raison": "Le plan Sett est de buffer toutes ses unités (puissance et survie par la légende).",
+  "type": "tempo",
+  "cartes": [
+   "Pillaged Armory",
+   "Fiora, Victorious",
+   "Ruin Runner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "6:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Harrowing disponible, Baron en défausse.",
+  "coup": "Accumule des tentacules en base et garde le Baron pour plus tard.",
+  "raison": "Aucune interaction adverse n'empêche de le jouer quand il veut.",
+  "type": "tenue",
+  "cartes": [
+   "Up from the Deep",
+   "Illaoi, Prophet of the Great Kraken",
+   "The Harrowing",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "7:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Illaoi exposée à une réponse (Vi).",
+  "coup": "La couvre avec Tideturner, et envoie une petite unité pour marquer.",
+  "raison": "Forcer Sett à interagir sur les deux terrains au tour suivant ; une unité peut servir de sacrifice.",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "8:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Plan de victoire du Kennen.",
+  "coup": "Marquer jusqu'à 7 puis forcer l'adversaire à tenir/conquérir les trois terrains (avec Baron Pit).",
+  "raison": "Sans mobilité, l'adversaire ne peut pas couvrir trois terrains.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "12:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Fiora condamnée, Ruin Runner est la seule réponse au Baron qui arrive.",
+  "coup": "Laisse mourir Fiora sans payer la légende et préserve Ruin Runner.",
+  "raison": "Ruin Runner ne peut pas être ciblé (Rebuke, Switcheroo) : il faut le garder pour lui.",
+  "type": "defense",
+  "cartes": [
+   "Ruin Runner",
+   "Fiora, Victorious"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "15:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Illaoi énorme en combat, carte cachée, unités faibles disponibles.",
+  "coup": "Amène une unité faible dans le combat pour que Switcheroo lui donne la puissance d'Illaoi.",
+  "raison": "L'adversaire ne respecte pas Switcheroo quand la grosse unité est de mon côté.",
+  "type": "leurre",
+  "cartes": [
+   "Switcheroo",
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "16:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "x",
+  "situation": "Plus de moyen de gagner le combat, Harrowing montrée.",
+  "coup": "Se replie et concède.",
+  "raison": "Économiser le mental quand la partie est perdue.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "The Harrowing"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "17:56",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Main pleine de deux et trois-drops (Pit Rookie, Armory).",
+  "coup": "Développe vite sur un terrain plutôt que garder Sett.",
+  "raison": "Les deux-drops perdent leur valeur plus tard ; il faut les utiliser tôt.",
+  "type": "pose",
+  "cartes": [
+   "Pit Rookie",
+   "Pillaged Armory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "18:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Monastery of Hirana en jeu avec unités buffées.",
+  "coup": "Envoie ses petites unités au combat sur ce terrain et dépense les buffs pour piocher.",
+  "raison": "Le Monastère recycle les petites cartes et cherche les grosses menaces.",
+  "type": "attaque",
+  "cartes": [
+   "Monastery of Hirana",
+   "Pit Rookie"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "20:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Kennen (unité) caché sur un terrain.",
+  "coup": "Laisse 2 runes ouvertes et attend l'attaque pour stun.",
+  "raison": "Empêche la pioche au Monastère et met l'adversaire mal à l'aise.",
+  "type": "cache",
+  "cartes": [
+   "Kennen, Keeper of Balance"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "21:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Kennen caché ne suffit pas à tenir.",
+  "coup": "Rebuke tôt sur l'unité qui arrive, ce qui charge aussi la légende.",
+  "raison": "Acheter du temps et contrôler le rythme quand on joue en second.",
+  "type": "removal",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "23:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Harrowing en main, Sett adverse avec 1 rune libre.",
+  "coup": "Calcule la menace de Punch First et teste d'abord avec Switcheroo.",
+  "raison": "Forcer l'adversaire à montrer Repulse avant d'engager la Harrowing.",
+  "type": "leurre",
+  "cartes": [
+   "Switcheroo",
+   "The Harrowing",
+   "Repulse"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "24:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Switcheroo adverse qui retournerait le combat et ouvrirait la Harrowing.",
+  "coup": "Contre avec Repulse.",
+  "raison": "Ferme la fenêtre de Harrowing de ce tour.",
+  "type": "reaction",
+  "cartes": [
+   "Repulse",
+   "Switcheroo"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "24:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Kennen tient avec un jeton qui se remplace.",
+  "coup": "Ne pas jouer le Baron tout de suite ; tenir et attendre l'engagement adverse.",
+  "raison": "Le Baron peut gagner le tour quand l'autre est obligé de tout envoyer.",
+  "type": "tenue",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "27:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Une manche d'avance, Turtle ne peut pas gagner tout de suite.",
+  "coup": "Développer le plateau au lieu de forcer la Harrowing.",
+  "raison": "Chaque tour en plus peut trouver Rebuke ou Switcheroo.",
+  "type": "tempo",
+  "cartes": [
+   "Rebuke",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "29:34",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Harrowing, mais Sett avec ganking de Fiora dépasse le Baron.",
+  "coup": "Juge que le Baron seul ne suffit plus contre Sett.",
+  "raison": "Le « perchoir » du Baron n'est pas sûr face à +might et mobilité.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Baron Nashor",
+   "The Harrowing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "30:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Sett doit investir pour tenir.",
+  "coup": "Ride the Wind pour renvoyer Vex au combat et faire payer Punch First.",
+  "raison": "Faire dépenser l'adversaire ; mais cela empêche ensuite Harrowing + Ride the Wind au même tour (critiqué).",
+  "type": "leurre",
+  "cartes": [
+   "Ride The Wind",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "31:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Sett à 6 points.",
+  "coup": "N'abandonne pas les terrains pour viser le double conquer : renvoie tout au combat.",
+  "raison": "Maintenir la pression plutôt que replier quand l'adversaire est à court de runes.",
+  "type": "attaque",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "32:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Baron posé au milieu, doit tenir les deux terrains.",
+  "coup": "Recycle sa dernière rune et utilise Tideturner pour sauver le Baron.",
+  "raison": "Il faut tenir les deux pour gagner.",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "33:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Le Baron adverse doit être tué, unités sacrifiables en main.",
+  "coup": "Envoie des unités jetables pour faire révéler la carte cachée, puis First Mate redresse Sett pour l'attaque.",
+  "raison": "Faire jouer la carte cachée avant d'engager la vraie menace.",
+  "type": "attaque",
+  "cartes": [
+   "First Mate",
+   "Sett, Kingpin"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "35:25",
+  "manche": 3,
+  "tour": "2",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Kennen en premier, Vex, Apathetic disponible tôt.",
+  "coup": "Pose Vex, Apathetic sur un terrain.",
+  "raison": "Étourdit tout ce qui arrive et taxe le ciblage (Deflect) : bloque ambush et tricks.",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "36:08",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Sett attaque Vex avec Call to Glory possible.",
+  "coup": "Rebuke payé cher et tôt, légende Kennen gardée pour +2.",
+  "raison": "Gros gain de tempo tôt, avec le Monastère/conquêtes pour se refaire.",
+  "type": "removal",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "37:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Illaoi adverse grandit sur un terrain.",
+  "coup": "Rampage à envisager pour la tuer tant qu'elle est petite.",
+  "raison": "Une fois grosse, plus moyen : « la fenêtre » passe.",
+  "type": "removal",
+  "cartes": [
+   "Rampage",
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "39:15",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Baron défaussé, un point d'avance.",
+  "coup": "Accumule des tentacules en base et avance au score.",
+  "raison": "Contrôle du rythme en montant la puissance hors de portée.",
+  "type": "tempo",
+  "cartes": [
+   "Up from the Deep"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "40:38",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Kayle en jeu.",
+  "coup": "L'empower progressivement, avec 2 runes ouvertes et menace de ganking.",
+  "raison": "Force l'adversaire à respecter les deux terrains.",
+  "type": "pose",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "43:27",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Gros combat : Ruin Runner engagé, défenseur avec Switcheroo possible.",
+  "coup": "Devait jouer Punch First en premier ; passe sans investir et perd Ruin Runner.",
+  "raison": "Le défenseur garde Switcheroo/Rebuke ; matcher la might coûtait double pour lui.",
+  "type": "erreur",
+  "cartes": [
+   "Ruin Runner",
+   "Punch First",
+   "Call to Glory",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "44:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Vex verrouille le terrain, Ruin Runner mort.",
+  "coup": "N'engage aucune interaction, garde tout pour défendre et n'a besoin que de tenir deux terrains.",
+  "raison": "Ne pas surenchérir quand l'échange favorise déjà.",
+  "type": "garder_runes",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "49:18",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Cartes cachées adverses (dont Switcheroo) sur Baron Pit.",
+  "coup": "Envisager de n'attaquer qu'un terrain et de tenir.",
+  "raison": "Impossible de couvrir toutes les lignes avec les caches.",
+  "type": "attaque",
+  "cartes": [
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "51:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Vex et Illaoi sur un terrain, Rampage en main.",
+  "coup": "Rampage pour enlever Kennen/Vex puis empower Kayle au maximum pour attaquer.",
+  "raison": "Ouvrir le terrain avant d'ajouter de la puissance.",
+  "type": "attaque",
+  "cartes": [
+   "Rampage",
+   "Kayle, Justified",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "53:09",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Kayle gonflée avec 5 dégâts marqués attaque.",
+  "coup": "Révèle Tideturner (caché) pour amener de la puissance, sans autre dépense.",
+  "raison": "La réponse la moins chère suffit ; garder la réserve.",
+  "type": "reaction",
+  "cartes": [
+   "Tideturner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "M8uNnqO1ZGc",
+  "t": "54:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "2-1",
+  "situation": "Sett ne peut plus prendre les trois terrains.",
+  "coup": "Gagne en jouant lentement.",
+  "raison": "Patience : Baron, caches et runes ouvertes.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ }
+]

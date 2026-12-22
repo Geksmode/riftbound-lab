@@ -1,0 +1,521 @@
+[
+ {
+  "video": "7qiD1R2feoA",
+  "t": "0:42",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Irelia et Guardian Angel en main, adversaire avec Cull the Weak probable.",
+  "coup": "Pose Irelia tôt malgré tout.",
+  "raison": "Critiqué : retenir Irelia évitait de la perdre avec l'équipement sur le premier Cull.",
+  "type": "erreur",
+  "cartes": [
+   "Irelia, Fervent",
+   "Guardian Angel",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "2:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia équipée de Guardian Angel ; double Cull the Weak en main.",
+  "coup": "Enchaîne les deux Cull the Weak (en sacrifiant des unités à Deathknell).",
+  "raison": "Deux Cull passent à travers Guardian Angel ; Irelia est la seule menace.",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Guardian Angel",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "3:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Plus aucune unité en main, que des sorts.",
+  "coup": "Find Your Center et passe.",
+  "raison": "Hunker Down et les bonus sont morts sans unité.",
+  "type": "tempo",
+  "cartes": [
+   "Find Your Center",
+   "Hunker Down"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "5:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Pioche enfin Reckless Innovator ; l'adversaire sera à 7 gratuitement sinon.",
+  "coup": "Joue l'Innovator (accéléré), le relève par Blade Dancer et l'envoie sur The Candlelit Sanctum.",
+  "raison": "Il faut contester ; le Sanctum trie les deux cartes suivantes.",
+  "type": "attaque",
+  "cartes": [
+   "Reckless Innovator",
+   "The Candlelit Sanctum",
+   "Irelia, Blade Dancer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "6:58",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Scuttle Crab au dessus du deck via Sanctum, main de sorts.",
+  "coup": "Met probablement les deux cartes au fond.",
+  "raison": "Cherche des cartes pertinentes plutôt que plus d'unités.",
+  "type": "tempo",
+  "cartes": [
+   "The Candlelit Sanctum",
+   "Scuttle Crab"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "7:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Plateau large construit en base.",
+  "coup": "Pose de nombreuses unités puis Imperial Decree et attaque une à une.",
+  "raison": "Sous Decree tout dégât tue : le nombre gagne.",
+  "type": "attaque",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "10:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia sans unité ; Bilgewater Tracker et Imperial Decree en main.",
+  "coup": "Pose le Tracker tout de suite, sans cible, sur Hunters' Circle.",
+  "raison": "Perdre l'effet coûte peu contre un deck pauvre en unités ; prend le premier point.",
+  "type": "tempo",
+  "cartes": [
+   "Bilgewater Tracker",
+   "Hunters' Circle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "12:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Deux Vex à disposition.",
+  "coup": "Pose la seconde Vex et une carte cachée (Pyke sidé) sur Hunters' Circle.",
+  "raison": "Plus de 7 de might, difficile à casser ; Pyke prend les dégâts en dernier.",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic",
+   "Pyke, Returned",
+   "Hunters' Circle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "12:55",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Vex tiennent le battlefield.",
+  "coup": "Cull the Weak en sacrifiant Hunting Dog (le token Bird reste).",
+  "raison": "Le Dog se remplace ; force le choix d'une Vex ou du Pyke.",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Hunting Dog"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "13:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Cull the Weak adverse sur la pile, Pyke caché.",
+  "coup": "Retourne Pyke pour le donner en sacrifice.",
+  "raison": "Garde les deux Vex.",
+  "type": "reaction",
+  "cartes": [
+   "Pyke, Returned",
+   "Cull the Weak",
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "14:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Inferna et Cleave adverses.",
+  "coup": "Dépense Defiant Dance pour tuer l'attaquant et sauver la position.",
+  "raison": "Gros investissement contre un deck large, mais prendre pied tôt évite le mat au Decree.",
+  "type": "tempo",
+  "cartes": [
+   "Defiant Dance",
+   "Inferna",
+   "Cleave"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "16:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Un Imperial Decree déjà joué, Not So Fast unique en main.",
+  "coup": "Garde Not So Fast pour le deuxième Decree.",
+  "raison": "La seule réponse : ne pas la gâcher.",
+  "type": "garder_runes",
+  "cartes": [
+   "Not So Fast",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "17:28",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Main sans unités, Irelia mène 5-3.",
+  "coup": "Rentre Vex, la buff avec Discipline, active Blade Dancer et repart à l'attaque ; 6e point.",
+  "raison": "Avec l'avance aux points, pas besoin de prendre l'autre battlefield.",
+  "type": "attaque",
+  "cartes": [
+   "Discipline",
+   "Vex, Apathetic",
+   "Irelia, Blade Dancer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "20:23",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Blood Rush adverse sur un Mech.",
+  "coup": "Contre avec Defy.",
+  "raison": "Une Vex qui tombe laisserait Irelia sans unité.",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Blood Rush"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "20:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai attaque avec un Mech renforcé par Cleave.",
+  "coup": "Répond par Rebuke (renvoi).",
+  "raison": "Rebuke à forte valeur : le jeton disparaît et l'attaque échoue.",
+  "type": "reaction",
+  "cartes": [
+   "Rebuke",
+   "Cleave"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "22:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "6 points, En Garde et Blade Dancer disponibles.",
+  "coup": "Ramène Vex en base, En Garde et Blade Dancer pour la relever, et marque le 8e point malgré les réponses.",
+  "raison": "Renvoyer puis réengager la même unité donne deux marques.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "En Garde",
+   "Vex, Apathetic",
+   "Irelia, Blade Dancer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "24:34",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai joue premier ; Irelia a Gust.",
+  "coup": "Joue Scuttle Crab au tour 1 puis Gust sur l'unité adverse.",
+  "raison": "Refuse le déclencheur de la légende et met l'adversaire un tour en retard.",
+  "type": "reaction",
+  "cartes": [
+   "Scuttle Crab",
+   "Gust"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "25:37",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Falling Star possible, Not So Fast en main.",
+  "coup": "Met tout sur Irelia sans attendre, plutôt qu'Innovator en gardant Not So Fast.",
+  "raison": "Falling Star sur Irelia coûterait très cher à cause de Deflect.",
+  "type": "pose",
+  "cartes": [
+   "Irelia, Fervent",
+   "Not So Fast",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "26:19",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia et Scuttle Crab en face, Falling Star et Cull the Weak en main.",
+  "coup": "Falling Star sur le Scuttle puis Cull the Weak pour forcer la mort d'Irelia, sans payer Deflect.",
+  "raison": "Cull ne cible pas ; il faut d'abord retirer l'autre corps.",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Cull the Weak",
+   "Scuttle Crab",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "27:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Sideboard : deck pauvre en unités contre un deck qui les tue.",
+  "coup": "A rentré des unités comme Adaptatron.",
+  "raison": "Contre Rek'Sai, les tours de combat valent moins que des corps.",
+  "type": "sideboard",
+  "cartes": [
+   "Adaptatron"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "29:47",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Tideturner (2 might) sur le point d'être pris, Defy en main.",
+  "coup": "Le laisse mourir.",
+  "raison": "Pas de combat pour une unité à 2.",
+  "type": "garder_runes",
+  "cartes": [
+   "Tideturner",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "31:57",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai tient à 5 points, course à la victoire.",
+  "coup": "Innovator accéléré, Defiant Dance et Charm sur l'unité arrière : nettoie presque tout.",
+  "raison": "Il faut y aller maintenant ou la partie s'échappe ; Rek'Sai reste sur un score impair et perd un tour.",
+  "type": "attaque",
+  "cartes": [
+   "Reckless Innovator",
+   "Defiant Dance",
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "34:25",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Boots of Swiftness disponibles.",
+  "coup": "Les met sur Innovator, ajoute Edge of Night et attaque Forbidding Waste, puis prend l'or.",
+  "raison": "Les Boots donnent la poursuite sur tout battlefield.",
+  "type": "attaque",
+  "cartes": [
+   "Boots of Swiftness",
+   "Edge of Night",
+   "Reckless Innovator",
+   "Forbidding Waste"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "37:12",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "L'unité d'Irelia arrive sur Forbidding Waste, seule défense adverse.",
+  "coup": "Répond avec Blood Rush pour que l'oiseau tue les deux unités.",
+  "raison": "Seul en défense : -2 sur le Waste ; le combat sur le déplacement vide le plateau adverse.",
+  "type": "reaction",
+  "cartes": [
+   "Blood Rush",
+   "Forbidding Waste"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "38:35",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Carte cachée en face (Hidden Blade possible), plus grand-chose en main.",
+  "coup": "Équipe Adaptatron et l'envoie sur Sunken Temple ; c'était Mischievous Marai.",
+  "raison": "Le commentaire craignait Hidden Blade ; il fallait avancer.",
+  "type": "attaque",
+  "cartes": [
+   "Adaptatron",
+   "Sunken Temple",
+   "Mischievous Marai"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "39:36",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Sans carte en main.",
+  "coup": "Joue Concert Poster et envoie un jeton Recruit ; deux corps au lieu d'un.",
+  "raison": "Le second corps protège contre un sacrifice forcé et maintient le Decree possible.",
+  "type": "tempo",
+  "cartes": [
+   "Concert Poster"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "40:57",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Adaptatron à 7, Battle Preparations et Ride The Wind en main, Recruit attaquant.",
+  "coup": "Ride The Wind pour sortir du Waste et échapper au malus, puis Battle Preparations (9) et pioche par Sunken Temple.",
+  "raison": "Sort de déplacement utilisé comme retrait et pour piocher.",
+  "type": "tempo",
+  "cartes": [
+   "Ride The Wind",
+   "Battle Preparations",
+   "Sunken Temple",
+   "Adaptatron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "7qiD1R2feoA",
+  "t": "41:58",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Plus de cartes, déclencheur de la légende au moment de conquérir.",
+  "coup": "La légende révèle Hidden Blade, jouée sur Adaptatron.",
+  "raison": "La carte du dessus décide : coup de chance qui gagne la partie.",
+  "type": "removal",
+  "cartes": [
+   "Hidden Blade",
+   "Adaptatron",
+   "Rek'sai, Void Burrower"
+  ],
+  "certitude": "haute"
+ }
+]

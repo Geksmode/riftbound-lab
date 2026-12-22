@@ -522,6 +522,12 @@ Le second moteur JS des puzzles (`riftbound/puzzles/engine.js`, sans test) est s
 ## [2026-12-18] decision | Refonte de l'architecture (« fait tout »)
 Observateurs (le moteur ne dépend plus de la table ni de l'IA), `ai/` et `train/` découpés, `outils/commun`, `cardsets/common.rs`, `cards_helpers/`, puzzles sur le moteur wasm, replays sur l'IA réelle, réglages `ask_sim` et `spell_pre` retirés, `sim/` et `rust/diff/` supprimés, CI et porte plus rapides, garde-fou `tests/empreinte_niveaux.rs`. `exp_search` −37 % (70,1 ± 0,9 → 44,0 ± 0,8 s, n = 3), sorties identiques. Voir `pages/architecture.md`. (Claude, session cloud)
 
+## [2026-12-21] decision | Plan de préparation au tournoi (Akali)
+L'IA est le seul adversaire de l'utilisateur ; plan en 6 étapes validé, mini-Maia (préférences apprises des replays) compris. Étape 1 lancée : plans d'après ban d'Akali et de LeBlanc, niveau 8 sans simulation à remesurer. Voir `pages/plan-tournoi.md`. (Claude, session locale)
+
+## [2026-12-21] ingest | Version PC de la table
+`riftbound/pc/` : serveur local, installateur, icône du bureau ; parties, decks et temps de réflexion (`tm`) rangés sur le PC de l'utilisateur. GitHub Pages inchangée. Voir `pages/version-pc.md`. (Claude, session locale)
+
 ## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
 Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
 
@@ -531,11 +537,17 @@ Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instr
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
 
+## [2026-12-21] decision | Niveau 8 sans simulation ; réglage `lutte` à l'essai
+56,2 % ± 1,4 contre l'ancien niveau 8 (400 paires `meta`), adopté par l'utilisateur. `lutte` départage les coups quand toutes les suites perdent (l'IA passait ses tours) : éteint, mesures en cours. Voir `pages/plan-tournoi.md`, `pages/entrainement-tournoi.md`. (Claude, session locale)
+
 ## [2026-12-21] decision | Audit « rendu IA » de la table
 Demande de l'utilisateur (« repère tout ce qui ressemble à de l'IA et corrige »). Visuel et textes FR/EN de la table, pages « preuve » et puzzles. Corrigé au passage : choix BO1/BO3 du duel et ambiance sonore retenus, invisibles depuis la refonte. Règles à garder dans `pages/design.md`. (Claude)
 
 ## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
 Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)
+
+## [2026-12-22] resultat | Règles des matchs de pros dans le niveau 8 ; mini-Maia écarté
+38 vidéos d'après ban relevées, 6 idées codées, mesurées une par une ; retenues : tour adverse simulé et borné, fin de tour prudente, attaquer avant le sort, garder son contre (deux tests de non-infériorité gardés). Préférences humaines (`h_humain`) : 46,5 % ± 1,3, éteintes. L'IA sideboarde ; 10 decks adverses renouvelés. Voir `pages/nuit-2026-12-22.md`, `pages/mini-maia.md`. (Claude, session locale)
 
 ## [2026-12-22] decision | Porte ciblée sur le PC, porte complète dans la CI
 `verifier.sh cible` avant un push de branche ; main exige la CI verte sur le commit exact ou `tout` ici. Une seule porte à la fois par PC, port occupé évité. Détail : `pages/porte.md`.

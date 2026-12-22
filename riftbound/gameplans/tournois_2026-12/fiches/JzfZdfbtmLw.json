@@ -1,0 +1,482 @@
+[
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "02:03",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Vex commence",
+  "coup": "Prendre un battlefield le premier",
+  "raison": "Être premier sur le board = premier à marquer et à tenir",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "02:24",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "0-0",
+  "situation": "Nasus répond, Rockfall Path en jeu",
+  "coup": "Jouer des Scuttle Crab et se développer sur l'autre battlefield",
+  "raison": "Aucune unité ne peut être jouée à Rockfall : Vex ne peut pas s'y empiler ; Scuttle pioche",
+  "type": "pose",
+  "cartes": [
+   "Scuttle Crab",
+   "Rockfall Path"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "04:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Évelynn entre sur le Scuttle",
+  "coup": "Laisser mourir le Scuttle",
+  "raison": "Son Deathknell montre la main de Vex",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "05:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex tient le battlefield",
+  "coup": "Plan : déloger Vex avant Thousand-Tailed Watcher et Time Warp",
+  "raison": "Tant que Vex reste, les grosses unités ne gagnent pas de terrain",
+  "type": "attaque",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "07:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Nasus en retard au midgame",
+  "coup": "Poser The Empyrean, regarder et trier le dessus, piocher",
+  "raison": "Garde un Time Warp et prépare la fin de partie",
+  "type": "pose",
+  "cartes": [
+   "The Empyrean",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "08:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Watcher disponible contre Vex avec Deflect",
+  "coup": "Envisager Watcher puis Bellows Breath en payant le Deflect",
+  "raison": "Le -3 puis les dégâts tuent Vex ; il faut avoir de quoi passer Defy",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "11:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "The Empyrean posé face à Vex",
+  "coup": "Star-Crossed pour le renvoyer (en sacrifiant le retour d'une petite unité)",
+  "raison": "Boots seules ne suffisaient pas contre Empyrean + Discipline",
+  "type": "removal",
+  "cartes": [
+   "Star-Crossed",
+   "The Empyrean",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "13:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus menace Vex avec des sorts ciblés",
+  "coup": "Retourner Edge of Night sur Vex",
+  "raison": "Deflect en plus : le joueur Nasus doit payer deux fois pour la cibler",
+  "type": "defense",
+  "cartes": [
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "15:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Discipline adverse sur un combat avec le Scuttle",
+  "coup": "Defy sur Discipline",
+  "raison": "Gagne le combat et garde le Temporal Breach",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "16:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "The Empyrean de retour avec gros Might",
+  "coup": "Switcheroo pour échanger les Might",
+  "raison": "Retourne le combat ; garde deux unités équipées sur le battlefield",
+  "type": "defense",
+  "cartes": [
+   "Switcheroo",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "17:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Vex cache des cartes et a peu de runes",
+  "coup": "Accepter de ne pas conquérir le tour de pose et cacher à Bandle Scouts' Academy",
+  "raison": "Chaque carte cachée rend un Gold, ce qui compense les runes",
+  "type": "tempo",
+  "cartes": [
+   "Bandle Scouts' Academy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "26:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "6-?",
+  "situation": "Time Warp en main, il faut les deux battlefields",
+  "coup": "Ligne : tenir à Rockfall, Time Warp, Empower Nasus pour marquer 2",
+  "raison": "Nasus empowered marque un point de plus en conquérant",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Time Warp",
+   "Nasus, Ascended"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "27:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Plusieurs petites unités Vex dont Blitzcrank",
+  "coup": "Bellows Breath répété pour nettoyer avant d'attaquer",
+  "raison": "Retire les corps qui empêchent le passage",
+  "type": "removal",
+  "cartes": [
+   "Bellows Breath",
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "30:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "6-?",
+  "situation": "Vex répond Defy à Defy",
+  "coup": "Charm pour déplacer un défenseur, en jouant autour du Defy",
+  "raison": "Vider le battlefield visé avant l'entrée de Nasus",
+  "type": "attaque",
+  "cartes": [
+   "Charm",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "33:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "6-?",
+  "situation": "Dernier push avec presque toutes les runes",
+  "coup": "Envoyer Nasus non empowered et vider le battlefield",
+  "raison": "Survivre avec Nasus prime, même sans le point bonus",
+  "type": "attaque",
+  "cartes": [
+   "Nasus, Ascended"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "35:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus entre, Temporal Breach caché attendu",
+  "coup": "Rebuke sur le Scuttle plutôt que sur la grosse unité",
+  "raison": "Renvoyer Nasus ne servirait à rien si le Breach le rejoue ; le Scuttle, lui, sort",
+  "type": "removal",
+  "cartes": [
+   "Rebuke",
+   "Scuttle Crab",
+   "Temporal Breach"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "36:19",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "6-7",
+  "situation": "Combat serré, Vex a une rune flottante",
+  "coup": "Discipline pour gagner le combat",
+  "raison": "Gagne le combat ; Nasus n'a plus de runes",
+  "type": "reaction",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "38:24",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "0-0",
+  "situation": "Vex n'a pas de 2 drop",
+  "coup": "Retreat tôt pour gagner une rune de plus",
+  "raison": "Vex ne développe pas : le tour sert à accélérer vers 7-8 runes (3 à 7 runes en deux tours)",
+  "type": "tempo",
+  "cartes": [
+   "Retreat"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "43:00",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Vex n'a qu'une unité en main et beaucoup de renforts",
+  "coup": "Jouer en protégeant Vex, seul corps sur le board",
+  "raison": "Sans Vex la main de Vex est presque morte",
+  "type": "defense",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "43:42",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex seule, deux runes adverses",
+  "coup": "Watcher (même étourdi) puis Bellows Breath sur Vex",
+  "raison": "Au plus une Discipline possible en réponse ; tuer Vex laisse le board vide",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "46:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Vex pioche Astral Heron",
+  "coup": "Poser le Heron puis le couvrir d'équipements (Boots, cape)",
+  "raison": "Plan de secours : une seule très grosse unité",
+  "type": "pose",
+  "cartes": [
+   "Astral Heron",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "48:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Sort adverse en réponse",
+  "coup": "Defy gardé en main utilisé au bon moment",
+  "raison": "Protège la ligne de Nasus",
+  "type": "reaction",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "53:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Heron équipé, Nasus peut tenir ailleurs",
+  "coup": "Option commentée : ne pas affronter le Heron, tenir et le forcer à venir par Ganking",
+  "raison": "Marquer par le hold sans combattre la menace équipée",
+  "type": "tenue",
+  "cartes": [
+   "Astral Heron"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "53:28",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "6-?",
+  "situation": "Nasus veut conquérir pour 2 points",
+  "coup": "Rebuke sur Nasus (en payant son Deflect 2), rendu presque gratuit par le Heron",
+  "raison": "Empêche le conquer à 2 points",
+  "type": "removal",
+  "cartes": [
+   "Rebuke",
+   "Nasus, Ascended",
+   "Astral Heron"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "59:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "7-7?",
+  "situation": "Vex lance Switcheroo sur les Might",
+  "coup": "Retreat sur sa propre unité ciblée",
+  "raison": "Annule l'échange en retirant une cible",
+  "type": "reaction",
+  "cartes": [
+   "Retreat",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "60:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "Nasus",
+  "score": "7-7?",
+  "situation": "Nasus a répondu au Switcheroo de Vex par Retreat",
+  "coup": "Abandon sur son propre Switcheroo (le coup est ensuite repris à 61:12)",
+  "raison": "Abandon renvoie le sort en main au lieu de la défausse",
+  "type": "reaction",
+  "cartes": [
+   "Abandon",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "JzfZdfbtmLw",
+  "t": "61:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Vex",
+  "score": "7-7",
+  "situation": "Dernier tour, très gros board des deux côtés",
+  "coup": "Tenir avec le Might accumulé (3 Watchers, Nasus, Steel Paws empowered)",
+  "raison": "Vex ne peut plus passer : victoire de Nasus",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Nasus, Ascended",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ }
+]

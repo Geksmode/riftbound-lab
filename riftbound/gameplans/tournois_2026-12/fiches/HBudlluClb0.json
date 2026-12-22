@@ -1,0 +1,379 @@
+[
+ {
+  "video": "HBudlluClb0",
+  "t": "1:45",
+  "manche": 1,
+  "tour": 1,
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "0-0",
+  "situation": "Akali commence, Void Gate choisi",
+  "coup": "Jouer Lonely Poro au tour 1",
+  "raison": "Ouverture standard ; Void Gate est d’ordinaire leur choix en second (remarque des commentateurs)",
+  "type": "battlefield",
+  "cartes": [
+   "Void Gate",
+   "Lonely Poro"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "3:09",
+  "manche": 1,
+  "tour": 2,
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Faefolk adverse gênante, Rengar peut enchaîner First Mate et tuer deux unités",
+  "coup": "Charm sur la Faefolk puis jouer le champion",
+  "raison": "Charm casse le gros tour adverse (tirer la Faefolk vers Void Gate) et retire la menace ; jugé énorme",
+  "type": "tempo",
+  "cartes": [
+   "Charm",
+   "Irresistible Faefolk",
+   "Akali, Deadly Weapon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "6:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Falling Star en main, peu de cibles",
+  "coup": "Poser Jhin et Guardian Angel pour le garder en vie",
+  "raison": "Jhin donne la puissance des tours suivants et un Falling Star presque gratuit ; il devient la meilleure unité",
+  "type": "pose",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "8:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Sabotage : Sterak, Guardian Angel ou Falling Star au choix",
+  "coup": "Retirer Sterak’s Gage plutôt que Falling Star",
+  "raison": "Sterak serait quasi gratuit avec Jhin et se repasse à chaque tour ; Falling Star n’agit qu’une fois",
+  "type": "tempo",
+  "cartes": [
+   "Sabotage",
+   "Sterak's Gage",
+   "Falling Star"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "12:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Akali",
+  "score": "3-4",
+  "situation": "Rengar joue Yak puis Thrill en montrant sa main tôt",
+  "coup": "(Critique) Attendre pour le Yak",
+  "raison": "Manque de patience : la main révélée permet le double conquer adverse",
+  "type": "erreur",
+  "cartes": [
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "15:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Aucune réaction en main, Rengar menace de tenir 6",
+  "coup": "Ne pas passer sans rien faire : Falling Star (8 sur Void Gate) puis entrée d’Akali qui tue le Yak",
+  "raison": "Si les deux battlefields restent à Rengar, il prend un tour gratuit pour une grosse poussée",
+  "type": "attaque",
+  "cartes": [
+   "Falling Star",
+   "Akali, Deadly Weapon",
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "17:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Akali va mourir après le conquer",
+  "coup": "Mettre Guardian Angel pour garder Akali, ou la laisser et gank Jhin au tour suivant",
+  "raison": "Guardian Angel ne coûte que des runes ; double Guardian Angel a forcé Rengar à perdre trop de board",
+  "type": "defense",
+  "cartes": [
+   "Guardian Angel",
+   "Akali, Deadly Weapon",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "21:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Choisir où empiler avant le tour adverse",
+  "coup": "(Avis commentateur) Empiler Seat of Power avec Discipline plutôt qu’Irelia ; en jeu Irelia est posée ensuite (22:14)",
+  "raison": "Discipline défend mieux qu’Irelia ici (elle repioche)",
+  "type": "defense",
+  "cartes": [
+   "Seat of Power",
+   "Discipline",
+   "Shuriken Flip",
+   "Irelia, Fervent"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "24:19",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Akali sans rune libre, Rengar doit prendre deux battlefields",
+  "coup": "Rengar abandonne",
+  "raison": "11 de might sur Void Gate : impossible à casser ; Akali gagne la manche",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Void Gate"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "25:20",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Rengar",
+  "adv": "Akali",
+  "score": "0-0",
+  "situation": "Manche 2, Rengar (analyse de la manche 1)",
+  "coup": "(Commentaire) Jouer Punch First au premier tour pour tuer la Faefolk adverse ou protéger la sienne",
+  "raison": "Perdre la Faefolk au début a tout changé",
+  "type": "mulligan",
+  "cartes": [
+   "Punch First",
+   "Irresistible Faefolk"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "27:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "0-0",
+  "situation": "Akali passe avec 5 énergie, Whiteflame Protector et deux Decree of Focus en main (2 Decree rentrés contre Rengar)",
+  "coup": "Passer sans développer",
+  "raison": "Rien à développer selon les commentateurs ; les Decree restent utiles contre les unités et sorts Fury de Rengar (texte)",
+  "type": "garder_runes",
+  "cartes": [
+   "Decree of Focus"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "27:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "0-0",
+  "situation": "Ferrous Forerunner adverse posé sur Sunken Temple",
+  "coup": "Empiler l’autre battlefield",
+  "raison": "Pas de retour pour ce Forerunner ; il mangera un Falling Star",
+  "type": "tenue",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Sunken Temple",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "30:10",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Defy contre Rengar",
+  "coup": "(Commentaire) Sortir les Defy contre Rengar",
+  "raison": "Presque rien à contrer : Rampage et Thrill of the Hunt seulement",
+  "type": "sideboard",
+  "cartes": [
+   "Defy",
+   "Rampage",
+   "Thrill of the Hunt"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "31:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Combat contre plusieurs unités, Against the Odds en main",
+  "coup": "Against the Odds pour +4 à 2 énergie",
+  "raison": "Forte valeur en fin de partie quand l’adversaire empile",
+  "type": "reaction",
+  "cartes": [
+   "Against the Odds"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "33:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Mech adverse sur battlefield, Whiteflame Protector en main",
+  "coup": "Poser le gros corps sur le mech",
+  "raison": "Pas de carte adverse : Akali nettoie presque tout le board",
+  "type": "attaque",
+  "cartes": [
+   "Whiteflame Protector"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "33:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Les Forerunners tiennent et font piocher",
+  "coup": "Laisser les Forerunners travailler sans vider la main",
+  "raison": "Valeur sans engager de cartes",
+  "type": "tenue",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "37:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rengar",
+  "adv": "Akali",
+  "score": "?",
+  "situation": "Grosse base Akali (15 de might)",
+  "coup": "Rengar garde champion + deux Punch First pour défendre",
+  "raison": "Seule façon de laisser Akali se tromper",
+  "type": "defense",
+  "cartes": [
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "38:55",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Shuriken Flip doublé par le Flow",
+  "coup": "Tirer Kinkou ou Yak avant d’entrer",
+  "raison": "Faire baisser la défense avant le combat ; cher en runes",
+  "type": "removal",
+  "cartes": [
+   "Shuriken Flip"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "39:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Attaque en sortant de la base",
+  "coup": "Compter le +1 de Back-Alley Bar au départ",
+  "raison": "Le bonus de départ change le compte de might",
+  "type": "attaque",
+  "cartes": [
+   "Back-Alley Bar"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "42:02",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Échange complet possible à 26 contre 26 de might",
+  "coup": "Accepter l’échange total (retour à 7-7, mains vides)",
+  "raison": "Rengar aurait du mal à double conquérir ensuite ; une unité piochée + double Shuriken Flip gagne",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Shuriken Flip"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "HBudlluClb0",
+  "t": "44:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Rengar",
+  "score": "?",
+  "situation": "Il manque un point de might",
+  "coup": "Shuriken Flip payé avec l’énergie de Jhin, depuis Back-Alley Bar",
+  "raison": "Le +1 du départ donne le létal ; manche et match gagnés",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Shuriken Flip",
+   "Jhin, Murderous Artist",
+   "Back-Alley Bar"
+  ],
+  "certitude": "moyenne"
+ }
+]

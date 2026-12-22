@@ -90,7 +90,7 @@ fn agent(game: &Json, ver: &str) -> crate::ai::SearchAgent {
                 cfg.set(&k, v);
             }
         }
-        let o = SearchOpts { samples: lo.samples, search: Some("turn".into()), cfg, ..Default::default() };
+        let o = SearchOpts { samples: lo.samples, search: Some("turn".into()), horizon: lo.horizon, cfg, ..Default::default() };
         return plan_agent(seed, Some(pl), Some(op), o);
     }
     let (sm, n, ex, h, cfg) = version(ver);

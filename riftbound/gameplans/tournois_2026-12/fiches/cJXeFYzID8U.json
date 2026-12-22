@@ -1,0 +1,541 @@
+[
+ {
+  "video": "cJXeFYzID8U",
+  "t": "0:42",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Mulligan : Find Your Center en 3, Ravenbloom Student.",
+  "coup": "Garde le 2-drop, renvoie le reste.",
+  "raison": "Une seule unité à 2 suffit pour démarrer.",
+  "type": "mulligan",
+  "cartes": [
+   "Ravenbloom Student",
+   "Find Your Center"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "1:44",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Main sans tour 1 à part Pillaged Armory.",
+  "coup": "Recycle et garde Trifarian Captain puis Fiora.",
+  "raison": "Courbe 2 puis 4 avec l'unité clé.",
+  "type": "mulligan",
+  "cartes": [
+   "Trifarian Captain",
+   "Fiora, Victorious"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "2:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Fiora, Victorious posée tôt.",
+  "coup": "La pousse à Mighty (6) avec un équipement/buff.",
+  "raison": "À 5+ elle a Deflect, Ganking et Shield et déclenche la légende.",
+  "type": "pose",
+  "cartes": [
+   "Fiora, Victorious",
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "3:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Deuxième Steel Paws en main.",
+  "coup": "Fait la double conquête avec Ravenbloom sur Rockfall Path et Steel Paws, en acceptant d'en perdre un.",
+  "raison": "Le second Steel Paws garantit un Empower plus tard.",
+  "type": "tempo",
+  "cartes": [
+   "Steel Paws",
+   "Ravenbloom Student",
+   "Rockfall Path"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "4:26",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Steel Paws va mourir en défense, Fiora en face.",
+  "coup": "Stupefy sur son propre Steel Paws pour piocher plutôt que sur Fiora.",
+  "raison": "Évite de payer Deflect pour un simple tour de pioche.",
+  "type": "tempo",
+  "cartes": [
+   "Stupefy",
+   "Steel Paws",
+   "Fiora, Victorious"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "7:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus tapé, incapable de répondre à un Empower.",
+  "coup": "Développe Kayle et l'Empower, plus Pillaged Armory.",
+  "raison": "Kayle à 5+ est Mighty : la légende Fiora canalise une rune de plus.",
+  "type": "tempo",
+  "cartes": [
+   "Kayle, Justified",
+   "Pillaged Armory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "10:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "2 énergie libres chez Fiora ; Charm possible sur Kayle.",
+  "coup": "Ne peut pas jouer autour de Punch First : double défense avec Ravenbloom et Steel Paws Empowered.",
+  "raison": "Aucune ligne meilleure visible avec une main de sorts.",
+  "type": "defense",
+  "cartes": [
+   "Punch First",
+   "Steel Paws",
+   "Ravenbloom Student",
+   "Charm"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "12:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Elder Dragon ou Mordekaiser possibles ; Nasus, Ascended en base menace le point gagnant.",
+  "coup": "Joue Mordekaiser et tue Nasus, Ascended.",
+  "raison": "Retirer la seule unité capable de faire une seconde marque enlève la menace de victoire.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Nasus, Ascended",
+   "Elder Dragon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "14:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Plus d'unités, tout son tour engagé sur Time Warp.",
+  "coup": "Time Warp contré par Riposte.",
+  "raison": "Jouer un sort à 10 runes contre une Fiora qui a de l'énergie libre coûte tout le tour.",
+  "type": "tempo",
+  "cartes": [
+   "Time Warp",
+   "Riposte"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "16:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Kayle énorme, Thousand-Tailed Watcher en main.",
+  "coup": "Joue le Watcher accéléré (-3 à tous les adversaires).",
+  "raison": "Coup de la dernière chance : réduit Kayle et Fiora pour les nettoyer.",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Kayle, Justified"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "18:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Après le Watcher, attaque sur l'autre battlefield ; Fiora répond Punch First.",
+  "coup": "A engagé le Watcher dans le mauvais ordre et le perd.",
+  "raison": "Critiqué : la première attaque devait être ordonnée pour faire sortir Punch First ailleurs.",
+  "type": "erreur",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "20:47",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Perdant de la manche 1.",
+  "coup": "Choisit de commencer.",
+  "raison": "Empêche la double pose adverse au tour 1 et permet de prendre un battlefield avant que Fiora s'installe.",
+  "type": "battlefield",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "22:53",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus garde 3 énergie ; Lonely Poro tient Risen Altar, Pillaged Armory à déployer.",
+  "coup": "Déploie l'Armory sur Ripper's Bay sans disputer Risen Altar.",
+  "raison": "Disciplines/Stupefy possibles : un échec ferait perdre l'Armory à la tenue adverse.",
+  "type": "tempo",
+  "cartes": [
+   "Pillaged Armory",
+   "Ripper's Bay",
+   "Risen Altar",
+   "Lonely Poro"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "23:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Steel Paws sur Risen Altar.",
+  "coup": "Empower Steel Paws pour 6 ; la légende relève 2 runes.",
+  "raison": "La capacité compte toujours comme coûtant 7+ même réduite par le battlefield.",
+  "type": "tempo",
+  "cartes": [
+   "Steel Paws",
+   "Risen Altar",
+   "Nasus, Curator of the Sands"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "24:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Regarde la main de Nasus : Empyrean ou Watcher.",
+  "coup": "Fait recycler The Empyrean.",
+  "raison": "Couper la pioche adverse enferme sa main.",
+  "type": "removal",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "25:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Steel Paws 7 sur Risen Altar, Nasus avec peu d'énergie.",
+  "coup": "Attaque Fiora à 9 en pariant qu'il n'a pas Discipline, sacrifiant Fiora pour tuer le chat et garder First Mate.",
+  "raison": "Se débarrasser d'une menace de 7 vaut Fiora ; le First Mate conquiert.",
+  "type": "attaque",
+  "cartes": [
+   "Fiora, Victorious",
+   "First Mate",
+   "Steel Paws",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "26:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Plateau Fiora plus mince, 2 runes libres en face.",
+  "coup": "Watcher accéléré puis Bellows Breath : nettoie toute la ligne.",
+  "raison": "Le -3 puis les dégâts tuent tout ; Fiora n'a presque pas de réponse.",
+  "type": "removal",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "27:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Bellows Breath sur la pile, Riposte en main.",
+  "coup": "Ne contre pas et laisse mourir les unités.",
+  "raison": "Choix contestable : le contre aurait été énorme en défense.",
+  "type": "erreur",
+  "cartes": [
+   "Riposte",
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "28:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Tient, Temporal Breach, Discipline, Hush disponibles.",
+  "coup": "Find Your Center, Poro en base, Temporal Breach caché à côté du Watcher, garde Discipline et Hush.",
+  "raison": "Utiliser ses runes sans se découvrir.",
+  "type": "cache",
+  "cartes": [
+   "Find Your Center",
+   "Lonely Poro",
+   "Temporal Breach",
+   "Discipline",
+   "Hush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "31:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Menace de gagner ; Fiora essaie de tuer le Watcher.",
+  "coup": "Retourne Temporal Breach sur son Watcher : -3 de nouveau, la légende relève 2 runes, qui paient Hush sur Punch First.",
+  "raison": "Une carte cachée donne un effet d'entrée et de l'énergie pour contrer.",
+  "type": "reaction",
+  "cartes": [
+   "Temporal Breach",
+   "Thousand-Tailed Watcher",
+   "Hush",
+   "Punch First"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "33:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Sideboard entre les manches.",
+  "coup": "Retire Siphoning Strike et un Retreat (sans Ripper's Bay).",
+  "raison": "Raison non dite ; la carte entrée n'est pas connue.",
+  "type": "sideboard",
+  "cartes": [
+   "Siphoning Strike",
+   "Retreat",
+   "Ripper's Bay"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "34:10",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "The Empyrean déjà en main, pas de 2-drop.",
+  "coup": "Met Thousand-Tailed Watcher et Bellows Breath au fond du deck (Predict/Empyrean).",
+  "raison": "Empyrean en main ; les commentateurs regrettent de perdre le combo.",
+  "type": "mulligan",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "35:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Le Trifarian Captain adverse a tiré une carte qui n'est pas un gear.",
+  "coup": "Joue Tomb-Raider Barbara en 4/4 simple après avoir vérifié qu'aucun gear n'arrivait.",
+  "raison": "Sans gear en vue, on ne garde pas Barbara pour l'effet.",
+  "type": "pose",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Trifarian Captain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "36:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Barbara seule.",
+  "coup": "Rampage pour la détruire.",
+  "raison": "Vide le plateau adverse en début de partie.",
+  "type": "removal",
+  "cartes": [
+   "Rampage",
+   "Tomb-Raider Barbara"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "37:35",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Watcher disponible, Fiora sur Sunken Temple.",
+  "coup": "Pose The Empyrean et pioche, attend un tour pour nettoyer, en se tapant.",
+  "raison": "Critiqué implicitement : Fiora a 9 runes et Mordekaiser peut tomber sans défense.",
+  "type": "tempo",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "38:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Grosse unité à préparer.",
+  "coup": "Pose Rift Herald d'abord sur Sunken Temple.",
+  "raison": "S'il meurt, Elder Dragon ou Mordekaiser arrivent gratuitement ; Sacrifice peut forcer la mort.",
+  "type": "pose",
+  "cartes": [
+   "Rift Herald",
+   "Elder Dragon",
+   "Mordekaiser, Dominating",
+   "Sacrifice"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "40:46",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Main adverse avec Watcher, pas de Temporal Breach utile.",
+  "coup": "Decree of Strength pour recycler Thousand-Tailed Watcher.",
+  "raison": "Sans le Watcher, Nasus n'a plus de menace évidente au tour suivant.",
+  "type": "removal",
+  "cartes": [
+   "Decree of Strength",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "42:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Fiora",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Gros plateau et Punch First en main.",
+  "coup": "Mordekaiser, défausse Punch First et tue The Empyrean.",
+  "raison": "La destruction vaut plus que la carte défaussée ; Nasus n'a plus que de la might nulle.",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Punch First",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "cJXeFYzID8U",
+  "t": "43:30",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Fiora",
+  "score": "?",
+  "situation": "Position perdue.",
+  "coup": "Active Steel Paws, échange avec Fiora, et rejoue son Poro avec Retreat.",
+  "raison": "Dernières ressources ; insuffisant.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Steel Paws",
+   "Retreat"
+  ],
+  "certitude": "basse"
+ }
+]

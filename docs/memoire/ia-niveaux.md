@@ -83,3 +83,10 @@ donnent niv8 (borné) ; `niv8@h=0` garde l'essai sans simulation. Les anciennes 
 décrivent l'état d'avant.
 
 Related: [[riftbound-search-ai]], [[ia-sprt]], [[riftbound-training-table]].
+
+**2026-12-21 : niveau 8 sans simulation** (horizon 0, décision de l'utilisateur). Mesuré sur le moteur d'après la refonte : 56,2 % ± 1,4 contre
+l'ancien niveau 8 (400 paires `meta` à taille fixe, graines 21000000, avec les plans de la table), 208 ms par décision au lieu de 546. L'ancien
+réglage reste accessible dans les outils : « niv8@h=2 ». Les chiffres « niv8 » d'avant cette date parlent de l'ancien. Marche 8 contre 7 : 63,5 % ± 2,0 (200 paires, 33000000).
+
+**2026-12-22 : niveau 8 + règles de la nuit** (`h_mix`, `lutte`, `h_menace`, `h_cle`, `h_garde`, `h_ordre`, `h_offre`), gardées par la règle 10 : deux
+tests de non-infériorité gardés. Détail et mesures : `docs/wiki/pages/nuit-2026-12-22.md`. Le niveau 8 de la veille : tous ces réglages à 0.

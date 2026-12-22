@@ -1,0 +1,515 @@
+[
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "2:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "0-0",
+  "situation": "Début, main pleine de sorts qui piochent.",
+  "coup": "Pose Lillia à la base/en terrain plutôt que de se précipiter.",
+  "raison": "Sprites = conquêtes sans engagement ; une menace récurrente pendant qu'on cycle.",
+  "type": "tempo",
+  "cartes": [
+   "Lillia, Fae Fawn"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "3:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Frigid Jewel en jeu, Lillia sur Abandoned Hall.",
+  "coup": "Cache Consult the Past au même endroit.",
+  "raison": "Réaction à 0 : 2 cartes déclenchent le Jewel (+2) et le Hall (+1) : échappe aux dégâts de Kai'Sa.",
+  "type": "cache",
+  "cartes": [
+   "Consult the Past",
+   "Frigid Jewel",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "4:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Falling Star adverse sur Lillia.",
+  "coup": "Répond au minimum avec Hunker Down, garde Battle Preparations.",
+  "raison": "Hunker Down + Hall suffit ; les runes restantes permettent encore une réponse.",
+  "type": "reaction",
+  "cartes": [
+   "Falling Star",
+   "Hunker Down",
+   "Battle Preparations"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "5:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Après Hunker Down, engager Battle Preparations est tentant.",
+  "coup": "Prend le risque d'un Stupefy en réponse ; il n'y en a pas, Kai'Sa perd sa Kai'Sa.",
+  "raison": "Commentateurs : un Stupefy aurait été un retournement.",
+  "type": "reaction",
+  "cartes": [
+   "Battle Preparations",
+   "Stupefy",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "6:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "3-?",
+  "situation": "Tient un terrain avec Lillia.",
+  "coup": "Marque, puis rentre Lillia et score Frozen Fortress avec l'aptitude de légende.",
+  "raison": "Met Kai'Sa loin derrière sans exposer la championne.",
+  "type": "tenue",
+  "cartes": [
+   "Lillia, Fae Fawn",
+   "Frozen Fortress"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "6:54",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Noxus Hopeful adverse probable.",
+  "coup": "Envisage de cacher un second Consult et répartir les deux Jewel.",
+  "raison": "+3 d'un côté et +2 de l'autre.",
+  "type": "cache",
+  "cartes": [
+   "Consult the Past",
+   "Frigid Jewel"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "8:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Adversaire avec Temporal Breach, Lillia très loin devant.",
+  "coup": "Garde Lilting Lullaby pour la Breach.",
+  "raison": "Contrer la Breach empêche aussi tout autre sort ce tour : le combat se résout.",
+  "type": "garder_runes",
+  "cartes": [
+   "Lilting Lullaby",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "9:53",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "1-4",
+  "situation": "The Empyrean en main, Temporal Breach.",
+  "coup": "Breach sur The Empyrean (rejouer pour piocher et poser des dégâts).",
+  "raison": "Deux cartes piochées et dégâts ; répondu par Lullaby.",
+  "type": "attaque",
+  "cartes": [
+   "Temporal Breach",
+   "The Empyrean",
+   "Lilting Lullaby"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "13:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "6-1",
+  "situation": "Un seul défenseur adverse (Watcher), Charm et Hunker Down en main, deux Jewel.",
+  "coup": "Double déclenchement de Jewel puis Charm pour attirer Watcher et le tuer.",
+  "raison": "Sans unité, Kai'Sa ne revient pas ; retire aussi la cible de Temporal Breach.",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Hunker Down",
+   "Thousand-Tailed Watcher",
+   "Frigid Jewel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "15:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Watcher attaqué, Sky Splitter devenu moins cher grâce à sa puissance.",
+  "coup": "Lance Sky Splitter en essayant de sauver Watcher.",
+  "raison": "Le gros attaquant réduit le coût ; Lillia répond par Hunker Down minimal.",
+  "type": "removal",
+  "cartes": [
+   "Sky Splitter",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "17:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Trois Jewel possibles, Hextech Ray connu possible, Sprite Fountain.",
+  "coup": "Crée d'abord le Sprite, puis répartit les bonus de Jewel pour que les deux unités survivent à tout sort, avec Smoke and Mirrors en sortie.",
+  "raison": "Jeu propre : ne laisser aucune unité à portée de Ray/Falling Star.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Frigid Jewel",
+   "Sprite Fountain",
+   "Hextech Ray",
+   "Smoke and Mirrors",
+   "Discipline"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "21:05",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Défaite probable au tour.",
+  "coup": "Falling Star sur le Student en le touchant deux fois pour survivre un tour.",
+  "raison": "Jouer ses sorties : forcer l'adversaire à tout faire juste.",
+  "type": "defense",
+  "cartes": [
+   "Falling Star",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "23:55",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Sideboard contre Lillia.",
+  "coup": "Sort Bellows Breath et Bilgewater Tracker, monte Ferrous Forerunner.",
+  "raison": "Forerunner laisse des Mechs : c'est un des chemins de victoire contre les Sprites.",
+  "type": "sideboard",
+  "cartes": [
+   "Bellows Breath",
+   "Bilgewater Tracker",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "25:01",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Main de départ après Triple Jewel subi.",
+  "coup": "Garde Brittle Steel et un poro (tour 1).",
+  "raison": "Brittle Steel tue Frigid Jewel ou Sprite Fountain.",
+  "type": "mulligan",
+  "cartes": [
+   "Brittle Steel",
+   "Frigid Jewel",
+   "Sprite Fountain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "27:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Lillia a épuisé toutes ses runes après avoir caché Smoke and Mirrors.",
+  "coup": "Falling Star sur Lillia (deux touches) pour la renvoyer / libérer, puis fait entrer le poro.",
+  "raison": "Adversaire sans réponse possible ; l'or du poro servira.",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Plundering Poro"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "28:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Sprite Fountain adverse, pas d'autre coup.",
+  "coup": "Brittle Steel sur la Fountain.",
+  "raison": "Retarde Lillia d'un tour et aide à atteindre The Empyrean.",
+  "type": "removal",
+  "cartes": [
+   "Brittle Steel",
+   "Sprite Fountain",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "31:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Irelia et deux Smoke and Mirrors en main, Janna disponible.",
+  "coup": "Cache les deux Smoke and Mirrors et pousse Irelia ; les joue pour piocher et la monter à 8.",
+  "raison": "Deux ciblages = grosse puissance et pioche ; Janna gardée pour repousser The Empyrean.",
+  "type": "cache",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Irelia, Fervent",
+   "Janna, Savior",
+   "Frigid Jewel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "34:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "5-2",
+  "situation": "Kai'Sa adverse à 2 points mais avec un or, la légende Kai'Sa et assez de runes pour deux Time Warp.",
+  "coup": "Ne joue pas Janna pour empêcher/retarder la tenue.",
+  "raison": "Grosse faute : il fallait compter la menace Time Warp.",
+  "type": "erreur",
+  "cartes": [
+   "Janna, Savior",
+   "Time Warp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "35:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "2-?",
+  "situation": "Deux Time Warp en main, un or, Kai'Sa (légende) utilisable à chaque tour.",
+  "coup": "Double Time Warp.",
+  "raison": "Les or et la légende paient les runes de pouvoir ; vole la manche. Lullaby avait été renvoyé au mulligan.",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Time Warp",
+   "Lilting Lullaby"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "37:30",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "0-0",
+  "situation": "Main : Ravenbloom Student, Frigid Jewel, Discipline, Irelia.",
+  "coup": "Garde les 4 cartes.",
+  "raison": "Deux menaces tôt, moteur et protection.",
+  "type": "mulligan",
+  "cartes": [
+   "Ravenbloom Student",
+   "Frigid Jewel",
+   "Discipline",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "37:30",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Main de départ.",
+  "coup": "Renvoie Thousand-Tailed Watcher et Falling Star, garde les petites unités.",
+  "raison": "Les Yordle en tôt refont la main et occupent le terrain.",
+  "type": "mulligan",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Falling Star",
+   "Lecturing Yordle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "37:52",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "0-0",
+  "situation": "Student + Sprite Fountain.",
+  "coup": "Double point immédiat : Sprite sur Void Gate, Student sur Seat of Power, Discipline gardée.",
+  "raison": "Pousse pour le double point ; le Hextech Ray restait possible et il arrive ensuite.",
+  "type": "attaque",
+  "cartes": [
+   "Ravenbloom Student",
+   "Sprite Fountain",
+   "Void Gate",
+   "Seat of Power",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "38:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "2-?",
+  "situation": "Hextech Ray sur le Student.",
+  "coup": "Sauve le Student avec Decree of Focus (+4) au lieu de le garder.",
+  "raison": "Une réponse situationnelle s'emploie quand l'occasion se présente, quitte à renoncer à la pioche de Seat of Power ; on monte à 4.",
+  "type": "reaction",
+  "cartes": [
+   "Hextech Ray",
+   "Ravenbloom Student",
+   "Decree of Focus"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "40:50",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Peur de Falling Star + Stupefy sur un plateau de petites unités.",
+  "coup": "Développe Irelia seule.",
+  "raison": "Deflect oblige Kai'Sa à payer, ce qui retarde Time Warp.",
+  "type": "pose",
+  "cartes": [
+   "Irelia, Fervent",
+   "Falling Star",
+   "Stupefy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "42:57",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kai'Sa",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Irelia en ligne arrière avec le Student.",
+  "coup": "Bilgewater Tracker puis Smoke Screen en payant deux fois Deflect (légende pour le pouvoir).",
+  "raison": "Coûteux mais empêche Lillia d'aller à 6.",
+  "type": "removal",
+  "cartes": [
+   "Bilgewater Tracker",
+   "Smoke Screen",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "46:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Decree of Focus, Battle Preparations, deux Jewel, Seat of Power.",
+  "coup": "Envoie, Decree sur le Student (combat contre unité Fury), garde Battle Prep en réserve ; cache Smoke and Mirrors.",
+  "raison": "Le séquençage fait piocher en plus et déclenche les Jewel.",
+  "type": "attaque",
+  "cartes": [
+   "Decree of Focus",
+   "Battle Preparations",
+   "Frigid Jewel",
+   "Seat of Power",
+   "Smoke and Mirrors"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "VE8GRtiDhvs",
+  "t": "49:16",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Kai'Sa",
+  "score": "?",
+  "situation": "Watcher accéléré attendu en face.",
+  "coup": "Commence par Smoke and Mirrors (pioche) avant de montrer Battle Prep et Hunker Down.",
+  "raison": "Voir la carte avant d'engager le reste ; garder de quoi répondre au -3 du Watcher.",
+  "type": "reaction",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Battle Preparations",
+   "Hunker Down",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "haute"
+ }
+]

@@ -1,0 +1,49 @@
+# legend: Rek'Sai, Void Burrower
+# player: DSS Ddragon999
+# event: Las Vegas Regional Championship
+# date: 2026-12-11
+# placement: 3
+# players: 373
+# record: 11-3-0
+# url: https://riftwatch.gg/decks/rc-las-vegas-2026-dss-ddragon999/
+# source: riftwatch.gg (page de la liste)
+# note: tournoi joué avec la ban list du 2026-11-23
+# defaut: 2026-12-22
+[legend]
+1 Rek'Sai, Void Burrower
+[champion]
+1 Rek'Sai, Breacher
+[main]
+3 Carrion Dredger
+3 Inferna
+1 Lingering Animus
+1 Mischievous Marai
+3 Bilgewater Tracker
+1 Faithful Manufactor
+3 Hunting Dog
+3 Noxus Hopeful
+1 Ferrous Forerunner
+3 Undertitan
+1 Blood Rush
+3 Cleave
+3 Cull the Weak
+3 Falling Star
+1 Hidden Blade
+1 Salvage
+2 Imperial Decree
+3 Concert Poster
+[runes]
+7 Fury Rune
+5 Order Rune
+[battlefields]
+1 Forbidding Waste
+1 Hunters' Circle
+1 The Candlelit Sanctum
+[sideboard]
+1 Against the Odds
+1 Long Sword
+2 Salvage
+2 Smite
+1 Pyke, Dockside Butcher
+1 Imperial Decree
+2 Ferrous Forerunner

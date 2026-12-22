@@ -8,7 +8,7 @@
 # url: https://riftatlas.com/decks/view?code=CMAAAAAAAAAACAQAABM2MAIAAABAIAAAL5T22AOHAECAIACOKCLADRQBAMBAAAFJAG4QCAIEAA7QCBQAHQCQEAAALWQQEAIBAAFQGAYARAAYYAOZAECQIACPQAAYGAOFAHGQCAIGABSQAAIBAYAGKBADAAAGRKIBVQAQCAYARQAQGBAAQAAYGAMTAEAQMAB4AECAATY&name=Matteo+Scian+%C2%B7+Budapest+Showdown+-+Main+event&event=budapest-showdown-main-event&rank=16
 # source: riftatlas.com (données TopDeck.gg), code de deck décodé puis comparé à la page du deck, lue directement
 # note: tournoi joué avec la ban list du 2026-11-23
-# defaut: 2026-12-06
+# ancien-defaut: 2026-12-06
 [legend]
 1 Diana, Scorn of the Moon
 [champion]
