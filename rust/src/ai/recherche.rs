@@ -919,7 +919,8 @@ impl SearchAgent {
 impl Agent for SearchAgent {
     fn start(&mut self, _g: &mut Game) {}
     fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
-        if let Some(p) = &self.plan {
+        // `mull2=2` : la règle remplace aussi le mulligan des plans de légende (ceux de la table)
+        if let Some(p) = self.plan.as_ref().filter(|_| self.cfg.num("mull2", 0.0) < 2.0) {
             if let Some(r) = p.mulligan(g, pid)? {
                 return Ok(r);
             }
