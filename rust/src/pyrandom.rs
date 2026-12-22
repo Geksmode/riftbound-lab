@@ -15,6 +15,8 @@ const LOWER_MASK: u32 = 0x7fff_ffff;
 pub struct PyRandom {
     mt: [u32; N],
     mti: usize,
+    /// mots tirés depuis la graine : avec elle, il décrit tout l'état (reprise d'une partie enregistrée)
+    n: u64,
 }
 
 impl std::fmt::Debug for PyRandom {
@@ -36,7 +38,7 @@ impl PyRandom {
         if key.is_empty() {
             key.push(0);
         }
-        let mut r = PyRandom { mt: [0; N], mti: N + 1 };
+        let mut r = PyRandom { mt: [0; N], mti: N + 1, n: 0 };
         r.init_by_array(&key);
         r
     }
@@ -84,8 +86,21 @@ impl PyRandom {
         self.mt[0] = 0x8000_0000;
     }
 
+    /// Nombre de mots de 32 bits tirés depuis la graine.
+    pub fn tires(&self) -> u64 {
+        self.n
+    }
+
+    /// Avance jusqu'au n-ième mot tiré depuis la graine (sans effet s'il est déjà passé).
+    pub fn avancer(&mut self, n: u64) {
+        while self.n < n {
+            self.genrand_u32();
+        }
+    }
+
     /// `genrand_uint32` : un mot de 32 bits.
     pub fn genrand_u32(&mut self) -> u32 {
+        self.n += 1;
         if self.mti >= N {
             let mag01 = [0u32, MATRIX_A];
             let mut kk = 0;

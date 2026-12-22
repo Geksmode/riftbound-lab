@@ -176,7 +176,90 @@ pub fn table_plan_for(d: &TDeck) -> Arc<dyn Plan> {
     plan_for(d)
 }
 
+// Mémoire de l'IA après chacune de ses décisions (5e élément d'une entrée « d » du journal, 2026-12-21) : mots tirés de
+// ses deux générateurs, et suite prévue du tour s'il en reste une. Une partie reprise après un rechargement continue
+// ainsi exactement comme si elle n'avait pas été interrompue, sans recalculer les coups déjà joués.
+fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
+    let x = a.as_any()?;
+    if x.is::<ScriptAI>() {
+        return chercheur(&mut x.downcast_mut::<ScriptAI>().unwrap().ag);
+    }
+    x.downcast_mut::<SearchAgent>()
+}
+
+/// Mémoire de l'agent `a`, à la décision de (tour, joueur) `qui` (Null : agent sans mémoire de recherche).
+pub(super) fn memoire(a: &mut Box<dyn Agent>, qui: (i64, usize)) -> Json {
+    let Some(s) = chercheur(a) else { return Json::Null };
+    let mut m = vec![Json::Int(s.rng.tires() as i64), Json::Int(s.wrng.tires() as i64)];
+    if let Some((_, suite)) = s.tplan.as_ref().filter(|t| t.0 == qui && !t.1.is_empty()) {
+        if let Some(v) = suite.iter().map(coup_json).collect::<Option<Vec<_>>>() {
+            m.push(Json::Arr(v));
+        }
+    }
+    Json::Arr(m)
+}
+
+/// Coup du moteur → JSON, sans perte (`val_json` confond liste et tuple) ; None : valeur qui ne s'écrit pas.
+fn coup_json(v: &Value) -> Option<Json> {
+    let l = |x: &[Value]| x.iter().map(coup_json).collect::<Option<Vec<_>>>().map(Json::Arr);
+    Some(match v {
+        Value::None => Json::Null,
+        Value::Bool(b) => Json::Bool(*b),
+        Value::Int(n) => Json::Int(*n),
+        Value::Str(s) => Json::from(&**s),
+        Value::Obj(o) => jo! { "o" => o.0 },
+        Value::Rune(r) => jo! { "r" => r.0 },
+        Value::Item(i) => jo! { "i" => i.0 },
+        Value::Loc(Loc::Base) => jo! { "b" => -1i64 },
+        Value::Loc(Loc::Bf(i)) => jo! { "b" => *i },
+        Value::List(x) => l(x)?,
+        Value::Tuple(x) => jo! { "t" => l(x)? },
+        _ => return None,
+    })
+}
+
+fn json_coup(j: &Json) -> Option<Value> {
+    let l = |x: &Json| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>();
+    let n = |k: &str| j.g(k).int();
+    Some(match j {
+        Json::Null => Value::None,
+        Json::Bool(b) => Value::Bool(*b),
+        Json::Int(n) => Value::Int(*n),
+        Json::Str(s) => Value::from(s.as_str()),
+        Json::Arr(_) => Value::List(l(j)?),
+        Json::Obj(_) => {
+            if let Some(x) = j.get("t") {
+                Value::Tuple(l(x)?)
+            } else if let Some(x) = n("o") {
+                Value::Obj(O(x as u32))
+            } else if let Some(x) = n("r") {
+                Value::Rune(crate::game::R(x as u32))
+            } else if let Some(x) = n("i") {
+                Value::Item(crate::game::ItemId(x as u32))
+            } else {
+                let x = n("b")?;
+                Value::Loc(if x < 0 { Loc::Base } else { Loc::Bf(x as usize) })
+            }
+        }
+        Json::Float(_) => return None,
+    })
+}
+
 impl ScriptAI {
+    /// L'IA vient de suivre le coup enregistré `a` : sa mémoire devient celle qu'elle avait dans la partie d'origine
+    /// (`m` ; absente des parties enregistrées avant le 2026-12-21 : ses générateurs restent où ils sont).
+    fn souvenir(&mut self, g: &mut Game, d: &Decision, a: &Value, m: Option<&Json>) {
+        let Some(s) = chercheur(&mut self.ag) else { return };
+        s.suivre(g, d, a);
+        let Some(Json::Arr(m)) = m else { return };
+        let k = |i: usize| m.get(i).and_then(|x| x.int()).unwrap_or(0).max(0) as u64;
+        s.rng.avancer(k(0));
+        s.wrng.avancer(k(1));
+        if let Some(suite) = m.get(2).and_then(|x| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>()) {
+            s.tplan = Some(((g.turn_no, d.player), suite));
+        }
+    }
+
     pub(super) fn e(&self, typ: &str, kind: &str, n: usize) -> Res<Option<Json>> {
         let i = AILOG.with(|l| l.borrow().len());
         if i >= self.script.len() {
@@ -187,7 +270,7 @@ impl ScriptAI {
         let ok = ea.len() >= 4 && ea[0].str() == Some(typ) && ea[2].str() == Some(kind) && ea[3].int() == Some(n as i64);
         if !ok {
             let mut want: Vec<Json> = ea.iter().take(1).cloned().collect();
-            want.extend(ea.iter().skip(2).cloned());
+            want.extend(ea.iter().skip(2).take(2).cloned());
             return raise(format!(
                 "AIDesync: coup {i} de l'IA : attendu {}, vu {}",
                 py_repr_json(&Json::Arr(want)),
@@ -211,7 +294,10 @@ impl Agent for ScriptAI {
                     CAUGHT.with(|m| m.borrow_mut().insert(i, (c, n, d.clone())));
                 }
                 match py_index(&e.arr()[1], opts.len()) {
-                    Ok(i) => Ok(opts[i].clone()),
+                    Ok(i) => {
+                        self.souvenir(g, d, &opts[i], e.arr().get(4));
+                        Ok(opts[i].clone())
+                    }
                     Err(x) => raise(x),
                 }
             }

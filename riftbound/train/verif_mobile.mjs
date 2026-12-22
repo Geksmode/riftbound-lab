@@ -39,6 +39,7 @@ await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
 await ev("document.getElementById('bMenu') && document.getElementById('bMenu').click()"); 
 await waitFor("!!document.querySelector('[data-m=deck]')", 10000); await pg.tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
 await ev("(()=>{ DK = fromEngine(CAT.presets[1].deck, 'Test'); DK.id=''; dkRender(); })()"); await pg.waitForTimeout(400);
+await pg.tap("#dkSheet"); await pg.waitForTimeout(300);   // la liste du deck est repliée en bandeau : on la déplie
 const sz = await ev("[...document.querySelectorAll('.dkr button, .rn button')].map(x=>{const r=x.getBoundingClientRect();return Math.min(r.width,r.height)}).filter(v=>v>0)");
 ok(`éditeur : boutons ± ≥ 44 px (${sz.length} boutons, plus petit ${Math.min(...sz)} px)`, sz.length > 0 && Math.min(...sz) >= 44);
 const hs = await ev("document.documentElement.scrollWidth <= innerWidth + 1");

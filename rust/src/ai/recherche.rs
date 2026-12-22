@@ -194,6 +194,16 @@ impl SearchAgent {
         (Some(Decision { kind: d.kind, player: d.player, options: Some(left) }), vec![sig, exact])
     }
 
+    /// Reprise d'une partie enregistrée (`train::ScriptAI`) : la décision `a` vient du journal de l'IA ; seule la mémoire
+    /// de l'anti-boucle est tenue à jour, comme si l'agent l'avait prise lui-même.
+    pub fn suivre(&mut self, g: &mut Game, d: &Decision, a: &Value) {
+        let (_, sig) = self.no_repeat(g, d);
+        for s in sig {
+            self.seen.1.push((s, a.clone()));
+        }
+        self.tplan = None;
+    }
+
     /// Niveaux faibles de la table (cfg `wild` = p) : avec la probabilité p, la décision est prise au hasard parmi
     /// les coups légaux (même procédé que `train::Gentle`, l'IA du tutoriel) : en « main », rarement « end » s'il y a
     /// autre chose ; hors « main », souvent « pass ». La suite prévue du tour (tplan) est alors abandonnée.
@@ -947,5 +957,8 @@ impl Agent for SearchAgent {
     }
     fn wide_choice(&self, card: &str) -> bool {
         card == "Star-Crossed" && self.cfg.truthy("vod_sc", false)
+    }
+    fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
     }
 }

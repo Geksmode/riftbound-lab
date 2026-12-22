@@ -69,7 +69,26 @@ mkdir -p $B/decors && cp decors/*.webp $B/decors/
 cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
 mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
+# plans de jeu (menu « Plans de jeu » et mulligan), chargés à la demande par la table : liste PLANS de src.html
+mkdir -p $B/plans && cp $E/gameplans/{gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
+cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
+cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
+cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
 # lecteur de replays servi à côté de la table (il lit img/index.json, déjà copié ci-dessus, et games/)
 # (build/replays.html est écrit par l'étape Python ci-dessus : modules partagés inlinés)
 mkdir -p $B/games && cp $E/replays/games/* $B/games/
+# installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
+# tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
+cp pwa/* $B/
+ENGINE="$ENGINE" python3 - <<'P'
+import os, hashlib, subprocess
+h = hashlib.sha256(open('sw.js', 'rb').read())
+for d, dirs, files in os.walk('build'):
+    dirs.sort()
+    for f in sorted(files):
+        h.update(os.path.join(d, f).encode()); h.update(open(os.path.join(d, f), 'rb').read())
+commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip()
+ver = "-".join(x for x in (commit, os.environ["ENGINE"]) if x)   # comme « ver » dans src.html
+open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver))
+P
 echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(stat -c %s $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"

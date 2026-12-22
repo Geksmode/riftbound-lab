@@ -443,7 +443,11 @@ pub(super) fn act_label(g: &mut Game, a: &Value) -> String {
             let ns: Vec<String> = ch.g("tg").list().iter().map(|u| tname(g, u, me, None)).collect();
             extra += &(tr(", cible ", ", target ") + &ns.join(&tr(" et ", " and ")));
         }
-        let exh = if ab.g("exhaust").truthy() { tr(", épuise", ", exhausts") } else { String::new() };
+        let mut exh = if ab.g("exhaust").truthy() { tr(", épuise", ", exhausts") } else { String::new() };
+        // Akali au tour adverse : l'unité est seulement choisie (« If it's your turn, move… »)
+        if name == "Akali, Rogue Assassin" && ab.g("name").str() == "Retreat" && g.tp != me {
+            exh += &tr(", choisit sans déplacer", ", chooses without moving");
+        }
         let an = crate::actions::py_str(g, &ab.g("name"));
         Some(format!("{an}{}{name} ({}{exh}{extra})", tr(" : ", ": "), cost_txt(e, &reqs)))
     })();

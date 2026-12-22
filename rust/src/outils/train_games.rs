@@ -191,7 +191,9 @@ pub fn sheet(game: &Json, log: &[String], mine: &[Json], v: &Json) -> String {
     let res = game.g("result");
     let w = v.g("winner").int();
     let st = v.g("st");
-    let mut ok = !res.truthy() || (res.g("winner").int() == w && res.g("pts") == st.g("pts"));
+    // partie concédée (650, 651) : le moteur n'a pas de vainqueur, la page a noté la défaite ; les points doivent coller
+    let same_end = res.g("winner").int() == w || (res.g("conceded").truthy() && w.is_none());
+    let mut ok = !res.truthy() || (same_end && res.g("pts") == st.g("pts"));
     let glog = game.g("log").arr();
     if game.g("log").truthy() && glog.len() < 2500 && !game.g("moves").arr().iter().any(|m| m.arr()[0].str() == Some("undo")) {
         // la page garde le journal affiché (sans les lignes retirées par « Reprendre ») : il doit être le même

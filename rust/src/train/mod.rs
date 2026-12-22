@@ -128,6 +128,9 @@ pub fn tg_draw(g: &mut Game, pid: usize, c: O) {
 /// `TGame.emit` : combats gagnés depuis le dernier rendu, cartes vues depuis un deck (« look at the top N » n'est vu
 /// que par le joueur qui regarde, une carte révélée est vue de tous, 424).
 pub fn tg_emit(g: &mut Game, ev: &str, info: &Map) {
+    if prevision::observe(g, ev, info) {
+        return; // copie de la prévision de combat
+    }
     if ev == "combat_won" {
         let p = info.g("pid").int();
         g.tg.as_mut().unwrap().cw.push(p);
@@ -224,10 +227,13 @@ pub fn call(f: &str, a: &[Json]) -> Result<String, String> {
         "flag" => Ok(flag()),
         "cards" => cards(),
         "hint" => hint(&arg(a, 0)),
+        "preview" => prevision::preview(&arg(a, 0)),
         "replay_load" => replay_load(&arg(a, 0)),
         "replay_frame" => replay_frame(&arg(a, 0)),
         "replay_hint" => replay_hint(&arg(a, 0), &arg(a, 1)),
         "replay_exit" => Ok(replay_exit()),
+        "replay_from" => replay_from(&arg(a, 0)),
+        "resume" => reprendre(&arg(a, 0)),
         "dbg" => crate::train_dbg::dbg(&arg(a, 0)),
         "bac_new" => bac_new(&arg(a, 0)),
         _ => Err(format!("AttributeError: module 'train' has no attribute '{f}'")),
@@ -284,6 +290,7 @@ mod revoir;
 mod libelles;
 mod cibles;
 mod bac;
+mod prevision;
 pub use agents::*;
 pub use paquets::*;
 use etat::*;

@@ -528,11 +528,20 @@ L'IA est le seul adversaire de l'utilisateur ; plan en 6 étapes validé, mini-M
 ## [2026-12-21] ingest | Version PC de la table
 `riftbound/pc/` : serveur local, installateur, icône du bureau ; parties, decks et temps de réflexion (`tm`) rangés sur le PC de l'utilisateur. GitHub Pages inchangée. Voir `pages/version-pc.md`. (Claude, session locale)
 
+## [2026-12-21] ingest | Confort d'usage : quatre lots en parallèle
+Cinq éclaireurs puis six agents (données, reprise, partie, tournoi, analyse, téléphone) ; choix de l'utilisateur : « tous les lots ». Six robots ajoutés à la porte, `rust/tests/reprise.rs`, `rust/src/train/prevision.rs`, `train/sw.js`. Détail : `pages/etat.md`, mémoire de la table. (Claude, session cloud)
+
+## [2026-12-21] ingest | Akali : la légende s'active aussi au tour adverse (choisir sans déplacer)
+Signalé par l'utilisateur. « If it's your turn » ne conditionne que les instructions, à la résolution (135.2.b.5.b, qui cite la carte, Core Rules du 2026-10-09) ; la cible est choisie à la mise en chaîne (355.8), donc Irelia, Fervent gagne +1 (383.4.b). Le moteur refusait l'activation. L'humain a toutes les cibles ; l'IA seulement si « choisir » déclenche quelque chose (Irelia, Fervent ; Spirit Wheel ou légende Irelia prêtes). Libellé « choisit sans déplacer ». Test : `rust/tests/akali_choisir.rs` ; 2 parties de référence refigées sur 312 (premier écart : la nouvelle option).
+
 ## [2026-12-21] decision | Refonte visuelle de la table (« Observatory »)
 Menu en estampe, battlefields remplis par leur illustration (76 décors), boutons en blocs d'encre, grand score, chaîne masquée quand elle est vide. Décisions de l'utilisateur sur maquette ; moteur inchangé. Robot `verif_accueil`. Voir `pages/design.md`. (Claude)
 
 ## [2026-12-21] decision | Niveau 8 sans simulation ; réglage `lutte` à l'essai
 56,2 % ± 1,4 contre l'ancien niveau 8 (400 paires `meta`), adopté par l'utilisateur. `lutte` départage les coups quand toutes les suites perdent (l'IA passait ses tours) : éteint, mesures en cours. Voir `pages/plan-tournoi.md`, `pages/entrainement-tournoi.md`. (Claude, session locale)
+
+## [2026-12-21] ingest | Bac à sable : noms de cartes à virgule acceptés
+Le formulaire coupait « Irelia, Fervent » à la virgule (« carte inconnue »), y compris pour un lien `#pos=` ouvert puis lancé. `bacList` prend maintenant le nom connu le plus long. Deux contrôles dans `verif_bac.mjs`. (Claude)
 
 ## [2026-12-22] resultat | Règles des matchs de pros dans le niveau 8 ; mini-Maia écarté
 38 vidéos d'après ban relevées, 6 idées codées, mesurées une par une ; retenues : tour adverse simulé et borné, fin de tour prudente, attaquer avant le sort, garder son contre (deux tests de non-infériorité gardés). Préférences humaines (`h_humain`) : 46,5 % ± 1,3, éteintes. L'IA sideboarde ; 10 decks adverses renouvelés. Voir `pages/nuit-2026-12-22.md`, `pages/mini-maia.md`. (Claude, session locale)
