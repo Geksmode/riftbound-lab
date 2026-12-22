@@ -563,6 +563,7 @@ impl SearchAgent {
         let w_renfort = self.cfg.num("renfort", 0.0);
         let w_menace = self.cfg.num("h_menace", 0.0); // `vod::menace`
         let h_mix = self.cfg.num("h_mix", 0.0);
+        let men_mix = self.cfg.truthy("h_men_mix", false);
         let w_cle = self.cfg.num("h_cle", 0.0); // `vod::cles_exposees`
         let pioche = if self.cfg.truthy("h_replan", false) { 0.5 } else { 0.0 };
         let w_humain = self.cfg.num("h_humain", 0.0); // préférences des humains : `ai::humain`
@@ -595,6 +596,10 @@ impl SearchAgent {
                 // cfg `h_mix` = m : m fois la note après le tour adverse simulé, bornée à ±H_MIX_BORNE autour de la note de fin de
                 // tour : la simulation avertit (défaite, contre-attaque) sans imposer ses erreurs
                 let v0 = s.value(&mut c, me)?;
+                // cfg `h_men_mix` (2026-12-22) : sans lui, `h_menace` n'est jamais lu quand `h_mix` est allumé (retour ci-dessous)
+                if men_mix && w_menace != 0.0 && crate::vod::menace(&mut c, me)? {
+                    bonus -= w_menace;
+                }
                 rollout_policy(&mut c, 2, 600, Some(&s.cfg));
                 let v2 = s.value(&mut c, me)?.clamp(v0 - H_MIX_BORNE, v0 + H_MIX_BORNE);
                 return Ok((1.0 - h_mix) * v0 + h_mix * v2 + bonus);

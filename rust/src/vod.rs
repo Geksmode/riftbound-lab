@@ -20,6 +20,7 @@
 //! Règles tirées de 34 vidéos de tournois d'après ban (2026-12-22, `docs/wiki/pages/nuit-2026-12-22.md`) :
 //! - `h_replan` (recherche.rs)   : chercher à nouveau après une pioche ou une réaction ; piocher d'abord ;
 //! - `h_contre` (politique.rs)   : l'adversaire simulé contre les gros sorts hors showdown ;
+//! - `h_men_mix`                : lire `h_menace` même quand `h_mix` est allumé (oubli du 2026-12-22 : retour avant le test) ;
 //! - `h_cle` = x                 : fin de tour, coûte x par unité clé prenable (`cles_exposees`) ;
 //! - `h_garde` = x               : garder son dernier contre pour le sort qui compte (`garde_contre`) ;
 //! - `h_mix` = m (recherche.rs)  : part de la note prise après un tour adverse simulé, bornée.
