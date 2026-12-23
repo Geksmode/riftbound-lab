@@ -9,7 +9,8 @@ pub const LEVELS: i64 = 8;
 /// supprimés le 2026-12-10 à sa demande, sans test de plus : niv9 sans simulation contre niv8, 51,9 % ± 3,1 sur 80
 /// paires, on ne sait pas s'il était plus fort ; niv10 jamais mesuré dans cette configuration) :
 /// (probabilité d'un coup au hasard, mondes tirés, largeur du faisceau, mondes hors « main »). Niveaux 1 à 5 : l'IA du
-/// niveau 6 qui se trompe de moins en moins ; 6, 7, 8 = anciens Normal, Fort, Très fort.
+/// niveau 6 qui se trompe de moins en moins ; 6, 7, 8 = anciens Normal, Fort, Très fort. Niveau 8 : 6 mondes et un faisceau de 6
+/// jusqu'au 2026-12-23, 8 et 8 depuis que la note apprise l'a rendu plus rapide.
 /// Mesures : `docs/memoire/ia-niveaux.md`.
 pub const LEVEL_TABLE: [(f64, usize, usize, usize); 8] = [
     (0.70, 1, 0, 0),
@@ -19,7 +20,7 @@ pub const LEVEL_TABLE: [(f64, usize, usize, usize); 8] = [
     (0.08, 1, 0, 0),
     (0.0, 1, 0, 0),
     (0.0, 3, 0, 0),
-    (0.0, 6, 6, 3),
+    (0.0, 8, 8, 3),
 ];
 
 /// Réglages de l'IA de la table au niveau `level` (borné à 1..=LEVELS) : recherche du tour entier, réglages de
@@ -63,6 +64,14 @@ pub fn level_opts(level: i64) -> SearchOpts {
         // malgré `h_mix`, et coups prévus sur les jetons créés dans le tour. Sans : « niv8@h_men_mix=0,jetons=0 ».
         c.set("h_men_mix", CfgV::Num(1.0));
         c.set("jetons", CfgV::Num(1.0));
+    }
+    // Nuit du 2026-12-23 (règle 9 : gardé par deux tests séquentiels, `docs/wiki/pages/nuit-2026-12-23.md`) : valeur d'une position
+    // apprise sur les parties d'un joueur glouton (`valeur`), réponse adverse cherchée (`replique`) à la place des trois tours simulés de
+    // `h_mix`, choix de résolution (`choix`), corrections de l'audit. Sans : « niv8@n=6,turn_w=6,val=0,h_mix=0.35,rep=0,choix=0,ordre2=0,cle2=0,gagne_net=0,mull3=0 ».
+    if level >= LEVELS {
+        for (k, v) in [("val", 1.0), ("h_mix", 0.0), ("rep", 0.5), ("choix", 1.0), ("ordre2", 1.0), ("cle2", 1.0), ("gagne_net", 0.04), ("mull3", 1.0), ("rep_k", 10.0)] {
+            c.set(k, CfgV::Num(v));
+        }
     }
     let horizon = if level >= LEVELS { 0 } else { SearchOpts::default().horizon };
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de

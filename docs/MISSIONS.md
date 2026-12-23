@@ -1,7 +1,14 @@
 # Missions de l'équipe
 
 ## En cours
-Aucune. Ajouter ici chaque mission décidée par l'utilisateur : livrable, hors périmètre, critère de fin.
+Ajouter ici chaque mission décidée par l'utilisateur : livrable, hors périmètre, critère de fin.
+
+### IA du niveau 8 plus proche d'un très bon joueur (2026-12-23, nuit)
+- **Livrable** : comportements de joueurs très expérimentés, sourcés (`riftbound/gameplans/pros_2026-12-23/`), et une IA de niveau 8 nettement plus forte pour l'entraînement
+  avant Châteauroux (16-17 janvier 2027). Mesures : [nuit du 23 décembre](wiki/pages/nuit-2026-12-23.md).
+- **Hors périmètre** : pistes fermées par l'utilisateur (`open`, `h_humain`, `h=2`, niveaux 9 et 10), niveaux 1 à 7, interface.
+- **Fin** : deux tests séquentiels « garde » sur graines neuves contre le niveau 8 du 22 décembre (règle 9), relecture de `retex`, porte verte ; fusion dans `main` et
+  installation dans la version PC décidées par l'utilisateur.
 
 ---
 

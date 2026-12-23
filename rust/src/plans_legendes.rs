@@ -332,3 +332,15 @@ pub fn plan_mesure(deck: &DeckList) -> Arc<dyn Plan> {
     }
     Arc::new(NoPlan)
 }
+
+/// Battlefields de chaque deck par défaut, du meilleur au moins bon contre le deck Akali par défaut (2026-12-23) : parties du joueur
+/// glouton (`valeur bf`, 300 par battlefield, graines 230000000, `docs/wiki/pages/nuit-2026-12-23.md`), mêmes graines pour les trois. 30 légendes les plus
+/// jouées (89 % de la méta). Une ligne « légende|bf|bf|bf ».
+const BF_APPRIS: &str = include_str!("bf_appris.txt");
+
+/// Battlefield que l'IA choisit en BO3 (486.5) parmi ceux qui lui restent (`ok`), sans connaître celui du joueur ; None : deck hors
+/// de la table, le tirage au sort reste. Avant, tous les decks sauf Akali et LeBlanc tiraient au sort.
+pub fn bf_appris(legende: &str, ok: &[String]) -> Option<String> {
+    let l = BF_APPRIS.lines().find(|l| l.split('|').next() == Some(legende))?;
+    l.split('|').skip(1).find(|b| ok.iter().any(|x| x == b)).map(|b| b.to_string())
+}

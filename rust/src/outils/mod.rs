@@ -26,4 +26,5 @@ pub mod t_rand;
 pub mod texel;
 pub mod texel_test;
 pub mod train_games;
+pub mod valeur;
 pub mod version;

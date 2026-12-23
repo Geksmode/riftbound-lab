@@ -320,12 +320,14 @@ impl Agent for ScriptAI {
             None => self.ag.choose(g, pid, kind, options, ctx),
         }
     }
-    /// Mulligan enregistré ; partie plus ancienne : celui que l'IA avait alors, avant `mull2`.
+    /// Mulligan enregistré ; partie plus ancienne : celui que l'IA avait alors, avant `mull2` et `mull3`.
     fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
         if self.ancien() {
             if let Some(s) = chercheur(&mut self.ag) {
                 let cfg = s.cfg.clone();
-                std::sync::Arc::make_mut(&mut s.cfg).set("mull2", crate::ai::CfgV::Num(0.0));
+                let c = std::sync::Arc::make_mut(&mut s.cfg);
+                c.set("mull2", crate::ai::CfgV::Num(0.0));
+                c.set("mull3", crate::ai::CfgV::Num(0.0));
                 let r = s.mulligan(g, pid);
                 s.cfg = cfg;
                 return r;

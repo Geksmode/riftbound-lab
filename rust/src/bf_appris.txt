@@ -1,0 +1,30 @@
+Vex, Gloomist|Hunters' Circle|Startipped Peak|Bandle Scouts' Academy
+Evelynn, Agony's Embrace|Packed Amphitheater|Bandle Scouts' Academy|Startipped Peak
+Nasus, Curator of the Sands|Sigil of the Storm|Targon's Peak|Rockfall Path
+Rengar, Pridestalker|Seat of Power|Sunken Temple|Sandswept Tomb
+Kai'Sa, Daughter of the Void|Frozen Fortress|The Candlelit Sanctum|Void Gate
+LeBlanc, Deceiver|Windswept Hillock|Dusk Rose Lab|Forbidding Waste
+Diana, Scorn of the Moon|Ripper's Bay|Abandoned Hall|Targon's Peak
+Lillia, Bashful Bloom|Abandoned Hall|Seat of Power|Ravenbloom Conservatory
+Mordekaiser, Iron Revenant|Zaun Warrens|Ruined Monastery|Minefield
+Orianna, Lady of Clockwork|Abandoned Hall|Veiled Temple|Ornn's Forge
+Riven, The Exile|Forge of the Fluft|Hunters' Circle|Rakelstake
+Irelia, Blade Dancer|Abandoned Hall|Targon's Peak|Sunken Temple
+Kennen, Heart of the Tempest|Minefield|Zaun Warrens|Ruined Monastery
+Seraphine, Starry-Eyed Songstress|Forbidding Waste|Trifarian War Camp|The Grand Plaza
+Akali, Rogue Assassin|Threshold of the Gray|Targon's Peak|Void Gate
+Mel, Soul's Reflection|Forbidding Waste|Ravenbloom Conservatory|Threshold of the Gray
+Azir, Emperor of the Sands|Trifarian War Camp|Seat of Power|Hall of Legends
+Kha'Zix, Voidreaver|Sandswept Tomb|Packed Amphitheater|Forbidding Waste
+Pyke, Bloodharbor Ripper|Void Gate|Frozen Fortress|Ripper's Bay
+Master Yi, Wuju Bladesman|Grove of the God-Willow|Seat of Power|Power Nexus
+Master Yi, Wuju Master|Targon's Peak|Gardens of Becoming|Reckoner's Arena
+Vi, Piltover Enforcer|Seat of Power|Vilemaw's Lair|Forge of the Fluft
+Poppy, Keeper of the Hammer|Fortified Position|Trifarian War Camp|Packed Amphitheater
+Jhin, Virtuoso|Frozen Fortress|Forbidding Waste|Sigil of the Storm
+Rek'sai, Void Burrower|Forbidding Waste|Hunters' Circle|The Candlelit Sanctum
+Sett, The Boss|Valley of Idols|Amateur Recital|Monastery of Hirana
+Jayce, Defender of Tomorrow|Sigil of the Storm|Forgotten Monument|The Papertree
+Ornn, Fire Below the Mountain|Seat of Power|Veiled Temple|Ornn's Forge
+Zed, Master of Shadows|Zaun Warrens|Minefield|Bandle Scouts' Academy
+Ivern, Green Father|Forbidding Waste|Vaults of Helia|Frozen Fortress

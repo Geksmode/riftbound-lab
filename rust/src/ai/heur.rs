@@ -23,6 +23,11 @@ pub fn heur_mulligan(cfg: &Cfg, g: &mut Game, pid: usize) -> Res<Vec<O>> {
     if mode == "none" {
         return Ok(vec![]);
     }
+    if cfg.truthy("mull3", false) {
+        if let Some(out) = mulligan_appris(g, pid) {
+            return Ok(out);
+        }
+    }
     // cfg `mull2` (2026-12-22, éteint par défaut) : on garde toutes les unités et les cartes chères, et l'on renvoie au
     // plus 2 cartes non-unités (sorts, équipements) à 2 énergie ou moins, les plus chères d'abord (règle 117).
     if cfg.truthy("mull2", false) {
@@ -52,6 +57,35 @@ pub fn heur_mulligan(cfg: &Cfg, g: &mut Game, pid: usize) -> Res<Vec<O>> {
         out.extend(rest.into_iter().take(k));
     }
     Ok(out)
+}
+
+/// cfg `mull3` (2026-12-23) : ce que vaut un exemplaire de chaque carte dans la main du premier tour, légende par légende, en points
+/// de chance de gagner (`riftbound/engine/texel/fit_mulligan.py`, 184 000 mains du joueur glouton). On renvoie au plus 2 cartes
+/// (règle 117), les moins bonnes d'abord, quand une carte prise au hasard dans le deck vaut mieux d'au moins `MARGE`. None : légende
+/// absente de la table. C'est ce qui réussit à l'IA avec son jeu, pas un conseil pour un humain (elle se sert mal des contres).
+pub fn mulligan_appris(g: &Game, pid: usize) -> Option<Vec<O>> {
+    const MARGE: f64 = 0.3;
+    static T: OnceLock<BTreeMap<(&'static str, &'static str), f64>> = OnceLock::new();
+    let t = T.get_or_init(|| {
+        include_str!("mulligan_poids.txt")
+            .lines()
+            .filter_map(|l| {
+                let mut p = l.split('|');
+                Some(((p.next()?, p.next()?), p.next()?.trim().parse().ok()?))
+            })
+            .collect()
+    });
+    let leg = g.p[pid].legend_name.as_str();
+    let v = |c: O| t.get(&(leg, g.cname(c))).copied();
+    let connues: Vec<f64> = g.p[pid].hand.iter().chain(g.p[pid].deck.iter()).filter_map(|&c| v(c)).collect();
+    if connues.is_empty() {
+        return None;
+    }
+    let moy = fsum(connues.iter().copied()) / connues.len() as f64;
+    let mut out: Vec<(f64, O)> = g.p[pid].hand.iter().filter_map(|&c| v(c).filter(|x| *x < moy - MARGE).map(|x| (x, c))).collect();
+    out.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap().then(g.o(a.1).uid.cmp(&g.o(b.1).uid)));
+    out.truncate(2);
+    Some(out.into_iter().map(|x| x.1).collect())
 }
 
 /// `cards.value(g, o)`

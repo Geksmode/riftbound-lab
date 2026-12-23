@@ -95,6 +95,10 @@ pub fn version(v: &str) -> Ver {
                 o.horizon = x.parse().unwrap(); // « niv8@h=0 » : pas de simulation après le tour cherché
                 continue;
             }
+            if k == "n" {
+                o.samples = x.parse().unwrap(); // « niv8@n=6 » : mondes tirés
+                continue;
+            }
             o.cfg.set(k, CfgV::Num(x.parse().unwrap()));
         }
         return (o.search.unwrap(), o.samples, 1.0, o.horizon, o.cfg);

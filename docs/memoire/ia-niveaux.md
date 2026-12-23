@@ -19,14 +19,15 @@ niveaux cherchent le tour entier (`turn`) avec les réglages de réalisme de la 
 | 5 | Moyen | 8 % | 1 | 3 | 1 |
 | 6 | Normal (ancien « Normal ») | 0 | 1 | 3 | 1 |
 | 7 | Fort (ancien « Fort ») | 0 | 3 | 3 | 3 |
-| 8 | Très fort (ancien « Très fort ») | 0 | 6 | 6 | 3 |
+| 8 | Très fort (6 mondes et faisceau de 6 jusqu'au 2026-12-23) | 0 | 8 | 8 | 3 |
 | 9 | Expert | 0 | 12 | 8 | 6 |
 | 10 | Maître | 0 | 24 | 12 | 12 |
 
 - Niveaux 1 à 5 : l'IA du niveau 6 qui, avec la probabilité `wild`, prend un coup au hasard parmi les coups légaux
   (`SearchAgent::wild_move`, même procédé que l'IA du tutoriel `train::Gentle` : rarement « finir le tour » s'il y a autre
   chose, souvent « passer » en réaction). Ce sont des erreurs au hasard, pas des erreurs « humaines ».
-- Niveaux 7 à 10 : seulement plus de calcul (aucune connaissance en plus). Le niveau 0 reste l'IA du tutoriel.
+- Niveau 7 : seulement plus de calcul. **Le niveau 8 a en plus des connaissances que les autres n'ont pas** : règles du 22 décembre 2026, puis valeur apprise, réponse adverse
+  cherchée et mulligan appris du 23 ([[ia-valeur]], `docs/wiki/pages/nuit-2026-12-23.md`). Le niveau 0 reste l'IA du tutoriel.
 
 **Mesures** (decks variés `defaut`, IA sans plan de légende, paires appariées, moteur `07aa82b4bd-rust` ; chaque ligne sur ses
 propres graines ; 80 paires = coup d'œil, règle 8).

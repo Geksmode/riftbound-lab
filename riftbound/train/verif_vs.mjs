@@ -55,7 +55,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   const lg = await ev("pyExec(JSON.stringify([{ as: 'LG', op: ['legends'] }]), 'LG')");
   ok(`${w} px : la partie démarre, toi LeBlanc, l'IA une légende jouable tirée au hasard (${lg})`, lg[0] === "LeBlanc, Deceiver" && Object.keys(dflt).includes(lg[1]));
   const lv = await ev("pyExec(JSON.stringify([{ as: 'LV', op: ['ai_cfg'] }]), 'LV')");
-  ok(`${w} px : l'IA de niveau 8 a 6 mondes, un faisceau de 6, 3 mondes hors préparation du tour (${lv}), bandeau « IA niveau 8 »`, JSON.stringify(lv) === "[6,6,3]" && (await ev("$('gmeta').textContent")).includes("IA niveau 8"));
+  ok(`${w} px : l'IA de niveau 8 a 8 mondes, un faisceau de 8, 3 mondes hors préparation du tour (${lv}), bandeau « IA niveau 8 »`, JSON.stringify(lv) === "[8,8,3]" && (await ev("$('gmeta').textContent")).includes("IA niveau 8"));
   ok(`${w} px : aucune erreur JS (${errs.join(" | ")})`, !errs.length);
 }
 await b.close();

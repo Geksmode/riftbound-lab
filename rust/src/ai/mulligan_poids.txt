@@ -1,0 +1,1028 @@
+Ahri, Nine-Tailed Fox|Ahri, Confident|3.03
+Ahri, Nine-Tailed Fox|Ahri, Inquisitive|-0.42
+Ahri, Nine-Tailed Fox|Allay, Eager Admirer|2.30
+Ahri, Nine-Tailed Fox|Blue Sentinel|3.80
+Ahri, Nine-Tailed Fox|Charm|-2.47
+Ahri, Nine-Tailed Fox|Defy|-2.87
+Ahri, Nine-Tailed Fox|Discipline|1.01
+Ahri, Nine-Tailed Fox|Fox-Fire|-1.56
+Ahri, Nine-Tailed Fox|Hunker Down|-1.95
+Ahri, Nine-Tailed Fox|Hunting Blind|-0.32
+Ahri, Nine-Tailed Fox|Hush|-0.82
+Ahri, Nine-Tailed Fox|K'Sante, Dauntless|0.29
+Ahri, Nine-Tailed Fox|Not So Fast|-2.07
+Ahri, Nine-Tailed Fox|Ravenbloom Student|2.78
+Ahri, Nine-Tailed Fox|Scuttle Crab|0.89
+Ahri, Nine-Tailed Fox|Seal of Focus|-1.24
+Ahri, Nine-Tailed Fox|Svellsongur|-3.15
+Ahri, Nine-Tailed Fox|Tianna Crownguard|0.19
+Ahri, Nine-Tailed Fox|Vilemaw|5.08
+Ahri, Nine-Tailed Fox|Wages of Pain|-2.48
+Ahri, Nine-Tailed Fox|Wind Wall|-0.47
+Akali, Rogue Assassin|Blitzcrank, Impassive|0.25
+Akali, Rogue Assassin|Defy|-2.31
+Akali, Rogue Assassin|Discipline|1.46
+Akali, Rogue Assassin|En Garde|2.04
+Akali, Rogue Assassin|Falling Star|0.65
+Akali, Rogue Assassin|Ferrous Forerunner|2.75
+Akali, Rogue Assassin|Guardian Angel|-2.88
+Akali, Rogue Assassin|Jhin, Murderous Artist|1.78
+Akali, Rogue Assassin|Kai'Sa, Survivor|3.94
+Akali, Rogue Assassin|Lonely Poro|2.65
+Akali, Rogue Assassin|Long Sword|-1.35
+Akali, Rogue Assassin|Not So Fast|-2.19
+Akali, Rogue Assassin|Scuttle Crab|0.61
+Akali, Rogue Assassin|Shuriken Flip|1.24
+Akali, Rogue Assassin|Sterak's Gage|1.35
+Akali, Rogue Assassin|Vilemaw|4.06
+Ambessa, Matriarch of War|Call to Glory|-4.16
+Ambessa, Matriarch of War|Fiora, Victorious|0.04
+Ambessa, Matriarch of War|First Mate|0.70
+Ambessa, Matriarch of War|Kayle, Justified|2.60
+Ambessa, Matriarch of War|Kinkou Initiate|1.70
+Ambessa, Matriarch of War|Legion Marauder|-0.71
+Ambessa, Matriarch of War|Mordekaiser, Dominating|2.71
+Ambessa, Matriarch of War|Onslaught|-2.65
+Ambessa, Matriarch of War|Pillaged Armory|1.02
+Ambessa, Matriarch of War|Pit Rookie|1.54
+Ambessa, Matriarch of War|Punch First|1.29
+Ambessa, Matriarch of War|Rampage|1.98
+Ambessa, Matriarch of War|Rengar, Trophy Hunter|6.90
+Ambessa, Matriarch of War|Ruin Runner|-0.62
+Ambessa, Matriarch of War|Tactical Retreat|-0.03
+Ambessa, Matriarch of War|Trifarian Captain|2.52
+Annie, Dark Child|Flash|-3.61
+Annie, Dark Child|Grim Apothecary|0.46
+Annie, Dark Child|Gust Monk|-0.35
+Annie, Dark Child|Illaoi, Prophet of the Great Kraken|7.57
+Annie, Dark Child|Inferna|1.81
+Annie, Dark Child|Lunar Boon|-3.89
+Annie, Dark Child|Noxus Hopeful|0.40
+Annie, Dark Child|Overzealous Fan|-1.37
+Annie, Dark Child|Perfect Execution|-4.99
+Annie, Dark Child|Rengar, Pouncing|-1.72
+Annie, Dark Child|Ride The Wind|-4.09
+Annie, Dark Child|Sneaky Deckhand|3.47
+Annie, Dark Child|Spiderling|-3.34
+Annie, Dark Child|Star-Crossed|-1.84
+Annie, Dark Child|Up from the Deep|1.89
+Azir, Emperor of the Sands|Arise!|1.71
+Azir, Emperor of the Sands|B.F. Sword|-2.39
+Azir, Emperor of the Sands|Back Off|-1.53
+Azir, Emperor of the Sands|Battle Preparations|-1.93
+Azir, Emperor of the Sands|Brutalizer|-3.45
+Azir, Emperor of the Sands|Deathgrip|-2.18
+Azir, Emperor of the Sands|Defy|-2.84
+Azir, Emperor of the Sands|Discipline|0.93
+Azir, Emperor of the Sands|Doran's Shield|-3.10
+Azir, Emperor of the Sands|En Garde|1.17
+Azir, Emperor of the Sands|Eye of the Herald|-1.66
+Azir, Emperor of the Sands|Guards!|-2.72
+Azir, Emperor of the Sands|Hand Hammer|-1.48
+Azir, Emperor of the Sands|Hidden Blade|-0.91
+Azir, Emperor of the Sands|Kennen, Keeper of Balance|-0.32
+Azir, Emperor of the Sands|Soul Sword|-0.44
+Azir, Emperor of the Sands|Vi, Peacekeeper|4.47
+Darius, Hand of Noxus|Banner of Conquest|-1.99
+Darius, Hand of Noxus|Darius, Executioner|1.25
+Darius, Hand of Noxus|Eye of the Herald|-1.86
+Darius, Hand of Noxus|For Demacia!|-1.70
+Darius, Hand of Noxus|Hidden Blade|-1.04
+Darius, Hand of Noxus|Inferna|1.19
+Darius, Hand of Noxus|Long Sword|-1.13
+Darius, Hand of Noxus|Noxian Drummer|4.60
+Darius, Hand of Noxus|Noxus Hopeful|0.81
+Darius, Hand of Noxus|Rage Amplifier|2.68
+Darius, Hand of Noxus|Rally for War|-0.03
+Darius, Hand of Noxus|Rally the Troops|-0.21
+Darius, Hand of Noxus|Raucous Anthem|-4.74
+Darius, Hand of Noxus|Sacrifice|-0.61
+Darius, Hand of Noxus|Seal of Unity|-1.24
+Darius, Hand of Noxus|Shadow's Call|-0.95
+Darius, Hand of Noxus|Unsung Hero|1.11
+Darius, Hand of Noxus|Vanguard Captain|0.64
+Diana, Scorn of the Moon|Acceptable Losses|-1.02
+Diana, Scorn of the Moon|Eclipse|0.80
+Diana, Scorn of the Moon|Fizz, Trickster|1.17
+Diana, Scorn of the Moon|Flash|-4.45
+Diana, Scorn of the Moon|Gust|0.83
+Diana, Scorn of the Moon|Hard Bargain|-0.61
+Diana, Scorn of the Moon|Hwei, Brooding Painter|0.40
+Diana, Scorn of the Moon|Moonfall|1.13
+Diana, Scorn of the Moon|Patched Porobot|0.62
+Diana, Scorn of the Moon|Ravenbloom Student|2.32
+Diana, Scorn of the Moon|Retreat|-2.68
+Diana, Scorn of the Moon|Ride The Wind|-5.49
+Diana, Scorn of the Moon|Singularity|3.08
+Diana, Scorn of the Moon|Star-Crossed|-2.87
+Diana, Scorn of the Moon|Stupefy|0.22
+Diana, Scorn of the Moon|The Empyrean|2.15
+Diana, Scorn of the Moon|Tideturner|0.16
+Diana, Scorn of the Moon|Vex, Apathetic|4.33
+Draven, Glorious Executioner|Bedeviling Stranger|1.43
+Draven, Glorious Executioner|Boots of Swiftness|-1.32
+Draven, Glorious Executioner|Edge of Night|-1.27
+Draven, Glorious Executioner|Evelynn, Entrancing|2.34
+Draven, Glorious Executioner|Falling Star|1.47
+Draven, Glorious Executioner|Gust|0.38
+Draven, Glorious Executioner|Kai'Sa, Survivor|3.55
+Draven, Glorious Executioner|Overzealous Fan|-1.68
+Draven, Glorious Executioner|Pyke, Returned|0.59
+Draven, Glorious Executioner|Rebuke|-0.13
+Draven, Glorious Executioner|Reckless Innovator|0.23
+Draven, Glorious Executioner|Sneaky Deckhand|2.49
+Draven, Glorious Executioner|Spinning Axe|-0.09
+Draven, Glorious Executioner|Switcheroo|-1.44
+Draven, Glorious Executioner|Vex, Apathetic|4.21
+Ekko, Boy Who Shattered Time|Antagonistic Apparatus|-1.50
+Ekko, Boy Who Shattered Time|Bilgewater Tracker|2.81
+Ekko, Boy Who Shattered Time|Blood Rush|2.26
+Ekko, Boy Who Shattered Time|Cloud Drake|-1.08
+Ekko, Boy Who Shattered Time|Falling Star|1.28
+Ekko, Boy Who Shattered Time|Forecaster|1.43
+Ekko, Boy Who Shattered Time|Incorrigible Construct|2.68
+Ekko, Boy Who Shattered Time|Inferna|1.84
+Ekko, Boy Who Shattered Time|Kai'Sa, Survivor|2.51
+Ekko, Boy Who Shattered Time|Noxus Hopeful|1.02
+Ekko, Boy Who Shattered Time|Plundering Poro|1.60
+Ekko, Boy Who Shattered Time|Pyke, Dockside Butcher|-0.46
+Ekko, Boy Who Shattered Time|Shock Blast|1.87
+Ekko, Boy Who Shattered Time|Stupefy|-0.63
+Ekko, Boy Who Shattered Time|The Empyrean|0.19
+Ekko, Boy Who Shattered Time|Thousand-Tailed Watcher|1.17
+Ekko, Boy Who Shattered Time|Time Warp|-0.50
+Ekko, Boy Who Shattered Time|Vayne, Hunter|-1.85
+Evelynn, Agony's Embrace|Bedeviling Stranger|0.67
+Evelynn, Agony's Embrace|Boots of Swiftness|-2.76
+Evelynn, Agony's Embrace|Edge of Night|-1.67
+Evelynn, Agony's Embrace|Ember Monk|-0.27
+Evelynn, Agony's Embrace|Ezreal, Prodigy|-0.08
+Evelynn, Agony's Embrace|Gust|-0.61
+Evelynn, Agony's Embrace|Gutter Guardian|1.94
+Evelynn, Agony's Embrace|Hold 'Em|-1.65
+Evelynn, Agony's Embrace|K'Sante, Courageous|1.26
+Evelynn, Agony's Embrace|Momentary Companion|0.70
+Evelynn, Agony's Embrace|Punch First|1.75
+Evelynn, Agony's Embrace|Pyke, Returned|1.15
+Evelynn, Agony's Embrace|Rampage|2.16
+Evelynn, Agony's Embrace|Rengar, Trophy Hunter|7.47
+Evelynn, Agony's Embrace|Star-Crossed|-3.65
+Evelynn, Agony's Embrace|Switcheroo|0.12
+Evelynn, Agony's Embrace|The Good Stuff|-3.56
+Evelynn, Agony's Embrace|Vex, Apathetic|4.74
+Ezreal, Prodigal Explorer|Bellows Breath|-4.99
+Ezreal, Prodigal Explorer|Bewitching Spirit|5.54
+Ezreal, Prodigal Explorer|Deadly Flourish|0.64
+Ezreal, Prodigal Explorer|Eclipse|1.13
+Ezreal, Prodigal Explorer|Fizz, Trickster|-1.44
+Ezreal, Prodigal Explorer|Gust|-0.61
+Ezreal, Prodigal Explorer|Hard Bargain|-0.99
+Ezreal, Prodigal Explorer|Pack of Wonders|-4.45
+Ezreal, Prodigal Explorer|Singularity|2.36
+Ezreal, Prodigal Explorer|Star-Crossed|-2.10
+Ezreal, Prodigal Explorer|Stupefy|-0.29
+Ezreal, Prodigal Explorer|The List|-1.74
+Ezreal, Prodigal Explorer|Thousand-Tailed Watcher|1.17
+Ezreal, Prodigal Explorer|Treasure Trove|-2.72
+Ezreal, Prodigal Explorer|Unchecked Power|2.02
+Ezreal, Prodigal Explorer|Vex, Apathetic|5.08
+Ezreal, Prodigal Explorer|Wages of Pain|-2.75
+Fiora, Grand Duelist|Divining Shells|-0.48
+Fiora, Grand Duelist|Elder Dragon|4.86
+Fiora, Grand Duelist|Kayle, Justified|3.02
+Fiora, Grand Duelist|Kinkou Initiate|1.47
+Fiora, Grand Duelist|Mordekaiser, Dominating|2.86
+Fiora, Grand Duelist|Pit Rookie|2.50
+Fiora, Grand Duelist|Poppy, Paragon|0.17
+Fiora, Grand Duelist|Portable Portal|-2.77
+Fiora, Grand Duelist|Punch First|1.19
+Fiora, Grand Duelist|Rampage|1.88
+Fiora, Grand Duelist|Rengar, Trophy Hunter|5.44
+Fiora, Grand Duelist|Rift Herald|-0.96
+Fiora, Grand Duelist|Riposte|1.70
+Fiora, Grand Duelist|Sacrifice|-1.11
+Fiora, Grand Duelist|Shepherd's Heirloom|-1.19
+Garen, Might of Demacia|Carrion Dredger|-0.23
+Garen, Might of Demacia|Concert Poster|3.35
+Garen, Might of Demacia|Decisive Strike|0.18
+Garen, Might of Demacia|Demacian Illuminators|0.31
+Garen, Might of Demacia|Faithful Manufactor|1.70
+Garen, Might of Demacia|For Demacia!|-1.38
+Garen, Might of Demacia|Heimerdinger, Academy Instructor|-1.47
+Garen, Might of Demacia|Here to Help|-2.01
+Garen, Might of Demacia|Lee Sin, Centered|0.71
+Garen, Might of Demacia|Noxian Drummer|4.55
+Garen, Might of Demacia|Noxian Emissary|-0.66
+Garen, Might of Demacia|Overt Operation|-0.26
+Garen, Might of Demacia|Peak Guardian|-0.94
+Garen, Might of Demacia|Portable Portal|-2.33
+Garen, Might of Demacia|Rally the Troops|-0.69
+Garen, Might of Demacia|Sett, Kingpin|1.23
+Garen, Might of Demacia|Shady Spectacles|-0.09
+Garen, Might of Demacia|Soraka, Wanderer|0.48
+Garen, Might of Demacia|Vanguard Armory|-3.76
+Garen, Might of Demacia|Vanguard Captain|0.10
+Irelia, Blade Dancer|Battle Preparations|-1.70
+Irelia, Blade Dancer|Boots of Swiftness|-1.31
+Irelia, Blade Dancer|Charm|-2.55
+Irelia, Blade Dancer|Defiant Dance|-0.02
+Irelia, Blade Dancer|Defy|-2.90
+Irelia, Blade Dancer|Discipline|1.33
+Irelia, Blade Dancer|Edge of Night|-1.12
+Irelia, Blade Dancer|Evelynn, Entrancing|1.29
+Irelia, Blade Dancer|Find Your Center|-0.63
+Irelia, Blade Dancer|Flash|-3.43
+Irelia, Blade Dancer|Guardian Angel|-3.16
+Irelia, Blade Dancer|Hunker Down|-2.71
+Irelia, Blade Dancer|Orianna, Exquisite|4.50
+Irelia, Blade Dancer|Ride The Wind|-3.64
+Irelia, Blade Dancer|Scuttle Crab|0.88
+Irelia, Blade Dancer|The Good Stuff|-5.05
+Irelia, Blade Dancer|Tideturner|1.24
+Irelia, Blade Dancer|Twilight Shroud|-4.69
+Irelia, Blade Dancer|Vex, Apathetic|6.76
+Ivern, Green Father|Affectionate Poro|1.57
+Ivern, Green Father|Astral Heron|1.19
+Ivern, Green Father|Back Off|-2.05
+Ivern, Green Father|Blitzcrank, Impassive|-0.09
+Ivern, Green Father|Daisy!|-1.06
+Ivern, Green Father|Defy|-2.82
+Ivern, Green Father|Discipline|1.13
+Ivern, Green Father|Emperor's Divide|-1.47
+Ivern, Green Father|Fallen Feline|-0.88
+Ivern, Green Father|Flurry of Feathers|-3.58
+Ivern, Green Father|Friendship|0.34
+Ivern, Green Father|Frisky Hunter|2.53
+Ivern, Green Father|Hidden Blade|-0.89
+Ivern, Green Father|Ivern, Nurturer|0.10
+Ivern, Green Father|Mutated Mouser|1.05
+Ivern, Green Father|Not So Fast|-1.95
+Ivern, Green Father|Raucous Anthem|-4.82
+Ivern, Green Father|Stalwart Poro|3.15
+Ivern, Green Father|Trusty Ramhound|3.97
+Ivern, Green Father|Vilemaw|4.87
+Jarvan IV, Exemplar of Demacia|B.F. Sword|-2.87
+Jarvan IV, Exemplar of Demacia|Call to Glory|-2.76
+Jarvan IV, Exemplar of Demacia|Concert Poster|2.50
+Jarvan IV, Exemplar of Demacia|Demacian Standard|-0.03
+Jarvan IV, Exemplar of Demacia|Kinkou Initiate|0.60
+Jarvan IV, Exemplar of Demacia|Pillaged Armory|1.73
+Jarvan IV, Exemplar of Demacia|Pit Rookie|2.01
+Jarvan IV, Exemplar of Demacia|Punch First|1.98
+Jarvan IV, Exemplar of Demacia|Qiyana, Victorious|-1.35
+Jarvan IV, Exemplar of Demacia|Rampage|0.98
+Jarvan IV, Exemplar of Demacia|Rengar, Trophy Hunter|6.43
+Jarvan IV, Exemplar of Demacia|Ruin Runner|-0.54
+Jarvan IV, Exemplar of Demacia|Sabotage|-5.87
+Jarvan IV, Exemplar of Demacia|Seal of Strength|0.09
+Jarvan IV, Exemplar of Demacia|Shepherd's Heirloom|-2.17
+Jarvan IV, Exemplar of Demacia|Skystrike Squadron|-0.75
+Jarvan IV, Exemplar of Demacia|Trifarian Captain|3.63
+Jarvan IV, Exemplar of Demacia|Unsung Hero|0.96
+Jarvan IV, Exemplar of Demacia|Vi, Peacekeeper|4.31
+Jax, Grandmaster At Arms|Akshan, Mischievous|1.92
+Jax, Grandmaster At Arms|Boneshiver|-1.25
+Jax, Grandmaster At Arms|Brutalizer|-3.40
+Jax, Grandmaster At Arms|Counter Strike|-2.36
+Jax, Grandmaster At Arms|Defy|-3.42
+Jax, Grandmaster At Arms|Discipline|1.33
+Jax, Grandmaster At Arms|First Mate|0.90
+Jax, Grandmaster At Arms|Guardian Angel|-2.63
+Jax, Grandmaster At Arms|Lonely Poro|2.52
+Jax, Grandmaster At Arms|Lucian, Merciless|1.61
+Jax, Grandmaster At Arms|Punch First|1.65
+Jax, Grandmaster At Arms|Rampage|1.72
+Jax, Grandmaster At Arms|Ruin Runner|-1.06
+Jax, Grandmaster At Arms|Sabotage|-5.26
+Jax, Grandmaster At Arms|Scuttle Crab|0.52
+Jayce, Defender of Tomorrow|Acceleration Gate|-1.48
+Jayce, Defender of Tomorrow|Catalyst of Aeons|-0.92
+Jayce, Defender of Tomorrow|Clairvoyance|-0.57
+Jayce, Defender of Tomorrow|Cloud Drake|-1.00
+Jayce, Defender of Tomorrow|Dredge Up|0.09
+Jayce, Defender of Tomorrow|Dune Drake|0.23
+Jayce, Defender of Tomorrow|Elder Dragon|6.09
+Jayce, Defender of Tomorrow|Energy Conduit|1.74
+Jayce, Defender of Tomorrow|Garbage Grabber|-0.29
+Jayce, Defender of Tomorrow|Gentle Gemdragon|0.15
+Jayce, Defender of Tomorrow|Herald of Scales|0.68
+Jayce, Defender of Tomorrow|Platewyrm Egg|-2.37
+Jayce, Defender of Tomorrow|Premonition|-0.14
+Jayce, Defender of Tomorrow|Retreat|-2.71
+Jayce, Defender of Tomorrow|Sabotage|-5.85
+Jayce, Defender of Tomorrow|Show of Strength|0.36
+Jayce, Defender of Tomorrow|Temporal Breach|-5.73
+Jayce, Defender of Tomorrow|The Empyrean|0.31
+Jhin, Virtuoso|Consult the Past|-3.78
+Jhin, Virtuoso|Curtain Call|2.07
+Jhin, Virtuoso|Deadly Flourish|1.17
+Jhin, Virtuoso|Falling Comet|-0.09
+Jhin, Virtuoso|Falling Star|0.92
+Jhin, Virtuoso|Ferrous Forerunner|2.41
+Jhin, Virtuoso|Forecaster|1.27
+Jhin, Virtuoso|Kai'Sa, Survivor|3.44
+Jhin, Virtuoso|Noxus Hopeful|0.51
+Jhin, Virtuoso|Orb of Regret|1.17
+Jhin, Virtuoso|Plundering Poro|2.51
+Jhin, Virtuoso|Progress Day|-0.79
+Jhin, Virtuoso|Rocket Barrage|-0.99
+Jhin, Virtuoso|Singularity|2.83
+Jhin, Virtuoso|Sprite Burst|-3.71
+Jhin, Virtuoso|Stupefy|-0.20
+Jhin, Virtuoso|Thousand-Tailed Watcher|-0.05
+Jhin, Virtuoso|Time Warp|-1.11
+Jhin, Virtuoso|Unchecked Power|2.74
+Jinx, Loose Cannon|Bedeviling Stranger|2.32
+Jinx, Loose Cannon|Edge of Night|-1.64
+Jinx, Loose Cannon|Ember Monk|-0.28
+Jinx, Loose Cannon|Falling Star|1.41
+Jinx, Loose Cannon|Iron Ballista|-2.21
+Jinx, Loose Cannon|Katarina, Reckless|-3.11
+Jinx, Loose Cannon|Momentary Companion|0.60
+Jinx, Loose Cannon|Monster Harpoon|-1.18
+Jinx, Loose Cannon|Noxus Hopeful|0.67
+Jinx, Loose Cannon|Punching Poro|0.99
+Jinx, Loose Cannon|Pyke, Dockside Butcher|-0.35
+Jinx, Loose Cannon|Pyke, Returned|-0.16
+Jinx, Loose Cannon|Seal of Rage|-2.83
+Jinx, Loose Cannon|Star-Crossed|-3.32
+Jinx, Loose Cannon|Switcheroo|-0.80
+Jinx, Loose Cannon|Traveling Merchant|1.92
+Jinx, Loose Cannon|Vex, Apathetic|4.35
+K'Sante, Pride of Nazumah|Akali, Silent|-0.52
+K'Sante, Pride of Nazumah|Back Off|-0.79
+K'Sante, Pride of Nazumah|Block|0.46
+K'Sante, Pride of Nazumah|Charm|-1.74
+K'Sante, Pride of Nazumah|Defy|-2.80
+K'Sante, Pride of Nazumah|Discipline|0.94
+K'Sante, Pride of Nazumah|First Mate|1.15
+K'Sante, Pride of Nazumah|Mutated Mouser|0.33
+K'Sante, Pride of Nazumah|Nazuman Ntofo|-0.58
+K'Sante, Pride of Nazumah|Ntofo Strikes|-0.04
+K'Sante, Pride of Nazumah|Pit Rookie|1.01
+K'Sante, Pride of Nazumah|Punch First|2.09
+K'Sante, Pride of Nazumah|Rengar, Trophy Hunter|6.21
+K'Sante, Pride of Nazumah|Ruin Runner|-0.63
+K'Sante, Pride of Nazumah|Scuttle Crab|1.28
+Kai'Sa, Daughter of the Void|Bellows Breath|-5.25
+Kai'Sa, Daughter of the Void|Bilgewater Tracker|2.61
+Kai'Sa, Daughter of the Void|Brittle Steel|-1.99
+Kai'Sa, Daughter of the Void|Falling Star|1.36
+Kai'Sa, Daughter of the Void|Ferrous Forerunner|2.28
+Kai'Sa, Daughter of the Void|Hextech Ray|-0.51
+Kai'Sa, Daughter of the Void|Lecturing Yordle|2.76
+Kai'Sa, Daughter of the Void|Noxus Hopeful|0.79
+Kai'Sa, Daughter of the Void|Perfect Execution|-6.03
+Kai'Sa, Daughter of the Void|Plundering Poro|2.17
+Kai'Sa, Daughter of the Void|Sky Splitter|0.15
+Kai'Sa, Daughter of the Void|Smoke Screen|0.62
+Kai'Sa, Daughter of the Void|Stupefy|0.73
+Kai'Sa, Daughter of the Void|Temporal Breach|-6.30
+Kai'Sa, Daughter of the Void|The Empyrean|1.13
+Kai'Sa, Daughter of the Void|Thousand-Tailed Watcher|0.77
+Kai'Sa, Daughter of the Void|Time Warp|-0.16
+Kennen, Heart of the Tempest|Baron Nashor|-0.37
+Kennen, Heart of the Tempest|Bedeviling Stranger|0.97
+Kennen, Heart of the Tempest|Carrion Dredger|-0.68
+Kennen, Heart of the Tempest|Edge of Night|-3.01
+Kennen, Heart of the Tempest|Gust|-0.40
+Kennen, Heart of the Tempest|Hunting Dog|5.53
+Kennen, Heart of the Tempest|Illaoi, Prophet of the Great Kraken|9.68
+Kennen, Heart of the Tempest|Lightning Rush|0.06
+Kennen, Heart of the Tempest|Rebuke|-0.63
+Kennen, Heart of the Tempest|Ride The Wind|-2.52
+Kennen, Heart of the Tempest|Soulgorger|-2.10
+Kennen, Heart of the Tempest|Switcheroo|-0.21
+Kennen, Heart of the Tempest|The Harrowing|-3.82
+Kennen, Heart of the Tempest|Tideturner|-0.42
+Kennen, Heart of the Tempest|Traveling Merchant|0.40
+Kennen, Heart of the Tempest|Up from the Deep|1.52
+Kennen, Heart of the Tempest|Vex, Apathetic|5.45
+Kha'Zix, Voidreaver|Evelynn, Entrancing|1.82
+Kha'Zix, Voidreaver|Fizz, Trickster|0.23
+Kha'Zix, Voidreaver|Gust|-0.29
+Kha'Zix, Voidreaver|Irresistible Faefolk|3.82
+Kha'Zix, Voidreaver|Onslaught|-3.02
+Kha'Zix, Voidreaver|Punch First|1.88
+Kha'Zix, Voidreaver|Pyke, Returned|-0.22
+Kha'Zix, Voidreaver|Rampage|1.61
+Kha'Zix, Voidreaver|Reckless Innovator|0.32
+Kha'Zix, Voidreaver|Rengar, Trophy Hunter|6.35
+Kha'Zix, Voidreaver|Ride The Wind|-3.78
+Kha'Zix, Voidreaver|Sabotage|-5.94
+Kha'Zix, Voidreaver|Shadow Order Disciple|-1.71
+Kha'Zix, Voidreaver|Star-Crossed|-3.06
+Kha'Zix, Voidreaver|Switcheroo|-0.98
+Kha'Zix, Voidreaver|The Good Stuff|-3.82
+Kha'Zix, Voidreaver|Traveling Merchant|0.92
+Kha'Zix, Voidreaver|Up from the Deep|1.98
+Kha'Zix, Voidreaver|Vex, Apathetic|5.41
+Kha'Zix, Voidreaver|Void Assault|2.05
+Kha'Zix, Voidreaver|Zed, Without a Sound|2.36
+LeBlanc, Deceiver|B.F. Sword|-2.51
+LeBlanc, Deceiver|Black Rose Dignitary|1.59
+LeBlanc, Deceiver|Chakram Dancer|-0.05
+LeBlanc, Deceiver|Cull the Weak|-0.92
+LeBlanc, Deceiver|Deathgrip|-1.97
+LeBlanc, Deceiver|Glasc Mixologist|5.86
+LeBlanc, Deceiver|Hidden Blade|-0.75
+LeBlanc, Deceiver|Honest Broker|0.07
+LeBlanc, Deceiver|Karthus, Eternal|-0.43
+LeBlanc, Deceiver|Kennen, Keeper of Balance|-0.33
+LeBlanc, Deceiver|Ki Barrier|-0.73
+LeBlanc, Deceiver|Mirror Image|-2.44
+LeBlanc, Deceiver|Ruined Rex|2.97
+LeBlanc, Deceiver|Sacrifice|-0.28
+LeBlanc, Deceiver|Soaring Scout|2.47
+LeBlanc, Deceiver|Sprite Fountain|-1.16
+LeBlanc, Deceiver|Thousand-Tailed Watcher|-0.38
+LeBlanc, Deceiver|Vi, Peacekeeper|2.42
+LeBlanc, Deceiver|Watchful Sentry|1.65
+Lee Sin, Blind Monk|Battle Preparations|-1.85
+Lee Sin, Blind Monk|Defy|-1.67
+Lee Sin, Blind Monk|Discipline|0.83
+Lee Sin, Blind Monk|En Garde|0.37
+Lee Sin, Blind Monk|First Mate|0.60
+Lee Sin, Blind Monk|Heartening Soul|-0.52
+Lee Sin, Blind Monk|Hush|-1.20
+Lee Sin, Blind Monk|Irelia, Fervent|3.23
+Lee Sin, Blind Monk|Iridescent Avian|0.31
+Lee Sin, Blind Monk|Lonely Poro|2.89
+Lee Sin, Blind Monk|Mistfall|-3.28
+Lee Sin, Blind Monk|Not So Fast|-1.90
+Lee Sin, Blind Monk|Pit Rookie|1.91
+Lee Sin, Blind Monk|Portable Portal|-1.97
+Lee Sin, Blind Monk|Punch First|2.38
+Lee Sin, Blind Monk|Scuttle Crab|0.52
+Lee Sin, Blind Monk|Sett, Brawler|-0.78
+Lee Sin, Blind Monk|Wallop|-3.83
+Leona, Radiant Dawn|Affectionate Poro|1.22
+Leona, Radiant Dawn|Back Off|-0.44
+Leona, Radiant Dawn|Defy|-3.05
+Leona, Radiant Dawn|Discipline|0.40
+Leona, Radiant Dawn|Emperor's Divide|-0.62
+Leona, Radiant Dawn|Fiora, Victorious|-0.53
+Leona, Radiant Dawn|Honest Broker|1.00
+Leona, Radiant Dawn|Honeyfruit|-0.39
+Leona, Radiant Dawn|Kennen, Keeper of Balance|-1.46
+Leona, Radiant Dawn|Ki Burst|1.43
+Leona, Radiant Dawn|Leona, Determined|-0.28
+Leona, Radiant Dawn|Monch|1.18
+Leona, Radiant Dawn|Mournful Witness|0.98
+Leona, Radiant Dawn|Nami, Headstrong|2.78
+Leona, Radiant Dawn|Scuttle Crab|1.26
+Leona, Radiant Dawn|Tactical Retreat|0.08
+Leona, Radiant Dawn|Thwonk!|-1.02
+Leona, Radiant Dawn|Vex, Mocking|-1.01
+Leona, Radiant Dawn|Vi, Peacekeeper|3.87
+Leona, Radiant Dawn|Zenith Blade|-0.41
+Lillia, Bashful Bloom|Battle Preparations|-2.57
+Lillia, Bashful Bloom|Charm|-2.04
+Lillia, Bashful Bloom|Consult the Past|-3.44
+Lillia, Bashful Bloom|Defy|-1.96
+Lillia, Bashful Bloom|Discipline|1.42
+Lillia, Bashful Bloom|Frigid Jewel|1.34
+Lillia, Bashful Bloom|Heart of Dark Ice|-3.94
+Lillia, Bashful Bloom|Hunker Down|-2.69
+Lillia, Bashful Bloom|Irelia, Fervent|3.96
+Lillia, Bashful Bloom|Life from Stone|0.29
+Lillia, Bashful Bloom|Lilting Lullaby|-1.47
+Lillia, Bashful Bloom|Ravenbloom Student|5.41
+Lillia, Bashful Bloom|Scuttle Crab|1.61
+Lillia, Bashful Bloom|Smoke and Mirrors|0.03
+Lillia, Bashful Bloom|Sprite Fountain|-2.37
+Lillia, Bashful Bloom|Stupefy|-0.23
+Lillia, Bashful Bloom|Twilight Shroud|-5.63
+Lucian, Purifier|Blighted Battleaxe|-4.52
+Lucian, Purifier|Doran's Blade|-4.08
+Lucian, Purifier|Falling Star|1.74
+Lucian, Purifier|Ferrous Forerunner|3.40
+Lucian, Purifier|First Mate|0.27
+Lucian, Purifier|Irresistible Faefolk|3.72
+Lucian, Purifier|Kai'Sa, Survivor|4.42
+Lucian, Purifier|Kinkou Initiate|0.89
+Lucian, Purifier|Long Sword|-0.85
+Lucian, Purifier|Lucian, Merciless|0.11
+Lucian, Purifier|Noxus Hopeful|0.22
+Lucian, Purifier|Pit Rookie|1.78
+Lucian, Purifier|Punch First|2.50
+Lucian, Purifier|Relentless Pursuit|-0.98
+Lucian, Purifier|Sabotage|-6.11
+Lux, Lady of Luminosity|Bellows Breath|-5.50
+Lux, Lady of Luminosity|Cull the Weak|0.31
+Lux, Lady of Luminosity|Drag Under|-1.44
+Lux, Lady of Luminosity|Falling Comet|1.11
+Lux, Lady of Luminosity|Imperial Decree|-3.85
+Lux, Lady of Luminosity|Mordekaiser, Dominating|2.01
+Lux, Lady of Luminosity|Seal of Unity|-0.82
+Lux, Lady of Luminosity|Sprite Burst|-4.34
+Lux, Lady of Luminosity|Stupefy|-0.44
+Lux, Lady of Luminosity|Temporal Breach|-5.56
+Lux, Lady of Luminosity|The Empyrean|0.41
+Lux, Lady of Luminosity|The Ruination|3.26
+Lux, Lady of Luminosity|Vanguard Armory|-2.88
+Lux, Lady of Luminosity|Wages of Pain|-1.80
+Master Yi, Wuju Bladesman|Alpha Strike|0.40
+Master Yi, Wuju Bladesman|Charm|0.06
+Master Yi, Wuju Bladesman|Defy|-1.18
+Master Yi, Wuju Bladesman|Discipline|2.10
+Master Yi, Wuju Bladesman|Elnuk Herd|-2.99
+Master Yi, Wuju Bladesman|En Garde|0.25
+Master Yi, Wuju Bladesman|First Mate|1.73
+Master Yi, Wuju Bladesman|Lonely Poro|2.13
+Master Yi, Wuju Bladesman|Not So Fast|-2.25
+Master Yi, Wuju Bladesman|Onslaught|-3.56
+Master Yi, Wuju Bladesman|Pit Rookie|0.99
+Master Yi, Wuju Bladesman|Punch First|1.60
+Master Yi, Wuju Bladesman|Rampage|2.27
+Master Yi, Wuju Bladesman|Rengar, Trophy Hunter|6.40
+Master Yi, Wuju Bladesman|Ruin Runner|-1.24
+Master Yi, Wuju Bladesman|Scuttle Crab|0.22
+Master Yi, Wuju Bladesman|Sterak's Gage|2.29
+Master Yi, Wuju Master|Alpha Strike|0.34
+Master Yi, Wuju Master|Back Off|-1.34
+Master Yi, Wuju Master|Concentrate|-3.06
+Master Yi, Wuju Master|Defy|-2.37
+Master Yi, Wuju Master|Discipline|0.69
+Master Yi, Wuju Master|Elnuk Herd|-1.00
+Master Yi, Wuju Master|First Mate|-0.22
+Master Yi, Wuju Master|Gemhand Hunter|2.37
+Master Yi, Wuju Master|Grim Resolve|0.99
+Master Yi, Wuju Master|Master Yi, Tempered|1.13
+Master Yi, Wuju Master|Master Yi, Unstoppable|-0.65
+Master Yi, Wuju Master|Not So Fast|-1.98
+Master Yi, Wuju Master|Punch First|1.37
+Master Yi, Wuju Master|Rampage|1.85
+Master Yi, Wuju Master|Sabotage|-6.08
+Master Yi, Wuju Master|Scuttle Crab|0.49
+Master Yi, Wuju Master|Voracious Gromp|5.17
+Master Yi, Wuju Master|Wuju Apprentice|0.72
+Mel, Soul's Reflection|Applied Researchers|-2.74
+Mel, Soul's Reflection|Bellows Breath|-5.22
+Mel, Soul's Reflection|Consult the Past|-3.96
+Mel, Soul's Reflection|Dredge Up|0.41
+Mel, Soul's Reflection|Gust|0.08
+Mel, Soul's Reflection|Lecturing Yordle|2.25
+Mel, Soul's Reflection|Ravenbloom Student|3.10
+Mel, Soul's Reflection|Rebuttal|-1.23
+Mel, Soul's Reflection|Shock Blast|1.20
+Mel, Soul's Reflection|Singularity|2.35
+Mel, Soul's Reflection|Smoke Screen|1.08
+Mel, Soul's Reflection|Star-Crossed|-2.40
+Mel, Soul's Reflection|Stupefy|0.35
+Mel, Soul's Reflection|Switcheroo|-1.01
+Mel, Soul's Reflection|Thousand-Tailed Watcher|0.76
+Mel, Soul's Reflection|Time Warp|-0.61
+Mel, Soul's Reflection|Traveling Merchant|1.90
+Mel, Soul's Reflection|Up from the Deep|2.65
+Mel, Soul's Reflection|Vex, Apathetic|3.60
+Miss Fortune, Bounty Hunter|An Offer You Can't Refuse|-2.01
+Miss Fortune, Bounty Hunter|Bullet Time|-2.08
+Miss Fortune, Bounty Hunter|Flurry of Blades|1.42
+Miss Fortune, Bounty Hunter|Grim Resolve|0.56
+Miss Fortune, Bounty Hunter|Last Rites|-1.26
+Miss Fortune, Bounty Hunter|Lucian, Merciless|1.22
+Miss Fortune, Bounty Hunter|Rengar, Trophy Hunter|6.62
+Miss Fortune, Bounty Hunter|Satchel Charge|-0.58
+Miss Fortune, Bounty Hunter|Siren's Song|0.63
+Miss Fortune, Bounty Hunter|Staunch Survivor|0.26
+Miss Fortune, Bounty Hunter|Traveling Merchant|1.21
+Miss Fortune, Bounty Hunter|Treasure Hunter|0.38
+Miss Fortune, Bounty Hunter|Trinity Force|-0.73
+Miss Fortune, Bounty Hunter|Vex, Apathetic|3.85
+Miss Fortune, Bounty Hunter|Warwick, Hunter|1.38
+Miss Fortune, Bounty Hunter|Ziggs, Explosive|0.26
+Mordekaiser, Iron Revenant|Blighted Battleaxe|-6.19
+Mordekaiser, Iron Revenant|Carrion Dredger|0.81
+Mordekaiser, Iron Revenant|Deathgrip|-3.13
+Mordekaiser, Iron Revenant|Ferrous Forerunner|2.48
+Mordekaiser, Iron Revenant|Gem Jammer|0.76
+Mordekaiser, Iron Revenant|Harnessed Dragon|3.50
+Mordekaiser, Iron Revenant|Hidden Blade|-0.49
+Mordekaiser, Iron Revenant|Honest Broker|1.56
+Mordekaiser, Iron Revenant|Jhin, Murderous Artist|1.95
+Mordekaiser, Iron Revenant|Kai'Sa, Survivor|5.03
+Mordekaiser, Iron Revenant|Kennen, Keeper of Balance|-0.72
+Mordekaiser, Iron Revenant|Long Sword|-1.21
+Mordekaiser, Iron Revenant|Perfect Execution|-5.23
+Mordekaiser, Iron Revenant|Pyke, Dockside Butcher|-0.86
+Mordekaiser, Iron Revenant|Realm of Death|1.74
+Mordekaiser, Iron Revenant|Rengar, Unseen|-1.00
+Mordekaiser, Iron Revenant|Salvage|-2.03
+Mordekaiser, Iron Revenant|Shen, Kinkou|-1.82
+Mordekaiser, Iron Revenant|Vi, Peacekeeper|5.20
+Nasus, Curator of the Sands|Back Off|-2.58
+Nasus, Curator of the Sands|Bellows Breath|-6.63
+Nasus, Curator of the Sands|Charm|-2.28
+Nasus, Curator of the Sands|Consult the Past|-2.99
+Nasus, Curator of the Sands|Defy|-3.25
+Nasus, Curator of the Sands|Discipline|-0.29
+Nasus, Curator of the Sands|En Garde|1.17
+Nasus, Curator of the Sands|Find Your Center|4.33
+Nasus, Curator of the Sands|Life from Stone|1.37
+Nasus, Curator of the Sands|Lonely Poro|4.49
+Nasus, Curator of the Sands|Ravenbloom Student|5.59
+Nasus, Curator of the Sands|Scuttle Crab|0.94
+Nasus, Curator of the Sands|Stupefy|-0.84
+Nasus, Curator of the Sands|Tasty Faefolk|-0.56
+Nasus, Curator of the Sands|Temporal Breach|-6.87
+Nasus, Curator of the Sands|The Empyrean|-0.59
+Nasus, Curator of the Sands|Thousand-Tailed Watcher|0.49
+Nasus, Curator of the Sands|Time Warp|-0.71
+Nasus, Curator of the Sands|Twilight Shroud|-4.86
+Orianna, Lady of Clockwork|Back Off|-0.90
+Orianna, Lady of Clockwork|Battle Preparations|-2.32
+Orianna, Lady of Clockwork|Bellows Breath|-6.56
+Orianna, Lady of Clockwork|Brutalizer|-3.09
+Orianna, Lady of Clockwork|Charm|-2.70
+Orianna, Lady of Clockwork|Cloth Armor|1.64
+Orianna, Lady of Clockwork|Consult the Past|-4.24
+Orianna, Lady of Clockwork|Defy|-2.53
+Orianna, Lady of Clockwork|Discipline|0.37
+Orianna, Lady of Clockwork|Frigid Jewel|2.70
+Orianna, Lady of Clockwork|Irelia, Fervent|2.94
+Orianna, Lady of Clockwork|Not So Fast|-1.55
+Orianna, Lady of Clockwork|Ravenbloom Student|2.61
+Orianna, Lady of Clockwork|Stupefy|0.15
+Orianna, Lady of Clockwork|The Ball|3.93
+Orianna, Lady of Clockwork|Thousand-Tailed Watcher|0.49
+Ornn, Fire Below the Mountain|Aspiring Engineer|-3.09
+Ornn, Fire Below the Mountain|Brutalizer|-4.80
+Ornn, Fire Below the Mountain|Charm|-0.96
+Ornn, Fire Below the Mountain|Clockwork Keeper|-2.00
+Ornn, Fire Below the Mountain|Cloth Armor|1.18
+Ornn, Fire Below the Mountain|Defy|-2.35
+Ornn, Fire Below the Mountain|Guardian Angel|-3.74
+Ornn, Fire Below the Mountain|Mask of Foresight|-2.27
+Ornn, Fire Below the Mountain|Patched Porobot|0.01
+Ornn, Fire Below the Mountain|Pit Crew|3.22
+Ornn, Fire Below the Mountain|Poro Snax|-3.47
+Ornn, Fire Below the Mountain|Scuttle Crab|0.86
+Ornn, Fire Below the Mountain|Seal of Focus|-0.51
+Ornn, Fire Below the Mountain|Sprite Fountain|0.22
+Ornn, Fire Below the Mountain|Sterak's Gage|3.43
+Ornn, Fire Below the Mountain|Twilight Shroud|-4.29
+Poppy, Keeper of the Hammer|Demacian Diplomat|2.18
+Poppy, Keeper of the Hammer|Elnuk Herd|-1.23
+Poppy, Keeper of the Hammer|Enthralling Protector|2.09
+Poppy, Keeper of the Hammer|Fiora, Victorious|-0.02
+Poppy, Keeper of the Hammer|First Mate|0.46
+Poppy, Keeper of the Hammer|Gemhand Hunter|1.68
+Poppy, Keeper of the Hammer|Hidden Blade|-0.09
+Poppy, Keeper of the Hammer|Hunter's Machete|-3.47
+Poppy, Keeper of the Hammer|Kayle, Justified|2.86
+Poppy, Keeper of the Hammer|Keeper's Verdict|-0.64
+Poppy, Keeper of the Hammer|Kennen, Keeper of Balance|-0.90
+Poppy, Keeper of the Hammer|Kinkou Initiate|0.73
+Poppy, Keeper of the Hammer|Master Yi, Tempered|0.58
+Poppy, Keeper of the Hammer|Punch First|2.14
+Poppy, Keeper of the Hammer|Rampage|1.47
+Poppy, Keeper of the Hammer|Rengar, Trophy Hunter|6.76
+Poppy, Keeper of the Hammer|Repulse|-0.74
+Poppy, Keeper of the Hammer|Salvage|-2.33
+Poppy, Keeper of the Hammer|Shen, Kinkou|-2.01
+Poppy, Keeper of the Hammer|Shepherd's Heirloom|-1.89
+Poppy, Keeper of the Hammer|Trifarian Captain|2.19
+Poppy, Keeper of the Hammer|Vi, Peacekeeper|4.66
+Pyke, Bloodharbor Ripper|Amateur Demolitionist|-0.48
+Pyke, Bloodharbor Ripper|Bewitching Spirit|5.31
+Pyke, Bloodharbor Ripper|Bilgewater Tracker|2.72
+Pyke, Bloodharbor Ripper|Downwell|-2.12
+Pyke, Bloodharbor Ripper|Ezreal, Prodigy|1.00
+Pyke, Bloodharbor Ripper|Falling Star|2.09
+Pyke, Bloodharbor Ripper|Fizz, Trickster|-1.07
+Pyke, Bloodharbor Ripper|Gust|-0.73
+Pyke, Bloodharbor Ripper|Lingering Animus|0.53
+Pyke, Bloodharbor Ripper|Lost to the Sands|-1.70
+Pyke, Bloodharbor Ripper|Mindsplitter|1.84
+Pyke, Bloodharbor Ripper|Pack of Wonders|-4.47
+Pyke, Bloodharbor Ripper|Perfect Execution|-5.19
+Pyke, Bloodharbor Ripper|Shimmering Swimmer|1.62
+Pyke, Bloodharbor Ripper|Star-Crossed|-2.52
+Pyke, Bloodharbor Ripper|The List|-2.54
+Pyke, Bloodharbor Ripper|Treasure Trove|-2.71
+Pyke, Bloodharbor Ripper|Vex, Apathetic|4.98
+Pyke, Bloodharbor Ripper|Void Seeker|1.62
+Rek'sai, Void Burrower|Bilgewater Tracker|2.87
+Rek'sai, Void Burrower|Blood Rush|2.30
+Rek'sai, Void Burrower|Carrion Dredger|-0.62
+Rek'sai, Void Burrower|Cleave|-1.08
+Rek'sai, Void Burrower|Concert Poster|2.88
+Rek'sai, Void Burrower|Cull the Weak|0.48
+Rek'sai, Void Burrower|Faithful Manufactor|1.63
+Rek'sai, Void Burrower|Falling Star|0.97
+Rek'sai, Void Burrower|Ferrous Forerunner|2.66
+Rek'sai, Void Burrower|Hidden Blade|-0.77
+Rek'sai, Void Burrower|Hunting Dog|3.08
+Rek'sai, Void Burrower|Imperial Decree|-3.30
+Rek'sai, Void Burrower|Inferna|2.39
+Rek'sai, Void Burrower|Lingering Animus|0.53
+Rek'sai, Void Burrower|Mischievous Marai|0.38
+Rek'sai, Void Burrower|Noxus Hopeful|0.45
+Rek'sai, Void Burrower|Salvage|-2.24
+Rek'sai, Void Burrower|Undertitan|0.28
+Renata Glasc, Chem-Baroness|Cloth Armor|0.77
+Renata Glasc, Chem-Baroness|Escaped Grayback|-0.39
+Renata Glasc, Chem-Baroness|Hidden Blade|-1.21
+Renata Glasc, Chem-Baroness|Honest Broker|2.24
+Renata Glasc, Chem-Baroness|Hostile Takeover|-1.54
+Renata Glasc, Chem-Baroness|Kennen, Keeper of Balance|-0.58
+Renata Glasc, Chem-Baroness|Ki Barrier|-1.37
+Renata Glasc, Chem-Baroness|Patched Porobot|0.69
+Renata Glasc, Chem-Baroness|Pit Crew|2.80
+Renata Glasc, Chem-Baroness|Plundering Poro|2.31
+Renata Glasc, Chem-Baroness|Shen, Kinkou|-1.77
+Renata Glasc, Chem-Baroness|Singularity|2.73
+Renata Glasc, Chem-Baroness|Sprite Burst|-4.05
+Renata Glasc, Chem-Baroness|Sprite Fountain|-0.89
+Renata Glasc, Chem-Baroness|Stupefy|-0.37
+Renata Glasc, Chem-Baroness|Thousand-Tailed Watcher|0.13
+Renata Glasc, Chem-Baroness|Time Warp|-0.69
+Renata Glasc, Chem-Baroness|Vi, Peacekeeper|4.11
+Renata Glasc, Chem-Baroness|Wages of Pain|-1.60
+Renekton, Butcher of the Sands|Cleave|-1.05
+Renekton, Butcher of the Sands|Falling Star|1.32
+Renekton, Butcher of the Sands|Ferrous Forerunner|2.35
+Renekton, Butcher of the Sands|First Mate|0.61
+Renekton, Butcher of the Sands|Graves, Blasting Through|0.50
+Renekton, Butcher of the Sands|Inferna|1.79
+Renekton, Butcher of the Sands|Irresistible Faefolk|4.57
+Renekton, Butcher of the Sands|Kai'Sa, Survivor|4.20
+Renekton, Butcher of the Sands|Kinkou Initiate|0.22
+Renekton, Butcher of the Sands|Nidalee, Cat Form|2.55
+Renekton, Butcher of the Sands|Noxus Hopeful|-0.60
+Renekton, Butcher of the Sands|Onslaught|-2.50
+Renekton, Butcher of the Sands|Pit Rookie|2.27
+Renekton, Butcher of the Sands|Punch First|1.46
+Renekton, Butcher of the Sands|Rampage|2.14
+Renekton, Butcher of the Sands|Rengar, Trophy Hunter|6.22
+Renekton, Butcher of the Sands|Sabotage|-5.48
+Renekton, Butcher of the Sands|Tools of Empire|-1.98
+Rengar, Pridestalker|Darius, Trifarian|-2.92
+Rengar, Pridestalker|Elnuk Herd|-0.92
+Rengar, Pridestalker|Ferrous Forerunner|3.38
+Rengar, Pridestalker|First Mate|-0.32
+Rengar, Pridestalker|Gem Jammer|2.89
+Rengar, Pridestalker|Grim Apothecary|-0.82
+Rengar, Pridestalker|Inferna|1.95
+Rengar, Pridestalker|Irresistible Faefolk|3.94
+Rengar, Pridestalker|Kai'Sa, Survivor|3.47
+Rengar, Pridestalker|Kinkou Initiate|-0.07
+Rengar, Pridestalker|Nidalee, Cat Form|3.17
+Rengar, Pridestalker|Noxus Hopeful|0.70
+Rengar, Pridestalker|Pit Rookie|2.24
+Rengar, Pridestalker|Punch First|0.96
+Rengar, Pridestalker|Rampage|3.45
+Rengar, Pridestalker|Sabotage|-5.90
+Rengar, Pridestalker|Thrill of the Hunt|-2.76
+Riven, The Exile|An Offer You Can't Refuse|-2.55
+Riven, The Exile|Astral Heron|1.52
+Riven, The Exile|Baron Nashor|-0.54
+Riven, The Exile|Bedeviling Stranger|2.10
+Riven, The Exile|Blade of the Exile|-1.91
+Riven, The Exile|Blitzcrank, Impassive|0.35
+Riven, The Exile|Defy|-2.74
+Riven, The Exile|Discipline|1.16
+Riven, The Exile|Gust|-0.60
+Riven, The Exile|Irelia, Fervent|2.51
+Riven, The Exile|Not So Fast|-2.41
+Riven, The Exile|Rebuke|-0.18
+Riven, The Exile|Reckless Innovator|0.60
+Riven, The Exile|Switcheroo|-1.03
+Riven, The Exile|The Good Stuff|-5.51
+Riven, The Exile|Tideturner|1.24
+Riven, The Exile|Traveling Merchant|2.05
+Riven, The Exile|Twilight Shroud|-4.66
+Riven, The Exile|Vex, Apathetic|5.87
+Rumble, Mechanized Menace|Bubble Bot|0.03
+Rumble, Mechanized Menace|Clanging Sentry|1.03
+Rumble, Mechanized Menace|Eclipse|1.16
+Rumble, Mechanized Menace|Falling Star|1.70
+Rumble, Mechanized Menace|Ferrous Forerunner|3.02
+Rumble, Mechanized Menace|Forecaster|0.24
+Rumble, Mechanized Menace|Gem Jammer|3.33
+Rumble, Mechanized Menace|Get Excited!|-0.91
+Rumble, Mechanized Menace|Incorrigible Construct|1.82
+Rumble, Mechanized Menace|Noxus Hopeful|0.22
+Rumble, Mechanized Menace|Rocket Barrage|-1.41
+Rumble, Mechanized Menace|Rumble, Hotheaded|-0.26
+Rumble, Mechanized Menace|Rumble, Scrapper|-1.06
+Rumble, Mechanized Menace|Singularity|2.80
+Rumble, Mechanized Menace|Stupefy|-0.12
+Rumble, Mechanized Menace|Temporal Breach|-5.58
+Rumble, Mechanized Menace|Thousand-Tailed Watcher|-0.18
+Rumble, Mechanized Menace|Void Seeker|2.45
+Seraphine, Starry-Eyed Songstress|Bellows Breath|-5.56
+Seraphine, Starry-Eyed Songstress|Concert Poster|2.88
+Seraphine, Starry-Eyed Songstress|Deadly Flourish|-0.00
+Seraphine, Starry-Eyed Songstress|Encore|0.91
+Seraphine, Starry-Eyed Songstress|Faithful Manufactor|1.68
+Seraphine, Starry-Eyed Songstress|Forge of the Future|-0.80
+Seraphine, Starry-Eyed Songstress|Imperial Decree|-4.64
+Seraphine, Starry-Eyed Songstress|Jayce, Man of Progress|0.62
+Seraphine, Starry-Eyed Songstress|Plundering Poro|2.36
+Seraphine, Starry-Eyed Songstress|Raucous Anthem|-4.35
+Seraphine, Starry-Eyed Songstress|Rousing Display|1.51
+Seraphine, Starry-Eyed Songstress|Shadow's Call|-0.98
+Seraphine, Starry-Eyed Songstress|Sprite Burst|-3.77
+Seraphine, Starry-Eyed Songstress|Stupefy|-0.27
+Seraphine, Starry-Eyed Songstress|The Empyrean|1.24
+Seraphine, Starry-Eyed Songstress|Thousand-Tailed Watcher|0.70
+Seraphine, Starry-Eyed Songstress|Time Warp|-0.82
+Seraphine, Starry-Eyed Songstress|Unchecked Power|1.83
+Seraphine, Starry-Eyed Songstress|Vanguard Armory|-3.00
+Sett, The Boss|Call to Glory|-3.11
+Sett, The Boss|Fiora, Victorious|0.34
+Sett, The Boss|First Mate|0.19
+Sett, The Boss|Irresistible Faefolk|4.13
+Sett, The Boss|Kayle, Justified|2.51
+Sett, The Boss|Kinkou Initiate|1.06
+Sett, The Boss|Nidalee, Cat Form|1.67
+Sett, The Boss|Pillaged Armory|0.79
+Sett, The Boss|Pit Rookie|1.85
+Sett, The Boss|Punch First|1.78
+Sett, The Boss|Rampage|1.49
+Sett, The Boss|Rengar, Trophy Hunter|6.24
+Sett, The Boss|Ruin Runner|-0.39
+Sett, The Boss|Showstopper|0.38
+Sett, The Boss|Trifarian Captain|2.78
+Sett, The Boss|Vi, Peacekeeper|4.81
+Shen, Eye of Twilight|Back Off|-0.39
+Shen, Eye of Twilight|Block|0.40
+Shen, Eye of Twilight|Charm|-1.94
+Shen, Eye of Twilight|Defy|-2.88
+Shen, Eye of Twilight|Disciple of Shen|0.07
+Shen, Eye of Twilight|Discipline|0.80
+Shen, Eye of Twilight|Emperor's Divide|-1.27
+Shen, Eye of Twilight|Fiora, Victorious|0.08
+Shen, Eye of Twilight|Hidden Blade|-0.55
+Shen, Eye of Twilight|Kayle, Justified|2.27
+Shen, Eye of Twilight|Kennen, Keeper of Balance|-1.52
+Shen, Eye of Twilight|Not So Fast|-1.85
+Shen, Eye of Twilight|Scuttle Crab|1.53
+Shen, Eye of Twilight|Shadow Dash|-1.54
+Shen, Eye of Twilight|Shepherd's Heirloom|-2.07
+Shen, Eye of Twilight|Trifarian Captain|2.60
+Shen, Eye of Twilight|Twilight Shroud|-5.05
+Shen, Eye of Twilight|Vi, Peacekeeper|4.84
+Sivir, Battle Mistress|Cull|0.09
+Sivir, Battle Mistress|Ezreal, Prodigy|0.59
+Sivir, Battle Mistress|Fizz, Trickster|-0.81
+Sivir, Battle Mistress|Gust Monk|-0.07
+Sivir, Battle Mistress|Kennen, Storm of Shuriken|-2.90
+Sivir, Battle Mistress|Kharox|-0.88
+Sivir, Battle Mistress|Pack of Wonders|-3.63
+Sivir, Battle Mistress|Punch First|2.18
+Sivir, Battle Mistress|Rampage|2.16
+Sivir, Battle Mistress|Ride The Wind|-4.09
+Sivir, Battle Mistress|Sabotage|-5.83
+Sivir, Battle Mistress|Star-Crossed|-2.69
+Sivir, Battle Mistress|Switcheroo|-0.67
+Sivir, Battle Mistress|Tail-Cloaked Matriarch|2.38
+Sivir, Battle Mistress|Tornado Warrior|0.38
+Sivir, Battle Mistress|Traveling Merchant|1.66
+Sivir, Battle Mistress|Treasure Trove|-2.49
+Teemo, Swift Scout|Consult the Past|-3.91
+Teemo, Swift Scout|Downwell|-2.03
+Teemo, Swift Scout|Ezreal, Prodigy|0.54
+Teemo, Swift Scout|Fizz, Trickster|-0.86
+Teemo, Swift Scout|Garbage Grabber|-0.91
+Teemo, Swift Scout|Gust|-0.32
+Teemo, Swift Scout|Invert Timelines|1.06
+Teemo, Swift Scout|Kai'Sa, Evolutionary|1.56
+Teemo, Swift Scout|Kennen, Storm of Shuriken|-1.86
+Teemo, Swift Scout|Last Rites|-2.24
+Teemo, Swift Scout|Pack of Wonders|-4.08
+Teemo, Swift Scout|Tail-Cloaked Matriarch|3.43
+Teemo, Swift Scout|Temporal Breach|-5.73
+Teemo, Swift Scout|Temporal Portal|-1.67
+Teemo, Swift Scout|The Harrowing|-3.80
+Teemo, Swift Scout|Watchful Sentry|1.05
+Vex, Gloomist|Abandon|-1.17
+Vex, Gloomist|Astral Heron|2.16
+Vex, Gloomist|Back Off|-1.57
+Vex, Gloomist|Bedeviling Stranger|1.13
+Vex, Gloomist|Boots of Swiftness|-0.35
+Vex, Gloomist|Charm|-2.42
+Vex, Gloomist|Defy|-3.80
+Vex, Gloomist|Discipline|0.46
+Vex, Gloomist|Evelynn, Entrancing|2.77
+Vex, Gloomist|Guardian Angel|-3.39
+Vex, Gloomist|Gust|0.17
+Vex, Gloomist|Irelia, Fervent|1.88
+Vex, Gloomist|Pyke, Returned|-0.46
+Vex, Gloomist|Rebuke|-0.12
+Vex, Gloomist|Sneaky Deckhand|2.51
+Vex, Gloomist|Steel Paws|2.16
+Vex, Gloomist|Switcheroo|-0.42
+Vex, Gloomist|The Good Stuff|-3.53
+Vex, Gloomist|Tideturner|0.47
+Vex, Gloomist|Tornado Warrior|0.78
+Vi, Piltover Enforcer|Bilgewater Tracker|3.01
+Vi, Piltover Enforcer|Cleave|-1.25
+Vi, Piltover Enforcer|Deathgrip|-2.17
+Vi, Piltover Enforcer|Falling Star|1.44
+Vi, Piltover Enforcer|Gem Jammer|2.61
+Vi, Piltover Enforcer|Hextech Gauntlets|-0.54
+Vi, Piltover Enforcer|Hidden Blade|-0.99
+Vi, Piltover Enforcer|Honest Broker|1.34
+Vi, Piltover Enforcer|Jhin, Murderous Artist|2.81
+Vi, Piltover Enforcer|Kai'Sa, Survivor|3.80
+Vi, Piltover Enforcer|Kennen, Keeper of Balance|-1.15
+Vi, Piltover Enforcer|Ki Barrier|-1.49
+Vi, Piltover Enforcer|Long Sword|-1.91
+Vi, Piltover Enforcer|Lost to the Sands|-2.79
+Vi, Piltover Enforcer|Noxus Hopeful|0.72
+Vi, Piltover Enforcer|Pyke, Dockside Butcher|-0.68
+Vi, Piltover Enforcer|Rengar, Pouncing|-1.08
+Vi, Piltover Enforcer|Rengar, Unseen|-0.50
+Vi, Piltover Enforcer|Seal of Rage|-3.24
+Vi, Piltover Enforcer|Shen, Kinkou|-1.78
+Vi, Piltover Enforcer|Trifarian Captain|3.77
+Viktor, Herald of the Arcane|B.F. Sword|-3.38
+Viktor, Herald of the Arcane|Bellows Breath|-5.43
+Viktor, Herald of the Arcane|Burn Away|1.06
+Viktor, Herald of the Arcane|Carrion Dredger|-0.26
+Viktor, Herald of the Arcane|Cull the Weak|0.13
+Viktor, Herald of the Arcane|Eclipse|1.80
+Viktor, Herald of the Arcane|Escaped Grayback|0.20
+Viktor, Herald of the Arcane|Facebreaker|-0.23
+Viktor, Herald of the Arcane|Hidden Blade|-0.27
+Viktor, Herald of the Arcane|Hunting Dog|4.37
+Viktor, Herald of the Arcane|Imperial Decree|-4.53
+Viktor, Herald of the Arcane|Kennen, Keeper of Balance|-1.57
+Viktor, Herald of the Arcane|Lacerate|-0.84
+Viktor, Herald of the Arcane|Plundering Poro|2.56
+Viktor, Herald of the Arcane|Salvage|-1.88
+Viktor, Herald of the Arcane|Shadow's Call|-1.15
+Viktor, Herald of the Arcane|Singularity|3.10
+Viktor, Herald of the Arcane|Sprite Fountain|-1.36
+Viktor, Herald of the Arcane|Stupefy|-0.23
+Viktor, Herald of the Arcane|Thousand-Tailed Watcher|0.36
+Viktor, Herald of the Arcane|Vi, Peacekeeper|4.37
+Volibear, Relentless Storm|Avalanche|-3.05
+Volibear, Relentless Storm|Bilgewater Tracker|3.35
+Volibear, Relentless Storm|Blazing Scorcher|0.51
+Volibear, Relentless Storm|Challenge|0.26
+Volibear, Relentless Storm|Dune Drake|0.20
+Volibear, Relentless Storm|Elder Dragon|5.34
+Volibear, Relentless Storm|Falling Star|1.28
+Volibear, Relentless Storm|Gentle Gemdragon|-0.22
+Volibear, Relentless Storm|Herald of Scales|1.21
+Volibear, Relentless Storm|Kadregrin the Infernal|-1.16
+Volibear, Relentless Storm|Kinkou Initiate|1.55
+Volibear, Relentless Storm|Minotaur Reckoner|0.03
+Volibear, Relentless Storm|Portable Portal|-2.51
+Volibear, Relentless Storm|Rengar, Trophy Hunter|6.08
+Volibear, Relentless Storm|Seraphic Wyvern|0.83
+Volibear, Relentless Storm|Sky Splitter|0.05
+Yasuo, Unforgiven|Akali, Silent|1.21
+Yasuo, Unforgiven|Back Off|-1.70
+Yasuo, Unforgiven|Defy|-2.75
+Yasuo, Unforgiven|Discipline|1.07
+Yasuo, Unforgiven|Edge of Night|-2.13
+Yasuo, Unforgiven|Fizz, Trickster|-1.49
+Yasuo, Unforgiven|Flash|-3.39
+Yasuo, Unforgiven|Mask of Foresight|-0.82
+Yasuo, Unforgiven|Rebuke|0.01
+Yasuo, Unforgiven|Reckless Innovator|-0.17
+Yasuo, Unforgiven|Ride The Wind|-3.83
+Yasuo, Unforgiven|Scuttle Crab|0.55
+Yasuo, Unforgiven|Star-Crossed|-2.41
+Yasuo, Unforgiven|Switcheroo|-1.34
+Yasuo, Unforgiven|Tideturner|0.46
+Yasuo, Unforgiven|Treasure Hunter|0.47
+Yasuo, Unforgiven|Vex, Apathetic|5.71
+Zed, Master of Shadows|Abandon|-1.63
+Zed, Master of Shadows|Bedeviling Stranger|1.67
+Zed, Master of Shadows|Boots of Swiftness|-1.57
+Zed, Master of Shadows|Death Mark|0.53
+Zed, Master of Shadows|Edge of Night|0.02
+Zed, Master of Shadows|Gust|-0.51
+Zed, Master of Shadows|Katarina, Reckless|-4.20
+Zed, Master of Shadows|Mischievous Marai|0.69
+Zed, Master of Shadows|Noxus Hopeful|1.28
+Zed, Master of Shadows|Perfect Execution|-5.30
+Zed, Master of Shadows|Pyke, Returned|-0.65
+Zed, Master of Shadows|Rek'Sai, Breacher|2.08
+Zed, Master of Shadows|Star-Crossed|-2.48
+Zed, Master of Shadows|Switcheroo|-0.56
+Zed, Master of Shadows|Traveling Merchant|1.37
+Zed, Master of Shadows|Up from the Deep|1.50
+Zed, Master of Shadows|Vex, Apathetic|4.38
+Ziggs, Hexplosives Expert|Bewitching Spirit|5.74
+Ziggs, Hexplosives Expert|Bilgewater Tracker|3.02
+Ziggs, Hexplosives Expert|Detonate|-0.43
+Ziggs, Hexplosives Expert|Falling Star|1.52
+Ziggs, Hexplosives Expert|Fizz, Trickster|-1.46
+Ziggs, Hexplosives Expert|Pack of Wonders|-4.18
+Ziggs, Hexplosives Expert|Piercing Light|-0.12
+Ziggs, Hexplosives Expert|Runeblade Anvil|-0.67
+Ziggs, Hexplosives Expert|Seal of Rage|-3.39
+Ziggs, Hexplosives Expert|Shimmering Swimmer|2.07
+Ziggs, Hexplosives Expert|Star-Crossed|-2.78
+Ziggs, Hexplosives Expert|The List|-2.46
+Ziggs, Hexplosives Expert|Treasure Trove|-2.65
+Ziggs, Hexplosives Expert|Vex, Apathetic|4.98
+Ziggs, Hexplosives Expert|Void Seeker|2.31
+Ziggs, Hexplosives Expert|Wind and Ghosts|-1.04

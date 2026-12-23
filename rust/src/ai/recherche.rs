@@ -93,6 +93,21 @@ pub type Picked = (Value, f64, Vec<(f64, Value)>);
 
 /// Borne de `h_mix`, en points de note (un peu moins de 6 points de partie).
 const H_MIX_BORNE: f64 = 40.0;
+/// Note moyenne au-dessus de laquelle une suite gagne dans tous les mondes : une victoire vaut 10 000 - 25 par tour (9 000 au tour 40),
+/// et cinq mondes gagnés sur six font au plus 8 333.
+const GAGNE_PARTOUT: f64 = 8800.0;
+
+/// Note moyenne d'une suite sur les mondes tirés. Avec `rep`, une partie gagnée ou perdue dans quelques mondes seulement y compte ±250
+/// (`replique::borne`) et non ±10 000 : sinon une suite qui gagne dans un monde sur six passe avant toutes les autres dans le
+/// faisceau. Gagnée ou perdue partout : note entière, pour choisir la meilleure victoire ou la défaite la plus tardive.
+fn moyenne(vals: &[f64], rep: bool) -> f64 {
+    let n = vals.len() as f64;
+    let m = fsum(vals.iter().copied()) / n;
+    if rep && m.abs() < GAGNE_PARTOUT {
+        return fsum(vals.iter().map(|v| replique::borne(*v))) / n;
+    }
+    m
+}
 
 /// Uids de sa main et nombre de cartes de la main adverse.
 fn vu(g: &Game, me: usize) -> (std::collections::BTreeSet<u32>, usize) {
@@ -141,6 +156,12 @@ impl SearchAgent {
         if amb != 0.0 {
             let mut e = ev.unwrap_or_else(|| cf.ev.clone());
             e.partout(|e| e.amb_hold = Some(amb));
+            ev = Some(e);
+        }
+        let val = cfg.num("val", 0.0) as usize;
+        if val != 0 {
+            let mut e = ev.unwrap_or_else(|| cf.ev.clone());
+            e.val = val;
             ev = Some(e);
         }
         SearchAgent {
@@ -284,6 +305,15 @@ impl SearchAgent {
             let pos = evaluate_res(c, me, self.ev.as_ref());
             c.winner = w;
             v += lutte * pos?.clamp(-300.0, 300.0);
+        }
+        // cfg `gagne_net` = x (2026-12-23, marque de l'utilisateur) : le miroir de `lutte`. Toutes les suites qui gagnent au même
+        // tour avaient la même note, et la première trouvée était jouée, coups inutiles ou pertes compris.
+        let net = self.cfg.num("gagne_net", 0.0);
+        if net != 0.0 && c.winner == Some(me as i64) {
+            let w = c.winner.take();
+            let pos = evaluate_res(c, me, self.ev.as_ref());
+            c.winner = w;
+            v += net * pos?.clamp(-300.0, 300.0);
         }
         match &self.plan {
             Some(p) => Ok(v + p.shape(c, me)?),
@@ -594,6 +624,8 @@ impl SearchAgent {
         let w_cle = self.cfg.num("h_cle", 0.0); // `vod::cles_exposees`
         let pioche = if self.cfg.truthy("h_replan", false) { 0.5 } else { 0.0 };
         let w_humain = self.cfg.num("h_humain", 0.0); // préférences des humains : `ai::humain`
+        let net = self.cfg.num("gagne_net", 0.0);
+        let m_rep = self.cfg.num("rep", 0.0); // réponse adverse cherchée : plus bas
         let (pts0, adv0) = (g.p[me].points, g.units(Some(1 - me), None).len());
         let end = tup(&["end"]);
         let value = |s: &SearchAgent, st: &Game, a: &Value| -> Res<f64> {
@@ -609,7 +641,7 @@ impl SearchAgent {
             let mut c = st.clone_game();
             set_ags(&mut c);
             if *a == end && w_cle != 0.0 {
-                bonus -= w_cle * crate::vod::cles_exposees(&mut c, me)? as f64;
+                bonus -= w_cle * crate::vod::cles_exposees(&mut c, me, s.cfg.truthy("cle2", false))? as f64;
             }
             if *a == end && w_humain != 0.0 {
                 bonus += w_humain * humain::score(&mut c, me, pts0, adv0)?;
@@ -656,6 +688,9 @@ impl SearchAgent {
             let mut kids: Vec<(f64, usize, usize, Value, f64, usize)> = vec![];
             for (ni, nd) in beam.iter_mut().enumerate() {
                 let mut acts = nd.options.clone();
+                if m_rep > 0.0 {
+                    acts = replique::sans_jumeaux(&nd.states[0], &acts);
+                }
                 if lvl > 0 {
                     acts.truncate(self.max_cands);
                 }
@@ -671,9 +706,12 @@ impl SearchAgent {
                         }
                         vals.push(value(self, st, &a)?);
                     }
-                    let v = fsum(vals.iter().copied()) / nd.states.len() as f64 + pri;
+                    let v = moyenne(&vals, m_rep > 0.0) + pri;
                     let mut seq = nd.seq.clone();
                     seq.push(a.clone());
+                    // cfg `gagne_net` : entre deux suites qui gagnent partout, la plus courte, sauf si l'autre garde 25 points de position
+                    // de plus par coup (pas d'unités posées pour rien avant de gagner)
+                    let v = if net != 0.0 && v > GAGNE_PARTOUT { v - 25.0 * net * seq.len() as f64 } else { v };
                     done.push((v, seq, a == end || lvl == depth - 1));
                     pris.push(pri);
                     if a != end {
@@ -721,6 +759,81 @@ impl SearchAgent {
         }
         // Suites retenues (2026-10-10) : seulement les suites complètes (« end », partie finie, profondeur atteinte).
         let full = self.cfg.truthy("turn_full", conf().turn_full) && done.iter().any(|x| x.2);
+        // cfg `rep` = m (2026-12-23, `ai::replique`) : les `rep_k` meilleures suites (8 par défaut) sont rejouées dans les mêmes
+        // mondes jusqu'à la fin de mon tour, puis l'adversaire CHERCHE sa meilleure réponse au lieu de suivre la politique. La
+        // note devient une chance de gagner, moyenne des mondes : (1 - m) × celle de la fin de mon tour + m × celle d'après la réponse.
+        // En chances, l'IA assure quand elle mène et prend des risques quand elle est menée. La chance se calcule monde par monde : une
+        // moyenne de notes ferait d'une victoire dans un seul monde sur six (10 000 / 6) une victoire sûre. `rep_d=2` : mon tour
+        // suivant est cherché aussi. Rien à départager si une suite gagne dans tous les mondes.
+        let mut rejugees = false;
+        if m_rep > 0.0 {
+            let mut cand: Vec<usize> = (0..done.len()).filter(|&i| !full || done[i].2).collect();
+            cand.sort_by(|&x, &y| done[y].0.partial_cmp(&done[x].0).unwrap_or(std::cmp::Ordering::Equal).then(x.cmp(&y)));
+            // même note au bit près : mêmes coups dans un autre ordre, une seule suite suffit
+            cand.dedup_by(|b, a| (done[*a].0 - done[*b].0).abs() < 1e-9);
+            cand.truncate((self.cfg.num("rep_k", 8.0) as usize).max(1));
+            if cand.len() > 1 && done[cand[0]].0 < GAGNE_PARTOUT {
+                let rep = replique::Replique { pol: &pol, ev: self.ev.as_ref(), agents: &ags };
+                let loin = self.cfg.num("rep_d", 1.0) >= 2.0;
+                // cfg `rep_voit` : l'adversaire voit ma main en cherchant sa réponse (trop pessimiste : il évite tous mes pièges)
+                let voit = self.cfg.truthy("rep_voit", false);
+                let mut notes: Vec<(usize, f64)> = vec![];
+                for &i in &cand {
+                    let mut tot = 0.0;
+                    let mut fins = Vec::with_capacity(worlds.len()); // note de la fin de mon tour, monde par monde
+                    for &w in worlds {
+                        set_counters(g, n0);
+                        let mut alea = PyRandom::new(w * 7 + 3);
+                        let mut c = racine(w);
+                        let mut legal: Option<Vec<Value>> = None;
+                        for a in &done[i].1 {
+                            if *a == end {
+                                c.apply(a);
+                                break;
+                            }
+                            if legal.as_ref().is_some_and(|l| !l.contains(a)) {
+                                continue;
+                            }
+                            let (c2, dd) = advance(&c, a)?;
+                            c = c2;
+                            let Some(dd) = dd else { break };
+                            legal = dd.options;
+                        }
+                        rollout_policy(&mut c, 0, 600, Some(&self.cfg)); // fin de mon tour (déjà finie : début du tour suivant)
+                        fins.push(self.value(&mut c, me)?);
+                        if c.winner.is_none() && c.tp == me {
+                            c = rep.tour(c, me, (!voit).then_some(&mut alea))?; // tour supplémentaire (Time Warp)
+                        }
+                        if c.winner.is_none() && c.tp != me {
+                            c = rep.tour(c, 1 - me, (!voit).then_some(&mut alea))?;
+                        }
+                        if loin && c.winner.is_none() && c.tp == me {
+                            c = rep.tour(c, me, (!voit).then_some(&mut alea))?;
+                        }
+                        tot += replique::chance(self.value(&mut c, me)?);
+                    }
+                    let n = worlds.len() as f64;
+                    // bonus de la suite (a priori, runes gardées, menace…) : ce que le faisceau a ajouté à la note moyenne
+                    let bonus = (done[i].0 - moyenne(&fins, true)).clamp(-60.0, 60.0);
+                    let p0 = fsum(fins.iter().map(|v| replique::chance(v + bonus))) / n;
+                    // chances arrondies à 1 (ou à 0) : la note brute départage, pour que l'IA continue d'avancer quand elle écrase
+                    let brute = 1e-5 * fsum(fins.iter().copied()) / n;
+                    notes.push((i, replique::note_de((1.0 - m_rep) * p0 + m_rep * tot / n) + brute));
+                }
+                let pire = notes.iter().map(|x| x.1).fold(f64::INFINITY, f64::min);
+                // les autres suites ne sont plus éligibles ; leur note reste sous celles des suites rejugées (affichage)
+                for x in done.iter_mut() {
+                    x.0 = x.0.min(pire - 0.01);
+                    x.2 = false;
+                }
+                for (i, v) in notes {
+                    done[i].0 = v;
+                    done[i].2 = true;
+                }
+                rejugees = true;
+            }
+        }
+        let full = full || rejugees;
         // cfg `renote` = m (2026-12-22) : la meilleure note parmi des dizaines de suites, toutes jouées dans les mêmes mondes, est
         // surestimée (malédiction de l'optimiseur). Les `renote_k` meilleures suites (5 par défaut) sont rejouées dans m mondes
         // NEUFS, les mêmes pour toutes, et l'on choisit parmi elles sur la moyenne de tous les mondes. Les
@@ -977,10 +1090,11 @@ impl SearchAgent {
         if !self.cfg.truthy("h_ordre", false) || g.sd.is_some() || !g.chain.is_empty() || !crate::vod::est_sort_de_combat(g, &a) {
             return a;
         }
+        let uids = self.cfg.truthy("ordre2", false);
         let Some(tp) = self.tplan.as_mut().filter(|t| t.0 == (g.turn_no, me)) else { return a };
         // le sort attend si un déplacement prévu plus loin dans la suite mène au combat qu'il sert ; en attendant, la suite
         // continue avec son prochain coup (unités posées avant l'attaque comprises)
-        if !tp.1.iter().any(|mv| kind_of(mv) == "move" && crate::vod::sert_a_l_attaque(g, &a, mv)) {
+        if !tp.1.iter().any(|mv| kind_of(mv) == "move" && crate::vod::sert_a_l_attaque(g, &a, mv, uids)) {
             return a;
         }
         let Some(j) = tp.1.iter().position(|x| !crate::vod::est_sort_de_combat(g, x)) else { return a };
@@ -1037,6 +1151,11 @@ impl Agent for SearchAgent {
         }
         if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
             return Ok(i);
+        }
+        if self.cfg.truthy("choix", false) {
+            if let Some(i) = choix::choisir(g, pid, kind, options, ctx)? {
+                return Ok(i);
+            }
         }
         heur_choose(g, pid, kind, options, ctx)
     }

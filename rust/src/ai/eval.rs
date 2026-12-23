@@ -205,6 +205,9 @@ pub(super) fn evaluate_res(g: &mut Game, me: usize, w: Option<&Ev>) -> Res<f64> 
         }
         return Ok(0.0);
     }
+    if w.val != 0 {
+        return valeur::note(g, me, w.val);
+    }
     let mut s = 0.0;
     let commun = w;
     if let Some(a) = &commun.actif {

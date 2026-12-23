@@ -9,6 +9,7 @@ Ces chiffres apparaissent encore dans des fichiers du projet. Ils sont remplacé
 
 | Ancienne affirmation | Où | Remplacée par |
 |---|---|---|
+| « L'évaluation ne semble pas être la limite principale » de l'IA (étape 0, 2026-12-01) | `docs/wiki/pages/ia-apprentissage.md` | faux : une valeur apprise fait nettement gagner (`docs/wiki/pages/nuit-2026-12-23.md`) |
 | G2 à 57,5 % puis 52,9 %, « +8,7 points » | `decks/matchups/akali-heron-gorica-vs-leblanc.md` | **51,2 % contre 44,7 %, +6,6 ± 2,8** (640 parties neuves) |
 | « Garder Block et Not So Fast vaut 10 points » | idem | **on ne sait pas** |
 | Battlefields Akali : Sigil 55,6 > Void Gate 52,5 > Forgotten Monument 46,9 | idem | indiscernables |

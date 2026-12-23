@@ -1,7 +1,7 @@
 // Version du moteur Rust (`version.py engine_md5`, adaptée) : MD5 des sources du moteur, calculé à la compilation pour
 // que le binaire porte la version des sources dont il est fait. Même recette que Python (chemin relatif + contenu de
-// chaque fichier, dans l'ordre des chemins, 10 caractères hexadécimaux), sur les fichiers .rs de `src/` (sous-dossiers
-// compris) hors `src/bin/` (interfaces en ligne de commande). Le suffixe « -rust » vient de `outils::version`.
+// chaque fichier, dans l'ordre des chemins, 10 caractères hexadécimaux), sur les fichiers .rs et .txt de `src/` (sous-dossiers
+// compris ; .txt : poids de `ai::valeur`, battlefields de l'IA) hors `src/bin/` (interfaces en ligne de commande). Le suffixe « -rust » vient de `outils::version`.
 #[allow(dead_code)]
 mod md5 {
     include!("src/outils/md5.rs");
@@ -19,7 +19,7 @@ fn walk(dir: &std::path::Path, root: &std::path::Path, out: &mut Vec<(String, st
             if rel != "bin" {
                 walk(&p, root, out);
             }
-        } else if rel.ends_with(".rs") {
+        } else if rel.ends_with(".rs") || rel.ends_with(".txt") {
             out.push((rel, p));
         }
     }

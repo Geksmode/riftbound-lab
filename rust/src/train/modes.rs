@@ -144,7 +144,9 @@ pub(super) fn match_next(state: &Json, mine: &Json, opp: &Json, human_bf: &Json)
     }
     let pl = plan_for(&od);
     let f1 = first == Some(1);
-    let choose = |ok: &[String]| -> Option<String> { pl.battlefield(ok, f1, None).filter(|b| ok.contains(b)) };
+    let choose = |ok: &[String]| -> Option<String> {
+        pl.battlefield(ok, f1, None).filter(|b| ok.contains(b)).or_else(|| crate::plans_legendes::bf_appris(&od.legend, ok))
+    };
     let bfs = m::pick_bfs(&st, Some(&choose), human_bf.str());
     let gn = m::game_no(&st);
     Ok(jo! {

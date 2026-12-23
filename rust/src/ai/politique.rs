@@ -429,6 +429,11 @@ impl Agent for PolicyAgent {
         if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
             return Ok(i);
         }
+        if self.cfg.truthy("choix", false) {
+            if let Some(i) = choix::choisir(g, pid, kind, options, ctx)? {
+                return Ok(i);
+            }
+        }
         heur_choose(g, pid, kind, options, ctx)
     }
     fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {

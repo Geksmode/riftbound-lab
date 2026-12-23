@@ -10,6 +10,7 @@
 - [riftbound-manager](riftbound-manager.md) — 6h routine running matchup sim sessions + retex, riftbound/manager/
 - [riftbound-gameplans](riftbound-gameplans.md) — player gameplans in rust/src/plans.rs; Gorica engine plan ~53% vs LeBlanc Hook tempo
 - [riftbound-search-ai](riftbound-search-ai.md) — IA générale 2026-10-09 : tirages communs + élimination en passes (défaut « sh »), +15 points contre l'ancienne sur 49 decks, essais d'évaluation non retenus, temps par coup ; sorts de combat gardés en main et runes ouvertes (2026-10-10)
+- [ia-valeur](ia-valeur.md) — 2026-12-23 : valeur d'une position apprise sur les parties d'un joueur glouton (`ai::valeur`, réglage `val`), recette pour la réapprendre
 - [ia-texel](ia-texel.md) — 2026-10-20 : réglage Texel des poids ai.EV sur 2 004 parties sh, gardé par deux tests séquentiels (53,5 % ± 0,9 regroupé), par défaut dans ai.EV (RB_EV=old) ; ≈ 20 % plus de réflexion en partie ; outils engine/texel/
 - [ia-sprt](ia-sprt.md) — règle 2026-10-20 : réglage gardé si +2 points démontré par test séquentiel (`sprt`, Rust), confirmé sur graines neuves ; durées réelles ; piège cp1252 sous Windows
 - [ia-banc-erreurs](ia-banc-erreurs.md) — 2026-10-28 : banc d'erreurs de cible et de timing (engine/banc/), juge à deux jeux de poids ; IA Normal 3,4 % ± 0,4 de choix nettement mauvais, 11 % de sorts sans effet visible ; ask_sim rejeté, spell_pre « on ne sait pas » ; coût moyen d'une erreur −0,8 ± 2,4 points de victoire

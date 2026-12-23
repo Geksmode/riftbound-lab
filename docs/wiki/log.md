@@ -575,3 +575,12 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-23] decision | Équipe de dev en sous-agents
 La session principale code ; `cartes`, `ia`, `simulation`, `design`, `retex` cherchent, mesurent et relisent sans modifier. Rôles réécrits pour le moteur Rust, lanceur tmux et rôle du chef supprimés, missions d'octobre archivées. Voir `pages/equipe.md`. (Claude)
+
+## [2026-12-23] decision | Niveau 8 : valeur apprise, réponse adverse cherchée, mulligan appris
+Nuit demandée par l'utilisateur. Gardé par deux tests séquentiels contre le niveau 8 du 22 décembre : 120 paires sur les 58 légendes (62,5 % ± 2,7 affichés) et 96 paires `meta` (65,6 % ± 3,1). Trois défauts trouvés par la relecture de `retex` et une IA qui ne concluait plus, corrigés avant ces tests. Voir `pages/nuit-2026-12-23.md` et `memoire/ia-valeur.md`. (Claude)
+
+## [2026-12-23] ingest | Comportements de joueurs, 14 vidéos et 32 articles
+Synthèse `riftbound/gameplans/pros_2026-12-23/comportements.md`, 14 fiches de plus dans `tournois_2026-12/fiches/` (546 décisions). (Claude, deux agents)
+
+## [2026-12-23] ingest | Version PC : nouveau niveau 8 installé
+À la demande de l'utilisateur. Essai sur une copie, puis installation ; parties, decks et guide personnel inchangés. L'attente à l'écran vient surtout des pauses d'affichage, pas de la réflexion. Voir `pages/version-pc.md`. (Claude)

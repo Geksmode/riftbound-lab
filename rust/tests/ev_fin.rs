@@ -63,7 +63,8 @@ fn ia(ev_fin: Option<f64>) -> SearchAgent {
 #[test]
 fn reglage_ev_fin() {
     assert!(level_opts(8).cfg.get("ev_fin").is_none(), "éteint par défaut");
-    let attendu = Ev { amb_hold: Some(0.5), ..ev().clone() };
+    // `val: 1` : valeur apprise, allumée au niveau 8 depuis le 2026-12-23 (elle remplace alors ces poids)
+    let attendu = Ev { amb_hold: Some(0.5), val: 1, ..ev().clone() };
     assert_eq!(ia(None).ev, Some(attendu.clone()));
     assert_eq!(ia(Some(0.0)).ev, Some(attendu));
     let e = ia(Some(1.0)).ev.unwrap();

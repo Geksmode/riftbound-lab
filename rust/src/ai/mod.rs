@@ -12,12 +12,15 @@
 //!   d'exception hors de la fin de partie ; un tel coup y serait une panique (jamais vue dans le différentiel).
 // Découpé le 2026-12-18 (déplacement pur, étape 5 de docs/wiki/pages/architecture.md) : réglages et outils ici,
 // le reste dans les sous-modules ; tous les chemins `crate::ai::X` restent valides.
+pub mod choix;
 mod eval;
 pub mod humain;
 mod heur;
 mod recherche;
 mod niveaux;
 mod politique;
+pub mod replique;
+pub mod valeur;
 pub use eval::*;
 pub use heur::*;
 pub use recherche::*;
@@ -122,6 +125,8 @@ pub struct Ev {
     pub amb_hold: Option<f64>,
     /// poids du joueur dont c'est le tour, s'ils diffèrent, et constante du trait (`Ev::fin`) ; None : mêmes poids
     pub actif: Option<Box<(Ev, f64)>>,
+    /// cfg `val` : modèle appris qui remplace la somme de critères (`valeur`) ; 0 : aucun
+    pub val: usize,
 }
 
 impl Ev {
@@ -150,6 +155,7 @@ impl Ev {
             open: 1.0,
             amb_hold: None,
             actif: None,
+            val: 0,
         }
     }
     /// `EV` (poids du réglage Texel du 2026-10-20, avant RB_EV et RB_TRICK)

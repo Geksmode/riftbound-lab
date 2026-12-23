@@ -136,8 +136,10 @@ pub fn prior(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> Res<f64> {
             }
         }
     } else if nu && sp.type_ == "Unit" && crate::plans_legendes::cles_table(legend(g, me), ab).contains(&g.cname(c)) {
-        let reste = ready(g, me) - (sp.e + sp.p) as i64;
-        if ready(g, opp) >= 2 && !g.p[opp].hand.is_empty() && reste < 1 {
+        let corr = cfg.truthy("cle2", false); // le power se paie aussi avec une rune épuisée ; runes adverses redressées à son tour
+        let reste = ready(g, me) - if corr { sp.e } else { sp.e + sp.p } as i64;
+        let runes = if corr { g.p[opp].runes.len() as i64 } else { ready(g, opp) };
+        if runes >= 2 && !g.p[opp].hand.is_empty() && reste < 1 {
             v -= BONUS;
         }
     }
@@ -158,10 +160,12 @@ pub fn est_sort_de_combat(g: &Game, a: &Value) -> bool {
     played(g, a).is_some_and(|c| sort_de_combat(g, c))
 }
 
-/// Unités et destination d'une action « move ».
-fn mouvement(a: &Value) -> Option<(Vec<O>, crate::value::Loc)> {
+/// Unités et destination d'une action « move ». `uids` (cfg `ordre2`, 2026-12-23) : l'action porte des numéros d'objets, pas
+/// des objets ; sans lui la liste est toujours vide, et `h_ordre` ne retient jamais un bonus de Might sur un attaquant.
+fn mouvement(g: &Game, a: &Value, uids: bool) -> Option<(Vec<O>, crate::value::Loc)> {
     let l = a.list();
     let us = match l.get(1)? {
+        Value::List(x) | Value::Tuple(x) if uids => x.iter().filter_map(|u| g.obj(crate::actions::as_uid(u)?)).collect(),
         Value::List(x) | Value::Tuple(x) => x.iter().filter_map(|u| u.opt_obj()).collect(),
         _ => vec![],
     };
@@ -169,8 +173,8 @@ fn mouvement(a: &Value) -> Option<(Vec<O>, crate::value::Loc)> {
 }
 
 /// Le sort `a` vise une unité du déplacement `mv` ou une unité déjà au battlefield attaqué.
-pub fn sert_a_l_attaque(g: &Game, a: &Value, mv: &Value) -> bool {
-    let Some((us, dest)) = mouvement(mv) else { return false };
+pub fn sert_a_l_attaque(g: &Game, a: &Value, mv: &Value, uids: bool) -> bool {
+    let Some((us, dest)) = mouvement(g, mv, uids) else { return false };
     let tg = targets(g, a);
     crate::value::is_bf(Some(dest)) && !tg.is_empty() && tg.iter().all(|&u| us.contains(&u) || g.o(u).loc == Some(dest))
 }
@@ -201,13 +205,16 @@ pub fn fait_piocher(g: &Game, a: &Value) -> bool {
 
 /// `h_cle` (12 matchs de pros) : en fin de tour, nombre d'unités clés de `me` seules face à une Might adverse supérieure
 /// sur leur battlefield (+2 si l'adversaire a 2 runes et une carte), sans réaction payable. Rien si tenir gagne la partie.
-pub fn cles_exposees(g: &mut Game, me: usize) -> Res<i64> {
+/// `corr` (cfg `cle2`, 2026-12-23) : les runes adverses se redressent toutes à son tour, et seules peuvent venir ses unités de la
+/// base ou qui ont [Ganking].
+pub fn cles_exposees(g: &mut Game, me: usize, corr: bool) -> Res<i64> {
     let opp = 1 - me;
     if crate::ai::open_count(g, me) > 0 || g.p[me].points >= g.victory - 1 {
         return Ok(0);
     }
     let cles = crate::plans_legendes::cles_table(legend(g, me), true);
-    let sur = if ready(g, opp) >= 2 && !g.p[opp].hand.is_empty() { 2 } else { 0 };
+    let runes = if corr { g.p[opp].runes.len() as i64 } else { ready(g, opp) };
+    let sur = if runes >= 2 && !g.p[opp].hand.is_empty() { 2 } else { 0 };
     let mut n = 0;
     for b in 0..g.bfs.len() {
         let loc = crate::value::Loc::Bf(b);
@@ -222,7 +229,7 @@ pub fn cles_exposees(g: &mut Game, me: usize) -> Res<i64> {
         }
         let mut a = sur;
         for u in g.units(Some(opp), None) {
-            if g.o(u).loc != Some(loc) {
+            if g.o(u).loc != Some(loc) && (!corr || g.o(u).loc == Some(crate::value::Loc::Base) || g.has_kw(u, "Ganking")?) {
                 a += g.might(u)?.max(0);
             }
         }
@@ -294,7 +301,7 @@ pub fn menace_brute(g: &mut Game, me: usize) -> Res<bool> {
 }
 
 /// Les unités adverses de la base peuvent prendre ensemble tous les battlefields `libres` (Might strictement supérieure).
-fn peut_prendre(g: &mut Game, me: usize, libres: &[usize]) -> Res<bool> {
+pub fn peut_prendre(g: &mut Game, me: usize, libres: &[usize]) -> Res<bool> {
     let opp = 1 - me;
     let mut def = vec![];
     for &b in libres {

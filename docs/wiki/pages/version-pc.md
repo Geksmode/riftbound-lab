@@ -1,7 +1,7 @@
 ---
 titre: Version PC de la table
 resume: même table que GitHub Pages, servie sur le PC de l'utilisateur ; chaque partie et chaque deck est rangé dans un dossier, avec le temps de réflexion
-maj: 2026-12-22
+maj: 2026-12-23
 sources: riftbound/pc/serveur.py, riftbound/pc/installer.py, riftbound/pc/test_serveur.py, riftbound/train/src.html
 ---
 **Demande (2026-12-21)** : « une version application où tu récupères comment je joue, et tu laisses la GitHub Pages comme ça ».
@@ -13,6 +13,8 @@ sources: riftbound/pc/serveur.py, riftbound/pc/installer.py, riftbound/pc/test_s
   Une pause loin du PC est comptée : écarter les valeurs extrêmes avant de conclure.
 - **Mettre à jour** : `bash riftbound/train/build.sh` puis `python riftbound/pc/installer.py`. Les parties et les decks ne
   sont jamais touchés. Si `serveur.py` a changé, arrêter l'ancien serveur (PID du port 8790).
+- **Version installée (2026-12-23)** : moteur `009487737b` (niveau 8 de la [nuit du 23](nuit-2026-12-23.md)). Essayée d'abord sur une copie (`installer.py <dossier>`, serveur sur un autre
+  `RB_PC_PORT`) : 18 parties sur 18 reprises dans la page, partie arrêtée au mulligan continuée jusqu'au bout. Avant : `1a3ec80447`, à reconstruire depuis le commit `12b6fb7`.
 - **Analyser** : `train_games "<Documents>/Riftbound PC/parties" --frozen` depuis `riftbound/engine`, puis `bilan_parties` et
   `banc_humain` (erreurs marquées). Mettre `RB_ANALYSES` hors du dépôt tant que rien n'est à garder.
 - **Mulligan de l'IA au journal (2026-12-22)** : ligne `["m", places rendues, "mulligan", taille de la main]` du champ `ai` (`tg_mulligan`,

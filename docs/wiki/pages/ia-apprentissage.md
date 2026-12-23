@@ -1,11 +1,15 @@
 ---
 titre: Plan : IA par apprentissage (valeur puis politique)
 resume: pourquoi et comment remplacer l'évaluation et la politique de simulation écrites à la main par des modèles appris, en gardant la recherche ; étapes, critères d'arrêt, coûts
-maj: 2026-12-01
+maj: 2026-12-23
 sources: docs/memoire/ia-niveaux.md, docs/memoire/ia-texel.md, rust/src/ai.rs, rust/src/outils/texel.rs
 ---
 **Demande (2026-12-01)** : « prends du recul sur le système et l'IA : apprentissage, heuristiques, aller plus loin
-que des règles ? » ; plan demandé avant tout code. **Statut : étape 0 faite (2026-12-01), critère non atteint ; étape 1 non lancée.**
+que des règles ? » ; plan demandé avant tout code. **Statut : étape 0 faite (2026-12-01), critère non atteint ; étape 1 faite autrement le
+2026-12-23 : [valeur apprise](../../memoire/ia-valeur.md), mesures dans [nuit du 23 décembre](nuit-2026-12-23.md).**
+**Ce que le verdict de l'étape 0 avait de faux** : « l'évaluation ne semble pas être la limite principale ». Le critère (0,02 de log-loss) prédisait mal la force :
+en IA légère, une valeur apprise gagne 57,7 % ± 1,6 contre `evaluate` (sa perte n'a pas été comparée à celle d'`evaluate`). Il manquait aussi des critères (runes prêtes, réponses payables, battlefields
+prenables), des parties (8 000 au lieu de 92 000) et un moyen rapide de mesurer la force (le joueur glouton).
 
 ## Constat
 - L'IA = recherche du tour entier dans des mondes tirés au hasard (main adverse cachée), feuilles notées par
@@ -62,16 +66,9 @@ en fin de tour) : 58,1 % ± 3,4 (graines 4400100) puis 53,8 % ± 3,3 (neuves 450
 simulations n'apportent rien. **`sprt` (2026-12-02)** : non-infériorité gardée (136 paires, 4600000, 62,9 % ± 2,5) puis
 **gain gardé** (H0 50/H1 52, 360 paires neuves 4700000, **54,4 % ± 1,5**) : sans simulation, niv8 est plus fort.
 
-## Étape 1 : réseau de valeur (non lancée)
-- Entrée : critères globaux (points, runes, cartes, tour) + chaque unité (carte, Might, prête, lieu) + chaque carte
-  en main ; somme par zone (« deep sets ») puis 2 couches de 64. ≈ 20 000 paramètres.
-- Sortie : probabilité de gagner, ramenée à l'échelle d'`evaluate` (constante K de Texel) pour que les bonus
-  existants (`open`, `renfort`, tempo) gardent leur sens (variante : n'apprendre que la correction de l'évaluation).
-- Positions évaluées dans les mondes tirés : on apprend sur l'état complet, comme la recherche s'en sert.
-- Données : parties de la politique seule (≈ 0,06 s l'une, 200 000 en ≈ 35 min sur 6 fils) pour le volume, puis
-  parties de recherche (bien plus lentes, à mesurer) pour coller au jeu réel.
-- Branchement : réglage `ev=net` (désactivé par défaut). Vérifs : test d'égalité Rust / Python sur des positions fixes,
-  `rust/tests/golden.rs` inchangé sans le réglage, temps par décision (`exp_temps`) au plus +30 %.
+## Étape 1 : réseau de valeur (prévue ainsi, faite autrement le 2026-12-23)
+- Prévu : « deep sets » de ≈ 20 000 paramètres, sur des parties de la politique puis de recherche ; réglage `ev=net`, temps par décision +30 % au plus.
+- Fait : 86 critères écrits à la main, un poids par carte, une couche de 64, parties d'un joueur glouton ; réglage `val`. Recette : [ia-valeur](../../memoire/ia-valeur.md).
 - **Critère** : `sprt` garde (+2 points) puis confirmation sur graines neuves ; ensuite seulement, proposé pour la table.
 
 Table (2026-12-03) : niveaux 9 et 10 sans simulation, 1 à 8 inchangés. **Étape 2 (si 1 gardée)** : politique apprise (imiter niv9/10) pour simuler et trier les coups. Même critère.

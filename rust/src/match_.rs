@@ -10,8 +10,8 @@
 //!   1 pour 1 (403.4), le Chosen Champion peut changer (601.1.c.4) ; runes, légende et battlefields fixes (403.4.b).
 //!
 //! L'état est un objet JSON (la page le garde) ; ces fonctions sont pures. Choix de l'IA : jouer en premier ;
-//! battlefield choisi par son plan (sinon au hasard) sans connaître celui du joueur (choix simultanés) ; l'IA ne
-//! sideboarde pas.
+//! battlefield choisi par son plan ou par `plans_legendes::bf_appris` (sinon au hasard) sans connaître celui du joueur (choix
+//! simultanés) ; sideboard de l'IA : `sideboard_ia`.
 use crate::jo;
 use crate::json::Json;
 use crate::lang::tr;
