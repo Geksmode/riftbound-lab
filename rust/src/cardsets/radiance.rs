@@ -3006,6 +3006,7 @@ fn body(r: &mut Registry) {
         hidden: true,
         on_play: on_play_fn("_elnuk_play", |g, o, ctx| {
             let fd = ctx.g("src").opt_str() == Some("facedown");
+            let hb = ctx.g("hidden_bf").opt_loc(); // 811.1.d.2 : la cible est « ici » si jouée face cachée
             let res = res_fn("_elnuk_res", |g, it| {
                 mod_target(g, it, 3, 0)?;
                 let m = me(g, it);
@@ -3019,12 +3020,13 @@ fn body(r: &mut Registry) {
             let opts = opts_fn("_elnuk_play.opts", |g, it| {
                 let c = ctrl(g, it);
                 let src = g.it(it).src;
-                Ok(friends(g, c, false, None)?.into_iter().filter(|&u| Some(g.o(u).uid) != src).collect())
+                let hb = dg(g, it, "hidden_bf").opt_loc();
+                Ok(friends(g, c, false, hb)?.into_iter().filter(|&u| Some(g.o(u).uid) != src).collect())
             });
-            let pred = pred_fn("_elnuk_play.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src));
-            q(g, o, "Elnuk Herd", res, crate::map! { fd = fd }, false, trig_target(opts, pred, "target", false, true), Value::None);
+            let pred = pred_fn("_elnuk_play.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src && crate::cards_helpers::hb_ok(g, it, u)));
+            q(g, o, "Elnuk Herd", res, crate::map! { fd = fd, hidden_bf = ctx.g("hidden_bf") }, false, trig_target(opts, pred, "target", false, true), Value::None);
             let oc = g.o(o).ctrl;
-            if fd && friends(g, oc, false, None)?.len() <= 1 {
+            if fd && friends(g, oc, false, hb)?.len() <= 1 {
                 q0(
                     g,
                     o,
@@ -3626,9 +3628,13 @@ fn chaos(r: &mut Registry) {
     // may return an enemy unit there to its owner's hand."
     r.card(Impl {
         hidden: true,
-        on_play: on_play_fn("_stranger", |g, o, _ctx| {
+        on_play: on_play_fn("_stranger", |g, o, ctx| {
+            // 811.1.d.2 : depuis la face cachée, « a battlefield » ne peut être que celui-là
             let choose = bool_fn("_stranger.choose", |g, it| {
-                let mut bfs: Vec<usize> = vec![0, 1];
+                let mut bfs: Vec<usize> = match dg(g, it, "hidden_bf").opt_loc() {
+                    Some(h) => vec![h.bf().expect("carte cachée à un battlefield")],
+                    None => vec![0, 1],
+                };
                 bfs.sort_by_key(|&b| -(g.units(None, Some(Loc::Bf(b))).len() as i64));
                 let c = ctrl(g, it);
                 let b = g.ask(c, "stranger_bf", bfs.into_iter().map(|b| Value::Loc(Loc::Bf(b))).collect(), crate::map! { item = it })?;
@@ -3660,7 +3666,7 @@ fn chaos(r: &mut Registry) {
                 }
                 Ok(())
             });
-            q(g, o, "Bedeviling Stranger", res, Map::new(), false, choose, Value::None);
+            q(g, o, "Bedeviling Stranger", res, crate::map! { hidden_bf = ctx.g("hidden_bf") }, false, choose, Value::None);
             Ok(())
         }),
         ..imp("Bedeviling Stranger")

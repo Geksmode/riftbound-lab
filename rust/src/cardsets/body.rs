@@ -2531,7 +2531,11 @@ fn here_to_help() -> Impl {
     let resolve = fv("_here_to_help", |g, a| {
         let it = a[0].item();
         let pid = ctrl(g, it);
-        let locs: Vec<Loc> = (0..g.bfs.len()).filter(|&i| g.bfs[i].ctrl == Some(pid)).map(|i| Loc::Bf(g.bfs[i].idx)).collect();
+        let mut locs: Vec<Loc> = (0..g.bfs.len()).filter(|&i| g.bfs[i].ctrl == Some(pid)).map(|i| Loc::Bf(g.bfs[i].idx)).collect();
+        // 811.1.d.3 : depuis la face cachée, l'unité arrive à ce battlefield
+        if let Some(h) = g.it(it).data.g("hidden_bf").opt_loc() {
+            locs.retain(|&l| l == h);
+        }
         if locs.is_empty() {
             return Ok(Value::None);
         }

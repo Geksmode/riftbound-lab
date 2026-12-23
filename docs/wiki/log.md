@@ -590,3 +590,6 @@ Synthèse `riftbound/gameplans/pros_2026-12-23/comportements.md`, 14 fiches de p
 
 ## [2026-12-23] ingest | Version PC : nouveau niveau 8 installé
 À la demande de l'utilisateur. Essai sur une copie, puis installation ; parties, decks et guide personnel inchangés. L'attente à l'écran vient surtout des pauses d'affichage, pas de la réflexion. Voir `pages/version-pc.md`. (Claude)
+
+## [2026-12-23] decision | Cartes jouées face cachée : choix limités à leur battlefield
+Signalé sur la table (Bedeviling Stranger) ; corrigé aussi pour Elnuk Herd, Here to Help, et pour le joueur humain Blastcone Fae et Kennen, Keeper of Balance (811.1.d.1 à .3), tests `rust/tests/caches.rs`, 3 parties de référence refigées.

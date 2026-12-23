@@ -453,7 +453,7 @@ fn blastcone(g: &mut Game, a: &[Value]) -> Res<Value> {
         let c = itc(g, a[0].item());
         Ok(objs(&all_units(g, c, false, hb)?))
     });
-    trig(g, o, "Blastcone Fae", res, Map::new(), false, tt(opts, p_unit_v()), Value::None);
+    trig(g, o, "Blastcone Fae", res, map! { hidden_bf = ctx.g("hidden_bf") }, false, tt(opts, p_unit_v()), Value::None);
     Ok(Value::None)
 }
 

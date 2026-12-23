@@ -1619,7 +1619,7 @@ fn kennen_trigger(g: &mut Game, o: O, hb: Option<Loc>) {
     });
     let choose = trig_target(opts, p_unit_v(), "target", false, true);
     let (oc, uid) = (g.o(o).ctrl, g.o(o).uid);
-    qt(g, oc, "Kennen", res, Map::new(), Some(uid), true, choose, may_pay(2, Value::None));
+    qt(g, oc, "Kennen", res, map! { hidden_bf = hb }, Some(uid), true, choose, may_pay(2, Value::None));
 }
 
 // Ki Barrier — "[Reaction] Choose a unit. Prevent the next 7 damage that would be dealt to it this turn."
