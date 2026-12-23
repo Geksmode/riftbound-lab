@@ -575,3 +575,6 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-23] resultat | Poids selon le trait (`ev_fin`) rejetés
 46,2 % ± 1,8 après 240 paires (sprt, graines 83000000), malgré une meilleure prédiction du gagnant. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-23] resultat | Gain total du swarm IA au niveau 8
+58,2 % ± 1,5 contre le niveau 8 d'avant (400 paires à taille fixe, graines neuves 84000000, decks `meta`, plans de la table). Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
