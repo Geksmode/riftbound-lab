@@ -1,0 +1,492 @@
+[
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "02:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Irelia Fervent posée avec une rune libre",
+  "coup": "Poser le champion en gardant une rune pour Defy",
+  "raison": "Protéger contre un sort qui vise la ligne arrière ; l'adversaire a deux Cull the Weak en main",
+  "type": "pose",
+  "cartes": [
+   "Irelia, Fervent",
+   "Defy",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "02:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Tracker adverse vise le Scuttle Crab",
+  "coup": "Défendre le Crab avec Defiant Dance",
+  "raison": "La rune partie, Defy n'est plus actif et Cull the Weak redevient possible ensuite",
+  "type": "erreur",
+  "cartes": [
+   "Scuttle Crab",
+   "Bilgewater Tracker",
+   "Defiant Dance",
+   "Defy",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "03:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "3-0",
+  "situation": "Deck Irelia plein de réponses",
+  "coup": "Lancer des menaces tôt pour voir quelles réponses sortent",
+  "raison": "Faire dépenser les réponses avant le gros coup (lecture du commentateur)",
+  "type": "leurre",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "04:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia Fervent (Deflect) en jeu",
+  "coup": "Falling Star puis Cull the Weak pour la retirer",
+  "raison": "Ne recycle qu'une rune de plus qu'un Falling Star direct sur elle, retire le champion et donne un jeton Oiseau",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Cull the Weak",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "05:30",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Champion adverse retiré, plateau dominé",
+  "coup": "Ne poser qu'une ou deux petites unités pour tenir et garder des ressources",
+  "raison": "Avoir de quoi répondre à la contre-attaque inévitable (conseil du commentateur)",
+  "type": "tenue",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "06:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Battlefield attaqué, Abandoned Hall en jeu",
+  "coup": "Ride the Wind pour amener Tideturner, avec Edge of Night",
+  "raison": "Le bonus de l'Abandoned Hall et Edge of Night font survivre le défenseur, qui marque au tour adverse",
+  "type": "reaction",
+  "cartes": [
+   "Ride The Wind",
+   "Tideturner",
+   "Edge of Night",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "10:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "6-?",
+  "situation": "Vient de marquer deux fois, Irelia doit répondre",
+  "coup": "Cacher une carte sur The Candlelit Sanctum",
+  "raison": "Protéger le battlefield le plus exposé",
+  "type": "cache",
+  "cartes": [
+   "The Candlelit Sanctum"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "13:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Scuttle Crab équipé de deux Edge of Night (4 de might), carte cachée adverse sur un battlefield",
+  "coup": "Attaquer l'autre battlefield (Abandoned Hall) avec Twilight Shroud",
+  "raison": "Évite la carte cachée (Hidden Blade possible) et empêche le ciblage",
+  "type": "attaque",
+  "cartes": [
+   "Scuttle Crab",
+   "Edge of Night",
+   "Twilight Shroud",
+   "Hidden Blade",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "13:39",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Irelia a vidé sa main pour tenir",
+  "coup": "Finir avec la deuxième Imperial Decree",
+  "raison": "La défense posée ne résiste pas à Decree",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "16:24",
+  "manche": 2,
+  "tour": 1,
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Tour 1, choix entre deux unités à 2",
+  "coup": "Poser Tideturner plutôt que Scuttle Crab",
+  "raison": "Jouer autour de Bilgewater Tracker ; le Crab garde sa pioche pour plus tard",
+  "type": "pose",
+  "cartes": [
+   "Tideturner",
+   "Scuttle Crab",
+   "Bilgewater Tracker"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "18:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Orianna avec Edge of Night caché possible",
+  "coup": "Un Falling Star plus Tracker sur Orianna, Edge of Night se retourne",
+  "raison": "Listes ouvertes : compter les cartes cachées possibles avant de choisir ses dégâts",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Bilgewater Tracker",
+   "Orianna, Exquisite",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "20:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Six runes, Hunters' Circle en jeu",
+  "coup": "Poser Ferrous Forerunner sur le battlefield",
+  "raison": "Grosse défense (9 de might au total) et deux Mech en réserve à sa mort",
+  "type": "tenue",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Hunters' Circle"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "22:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "2-2",
+  "situation": "Manche 1 : champion sorti trop tôt et retiré",
+  "coup": "Attendre d'avoir de quoi le protéger avant de sortir Irelia Fervent",
+  "raison": "Ne pas se faire punir le champion comme en manche 1",
+  "type": "pose",
+  "cartes": [
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "22:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "2-2",
+  "situation": "Irelia équipée de Boots of Swiftness",
+  "coup": "Lancer Salvage via Void Burrower pour détruire les Boots",
+  "raison": "Bloquer Irelia sur un seul battlefield",
+  "type": "removal",
+  "cartes": [
+   "Salvage",
+   "Boots of Swiftness"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "23:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Sideboard après la manche 1",
+  "coup": "Ajouter un exemplaire de destruction d'équipement",
+  "raison": "Les équipements d'Irelia portent son jeu",
+  "type": "sideboard",
+  "cartes": [
+   "Salvage"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "23:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Deuxième Boots en main, deux Defy, des runes libres",
+  "coup": "Équiper tout de suite et aller sur Targon's Peak",
+  "raison": "La mobilité redonne l'attaque, les Defy couvrent",
+  "type": "attaque",
+  "cartes": [
+   "Boots of Swiftness",
+   "Defy",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "26:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Cinq runes libres en face, attaque envisagée",
+  "coup": "Lancer Blood Rush (Repeat) AVANT d'engager les unités",
+  "raison": "Faire sortir Defy avant de risquer des unités ; Defy tombe, il ne s'engage pas",
+  "type": "leurre",
+  "cartes": [
+   "Blood Rush",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "26:59",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Même attaque, main adverse réduite",
+  "coup": "Lancer Cleave avant le combat pour tester une deuxième réponse",
+  "raison": "Vérifier la réponse avant d'engager ; Defiant Dance sort, il garde ses unités",
+  "type": "leurre",
+  "cartes": [
+   "Cleave",
+   "Defiant Dance"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "29:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Guardian Angel piochée, Irelia tient à 9 de might",
+  "coup": "Équiper Guardian Angel et garder la rune au lieu de redresser et reculer Irelia",
+  "raison": "Le seuil de 9 et l'Angel suffisent ; la rune reste disponible",
+  "type": "garder_runes",
+  "cartes": [
+   "Guardian Angel",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "30:19",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Cull the Weak adverse possible",
+  "coup": "Garder Tideturner à côté d'Irelia",
+  "raison": "Donne une autre unité à sacrifier à Cull the Weak",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "33:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Ne peut plus dépasser Irelia, partie concédée",
+  "coup": "(regret) Avoir payé 1 pour un Recruit de plus sur Concert Poster",
+  "raison": "Un corps de plus aurait pu faire le seuil (remarque du commentateur)",
+  "type": "erreur",
+  "cartes": [
+   "Concert Poster"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "35:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Abandon en main depuis le début de manche",
+  "coup": "La garder pour Imperial Decree",
+  "raison": "C'est la carte qui fait gagner l'adversaire ; un seul exemplaire",
+  "type": "garder_runes",
+  "cartes": [
+   "Abandon",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "36:24",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Les Recruits adverses commencent à s'accumuler",
+  "coup": "Sortir Irelia Fervent tôt",
+  "raison": "Avoir un gros corps face à la nuée et tenir pour marquer",
+  "type": "tempo",
+  "cartes": [
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "39:44",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Irelia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Nombreuses unités adverses prêtes à attaquer",
+  "coup": "Tideturner pour mettre Irelia à l'abri, plus une carte cachée",
+  "raison": "Garder Irelia loin des retraits, sacrifier la petite unité",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "41:27",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Deux Concert Poster, Forbidding Waste en jeu",
+  "coup": "Deuxième Poster et plusieurs Recruits, aller très large",
+  "raison": "Des petits corps plus Imperial Decree : n'importe quel dégât tue",
+  "type": "pose",
+  "cartes": [
+   "Concert Poster",
+   "Forbidding Waste",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "44:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "6-?",
+  "situation": "À 6 points, un battlefield tenu par une unité équipée, ne peut atteindre que 7 ce tour",
+  "coup": "Ne pas forcer : poser Ferrous Forerunner en base",
+  "raison": "Toutes les unités seront prêtes au tour suivant et il aura 10 runes : assez pour Decree, se la faire contrer et la relancer",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Imperial Decree",
+   "Abandon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "lb9ocJeUO1c",
+  "t": "46:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Irelia",
+  "score": "?",
+  "situation": "Dernier tour, Irelia très équipée",
+  "coup": "Attaquer avec un Recruit, puis Imperial Decree deux fois",
+  "raison": "La première est prise par Abandon (renvoyée en main), la seconde passe",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Imperial Decree",
+   "Abandon"
+  ],
+  "certitude": "haute"
+ }
+]

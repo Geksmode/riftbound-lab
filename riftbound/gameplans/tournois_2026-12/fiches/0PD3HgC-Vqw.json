@@ -1,0 +1,489 @@
+[
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "03:44",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Pas d'unité à 2 en main au tour 1",
+  "coup": "Brûler une rune (dé-ramper) au tour 2 pour poser le champion",
+  "raison": "[joué] ; [avis commentateur] douloureux mais nécessaire",
+  "type": "tempo",
+  "cartes": [
+   "K'Sante, Dauntless"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "03:44",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Choix du battlefield pour une unité 3/3",
+  "coup": "Aller sur Fortified Position plutôt que Sunken Temple",
+  "raison": "[joué] ; [avis commentateur] Sunken Temple serait dur à tenir avec elle",
+  "type": "battlefield",
+  "cartes": [
+   "Tornado Warrior",
+   "Fortified Position",
+   "Sunken Temple"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "06:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "Vex +2",
+  "situation": "Vex tient, runes debout, champion en main",
+  "coup": "Jouer lentement, cacher une carte, ne développer qu'ensuite",
+  "raison": "[joué] ; [avis commentateur] avec la tenue acquise rien ne presse",
+  "type": "garder_runes",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "06:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "0-2",
+  "situation": "K'Sante n'est pas entré tôt sur Sunken Temple",
+  "coup": "A attendu",
+  "raison": "[erreur selon commentateur] reste à 2 points de retard tant qu'aucune tenue n'est cassée",
+  "type": "erreur",
+  "cartes": [
+   "Sunken Temple"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "08:34",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Vex tient Fortified Position avec carte cachée et runes debout",
+  "coup": "Lancer la cassure maintenant, Irelia protégée par Twilight Shroud",
+  "raison": "[joué] ; [avis commentateur] tôt = rattraper, tard = casse plus rentable ; Shroud rejouable (Flow) pour un 2e essai",
+  "type": "attaque",
+  "cartes": [
+   "Irelia, Fervent",
+   "Twilight Shroud"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "11:14",
+  "manche": 1,
+  "tour": "4",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Attaque d'Irelia ; carte cachée adverse = Bedeviling Stranger",
+  "coup": "Twilight Shroud puis empiler Punch First et Discipline jusqu'à vider les runes adverses",
+  "raison": "[joué] Irelia ne peut plus être ciblée : le Stranger caché ne sert à rien",
+  "type": "attaque",
+  "cartes": [
+   "Twilight Shroud",
+   "Punch First",
+   "Discipline",
+   "Bedeviling Stranger",
+   "Irelia, Fervent"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "12:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Après la conquête, Block en main, 3 runes déjà dépensées",
+  "coup": "Ne pas cacher Block",
+  "raison": "[avis commentateur] éviter de trop dé-ramper",
+  "type": "garder_runes",
+  "cartes": [
+   "Block"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "15:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Battlefields vides, main pleine",
+  "coup": "Tour calme : garder unités, cartes cachées et Gust",
+  "raison": "[avis commentateur] si on rentre tout à la base, revenir coûte bien plus cher",
+  "type": "tenue",
+  "cartes": [
+   "Gust",
+   "Astral Heron"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "18:15",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Shroud rejouable de la défausse, Block et légende disponibles",
+  "coup": "Tout engager : Shroud, Block, légende, Ntofo Strikes sur Vex",
+  "raison": "[joué] aucune réponse : double mort, conquête, 5 points ; [erreur selon commentateur] Vex n'a pas respecté Twilight Shroud",
+  "type": "attaque",
+  "cartes": [
+   "Twilight Shroud",
+   "Block",
+   "Ntofo Strikes",
+   "K'Sante, Pride of Nazumah"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "24:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Deux Ruin Runner contre Vex",
+  "coup": "Poser le 2e Ruin Runner",
+  "raison": "[joué] ; [avis commentateur] impossibles à cibler : Vex ne peut plus attaquer ces gros corps",
+  "type": "pose",
+  "cartes": [
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "25:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Battlefield libre",
+  "coup": "Avancer Scuttle Crab plutôt qu'une vraie unité",
+  "raison": "[joué] ; [avis commentateur] marquer sans engager une unité importante casse la parité",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "26:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Scuttle Crab : Fortified Position ou Startipped Peak",
+  "coup": "Aller sur Startipped Peak",
+  "raison": "[joué] ; [avis commentateur] force l'adversaire à venir, sinon rune en plus au tour suivant",
+  "type": "battlefield",
+  "cartes": [
+   "Scuttle Crab",
+   "Startipped Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "28:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Scuttle Crab seul tient Startipped Peak",
+  "coup": "Envoyer Astral Heron seul",
+  "raison": "[joué] ; [avis commentateur] prendre le point sans exposer le reste",
+  "type": "attaque",
+  "cartes": [
+   "Astral Heron",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "31:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Énergie libre, main pauvre",
+  "coup": "Jouer The Good Stuff",
+  "raison": "[joué] ; [avis commentateur] refait presque une main et ajoute des inconnues",
+  "type": "tempo",
+  "cartes": [
+   "The Good Stuff"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "34:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Attaque d'une grosse pile ; Star-Crossed connu en face",
+  "coup": "Envoyer d'abord les unités peu gênées par le retour, gonfler avec Discipline, garder le reste",
+  "raison": "[joué] ; [avis commentateur] ne pas engager les unités renvoyables sans obligation",
+  "type": "attaque",
+  "cartes": [
+   "Star-Crossed",
+   "Discipline",
+   "Punch First",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "36:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Block + légende sur Ruin Runner",
+  "coup": "Tenter Block",
+  "raison": "[joué] contré par Defy ; [avis commentateur] un Defy de sorti",
+  "type": "reaction",
+  "cartes": [
+   "Block",
+   "Defy",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "37:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Vex a un 2e Defy et a très peu dépensé",
+  "coup": "Patienter et garder le 2e Defy",
+  "raison": "[joué] ; [avis commentateur] sa menace pèse sur toute l'attaque adverse",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "41:11",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Attaque sur Startipped Peak",
+  "coup": "Star-Crossed immédiatement, renvoyant Tornado Warrior (ou First Mate, mal entendu)",
+  "raison": "[joué] retire de la puissance au moment décisif (remise Astral Heron)",
+  "type": "reaction",
+  "cartes": [
+   "Star-Crossed",
+   "Astral Heron"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "43:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Punch First nécessaire pour le combat, Irelia menace l'autre battlefield",
+  "coup": "Mettre Punch First",
+  "raison": "[joué] ; [avis commentateur] plus de défense ensuite, tout ce matériel sans marquer",
+  "type": "erreur",
+  "cartes": [
+   "Punch First",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "46:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Edge of Night en main, runes très recyclées",
+  "coup": "Le jouer de la main sur Vex plutôt que le cacher",
+  "raison": "[joué] ; [avis commentateur] évite de recycler ; Vex devient hors de portée de Ntofo Strikes",
+  "type": "pose",
+  "cartes": [
+   "Edge of Night",
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "47:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Plus assez de ressources après le all-in",
+  "coup": "Passer en gardant Discipline et Punch First",
+  "raison": "[joué] ; [avis commentateur] un all-in raté de plus perdait la manche",
+  "type": "garder_runes",
+  "cartes": [
+   "Discipline",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "48:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Fin de manche 2",
+  "coup": "Garder Scuttle Crab en vie et piocher avec Discipline",
+  "raison": "[avis commentateur] information et pas de défaite ce tour",
+  "type": "defense",
+  "cartes": [
+   "Scuttle Crab",
+   "Discipline"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "52:42",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "?",
+  "situation": "Grove of the God-Willow adverse ; Tornado Warrior ne marche que caché",
+  "coup": "Cacher Tornado Warrior, préparer la tenue sans avancer Steel Paws",
+  "raison": "[joué] ; [avis commentateur] faire un Gold et rattraper des ressources",
+  "type": "cache",
+  "cartes": [
+   "Tornado Warrior",
+   "Bandle Scouts' Academy",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "54:21",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Temps presque écoulé",
+  "coup": "Jouer Charm (Deflect payé) pour forcer le Tornado Warrior caché",
+  "raison": "[joué] ; [avis commentateur] mieux vaut forcer le tour maintenant",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Tornado Warrior"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "55:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "K'Sante",
+  "adv": "Vex",
+  "score": "?",
+  "situation": "Une rune libre, unité sur le Grove",
+  "coup": "Passer en tenue",
+  "raison": "[joué] ; [avis commentateur] 1 rune = bluff, fenêtre pour l'adversaire",
+  "type": "tenue",
+  "cartes": [
+   "Grove of the God-Willow"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "57:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "parité",
+  "situation": "Parité, plus que deux tours au chrono",
+  "coup": "Rebuke tôt sur l'unité qui tient pour prendre 1 point d'avance",
+  "raison": "[joué] ; [avis commentateur] coûte des runes, mais au temps +1 oblige l'adversaire à casser",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0PD3HgC-Vqw",
+  "t": "59:48",
+  "manche": 3,
+  "tour": "dernier",
+  "joueur": "Vex",
+  "adv": "K'Sante",
+  "score": "Vex devant",
+  "situation": "Dernier tour",
+  "coup": "Révéler 2 Tornado Warrior et Switcheroo pour tenir",
+  "raison": "[joué] un seul battlefield tenu gagne la série",
+  "type": "tenue",
+  "cartes": [
+   "Tornado Warrior",
+   "Switcheroo",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "haute"
+ }
+]

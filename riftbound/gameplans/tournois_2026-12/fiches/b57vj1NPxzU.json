@@ -1,0 +1,502 @@
+[
+ {
+  "video": "b57vj1NPxzU",
+  "t": "05:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Jarvan IV dispose d'un équipement Deploy pour surprendre ; Lillia a beaucoup de runes",
+  "coup": "Ne pas risquer le champion et laisser passer la conquête",
+  "raison": "Avis : Lillia aurait sans doute pu pomper au-dessus",
+  "type": "defense",
+  "cartes": [
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "08:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Attaque tôt de Jarvan ; Lillia répond Battle Preparations et Hunker Down",
+  "coup": "Surinvestir (Call to Glory, mouvement de légende) pour un échange 7 contre 7",
+  "raison": "Avis : runes et champion perdus sans freiner le tempo adverse",
+  "type": "erreur",
+  "cartes": [
+   "Call to Glory",
+   "Battle Preparations",
+   "Hunker Down",
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "09:48",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Plateau perdu après l'échange, Pillaged Armory en jeu",
+  "coup": "Skystrike Squadron moins cher en reprenant Pillaged Armory en main",
+  "raison": "Rejouer l'équipement Deploy et son effet pour moins d'énergie",
+  "type": "tempo",
+  "cartes": [
+   "Skystrike Squadron",
+   "Pillaged Armory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "11:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Deux Frigid Jewel, des Sprites sur les deux battlefields, 3 runes libres",
+  "coup": "Cacher Consult the Past et passer, en position de défense",
+  "raison": "Piocher 2 en réaction déclenche les deux Jewel : +4 might là où il faut",
+  "type": "cache",
+  "cartes": [
+   "Frigid Jewel",
+   "Consult the Past"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "14:09",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Scuttle Crab temporaire sur le point de mourir",
+  "coup": "Smoke and Mirrors pour le déplacer et piocher, puis Consult the Past",
+  "raison": "Cartes, runes et Frigid Jewel déclenchés ; montée vers 6",
+  "type": "tempo",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Consult the Past",
+   "Scuttle Crab",
+   "Frigid Jewel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "20:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Lillia à 6, Irelia et Ravenbloom Student montent ; il faut tenir Hunters' Circle",
+  "coup": "Tout empiler sur un battlefield et jouer Grand Strategem (+5 à chaque unité)",
+  "raison": "Seule voie pour survivre ; carte rare que l'adversaire ne compte pas",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Grand Strategem",
+   "Skystrike Squadron"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "22:44",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Jarvan a empilé ses unités pour un tour à +5",
+  "coup": "Charm sur un Skystrike Squadron buffé avant la résolution",
+  "raison": "Retire une unité et son +5, environ 10 might en moins, malgré Deflect",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Skystrike Squadron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "27:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "7-?",
+  "situation": "Main adverse vue grâce au Scuttle Crab : Rengar et Punch First ; 3 Defy en main",
+  "coup": "Envoyer un double Sprite sur Dusk Rose Lab pour la pioche au 7e point",
+  "raison": "Aucune réponse : Defy ne contre ni Rengar (unité) ni Punch First (2 runes)",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Scuttle Crab",
+   "Defy",
+   "Punch First",
+   "Dusk Rose Lab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "29:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Attaque sur Dusk Rose Lab, Rengar et Punch First en main",
+  "coup": "Défendre avec Punch First et garder Rengar",
+  "raison": "La menace de Rengar dissuade l'attaque sur Hunters' Circle",
+  "type": "reaction",
+  "cartes": [
+   "Punch First",
+   "Rengar, Trophy Hunter",
+   "Dusk Rose Lab"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "30:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "7-7",
+  "situation": "Égalité à 7, les deux battlefields tenus",
+  "coup": "Recycler une rune pour déplacer Skystrike Squadron et empiler Hunters' Circle",
+  "raison": "À 7, fortifier un seul battlefield pour tenir jusqu'à 8, quitte à offrir une pioche sur l'autre",
+  "type": "tenue",
+  "cartes": [
+   "Skystrike Squadron",
+   "Hunters' Circle"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "31:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "7-7",
+  "situation": "Rengar en main",
+  "coup": "Garder une rune en plus du coût de Rengar pour faire croire à Punch First",
+  "raison": "Avis des commentateurs",
+  "type": "leurre",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Punch First"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "32:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "7-7",
+  "situation": "6 runes en face menacent Rengar et Punch First ; Ravenbloom Student pompé à 11",
+  "coup": "Attaquer quand même avec Discipline, Sprite et Hunker Down en réaction",
+  "raison": "Au dernier moment on ne joue pas autour du pire cas : forcer l'adversaire à avoir les deux",
+  "type": "attaque",
+  "cartes": [
+   "Ravenbloom Student",
+   "Discipline",
+   "Hunker Down",
+   "Frigid Jewel"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "34:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "7-7",
+  "situation": "Hunters' Circle conquis, plus d'unité pour Dusk Rose Lab",
+  "coup": "Ne pas poser Irelia et passer avec 5 runes libres",
+  "raison": "Laisser Ravenbloom Student tenir avec les sorts",
+  "type": "garder_runes",
+  "cartes": [
+   "Ravenbloom Student",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "36:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "7-7",
+  "situation": "Ravenbloom Student seul en défense à 5",
+  "coup": "Rengar ouvre le combat, conquête et pioche, puis la légende passe Rengar sur l'autre battlefield",
+  "raison": "La légende déplace le conquérant et donne le 8e point",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rengar, Trophy Hunter",
+   "Jarvan IV, Exemplar of Demacia"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "38:37",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Pas d'unité tour 1 mais des équipements",
+  "coup": "Concert Poster sur Monastery of Hirana en payant 1 pour un Recruit",
+  "raison": "Moteur d'unités et de pioche sans coût en runes recyclées",
+  "type": "pose",
+  "cartes": [
+   "Concert Poster",
+   "Monastery of Hirana"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "39:09",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Recruit disponible, Pillaged Armory en main",
+  "coup": "Armory sur l'autre battlefield, déplacer le Recruit avec la légende : double conquête, buff dépensé pour piocher puis redonné",
+  "raison": "Deux points, une pioche et un Recruit dans le même tour",
+  "type": "attaque",
+  "cartes": [
+   "Pillaged Armory",
+   "Concert Poster",
+   "Monastery of Hirana",
+   "Jarvan IV, Exemplar of Demacia"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "40:47",
+  "manche": 2,
+  "tour": "2",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Les deux battlefields ouverts",
+  "coup": "Tour de mise en place (champion, Life from Stone avec Scuttle Crab) au lieu de courir",
+  "raison": "Monter en runes avant d'avancer, avec une bonne main",
+  "type": "tempo",
+  "cartes": [
+   "Life from Stone",
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "41:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "0-2",
+  "situation": "Recruit sur Seat of Power et Monastery of Hirana, Skystrike Squadron sans runes derrière",
+  "coup": "Double conquête puis Charm sur Skystrike Squadron malgré Deflect",
+  "raison": "Le gain de tempo vaut la rune payée pour Deflect",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Skystrike Squadron",
+   "Seat of Power"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "42:57",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Adversaire avec 3 runes libres, peu d'énergie pour répondre",
+  "coup": "Développer Jarvan IV en base et l'envoyer plus tard par un Deploy",
+  "raison": "Ne pas provoquer un combat sans énergie pour pomper",
+  "type": "defense",
+  "cartes": [
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "43:29",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Jarvan IV à 5 attaque, Discipline en réponse",
+  "coup": "Punch First au prix de 2 runes pour conquérir",
+  "raison": "Avis : tout-en qui fait tomber à 3 runes et expose le champion, perdu juste après",
+  "type": "erreur",
+  "cartes": [
+   "Punch First",
+   "Discipline",
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "47:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "3-3",
+  "situation": "Recruit buffé attaque avec Demacian Standard ; Consult the Past retourné en face",
+  "coup": "Abandonner la manche faute de réponse",
+  "raison": "Plus de runes après les tours coûteux",
+  "type": "erreur",
+  "cartes": [
+   "Demacian Standard",
+   "Consult the Past"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "49:57",
+  "manche": 3,
+  "tour": "2",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Ornn's Forge réduit le premier équipement, peu de temps à la ronde",
+  "coup": "Pillaged Armory gratuit et attaque au tour adverse : 2e point, rune rendue par la conquête",
+  "raison": "Prendre un point au tour adverse, mais Jarvan reste engagé sans rune",
+  "type": "attaque",
+  "cartes": [
+   "Pillaged Armory",
+   "Ornn's Forge",
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "50:29",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Jarvan IV exposé, adversaire sans énergie",
+  "coup": "Sprite puis Discipline avec Abandoned Hall pour le tuer",
+  "raison": "Le champion seul et sans protection est la cible",
+  "type": "removal",
+  "cartes": [
+   "Discipline",
+   "Abandoned Hall",
+   "Jarvan IV, Martial Paragon"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "53:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "2-2",
+  "situation": "Attaque adverse sur Skystrike Squadron",
+  "coup": "Punch First tôt, à 0 rune, pour tenir la défense",
+  "raison": "Sauve une unité rentable qui pourra repartir ensuite",
+  "type": "reaction",
+  "cartes": [
+   "Punch First",
+   "Skystrike Squadron"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "55:22",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Jarvan IV",
+  "score": "?",
+  "situation": "Deux Skystrike Squadron en face, temps presque écoulé",
+  "coup": "Deux Charm (un par unité) puis deux cartes cachées, 6 runes recyclées en un tour",
+  "raison": "Casser la menace à l'entrée des tours de temps, au prix des runes",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Skystrike Squadron"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "57:02",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Recruit attaque Abandoned Hall, carte cachée en face",
+  "coup": "Vi en Ambush pour étourdir Ravenbloom Student et conquérir",
+  "raison": "Dépasse le Consult the Past possible",
+  "type": "attaque",
+  "cartes": [
+   "Vi, Peacekeeper",
+   "Ravenbloom Student",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "b57vj1NPxzU",
+  "t": "59:17",
+  "manche": 3,
+  "tour": "dernier",
+  "joueur": "Jarvan IV",
+  "adv": "Lillia",
+  "score": "6-6",
+  "situation": "Dernier tour de temps, 3 runes, impossible de marquer 2 points",
+  "coup": "Jouer pour la nulle avec Skystrike Squadron",
+  "raison": "Aucune ligne ne donne la victoire",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Skystrike Squadron",
+   "Concert Poster"
+  ],
+  "certitude": "moyenne"
+ }
+]

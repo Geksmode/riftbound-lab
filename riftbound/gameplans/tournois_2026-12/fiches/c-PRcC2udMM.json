@@ -1,0 +1,1622 @@
+[
+ {
+  "video": "c-PRcC2udMM",
+  "t": "14:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Avant le match : Kennen compte sur Baron Nashor rejoué par The Harrowing / Soulgorger ; Rek'Sai a Smite en réserve",
+  "coup": "Side (avis des commentateurs) : Smite pour bannir au lieu de tuer",
+  "raison": "Une unité bannie ne revient ni par The Harrowing ni par Soulgorger ; Smite ne peut pas viser Baron",
+  "type": "sideboard",
+  "cartes": [
+   "Smite",
+   "The Harrowing",
+   "Soulgorger",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "15:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Avant le match : réponses au Baron (intouchable par sorts ciblés)",
+  "coup": "Compter sur Imperial Decree et en faire entrer 3 après side (2 en principal, 1 en réserve)",
+  "raison": "Seule réponse propre à un Baron posé ; sans elle la partie est perdue",
+  "type": "sideboard",
+  "cartes": [
+   "Imperial Decree",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "35:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Premier tour : Concert Poster en main, choix du battlefield à conquérir",
+  "coup": "Conquérir The Candlelit Sanctum avec la recrue au lieu de chercher la valeur du Poster",
+  "raison": "Déclenche le battlefield et la légende Rek'Sai, et garde les runes",
+  "type": "battlefield",
+  "cartes": [
+   "Concert Poster",
+   "The Candlelit Sanctum"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "38:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Petites unités adverses ; Edge of Night caché de Kennen utilisé pour sauver le Hunting Dog",
+  "coup": "Falling Star + Bilgewater Tracker pour nettoyer, puis reprendre le battlefield avec les corps restants",
+  "raison": "Une fois la carte cachée dépensée et les dégâts posés, le battlefield se reprend facilement",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Bilgewater Tracker",
+   "Edge of Night",
+   "Hunting Dog",
+   "Carrion Dredger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "40:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Grosses unités en main tôt, The Harrowing en main (réanimation)",
+  "coup": "Envoyer les grosses unités à la défausse pour les rejouer plus tard",
+  "raison": "La défausse est une salle d'attente : on évite de payer le plein tarif",
+  "type": "tempo",
+  "cartes": [
+   "The Harrowing",
+   "Soulgorger",
+   "Zaun Warrens"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "41:12",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Battlefield prenable, Noxus Hopeful adverse à côté",
+  "coup": "Envoyer un seul oiseau avec Assault de la légende Kennen, sans surengager",
+  "raison": "Prendre le battlefield au moindre coût et ralentir la partie",
+  "type": "attaque",
+  "cartes": [
+   "Zaun Warrens",
+   "Noxus Hopeful"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "42:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Bilgewater Tracker en main, oiseaux adverses à 1 (avec Deflect), tentacules à venir",
+  "coup": "Jouer un seul Tracker pour prendre Zaun Warrens (5 points), en payant le Deflect d'un oiseau",
+  "raison": "Dilemme : garder les Trackers pour les tentacules les laisse morts en main",
+  "type": "removal",
+  "cartes": [
+   "Bilgewater Tracker",
+   "Zaun Warrens"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "45:29",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?-5",
+  "situation": "Adversaire à 5, Kennen en retard",
+  "coup": "The Harrowing sur Baron puis double conquête pour recoller",
+  "raison": "Le +2 aux autres unités permet de passer par-dessus le Tracker",
+  "type": "attaque",
+  "cartes": [
+   "The Harrowing",
+   "Baron Nashor",
+   "Hunting Dog"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "46:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "5-?",
+  "situation": "Baron adverse posé : le Baron Pit fait un 3e battlefield ; assez de jetons",
+  "coup": "Imperial Decree et faire rentrer les jetons dans le Baron pour marquer de 5 à 8",
+  "raison": "Tout dégât tue sous Decree ; le 3e battlefield permet de gagner dans le tour",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Imperial Decree",
+   "Baron Nashor",
+   "Baron Pit"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "51:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Side de Rek'Sai",
+  "coup": "Entrer Long Sword",
+  "raison": "Sort les unités de la portée de Gust (3 de might max) et passe les combats",
+  "type": "sideboard",
+  "cartes": [
+   "Long Sword",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "52:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-1",
+  "situation": "Concert Poster au début, Hunters' Circle en jeu",
+  "coup": "Poster sur Hunters' Circle (gratuit) puis payer 1 pour la recrue",
+  "raison": "La réduction du battlefield rend le gear gratuit et remplit la base",
+  "type": "pose",
+  "cartes": [
+   "Concert Poster",
+   "Hunters' Circle"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "54:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "1-0",
+  "situation": "Baron à défausser, Ride the Wind disponible",
+  "coup": "Défausser Baron et garder Ride the Wind",
+  "raison": "Ride the Wind déplace Vex, permet de double conquérir ou de sauver l'unité",
+  "type": "tempo",
+  "cartes": [
+   "Baron Nashor",
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "56:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai met Cleave sur une recrue pour atteindre le might de Vex (Switcheroo n'y ferait rien)",
+  "coup": "Jouer en réaction Kennen caché (stun)",
+  "raison": "Une carte cachée casse le calcul de l'attaquant et bloque l'attaque",
+  "type": "reaction",
+  "cartes": [
+   "Cleave",
+   "Kennen, Keeper of Balance",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "56:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Vex adverse gênante, Hunting Dog + Long Sword",
+  "coup": "Échanger pour sortir Vex",
+  "raison": "Perdre ses unités coûte peu : Deathknell donne des oiseaux et le gear se rééquipe",
+  "type": "attaque",
+  "cartes": [
+   "Hunting Dog",
+   "Long Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "58:06",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Pas d'urgence, Imperial Decree prévu",
+  "coup": "Développer la base et préparer le gros tour Decree",
+  "raison": "L'adversaire devra venir sur les battlefields le tour où Decree tombe",
+  "type": "pose",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "58:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "3-?",
+  "situation": "Baron jouable bientôt, Rek'Sai a potentiellement Cull the Weak ou Decree",
+  "coup": "Ajouter des tentacules avant de poser Baron, ne pas s'engager ce tour",
+  "raison": "Baron seul meurt à Cull the Weak ou Decree et les runes seraient vides ; les jetons le protègent",
+  "type": "defense",
+  "cartes": [
+   "Up from the Deep",
+   "Baron Nashor",
+   "Cull the Weak",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:00:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Petites unités en face, encore loin de 8",
+  "coup": "Poser Ferrous Forerunner",
+  "raison": "Gros corps coûteux à tuer pour du petit might ; laisse deux Mech à sa mort",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:01:20",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Poussée tempo de Rek'Sai, Concert Poster adverse",
+  "coup": "Kha'Zix (sorti du side) avec Gust, au prix d'un tentacule, pour garder le battlefield",
+  "raison": "Marquer en tenant ; jugé le tournant de la manche (le Poster meurt au hold)",
+  "type": "reaction",
+  "cartes": [
+   "Kha'Zix, Mutating Horror",
+   "Gust",
+   "Concert Poster"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:03:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "4-?",
+  "situation": "Ferrous Forerunner à 8 de might en face",
+  "coup": "Soulgorger pour rejouer Baron depuis la défausse",
+  "raison": "+2 à tous les autres, le Forerunner devient franchissable",
+  "type": "pose",
+  "cartes": [
+   "Soulgorger",
+   "Baron Nashor",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:05:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Peu de cartes en main, Baron posé en face, Imperial Decree introuvable",
+  "coup": "Hidden Blade sur son propre oiseau pour piocher 2 (lâche le battlefield)",
+  "raison": "Creuser pour Decree vaut plus qu'un point ; l'unité équipée qui meurt rend aussi Long Sword et les Mech",
+  "type": "tempo",
+  "cartes": [
+   "Hidden Blade",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:06:24",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?-6",
+  "situation": "Decree trouvé, Mech à envoyer sur un tentacule sous Baron",
+  "coup": "Attaquer avant de lancer Decree, en oubliant le +2 du Baron",
+  "raison": "Erreur : le Mech comptait passer le tentacule avant Decree et ne le passe pas",
+  "type": "erreur",
+  "cartes": [
+   "Imperial Decree",
+   "Baron Nashor",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:06:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "6-?",
+  "situation": "Imperial Decree lancé, 2 runes et Ride the Wind",
+  "coup": "Ride the Wind pour ramener Baron à la base",
+  "raison": "Sauve Baron et garde le +2 partout au tour suivant ; on abandonne Baron Pit",
+  "type": "reaction",
+  "cartes": [
+   "Ride The Wind",
+   "Imperial Decree",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:08:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?-7",
+  "situation": "Baron seul en base, tentacules ajoutés (Up from the Deep), Cull the Weak en main",
+  "coup": "Concéder la manche",
+  "raison": "Avec des jetons, Cull the Weak ne prend plus Baron et le hold gagne",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Cull the Weak",
+   "Up from the Deep",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:10:43",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "1-1",
+  "situation": "Sideboard avant la M3",
+  "coup": "Retirer les Salvage",
+  "raison": "Aucune valeur : presque pas de gear en face (Edge of Night seulement)",
+  "type": "sideboard",
+  "cartes": [
+   "Salvage",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:14:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Début de M3 : Noxus Hopeful en main, rien joué ce tour",
+  "coup": "Erreur : vouloir le jouer pour 2 sans carte jouée avant ; il fallait un second Concert Poster d'abord (3 runes)",
+  "raison": "Legion demande une carte jouée avant ; Hopeful aurait ensuite pu passer au-dessus du Hunting Dog",
+  "type": "erreur",
+  "cartes": [
+   "Noxus Hopeful",
+   "Concert Poster",
+   "Hunting Dog"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:17:52",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Ferrous Forerunner sur l'autre battlefield",
+  "coup": "Poser Vex sur un battlefield et laisser l'autre à Rek'Sai",
+  "raison": "Tenir un point par tour suffit en attendant Baron ; on ralentit",
+  "type": "tempo",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Vex, Apathetic"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:18:23",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai attaque avec Cleave",
+  "coup": "Kennen caché en réaction, comme en M2",
+  "raison": "Annule la conquête et prive l'adversaire de sa recrue",
+  "type": "reaction",
+  "cartes": [
+   "Cleave",
+   "Kennen, Keeper of Balance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:18:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Conquête sur Minefield : deux déclenchements à ordonner",
+  "coup": "Résoudre d'abord la légende Rek'Sai puis Minefield (commentaire contredit ensuite à l'antenne)",
+  "raison": "Révéler avant que la mine défausse le dessus du deck",
+  "type": "tempo",
+  "cartes": [
+   "Minefield"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:20:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "2-4",
+  "situation": "The Harrowing et Soulgorger en main, Baron à la défausse",
+  "coup": "Poser Illaoi plutôt que réanimer Baron tout de suite",
+  "raison": "Illaoi ne coûte pas de pouvoir : les runes restent pour The Harrowing plus tard, et son tentacule protège contre Cull the Weak",
+  "type": "garder_runes",
+  "cartes": [
+   "Illaoi, Prophet of the Great Kraken",
+   "The Harrowing",
+   "Cull the Weak"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:22:43",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "5-?",
+  "situation": "Main pleine de sorts, aucune unité",
+  "coup": "Activer Concert Poster et jouer Carrion Dredger révélé par la légende",
+  "raison": "N'importe quel corps vaut mieux qu'une main de sorts inutilisables",
+  "type": "pose",
+  "cartes": [
+   "Concert Poster",
+   "Carrion Dredger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:23:15",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?-5",
+  "situation": "Rek'Sai à 5",
+  "coup": "Empiler les unités sur le battlefield menacé",
+  "raison": "Empêcher la conquête du tentacule et obliger l'adversaire à venir se battre",
+  "type": "defense",
+  "cartes": [
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:23:49",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Ferrous Forerunner sur Forbidding Waste",
+  "coup": "Attaquer avec l'Assault de la légende pour isoler le Forerunner puis passer avec Illaoi",
+  "raison": "Seul en défense, Forbidding Waste lui retire 2",
+  "type": "attaque",
+  "cartes": [
+   "Forbidding Waste",
+   "Ferrous Forerunner",
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:26:02",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "5-5",
+  "situation": "Falling Star possible en face",
+  "coup": "Équiper et rappeler les unités à la base par avance, garder 4 runes",
+  "raison": "Protège contre Falling Star avant qu'il tombe",
+  "type": "garder_runes",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:28:16",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "5-5",
+  "situation": "Decree + Tracker en main, juste assez de runes pour les deux ; conquête avec la légende",
+  "coup": "Jouer le Hunting Dog révélé par la légende",
+  "raison": "Erreur : après ce paiement, plus possible de jouer Tracker et Decree",
+  "type": "erreur",
+  "cartes": [
+   "Hunting Dog",
+   "Bilgewater Tracker",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:28:49",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Kennen",
+  "score": "6-5",
+  "situation": "Viser 6 et tenir, laisser Kennen monter à 7 puis finir",
+  "coup": "Bilgewater Tracker sur un tentacule et un oiseau pour baisser Illaoi",
+  "raison": "Illaoi perd 1 par jeton tué ; avec -2 de Forbidding Waste elle devient franchissable",
+  "type": "removal",
+  "cartes": [
+   "Bilgewater Tracker",
+   "Illaoi, Prophet of the Great Kraken",
+   "Forbidding Waste"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:34:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai à 6-8 au tour suivant, Decree probable en main (peu de cartes jouées, unités en base) : tenir ne suffira pas (interview de Turtle)",
+  "coup": "Aller chercher Baron tout de suite : Lightning Rush en défausse + Minefield = 5 cartes vues, +3 à 6 par Lightning Rush",
+  "raison": "Calcul dit par le joueur ; Baron trouvé dans les 3 premières cartes du Lightning Rush",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Lightning Rush",
+   "Baron Nashor",
+   "Minefield",
+   "Imperial Decree"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:35:18",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Rek'Sai",
+  "score": "2-1",
+  "situation": "Avant la finale (interview)",
+  "coup": "Préférer affronter Sett plutôt qu'Azir",
+  "raison": "Azir jugé mauvais matchup pour ce Kennen, qui aurait commencé second",
+  "type": "battlefield",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:45:41",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Sett",
+  "score": "1-1",
+  "situation": "Liste Azir contre Sett",
+  "coup": "3 Hidden Blade, Deathgrip, 2 Back Off en principal",
+  "raison": "Gèrent les grosses unités (Sett Kingpin) et freinent Sett pendant la course à 6 ; puis empiler l'équipement sur un seul Sand Soldier",
+  "type": "side",
+  "cartes": [
+   "Hidden Blade",
+   "Deathgrip",
+   "Back Off",
+   "Sett, Kingpin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:49:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Mulligan Azir : Defy, deux gears, Deathgrip",
+  "coup": "Defy probablement mis au fond",
+  "raison": "Non dite",
+  "type": "mulligan",
+  "cartes": [
+   "Defy",
+   "Deathgrip"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:50:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Arise! en main de départ (deux au total)",
+  "coup": "À éviter dans la main d'ouverture ; Arise! se joue vers les tours 3-4",
+  "raison": "Sans équipement déjà développé la carte bloque la main",
+  "type": "mulligan",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:50:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Sett commence : First Mate en main de départ",
+  "coup": "Le garder n'est pas idéal mais acceptable en commençant",
+  "raison": "En commençant on peut le garder plus longtemps",
+  "type": "mulligan",
+  "cartes": [
+   "First Mate"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:52:13",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Sett",
+  "score": "0-1",
+  "situation": "Trifarian Captain adverse tué, Kayle en face",
+  "coup": "Avancer sur le Monastery pour obliger Sett à combattre avec Kayle",
+  "raison": "Tuer Kayle au combat évite d'y dépenser un removal ou un Back Off",
+  "type": "leurre",
+  "cartes": [
+   "Kayle, Justified",
+   "Trifarian Captain"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:53:51",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Rengar, Trophy Hunter jouable ; Sand Soldier avec Tank en face ; Discipline / Back Off possibles",
+  "coup": "Garder Rengar, empowerer Kayle et attaquer (6 contre 4)",
+  "raison": "Rengar apporte peu contre un Tank et Kayle suffit",
+  "type": "attaque",
+  "cartes": [
+   "Kayle, Justified",
+   "Rengar, Trophy Hunter",
+   "Discipline",
+   "Back Off"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:54:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Kayle menacée après Discipline adverse",
+  "coup": "Légende Sett : rappeler Kayle en dépensant le buff, puis First Mate pour la redresser, la renvoyer sur le Monastery, la rebuffer",
+  "raison": "Kayle rappelée garde son Empower ; presque aucune carte perdue",
+  "type": "defense",
+  "cartes": [
+   "Sett, The Boss",
+   "Kayle, Justified",
+   "First Mate"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:56:37",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Kayle empowerée 3 fois (Ganking, Deflect 3) ; Rampage en main contre des soldats ; B.F. Sword adverse",
+  "coup": "Ganker et marquer au lieu de Rampage sur les soldats",
+  "raison": "Azir n'a pas de réponse à Kayle ; marquer passe avant le removal",
+  "type": "attaque",
+  "cartes": [
+   "Kayle, Justified",
+   "Rampage",
+   "B.F. Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "1:58:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Kayle intouchable",
+  "coup": "Tenir à 5 puis la déplacer pour conquérir à 6",
+  "raison": "Deux points par tour avec une seule unité investie",
+  "type": "tempo",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:02:36",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Kayle menace seule, Azir peut encore tenter de la gérer",
+  "coup": "Poser Sett Kingpin comme seconde menace, Faithful Manufactor prête derrière",
+  "raison": "Même si Kayle tombe il reste une menace ; Pit Rookie en main pour grossir Sett",
+  "type": "pose",
+  "cartes": [
+   "Sett, Kingpin",
+   "Faithful Manufactor",
+   "Pit Rookie"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:03:42",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Dernière chance",
+  "coup": "Arise! et tout engager sur Trifarian War Camp pour tenir",
+  "raison": "Il faut des jetons et un hold pour survivre au tour de Sett",
+  "type": "tenue",
+  "cartes": [
+   "Arise!",
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:08:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Environ 25 de might adverse sur Trifarian War Camp",
+  "coup": "Irresistible Faefolk : faire partir un Sand Soldier vers l'autre battlefield",
+  "raison": "Retire un soldat et ses gears du combat ; à 6 de might il ne bat pas Kayle, même avec Discipline",
+  "type": "attaque",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Trifarian War Camp",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:09:11",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Sett proche de la victoire, Back Off caché en face, Rengar en main",
+  "coup": "Envoyer Kayle, Sett et Kinkou Initiate (environ 24 de might) en gardant Rengar pour après le stun",
+  "raison": "Back Off ne stun qu'une unité ; le reste et Rengar en Ambush suffisent",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Sett, Kingpin",
+   "Kayle, Justified",
+   "Kinkou Initiate",
+   "Rengar, Trophy Hunter",
+   "Back Off"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:11:29",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Fin de partie",
+  "coup": "Second First Mate gardé sans avoir servi",
+  "raison": "Couvrait un Hidden Blade adverse : avoir une solution pour chaque scénario",
+  "type": "defense",
+  "cartes": [
+   "First Mate",
+   "Hidden Blade"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:15:19",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Demi-finale : reprendre un battlefield tenu à 42 might",
+  "coup": "Compter le might total possible : renvoyer la même unité plusieurs fois (légende, puis Showstopper ou First Mate) avant de s'engager",
+  "raison": "Sett ne pouvait passer que si sa pioche lui donnait Punch First (carte cachée adverse : Hidden Blade) ; elle ne l'a pas donné",
+  "type": "attaque",
+  "cartes": [
+   "Sett, The Boss",
+   "Showstopper",
+   "First Mate",
+   "Hidden Blade",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "2:15:50",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Demi-finale, manche décisive contre un deck large",
+  "coup": "Revenir au plan principal : faire une très grosse Kayle",
+  "raison": "Contre ce type de deck le plan de base suffit ; elle a gagné la partie",
+  "type": "tempo",
+  "cartes": [
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:03:59",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Début de manche, unité à 2 disponible, Gust en un exemplaire",
+  "coup": "Poser l'unité et laisser une énergie ouverte",
+  "raison": "Menacer (ou bluffer) Gust : l'adversaire doit respecter la carte",
+  "type": "reaction",
+  "cartes": [
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:06:41",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett développe Fiora, Kennen a une rune ouverte",
+  "coup": "Attaquer avec l'Assault 2 de la légende sans payer le stun, en gardant une énergie",
+  "raison": "Inutile de dépenser le stun ; Punch First adverse reste le seul vrai risque",
+  "type": "attaque",
+  "cartes": [
+   "Kennen, Heart of the Tempest",
+   "Fiora, Victorious",
+   "Punch First"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:08:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Fiora en jeu, Ruin Runner en base",
+  "coup": "Pillaged Armory pour buffer Fiora, conquérir, et buffer le Ruin Runner au conquer",
+  "raison": "Le buff donne +1 et rend Fiora Mighty (mots-clés) ; le conquer rebuffe",
+  "type": "attaque",
+  "cartes": [
+   "Pillaged Armory",
+   "Fiora, Victorious",
+   "Ruin Runner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:09:24",
+  "manche": 1,
+  "tour": "~6",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Illaoi et tentacules disponibles, Baron en main ou en défausse",
+  "coup": "Développer des tentacules en base puis envoyer Illaoi gonflée par les tokens ; Baron gardé pour plus tard",
+  "raison": "Illaoi passe au-dessus de Fiora et tient ; aucune interaction adverse ne presse le Baron",
+  "type": "tempo",
+  "cartes": [
+   "Illaoi, Prophet of the Great Kraken",
+   "Baron Nashor",
+   "Fiora, Victorious"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:10:30",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Kennen peut marquer sur les battlefields avant le tour adverse",
+  "coup": "Renvoyer une unité en base, marquer tout ce qui est possible et laisser des unités en base",
+  "raison": "Obliger Sett à répondre sur les deux battlefields au tour suivant",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:14:51",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Fiora et Ruin Runner menacés, Ride The Wind possible en face",
+  "coup": "Ne pas payer la légende pour Fiora : la laisser mourir et réserver le buff au Ruin Runner",
+  "raison": "Le Ruin Runner (inciblable) est la pièce qui répond au Baron",
+  "type": "defense",
+  "cartes": [
+   "Sett, The Boss",
+   "Ruin Runner",
+   "Fiora, Victorious",
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:16:30",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Illaoi très grosse avec ses tokens, Baron pas encore posé, carte cachée en face",
+  "coup": "Engager Sett et Ruin Runner sur le battlefield d'Illaoi ; il a fallu brûler les cartes de combat",
+  "raison": "Il faut traiter les grosses menaces avant le Baron. Résultat : surinvestissement, pas de point de conquête",
+  "type": "attaque",
+  "cartes": [
+   "Ruin Runner",
+   "Punch First",
+   "Call to Glory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:17:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett engage deux grosses unités contre Illaoi",
+  "coup": "Révéler Tideturner, envoyer l'unité la plus faible dans le combat, puis Switcheroo joué depuis la main",
+  "raison": "Une petite unité dans le combat rend le Switcheroo beaucoup plus fort ; personne ne le respecte avec 11 might en face",
+  "type": "reaction",
+  "cartes": [
+   "Tideturner",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:18:43",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Traveling Merchant à 8 might (après échange de might), une seule rune ouverte",
+  "coup": "Battre en retraite au lieu de renvoyer des unités",
+  "raison": "Rien en main ne passe au-dessus ; forcer l'adversaire à montrer la suite",
+  "type": "defense",
+  "cartes": [
+   "Traveling Merchant"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:19:16",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett épuisé, The Harrowing en main, Baron prêt",
+  "coup": "Montrer The Harrowing sur le Baron : Sett concède",
+  "raison": "Le Baron a été retardé jusqu'à ce qu'aucune réponse ne reste",
+  "type": "attaque",
+  "cartes": [
+   "The Harrowing",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:20:53",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-0 (manches)",
+  "situation": "Side après la manche 1 (avis des commentateurs)",
+  "coup": "Entrer un Gust supplémentaire et sortir Soulgorger",
+  "raison": "Un point retardé pèse lourd ; Soulgorger ne sert qu'en cas de vol de Harrowing ou de contre, absents en face",
+  "type": "sideboard",
+  "cartes": [
+   "Gust",
+   "Soulgorger"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:21:25",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-1 (manches)",
+  "situation": "Side après la manche 1 (avis des commentateurs)",
+  "coup": "Ajouter des Repulse (et éventuellement un Rampage)",
+  "raison": "Repulse contre Rebuke et Switcheroo sur une unité au battlefield ; Rampage pour tuer Illaoi tôt",
+  "type": "sideboard",
+  "cartes": [
+   "Repulse",
+   "Rampage",
+   "Rebuke",
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:22:33",
+  "manche": 2,
+  "tour": "battlefield",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "1-0 (manches)",
+  "situation": "Choix du battlefield de la manche 2, il restera Ruined Monastery pour la 3",
+  "coup": "Sortir Minefield en manche 2 et garder Ruined Monastery",
+  "raison": "Sett évite de conquérir Minefield (il y brûlerait Showstopper, Punch First ou Ruin Runner) ; Ruined Monastery peut aussi donner des runes à Sett",
+  "type": "battlefield",
+  "cartes": [
+   "Minefield",
+   "Ruined Monastery"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:25:18",
+  "manche": 2,
+  "tour": "1-2",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Main pleine de cartes à 2 et 3, pas de Kayle",
+  "coup": "Attaquer tôt le battlefield pour prendre le premier point et forcer l'interaction",
+  "raison": "Les cartes à 2 valent surtout tôt ; les unités buffées se recyclent en pioche sur Monastery of Hirana, loin de Minefield",
+  "type": "tempo",
+  "cartes": [
+   "Monastery of Hirana",
+   "Pit Rookie",
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:26:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett attaque, Kennen a Kennen, Keeper of Balance",
+  "coup": "Cacher Kennen et laisser deux énergies ouvertes pour stun",
+  "raison": "Forcer Sett à avoir plus que prévu pour conquérir et piocher",
+  "type": "reaction",
+  "cartes": [
+   "Kennen, Keeper of Balance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:28:03",
+  "manche": 2,
+  "tour": "tôt",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Kennen joue second, Sett prend l'avance",
+  "coup": "Rebuke très tôt",
+  "raison": "Racheter du tempo en second joueur est le plus dur ; Kennen paie peu de power et le Baron est déjà en défausse",
+  "type": "tempo",
+  "cartes": [
+   "Rebuke"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:30:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Switcheroo adverse sur une unité de Sett, The Harrowing aussi en main en face, Repulse en main",
+  "coup": "Contrer le Switcheroo avec Repulse",
+  "raison": "L'adversaire perd 2 power et ne peut plus payer The Harrowing ce tour ; Repulse a sauvé la manche",
+  "type": "reaction",
+  "cartes": [
+   "Repulse",
+   "Switcheroo",
+   "The Harrowing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:33:29",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Deux Harrowing en main ; Sett peut atteindre 6 sans menacer de gagner",
+  "coup": "Envisager d'attendre un tour et de développer, chaque tour donnant une chance de piocher Rebuke ou Switcheroo (avis des commentateurs)",
+  "raison": "Avec une manche d'avance on peut jouer la sécurité tant que l'adversaire ne menace pas de gagner",
+  "type": "tempo",
+  "cartes": [
+   "The Harrowing",
+   "Rebuke",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:35:09",
+  "manche": 2,
+  "tour": "7+",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen stun Sett au combat ; Fiora sur l'autre battlefield",
+  "coup": "Sauver Sett avec la légende (retour en base) plutôt que Fiora",
+  "raison": "Sett est la pièce principale",
+  "type": "defense",
+  "cartes": [
+   "Sett, The Boss",
+   "Fiora, Victorious"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:37:18",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Vex relancée par Ride The Wind sur le battlefield, adversaire presque sans runes ; Sett vise 6",
+  "coup": "Payer Punch First pour tenir le battlefield",
+  "raison": "Monter à 6 puis tout rappeler ; l'adversaire n'a plus de suite",
+  "type": "defense",
+  "cartes": [
+   "Punch First",
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:37:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "Sett 6",
+  "situation": "À 6 points avec la possibilité de se replier et préparer la double conquête",
+  "coup": "Ne pas se replier : renvoyer tout de suite l'unité sauvée et la rebuffer",
+  "raison": "L'adversaire a déjà dépensé Ride The Wind et ne peut plus faire Harrowing + Ride The Wind",
+  "type": "attaque",
+  "cartes": [
+   "Sett, The Boss",
+   "Ride The Wind",
+   "The Harrowing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:39:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "Kennen 5, Sett 6",
+  "situation": "Baron posé, Sett doit conquérir",
+  "coup": "Recycler la dernière rune pour Tideturner et garder le Baron en vie",
+  "raison": "Il faut tenir les deux battlefields ; le Baron force l'adversaire à en conquérir deux",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:40:37",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "6 à ?",
+  "situation": "Il faut conquérir les deux battlefields",
+  "coup": "Envoyer d'abord des unités jetables pour faire révéler la carte cachée, puis First Mate pour relever Sett et dépasser le might du Baron",
+  "raison": "Faire sortir Tideturner avant l'attaque décisive ; Sett gagne la manche",
+  "type": "attaque",
+  "cartes": [
+   "First Mate",
+   "Sett, Kingpin",
+   "Fiora, Victorious",
+   "Pit Rookie"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:42:12",
+  "manche": 3,
+  "tour": "side",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1 (manches)",
+  "situation": "Manche 3, Sett joue second",
+  "coup": "Sortir des cartes à 2 (Irresistible Faefolk cité) pour ajouter des cartes à 3 dont une Kayle",
+  "raison": "En second, contre Kennen, les petites unités servent moins",
+  "type": "sideboard",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Kayle, Justified"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:42:45",
+  "manche": 3,
+  "tour": "side",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1 (manches)",
+  "situation": "Faut-il entrer Decree of Strength ? (discussion des commentateurs)",
+  "coup": "Un exemplaire seulement pour voir la main",
+  "raison": "Il ne contre rien quand l'adversaire a la carte ; il n'ôte que le doute",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Strength"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:43:20",
+  "manche": 3,
+  "tour": "battlefield",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "1-1 (manches)",
+  "situation": "Choix du battlefield de la manche décisive",
+  "coup": "Valley of Idols face à Ruined Monastery",
+  "raison": "L'adversaire, premier joueur, ira sur le sien : Valley of Idols reste libre et permet de payer un buff sans piocher de carte de buff",
+  "type": "battlefield",
+  "cartes": [
+   "Valley of Idols",
+   "Ruined Monastery"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:45:34",
+  "manche": 3,
+  "tour": "1-2",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Premier joueur",
+  "coup": "Poser Vex, Apathetic tôt sur un battlefield",
+  "raison": "Ambush et unités jouées sont stun, et la cibler coûte une rune (Deflect) : Sett doit payer pour rien",
+  "type": "pose",
+  "cartes": [
+   "Vex, Apathetic"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:46:40",
+  "manche": 3,
+  "tour": "~3",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Sett engage Sett et ses buffs contre Vex",
+  "coup": "Rebuke joué depuis la main, très tôt, avec l'Assault de la légende en soutien",
+  "raison": "Gros gain de tempo : points gratuits et le temps de développer",
+  "type": "tempo",
+  "cartes": [
+   "Rebuke",
+   "Vex, Apathetic",
+   "Kennen, Heart of the Tempest"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:47:47",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Illaoi arrive tôt, Rampage en main, Ruin Runner à 5 might",
+  "coup": "Discussion : tuer Illaoi tôt avec Rampage et protéger le Ruin Runner à tout prix",
+  "raison": "Si Illaoi grossit avec les tentacules la fenêtre se ferme ; les commentateurs craignent qu'elle ait été manquée",
+  "type": "defense",
+  "cartes": [
+   "Rampage",
+   "Ruin Runner",
+   "Illaoi, Prophet of the Great Kraken"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:50:36",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "Kennen devant d'1 point",
+  "situation": "Deux runes ouvertes, Repulse en main",
+  "coup": "Tour de développement : empower Kayle une fois, garder Punch First ou Repulse",
+  "raison": "Menacer le Ganking de Kayle (trois empowers) au tour suivant sans se découvrir",
+  "type": "tempo",
+  "cartes": [
+   "Kayle, Justified",
+   "Repulse",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:52:46",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Grosse attaque : Baron et tentacules contre Sett, Ruin Runner, Kayle",
+  "coup": "Envoyer les tentacules (+2) avec le Baron posé sur Baron Pit et laisser l'adversaire jouer ses cartes en premier, Switcheroo et Rebuke gardés",
+  "raison": "Sett doit doubler Punch First pour passer ; on répond ensuite avec Switcheroo",
+  "type": "attaque",
+  "cartes": [
+   "Baron Nashor",
+   "Switcheroo",
+   "Rebuke",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "3:53:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Combat où il faudrait Punch First (et Call to Glory) pour égaler puis dépasser",
+  "coup": "Ne rien investir et laisser mourir le Ruin Runner",
+  "raison": "Égaler ne suffisait pas et Switcheroo restait possible ; les commentateurs jugent la perte très lourde",
+  "type": "defense",
+  "cartes": [
+   "Ruin Runner",
+   "Punch First",
+   "Call to Glory"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "4:02:08",
+  "manche": 3,
+  "tour": "fin",
+  "joueur": "Sett",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Dernier tour : Vex, Illaoi (et Baron) à dépasser",
+  "coup": "Rampage, puis empiler empower et Punch First sur Kayle pour tuer le maximum d'unités",
+  "raison": "Les 5 dégâts marqués sur Kayle ne comptent pas si elle part au combat ; risque : une carte cachée adverse",
+  "type": "attaque",
+  "cartes": [
+   "Rampage",
+   "Kayle, Justified",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "4:03:14",
+  "manche": 3,
+  "tour": "fin",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Kayle gonflée attaque avec 5 dégâts marqués, trois runes ouvertes",
+  "coup": "Révéler Tideturner pour amener une unité en renfort (+4) au bon moment",
+  "raison": "La carte cachée gagne le combat après que l'adversaire a tout investi ; Kennen est champion",
+  "type": "reaction",
+  "cartes": [
+   "Tideturner",
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "c-PRcC2udMM",
+  "t": "4:05:54",
+  "manche": 3,
+  "tour": "plan",
+  "joueur": "Kennen",
+  "adv": "Sett",
+  "score": "2-1 (manches)",
+  "situation": "Interview du vainqueur : plan du match",
+  "coup": "Marquer tôt et développer la base gratuitement, puis poser le Baron quand on veut ; l'adversaire gagne la manche quand il met la pression sur les runes",
+  "raison": "Le match se joue dans le début de partie",
+  "type": "tempo",
+  "cartes": [
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ }
+]

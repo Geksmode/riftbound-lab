@@ -1,0 +1,469 @@
+[
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "03:50",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Ravenbloom Student et Sprite Fountain en main ; liste adverse de removal",
+  "coup": "Poser Frigid Jewel et cacher Consult the Past au lieu de tenter la double conquête",
+  "raison": "La double conquête aurait laissé Ravenbloom Student trop exposé",
+  "type": "cache",
+  "cartes": [
+   "Frigid Jewel",
+   "Consult the Past",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "04:55",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Falling Star sur les deux Ravenbloom Student",
+  "coup": "Retourner Consult the Past en réaction : +1 aux Students, Frigid Jewel et Abandoned Hall",
+  "raison": "Aucun des deux ne meurt",
+  "type": "reaction",
+  "cartes": [
+   "Falling Star",
+   "Consult the Past",
+   "Frigid Jewel",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "06:02",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Adversaire sans rune libre après la réaction",
+  "coup": "Shimmering Swimmer (en sacrifiant une unité) pour 2 dégâts à un Ravenbloom Student",
+  "raison": "Profiter de l'absence de tricks pour retirer un Student",
+  "type": "removal",
+  "cartes": [
+   "Shimmering Swimmer",
+   "Carrion Dredger",
+   "Ravenbloom Student"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "09:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Cull the Weak trouvé, 2 énergie restantes après le déclenchement de The Candlelit Sanctum",
+  "coup": "Cull the Weak pour qu'un Ravenbloom Student meure, pas un Sprite",
+  "raison": "Retirer une vraie unité : les Sprites ne valent pas un removal",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Ravenbloom Student",
+   "The Candlelit Sanctum"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "11:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Irelia et cantrips, Abandoned Hall en jeu",
+  "coup": "Cacher Smoke and Mirrors pour placer Irelia sur Abandoned Hall au bon moment",
+  "raison": "Irelia y absorbe les +1 des sorts",
+  "type": "cache",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Irelia, Fervent",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "14:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Deck adverse à Imperial Decree",
+  "coup": "Laisser Irelia sur un battlefield au lieu de la garder en base",
+  "raison": "Avis : avec une Decree probable c'est une erreur ; punie ensuite par Decree et Bilgewater Tracker",
+  "type": "erreur",
+  "cartes": [
+   "Irelia, Fervent",
+   "Imperial Decree",
+   "Bilgewater Tracker"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "17:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Imperial Decree adverse en cours, 2 pioches possibles",
+  "coup": "Piocher avec les cantrips en cherchant un Not So Fast",
+  "raison": "Avis : surinvestissement qui perd les déclenchements de Frigid Jewel du tour suivant ; tout meurt",
+  "type": "erreur",
+  "cartes": [
+   "Not So Fast",
+   "Frigid Jewel",
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "18:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Plateau adverse vide",
+  "coup": "Répartir les unités sur les deux battlefields, Rek'Sai comprise",
+  "raison": "Il faut ensuite tenir au moins un battlefield, les Sprites grignotant l'autre",
+  "type": "tenue",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "20:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Unités adverses sur les deux battlefields, pas assez de cartes pour les deux",
+  "coup": "Attaquer Abandoned Hall seul avec Sprite et buffs, laisser The Candlelit Sanctum",
+  "raison": "Prendre le battlefield faisable ; atteindre 7 rouvre des pioches à la conquête",
+  "type": "attaque",
+  "cartes": [
+   "Abandoned Hall",
+   "The Candlelit Sanctum",
+   "Discipline"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "23:37",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Smoke and Mirrors caché avec un Sprite temporaire",
+  "coup": "L'utiliser pour piocher, quitte à libérer le point adverse",
+  "raison": "Pari sur un Stupefy ; sinon la carte mourait avec le Sprite",
+  "type": "tempo",
+  "cartes": [
+   "Smoke and Mirrors",
+   "Stupefy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "28:01",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rengar en base adverse, menace au tour suivant",
+  "coup": "Charm sur Rengar pour l'attirer sur Abandoned Hall et le tuer",
+  "raison": "Retire la menace ; le sort déclenche Abandoned Hall",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Rengar, Pouncing",
+   "Abandoned Hall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "29:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Scuttle Crab joué : la 2e carte piochée impose de cibler avec Frigid Jewel",
+  "coup": "Déclenchement annoncé trop tard, les juges rembobinent : Jewel perdu",
+  "raison": "Frigid Jewel doit être appliqué à la 2e pioche, pas après",
+  "type": "erreur",
+  "cartes": [
+   "Frigid Jewel",
+   "Scuttle Crab"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "32:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Smoke and Mirrors caché en face ; Concert Poster",
+  "coup": "Accélérer un Recruit (capacité de Rek'Sai, Breacher) puis Shimmering Swimmer en tuant le Poster, 2 dégâts au Scuttle Crab",
+  "raison": "Sans seconde unité, Smoke and Mirrors est injouable",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Concert Poster",
+   "Shimmering Swimmer",
+   "Scuttle Crab",
+   "Smoke and Mirrors",
+   "Rek'Sai, Breacher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "36:13",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Main avec deux Ravenbloom Student et deux Hunker Down",
+  "coup": "Mettre Irelia au fond au mulligan",
+  "raison": "Avis : Irelia fragile face aux Decree",
+  "type": "mulligan",
+  "cartes": [
+   "Irelia, Fervent",
+   "Ravenbloom Student",
+   "Hunker Down"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "38:29",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "0-0",
+  "situation": "Lacerate adverse sur un Ravenbloom Student",
+  "coup": "Consult the Past retourné puis Hunker Down : Students à 4, Lacerate sans effet",
+  "raison": "Sortir de la limite de 3 might de Lacerate",
+  "type": "reaction",
+  "cartes": [
+   "Lacerate",
+   "Consult the Past",
+   "Hunker Down",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "39:34",
+  "manche": 2,
+  "tour": "1",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Après un Lacerate gâché",
+  "coup": "Avis : mieux valait développer (Trifarian Captain) que dépenser le tour sur un removal jouable autour",
+  "raison": "Trop de réponses possibles en face (Stupefy, Discipline)",
+  "type": "erreur",
+  "cartes": [
+   "Lacerate",
+   "Trifarian Captain",
+   "Noxus Hopeful"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "42:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Deux Ravenbloom Student en base adverse, pas de Defy visible",
+  "coup": "Cull the Weak ou double Falling Star pour les retirer",
+  "raison": "Ligne proposée par les commentateurs, coup réel non dit",
+  "type": "removal",
+  "cartes": [
+   "Cull the Weak",
+   "Falling Star",
+   "Ravenbloom Student"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "43:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Seat of Power en jeu",
+  "coup": "Sprite Fountain et double conquête pour la pioche",
+  "raison": "Seat of Power pioche quand on tient aussi l'autre battlefield",
+  "type": "attaque",
+  "cartes": [
+   "Sprite Fountain",
+   "Seat of Power"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "44:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Score à égalité, 4 runes libres",
+  "coup": "Charm sur un Noxus Hopeful ; Ravenbloom Student monte à 5 avec Jewel",
+  "raison": "Le sort de déplacement pompe aussi Ravenbloom",
+  "type": "removal",
+  "cartes": [
+   "Charm",
+   "Noxus Hopeful",
+   "Frigid Jewel",
+   "Ravenbloom Student"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "46:43",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Attaque sur Seat of Power contre un Ravenbloom Student, main adverse pleine de cantrips",
+  "coup": "Tout engager contre lui et se faire punir",
+  "raison": "Chaque cantrip est +1 might (et une pioche) pour Ravenbloom",
+  "type": "erreur",
+  "cartes": [
+   "Ravenbloom Student",
+   "Stupefy",
+   "Discipline",
+   "Seat of Power"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "50:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "?",
+  "situation": "Seule issue : vider la base adverse",
+  "coup": "Imperial Decree et double conquête, Bilgewater Tracker trouvé avec la légende pour toucher 2 unités",
+  "raison": "Avec la Decree, 1 dégât du Tracker suffit à tuer",
+  "type": "removal",
+  "cartes": [
+   "Imperial Decree",
+   "Bilgewater Tracker"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "51:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Plateau adverse reconstruit sans Hidden Blade",
+  "coup": "Sprite Fountain puis Sprites pompés (Stupefy, deux Frigid Jewel) pour finir",
+  "raison": "Les Sprites passent sans dépendre du champion ; fin annoncée par les commentateurs",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Sprite Fountain",
+   "Stupefy",
+   "Frigid Jewel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "54:32",
+  "manche": 3,
+  "tour": "0",
+  "joueur": "Rek'Sai",
+  "adv": "Lillia",
+  "score": "0-0",
+  "situation": "Quelques minutes au chrono : nulle probable",
+  "coup": "Carrion Dredger, un point, Cull the Weak sur le champion adverse",
+  "raison": "Marquer tôt et retirer l'unité avant les tours de temps",
+  "type": "tempo",
+  "cartes": [
+   "Carrion Dredger",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "56:44",
+  "manche": 3,
+  "tour": "1",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Aux tours de temps, il faut 2 points d'écart pour gagner",
+  "coup": "Cacher Consult the Past, prendre le point et piocher 2, défausser sur Ruined Monastery",
+  "raison": "Cartes et runes pour la suite",
+  "type": "cache",
+  "cartes": [
+   "Consult the Past",
+   "Ruined Monastery"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "yFOK9DZLgDo",
+  "t": "58:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Lillia",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "3 énergie, unités à 1 might en face",
+  "coup": "Joueur qui semble oublier les tours de temps ; nulle",
+  "raison": "Compter les tours de temps avant de planifier",
+  "type": "erreur",
+  "cartes": [],
+  "certitude": "basse"
+ }
+]

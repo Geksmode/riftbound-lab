@@ -1,0 +1,1036 @@
+[
+ {
+  "video": "QXXghAaChy4",
+  "t": "19:05",
+  "manche": 0,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Conseil du plateau avant match : Sett contre Nasus",
+  "coup": "Ne bâtir un mur d'unités que s'il bat au minimum un Thousand-Tailed Watcher",
+  "raison": "Watcher + Bellows Breath balaie un plateau large ; la légende ne sauve qu'une unité sur quatre ou cinq",
+  "type": "defense",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Sett, The Boss"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "20:10",
+  "manche": 0,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Conseil du plateau : Nasus accumule des grosses unités en base",
+  "coup": "Détruire les grosses unités restées en base avec Irresistible Faefolk et Rampage",
+  "raison": "Watcher seul ne passe pas une tenue ; avec une grosse unité prête à côté, Sett ne tient plus, et Nasus finit par tenir avec Temporal Breach",
+  "type": "removal",
+  "cartes": [
+   "Irresistible Faefolk",
+   "Rampage",
+   "Thousand-Tailed Watcher",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "21:46",
+  "manche": 0,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Conseil du plateau : Nasus ramp et met du temps à s'installer",
+  "coup": "Prendre les points tôt, puis utiliser le might accumulé",
+  "raison": "Nasus perd des tours à ramper et préparer",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "29:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "M1, Rockfall Path est le battlefield de Nasus",
+  "coup": "Choisir Rockfall Path",
+  "raison": "Va avec Temporal Breach et empêche de poser des unités directement (ambush, certaines cartes de Sett)",
+  "type": "battlefield",
+  "cartes": [
+   "Rockfall Path",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "29:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "M1, mulligan : Showstopper et Ruin Runner envisagés au renvoi, sur Rockfall Path",
+  "coup": "Garder Ruin Runner",
+  "raison": "Gros might qui esquive les sorts, peut-être Temporal Breach sur Rockfall ; les commentateurs sont surpris du choix",
+  "type": "mulligan",
+  "cartes": [
+   "Ruin Runner",
+   "Temporal Breach",
+   "Rockfall Path"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "31:22",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Amateur Recital disponible, pas de combat favorable",
+  "coup": "Ne pas chercher à tenir : marquer sans s'engager (First Mate ramène l'unité) et développer large en base",
+  "raison": "Ne pas offrir de bon combat à Nasus",
+  "type": "tempo",
+  "cartes": [
+   "First Mate",
+   "Amateur Recital"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "33:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Steel Paws empowered, Ravenbloom Student prêt",
+  "coup": "N'envoyer que le Student sur le battlefield",
+  "raison": "Il pose une question à l'adversaire (Stupefy possible ?) ; si Sett répond juste, Nasus ne perd presque rien et pioche",
+  "type": "leurre",
+  "cartes": [
+   "Ravenbloom Student",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "34:08",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Life from Stone, Stupefy, Discipline en main ; une unité peut être épuisée",
+  "coup": "Jouer Life from Stone sur le tour adverse, dès la première fenêtre",
+  "raison": "Le Student grossit en défense ; si Sett développe et passe sans ouvrir de fenêtre, le ramp est perdu",
+  "type": "tempo",
+  "cartes": [
+   "Life from Stone",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "34:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Student seul en face, sorts adverses possibles",
+  "coup": "Envoyer une unité (Kayle d'après la suite) et accepter l'échange",
+  "raison": "Sans pouvoir percer le Student, Sett n'attaquerait plus de la partie ; mais Kayle était forte dans ce matchup",
+  "type": "attaque",
+  "cartes": [
+   "Ravenbloom Student",
+   "Kayle, Justified"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "34:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Même combat, Stupefy en main",
+  "coup": "Garder Stupefy",
+  "raison": "Il ne change pas le résultat du combat et servira plus tard, avec le ramp",
+  "type": "garder_runes",
+  "cartes": [
+   "Stupefy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "35:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "10 runes après Life from Stone, The Empyrean, Defy pioché",
+  "coup": "Poser The Empyrean en gardant 4 runes (la légende en redresse 2)",
+  "raison": "Quatre runes suffisent pour Stupefy, Discipline et encore une réponse",
+  "type": "garder_runes",
+  "cartes": [
+   "The Empyrean",
+   "Nasus, Curator of the Sands",
+   "Stupefy",
+   "Discipline",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "35:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "The Empyrean demande de montrer une carte ; Watcher et Defy en main",
+  "coup": "Montrer le Watcher, garder Defy secret",
+  "raison": "Sett peut tourner autour du Watcher toute la partie comme plan normal ; montrer Defy changerait son jeu",
+  "type": "cache",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "36:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Steel Paws adverse sur Amateur Recital",
+  "coup": "Utiliser l'effet de Recital pour renvoyer Steel Paws en base (en payant Deflect) et marquer",
+  "raison": "Ouvre le battlefield et maintient la pression pendant que Nasus monte",
+  "type": "tempo",
+  "cartes": [
+   "Amateur Recital",
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "40:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett, Kingpin sans buff sur Rockfall Path, Lonely Poro, Discipline et Stupefy",
+  "coup": "Envoyer le Poro contre le Kingpin avec les deux sorts pour forcer l'échange",
+  "raison": "Sur Rockfall aucune unité ambush ne peut arriver ; les sorts piochent et il n'y a rien d'autre à en faire",
+  "type": "removal",
+  "cartes": [
+   "Lonely Poro",
+   "Sett, Kingpin",
+   "Discipline",
+   "Stupefy",
+   "Rockfall Path"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "42:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "6-?",
+  "situation": "Sett à 6 points, Rampage en main, Temporal Breach caché en face",
+  "coup": "Viser le Ravenbloom Student avec Rampage et préparer le double conquer",
+  "raison": "À 6 points il reste un tour pour finir ; la carte cachée est forcément un Breach",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Rampage",
+   "Ravenbloom Student",
+   "Temporal Breach"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "42:50",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett doit conquérir les deux battlefields ; Watcher en main, Amateur Recital",
+  "coup": "Poser le Watcher là où est caché le Breach et empiler l'autre battlefield",
+  "raison": "Le Watcher permet d'agir sur l'autre battlefield avec la carte cachée, et Recital permet d'y redéplacer une unité",
+  "type": "defense",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Temporal Breach",
+   "Amateur Recital"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "45:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "6-?",
+  "situation": "Dernière tentative : deux unités ambush en main, Rockfall Path interdit d'en poser",
+  "coup": "Tout envoyer sur Amateur Recital plutôt que sur Rockfall Path",
+  "raison": "Seul battlefield où les ambush peuvent ajouter du might ; le casser facilite aussi la suite",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Amateur Recital",
+   "Rockfall Path",
+   "Vi, Peacekeeper"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "46:03",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Attaque finale de Sett, Temporal Breach joué, beaucoup de runes",
+  "coup": "Accélérer le Watcher puis garder Life from Stone pour creuser",
+  "raison": "Le Watcher prêt permet de l'épuiser pour Life from Stone et de chercher un combat trick",
+  "type": "reaction",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Temporal Breach",
+   "Life from Stone"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "47:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Conseil commentateurs : parties suivantes avec Decree of Strength en face",
+  "coup": "Prévoir deux exemplaires de chaque pièce du combo Watcher / Bellows",
+  "raison": "Le Decree en retire une ; l'autre seule vaut beaucoup moins",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Strength",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "50:26",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Kayle en face, Charm et Temporal Breach disponibles",
+  "coup": "Traiter Kayle avant qu'elle n'atteigne Deflect 3 (Charm, gardé ou ajouté au side)",
+  "raison": "Une fois grosse, la seule réponse est un Temporal Breach devenu très cher",
+  "type": "removal",
+  "cartes": [
+   "Kayle, Justified",
+   "Charm",
+   "Temporal Breach"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "51:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "M2, choix du battlefield, Sett commence",
+  "coup": "Choisir Monastery of Hirana",
+  "raison": "Pioche en dépensant un buff, dans un deck qui en manque ; Nasus ne peut pas s'en servir",
+  "type": "battlefield",
+  "cartes": [
+   "Monastery of Hirana",
+   "Sett, The Boss"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "51:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "M2, Sett va jouer le premier",
+  "coup": "Choisir Sigil of the Storm",
+  "raison": "Ralentir l'économie de runes de Sett, déjà tendue avec la légende",
+  "type": "battlefield",
+  "cartes": [
+   "Sigil of the Storm",
+   "Sett, The Boss"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "52:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Mulligan sans deux drop : unité Fiora, Showstopper, Punch First",
+  "coup": "Garder Fiora et Showstopper, renvoyer deux cartes",
+  "raison": "Ne pas avoir de deux drop coûte peu avec Sett (il pioche ensuite Pillaged Armory et Mordekaiser)",
+  "type": "mulligan",
+  "cartes": [
+   "Showstopper",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "53:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "0-0",
+  "situation": "Mordekaiser, exemplaire unique du side, en main dès le début",
+  "coup": "Construire tout le plan autour de lui",
+  "raison": "Un exemplaire unique ne se cherche pas ; s'il est en main tôt, on prépare la courbe pour lui",
+  "type": "pose",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "53:40",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sigil of the Storm fait recycler une rune à chaque conquête",
+  "coup": "Ne pas y conquérir tôt, quitte à moins marquer",
+  "raison": "Garder les runes pour poser Mordekaiser à l'heure",
+  "type": "garder_runes",
+  "cartes": [
+   "Sigil of the Storm",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "54:12",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Pillaged Armory et une unité Fiora, Monastery of Hirana",
+  "coup": "Poser l'Armory, entrer au Monastery, dépenser le buff pour piocher puis en reprendre un",
+  "raison": "Chaque carte en plus alimente le plan Mordekaiser (l'autre option, deux buffs, est jugée moins bonne)",
+  "type": "tempo",
+  "cartes": [
+   "Pillaged Armory",
+   "Monastery of Hirana"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "56:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Charm adverse révélé, Mordekaiser attend en main",
+  "coup": "N'utiliser que quatre runes, garder de l'interaction et ralentir",
+  "raison": "Arriver au tour Mordekaiser sans avoir brûlé de runes ; le plateau compte plus que les points ici",
+  "type": "garder_runes",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "58:32",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Pillaged Armory de Sett au Monastery",
+  "coup": "Empiler Steel Paws empowered avec The Empyrean sur le Monastery (15 de might)",
+  "raison": "Casser l'Armory et couper la source de buffs",
+  "type": "attaque",
+  "cartes": [
+   "Steel Paws",
+   "The Empyrean",
+   "Pillaged Armory"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "59:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus attaque avec Steel Paws et Empyrean ; Call to Glory possible",
+  "coup": "Ne pas dépenser le trick, choisir son combat plus tard",
+  "raison": "Sett préfère attaquer à son heure avec Mordekaiser",
+  "type": "garder_runes",
+  "cartes": [
+   "Call to Glory",
+   "Steel Paws",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:01:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "8 de might contre 8 de might",
+  "coup": "Proposer l'échange sur The Empyrean et sauver la Fiora avec la légende",
+  "raison": "L'échange retire la grosse menace adverse à coût presque nul",
+  "type": "removal",
+  "cartes": [
+   "Sett, The Boss",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:01:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Rien de menaçant en face, Showstopper en main",
+  "coup": "Poser Mordekaiser en base sans Showstopper (ou Showstopper seulement pour sauver l'Armory)",
+  "raison": "Un Mordekaiser buffé au tour suivant est très fort et rien en base ne le menace",
+  "type": "tempo",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Showstopper",
+   "Pillaged Armory"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:02:21",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "10 runes, Mordekaiser et Showstopper, Steel Paws et Temporal Breach en face",
+  "coup": "Mordekaiser en tuant une cible, puis Showstopper vers le Monastery",
+  "raison": "Deux déclenchements le même tour, un buff qui le rend récupérable par la légende, l'Armory sauvée, la légende se redresse à la conquête",
+  "type": "attaque",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Showstopper",
+   "Sett, The Boss",
+   "Pillaged Armory"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:03:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Mordekaiser peut défausser pour tuer un Lonely Poro",
+  "coup": "Ne pas défausser",
+  "raison": "Une carte pour un Poro ne vaut pas le coup",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Lonely Poro"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:03:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Mordekaiser buffé imprenable au combat",
+  "coup": "Conseil : cesser de disputer le plateau et jouer les points (Time Warp, Nasus qui marque en conquérant)",
+  "raison": "Quand on ne peut plus gagner la ressource habituelle, on change la ressource disputée",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Time Warp",
+   "Nasus, Ascended"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:05:03",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Main sans pioche : deux Watcher et Steel Paws",
+  "coup": "Conseil : envoyer les Lonely Poro mourir pour piocher",
+  "raison": "Chercher vite The Empyrean ; attendre leur mort arrive trop tard",
+  "type": "tempo",
+  "cartes": [
+   "Lonely Poro",
+   "The Empyrean"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:06:11",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Steel Paws en base adverse, Mordekaiser en jeu, Punch First en main",
+  "coup": "Redéplacer Mordekaiser pour l'attaque, défausser Call to Glory et tuer Steel Paws en payant Deflect avec la rune order",
+  "raison": "Garder les runes body pour Punch First ; la rune order ne sert presque plus",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Call to Glory",
+   "Steel Paws",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:09:58",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Comment jouer contre Mordekaiser",
+  "coup": "Arriver à 6 points puis retirer ses unités des battlefields",
+  "raison": "Il ne tue qu'en étant joué ou en attaquant : sans combat, pas de déclenchement",
+  "type": "defense",
+  "cartes": [
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:11:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "7-?",
+  "situation": "Sett vient de passer à 7 points",
+  "coup": "Buffer (et non piocher) et tenir les deux battlefields",
+  "raison": "À 7, la carte n'apporte plus rien ; un seul Watcher ne peut casser les deux tenues",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Sett, The Boss"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:14:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "1-1 (manches)",
+  "situation": "Side avant M3",
+  "coup": "Sortir Time Warp et un Decree qui restait injouable en main",
+  "raison": "Carte morte dans la main d'ouverture ; audio confus",
+  "type": "sideboard",
+  "cartes": [
+   "Time Warp",
+   "Decree of Insight"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:15:52",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "1-1 (manches)",
+  "situation": "Side et mulligan contre Sett : place de Defy",
+  "coup": "Conseil : on peut sortir un exemplaire de Defy",
+  "raison": "Nasus a besoin de ses pièces ; Defy en main de départ n'est presque jamais gardable",
+  "type": "sideboard",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:16:59",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "1-1 (manches)",
+  "situation": "M3, Nasus a le choix (Frozen Fortress / Valley of Idols)",
+  "coup": "Commencer",
+  "raison": "Choix attendu de tous",
+  "type": "tempo",
+  "cartes": [
+   "Frozen Fortress",
+   "Valley of Idols"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:17:32",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Mulligan avec Defy et un petit sort",
+  "coup": "Renvoyer Defy (et un Discipline ou Stupefy), garder le ramp",
+  "raison": "Il faut atteindre The Empyrean le plus vite possible",
+  "type": "mulligan",
+  "cartes": [
+   "Defy",
+   "Find Your Center",
+   "The Empyrean"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:18:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "0-0",
+  "situation": "Conseil de mulligan du deck Nasus",
+  "coup": "Se méfier de garder Empyrean et Watcher, ou un Life from Stone sans unité",
+  "raison": "Les meilleures cartes sont chères ; le ramp précoce ne fait rien sans corps à épuiser",
+  "type": "mulligan",
+  "cartes": [
+   "The Empyrean",
+   "Thousand-Tailed Watcher",
+   "Life from Stone"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:19:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "M3, Valley of Idols, jouant en second",
+  "coup": "Poser Sett, Kingpin sur Valley of Idols à 5 runes et le buffer",
+  "raison": "C'est la raison d'être de ce battlefield quand on joue en second",
+  "type": "battlefield",
+  "cartes": [
+   "Valley of Idols",
+   "Sett, Kingpin"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:20:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "7 runes, Watcher et Bellows en main, rien d'autre de fort",
+  "coup": "Ne poser que Ravenbloom Student et passer",
+  "raison": "Garder Watcher + Bellows ensemble pour casser le plateau derrière le Kingpin, au prix d'un tour faible",
+  "type": "garder_runes",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Bellows Breath",
+   "Ravenbloom Student"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:22:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "First Mate, Armory, légende prête, deux runes libres, Punch First",
+  "coup": "Entrer avec First Mate et le buffer",
+  "raison": "Peu de risque : la légende rattrape le Kingpin, Punch First protège même d'un Watcher accéléré + Bellows",
+  "type": "attaque",
+  "cartes": [
+   "First Mate",
+   "Pillaged Armory",
+   "Sett, The Boss",
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:23:46",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Sett engagé ; Watcher et Bellows en main",
+  "coup": "Accélérer le Watcher, attaquer avec le Student aussi, un Bellows sur la ligne arrière",
+  "raison": "Le Student couvre contre Punch First ; le tour force la légende et laisse Sett à 3 runes",
+  "type": "attaque",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Ravenbloom Student",
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:26:01",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Kingpin sans buff face au Student avec Discipline",
+  "coup": "Poser Pit Rookie pour rebuffer le Kingpin",
+  "raison": "Le Kingpin survit et prend le Student",
+  "type": "reaction",
+  "cartes": [
+   "Pit Rookie",
+   "Sett, Kingpin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:28:13",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Sett devant au score ; Vi et Showstopper en main",
+  "coup": "Ramener tout en base au lieu de tenir, puis poser Vi et la buffer",
+  "raison": "Rester expose à Watcher + Bellows ; il a le temps de préparer un double conquer",
+  "type": "defense",
+  "cartes": [
+   "Vi, Peacekeeper",
+   "Showstopper",
+   "Sett, Kingpin",
+   "Thousand-Tailed Watcher",
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:29:51",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Mené, choix entre Stupefy pour chercher un Watcher et The Empyrean",
+  "coup": "Poser The Empyrean sur un battlefield pour pousser Sett à tenir Frozen Fortress",
+  "raison": "Il pioche le plus en gardant de l'interaction ; la tenue sous Frozen Fortress s'abîme et se casse plus facilement",
+  "type": "tempo",
+  "cartes": [
+   "The Empyrean",
+   "Frozen Fortress",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:31:30",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Charm en main, unités buffées en face",
+  "coup": "Ne pas jouer Charm pour retirer un buff, garder 4 d'énergie",
+  "raison": "Charm ne tue rien à cause de la légende ; l'énergie vaut plus au combat décisif",
+  "type": "garder_runes",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:32:04",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "21 de might contre 18 en défense avec 4 runes d'interaction",
+  "coup": "Ne pas pousser tout de suite : marquer, piocher et chercher Punch First",
+  "raison": "Un écart de 3 ne passe pas face aux réponses ; Punch First fait 26",
+  "type": "attaque",
+  "cartes": [
+   "Punch First"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:33:08",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Attaque finale avec Vi en ambush et la légende",
+  "coup": "Tenter le conquer",
+  "raison": "Vi et la légende font qu'un échec ne fait pas perdre la partie",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Vi, Peacekeeper",
+   "Sett, The Boss"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:34:49",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Discipline adverse joué, might serré",
+  "coup": "Jouer Punch First sur le Kingpin",
+  "raison": "Vi a stun une unité : même deux Discipline ne rattrapent pas +5",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Punch First",
+   "Sett, Kingpin",
+   "Vi, Peacekeeper",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:42:01",
+  "manche": 0,
+  "tour": "?",
+  "joueur": "Sett",
+  "adv": "Nasus",
+  "score": "2-1 (manches)",
+  "situation": "Interview : neuf cartes de side plus une de dernière minute",
+  "coup": "Ajouter un Mordekaiser (à la place d'un Vengeance d'après le plateau) pour le matchup Fiora",
+  "raison": "Menace de fin que les contre-sorts n'arrêtent pas comme Vengeance",
+  "type": "sideboard",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Vengeance"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "QXXghAaChy4",
+  "t": "1:45:14",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Sett",
+  "score": "?",
+  "situation": "Avis d'après match sur M2 : Decree of Insight resté en main",
+  "coup": "Il fallait l'utiliser",
+  "raison": "Jugé tournant par un analyste ; un commentateur en direct disait au contraire qu'aucune fenêtre ne s'était présentée",
+  "type": "erreur",
+  "cartes": [
+   "Decree of Insight"
+  ],
+  "certitude": "basse"
+ }
+]

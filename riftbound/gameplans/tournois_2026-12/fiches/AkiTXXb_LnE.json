@@ -1,0 +1,572 @@
+[
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "01:04",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir joue des équipements portés par des jetons",
+  "coup": "Viser les équipements plutôt que les unités",
+  "raison": "Tuer le jeton laisse l'équipement en jeu pour le jeton suivant",
+  "type": "removal",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "03:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Deux Arise! mais aucun équipement, en tête aux points",
+  "coup": "Rapatrier en base et ralentir",
+  "raison": "Sans équipement Arise! ne fait rien ; en tête, on peut attendre (avis commentateur)",
+  "type": "tempo",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "05:57",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Carte cachée possible autour de la Matriarch",
+  "coup": "Attaquer avec 5 de might",
+  "raison": "Forcer l'adversaire à montrer son tour maintenant",
+  "type": "attaque",
+  "cartes": [
+   "Tail-Cloaked Matriarch"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "06:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Jeton Sand Soldier en attaque, Bedeviling Stranger en défausse",
+  "coup": "Matriarch empowered rejoue Bedeviling Stranger et renvoie le jeton",
+  "raison": "Un jeton renvoyé en main disparaît ; les deux Fizz sont gardés pour plus tard",
+  "type": "reaction",
+  "cartes": [
+   "Tail-Cloaked Matriarch",
+   "Bedeviling Stranger",
+   "Fizz, Trickster"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "08:42",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "La seule réponse à respecter est Gust (une rune violette libre)",
+  "coup": "Envoyer toute l'armée de Sand Soldiers, l'équipé en Tank",
+  "raison": "Le Tank prend les dégâts d'abord ; ne respecter que ce que la liste permet",
+  "type": "attaque",
+  "cartes": [
+   "Gust",
+   "Azir, Ascendant"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "09:49",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Après l'attaque, encore des runes",
+  "coup": "Cacher une carte (un stun) sur le battlefield",
+  "raison": "Défendre au tour adverse sans runes debout",
+  "type": "cache",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "10:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Carte cachée adverse sur le battlefield",
+  "coup": "Ne pas attaquer dedans, poser des Trifarian Captain pour creuser",
+  "raison": "Attaquer dans un stun ou Hidden Blade, c'est perdre la carte pour rien",
+  "type": "defense",
+  "cartes": [
+   "Trifarian Captain",
+   "Hidden Blade"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "13:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Trois Arise! en main, Kennen à 3 points",
+  "coup": "Ne pas se presser : B.F. Sword d'abord, Arise! ensuite",
+  "raison": "L'avance aux points donne le temps de maximiser Arise!",
+  "type": "tempo",
+  "cartes": [
+   "Arise!",
+   "B.F. Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "13:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Attaque de soldats équipés",
+  "coup": "Tornado Warrior en réaction, Fizz, puis Rebuke sur une unité plutôt que détruire l'équipement",
+  "raison": "Sortir des unités compte plus, détruire l'équipement les laisse gagner le combat",
+  "type": "reaction",
+  "cartes": [
+   "Tornado Warrior",
+   "Fizz, Trickster",
+   "Rebuke",
+   "An Offer You Can't Refuse"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "14:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Hésite à équiper Brutalizer",
+  "coup": "Équiper quand même",
+  "raison": "Coût : plus de quoi jouer B.F. Sword et Arise! au tour suivant ; Arise! ne fait alors que deux soldats",
+  "type": "erreur",
+  "cartes": [
+   "Brutalizer",
+   "B.F. Sword",
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "18:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Plusieurs corps et Doran's Shield",
+  "coup": "Mettre le bouclier sur le plus gros",
+  "raison": "Le Tank garde en vie les petites unités autour",
+  "type": "attaque",
+  "cartes": [
+   "Doran's Shield"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "22:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "7-6",
+  "situation": "Bedeviling Stranger probable en caché, aucune réponse",
+  "coup": "Attaquer quand même",
+  "raison": "Obliger l'adversaire à l'avoir et à la montrer, garder ses tours pour après (avis commentateur)",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Bedeviling Stranger"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "25:11",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Arise! adverse dépend des équipements libres",
+  "coup": "Laisser vivre le jeton équipé, tuer le Recruit",
+  "raison": "L'équipement reste coincé sur le porteur et ne peut pas être réutilisé",
+  "type": "defense",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "26:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Choix du battlefield de la manche 2",
+  "coup": "Garder Trifarian War Camp ou le meilleur terrain pour une manche 3",
+  "raison": "Préférer une bonne manche 3 à une manche 2 aléatoire (hypothèse du commentateur)",
+  "type": "battlefield",
+  "cartes": [
+   "Trifarian War Camp"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "29:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Matriarch adverse empowered sur un War Camp, adversaire prêt à dépenser",
+  "coup": "Vi en Ambush avec Hand Hammer pour reprendre le battlefield",
+  "raison": "L'adversaire s'est vidé et n'a rien de caché",
+  "type": "attaque",
+  "cartes": [
+   "Vi, Peacekeeper",
+   "Hand Hammer",
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "29:37",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Vient de prendre un battlefield",
+  "coup": "Reculer un Sand Soldier",
+  "raison": "Le garder pour attaquer au tour suivant",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "31:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Équipement joué, attaque avec deux runes libres",
+  "coup": "N'activer la légende (créer le soldat) qu'une fois sûr, plus tard dans le tour",
+  "raison": "La condition « équipement joué ce tour » reste vraie jusqu'à la fin du tour",
+  "type": "garder_runes",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "32:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Lightning Rush, Fizz en main, Bedeviling Stranger récupérable",
+  "coup": "Rejouer un sort avec Fizz et recacher Bedeviling Stranger",
+  "raison": "Préparer un nouveau renvoi sur le battlefield",
+  "type": "cache",
+  "cartes": [
+   "Fizz, Trickster",
+   "Bedeviling Stranger",
+   "Lightning Rush"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "33:55",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Boots of Swiftness adverses permettent le Ganking ; un jeton Gold en réserve (donné par An Offer You Can't Refuse)",
+  "coup": "Salvage sur les Boots",
+  "raison": "Pioche, coupe le Ganking, et le Gold évite de dé-ramper",
+  "type": "removal",
+  "cartes": [
+   "Salvage",
+   "Boots of Swiftness"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "35:01",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Imperial Decree en main",
+  "coup": "Jouer ses équipements et installer le plateau d'abord, garder Decree",
+  "raison": "Plus difficile à calculer pour l'adversaire",
+  "type": "garder_runes",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "39:22",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Unités adverses réparties",
+  "coup": "Lancer Decree même pour une seule unité",
+  "raison": "Retirer un corps force l'adversaire à se battre sur un seul battlefield",
+  "type": "removal",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "39:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Répartir ses unités",
+  "coup": "Laisser une unité en base",
+  "raison": "Une unité prête en réserve",
+  "type": "defense",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "43:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Tour adverse décisif avec Azir sur le battlefield",
+  "coup": "Empower manuel de la Matriarch, Fizz, Star-Crossed sur Azir, puis Gust et Offer",
+  "raison": "Réduire la force unité par unité en réaction jusqu'à faire échouer la conquête",
+  "type": "reaction",
+  "cartes": [
+   "Tail-Cloaked Matriarch",
+   "Fizz, Trickster",
+   "Star-Crossed",
+   "Gust",
+   "An Offer You Can't Refuse"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "44:48",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Seals en main en début de manche",
+  "coup": "Ne pas dé-ramper trop tôt",
+  "raison": "Garder les runes pour la suite (avis commentateur)",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "48:03",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Defy en main face à Kennen",
+  "coup": "En garder un ou deux, défausser le reste",
+  "raison": "Difficile à utiliser mais indispensable au bon moment",
+  "type": "garder_runes",
+  "cartes": [
+   "Defy"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "50:11",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Combat 5 contre 5, Discipline adverse (Defy déjà vu)",
+  "coup": "Gust en réaction sur la Discipline",
+  "raison": "La cible quitte le battlefield et le sort est perdu",
+  "type": "reaction",
+  "cartes": [
+   "Gust",
+   "Discipline",
+   "Defy"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "50:44",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir n'a pas posé d'équipement depuis deux tours",
+  "coup": "Détruire chaque équipement avec Offer ; en déduire qu'il n'en a pas en main",
+  "raison": "Lire la main adverse à ses tours sans équipement",
+  "type": "removal",
+  "cartes": [
+   "An Offer You Can't Refuse"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "51:18",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "6-?",
+  "situation": "Bedeviling Stranger adverse possible",
+  "coup": "Ne pas empiler 4 unités sur un battlefield",
+  "raison": "Bedeviling Stranger ne renvoie que s'il y a 4 unités ou plus",
+  "type": "defense",
+  "cartes": [
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "51:25",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Avant de s'engager, adversaire sans runes",
+  "coup": "Regarder la défausse adverse et lister les cartes cachées possibles (Stranger, Kennen)",
+  "raison": "Savoir exactement ce qu'on doit respecter",
+  "type": "defense",
+  "cartes": [
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "52:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir va bientôt fermer la porte aux réactions",
+  "coup": "Sortir Kennen en réaction tout de suite",
+  "raison": "L'utiliser tant que c'est encore possible",
+  "type": "reaction",
+  "cartes": [],
+  "certitude": "basse"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "55:12",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Temps écoulé, mène aux points",
+  "coup": "Contrôler le plateau même en donnant des cartes à l'adversaire",
+  "raison": "En temps additionnel les points comptent, pas la pioche adverse",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "56:45",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Temps additionnel, l'adversaire doit aller à 8 pour gagner",
+  "coup": "Empiler un battlefield (Tornado Warrior caché, Captains) au lieu de chercher à marquer",
+  "raison": "Il ne s'agit plus de gagner mais de ne pas perdre",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Tornado Warrior",
+   "Trifarian Captain"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "AkiTXXb_LnE",
+  "t": "59:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "13 de might en face, adversaire sans runes, Arise! et un seul B.F. Sword, Vi en main",
+  "coup": "Équiper, Arise! pour deux soldats prêts, en envoyer un conquérir puis Azir amène tout le monde",
+  "raison": "14 contre 13 et aucune réponse possible : on calcule puis on va",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Arise!",
+   "B.F. Sword",
+   "Azir, Ascendant",
+   "Vi, Peacekeeper"
+  ],
+  "certitude": "moyenne"
+ }
+]

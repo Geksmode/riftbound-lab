@@ -1,0 +1,811 @@
+[
+ {
+  "video": "BRa09eIW3H4",
+  "t": "03:56",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Liste Akali contre les gros corps (Nasus, Lillia)",
+  "coup": "Entrer Whiteflame Protector depuis le side, payé par Jhin déplacé puis ramené par la légende",
+  "raison": "Jhin donne 2 énergie + 2 runes en deux déplacements : le Protector coûte alors 6 énergie",
+  "type": "tempo",
+  "cartes": [
+   "Whiteflame Protector",
+   "Jhin, Murderous Artist",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "06:09",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Jhin équipé de Guardian Angel",
+  "coup": "Le laisser sur le battlefield",
+  "raison": "L'adversaire doit le tuer deux fois",
+  "type": "defense",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "06:41",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Gros corps adverse, pas assez d'énergie pour Vilemaw",
+  "coup": "Faire entrer Jhin, le sortir avec la légende (il reste prêt), le faire rentrer puis jouer Vilemaw",
+  "raison": "Chaque déplacement de Jhin ajoute 1 énergie + 1 rune",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Akali, Rogue Assassin",
+   "Vilemaw"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "08:20",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "6",
+  "situation": "À 6 points avec une seule unité assez grosse",
+  "coup": "Shuriken Flip puis son Flow pour conquérir les deux battlefields",
+  "raison": "Finir la partie par double conquête",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Shuriken Flip"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "09:53",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Contre Rek'Sai (unités à 3 de might)",
+  "coup": "Sortir Falling Star gratuit via Jhin",
+  "raison": "Nettoie ses petites unités",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "10:01",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Jhin rapporte énergie et rune",
+  "coup": "Accélérer Kai'Sa, conquérir et l'équiper de Guardian Angel avec la rune en trop",
+  "raison": "L'adversaire peine à gérer Kai'Sa protégée",
+  "type": "tempo",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Jhin, Murderous Artist",
+   "Guardian Angel"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "11:11",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Scuttle Crab dans le deck",
+  "coup": "N'en jouer qu'un et ne pas vouloir en piocher deux",
+  "raison": "Il montre les cartes cachées ; deux = perte de tempo",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "13:26",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Ferrous Forerunner contre un deck violet avec Star-Crossed",
+  "coup": "Le jouer quand Jhin paie sa rune",
+  "raison": "Payé 4-5 énergie, se le faire renvoyer coûte moins de tempo",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Jhin, Murderous Artist",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "15:07",
+  "manche": 0,
+  "tour": "side",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "-",
+  "situation": "Manche 2 contre Kennen contrôle",
+  "coup": "Retirer tous les Ferrous Forerunner",
+  "raison": "Jouables mais mauvais contre leurs renvois",
+  "type": "side",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "17:21",
+  "manche": 0,
+  "tour": "battlefield",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Choix du battlefield",
+  "coup": "Back-Alley Bar à l'aveugle, Void Gate en commençant, sinon Targon's Peak",
+  "raison": "Void Gate ajoute 1 dégât à la légende et aux sorts",
+  "type": "battlefield",
+  "cartes": [
+   "Back-Alley Bar",
+   "Void Gate",
+   "Targon's Peak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "18:27",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Akali",
+  "adv": "?",
+  "score": "-",
+  "situation": "Champion alternatif en side",
+  "coup": "Prendre Akali, Silent en jouant second ; pas contre de grosses unités",
+  "raison": "Tour 1 garanti ; son effet fait peu contre les gros",
+  "type": "side",
+  "cartes": [
+   "Akali, Silent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "21:20",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "LeBlanc adverse posée",
+  "coup": "La tuer tout de suite",
+  "raison": "Sans elle son plan ne marche plus, ses temporaires se déclenchent",
+  "type": "removal",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "23:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "L'adversaire pose Watcher et n'a plus de runes",
+  "coup": "Entrer, conquérir puis poser Blitzcrank",
+  "raison": "Il est à sec de runes",
+  "type": "attaque",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "25:18",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Unités adverses menaçantes, peu de runes",
+  "coup": "Double Falling Star puis attaquer avec le Mech, sans sacrifier Blitzcrank",
+  "raison": "La façon la moins chère de régler la menace",
+  "type": "removal",
+  "cartes": [
+   "Falling Star",
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "25:52",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "6",
+  "situation": "À 6 points après le nettoyage",
+  "coup": "Développer Akali et garder 2 énergie pour Discipline",
+  "raison": "Couvre un second Watcher + Bellows Breath",
+  "type": "garder_runes",
+  "cartes": [
+   "Discipline",
+   "Bellows Breath"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "26:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "6",
+  "situation": "L'adversaire peut envoyer une unité sur le battlefield libre",
+  "coup": "Garder Blitzcrank pour l'attirer ailleurs",
+  "raison": "S'il ne peut rien y tenir, la victoire est acquise",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "29:24",
+  "manche": 1,
+  "tour": "dernier",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "6",
+  "situation": "Létal avec Long Sword + Shuriken Flip",
+  "coup": "Ne pas payer l'Empower d'Akali",
+  "raison": "Assez de might sans lui, et il garde de quoi absorber un Smoke Screen",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Long Sword",
+   "Shuriken Flip",
+   "Smoke Screen"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "30:29",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "0-0",
+  "situation": "Side contre LeBlanc à gros corps, joue second",
+  "coup": "Entrer Whiteflame Protector (et Vilemaw envisagé) ; pas de Barbara, d'Against the Odds ni de Hush ; sortir les Mournful Witness",
+  "raison": "Il a de grosses unités ; Decree of Focus inutile",
+  "type": "side",
+  "cartes": [
+   "Whiteflame Protector",
+   "Vilemaw",
+   "Tomb-Raider Barbara",
+   "Against the Odds",
+   "Hush",
+   "Mournful Witness",
+   "Decree of Focus"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "31:35",
+  "manche": 2,
+  "tour": "mulligan",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "0-0",
+  "situation": "Kai'Sa accélérable au tour 2 en main",
+  "coup": "Mulligan pour chercher Jhin",
+  "raison": "Jhin voulu avant Kai'Sa accélérée",
+  "type": "mulligan",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "34:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Back Off en main, Targon's Peak pris",
+  "coup": "Cacher Back Off (ou garder les runes pour le jouer de la main)",
+  "raison": "Garder une réaction tout en développant ; bon contre Watcher",
+  "type": "cache",
+  "cartes": [
+   "Back Off",
+   "Thousand-Tailed Watcher",
+   "Targon's Peak"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "36:05",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "4",
+  "situation": "Jhin sur le terrain, légende Akali prête",
+  "coup": "Sortir Jhin avec la légende puis le faire rentrer",
+  "raison": "Deux fois l'énergie et la rune, et nouveau showdown",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Murderous Artist",
+   "Akali, Rogue Assassin"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "37:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "4",
+  "situation": "Énergie disponible après les déplacements",
+  "coup": "Ne pas payer l'Empower inutile ; équiper Guardian Angel et laisser une unité sur le battlefield",
+  "raison": "Force l'adversaire à agir, Discipline est prête",
+  "type": "leurre",
+  "cartes": [
+   "Guardian Angel",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "38:52",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Attaque adverse sur l'unité",
+  "coup": "Deux Discipline à la suite",
+  "raison": "Retourne le combat et pioche deux fois",
+  "type": "reaction",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "41:08",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "6",
+  "situation": "Jhin à équiper, adversaire sans pompe connue dans ses couleurs",
+  "coup": "Entrer avec Jhin, payer les équipements avec ses runes et passer le gros corps",
+  "raison": "Peu de réponses adverses possibles",
+  "type": "attaque",
+  "cartes": [
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "42:13",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "?",
+  "situation": "Après la conquête",
+  "coup": "Poser Blitzcrank et attirer une unité",
+  "raison": "Fixe la position",
+  "type": "attaque",
+  "cartes": [
+   "Blitzcrank, Impassive"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "45:32",
+  "manche": 2,
+  "tour": "dernier",
+  "joueur": "Akali",
+  "adv": "LeBlanc",
+  "score": "5",
+  "situation": "Watcher copié en défense, Guardian Angel et Sterak's à placer",
+  "coup": "Erreur reconnue : il fallait d'abord équiper Sterak's sur l'autre unité, échanger, puis réattaquer",
+  "raison": "Sterak's reste collé à l'unité sauvée par Guardian Angel",
+  "type": "erreur",
+  "cartes": [
+   "Sterak's Gage",
+   "Guardian Angel",
+   "Thousand-Tailed Watcher"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "47:08",
+  "manche": 1,
+  "tour": "mulligan",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Contre Kennen, joue second",
+  "coup": "Mulligan : pas besoin de Lonely Poro, Sterak's trop tôt ; garder les Discipline",
+  "raison": "Discipline se recycle en piochant",
+  "type": "mulligan",
+  "cartes": [
+   "Lonely Poro",
+   "Sterak's Gage",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "47:43",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Vex adverse (6 de might), adversaire sans rune",
+  "coup": "Attaquer avec double Discipline",
+  "raison": "Il suffit de dépasser 6 et il ne peut pas répondre",
+  "type": "attaque",
+  "cartes": [
+   "Discipline"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "48:56",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen posé (Assault 2 possible), Ferrous Forerunner en main",
+  "coup": "Poser le Forerunner et replier l'autre unité",
+  "raison": "Sans Star-Crossed il est coincé ; ces listes en jouent peu",
+  "type": "tempo",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "52:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Unité adverse à 6, rien à rejouer dans sa défausse",
+  "coup": "Ne pas dépenser Empower + Flip pour la tuer : conquérir, rejouer le Forerunner, Scuttle Crab en base",
+  "raison": "Sa survie ne lui apporte rien et il est loin de Baron",
+  "type": "tempo",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Scuttle Crab",
+   "Baron Nashor"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "53:22",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "4",
+  "situation": "Tient à 4 points",
+  "coup": "Shuriken Flip, deux Forerunner sur les battlefields, garder 2 runes",
+  "raison": "Position très difficile à reprendre",
+  "type": "tenue",
+  "cartes": [
+   "Shuriken Flip",
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "54:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Unité adverse capable d'écraser le Forerunner",
+  "coup": "Conquérir, payer le Forerunner, sortir l'autre unité puis double Falling Star",
+  "raison": "Protège le Forerunner ; assez de runes au tour suivant pour en rejouer",
+  "type": "removal",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "55:47",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "6",
+  "situation": "Hold à 6, Baron adverse hors de portée (9 runes au mieux pour 10)",
+  "coup": "Ramener les unités en base et poser le Forerunner",
+  "raison": "Ne rien offrir ; même The Ruination laisse 4 Mechs",
+  "type": "defense",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Baron Nashor",
+   "The Ruination"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "58:32",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "6",
+  "situation": "Carte cachée adverse",
+  "coup": "Jouer et envoyer Scuttle Crab d'abord pour voir main et carte cachée",
+  "raison": "Toute l'information avant d'engager Charm et équipement",
+  "type": "tempo",
+  "cartes": [
+   "Scuttle Crab",
+   "Charm"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "59:41",
+  "manche": 1,
+  "tour": "dernier",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "6",
+  "situation": "Scuttle a révélé Hard Bargain, The Ruination, Abandon",
+  "coup": "Jouer en payant le surcoût de Hard Bargain",
+  "raison": "On connaît le contre : on garde de quoi le payer",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Hard Bargain",
+   "Abandon",
+   "The Ruination"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:00:14",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Side contre Kennen Baron, joue second",
+  "coup": "Entrer Vilemaw, les deux Barbara, un Twilight Shroud (Hush seulement s'il a Rebuke) ; sortir les Ferrous Forerunner et des 2-drops ; Scuttle Crab préféré à Lonely Poro",
+  "raison": "Équipements adverses (Last Rites), cartes cachées, Forerunner renvoyé",
+  "type": "side",
+  "cartes": [
+   "Vilemaw",
+   "Tomb-Raider Barbara",
+   "Twilight Shroud",
+   "Hush",
+   "Ferrous Forerunner",
+   "Scuttle Crab",
+   "Lonely Poro",
+   "Last Rites",
+   "Rebuke"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:02:27",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Sort adverse tôt, Defy en main",
+  "coup": "Contrer avec Defy pour développer",
+  "raison": "Gagne le tempo, et il devra ensuite respecter Discipline",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:03:33",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "L'adversaire a dépensé Hard Bargain sur Discipline",
+  "coup": "Enchaîner la conquête avec Kai'Sa",
+  "raison": "Son contre est parti, pas de carte cachée",
+  "type": "attaque",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Discipline",
+   "Hard Bargain"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:04:38",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kai'Sa va piocher, Guardian Angel et Shuriken Flip disponibles",
+  "coup": "Conquérir avec Kai'Sa d'abord puis décider selon la pioche",
+  "raison": "Si rien à jouer, Flip pour 2 points ; sinon développer Jhin",
+  "type": "tempo",
+  "cartes": [
+   "Kai'Sa, Survivor",
+   "Guardian Angel",
+   "Shuriken Flip",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:05:45",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Pack of Wonders adverse empowered, Barbara en main",
+  "coup": "Viser le Pack avec Barbara (il faut 7 runes)",
+  "raison": "C'est son moteur",
+  "type": "removal",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Pack of Wonders"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:09:46",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Moins de 7 runes (recyclées) : Barbara inactive",
+  "coup": "Jouer une autre unité et attendre",
+  "raison": "Barbara sans son effet est gaspillée ; recycler sans compter l'a retardée",
+  "type": "tempo",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Irelia, Fervent"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:11:59",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Barbara active",
+  "coup": "Détruire Last Rites, conquérir une seule fois, développer Irelia, faire entrer puis sortir Jhin",
+  "raison": "Pas besoin de double conquête",
+  "type": "tempo",
+  "cartes": [
+   "Tomb-Raider Barbara",
+   "Last Rites",
+   "Irelia, Fervent",
+   "Jhin, Murderous Artist"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:14:16",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Adversaire à portée de Baron",
+  "coup": "Garder Whiteflame Protector en main pour tuer Baron (+8)",
+  "raison": "Il faut d'abord ne rien lui offrir",
+  "type": "garder_runes",
+  "cartes": [
+   "Whiteflame Protector",
+   "Baron Nashor"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "BRa09eIW3H4",
+  "t": "1:14:48",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Akali",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Attaque en cours, légende prête",
+  "coup": "S'il renforce, se retirer ; sinon tuer, puis Kai'Sa accélérée gratuite",
+  "raison": "Le retrait d'Akali se décide après sa réponse",
+  "type": "attaque",
+  "cartes": [
+   "Akali, Rogue Assassin",
+   "Kai'Sa, Survivor"
+  ],
+  "certitude": "haute"
+ }
+]

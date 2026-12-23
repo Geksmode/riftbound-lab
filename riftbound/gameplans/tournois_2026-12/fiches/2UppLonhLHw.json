@@ -1,0 +1,618 @@
+[
+ {
+  "video": "2UppLonhLHw",
+  "t": "2:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Mulligan : B.F. Sword en main avec Eye of the Herald",
+  "coup": "Ne renvoyer qu'une carte et garder la B.F. Sword",
+  "raison": "Les commentateurs : on ne la retrouve pas facilement dans la partie",
+  "type": "mulligan",
+  "cartes": [
+   "B.F. Sword",
+   "Eye of the Herald"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "2:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Manche 1, battlefields Hall of Legends et Zaun Warrens",
+  "coup": "Azir commence (d'après le commentaire)",
+  "raison": "Raison non dite ; main avec pose au tour 1",
+  "type": "battlefield",
+  "cartes": [
+   "Hall of Legends",
+   "Zaun Warrens"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "3:46",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Gust adverse possible sur un soldat de sable équipé",
+  "coup": "Répondre par Battle Preparations (+2 puissance), en montrant un équipement",
+  "raison": "L'unité passe au-dessus du seuil de Gust et les runes sont redressées",
+  "type": "reaction",
+  "cartes": [
+   "Battle Preparations",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "7:34",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Unités adverses très petites en face, Switcheroo déjà vu pioché",
+  "coup": "Ne pas équiper à fond une grosse unité avant d'attaquer",
+  "raison": "Switcheroo échangerait la puissance avec une unité de 1-2",
+  "type": "defense",
+  "cartes": [
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "13:31",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Combat au Hall of Legends, Switcheroo disponible",
+  "coup": "Activer la légende (Assault 2) sur une unité, au besoin adverse, puis Switcheroo",
+  "raison": "Ajuster la puissance avant l'échange ; la capacité peut cibler une unité adverse",
+  "type": "reaction",
+  "cartes": [
+   "Switcheroo",
+   "Kennen, Heart of the Tempest"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "15:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Début de partie, Kennen (champion) au cimetière, Tornado Warrior caché",
+  "coup": "Retourner Tornado Warrior pour empower la Matriarch et reprendre Kennen",
+  "raison": "Il est tôt : récupérer le champion relance le moteur de pioche",
+  "type": "tempo",
+  "cartes": [
+   "Tornado Warrior",
+   "Tail-Cloaked Matriarch",
+   "Kennen, Storm of Shuriken"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "16:17",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "B.F. Sword adverse sur le plateau",
+  "coup": "An Offer You Can't Refuse sur la B.F. Sword",
+  "raison": "Retirer +4 de puissance (le jeton Or donné en échange est le prix, inférence)",
+  "type": "removal",
+  "cartes": [
+   "An Offer You Can't Refuse",
+   "B.F. Sword"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "17:23",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen (champion) rentre dans le combat",
+  "coup": "Retourner Hidden Blade sur Kennen",
+  "raison": "Le renvoyer au cimetière dès qu'il entre",
+  "type": "removal",
+  "cartes": [
+   "Hidden Blade"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "19:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Nouvel équipement adverse, Fizz en main",
+  "coup": "Fizz pour rejouer An Offer You Can't Refuse du cimetière",
+  "raison": "Azir sans équipement n'a presque plus rien",
+  "type": "removal",
+  "cartes": [
+   "Fizz, Trickster",
+   "An Offer You Can't Refuse"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "19:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Armée d'Azir grossissante au Hall of Legends",
+  "coup": "Replier ses unités au lieu de les laisser au champ de bataille",
+  "raison": "Les garder pour une offensive ultérieure",
+  "type": "defense",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "27:10",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "5 contre ? (Kennen monte à 5, une demi-unité de retard)",
+  "situation": "Azir entièrement tapé, aucune réponse possible",
+  "coup": "Ride The Wind pour prendre le battlefield, puis replier",
+  "raison": "Point garanti sans trick adverse ; prépare la survie au tour suivant",
+  "type": "attaque",
+  "cartes": [
+   "Ride The Wind",
+   "Fizz, Trickster"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "32:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "Azir à 6, peut aller à 7",
+  "situation": "Gros avantage de plateau ; champion Azir (version non sûre) en main",
+  "coup": "Tout empiler sur le Hall of Legends et faire le déplacement avec Azir au lieu d'envoyer d'abord un jeton prendre Zaun Warrens",
+  "raison": "Le commentaire espérait qu'il prenne le 7e point avec un jeton ; il a préféré la manœuvre Azir",
+  "type": "erreur",
+  "cartes": [
+   "Hall of Legends",
+   "Zaun Warrens"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "35:55",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "Kennen 7 (après avoir pris Zaun Warrens vide)",
+  "situation": "Azir a une pile sur un seul battlefield et peu de réponses",
+  "coup": "Prendre d'abord Zaun Warrens vide pour le 7e point, puis entrer en cascade sur la pile avec Boots of Swiftness et Edge of Night",
+  "raison": "Retirer les soldats petit à petit ; six unités et deux équipements suffisent à prendre la manche",
+  "type": "attaque",
+  "cartes": [
+   "Boots of Swiftness",
+   "Edge of Night"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "37:35",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Manche 2, Kennen second au premier tour",
+  "coup": "Battlefields joués : Minefield et Seat of Power",
+  "raison": "Choix non expliqué",
+  "type": "battlefield",
+  "cartes": [
+   "Minefield",
+   "Seat of Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "38:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Mulligan de 2 cartes",
+  "coup": "Mettre Soul Sword au fond pour chercher des cartes de tour 2-3",
+  "raison": "Le palier XP de l'épée sert peu dans Azir",
+  "type": "mulligan",
+  "cartes": [
+   "Soul Sword"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "39:49",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Soldat de sable envoyé sur Minefield, Gust adverse en réponse",
+  "coup": "Battle Preparations sur le Gust",
+  "raison": "Sauver le soldat et garder le tempo",
+  "type": "reaction",
+  "cartes": [
+   "Battle Preparations",
+   "Gust",
+   "Minefield"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "40:53",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Seat of Power accessible, score pair ou impair",
+  "coup": "Envisager de ne pas conquérir, tenir un seul battlefield pour viser 2 puis 4",
+  "raison": "Avis commentateur : finir sur un compte pair évite de rester bloqué à 7",
+  "type": "tempo",
+  "cartes": [
+   "Seat of Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "44:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "4 (Azir) contre 2 environ",
+  "situation": "Azir entièrement tapé, Kennen a Ride The Wind et peut prendre un point",
+  "coup": "Ne pas jouer Ride The Wind pour un point impair ; replier et laisser Seat of Power",
+  "raison": "Commentateurs : éviter de se retrouver à 7 ; la main menace encore un tour adverse",
+  "type": "tempo",
+  "cartes": [
+   "Ride The Wind",
+   "Seat of Power"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "45:50",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Nouvelle B.F. Sword adverse",
+  "coup": "An Offer You Can't Refuse immédiatement",
+  "raison": "Empêcher Azir d'accélérer avec son arme",
+  "type": "removal",
+  "cartes": [
+   "An Offer You Can't Refuse",
+   "B.F. Sword"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "49:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Kennen attaque avec 4 runes debout ; Azir a un jeton Or",
+  "coup": "Hidden Blade pendant le combat, en dépensant l'Or pour garder ses runes",
+  "raison": "Neutraliser l'unité ; en contrepartie Kennen pioche 2",
+  "type": "reaction",
+  "cartes": [
+   "Hidden Blade"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "54:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "Azir 5 vers 6",
+  "situation": "Tour d'Azir, 2 runes ; Kennen a passé avec 4 énergies et une carte cachée",
+  "coup": "Envoyer un soldat équipé et un jeton, accepter l'échange sur Switcheroo, puis envoyer un jeton sur le battlefield vidé",
+  "raison": "Vider le battlefield puis marquer le 6e point",
+  "type": "attaque",
+  "cartes": [
+   "Switcheroo"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "56:07",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "Azir à 6",
+  "situation": "Beaucoup d'équipements, jetons disponibles",
+  "coup": "Arise! pour faire plusieurs soldats et préparer la victoire au tour suivant",
+  "raison": "Au score 7, Azir peut envoyer tout sur l'autre battlefield et finir",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Arise!",
+   "Azir, Sovereign"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:00:00",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Manche 3, deux Trifarian War Camp ; Kennen commencerait (formulation ambiguë à 1:02:38)",
+  "coup": "Chaque joueur présente Trifarian War Camp",
+  "raison": "Choix non expliqué",
+  "type": "battlefield",
+  "cartes": [
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:01:35",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Main de départ avec Arise! et une carte « boot box » (tel qu'entendu ?)",
+  "coup": "Remettre Arise! au fond",
+  "raison": "Raison non dite ; plus tard (1:17:19) les commentateurs pensent que cela a pu lui nuire",
+  "type": "mulligan",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:02:38",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "0-0",
+  "situation": "Decree en main en manche 3, absent les manches précédentes",
+  "coup": "Entrer des Decree of Unity après la manche 2 (nom du Decree inféré)",
+  "raison": "Cibles Chaos chez Kennen (champion, Edge of Night)",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Unity",
+   "Edge of Night"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:04:15",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Mulligan de manche 3",
+  "coup": "Remettre An Offer You Can't Refuse au fond",
+  "raison": "Raison non dite (le commentaire désapprouve à 1:01:35)",
+  "type": "mulligan",
+  "cartes": [
+   "An Offer You Can't Refuse"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:09:03",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "2-2 environ",
+  "situation": "Deux Trifarian War Camp (+1 puissance aux unités)",
+  "coup": "Garder des unités en base et ne pas s'engager tôt",
+  "raison": "Les camps rapportent davantage quand la base est développée",
+  "type": "tempo",
+  "cartes": [
+   "Trifarian War Camp"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:12:24",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "3 environ, Kennen un demi-point devant",
+  "situation": "Trifarian Captain adverse empower, battlefield menacé",
+  "coup": "Retourner Guards! et rattacher la Brutalizer",
+  "raison": "Sauver le battlefield",
+  "type": "reaction",
+  "cartes": [
+   "Guards!",
+   "Brutalizer"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:15:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Recherche : troisième Trifarian Captain ou Tornado Warrior",
+  "coup": "Prendre Tornado Warrior pour le cacher",
+  "raison": "Menace cachée réutilisable (empower) plutôt que plus de creusage",
+  "type": "cache",
+  "cartes": [
+   "Tornado Warrior",
+   "Trifarian Captain"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:18:55",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Soldat 5 de puissance, choix entre Bedeviling Stranger et Matriarch",
+  "coup": "Tuer la Tail-Cloaked Matriarch",
+  "raison": "C'était la dernière des trois encore en jeu : elle ne reviendra plus",
+  "type": "removal",
+  "cartes": [
+   "Tail-Cloaked Matriarch",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:21:09",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "Kennen 3, Azir 2 (dernier score dit à 1:16:47)",
+  "situation": "Peu de soldats, main courte ; Kennen a beaucoup de cartes au cimetière et sur le plateau",
+  "coup": "Accélérer Azir et tout envoyer sur Trifarian War Camp en dépensant ses dernières runes",
+  "raison": "Pari ; il ne reste qu'un jeton à la sortie, Azir n'a plus de plateau ni de runes et perd la manche",
+  "type": "erreur",
+  "cartes": [
+   "Azir, Sovereign",
+   "Trifarian War Camp"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:22:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Après le pari raté d'Azir, plateau adverse vide",
+  "coup": "Ne pas utiliser de risque : poser des unités et prévoir de finir en environ trois tours par doubles conquêtes",
+  "raison": "Avec assez d'unités, la victoire est quasi assurée sans réponse",
+  "type": "fin_de_partie",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:22:53",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "Kennen 3, Azir 2 environ",
+  "situation": "Decree en main pendant l'attaque totale, cibles Chaos en face",
+  "coup": "Ne pas avoir utilisé le Decree avant d'attaquer (commentateurs surpris)",
+  "raison": "Tuer Edge of Night ou Kennen aurait réduit la défense",
+  "type": "erreur",
+  "cartes": [
+   "Decree of Unity",
+   "Edge of Night"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:24:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Kennen",
+  "score": "?",
+  "situation": "Plus de soldats, Deathgrip en main",
+  "coup": "(Constat) Deathgrip pioché un tour trop tard",
+  "raison": "Le sort demande des unités à soi ; elles sont mortes dans le pari",
+  "type": "erreur",
+  "cartes": [
+   "Deathgrip"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "2UppLonhLHw",
+  "t": "1:24:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir sans unités, seulement des équipements",
+  "coup": "Fizz / An Offer You Can't Refuse sur l'équipement restant",
+  "raison": "Chaque équipement retiré réduit le seul retour possible, Arise!",
+  "type": "removal",
+  "cartes": [
+   "Fizz, Trickster",
+   "An Offer You Can't Refuse",
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ }
+]

@@ -1,0 +1,684 @@
+[
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "03:21",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Début de partie : Diana a sorti tôt, 2 énergie ouvertes ; Brutalizer arrive avant toute autre arme",
+  "coup": "Garder les 2 énergie ouvertes au lieu d'agir en premier",
+  "raison": "Deux cartes possibles (buff, Stupefy, Acceptable Losses) pour faire trébucher l'adversaire quand il attaquera",
+  "type": "garder_runes",
+  "cartes": [
+   "Brutalizer",
+   "Stupefy",
+   "Acceptable Losses"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "04:27",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un Sand Soldier équipé du Brutalizer attaque Abandoned Hall, Azir a beaucoup de runes ouvertes",
+  "coup": "Acceptable Losses en combat pour détruire le Brutalizer (Acceptable Losses en main deck)",
+  "raison": "Sans son équipement le soldat perd le combat contre l'étudiant et tout l'élan d'Azir tombe",
+  "type": "removal",
+  "cartes": [
+   "Acceptable Losses",
+   "Brutalizer",
+   "Ravenbloom Student",
+   "Abandoned Hall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "04:59",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Le combat tourne mal après la surprise d'Acceptable Losses, dès les premiers tours",
+  "coup": "Dépenser Back Off sur ce petit combat",
+  "raison": "Les commentateurs : Back Off brûlé pour une petite gêne, sans même tuer ; manque de respect du tech adverse",
+  "type": "erreur",
+  "cartes": [
+   "Back Off"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "06:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un point à prendre pour Diana, Ride The Wind en main",
+  "coup": "Engager tout le tour sur Hwei en gardant 1 énergie, sans encore dépenser Ride The Wind",
+  "raison": "Montrer la menace : Hwei + Ride The Wind permettra de sortir et revenir sur les deux champs de bataille",
+  "type": "pose",
+  "cartes": [
+   "Hwei, Brooding Painter",
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "07:13",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana (unité) a déjà déclenché deux fois ; une BF Sword en main, pas d'Arise",
+  "coup": "Poser B.F. Sword après un point marqué et attaquer Diana",
+  "raison": "Diana est une pièce centrale du deck : la retirer tant qu'il y a une fenêtre",
+  "type": "attaque",
+  "cartes": [
+   "B.F. Sword",
+   "Diana, Lunari"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "09:28",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir répond Defy à Acceptable Losses ; Diana a Hard Bargain, 4 énergie après ; une carte cachée adverse peut être Hidden Blade",
+  "coup": "Laisser résoudre le Defy sans Hard Bargain",
+  "raison": "Garder les ressources pour couvrir le pire cas, la Hidden Blade ; un second Acceptable Losses est disponible via Fizz",
+  "type": "reaction",
+  "cartes": [
+   "Defy",
+   "Hard Bargain",
+   "Hidden Blade",
+   "Acceptable Losses",
+   "Fizz, Trickster"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "10:02",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir n'a plus qu'un équipement",
+  "coup": "Jouer l'autre Fizz pour relancer Acceptable Losses depuis la défausse",
+  "raison": "Un Azir sans équipement ne peut ni produire ses soldats ni se défendre",
+  "type": "removal",
+  "cartes": [
+   "Fizz, Trickster",
+   "Acceptable Losses"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "14:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Plus qu'un équipement après les Acceptable Losses, Arise en main",
+  "coup": "Arise! pour un seul Sand Soldier, puis concession",
+  "raison": "Arise ne vaut que par le nombre d'équipements : la destruction d'équipement l'a rendu mort",
+  "type": "erreur",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "15:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Mulligan contre Azir (avis des commentateurs, main réelle non montrée)",
+  "coup": "Sans Acceptable Losses en main de départ : renvoyer 2 cartes",
+  "raison": "C'est la carte qui débride le deck dans ce matchup",
+  "type": "mulligan",
+  "cartes": [
+   "Acceptable Losses"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "17:39",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Manche 2 (Azir ouvre avec Ornn's Forge en champ de bataille)",
+  "coup": "Se placer sur Ripper's Bay puis Retreat sur sa propre Diana",
+  "raison": "Le retour en main déclenche Ripper's Bay (1 énergie : une rune de plus) et accélère vers le milieu de partie",
+  "type": "tempo",
+  "cartes": [
+   "Ripper's Bay",
+   "Retreat",
+   "Diana, Lunari"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "23:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "Azir 5 (?)",
+  "situation": "Azir tient, peut monter à 5 ; vient de ne perdre qu'un équipement",
+  "coup": "Ne pas sur-engager : garder des runes, poser des équipements un à un",
+  "raison": "Construire l'économie pour être inamovible à 6 puis menacer avec Arise",
+  "type": "garder_runes",
+  "cartes": [
+   "Arise!"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "23:44",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Occasion de convertir une unité",
+  "coup": "Jouer Sacrifice pour pioche et rune canalisée",
+  "raison": "Profiter d'une fenêtre où Diana ne peut guère répondre",
+  "type": "tempo",
+  "cartes": [
+   "Sacrifice"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "25:57",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un soldat équipé de deux BF Sword sur Ornn's Forge avec carte cachée ; Azir approche 6",
+  "coup": "Décider qu'il faut traiter ce soldat tout de suite, quitte à engager des cartes (Tideturner / Hwei pour creuser)",
+  "raison": "Ne pas laisser Azir atteindre 6 puis empiler les équipements sur une seule unité bélier",
+  "type": "defense",
+  "cartes": [
+   "B.F. Sword",
+   "Tideturner",
+   "Hwei, Brooding Painter",
+   "Ornn's Forge"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "27:36",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Avant un gros engagement, information incomplète",
+  "coup": "Poser Stupefy d'abord : pioche et teste la réponse adverse",
+  "raison": "Obtenir le maximum d'information avant l'engagement principal ; petits coups pour voir ce que l'adversaire encaisse",
+  "type": "leurre",
+  "cartes": [
+   "Stupefy",
+   "Defy"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "28:11",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un Sand Soldier très équipé tient Ornn's Forge",
+  "coup": "Retirer le soldat et attaquer Ornn's Forge ; la carte utilisée n'est pas nommée (Star-Crossed probable, déduit), l'étudiant revient en main",
+  "raison": "L'étudiant ne coûte presque rien à reposer ; garder Moonfall pour le tour suivant ; l'adversaire ne peut plus répondre qu'au sommet du deck",
+  "type": "attaque",
+  "cartes": [
+   "Ravenbloom Student",
+   "Ornn's Forge"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "29:54",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Carte cachée de Diana sur Ornn's Forge, second Tideturner possible ; Hwei à côté",
+  "coup": "Ne marcher qu'avec un seul recrue sur Ripper's Bay et développer le reste",
+  "raison": "Un engagement plus gros peut être retourné par un Tideturner qui amène Hwei et fait piocher ; le gain possible est faible",
+  "type": "defense",
+  "cartes": [
+   "Tideturner",
+   "Ripper's Bay",
+   "Ornn's Forge"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "31:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Plusieurs équipements en jeu, Diana a 2-3 énergie ouvertes",
+  "coup": "Arise! maintenant puis garder des runes pour Defy / Discipline",
+  "raison": "Les soldats arrivent prêts (deux) et se redressent tous au tour suivant ; des runes couvrent un Hard Bargain ou la réplique",
+  "type": "tempo",
+  "cartes": [
+   "Arise!",
+   "Defy",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "34:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Deux Moonfall possibles en face",
+  "coup": "N'engager qu'une poignée d'unités, avec Battle Preparations pour les tenir",
+  "raison": "Limiter les dégâts d'un Moonfall sur un champ de bataille surchargé",
+  "type": "attaque",
+  "cartes": [
+   "Battle Preparations",
+   "Moonfall"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "36:30",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Tideturner et Ravenbloom Student à côté de Hwei",
+  "coup": "Guards! pour un soldat prêt, lui passer la B.F. Sword et envoyer les unités au compte-gouttes pour tuer Tideturner et l'étudiant",
+  "raison": "Forcer Diana à dépenser des sorts sans offrir un gros Moonfall ; l'étudiant grossit à chaque sort",
+  "type": "attaque",
+  "cartes": [
+   "Guards!",
+   "B.F. Sword",
+   "Tideturner",
+   "Ravenbloom Student",
+   "Moonfall"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "38:09",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Dominant sur le plateau, deux Moonfall en face",
+  "coup": "Engager toutes les unités équipées, garder deux soldats prêts et une BF Sword de l'autre côté",
+  "raison": "Commentateurs d'abord favorables, puis : manque de runes d'ordre, impossible de rééquiper ; position devenue mauvaise",
+  "type": "erreur",
+  "cartes": [
+   "Moonfall",
+   "B.F. Sword"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "39:17",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Grosse attaque d'Azir avec soldats équipés",
+  "coup": "Moonfall en défense pour réduire tout le champ de bataille",
+  "raison": "Vide les champs de bataille : Hwei reste seul vainqueur",
+  "type": "removal",
+  "cartes": [
+   "Moonfall",
+   "Hwei, Brooding Painter"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "40:56",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un soldat équipé vient de bouger",
+  "coup": "Siren's Song pour le déplacer dans Hwei",
+  "raison": "Siren's Song peut envoyer l'unité n'importe où : on choisit le combat favorable",
+  "type": "reaction",
+  "cartes": [
+   "Siren's Song",
+   "Hwei, Brooding Painter"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "43:47",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "6-7 (ordre incertain)",
+  "situation": "Azir va conquérir aux deux endroits, scores 6-7 ; déclenchement de Hwei à résoudre, Diana mène d'une manche",
+  "coup": "Défausser Gust et garder Moonfall (un commentateur conseillait d'abord l'inverse, puis s'est rangé)",
+  "raison": "Gust n'arrête qu'un soldat, pas la double conquête ; Moonfall est la seule carte qui peut encore renverser, avec une pioche",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Gust",
+   "Moonfall",
+   "Hwei, Brooding Painter"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "45:26",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "0-0",
+  "situation": "Manche 3, Sandswept Tomb côté Diana, Azir n'a aucun équipement",
+  "coup": "Tideturner sur Hall of Legends",
+  "raison": "Bloque les réactivations de la légende Azir par conquête du Hall",
+  "type": "pose",
+  "cartes": [
+   "Tideturner",
+   "Hall of Legends",
+   "Sandswept Tomb"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "47:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Peu d'équipements, Eye of the Herald en main",
+  "coup": "Poser Eye of the Herald et faire l'échange favorable sur Hall of Legends",
+  "raison": "Prendre le point et réactiver la légende, même en sachant que l'équipement est exposé à Diana",
+  "type": "attaque",
+  "cartes": [
+   "Eye of the Herald",
+   "Hall of Legends"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "48:49",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Diana a des sorts de pioche et un déclenchement à l'ouverture du combat",
+  "coup": "Jouer le sort (Stupefy sur un recrue) en réponse au déclenchement de déplacement plutôt qu'attendre le combat (formulation entendue, mécanique pas claire)",
+  "raison": "Les deux pioches ont raté une occasion (Battle Preparations adverse ou carte utile révélée trop tard) : réagir le plus tôt",
+  "type": "reaction",
+  "cartes": [
+   "Stupefy",
+   "Diana, Lunari"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "49:22",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Diana (unité) exposée, adversaire sans énergie",
+  "coup": "Battle Preparations pour gagner le combat et la chasser",
+  "raison": "Aucune réponse possible sans énergie ; la conquête du Hall redonne un soldat",
+  "type": "attaque",
+  "cartes": [
+   "Battle Preparations",
+   "Hall of Legends"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "51:02",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "Hard Bargain adverse connu, révélé par le combat",
+  "coup": "Faire sortir le contre avec un sort appât (Back Off) avant le sort qui compte",
+  "raison": "Une fois Hard Bargain connu, on peut jouer autour ou le faire brûler",
+  "type": "leurre",
+  "cartes": [
+   "Hard Bargain",
+   "Back Off"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "51:34",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir joue Back Off, une carte cachée adverse attend",
+  "coup": "Contrer Back Off avec Hard Bargain",
+  "raison": "Stopper la seule défense contre Hwei ; les commentateurs : c'est le sort appât qui laisse ensuite la voie libre à la carte cachée",
+  "type": "reaction",
+  "cartes": [
+   "Back Off",
+   "Hard Bargain",
+   "Hidden Blade"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "52:07",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir peine déjà à traiter un seul Hwei",
+  "coup": "Poser un second Hwei (inconnu de l'adversaire)",
+  "raison": "Deux menaces que le deck adverse ne peut pas retirer toutes deux",
+  "type": "pose",
+  "cartes": [
+   "Hwei, Brooding Painter"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "55:00",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Azir",
+  "adv": "Diana",
+  "score": "?",
+  "situation": "À court d'équipement, Hidden Blade en main ou cachée",
+  "coup": "Hidden Blade sur ses propres soldats pour piocher 2",
+  "raison": "Sacrifier un jeton pour retrouver des équipements",
+  "type": "tempo",
+  "cartes": [
+   "Hidden Blade"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "55:33",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Azir sans équipement, Fizz en main",
+  "coup": "Attaquer le Sandswept Tomb avec The Empyrean sur Hwei (entendu « Imperion »), puis Fizz pour Acceptable Losses",
+  "raison": "Verrouiller : chaque équipement tiré part à la défausse",
+  "type": "attaque",
+  "cartes": [
+   "The Empyrean",
+   "Fizz, Trickster",
+   "Acceptable Losses",
+   "Sandswept Tomb"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "56:40",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Très en avance, faut-il garder Ride The Wind pour punir une extension adverse ?",
+  "coup": "Ride The Wind tout de suite pour aller au Hall of Legends",
+  "raison": "Deux déclenchements de déplacement de Hwei en plus : des cartes et des Gust contre les soldats",
+  "type": "tempo",
+  "cartes": [
+   "Ride The Wind",
+   "Hwei, Brooding Painter",
+   "Gust",
+   "Hall of Legends"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "57:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Diana à court de runes, Azir sans équipement, carte cachée en place",
+  "coup": "Se taper et cacher Tideturner",
+  "raison": "Être tapé n'est pas puni par un adversaire sans équipement ni sort de fin (pas de Time Warp dans ses couleurs)",
+  "type": "garder_runes",
+  "cartes": [
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "1:00:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Unité à 13 sur Sandswept Tomb avec Tideturner caché ; Azir a un Deathgrip",
+  "coup": "Laisser Azir venir en gardant Tideturner caché et des unités en main",
+  "raison": "Deathgrip ne suffit pas contre 13 ; la réserve cachée augmente la défense réelle",
+  "type": "defense",
+  "cartes": [
+   "Deathgrip",
+   "Tideturner",
+   "Sandswept Tomb"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "1:02:16",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Un Guards adverse, Hard Bargain fraîchement pioché par un déclenchement",
+  "coup": "Utiliser le déclenchement de Diana le plus tôt possible pour avoir la réponse à temps",
+  "raison": "Fizz n'est ni Action ni Réaction : il faut piocher tôt pour pouvoir l'utiliser",
+  "type": "reaction",
+  "cartes": [
+   "Fizz, Trickster",
+   "Hard Bargain",
+   "Guards!"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "ayFKCiUGPVc",
+  "t": "1:03:19",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Diana",
+  "adv": "Azir",
+  "score": "?",
+  "situation": "Moonfall et Fizz en main, partie quasi gagnée, Hard Bargain disponible",
+  "coup": "Ne pas contrer le sort en cours, garder le contre",
+  "raison": "Seul un Arise! (soldats prêts) ou une Hidden Blade peut encore renverser : garder le contre pour ça",
+  "type": "garder_runes",
+  "cartes": [
+   "Hard Bargain",
+   "Arise!",
+   "Hidden Blade"
+  ],
+  "certitude": "moyenne"
+ }
+]

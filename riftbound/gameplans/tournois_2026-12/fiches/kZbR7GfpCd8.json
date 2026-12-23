@@ -1,0 +1,147 @@
+[
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:02:18",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Fin de partie, temps écoulé ; une unité Nasus adverse bloque et ne peut pas être retirée autrement",
+  "coup": "Charm sur Nasus pour le déplacer",
+  "raison": "Seul moyen de se débarrasser de l'unité que le reste du jeu ne pouvait pas retirer (confirmé au débrief vers 1:12:48)",
+  "type": "attaque",
+  "cartes": [
+   "Charm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:07:45",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Débrief du miroir : Bellows Breath lancé sur Steel Paws",
+  "coup": "Erreur reconnue : avoir payé ce Bellows Breath",
+  "raison": "Bonne valeur sur le moment, mais retombé à sept runes au tour suivant : le retard de runes coûtait trop",
+  "type": "tempo",
+  "cartes": [
+   "Bellows Breath",
+   "Steel Paws"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:08:18",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Skittercrab (nom déduit de « Skitter grab ») adverse prêt à entrer après le retrait d'une unité Ravenbloom (?)",
+  "coup": "Erreur reconnue : Retreat lancé trop tôt ; mieux valait attendre que l'adversaire s'engage puis Retreat à son tour",
+  "raison": "Retreat précoce a laissé entrer l'unité adverse librement",
+  "type": "reaction",
+  "cartes": [
+   "Retreat"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:09:03",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Choix du battlefield à attaquer : l'adversaire peut répondre par Discipline ou Convergent Mutation",
+  "coup": "Attaque sur le battlefield qui perd contre Discipline, en pariant sur Convergent Mutation",
+  "raison": "Discipline jugée plus probable... mais si l'adversaire l'avait eue, défaite immédiate ; l'adversaire joue en réalité deux Convergent Mutation (lecture de liste fausse)",
+  "type": "attaque",
+  "cartes": [
+   "Convergent Mutation",
+   "Discipline"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:10:09",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Choix du battlefield dans un deck Watcher",
+  "coup": "Vilemaw's Lair pour retirer les équipements adverses et gêner les allers-retours ; Retreat ajoute au problème",
+  "raison": "L'adversaire entre dans le Lair et ne peut plus en repartir, puis on détruit ses équipements ; risque : pénalisant si on est derrière et sans Watcher",
+  "type": "battlefield",
+  "cartes": [
+   "Vilemaw's Lair",
+   "Thousand-Tailed Watcher",
+   "Retreat"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:10:09",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Choix du battlefield selon qu'on commence ou non",
+  "coup": "Ruined Monastery quand on ne commence pas ; Ripper's Bay quand on commence",
+  "raison": "Ruined Monastery aide à atteindre les huit runes ; Ripper's Bay est fort dès qu'il se déclenche. L'un des deux pense ensuite Monastery meilleur dans les deux cas",
+  "type": "battlefield",
+  "cartes": [
+   "Ruined Monastery",
+   "Ripper's Bay"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:11:44",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Choix du battlefield à l'aveugle (manche 1)",
+  "coup": "Rockfall Path à l'aveugle (conseil), surtout avec Temporal Breach",
+  "raison": "Rockfall va avec Temporal Breach ; The Papertree jugé très mauvais, à éviter",
+  "type": "battlefield",
+  "cartes": [
+   "Rockfall Path",
+   "Temporal Breach",
+   "The Papertree"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "kZbR7GfpCd8",
+  "t": "1:12:16",
+  "manche": "?",
+  "tour": "?",
+  "joueur": "Nasus",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Construction et side du Nasus",
+  "coup": "Ravenbloom Student préféré à des unités à 1 (« Centuries », nom mal entendu) ; The Empyrean possible en side à deux exemplaires",
+  "raison": "Le Student met de la pression tôt ; sans Discipline ni Convergent Mutation il a moins de sens",
+  "type": "side",
+  "cartes": [
+   "Ravenbloom Student",
+   "Steel Paws",
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ }
+]

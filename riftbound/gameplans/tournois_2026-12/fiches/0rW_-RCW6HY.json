@@ -1,0 +1,708 @@
+[
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "00:33",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Plan d'ouverture",
+  "coup": "Déclencher la légende le plus possible avec de petites unités",
+  "raison": "[avis commentateur] Rek'Sai s'essouffle dès qu'elle perd quelques unités et ne reconquiert plus",
+  "type": "tempo",
+  "cartes": [
+   "Rek'sai, Void Burrower"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "01:06",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Falling Star en main, cible peu rentable",
+  "coup": "Le jouer quand même",
+  "raison": "[joué] ; [avis commentateur] assure la conquête, oblige Draven à redévelopper, garder le rythme jusqu'à 6",
+  "type": "removal",
+  "cartes": [
+   "Falling Star"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "01:42",
+  "manche": 1,
+  "tour": "2",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Jhin en main au tour 2",
+  "coup": "Ne pas le jouer ; poser Tideturner et une autre unité sans dépenser de puissance",
+  "raison": "[joué] ; [avis commentateur] garder la puissance pour les gros combats",
+  "type": "pose",
+  "cartes": [
+   "Jhin, Meticulous Killer",
+   "Tideturner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "03:19",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "0-3",
+  "situation": "Mené de 3",
+  "coup": "Développer à la base plutôt que forcer",
+  "raison": "[avis commentateur] Rek'Sai va à 5 et non 6 : pas de menace immédiate d'Imperial Decree",
+  "type": "tempo",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "04:24",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Jhin sur un battlefield",
+  "coup": "Cacher Tideturner sur l'autre pour pouvoir sortir Jhin à l'attaque",
+  "raison": "[joué] ; [avis commentateur] déplacement surprise + énergie et puissance inattendues",
+  "type": "cache",
+  "cartes": [
+   "Tideturner",
+   "Jhin, Meticulous Killer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "04:56",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "R +2",
+  "situation": "Draven tient avec des Spinning Axe",
+  "coup": "Ne pas attaquer",
+  "raison": "[joué] ; [avis commentateur] pas besoin de parier la partie en menant",
+  "type": "tempo",
+  "cartes": [
+   "Spinning Axe"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "06:36",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Draven doit présenter une menace",
+  "coup": "Poser Ferrous Forerunner à côté de Noxus Hopeful",
+  "raison": "[joué] ; [avis commentateur] Rek'Sai ne passe qu'en payant Imperial Decree",
+  "type": "pose",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Noxus Hopeful"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "08:14",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Combat, Switcheroo possible en face",
+  "coup": "Cleave sur une seule unité au lieu de répartir",
+  "raison": "[joué] pari : Draven doit sortir Evelynn, 9 contre 9 ; [avis commentateur] répartir aurait paré Switcheroo",
+  "type": "attaque",
+  "cartes": [
+   "Cleave",
+   "Switcheroo"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "10:56",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai s'apprête à passer à 6",
+  "coup": "Gank de Jhin vers l'autre battlefield et conquête",
+  "raison": "[joué] ; [avis commentateur] empêche Rek'Sai d'atteindre 6 et revient au tempo",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Meticulous Killer"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "12:35",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Ferrous Forerunner sur un battlefield",
+  "coup": "Le laisser au lieu de le rentrer",
+  "raison": "[avis commentateur] faire payer cher chaque conquête de Rek'Sai",
+  "type": "tenue",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "13:40",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "2e Imperial Decree trouvé par le déclencheur",
+  "coup": "L'utiliser maintenant pour monter à 7",
+  "raison": "[joué] ; [avis commentateur] on aurait préféré le garder pour conclure ; c'était le dernier",
+  "type": "removal",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "16:25",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Plus d'Imperial Decree en face (liste ouverte)",
+  "coup": "Envoyer les unités une par une et provoquer les combats",
+  "raison": "[joué] ; [avis commentateur] tâter avant d'engager tout ; chaque combat gagné fait piocher",
+  "type": "attaque",
+  "cartes": [
+   "Draven, Showboat",
+   "Reckless Innovator",
+   "Spinning Axe"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "18:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "7-?",
+  "situation": "Bedeviling Stranger disponible",
+  "coup": "Poser un Stranger face visible",
+  "raison": "[erreur selon commentateur] caché il aurait protégé contre Falling Star ; contredit ensuite par un Stranger caché qui conclut",
+  "type": "erreur",
+  "cartes": [
+   "Bedeviling Stranger",
+   "Falling Star"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "19:41",
+  "manche": 1,
+  "tour": "fin",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "7-?",
+  "situation": "Dernier push de Rek'Sai",
+  "coup": "Révéler le Bedeviling Stranger caché",
+  "raison": "[joué] ferme la manche 1",
+  "type": "reaction",
+  "cartes": [
+   "Bedeviling Stranger"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "20:44",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "1-0",
+  "situation": "Une seule unité Ferrous Forerunner rentrable",
+  "coup": "Monter en unités",
+  "raison": "[avis commentateur] sans corps qui survivent à Falling Star + Cull the Weak Draven est vulnérable",
+  "type": "sideboard",
+  "cartes": [
+   "Ferrous Forerunner",
+   "Falling Star",
+   "Cull the Weak"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "21:17",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "1-0",
+  "situation": "Gears adverses / Spinning Axe",
+  "coup": "Rentrer Salvage",
+  "raison": "[joué] ; [avis commentateur] ne pas sur-réagir avec le retrait de gear",
+  "type": "sideboard",
+  "cartes": [
+   "Salvage"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "21:49",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "0-1",
+  "situation": "Contre un deck Chaos, rentrer le decree ?",
+  "coup": "Garder Decree of Unity",
+  "raison": "[avis commentateur] peu de cibles (Vex, Reckless Innovator), mais toucher Vex peut tout changer",
+  "type": "sideboard",
+  "cartes": [
+   "Decree of Unity",
+   "Reckless Innovator"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "28:23",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "loin derrière",
+  "situation": "Une grosse unité seule",
+  "coup": "L'équiper, rester sur The Candlelit Sanctum, avancer doucement",
+  "raison": "[joué] ; [avis commentateur] ne pas perdre toute l'armée sur un combat",
+  "type": "defense",
+  "cartes": [
+   "The Candlelit Sanctum",
+   "Boots of Swiftness"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "31:06",
+  "manche": 3,
+  "tour": "mulligan",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "1-1",
+  "situation": "Draven a 9 unités à 2",
+  "coup": "Chercher impérativement une unité à 2",
+  "raison": "[avis commentateur] le tour 1 est décisif",
+  "type": "mulligan",
+  "cartes": [],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "31:40",
+  "manche": 3,
+  "tour": "0",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "1-1",
+  "situation": "Choix du battlefield en manche 3",
+  "coup": "Choisir Startipped Peak",
+  "raison": "[joué] ; [avis commentateur] force l'adversaire à venir se battre, sinon runes en plus ; Rek'Sai n'aime pas tenir",
+  "type": "battlefield",
+  "cartes": [
+   "Startipped Peak"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "33:15",
+  "manche": 3,
+  "tour": "side",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "1-1",
+  "situation": "Après une manche 2 sous les retraits",
+  "coup": "Remettre des unités, sortir des Jhin",
+  "raison": "[joué] ; [avis commentateur] plus de corps",
+  "type": "sideboard",
+  "cartes": [
+   "Jhin, Meticulous Killer",
+   "Falling Star",
+   "Cull the Weak"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "35:23",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Début de manche 3",
+  "coup": "Dépenser beaucoup de puissance pour tenir avec une carte cachée",
+  "raison": "[joué] ; [avis commentateur] Startipped Peak et Jhin compensent",
+  "type": "tenue",
+  "cartes": [
+   "Startipped Peak",
+   "Jhin, Meticulous Killer"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "36:28",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Jhin avec gank, carte cachée à préserver",
+  "coup": "Gank de Jhin",
+  "raison": "[joué] ; [avis commentateur] énergie et puissance en plus sans perdre la carte cachée",
+  "type": "tempo",
+  "cartes": [
+   "Jhin, Meticulous Killer"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "37:02",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Jhin avancé seul, -2 en défense",
+  "coup": "(Rek'Sai) Cleave sur les oiseaux pour tuer Jhin",
+  "raison": "[erreur selon commentateur] Draven s'est trop exposé sans Tideturner derrière",
+  "type": "erreur",
+  "cartes": [
+   "Cleave",
+   "Jhin, Meticulous Killer",
+   "Tideturner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "39:18",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Rek'Sai laisse 4 runes debout",
+  "coup": "Ne pas surengager ; développer à la base",
+  "raison": "[avis commentateur] les runes adverses se perdent, mais trop attendre laisse Rek'Sai tenir à 6 puis chercher Imperial Decree",
+  "type": "garder_runes",
+  "cartes": [
+   "Imperial Decree"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "40:56",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Gank disponible",
+  "coup": "Reprendre Startipped Peak puis conquérir l'autre",
+  "raison": "[joué] ; [avis commentateur] menace de tenue ; Salvage adverse détruit ensuite les axes",
+  "type": "tempo",
+  "cartes": [
+   "Startipped Peak",
+   "Salvage",
+   "Spinning Axe"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "42:05",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "Rek'Sai à 5",
+  "situation": "Draven derrière au score",
+  "coup": "Occuper les battlefields pour refuser le déclencheur de conquête",
+  "raison": "[joué] ; [avis commentateur] fermer la porte à Rek'Sai",
+  "type": "defense",
+  "cartes": [
+   "Noxus Hopeful"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "43:10",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Unité fragile sur Forbidding Waste",
+  "coup": "Rester au lieu de rentrer",
+  "raison": "[joué] ; [avis commentateur] laissé en paix, Rek'Sai tient à 6, rentre tout puis double conquête",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Forbidding Waste",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "44:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Mordekaiser (tel qu'entendu « Morichiser » ?) : défausse au choix",
+  "coup": "Défausser Rek'Sai et garder Decree of Unity pour la Vex",
+  "raison": "[joué] ; [avis commentateur] la Vex est la meilleure cible du decree",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Decree of Unity"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "47:32",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Il faut une tenue sans ouvrir l'autre battlefield",
+  "coup": "Ne pas tout empiler, garder des unités à la base",
+  "raison": "[avis commentateur] sinon Rek'Sai part avec sa plus petite unité sur l'autre",
+  "type": "defense",
+  "cartes": [
+   "Ferrous Forerunner"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "48:36",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Draven",
+  "adv": "Rek'Sai",
+  "score": "?",
+  "situation": "Deux unités envoyées sur les battlefields",
+  "coup": "Exposer Evelynn (0 en défense)",
+  "raison": "[erreur selon commentateur] n'importe quoi la conquiert et donne le déclencheur à Rek'Sai",
+  "type": "erreur",
+  "cartes": [
+   "Draven, Showboat",
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "50:14",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Un Bedeviling Stranger caché à craindre",
+  "coup": "Avancer une unité à la fois",
+  "raison": "[joué] ; [avis commentateur] le Stranger ne peut en prendre qu'une",
+  "type": "attaque",
+  "cartes": [
+   "Undertitan",
+   "Bedeviling Stranger"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "50:47",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Rek'Sai",
+  "adv": "Draven",
+  "score": "?",
+  "situation": "Retraits disponibles sur l'arrière",
+  "coup": "N'a pas tué Evelynn",
+  "raison": "[erreur selon commentateur] oubli coûteux (la partie finit quand même gagnée)",
+  "type": "erreur",
+  "cartes": [
+   "Evelynn, Entrancing"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "52:56",
+  "manche": 3,
+  "tour": "side",
+  "joueur": "Nasus",
+  "adv": "Evelynn",
+  "score": "1-1",
+  "situation": "Autre match (fin du fichier) : quel finisseur garder",
+  "coup": "Thousand-Tailed Watcher",
+  "raison": "[joué] ; [avis commentateur] les decks Evelynn empilent sur un battlefield ; Watcher n'est pas pris par Sabotage",
+  "type": "sideboard",
+  "cartes": [
+   "Thousand-Tailed Watcher",
+   "Decree of Strength",
+   "Sabotage"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "53:29",
+  "manche": 3,
+  "tour": "fin",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Plan de fermeture Evelynn à 6 points",
+  "coup": "Ocean Drake pour conquérir, renvoyer l'unité adverse et conquérir l'autre",
+  "raison": "[avis commentateur] finisseur",
+  "type": "fin_de_partie",
+  "cartes": [
+   "Ocean Drake"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "56:13",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Evelynn perd la course des tenues",
+  "coup": "Accélérer et répondre aux menaces (Steel Paws)",
+  "raison": "[avis commentateur] un tour de plus = encore une unité de 7",
+  "type": "tempo",
+  "cartes": [
+   "Steel Paws"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "56:46",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Abandon en main, Time Warp possible en face",
+  "coup": "Envisager de garder Abandon pour le tour Time Warp ou après les gros",
+  "raison": "[avis commentateur] après un gros il reste 3-4 runes ; le renvoyer annule leurs tricks",
+  "type": "garder_runes",
+  "cartes": [
+   "Abandon",
+   "Time Warp",
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "59:31",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "3-4",
+  "situation": "Attaque de Nasus, Rampage et Evelynn cachée",
+  "coup": "Jouer l'Evelynn cachée et attirer The Empyrean",
+  "raison": "[joué] ; [avis commentateur] le combat peut ensuite tuer la Vex",
+  "type": "reaction",
+  "cartes": [
+   "Rampage",
+   "Evelynn, Entrancing",
+   "The Empyrean"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "1:00:39",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Abandon maintenant ou pour plus tard",
+  "coup": "Le jouer pour sauver la tenue",
+  "raison": "[joué] ; [avis commentateur] tenir ce battlefield vaut plus que garder la réponse",
+  "type": "tenue",
+  "cartes": [
+   "Abandon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "0rW_-RCW6HY",
+  "t": "1:01:45",
+  "manche": 3,
+  "tour": "?",
+  "joueur": "Evelynn",
+  "adv": "Nasus",
+  "score": "?",
+  "situation": "Nasus presque tapé, Rampage en main",
+  "coup": "Lancer Rampage maintenant ou garder 3 runes en menace",
+  "raison": "[avis commentateur] fenêtres rares où l'adversaire est tapé ; une fois montrée la menace disparaît",
+  "type": "garder_runes",
+  "cartes": [
+   "Rampage"
+  ],
+  "certitude": "basse"
+ }
+]

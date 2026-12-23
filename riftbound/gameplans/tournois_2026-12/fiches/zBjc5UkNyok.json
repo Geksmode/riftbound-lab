@@ -1,0 +1,379 @@
+[
+ {
+  "video": "zBjc5UkNyok",
+  "t": "02:09",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Kennen",
+  "adv": "?",
+  "score": "-",
+  "situation": "Liste Kennen top 4 Manila : 2 Baron Nashor, 2 Mordekaiser, 3 Rift Herald, 1 The Harrowing",
+  "coup": "Petit paquet de gros : Rift Herald les sort sans payer l'énergie",
+  "raison": "Peu d'emplacements, fin de partie forte",
+  "type": "tempo",
+  "cartes": [
+   "Baron Nashor",
+   "Mordekaiser, Dominating",
+   "Rift Herald",
+   "The Harrowing"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "03:49",
+  "manche": 0,
+  "tour": "battlefield",
+  "joueur": "Kennen",
+  "adv": "?",
+  "score": "-",
+  "situation": "Battlefields de la liste",
+  "coup": "Zaun Warrens, Ruined Monastery, Sigil of the Storm",
+  "raison": "Ramper et remplir la défausse ; ralentir ceux qui n'atteignent pas le haut de courbe",
+  "type": "battlefield",
+  "cartes": [
+   "Zaun Warrens",
+   "Ruined Monastery",
+   "Sigil of the Storm"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "04:56",
+  "manche": 1,
+  "tour": "mulligan",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "0-0",
+  "situation": "Contre Evelynn (cartes cachées)",
+  "coup": "Mulligan agressif pour Gust ; jeter les cartes lourdes (Baron gardable pour Zaun Warrens)",
+  "raison": "Gust punit les unités qui sortent de l'embuscade",
+  "type": "mulligan",
+  "cartes": [
+   "Gust",
+   "Baron Nashor",
+   "Zaun Warrens"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "05:59",
+  "manche": 1,
+  "tour": "1",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "0-0",
+  "situation": "Main faible",
+  "coup": "Jouer Kennen pour la présence puis lentement avec Tideturner",
+  "raison": "Seule autre option",
+  "type": "pose",
+  "cartes": [
+   "Tideturner"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "12:07",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Adversaire bientôt à 7, Vex gênante",
+  "coup": "Commencer à tuer des unités (Vex, bottes)",
+  "raison": "Ligne la plus sûre pour l'empêcher de marquer",
+  "type": "removal",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Boots of Swiftness"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "14:38",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Rengar posé ; plusieurs lignes avec Ride the Wind",
+  "coup": "Attaquer en retour et tuer Rengar avec le trigger d'attaque de Mordekaiser",
+  "raison": "Ligne jugée la plus sûre ; échanger convient",
+  "type": "attaque",
+  "cartes": [
+   "Ride The Wind",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "16:16",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Baron jouable, ou Gust puis Mordekaiser au tour suivant",
+  "coup": "Poser le Baron (jugé ensuite un peu gourmand)",
+  "raison": "Empêcher l'adversaire de reconstruire",
+  "type": "pose",
+  "cartes": [
+   "Baron Nashor",
+   "Gust"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "17:26",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "L'adversaire peut conquérir ; Ride the Wind en main",
+  "coup": "Le laisser conquérir puis répondre par Ride the Wind",
+  "raison": "Surprise : reconquérir et l'empêcher de piocher",
+  "type": "reaction",
+  "cartes": [
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "18:00",
+  "manche": 1,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Équipement + Punch First pourraient battre Baron",
+  "coup": "S'il équipe préventivement, aller sur l'autre battlefield avec Ride the Wind",
+  "raison": "Contourner le défenseur renforcé",
+  "type": "attaque",
+  "cartes": [
+   "Punch First",
+   "Baron Nashor",
+   "Ride The Wind"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "22:22",
+  "manche": 2,
+  "tour": "side",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "-",
+  "situation": "Side contre Evelynn",
+  "coup": "Sortir des cartes faibles : Soaring Scout (surtout à la pioche), Trifarian Captain peu utile ; le joueur craint d'avoir trop sidé",
+  "raison": "Deck au-dessus de 40",
+  "type": "side",
+  "cartes": [
+   "Soaring Scout",
+   "Trifarian Captain"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "23:27",
+  "manche": 2,
+  "tour": "mulligan",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "0-0",
+  "situation": "Kennen et Pack of Wonders possibles",
+  "coup": "Développer Kennen puis Pack / Trove via Lightning Rush ; Ride the Wind pas nécessaire",
+  "raison": "Ramper et remplir la défausse",
+  "type": "mulligan",
+  "cartes": [
+   "Pack of Wonders",
+   "Treasure Trove",
+   "Lightning Rush",
+   "Ride The Wind"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "25:42",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Carte cachée inconnue (temporaire ou Edge of Night), Switcheroo possible",
+  "coup": "Proposer l'échange",
+  "raison": "Contre un deck lent, échanger laisse le haut de courbe gagner",
+  "type": "attaque",
+  "cartes": [
+   "Edge of Night",
+   "Switcheroo"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "27:01",
+  "manche": 2,
+  "tour": "4",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Ressources à peu près égales",
+  "coup": "Ne pas prendre de risque tôt",
+  "raison": "À ressources égales en fin de partie, ce deck gagne",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "29:25",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Rift Herald jouable mais Star-Crossed en face",
+  "coup": "Ne pas compter sur lui seul, poser des petites unités",
+  "raison": "Star-Crossed le renverrait",
+  "type": "defense",
+  "cartes": [
+   "Rift Herald",
+   "Star-Crossed"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "30:31",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Adversaire proche de 7, beaucoup de cartes vues sans The Ruination",
+  "coup": "La chercher par les pioches (Treasure Trove, Lightning Rush et son Flow)",
+  "raison": "Seul plan viable : ignorer l'adversaire et creuser",
+  "type": "fin_de_partie",
+  "cartes": [
+   "The Ruination",
+   "Treasure Trove",
+   "Lightning Rush"
+  ],
+  "certitude": "haute"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "32:15",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "The Ruination trouvée ; Abandon adverse possible",
+  "coup": "Balayer le terrain",
+  "raison": "L'adversaire a pu ne pas la prévoir au side",
+  "type": "removal",
+  "cartes": [
+   "The Ruination",
+   "Abandon"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "32:51",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Après le balayage",
+  "coup": "Poser Trifarian Captain plutôt que Treasure Trove",
+  "raison": "Il faut de la présence et de la might",
+  "type": "pose",
+  "cartes": [
+   "Trifarian Captain",
+   "Treasure Trove"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "33:26",
+  "manche": 2,
+  "tour": "?",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Rengar adverse possible",
+  "coup": "Ne pas avancer : poser Rift Herald et passer, garder Mordekaiser",
+  "raison": "Rift Herald tient contre Rengar et Mordekaiser le punit",
+  "type": "garder_runes",
+  "cartes": [
+   "Rift Herald",
+   "Mordekaiser, Dominating"
+  ],
+  "certitude": "moyenne"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "35:42",
+  "manche": 2,
+  "tour": "fin",
+  "joueur": "Kennen",
+  "adv": "Evelynn",
+  "score": "?",
+  "situation": "Partie tenue",
+  "coup": "Le joueur pense qu'il aurait dû conquérir Ruined Monastery plus tôt",
+  "raison": "Jouer lentement ne pouvait pas perdre, mais traînait",
+  "type": "attaque",
+  "cartes": [
+   "Ruined Monastery"
+  ],
+  "certitude": "basse"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "37:54",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Kennen",
+  "adv": "?",
+  "score": "-",
+  "situation": "Kennen fort en attaque, faible en défense",
+  "coup": "Avec ce build, échanger un battlefield tôt même si l'adversaire le reprend",
+  "raison": "Le retarder d'un point amène au haut de courbe",
+  "type": "tempo",
+  "cartes": [],
+  "certitude": "haute"
+ },
+ {
+  "video": "zBjc5UkNyok",
+  "t": "38:58",
+  "manche": 0,
+  "tour": "plan",
+  "joueur": "Kennen",
+  "adv": "?",
+  "score": "-",
+  "situation": "Mordekaiser arrivé tard face à un adversaire replié",
+  "coup": "Le combiner avec Ride the Wind",
+  "raison": "Lui redonne une attaque, donc son effet",
+  "type": "attaque",
+  "cartes": [
+   "Mordekaiser, Dominating",
+   "Ride The Wind"
+  ],
+  "certitude": "moyenne"
+ }
+]
