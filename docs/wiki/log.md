@@ -572,3 +572,6 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-22] decision | Deux bugs de la recherche corrigés au niveau 8
 `h_men_mix=1,jetons=1` : deux tests de non-infériorité gardés (144 et 80 paires), allumés dans `level_opts(8)`. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-23] resultat | Poids selon le trait (`ev_fin`) rejetés
+46,2 % ± 1,8 après 240 paires (sprt, graines 83000000), malgré une meilleure prédiction du gagnant. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
