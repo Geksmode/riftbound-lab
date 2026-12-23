@@ -10,6 +10,7 @@ use super::common::ctrl;
 use super::common::kw1;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     all_units, cap, enemies, equip_ability, friends, item_by_id, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
     p_friend_bf_v, p_friend_v, p_gear_v, p_unit_bf_v, p_unit_v, play_unit_free, tg_choices, trig_target, value,
 };
@@ -251,7 +252,7 @@ fn leblanc_legend() -> Value {
             }
             let hand: Vec<Value> = g_.p[c].hand.iter().map(|&x| x.into()).collect();
             let cd = g_.ask(c, "discard", hand, map! { reason = "leblanc" })?.obj();
-            g_.to_zone(cd, "trash", false, None)?;
+            g_.discard(c, cd)?; // défausser pour payer un coût est une défausse (423.2.a) : « when you discard » se déclenche
             g_.set_exhausted(leg, true);
             Ok(true.into())
         });
@@ -672,21 +673,28 @@ fn back_off_choices() -> Value {
 fn blitz_play() -> Value {
     Value::func("_blitz_play", |g, a| {
         let o = a[0].obj();
-        let Some(here) = g.o(o).loc.filter(|l| l.is_bf()) else { return none() };
+        if !is_bf(g.o(o).loc) {
+            return none();
+        }
+        let here = Ici::de(g, o);
         let res = Value::func("res", move |g_, a| {
             let it = a[0].item();
-            if let Some(u) = g_.legal(it, 0)? {
+            // « to here » : là où est Blitzcrank à l'exécution ; rien s'il n'est plus à un battlefield
+            if let (Some(u), Some(l)) = (g_.legal(it, 0)?, here.lieu(g_).filter(|l| l.is_bf())) {
                 let c = ctrl(g_, it);
-                g_.move_(&[u], here, Some(c), false)?;
+                g_.move_(&[u], l, Some(c), false)?;
             }
             none()
         });
         let opts = Value::func("opts", move |g_, a| {
             let c = ctrl(g_, a[0].item());
-            let us: Vec<O> = enemies(g_, c, false, None, true)?.into_iter().filter(|&u| g_.o(u).loc != Some(here)).collect();
+            let us: Vec<O> = enemies(g_, c, false, None, true)?.into_iter().filter(|&u| g_.o(u).loc != here.lieu(g_)).collect();
             Ok(us.into())
         });
-        let pred = Value::func("pred", |g_, a| Ok((g_.o(a[1].obj()).ctrl != ctrl(g_, a[0].item())).into()));
+        let pred = Value::func("pred", |g_, a| {
+            let u = a[1].obj();
+            Ok((g_.spec(u).type_ == "Unit" && g_.o(u).ctrl != ctrl(g_, a[0].item())).into())
+        });
         let (oc, uid) = (g.o(o).ctrl, g.o(o).uid);
         let choose = trig_target(opts, pred, "target", false, true);
         qt(g, oc, "Blitzcrank", res, Map::new(), Some(uid), true, choose, Value::None);
@@ -988,7 +996,10 @@ fn pendulum_effect() -> Value {
 fn marai() -> Value {
     Value::func("_marai", |g, a| {
         let o = a[0].obj();
-        let Some(here) = g.o(o).loc.filter(|l| l.is_bf()) else { return none() };
+        if !is_bf(g.o(o).loc) {
+            return none();
+        }
+        let here = Ici::de(g, o);
         let res = Value::func("res", |g_, a| {
             let it = a[0].item();
             if let Some(u) = g_.legal(it, 0)? {
@@ -997,7 +1008,7 @@ fn marai() -> Value {
             }
             none()
         });
-        let choose = trig_target(enemies_here(Some(here)), pred_here_enemy(Some(here)), "target", false, true);
+        let choose = trig_target(enemies_here(here), pred_here_enemy(here), "target", false, true);
         let (oc, uid) = (g.o(o).ctrl, g.o(o).uid);
         qt(g, oc, "Mischievous Marai", res, Map::new(), Some(uid), false, choose, Value::None);
         none()
@@ -1005,19 +1016,19 @@ fn marai() -> Value {
 }
 
 /// `lambda g_, it: [u for u in enemies(g_, it.ctrl) if u.loc == here]`
-fn enemies_here(here: Option<Loc>) -> Value {
+fn enemies_here(here: Ici) -> Value {
     Value::func("enemies_here", move |g_, a| {
         let c = ctrl(g_, a[0].item());
-        let us: Vec<O> = enemies(g_, c, false, None, true)?.into_iter().filter(|&u| g_.o(u).loc == here).collect();
+        let us: Vec<O> = enemies(g_, c, false, None, true)?.into_iter().filter(|&u| here.a(g_, u)).collect();
         Ok(us.into())
     })
 }
 
 /// `lambda g_, it, u: u.loc == here and u.ctrl != it.ctrl`
-fn pred_here_enemy(here: Option<Loc>) -> Value {
+fn pred_here_enemy(here: Ici) -> Value {
     Value::func("pred_here_enemy", move |g_, a| {
         let (it, u) = (a[0].item(), a[1].obj());
-        Ok((g_.o(u).loc == here && g_.o(u).ctrl != ctrl(g_, it)).into())
+        Ok((here.a(g_, u) && g_.o(u).ctrl != ctrl(g_, it)).into())
     })
 }
 
@@ -1438,12 +1449,12 @@ fn channel1_exhausted() -> Value {
 fn chakram() -> Value {
     Value::func("_chakram", |g, a| {
         let o = a[0].obj();
-        let here = g.o(o).loc;
+        let here = Ici::de(g, o);
         let res = Value::func("res", move |g_, a| {
             let it = a[0].item();
             let c = ctrl(g_, it);
             let src = g_.it(it).src;
-            for u in units_at(g_, Some(c), here) {
+            for u in here.unites(g_, Some(c)) {
                 if Some(g_.o(u).uid) != src {
                     g_.grant(u, "Shield", 1, "turn".into());
                 }
@@ -1762,7 +1773,7 @@ fn vi() -> Value {
     Value::func("_vi", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), &a[2]);
         if ev == "attack" && is_obj(info, "obj", o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = Value::func("vi_res", |g_, a| {
                 let it = a[0].item();
                 let u = g_.legal(it, 0)?;
@@ -1846,10 +1857,10 @@ fn atakhan_event() -> Value {
     Value::func("_atakhan_event", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), &a[2]);
         if ev == "attack" && is_obj(info, "obj", o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = Value::func("res", move |g_, a| {
                 let d = 1 - ctrl(g_, a[0].item());
-                let us = units_at(g_, Some(d), here);
+                let us = here.unites(g_, Some(d));
                 if !us.is_empty() {
                     let us = by_value(g_, us)?;
                     let v = g_.ask(d, "sacrifice", us.into_iter().map(Value::Obj).collect(), Map::new())?;

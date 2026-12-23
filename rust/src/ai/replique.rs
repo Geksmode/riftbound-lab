@@ -21,6 +21,9 @@ pub fn chance(v: f64) -> f64 {
     1.0 / (1.0 + (-PENTE * v).exp())
 }
 
+/// Note d'une suite perdue dans tous les mondes, réponse adverse comprise (coach seulement).
+pub const PERDU: f64 = -250.0;
+
 /// Note rapprochée de zéro au-delà de ±200, sans jamais dépasser ±250 ni devenir plate : une partie gagnée (10 000) ne pèse pas plus
 /// qu'une position écrasante, mais deux positions écrasantes gardent leur ordre. Avec un plafond net, une IA qui menait de loin donnait
 /// la même note à tous ses coups et finissait son tour sans rien faire (graine 150000028, 17 Recruit prêtes contre un plateau vide).

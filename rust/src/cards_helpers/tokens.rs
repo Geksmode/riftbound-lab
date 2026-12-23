@@ -93,7 +93,7 @@ fn make_token_inner(g: &mut Game, name: &str, pid: usize, loc: Loc, ready: bool,
 /// `disarm_trigger(g, u, n)` : [Disarm X] (831) : « When I attack, give an enemy unit here -X might this turn » (un
 /// déclenchement avec la valeur totale, 831.1.d.1). Cible choisie à la finalisation (Deflect payé, 809).
 pub fn disarm_trigger(g: &mut Game, u: O, n: i64) -> Res<()> {
-    let here = g.o(u).loc;
+    let here = super::Ici::de(g, u);
     let res = Value::func("disarm", |g, a| {
         let it = a[0].item();
         if let Some(e) = g.legal(it, 0)? {
@@ -105,11 +105,11 @@ pub fn disarm_trigger(g: &mut Game, u: O, n: i64) -> Res<()> {
     let opts = Value::func("disarm_options", move |g, a| {
         let ctrl = g.it(a[0].item()).ctrl;
         let es = enemies(g, ctrl, false, None, true)?;
-        Ok(es.into_iter().filter(|&e| g.o(e).loc == here).collect::<Vec<O>>().into())
+        Ok(es.into_iter().filter(|&e| here.a(g, e)).collect::<Vec<O>>().into())
     });
     let pred = Value::func("disarm_pred", move |g, a| {
         let e = a[1].obj();
-        Ok((g.o(e).ctrl != g.it(a[0].item()).ctrl && g.o(e).loc == here).into())
+        Ok((g.o(e).ctrl != g.it(a[0].item()).ctrl && here.a(g, e)).into())
     });
     let choose = trig_target(opts, pred, "disarm_target", false, true);
     let (ctrl, uid, cn) = (g.o(u).ctrl, g.o(u).uid, g.cname(u).to_string());

@@ -237,6 +237,8 @@ body.replay #boardHelp { display: none; }
 .zoom { z-index: 70; pointer-events: none; }
 .hpop { min-width: 260px; max-width: 340px; border-color: var(--brass); }
 .hpop .hintrow { text-align: left; }
+.hpop .hintpre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px 2px; font-size: 13px; color: var(--ink-2); }
+.hpop .hintpre .v { font-family: var(--f-mono); font-size: 12px; white-space: nowrap; }
 .flnote { display: flex; gap: 6px; } .flnote[hidden] { display: none; }
 .flnote input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--brass); background: rgba(0,0,0,.25); color: inherit; }
 .flnote button { min-height: 36px; padding: 4px 10px; }
@@ -1873,7 +1875,7 @@ function sbRender() {
   const need = no + (fromMain ? 1 : 0), bal = ni === need, changed = no || chg;
   const pv = SB.pv && (main[SB.pv] || side[SB.pv] || SB.pv === SB.champ) ? SB.pv : (sortN(side)[0] || sortN(main)[0] || [null])[0];
   const prev = pv ? `<aside class="sbp" id="sbPrev">${sbPrevHTML(pv)}</aside>` : "";
-  tourModal(`<div class="sbhead"><h3>Sideboard</h3><span class="mscore">Manche ${SB.ctx.game} · Match : ${SB.ctx.score}</span></div>${tourHead()}
+  tourModal(`<div class="sbhead"><h3>Sideboard</h3><span class="mscore">Manche ${esc(SB.ctx.game)} · Match : ${esc(SB.ctx.score)}</span></div>${tourHead()}
     ${champs.length > 1 ? `<label class="sbch" for="sbChamp">Chosen Champion (règle 601.1.c.4)<select id="sbChamp">${champs.map(n => `<option${n === SB.champ ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : `<div class="sbch1">Champion : <b>${esc(SB.champ)}</b></div>`}
     ${chg ? `<div class="small sbchx">${esc(d.champion)} va au sideboard ; ${esc(SB.champ)} vient du ${fromMain ? "Main Deck : fais entrer une carte de plus qu'il n'en sort (403.4.c)" : "sideboard"}.</div>` : ""}
     ${SB.err ? `<div class="small flash">${esc(SB.err)}</div>` : ""}
@@ -2423,7 +2425,7 @@ function gameSummary(g) {
   if (!g.result || g.duel || g.kind === "duel" || g.imp || g.ex) return null;   // ce que le Bilan ne compte pas
   let mine = g.mine;
   if (typeof mine === "string" && mine[0] === "{") { const x = jsonObj(mine); mine = JSON.stringify({ name: x.name, legend: x.legend }); }   // deck : nom et légende suffisent
-  return { id: g.id, result: g.result, names: g.names, level: g.level, lvs: g.lvs, whoFirst: g.whoFirst, mine, started: g.started, updated: g.updated };
+  return { id: g.id, result: g.result, names: g.names, level: g.level, lvs: g.lvs, engine: g.engine, whoFirst: g.whoFirst, mine, started: g.started, updated: g.updated };
 }
 // retire de « all » les parties au-delà de LOCAL_MAX (jamais keepId) et met leur résumé dans « bilan » ; rend leur nombre
 function pruneGames(all, bilan, keepId) {
@@ -2525,11 +2527,13 @@ function gameForLink(g) {
   }
   return o;
 }
+// partie venue d'ailleurs (lien, fichier) : mêmes contrôles qu'une sauvegarde restaurée (score en nombres, noms en texte…)
+const gameOK = g => bkGame(String(g.id), { ...g, id: String(g.id) });
 const gameLinkOK = g => !["mine", "opp"].some(k => typeof g[k] === "string" && g[k].startsWith("my:"));
 // partie reçue par lien : ajoutée à « Mes parties » (importée, hors bilan) si elle n'y est pas, puis revue
 async function keepLinkedGame(g) {
   const ok = g && typeof g === "object" && /^[\w.-]{1,80}$/.test(String(g.id || "")) && Array.isArray(g.moves) && g.seed !== undefined && g.seed !== null && !g.duel && g.kind !== "duel";
-  if (!ok) throw new Error("ce lien ne contient pas de partie rejouable");
+  if (!ok || !gameOK(g)) throw new Error("ce lien ne contient pas de partie rejouable");
   const have = ((await fetchGames()) || []).find(x => x.id === g.id), gg = have || { ...g, id: String(g.id), imp: 1 };
   if (!have) { const db = await dbh(); if (db) { try { await db.collection("games").doc(gg.id).set(gg); } catch (e) {} } else localSave(gg); await fetchGames(); }
   return gg;
@@ -2721,7 +2725,7 @@ function floatHTML(p) {
 }
 function renderTrack(st) {
   const col = pid => { const xs = []; for (let k = 0; k <= st.v; k++) xs.push(k); if (pid === MEP) xs.reverse();
-    return `<div class="trk p${vp(pid)}" title="${PN[pid]} : ${st.pts[pid]} point${st.pts[pid] > 1 ? "s" : ""}">${xs.map(k => `<span class="${k === st.pts[pid] ? "on" : ""} ${k === st.v ? "goal" : ""}">${k}</span>`).join("")}</div>`; };
+    return `<div class="trk p${vp(pid)}" title="${esc(PN[pid])} : ${st.pts[pid]} point${st.pts[pid] > 1 ? "s" : ""}">${xs.map(k => `<span class="${k === st.pts[pid] ? "on" : ""} ${k === st.v ? "goal" : ""}">${k}</span>`).join("")}</div>`; };
   $("track").innerHTML = col(OPP()) + col(MEP);
 }
 
@@ -2791,6 +2795,7 @@ async function choose(i) {
   await pump(J(T.act(i)));
 }
 
+let hintNow = null;   // conseil en cours de calcul
 $("bHint").onclick = async e => {
   e.stopPropagation();
   if (strict()) return;
@@ -2799,12 +2804,24 @@ $("bHint").onclick = async e => {
   P.innerHTML = `<div class="pt">Conseil de l'IA</div><div class="think"><i style="background:var(--akali)"></i>Calcul…</div>`;
   P.hidden = false; placeHint();
   recMove(["hint", 5]);
-  const v0 = V;
+  const v0 = V, moi = hintNow = {}, t0 = Date.now(), quitte = () => V !== v0 || P.hidden || hintNow !== moi;
+  // position chargée : un calcul peut prendre 2 s. La moyenne provisoire s'affiche dès le premier, sans bouton (l'ordre peut encore
+  // changer sous le doigt) ; bulle fermée ou coup joué : on arrête, le moteur est rendu à la partie
+  const suivi = (moy, j) => {
+    if (quitte()) return false;
+    if (j < PZ_REP && Date.now() - t0 > 400) {
+      P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + moy().slice(0, 5).map((x, k) => `<div class="hintpre"><span>${esc(cap(x.label))}</span><span class="v">${k ? esc(gapTxt(x)) : "meilleur"}</span></div>`).join("") +
+        `<div class="think"><i style="background:var(--akali)"></i>Provisoire : calcul ${j} sur ${PZ_REP}…</div>`;
+      placeHint();
+    }
+    return true;
+  };
   let hs;
-  try { hs = (await hintEval(() => T.hint(99))).slice(0, 5); } catch (err) { console.error(err); P.hidden = true; toast("Conseil impossible : " + errTxt(err), "flash"); return; }
-  if (V !== v0 || P.hidden) { P.hidden = true; return; }   // un coup joué pendant le calcul : le conseil ne vaut plus
+  try { hs = (await hintEval(() => T.hint(99), PZ_REP, suivi)).slice(0, 5); } catch (err) { console.error(err); P.hidden = true; toast("Conseil impossible : " + errTxt(err), "flash"); return; }
+  if (hintNow !== moi) return;   // un autre conseil a été demandé depuis
+  if (quitte()) { P.hidden = true; return; }   // un coup joué pendant le calcul : le conseil ne vaut plus
   P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + (hs.length ? hs.map((x, j) => `<button class="hintrow ${j ? "" : "best"}" data-i="${x.i}"><span>${esc(cap(x.label))}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></button>`).join("") : `<div class="small">Rien à conseiller ici.</div>`) +
-    `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 7 vaut environ un point. Touche une ligne pour la jouer.</div>`;
+    `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau 8, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 10 valent environ 9 % de chances de gagner. Touche une ligne pour la jouer.</div>`;
   placeHint();
 };
 function placeHint(P = $("hpop"), btn = $("bHint")) {
@@ -5358,13 +5375,16 @@ function duelRecv(m, c) {
   if (["hello", "match", "refuse", "resume", "sync"].includes(m.t)) diag((d.role === "host" ? "hôte" : "invité") + " : reçu « " + m.t + " »");
   d.q = d.q.then(() => DU === d ? duelHandle(m, c) : null).catch(err => { console.error(err); diag("erreur : " + errTxt(err)); toast("Erreur du duel : " + errTxt(err), "flash"); });
 }
+// état du match envoyé par l'hôte : seules les formes attendues entrent dans la page (mode, scores et noms y sont affichés)
+const duelNet = m => ({ st: { ...m.st, wins: [0, 1].map(k => +((m.st || {}).wins || [])[k] || 0) }, decks: m.decks, mode: m.mode === "bo3" ? "bo3" : "bo1",
+  names: [0, 1].map(k => String((m.names || [])[k] || "Joueur").slice(0, 24)), mid: String(m.mid || "").slice(0, 60) });
 async function duelHandle(m, c) {
   if (DU.recP) await DU.recP;
   const P = DU.prep, other = 1 - DU.place, here = P && m.game === P.game;
   switch (m.t) {
     case "hello": if (DU.role === "host") await duelHello(m, c); return;
     case "refuse": duelStat(m.why || "Refusé par l'hôte.", "err"); toast(m.why || "Refusé par l'hôte.", "flash"); { const d = DU; DU = null; sess.del("rbt-duel"); setTimeout(() => d.peer && d.peer.destroy(), 300); } showMenu("friend"); duelStat(m.why || "Refusé par l'hôte.", "err"); return;
-    case "match": if (DU.role !== "guest") return; Object.assign(DU, { st: m.st, decks: m.decks, names: m.names, mode: m.mode, mid: m.mid }); await duelBegin(); return;
+    case "match": if (DU.role !== "guest") return; Object.assign(DU, duelNet(m)); await duelBegin(); return;
     case "resume": if (DU.role === "guest") await duelResume(m); return;
     case "sync": if (DU.role === "host") duelSend(duelResumeMsg()); return;
     case "bye": toast(`${oppName()} a quitté le duel.`, "flash"); if (DU.conn) try { DU.conn.close(); } catch (e) {} DU.conn = null; netChip(); return;
@@ -5452,7 +5472,7 @@ function duelPrepUI(force) {
   }
   const waitSb = !P.sb[op] ? `<div class="small" id="pOppSb"><span class="think"><i></i>${esc(on)} fait son sideboard…</span></div>` : "";
   const ready = P.first !== null && P.bf[0] && P.bf[1] && P.sb[0] && P.sb[1];
-  openModal(`<h3>Manche ${P.game} · ${DU.mode.toUpperCase()} · duel</h3><div class="mscore" id="pScore">Match : ${esc(duelScore())}${DU.sbDone && P.game > 1 ? ` · <span class="small">${esc(DU.sbDone)}</span>` : ""}</div>
+  openModal(`<h3>Manche ${esc(P.game)} · ${esc(DU.mode.toUpperCase())} · duel</h3><div class="mscore" id="pScore">Match : ${esc(duelScore())}${DU.sbDone && P.game > 1 ? ` · <span class="small">${esc(DU.sbDone)}</span>` : ""}</div>
     <section class="prep"><div class="grp">Qui commence</div>${who}</section>
     <section class="prep"><div class="grp">Battlefield</div>${bfs}${waitSb}</section>
     <div class="mstat ok" id="pReady">${ready ? "Tout est choisi : la manche démarre…" : "La manche démarre dès que vous avez tous les deux choisi."}</div>
@@ -5565,7 +5585,7 @@ async function duelUndoApply(j, msg) {
 }
 // Rechargement de l'invité : on refait la manche avec les arguments et toutes les entrées gardés par l'hôte.
 async function duelResume(m) {
-  Object.assign(DU, { st: m.st, decks: m.decks, names: m.names, mode: m.mode, mid: m.mid, code: m.code || DU.code, prep: m.prep });
+  Object.assign(DU, duelNet(m), { prep: m.prep ? { ...m.prep, game: +m.prep.game || 1 } : m.prep });
   sess.set("rbt-duel-mid", DU.mid || "");
   if (!m.game) {
     DU.game = null; hideMenu(); closeModal();
@@ -5619,7 +5639,7 @@ const duelOverTxt = () => { const w = DU.st.wins, k = DU.st.winner, s = `${w[MEP
 function duelEndHTML() {
   const w = V.winner === MEP, l = V.winner === OPP();
   const head = `<span class="ft big ${w ? "me" : "opp"}">${w ? "Victoire !" : l ? "Défaite" : "Partie nulle"} ${V.st.pts[MEP]}-${V.st.pts[OPP()]}</span>`;
-  if (!DU.st.over) return head + `<span class="ft" id="fScore">Manche ${DU.game ? DU.game.no : ""} terminée · Match : ${esc(duelScore())}</span>
+  if (!DU.st.over) return head + `<span class="ft" id="fScore">Manche ${DU.game ? esc(DU.game.no) : ""} terminée · Match : ${esc(duelScore())}</span>
     <div class="prow"><button class="go" id="bNextGame">Manche suivante</button></div>`;
   return head + `<span class="ft big ${DU.st.winner === MEP ? "me" : "opp"}" id="fScore">${duelOverTxt()}</span><div class="prow"><button class="go" id="bDuelMenu">Retour au menu</button></div>`;
 }
@@ -5700,10 +5720,10 @@ function rpCtrl(v) {
   const hs = RP.hint[k], meO = hs && mine ? rpMe(hs, k) : null;
   const rows = hs ? (hs.length ? `<div class="rpmark" id="rpVerdict">${esc(rpVerdict(hs, meO))}</div>` + hs.map((x, j) => { const me = x === meO;
       return `<div class="hintrow ${j ? "" : "best"} ${me ? "mine" : ""}"><span>${esc(cap(x.label))}${me ? " <b>(ton coup)</b>" : ""}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></div>`; }).join("")
-      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 7 vaut environ un point.</div><button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Recalculer"}</button>`
+      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau 8, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 10 valent environ 9 % de chances de gagner.</div><button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Recalculer"}</button>`
     : `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`) : "";
   const end = v.winner !== null && v.winner !== undefined ? `<div class="rpend ${v.winner === 0 ? "w" : "l"}">${v.winner === 0 ? "Victoire" : v.winner === 1 ? "Défaite" : "Partie nulle"} ${v.st.pts[0]}-${v.st.pts[1]}</div>` : "";
-  const gave = RP.g.result && RP.g.result.conceded && k >= n - 1 ? `<div class="rpend l">Partie concédée ${RP.g.result.pts[0]}-${RP.g.result.pts[1]}</div>` : "";
+  const gave = RP.g.result && RP.g.result.conceded && k >= n - 1 ? `<div class="rpend l">Partie concédée ${esc((RP.g.result.pts || []).join("-"))}</div>` : "";
   bar.classList.toggle("fold", !!RP.fold);
   bar.innerHTML = `<button class="rpfold" id="rpFold" aria-expanded="${!RP.fold}">${RP.fold ? "▴ Afficher le détail" : "▾ Réduire pour voir le plateau"}</button><div class="rpnav" role="group" aria-label="Navigation du replay">
       <button data-rpg="0" title="Début" aria-label="Début">⏮︎</button><button data-rpg="${pv ? pv[0] : 0}" title="Ta décision précédente" aria-label="Ta décision précédente">⇤</button><button data-rpg="${k - 1}" title="Étape précédente" aria-label="Étape précédente">◀</button><button data-rpg="${k + 1}" title="Étape suivante" aria-label="Étape suivante">▶</button><button data-rpg="${nx ? nx[0] : n - 1}" title="Ta décision suivante" aria-label="Ta décision suivante">⇥</button><button data-rpg="${n - 1}" title="Fin" aria-label="Fin">⏭︎</button></div>
@@ -5906,10 +5926,16 @@ async function bilanLoad() {
   const tot = bilanGroups(gs, () => "tot")[0];
   const opp = bilanGroups(gs, g => (g.names || [])[1]).sort((a, b) => by(b) - by(a) || String(a.k).localeCompare(String(b.k)));
   const lvl = bilanGroups(gs, g => lvlOf(g)).sort((a, b) => a.k - b.k);
+  // une ligne par moteur (l'IA d'un même niveau change avec lui) : les chiffres de deux versions ne se regroupent pas
+  const eng = bilanGroups(gs, g => `${g.engine || "?"}|${lvlOf(g)}`), last = {};
+  for (const g of gs) { const e = `${g.engine || "?"}|${lvlOf(g)}`, d = String(g.started || g.updated || ""); if (!last[e] || d > last[e]) last[e] = d; }
+  eng.sort((a, b) => last[b.k].localeCompare(last[a.k]));
+  const engName = k => { const [e, l] = k.split("|"); return `IA ${lvlName(+l)} · ${e === "?" ? "version inconnue" : "version " + e.slice(0, 6) + (e === BUILD.engine ? " (actuelle)" : "")}`; };
   const fst = bilanGroups(gs, g => g.whoFirst === 0 || g.whoFirst === 1 ? g.whoFirst : null).sort((a, b) => a.k - b.k);
   box.innerHTML = sw + sec("Ensemble", "bilTot", [bilanRow(tot, useAll ? "Toutes les parties" : trainName(k))])
     + sec("Par légende adverse", "bilOpp", opp.map(r => bilanRow(r, r.k)))
     + sec("Par niveau de l'IA", "bilLvl", lvl.map(r => bilanRow(r, "IA " + lvlName(r.k))))
+    + (eng.length > 1 ? sec("Par version de l'IA", "bilEng", eng.map(r => bilanRow(r, engName(r.k)))) : "")
     + (fst.length ? sec("Selon qui commence", "bilFst", fst.map(r => bilanRow(r, r.k === 0 ? "Tu commences" : "L'IA commence"))) : "")
     + `<div class="mcard small">Parties finies contre l'IA, sans les duels. Une manche de BO3 compte pour une partie. Barre : intervalle à 95 % du taux de victoire ; trait doré : taux observé ; trait fin : 50 %. Si la barre touche 50 %, on ne sait pas encore si le matchup est favorable.</div>`;
 }
@@ -5988,7 +6014,7 @@ document.addEventListener("click", e => {
 
 // ------------------------------------------------------------ exercices tirés de tes parties (menu « Exercices », 2026-11-24)
 // « Chercher des exercices » rejoue une partie enregistrée (train.replay_load) et demande le conseil de l'IA à chacune de
-// tes décisions (train.replay_hint, simulation sur 2 tours). Les décisions où ton coup était à PZ_MIN ou plus du coup
+// tes décisions (train.replay_hint, réglage du coach : `ai::coach_opts`). Les décisions où ton coup était à PZ_MIN ou plus du coup
 // préféré de l'IA deviennent des exercices (clé rbt-puz du navigateur). Jouer un exercice : même plateau, à l'étape de
 // la décision ; ton coup n'est pas envoyé au moteur, il est comparé au conseil (réussi : meilleur coup, ou à moins de
 // PZ_OK). L'avis de l'IA n'est pas une vérité : c'est dit sur la page.
@@ -6007,10 +6033,14 @@ const pzWorse = o => !!o && o.gap < 0 && -o.gap > PZ_OK && (typeof o.se !== "num
 const pzEval = (k, rep = PZ_REP) => hintEval(() => T.replay_hint(k, 99), rep).catch(() => []);
 // Conseil moyenné : call() lance un calcul (train.hint ou train.replay_hint) ; sert aussi au bouton « Conseil » et à
 // « Analyser ce coup » du replay (2026-11-24). Si tous les calculs échouent, l'erreur du moteur remonte.
-async function hintEval(call, rep = PZ_REP) {
+// suivi(moyenne, n) après chaque calcul : `false` arrête là.
+async function hintEval(call, rep = PZ_REP, suivi = null) {
   const runs = []; let bad = null;
-  for (let j = 0; j < rep; j++) { let hs = []; try { hs = await J(call()); } catch (e) { bad = e; hs = []; } if (hs.length) runs.push(hs); }
+  for (let j = 0; j < rep; j++) { let hs = []; try { hs = await J(call()); } catch (e) { bad = e; hs = []; } if (hs.length) runs.push(hs); if (suivi && runs.length && suivi(() => hintMean(runs), j + 1) === false) break; }
   if (!runs.length) { if (bad) throw bad; return []; }
+  return hintMean(runs);
+}
+function hintMean(runs) {
   const by = new Map();
   runs.forEach((hs, j) => hs.forEach(x => { const key = x.i === null || x.i === undefined ? "l:" + x.label : x.i;
     const o = by.get(key) || { i: x.i, label: x.label, v: [], nl: 0 };
@@ -6052,7 +6082,7 @@ async function pzScan(g) {
   recKeep();
   let stop = false;
   const prog = (i, n, found) => { openModal(`<h3>Chercher des exercices</h3><div class="think"><i></i><span id="pzTxt">${n ? `Analyse de ta décision ${i} sur ${n}…` : "Le moteur rejoue la partie…"}</span></div>
-    <div class="pzprog"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><div class="small">Exercices trouvés : ${found}. Chaque décision est simulée ${PZ_REP} fois sur 2 tours.</div>
+    <div class="pzprog"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><div class="small">Exercices trouvés : ${found}. Chaque décision est calculée ${PZ_REP} fois par l'IA de niveau 8.</div>
     <div class="prow"><button id="pzStop">Arrêter</button></div>`, false); $("pzStop").onclick = () => { stop = true; $("pzStop").disabled = true; }; };
   working = true; prog(0, 0, 0);
   const items = []; let n = 0, seen = 0, err = null, desync = null;
@@ -6091,7 +6121,7 @@ async function pzLoad() {
   const all = pzStore(), have = new Set((gs || []).map(g => g.id)), ex = pzList(), dis = READY ? "" : " disabled";
   const nm = s => { const n = s.names || ["Toi", "IA"]; return `${esc(n[0])} contre ${esc(n[1])}`; };
   const todo = ex.filter(x => x.done !== 1).length;
-  let h = `<div class="mcard small">Une position d'une de tes parties où ton coup était à ${PZ_MIN} ou plus du coup préféré de l'IA (7 vaut environ un point). L'écart est la moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. Réussi si tu trouves ce coup, ou un coup que la simulation n'en départage pas. L'IA peut se tromper.</div>`;
+  let h = `<div class="mcard small">Une position d'une de tes parties où ton coup était à ${PZ_MIN} ou plus du coup préféré de l'IA (10 valent environ 9 % de chances de gagner). L'écart est la moyenne de ${PZ_REP} calculs de l'IA de niveau 8, ± erreur type. Réussi si tu trouves ce coup, ou un coup que la simulation n'en départage pas. L'IA peut se tromper.</div>`;
   h += `<div class="mcard" id="pzEx"><div class="t">${ex.length ? `Exercices : ${ex.length}, dont ${todo} à faire` : "Aucun exercice pour l'instant"}</div>${ex.length ? "" : `<div class="small">Lance « Chercher des exercices » sur une partie ci-dessous.</div>`}
     ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${pzState(x.s, x.it.k)[0]}">${pzState(x.s, x.it.k)[1]}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">Partager</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}${pzState(x.s, x.it.k)[2] ? `<span> · </span><span class="pztry">essais : ${esc(pzState(x.s, x.it.k)[2])}</span>` : ""}</span></div>`).join("")}</div>`;
   const cand = (gs || []).filter(g => !g.ex && !g.duel && g.kind !== "duel" && Array.isArray(g.moves) && g.moves.some(m => m[0] === "act"))
@@ -6160,7 +6190,7 @@ function pzBar(v) {
   const shown = hs.slice(0, 5); for (const x of [me, inGame]) if (x && !shown.includes(x)) shown.push(x);
   const rows = shown.map(x => `<div class="hintrow ${x === best ? "best" : ""} ${x === me ? "mine" : ""}"><span>${esc(cap(x.label))}${x === me ? " <b>(ton choix)</b>" : ""}${x === inGame ? " <b>(joué dans la partie)</b>" : ""}</span><span class="v">${x === best ? "meilleur" : esc(gapTxt(x))}</span></div>`).join("");
   bar.innerHTML = `${verdict}<div class="pzacts"><button data-pz="retry">Réessayer</button><button data-pz="replay">Voir la suite de la partie</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div><div class="rpmine">${rows || `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`}
-      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. Écart avec le coup préféré ; 7 vaut environ un point.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper.</div></div>${warn}`;
+      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau 8, ± erreur type. Écart avec le coup préféré ; 10 valent environ 9 % de chances de gagner.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper.</div></div>${warn}`;
   rpPlace();
 }
 async function pzAnswer(i) {
@@ -6506,7 +6536,7 @@ async function bacJudge(i) {
     : me === best ? "Meilleur coup selon l'IA."
     : `Ton coup est à ${gapTxt(me)} du coup préféré de l'IA : ${pzLab(best.label)}.` + (!me.lose && typeof me.se === "number" && -me.gap < 2 * me.se ? " L'écart est sous 2 erreurs types : les deux coups ne sont pas départagés." : "");
   openModal(`<h3>Exercice</h3><div class="mcard"><div class="small">Ton coup : ${esc(o ? pzLab(o.label) : "")}</div><p id="bacVerdict">${esc(verdict)}</p></div>
-    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} simulations sur 2 tours, ± erreur type. 7 vaut environ un point.</div>
+    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau 8, ± erreur type. 10 valent environ 9 % de chances de gagner.</div>
     <div class="big"><button class="main" id="bacRetry">Réessayer</button><button id="bacCont">Continuer la partie</button></div>`, false);
   $("bacRetry").onclick = () => { closeModal(); bacStart(BAC.spec, BAC.puz); };
   $("bacCont").onclick = () => { closeModal(); BAC.judged = true; choose(i); };
@@ -6737,7 +6767,7 @@ function menuRender(view) {
       <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
       <li><b>Fin de tour.</b> Le bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
       <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué. En tournoi, un seul coup, avec la même limite.</li>
-      <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 simulations de deux tours : l'écart est en points (7 vaut environ un point), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
+      <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 calculs de l'IA de niveau 8 (ton tour, puis la meilleure réponse adverse) : l'écart est une note (10 valent environ 9 % de chances de gagner), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
       <li><b>L'IA.</b> Elle ne voit pas ta main. Huit niveaux : de 1 à 5 elle se trompe exprès, de moins en moins ; 6 est son jeu normal ; 7 et 8 elle calcule de plus en plus, et répond plus lentement. Flèches corail : ses derniers coups.</li>
       <li><b>Raccourcis et recherche.</b> Touche « ? » : la liste des raccourcis (J journal, C conseil, Entrée valider, chiffres 1 à 9 pour choisir une réponse). Ctrl+K ou le bouton ⌕ : chercher n'importe quelle carte et la lire. Clic droit sur une carte : sa fiche en grand.</li>
       <li><b>Journal et défausse.</b> Le bouton Journal ouvre l'historique ; touche une défausse pour voir son contenu.</li>
@@ -6911,7 +6941,7 @@ function bkGame(id, g) {
   const num = v => typeof v === "number" && isFinite(v), opt = (v, f) => v === undefined || v === null || f(v);
   return /^[\w.-]{1,80}$/.test(id) && isObj(g) && g.id === id
     && opt(g.result, r => isObj(r) && opt(r.winner, num) && opt(r.turn, num) && opt(r.pts, p => Array.isArray(p) && p.every(num)))
-    && opt(g.names, n => Array.isArray(n) && n.every(x => typeof x === "string")) && opt(g.moves, Array.isArray)
+    && opt(g.names, n => Array.isArray(n) && n.every(x => typeof x === "string")) && opt(g.moves, a => Array.isArray(a) && a.every(Array.isArray))
     && opt(g.seed, s => num(s) || typeof s === "string") && opt(g.level, v => num(+v)) && opt(g.mine, v => typeof v === "string");
 }
 // Ce que deviendrait chaque clé après fusion (rien n'est écrit ici), et les comptes pour l'aperçu.
@@ -7065,7 +7095,7 @@ async function importGames(file) {
   try { gs = JSON.parse(await file.text()); } catch (e) { toast("Fichier illisible : ce n'est pas un fichier de partie.", "flash"); return; }
   if (!Array.isArray(gs)) gs = [gs];
   if (gs[0] && gs[0].kind === "sauvegarde") { toast("C'est une sauvegarde complète : menu « Sauvegarde », puis « Restaurer »."); return; }
-  const ok = gs.filter(g => g && typeof g === "object" && /^[\w.-]{1,80}$/.test(String(g.id || "")) && Array.isArray(g.moves) && g.seed !== undefined && g.seed !== null && !g.duel && g.kind !== "duel");
+  const ok = gs.filter(g => g && typeof g === "object" && /^[\w.-]{1,80}$/.test(String(g.id || "")) && Array.isArray(g.moves) && g.seed !== undefined && g.seed !== null && !g.duel && g.kind !== "duel" && gameOK(g));
   if (!ok.length) { toast("Aucune partie rejouable dans ce fichier.", "flash"); return; }
   const have = new Set(((await fetchGames()) || []).map(g => g.id)), add = ok.filter(g => !have.has(g.id)).slice(0, 60), db = await dbh();
   let n = 0;

@@ -282,7 +282,7 @@ pub(super) fn bac_new(spec: &Json) -> Result<String, String> {
         if stub_ai() {
             None
         } else {
-            Some(plans::plan_agent((seed + 900000 + p as i64) as i128, Some(plan_for(ab[p])), Some(plan_for(ab[1 - p])), SearchOpts::default()))
+            Some(plans::plan_agent((seed + 900000 + p as i64) as i128, Some(plan_for(ab[p])), Some(plan_for(ab[1 - p])), crate::ai::coach_opts()))
         }
     };
     let seats = [lv[0].is_some(), lv[1].is_some()];

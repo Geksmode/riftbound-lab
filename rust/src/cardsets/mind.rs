@@ -12,7 +12,7 @@ use super::common::mk;
 use super::common::preds;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
-    ability, add_ability, all_units, cap, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
+    ability, add_ability, all_units, cap, choix_de, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
     impl_empower, impl_equip, item_by_id, keywords_of, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
     p_friend, p_friend_v, p_unit_bf_v, p_unit_v, play_unit_free, remake_choices, repeat_cost, repeatable,
     tg_choices, token_locations, trig_target, value, when_empowered, AbilityArgs, Cost,
@@ -100,9 +100,10 @@ fn stats_has(g: &Game, key: &str) -> bool {
 }
 
 // ====================================================================== private helpers
-/// `_src` : the source permanent of a triggered/activated ability, if still on the board.
+/// `_src` : the source permanent of a triggered/activated ability, if still on the board as the same object (rule 124).
 fn src_of(g: &Game, it: ItemId) -> Option<O> {
-    g.it(it).src.and_then(|s| g.obj(s))
+    let o = g.it(it).src.and_then(|s| g.obj(s))?;
+    g.it(it).data.get("_oid").map_or(true, |v| v.int() == g.o(o).oid).then_some(o)
 }
 
 /// `_here` : 'here' of a source permanent, checked on execution (rule 359.3.f.2): its battlefield/base, or None.
@@ -327,7 +328,7 @@ fn ava_plays(g: &mut Game, pid: usize, here: Loc) -> Res<Vec<(O, Map)>> {
             vec![map! { loc = Loc::Base }]
         } else if t == "Spell" {
             let base = if !im.choices.is_none() {
-                map_vec(&im.choices.call(g, &[pid.into(), map! { hidden_bf = here, card = c }.into()])?)
+                map_vec(&choix_de(g, &im, pid).call(g, &[pid.into(), map! { hidden_bf = here, card = c }.into()])?)
             } else {
                 vec![Map::new()]
             };
@@ -1868,7 +1869,7 @@ fn pf_plays(g: &mut Game, pid: usize, c: O) -> Res<Vec<Map>> {
         vec![map! { loc = Loc::Base }]
     } else {
         let base = if !im.choices.is_none() {
-            map_vec(&im.choices.call(g, &[pid.into(), map! { hidden_bf = Value::None, card = c }.into()])?)
+            map_vec(&choix_de(g, &im, pid).call(g, &[pid.into(), map! { hidden_bf = Value::None, card = c }.into()])?)
         } else {
             vec![Map::new()]
         };
@@ -2130,7 +2131,7 @@ fn play_spell_limited(g: &mut Game, pid: usize, c: O, src: &str, flags: &Map, ex
             vec![Map::new()]
         }
     } else if !im.choices.is_none() {
-        map_vec(&im.choices.call(g, &[pid.into(), ctx.clone().into()])?)
+        map_vec(&choix_de(g, &im, pid).call(g, &[pid.into(), ctx.clone().into()])?)
     } else {
         vec![Map::new()]
     };

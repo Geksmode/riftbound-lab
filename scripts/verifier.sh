@@ -17,7 +17,7 @@
 #             RB_BASE (mode cible : comparer à autre chose qu'origin/main ; pour essayer, ne débloque pas le push),
 #             RB_FILE=0 : ne pas attendre qu'une autre porte finisse sur ce PC (défaut : une seule à la fois, ≤ 1 h d'attente),
 #             RB_PART=k/4 : seulement la k-ième des 4 parties des robots navigateur (CI : une machine par partie,
-#             répartition dans PARTIE ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
+#             répartition dans partie() ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
 # Code de sortie 0 seulement si tout passe ; un résumé est imprimé à la fin.
 set -uo pipefail
 export PYTHONUTF8=1   # Windows lit en cp1252 par défaut : wiki_lint et test_duel plantent sur les accents
@@ -25,7 +25,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 E="$ROOT/riftbound/engine"; TR="$ROOT/riftbound/train"
 QUOI="${1:-tout}"; FUZZ="${RB_FUZZ:-200}"; RAND="${RB_RAND:-30}"; PORT="${RB_PORT:-8771}"
 case "$QUOI" in moteur|table|tout|cible) ;; *) sed -n '2,8p' "${BASH_SOURCE[0]}"; exit 2 ;; esac
-LOG="$(mktemp -d)"; RES=(); ECHEC=0; JOBS="${RB_JOBS:-$(nproc 2>/dev/null || echo 2)}"
+LOG="$(mktemp -d)"; RES=(); ECHEC=0; JOBS="${RB_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)}"
 
 # Windows (Git Bash), 2026-11-29. Rien de ceci ne s'applique sous Linux (CI, sessions cloud).
 PEERHOST=127.0.0.1
@@ -49,6 +49,9 @@ case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*)
   PEERHOST="::"   # `localhost` est d'abord essayé en IPv6 ; « :: » écoute en IPv6 et en IPv4
   ;;
 esac
+
+# macOS n'a pas `timeout` : même effet (robot arrêté après le délai, code non nul)
+command -v timeout >/dev/null 2>&1 || timeout() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; }
 
 # Une seule porte à la fois sur ce PC, tous worktrees confondus (verrou dans le dossier git commun). À plusieurs, elles se
 # ralentissent, et sous Windows deux serveurs de pages acceptent le même port : les robots de l'une lisaient la table de l'autre.
@@ -85,15 +88,17 @@ file_attente() {
 #   2 ≈ 694 s : anglais, nashor, match, drapeau, deckimg, riftduels, charm, predict, vs, mulligan, cibles
 #   3 ≈ 695 s : reactif, neeko, tuto, liens, charge, bac, stats, fizz, banish, flow, dash
 #   4 ≈ 694 s : atlas2, replay, fleches, espace, regard, multi, unclic, resonating, repeat, gold, revele
-declare -A PARTIE=(
-  [verif_base]=1 [verif_cout]=1 [verif_deploy]=1 [verif_duel]=1 [verif_entrain]=1 [verif_hidden]=1 [verif_mobile]=1 [verif_preuve]=1 [verif_qol]=1 [verif_showoff]=1 [verif_son]=1 [verif_puzzles]=1 [verif_tournoi]=1 [verif_rondes]=1 [verif_accueil]=1
-  [verif_anglais]=2 [verif_charm]=2 [verif_cibles]=2 [verif_deckimg]=2 [verif_drapeau]=2 [verif_match]=2 [verif_mulligan]=2 [verif_nashor]=2 [verif_predict]=2 [verif_riftduels]=2 [verif_vs]=2 [verif_partie]=2
-  [verif_bac]=3 [verif_banish]=3 [verif_charge]=3 [verif_dash]=3 [verif_fizz]=3 [verif_flow]=3 [verif_liens]=3 [verif_neeko]=3 [verif_reactif]=3 [verif_stats]=3 [verif_tuto]=3 [verif_reprise]=3 [verif_donnees]=3
-  [verif_atlas2]=4 [verif_espace]=4 [verif_fleches]=4 [verif_gold]=4 [verif_multi]=4 [verif_regard]=4 [verif_repeat]=4 [verif_replay]=4 [verif_resonating]=4 [verif_revele]=4 [verif_unclic]=4 [verif_telephone]=4 [verif_analyse]=4
-)
+partie() {   # partie <robot> : 1 à 4 (un `case` et non `declare -A` : macOS livre bash 3.2)
+  case "$1" in
+    verif_anglais|verif_charm|verif_cibles|verif_deckimg|verif_drapeau|verif_match|verif_mulligan|verif_nashor|verif_predict|verif_riftduels|verif_vs|verif_partie) echo 2 ;;
+    verif_bac|verif_banish|verif_charge|verif_dash|verif_fizz|verif_flow|verif_liens|verif_neeko|verif_reactif|verif_stats|verif_tuto|verif_reprise|verif_donnees) echo 3 ;;
+    verif_atlas2|verif_espace|verif_fleches|verif_gold|verif_multi|verif_regard|verif_repeat|verif_replay|verif_resonating|verif_revele|verif_unclic|verif_telephone|verif_analyse) echo 4 ;;
+    *) echo 1 ;;   # base, cout, deploy, duel, entrain, hidden, mobile, preuve, qol, showoff, son, puzzles, tournoi, rondes, accueil, et tout robot absent de cette liste
+  esac
+}
 PART="${RB_PART:-}"
 if [ -n "$PART" ] && ! [[ "$PART" =~ ^[1-4]/4$ ]]; then echo "RB_PART doit valoir 1/4, 2/4, 3/4 ou 4/4" >&2; exit 2; fi
-mine() { [ -z "$PART" ] || [ "${PARTIE[$1]:-1}" = "${PART%/*}" ]; }   # ce robot tourne-t-il dans cette partie ?
+mine() { [ -z "$PART" ] || [ "$(partie "$1")" = "${PART%/*}" ]; }   # ce robot tourne-t-il dans cette partie ?
 
 lance() {   # lance <nom> <commande...> : démarre en arrière-plan, sortie dans $LOG/<nom>.txt, « code durée » dans $LOG/<nom>.rc
   local nom="$1"; shift
@@ -155,7 +160,7 @@ table()  {
   # RB_PREBUILT=1 (CI) : la table a été construite par un job amont et déposée dans build/ : rien à compiler ici
   if [ "${RB_PREBUILT:-0}" = 1 ]; then
     [ -f build/train.html ] && [ -f build/riftbound.wasm ] || { echo "RB_PREBUILT=1 mais build/ est absent ou incomplet"; return 1; }
-    echo "OK : build/ déjà construit (RB_PREBUILT=1), $(( $(stat -c %s build/riftbound.wasm) / 1024 )) Ko de WebAssembly"
+    echo "OK : build/ déjà construit (RB_PREBUILT=1), $(( $(wc -c < build/riftbound.wasm) / 1024 )) Ko de WebAssembly"
     return 0
   fi
   [ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || bash fetch_vendor.sh >/dev/null || return 1

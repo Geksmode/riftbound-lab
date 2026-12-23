@@ -79,6 +79,16 @@ pub fn level_opts(level: i64) -> SearchOpts {
     SearchOpts { samples: n, search: Some("turn".into()), horizon, cfg: c, ..SearchOpts::default() }
 }
 
+/// Réglages du coach (« Conseil », « Trouver mes erreurs », exercices) : le niveau le plus fort de la table, qui note en plus
+/// tous les premiers coups à fond (`note_tous`), pour que l'écart affiché d'un mauvais coup soit le sien. Deux mondes par calcul au
+/// lieu de 8 : la page fait la moyenne de 8 calculs (`PZ_REP`), soit 16 mondes, et en tire l'erreur type.
+pub fn coach_opts() -> SearchOpts {
+    let mut o = level_opts(LEVELS);
+    o.samples = 2;
+    o.cfg.set("note_tous", CfgV::Num(1.0));
+    o
+}
+
 /// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le
 /// nombre de mondes (1 Normal, 3 Fort, 6 Très fort) = niveaux 6, 7, 8 ; 0 reste l'IA du tutoriel.
 pub fn level_from_saved(level: i64, scale10: bool) -> i64 {

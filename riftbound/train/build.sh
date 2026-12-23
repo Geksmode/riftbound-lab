@@ -97,4 +97,4 @@ commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_outp
 ver = "-".join(x for x in (commit, os.environ["ENGINE"]) if x)   # comme « ver » dans src.html
 open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver))
 P
-echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(stat -c %s $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"
+echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(wc -c < $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"

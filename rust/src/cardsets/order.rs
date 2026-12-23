@@ -11,7 +11,7 @@ use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, is_token,
     make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_gear_v, p_unit_bf,
     p_unit_v, p_unit_bf_v, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations, trig_target,
-    unit_play_choices, value, when_empowered, when_mighty, AbilityArgs, Cost,
+    unit_play_choices, value, when_empowered, when_mighty, AbilityArgs, Cost, Ici,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O};
 use crate::game_costs::{any_req, reqs_to_value, Req};
@@ -118,17 +118,15 @@ fn tokens(g: &mut Game, pid: usize, name: &str, n: i64, loc: Option<Loc>) -> Res
     Ok(out)
 }
 
-/// `_me(g, it)`
+/// `_me(g, it)` : la source, si elle est encore le même objet sur le plateau (124, 359.3.e.4).
 fn me(g: &Game, it: ItemId) -> Option<O> {
-    g.it(it).src.and_then(|s| g.obj(s))
+    let o = g.it(it).src.and_then(|s| g.obj(s))?;
+    g.it(it).data.get("_oid").map_or(true, |v| v.int() == g.o(o).oid).then_some(o)
 }
 
-/// `_here(g, it, default)` : l'emplacement de la source si elle est encore sur le plateau, sinon celui retenu.
-fn here(g: &Game, it: ItemId, default: Option<Loc>) -> Option<Loc> {
-    match me(g, it) {
-        Some(o) => g.o(o).loc,
-        None => default,
-    }
+/// `_here(g, it)` : l'emplacement de la source, lu à l'exécution (359.3.f.2) ; None si elle a quitté le plateau.
+fn here(g: &Game, it: ItemId) -> Option<Loc> {
+    me(g, it).and_then(|o| g.o(o).loc)
 }
 
 /// `_is_pet(spec)` : une ligne de SPEC ou un ensemble de tags (Game.tags).
@@ -217,12 +215,12 @@ fn move_tokens(name: &'static str, n: i64) -> Value {
     Value::func("_move_tokens", move |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "move" && info.g("obj").opt_obj() == Some(o) && is_bf(info.g("to").opt_loc()) {
-            let to = info.g("to").opt_loc();
             let res = Value::func("_move_tokens.res", move |g_, a_| {
                 let it = a_[0].item();
                 let c = g_.it(it).ctrl;
-                let l = here(g_, it, to);
-                tokens(g_, c, token, n, l)?;
+                if let Some(l) = here(g_, it) {
+                    tokens(g_, c, token, n, Some(l))?;
+                }
                 Ok(Value::None)
             });
             let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
@@ -234,12 +232,12 @@ fn move_tokens(name: &'static str, n: i64) -> Value {
 
 /// `_play_tokens_here(name, n, token)` (le corps de l'on_play)
 fn play_tokens_here_do(g: &mut Game, o: O, name: &'static str, n: i64, token: &'static str) {
-    let h = g.o(o).loc;
     let res = Value::func("_play_tokens_here.res", move |g_, a_| {
         let it = a_[0].item();
         let c = g_.it(it).ctrl;
-        let l = here(g_, it, h);
-        tokens(g_, c, token, n, l)?;
+        if let Some(l) = here(g_, it) {
+            tokens(g_, c, token, n, Some(l))?;
+        }
         Ok(Value::None)
     });
     let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
@@ -448,19 +446,17 @@ pub fn register(r: &mut Registry) {
 
     // Ambessa, Respected and Feared — "[Empower] [1][Order][Order]. [Empowered] I have [Assault 2]. [Empowered] When I
     // attack, kill an enemy unit here with less Might than me."
-    fn ambessa_ok(g: &mut Game, it: ItemId, u: O, h: Option<Loc>) -> Res<bool> {
-        let m = match me(g, it) {
-            Some(x) => g.might(x)?,
-            None => g.it(it).data.g("m").int(),
-        };
-        Ok(g.spec(u).type_ == "Unit" && g.o(u).ctrl != g.it(it).ctrl && g.o(u).loc == h && g.might(u)? < m)
+    fn ambessa_ok(g: &mut Game, it: ItemId, u: O, h: Ici) -> Res<bool> {
+        // partie, elle n'a plus ni lieu ni Might (359.3.e.12)
+        let Some(x) = me(g, it) else { return Ok(false) };
+        Ok(g.o(u).ctrl != g.it(it).ctrl && h.a(g, u) && g.might(u)? < g.might(x)?)
     }
     let mut im = Impl {
         kw_if: vec![(when_empowered(), map! { Assault = 2 })],
         on_event: Value::func("_ambessa_event", |g, a| {
             let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
             if ev == "attack" && info.g("obj").opt_obj() == Some(o) && g.o(o).empowered {
-                let h = g.o(o).loc;
+                let h = Ici::de(g, o);
                 let ok = Value::func("_ambessa_event.ok", move |g_, a_| Ok(ambessa_ok(g_, a_[0].item(), a_[1].obj(), h)?.into()));
                 let res = Value::func("_ambessa_event.res", |g_, a_| {
                     let it = a_[0].item();
@@ -481,10 +477,9 @@ pub fn register(r: &mut Registry) {
                     }
                     Ok(out.into())
                 });
-                let m = g.might(o)?;
                 let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
                 let choose = trig_target(opts, ok, "target", false, true);
-                g.queue_trigger(c, "Ambessa, Respected and Feared", res, map! { m = m }, Some(uid), false, choose, Value::None);
+                g.queue_trigger(c, "Ambessa, Respected and Feared", res, Map::new(), Some(uid), false, choose, Value::None);
             }
             Ok(Value::None)
         }),
@@ -1063,12 +1058,12 @@ pub fn register(r: &mut Registry) {
         effect_event: Value::func("_eye_effect", |g, a| {
             let (unit, ev, info) = (a[1].obj(), a[2].str(), a[3].map());
             if ev == "move" && info.g("obj").opt_obj() == Some(unit) {
-                let to = info.g("to").opt_loc();
                 let res = Value::func("_eye_effect.res", move |g_, a_| {
                     let it = a_[0].item();
                     let c = g_.it(it).ctrl;
-                    let l = here(g_, it, to);
-                    tokens(g_, c, "Recruit", 1, l)?;
+                    if let Some(l) = here(g_, it) {
+                        tokens(g_, c, "Recruit", 1, Some(l))?;
+                    }
                     Ok(Value::None)
                 });
                 let (c, uid) = (g.o(unit).ctrl, g.o(unit).uid);
@@ -1496,10 +1491,10 @@ pub fn register(r: &mut Registry) {
         on_event: Value::func("_leona_event", |g, a| {
             let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
             if ev == "attack" && info.g("obj").opt_obj() == Some(o) {
-                let h = g.o(o).loc;
+                let h = Ici::de(g, o);
                 let ok = Value::func("_leona_event.ok", move |g_, a_| {
                     let (it, u) = (a_[0].item(), a_[1].obj());
-                    Ok((p_enemy(g_, it, u) && g_.o(u).loc == h).into())
+                    Ok((p_enemy(g_, it, u) && h.a(g_, u)).into())
                 });
                 let res = Value::func("_leona_event.res", |g_, a_| {
                     let it = a_[0].item();
@@ -1512,7 +1507,7 @@ pub fn register(r: &mut Registry) {
                     let it = a_[0].item();
                     let c = g_.it(it).ctrl;
                     let es: Vec<O> =
-                        enemies(g_, c, false, None, true)?.into_iter().filter(|&u| p_enemy(g_, it, u) && g_.o(u).loc == h).collect();
+                        enemies(g_, c, false, None, true)?.into_iter().filter(|&u| p_enemy(g_, it, u) && h.a(g_, u)).collect();
                     Ok(sorted_by(g_, es, |g, &u| Ok(g.o(u).stunned))?.into())
                 });
                 let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
@@ -1704,7 +1699,7 @@ pub fn register(r: &mut Registry) {
     let reksai_res = Value::func("_reksai_res", |g, a| {
         let it = a[0].item();
         let pid = g.it(it).ctrl;
-        let h = g.it(it).data.g("here").opt_loc();
+        let h = here(g, it);
         let top = g.reveal(pid, 2, None, true, None)?;
         if top.is_empty() {
             return Ok(Value::None);
@@ -1745,8 +1740,8 @@ pub fn register(r: &mut Registry) {
         on_event: Value::func("_reksai_event", move |g, a| {
             let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
             if ev == "attack" && info.g("obj").opt_obj() == Some(o) {
-                let (c, uid, l) = (g.o(o).ctrl, g.o(o).uid, g.o(o).loc);
-                g.queue_trigger(c, "Rek'Sai, Swarm Queen", reksai_res.clone(), map! { here = l }, Some(uid), true, Value::None, Value::None);
+                let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
+                g.queue_trigger(c, "Rek'Sai, Swarm Queen", reksai_res.clone(), Map::new(), Some(uid), true, Value::None, Value::None);
             }
             Ok(Value::None)
         }),

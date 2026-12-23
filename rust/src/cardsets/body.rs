@@ -22,6 +22,7 @@ use super::common::ctrl;
 use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     ability, add_ability, cap, empower_ability, enemies, flow_cost, friends, impl_empower, impl_equip, item_by_id,
     make_token, may_pay, p_enemy_bf_v, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_unit_v,
     pay_deflect, play_unit_free, repeat_cost, repeatable, tg_choices, unit_play_choices, value, when_empowered,
@@ -354,21 +355,16 @@ fn ev_obj(a: &[Value], ev: &str) -> Option<(O, Map)> {
 fn anivia() -> Impl {
     let on_event = fv("_anivia", |g, a| {
         if let Some((o, _)) = ev_obj(a, "attack") {
-            let res = fv("res", |g_, a| {
+            let here = Ici::de(g, o);
+            let res = fv("res", move |g_, a| {
                 let it = a[0].item();
-                let me = src(g_, it);
-                let here = match me {
-                    Some(m) => g_.o(m).loc,
-                    None => g_.it(it).data.g("loc").opt_loc(),
-                };
                 let c = ctrl(g_, it);
-                for u in units_at(g_, Some(1 - c), here) {
+                for u in here.unites(g_, Some(1 - c)) {
                     g_.deal(Some(u), 3, "ability", Some(c), None)?;
                 }
                 Ok(Value::None)
             });
-            let loc = g.o(o).loc;
-            trig_full(g, o, "Anivia, Primal", res, map! { loc = loc }, false, Value::None, Value::None);
+            trig_full(g, o, "Anivia, Primal", res, Map::new(), false, Value::None, Value::None);
         }
         Ok(Value::None)
     });
@@ -497,15 +493,15 @@ fn cithria() -> Impl {
 fn corrupted_dragon() -> Impl {
     let on_event = fv("_cdragon", |g, a| {
         if let Some((o, _)) = ev_obj(a, "attack") {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let pr = pred(move |g_, it, u| {
-                Ok(g_.o(u).ctrl != ctrl(g_, it) && g_.o(u).loc == here && g_.might(u)? <= 5)
+                Ok(g_.o(u).ctrl != ctrl(g_, it) && here.a(g_, u) && g_.might(u)? <= 5)
             });
             let opts = move |g_: &mut Game, it: ItemId| -> Res<Vec<O>> {
                 let c = ctrl(g_, it);
                 let mut out = vec![];
                 for u in enemies(g_, c, false, None, true)? {
-                    if g_.o(u).loc == here && g_.might(u)? <= 5 {
+                    if here.a(g_, u) && g_.might(u)? <= 5 {
                         out.push(u);
                     }
                 }
@@ -538,7 +534,7 @@ fn corrupted_dragon() -> Impl {
 fn corsair() -> Impl {
     let on_event = fv("_corsair", |g, a| {
         if let Some((o, _)) = ev_obj(a, "attack") {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = fv("res", |g_, a| {
                 let it = a[0].item();
                 let t = g_.legal(it, 0)?;
@@ -549,9 +545,9 @@ fn corsair() -> Impl {
             let choose = pick(
                 move |g_, it| {
                     let c = ctrl(g_, it);
-                    Ok(enemies(g_, c, false, None, true)?.into_iter().filter(|&u| g_.o(u).loc == here).collect())
+                    Ok(enemies(g_, c, false, None, true)?.into_iter().filter(|&u| here.a(g_, u)).collect())
                 },
-                pred(move |g_, it, u| Ok(g_.o(u).ctrl != ctrl(g_, it) && g_.o(u).loc == here)),
+                pred(move |g_, it, u| Ok(g_.o(u).ctrl != ctrl(g_, it) && here.a(g_, u))),
                 1,
                 "target",
                 true,
@@ -589,7 +585,7 @@ fn dame() -> Impl {
     let on_event = fv("_dame", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if (ev == "attack" || ev == "defend") && is_o(&info.g("obj"), o) && g.o(o).empowered {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = fv("res", |g_, a| {
                 let it = a[0].item();
                 let Some(me) = src(g_, it) else { return Ok(Value::None) };
@@ -606,7 +602,7 @@ fn dame() -> Impl {
                 let c = ctrl(g_, it);
                 let s = g_.it(it).src;
                 let mut us = vec![];
-                for u in units_at(g_, None, here) {
+                for u in here.unites(g_, None) {
                     if Some(g_.o(u).uid) != s && (g_.o(u).ctrl == c || g_.targetable(u, Some(c))?) {
                         us.push(u);
                     }
@@ -617,7 +613,7 @@ fn dame() -> Impl {
                 }
                 Ok(sort_keyed(us, keys))
             };
-            let choose = pick(opts, pred(move |g_, _it, u| Ok(g_.o(u).loc == here)), 1, "dame_unit", true);
+            let choose = pick(opts, pred(move |g_, _it, u| Ok(here.a(g_, u))), 1, "dame_unit", true);
             trig_full(g, o, "Dame the Despoiler", res, Map::new(), false, choose, Value::None);
         }
         Ok(Value::None)
@@ -1057,7 +1053,7 @@ fn khazix() -> Impl {
             if g.p[g.o(o).ctrl].xp < 3 {
                 return Ok(Value::None);
             }
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = fv("res", |g_, a| {
                 let it = a[0].item();
                 let me = src(g_, it);
@@ -1077,9 +1073,9 @@ fn khazix() -> Impl {
             let choose = pick(
                 move |g_, it| {
                     let c = ctrl(g_, it);
-                    Ok(enemies(g_, c, false, None, true)?.into_iter().filter(|&u| g_.o(u).loc == here).collect())
+                    Ok(enemies(g_, c, false, None, true)?.into_iter().filter(|&u| here.a(g_, u)).collect())
                 },
-                pred(move |g_, it, u| Ok(g_.o(u).ctrl != ctrl(g_, it) && g_.o(u).loc == here)),
+                pred(move |g_, it, u| Ok(g_.o(u).ctrl != ctrl(g_, it) && here.a(g_, u))),
                 1,
                 "target",
                 true,
@@ -1639,20 +1635,15 @@ fn volibear() -> Impl {
 fn warwick() -> Impl {
     let on_event = fv("_warwick", |g, a| {
         if let Some((o, _)) = ev_obj(a, "attack") {
-            let res = fv("res", |g_, a| {
+            let here = Ici::de(g, o);
+            let res = fv("res", move |g_, a| {
                 let it = a[0].item();
-                let me = src(g_, it);
-                let here = match me {
-                    Some(m) => g_.o(m).loc,
-                    None => g_.it(it).data.g("loc").opt_loc(),
-                };
                 let c = ctrl(g_, it);
-                let ks: Vec<O> = units_at(g_, Some(1 - c), here).into_iter().filter(|&u| g_.o(u).damage > 0).collect();
+                let ks: Vec<O> = here.unites(g_, Some(1 - c)).into_iter().filter(|&u| g_.o(u).damage > 0).collect();
                 g_.kill(&ks, Some(c), false)?;
                 Ok(Value::None)
             });
-            let loc = g.o(o).loc;
-            trig_full(g, o, "Warwick, Hunter", res, map! { loc = loc }, false, Value::None, Value::None);
+            trig_full(g, o, "Warwick, Hunter", res, Map::new(), false, Value::None, Value::None);
         }
         Ok(Value::None)
     });

@@ -81,7 +81,7 @@ pub(super) fn duel_new(seed: &Json, bf0: &Json, bf1: &Json, first: &Json, deck0:
         (seed + 900000) as i128,
         Some(plan_for(&ab[me])),
         Some(plan_for(&ab[1 - me])),
-        SearchOpts::default(),
+        crate::ai::coach_opts(),
     )) };
     let first = jint(first)? as usize;
     let g = tgame([&a, &b], vec![Box::new(Human::default()), Box::new(Human::default())], seed, first);

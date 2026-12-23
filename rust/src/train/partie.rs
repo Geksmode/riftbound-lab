@@ -308,6 +308,8 @@ pub(super) fn hint_w(w: &mut St, n: usize) -> Result<String, String> {
         opts = o;
     }
     PENDING.with(|p| *p.borrow_mut() = None);
+    c.tplan = None; // la suite du conseil précédent n'est pas forcément celle que le joueur suit
+    c.prepare_reaction(&g2, &d2);
     let r = c.pick(&mut g2, &d2, &opts);
     set_counters(n0, i0);
     if let Some(i) = PENDING.with(|p| p.borrow_mut().take()) {
@@ -330,7 +332,8 @@ pub(super) fn hint_w(w: &mut St, n: usize) -> Result<String, String> {
         let i = idx.get(&crate::actions::py_repr(g, a)).copied();
         out.push(jo! {
             "i" => i, "label" => describe(g, a, me, None),
-            "gap" => if gap < -1000.0 { Json::from(tr("perd la partie", "loses the game")) } else { Json::Float(round1(gap)) },
+            // perdu dans tous les mondes : `PERDU` (± 0,25) pour une suite de tour, -10 000 par monde ailleurs
+            "gap" => if *v < -5000.0 || (d.kind == "main" && *v <= crate::ai::replique::PERDU + 1.0) { Json::from(tr("perd la partie", "loses the game")) } else { Json::Float(round1(gap)) },
         });
     }
     Ok(Json::Arr(out).dumps(false))

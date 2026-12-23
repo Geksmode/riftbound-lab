@@ -145,9 +145,17 @@ async function run(W, H, mobile) {
   if (await ev("!!V.dec && V.dec.options.length >= 2 && !$('bHint').hidden && !$('bHint').disabled")) {
     await ev("$('bHint').click()"); await waitFor("!$('hpop').hidden && (document.querySelectorAll('#hpop .hintrow').length > 0 || /Rien/.test($('hpop').textContent))", 240000);
     const hp = await ev("({rows:[...document.querySelectorAll('#hpop .hintrow')].map(r=>r.querySelector('.v').textContent),txt:$('hpop').textContent,in:(()=>{const r=$('hpop').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})()})");
-    ok(`« Conseil » : ${hp.rows.length} coups, le premier « ${hp.rows[0]} », les autres avec ± (${hp.rows.slice(1).join(" ; ")}), fenêtre à l'écran`, hp.rows.length >= 2 && /meilleur/.test(hp.rows[0]) && hp.rows.slice(1).every(x => /±|perd la partie/.test(x)) && /Moyenne de 8 simulations/.test(hp.txt) && !/sous 2 c'est du bruit/.test(hp.txt) && hp.in);
+    ok(`« Conseil » : ${hp.rows.length} coups, le premier « ${hp.rows[0]} », les autres avec ± (${hp.rows.slice(1).join(" ; ")}), fenêtre à l'écran`, hp.rows.length >= 2 && /meilleur/.test(hp.rows[0]) && hp.rows.slice(1).every(x => /±|perd la partie/.test(x)) && /Moyenne de 8 calculs/.test(hp.txt) && !/sous 2 c'est du bruit/.test(hp.txt) && hp.in);
     await pg.screenshot({ path: `${OUT}/entrain-conseil-${W}.png` });
     await ev("$('hpop').hidden = true");
+    // position chargée (calcul ralenti à 0,6 s) : moyenne provisoire sans bouton, puis bulle fermée = plus aucun calcul
+    await ev("window.T0 = T, window.HN = 0, T = new Proxy({}, { get: (_, k) => k !== 'hint' ? T0[k] : async n => { HN++; await new Promise(r => setTimeout(r, 600)); return T0.hint(n); } }), 0"); await ev("$('bHint').click()");
+    await waitFor("document.querySelectorAll('#hpop .hintpre').length > 0", 20000);
+    const pv = await ev("({n:HN,txt:$('hpop').textContent,btn:document.querySelectorAll('#hpop [data-i]').length})");
+    await pg.screenshot({ path: `${OUT}/entrain-provisoire-${W}.png` });
+    const n0 = await ev("$('hpop').hidden = true, HN"); await pg.waitForTimeout(2500);
+    const n1 = await ev("HN"); await ev("T = T0, 0");
+    ok(`« Conseil » lent : moyenne provisoire dès le calcul ${pv.n - 1}, sans bouton, arrêt à la fermeture (${n1} calculs sur 8)`, /Provisoire : calcul \d sur 8/.test(pv.txt) && pv.btn === 0 && n0 > 0 && n0 < 8 && n1 === n0 && await ev("$('hpop').hidden"));
   } else ok("« Conseil » : une décision à plusieurs coups pour le contrôler", false);
   const live = await ev("JSON.stringify([V.st.t, V.st.pts, V.st.p[0].hand])"), liveRec = await ev("REC.id + ':' + REC.moves.length");
   await ev("showMenu('puz')"); await waitFor(`!!document.querySelector('[data-pzscan="${target}"]')`);

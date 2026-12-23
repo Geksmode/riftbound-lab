@@ -5,6 +5,7 @@ use crate::actions::{
     loc_allowed, pay_ctx, play_card, play_forbidden, py_str, reqs_tuple, total_cost,
     unit_locations_extra,
 };
+use crate::cards::Impl;
 use crate::game::{Game, ItemId, Res, O};
 use crate::game_costs::{reqs_of, Req};
 use crate::lang::tr;
@@ -193,6 +194,15 @@ fn oids_of(g: &Game, tg: &Value) -> Map {
     m
 }
 
+/// La liste de choix que voit `pid` : complète pour un joueur humain (`all_choices`), celle de l'IA sinon.
+pub fn choix_de(g: &Game, im: &Impl, pid: usize) -> Value {
+    if crate::actions::full_choices(g, Some(pid)) && !im.all_choices.is_none() {
+        im.all_choices.clone()
+    } else {
+        im.choices.clone()
+    }
+}
+
 /// `remake_choices(g, it, pid)` (750-755) : « You may make new choices for it » pour un sort de la chaîne : cibles,
 /// modes, emplacements et destinations du sort et de chaque répétition (les choix « as you play » et les coûts
 /// additionnels sont gardés, 752.2). Les objets nouvellement choisis reçoivent leurs effets de ciblage (754).
@@ -206,8 +216,7 @@ pub fn remake_choices(g: &mut Game, it: ItemId, pid: usize) -> Res<()> {
         return Ok(());
     }
     let ctx = crate::map! { hidden_bf = g.it(it).data.g("hidden_bf"), card = card, src = g.it(it).data.g("from") };
-    let f = if !im.all_choices.is_none() { &im.all_choices } else { &im.choices };
-    let cands: Vec<Map> = f
+    let cands: Vec<Map> = choix_de(g, &im, pid)
         .call(g, &[pid.into(), ctx.into()])?
         .list()
         .iter()

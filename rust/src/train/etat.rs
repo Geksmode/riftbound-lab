@@ -245,7 +245,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
         (seed + 900000) as i128,
         Some(plan_for(&md)),
         Some(plan_for(&od)),
-        SearchOpts::default(),
+        crate::ai::coach_opts(),
     )) };
     let g = tgame([&a, &b], vec![hu, ai], seed, f);
     W.with(|w| {

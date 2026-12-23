@@ -21,6 +21,7 @@ use super::common::turn;
 use super::common::maps_v;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
     p_enemy, p_enemy_v, p_friend_v, p_gear_v, p_unit_bf, p_unit_bf_v, p_unit_v, pay_deflect, play_unit_free,
     tg_choices, token_locations, trig_target, unit_play_choices, value, AbilityArgs, Cost,
@@ -672,10 +673,7 @@ fn deal_res(n: i64) -> Value {
 /// `_mech_here(ready)`
 fn mech_here(ready: bool) -> Value {
     res_fn("_mech_here", move |g, it| {
-        let loc = match src_obj(g, it) {
-            Some(m) => g.o(m).loc,
-            None => dg(g, it, "loc").opt_loc(),
-        };
+        let loc = me(g, it).and_then(|m| g.o(m).loc);
         let c = ctrl(g, it);
         if let Some(loc) = loc {
             make_token(g, "Mech", c, loc, ready)?;
@@ -1136,8 +1134,7 @@ fn fury(r: &mut Registry) {
     r.card(Impl {
         enter_ready: Value::Bool(true),
         on_play: on_play_fn("Antagonistic Apparatus.on_play", |g, o, _ctx| {
-            let loc: Value = g.o(o).loc.into();
-            q(g, o, "Antagonistic Apparatus", mech_here(true), crate::map! { loc = loc }, false, Value::None, Value::None);
+            q(g, o, "Antagonistic Apparatus", mech_here(true), Map::new(), false, Value::None, Value::None);
             Ok(())
         }),
         ..imp("Antagonistic Apparatus")
@@ -1798,7 +1795,7 @@ fn calm(r: &mut Registry) {
             if !is_bf(g.o(o).loc) {
                 return Ok(());
             }
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = res_fn("_ferryman.res", |g, it| {
                 if let Some(u) = g.legal(it, 0)? {
                     let c = ctrl(g, it);
@@ -1809,10 +1806,10 @@ fn calm(r: &mut Registry) {
             let opts = opts_fn("_ferryman.opts", move |g, it| {
                 let c = ctrl(g, it);
                 let src = g.it(it).src;
-                Ok(friends(g, c, false, None)?.into_iter().filter(|&u| g.o(u).loc == here && Some(g.o(u).uid) != src).collect())
+                Ok(friends(g, c, false, None)?.into_iter().filter(|&u| here.a(g, u) && Some(g.o(u).uid) != src).collect())
             });
             let pred = pred_fn("_ferryman.pred", move |g, it, u| {
-                Ok(g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == here && Some(g.o(u).uid) != g.it(it).src)
+                Ok(g.o(u).ctrl == ctrl(g, it) && here.a(g, u) && Some(g.o(u).uid) != g.it(it).src)
             });
             q(g, o, "Stoic Ferryman", res, Map::new(), true, trig_target(opts, pred, "target", false, true), Value::None);
             Ok(())
@@ -2234,7 +2231,7 @@ fn calm(r: &mut Registry) {
         kw: crate::map! { Shield = 1 },
         on_event: on_event_fn("_ksante_d", |g, o, ev, info| {
             if (ev == "attack" || ev == "defend") && info.g("obj").opt_obj() == Some(o) {
-                let here = g.o(o).loc;
+                let here = Ici::de(g, o);
                 let res = res_fn("_ksante_d.res", |g, it| {
                     if let Some(u) = g.legal(it, 0)? {
                         let n = g.kw_value(u, "Shield")?;
@@ -2246,10 +2243,10 @@ fn calm(r: &mut Registry) {
                 });
                 let opts = opts_fn("_ksante_d.opts", move |g, it| {
                     let c = ctrl(g, it);
-                    let us: Vec<O> = g.units(Some(c), None).into_iter().filter(|&u| g.o(u).loc == here).collect();
+                    let us: Vec<O> = g.units(Some(c), None).into_iter().filter(|&u| here.a(g, u)).collect();
                     sort_by(g, us, |g, u| Ok((-g.kw_value(u, "Shield")?, g.o(u).uid)))
                 });
-                let pred = pred_fn("_ksante_d.pred", move |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == here));
+                let pred = pred_fn("_ksante_d.pred", move |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && here.a(g, u)));
                 q(g, o, "K'Sante, Dauntless", res, Map::new(), false, trig_target(opts, pred, "target", false, true), Value::None);
             }
             Ok(())
@@ -2386,8 +2383,7 @@ fn mind(r: &mut Registry) {
     // Industrious Mechsmith — "When you play me, play a 3 might Mech unit token here."
     r.card(Impl {
         on_play: on_play_fn("Industrious Mechsmith.on_play", |g, o, _ctx| {
-            let loc: Value = g.o(o).loc.into();
-            q(g, o, "Industrious Mechsmith", mech_here(false), crate::map! { loc = loc }, false, Value::None, Value::None);
+            q(g, o, "Industrious Mechsmith", mech_here(false), Map::new(), false, Value::None, Value::None);
             Ok(())
         }),
         ..imp("Industrious Mechsmith")
@@ -3171,7 +3167,7 @@ fn body(r: &mut Registry) {
     r.card(Impl {
         kw: crate::map! { Deploy = 1 },
         on_play: on_play_fn("_portal_play", |g, o, _ctx| {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = res_fn("_portal_play.res", |g, it| {
                 if let Some(u) = g.legal(it, 0)? {
                     g.ready_obj(u, None, None)?;
@@ -3181,11 +3177,11 @@ fn body(r: &mut Registry) {
             let opts = opts_fn("_portal_play.opts", move |g, it| {
                 let c = ctrl(g, it);
                 let mut out: Vec<O> =
-                    friends(g, c, false, None)?.into_iter().filter(|&u| g.o(u).loc == here && g.exhausted(u)).collect();
-                out.extend(all_units(g, c, false, None)?.into_iter().filter(|&u| g.o(u).loc == here && g.o(u).ctrl != c));
+                    friends(g, c, false, None)?.into_iter().filter(|&u| here.a(g, u) && g.exhausted(u)).collect();
+                out.extend(all_units(g, c, false, None)?.into_iter().filter(|&u| here.a(g, u) && g.o(u).ctrl != c));
                 Ok(out)
             });
-            let pred = pred_fn("_portal_play.pred", move |g, _it, u| Ok(g.o(u).loc == here));
+            let pred = pred_fn("_portal_play.pred", move |g, _it, u| Ok(here.a(g, u)));
             q(
                 g,
                 o,
@@ -4376,10 +4372,11 @@ fn order(r: &mut Registry) {
         kw: crate::map! { Assault = 1, Tank = 1 },
         on_event: on_event_fn("_jarvan_rh", |g, o, ev, info| {
             if ev == "attack" && info.g("obj").opt_obj() == Some(o) {
-                let here = g.o(o).loc;
+                let here = Ici::de(g, o);
                 let res = res_fn("_jarvan_rh.res", move |g, it| {
-                    if let (Some(u), Some(h)) = (g.legal(it, 0)?, here) {
-                        if g.o(u).loc != here {
+                    // « my battlefield » : celui où est Jarvan à l'exécution
+                    if let (Some(u), Some(h)) = (g.legal(it, 0)?, here.lieu(g).filter(|l| l.is_bf())) {
+                        if g.o(u).loc != Some(h) {
                             let c = ctrl(g, it);
                             g.move_(&[u], h, Some(c), false)?;
                         }
@@ -4389,14 +4386,15 @@ fn order(r: &mut Registry) {
                 let opts = opts_fn("_jarvan_rh.opts", move |g, it| {
                     let c = ctrl(g, it);
                     let mut out = vec![];
+                    let Some(h) = here.lieu(g).filter(|l| l.is_bf()) else { return Ok(out) };
                     for u in friends(g, c, false, None)? {
-                        if g.o(u).loc != here && g.can_move(u, here.unwrap(), Some(c), false)? {
+                        if g.o(u).loc != Some(h) && g.can_move(u, h, Some(c), false)? {
                             out.push(u);
                         }
                     }
                     Ok(out)
                 });
-                let pred = pred_fn("_jarvan_rh.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it)));
+                let pred = pred_fn("_jarvan_rh.pred", |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it)));
                 q(g, o, "Jarvan IV, Royal Heir", res, Map::new(), true, trig_target(opts, pred, "target", false, true), Value::None);
             }
             Ok(())
@@ -4454,7 +4452,7 @@ fn order(r: &mut Registry) {
     r.card(Impl {
         kw: crate::map! { Deploy = 1 },
         on_play: on_play_fn("_lockup_play", |g, o, _ctx| {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = res_fn("_lockup_play.res", |g, it| {
                 let Some(u) = g.legal(it, 0)? else { return Ok(()) };
                 let tok = g.o(u).token;
@@ -4472,10 +4470,10 @@ fn order(r: &mut Registry) {
             });
             let opts = opts_fn("_lockup_play.opts", move |g, it| {
                 let c = ctrl(g, it);
-                let us: Vec<O> = g.all_units().into_iter().filter(|&u| g.o(u).loc == here).collect();
+                let us: Vec<O> = g.all_units().into_iter().filter(|&u| here.a(g, u)).collect();
                 sort_by(g, us, |g, u| Ok((g.o(u).ctrl == c, -value(g, u)?, g.o(u).uid)))
             });
-            let pred = pred_fn("_lockup_play.pred", move |g, _it, u| Ok(g.o(u).loc == here));
+            let pred = pred_fn("_lockup_play.pred", move |g, _it, u| Ok(here.a(g, u)));
             q(g, o, "Dockside Lock-Up", res, Map::new(), false, trig_target(opts, pred, "target", false, true), Value::None);
             Ok(())
         }),

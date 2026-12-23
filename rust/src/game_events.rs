@@ -65,6 +65,10 @@ impl Game {
         d.set("_may", may);
         d.set("_choose", choose);
         d.set("_cost", cost);
+        // la source telle qu'elle est maintenant : partie puis revenue, c'est un autre objet (124)
+        if let Some(o) = src.and_then(|u| self.obj(u)) {
+            d.set("_oid", self.o(o).oid);
+        }
         let it = self.new_item("trigger", pid, name, f, None, src, d);
         self.trigq.push(it);
         it

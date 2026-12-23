@@ -31,4 +31,41 @@ pub fn register_all(r: &mut Registry) {
     radiance::register(r);
     // cartes « mots-clés seulement » non modélisées par un module (register_keyword_only_cards)
     crate::cards_helpers::register_auto(r);
+    // Leurs `choices` ne donnent que les cibles utiles à l'IA (Discipline : une unité à soi) alors que le texte permet
+    // plus (« a unit ») : le joueur humain a toutes les cibles légales (355.8), y compris quand cette liste est vide.
+    // Vérifié sur toutes les cartes par `tests/cibles_texte.rs`.
+    for nom in TOUTES_LES_CIBLES {
+        let im = r.impls.get_mut(*nom).unwrap();
+        // « Deal 3 to a unit. Deal 3 to a unit. » : deux fois la même unité est permis
+        im.all_choices = crate::cards_helpers::toutes_les_cibles(im, *nom == "Falling Star");
+    }
 }
+
+const TOUTES_LES_CIBLES: &[&str] = &[
+    "Against the Odds",
+    "Blast of Power",
+    "Block",
+    "Clash of Giants",
+    "Convergent Mutation",
+    "Dancing Grenade",
+    "Discipline",
+    "Drag Under",
+    "Falling Comet",
+    "Falling Star",
+    "Final Spark",
+    "Forbidden Technique",
+    "Guttural Roar",
+    "Hidden Blade",
+    "Ki Barrier",
+    "Noxian Guillotine",
+    "Onslaught",
+    "Primal Strength",
+    "Punch First",
+    "Rocket Barrage",
+    "Shock Blast",
+    "Siphoning Strike",
+    "Sky Splitter",
+    "Stupefy",
+    "Vengeance",
+    "Wages of Pain",
+];

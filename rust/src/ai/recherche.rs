@@ -626,6 +626,9 @@ impl SearchAgent {
         let w_humain = self.cfg.num("h_humain", 0.0); // préférences des humains : `ai::humain`
         let net = self.cfg.num("gagne_net", 0.0);
         let m_rep = self.cfg.num("rep", 0.0); // réponse adverse cherchée : plus bas
+        // cfg `note_tous` (coach) : la meilleure suite de CHAQUE premier coup va jusqu'à la réponse adverse ; sinon un coup hors des
+        // `rep_k` finalistes reçoit la note de la pire finaliste, et une grosse faute paraît petite
+        let note_tous = self.cfg.truthy("note_tous", false);
         let (pts0, adv0) = (g.p[me].points, g.units(Some(1 - me), None).len());
         let end = tup(&["end"]);
         let value = |s: &SearchAgent, st: &Game, a: &Value| -> Res<f64> {
@@ -688,7 +691,7 @@ impl SearchAgent {
             let mut kids: Vec<(f64, usize, usize, Value, f64, usize)> = vec![];
             for (ni, nd) in beam.iter_mut().enumerate() {
                 let mut acts = nd.options.clone();
-                if m_rep > 0.0 {
+                if m_rep > 0.0 && !(note_tous && lvl == 0) {
                     acts = replique::sans_jumeaux(&nd.states[0], &acts);
                 }
                 if lvl > 0 {
@@ -772,6 +775,16 @@ impl SearchAgent {
             // même note au bit près : mêmes coups dans un autre ordre, une seule suite suffit
             cand.dedup_by(|b, a| (done[*a].0 - done[*b].0).abs() < 1e-9);
             cand.truncate((self.cfg.num("rep_k", 8.0) as usize).max(1));
+            if note_tous {
+                // les suites complètes d'abord ; un coup que le faisceau n'a pas prolongé compte avec sa suite d'un seul coup
+                let mut toutes: Vec<usize> = (0..done.len()).collect();
+                toutes.sort_by(|&x, &y| done[y].2.cmp(&done[x].2).then(done[y].0.partial_cmp(&done[x].0).unwrap_or(std::cmp::Ordering::Equal)).then(x.cmp(&y)));
+                for i in toutes {
+                    if !cand.iter().any(|&k| done[k].1[0] == done[i].1[0]) {
+                        cand.push(i);
+                    }
+                }
+            }
             if cand.len() > 1 && done[cand[0]].0 < GAGNE_PARTOUT {
                 let rep = replique::Replique { pol: &pol, ev: self.ev.as_ref(), agents: &ags };
                 let loin = self.cfg.num("rep_d", 1.0) >= 2.0;
@@ -780,6 +793,7 @@ impl SearchAgent {
                 let mut notes: Vec<(usize, f64)> = vec![];
                 for &i in &cand {
                     let mut tot = 0.0;
+                    let mut perdus = 0; // mondes où l'adversaire a gagné après sa réponse
                     let mut fins = Vec::with_capacity(worlds.len()); // note de la fin de mon tour, monde par monde
                     for &w in worlds {
                         set_counters(g, n0);
@@ -810,6 +824,7 @@ impl SearchAgent {
                         if loin && c.winner.is_none() && c.tp == me {
                             c = rep.tour(c, me, (!voit).then_some(&mut alea))?;
                         }
+                        perdus += (c.winner == Some(1 - me as i64)) as usize;
                         tot += replique::chance(self.value(&mut c, me)?);
                     }
                     let n = worlds.len() as f64;
@@ -818,7 +833,9 @@ impl SearchAgent {
                     let p0 = fsum(fins.iter().map(|v| replique::chance(v + bonus))) / n;
                     // chances arrondies à 1 (ou à 0) : la note brute départage, pour que l'IA continue d'avancer quand elle écrase
                     let brute = 1e-5 * fsum(fins.iter().copied()) / n;
-                    notes.push((i, replique::note_de((1.0 - m_rep) * p0 + m_rep * tot / n) + brute));
+                    let v = replique::note_de((1.0 - m_rep) * p0 + m_rep * tot / n) + brute;
+                    // coach : une suite perdue dans tous les mondes tombe au plancher, sans perdre son rang (`hint_w` : « perd la partie »)
+                    notes.push((i, if note_tous && perdus == worlds.len() { replique::PERDU + v * 1e-3 } else { v }));
                 }
                 let pire = notes.iter().map(|x| x.1).fold(f64::INFINITY, f64::min);
                 // les autres suites ne sont plus éligibles ; leur note reste sous celles des suites rejugées (affichage)
@@ -1005,6 +1022,15 @@ impl SearchAgent {
         Ok(out)
     }
 
+    /// `react_plan` et `react_mix` d'une décision hors « main » (voir `decide_search`) ; le coach, qui appelle `pick`, s'en sert aussi.
+    pub fn prepare_reaction(&mut self, g: &Game, d: &Decision) {
+        self.suite_react = match &self.tplan {
+            Some((t, s)) if d.kind != "main" && *t == (g.turn_no, d.player) && self.cfg.truthy("react_plan", false) => s.clone(),
+            _ => vec![],
+        };
+        self.mix_react = if d.kind != "main" { self.cfg.num("react_mix", 0.0) } else { 0.0 };
+    }
+
     /// `decide(g, d)` de SearchAgent / PlanAgent.
     fn decide_search(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
         let all = d.options.as_ref().expect("décision sans options");
@@ -1065,11 +1091,7 @@ impl SearchAgent {
         // - `react_plan` : à mon tour, la simulation joue la suite déjà choisie par `turn_search` au lieu de la politique, qui
         //   vide la main (« passer » semblait alors ne rien garder) ;
         // - `react_mix` = m : part de la note prise trois tours simulés plus loin (horizon 2 de plus), comme `h_mix`.
-        self.suite_react = match &self.tplan {
-            Some((t, s)) if d.kind != "main" && *t == (g.turn_no, me) && self.cfg.truthy("react_plan", false) => s.clone(),
-            _ => vec![],
-        };
-        self.mix_react = if d.kind != "main" { self.cfg.num("react_mix", 0.0) } else { 0.0 };
+        self.prepare_reaction(g, d);
         if self.cfg.truthy("react_n", false) && d.kind != "main" {
             // « Très fort » (2026-10-27) : budget réduit (react_n tirages) pour les décisions autres que « main »
             let n0 = self.samples;

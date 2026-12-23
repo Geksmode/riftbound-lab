@@ -5,7 +5,9 @@ use crate::actions::{
 };
 use crate::game::{Game, ItemId, Res, O};
 use crate::game_costs::{reqs_of, Req};
+use crate::cards::Impl;
 use crate::value::{is_bf, Loc, Map, Value};
+use std::collections::BTreeSet;
 use super::*;
 
 // ---------------------------------------------------------------------------------------------- valeurs, cibles
@@ -224,4 +226,155 @@ pub fn may_pay(e: i64, reqs_fn: Value) -> Value {
         }
         Ok(g.pay(ctrl, e, &reqs, &Value::None)?.into())
     })
+}
+
+/// Item factice (`_It`) pour évaluer les prédicats de cible au moment du choix ; retiré ensuite (aucun numéro pris).
+pub fn fake_item(g: &mut Game, pid: usize, hb: Option<Loc>) -> crate::game::ItemId {
+    let mut data = Map::new();
+    data.set("hidden_bf", hb);
+    g.items.push(crate::game::Item {
+        id: 0,
+        kind: "spell",
+        ctrl: pid,
+        name: String::new(),
+        fn_: Value::None,
+        card: None,
+        src: None,
+        data,
+        targets: vec![],
+        chosen: BTreeSet::new(),
+        uncounterable: false,
+    });
+    crate::game::ItemId(g.items.len() as u32 - 1)
+}
+
+fn combos(n: usize, k: usize, rep: bool) -> Vec<Vec<usize>> {
+    let mut out = vec![];
+    let mut cur = vec![];
+    fn rec(n: usize, k: usize, rep: bool, start: usize, cur: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
+        if cur.len() == k {
+            out.push(cur.clone());
+            return;
+        }
+        for i in start..n {
+            cur.push(i);
+            rec(n, k, rep, if rep { i } else { i + 1 }, cur, out);
+            cur.pop();
+        }
+    }
+    rec(n, k, rep, 0, &mut cur, &mut out);
+    out
+}
+
+/// `p is pr[0]` : les prédicats nommés du moteur (P_unit...) sont une seule fonction en Python ; en Rust chaque `p_*_v()`
+/// crée sa fermeture : même nom = même fonction
+fn meme_pred(pr: &[Value]) -> bool {
+    pr.iter().all(|p| *p == pr[0] || matches!((p, &pr[0]), (Value::Fn(a), Value::Fn(b)) if a.1 == b.1))
+}
+
+/// Toutes les combinaisons de cibles légales, une par prédicat (355.8). `rep` : la même cible peut servir plusieurs fois.
+pub fn cibles_legales(g: &mut Game, pid: usize, pr: &[Value], rep: bool, hb: Option<Loc>) -> Res<Vec<Vec<O>>> {
+    let n = pr.len();
+    let it = fake_item(g, pid, hb);
+    let same = meme_pred(pr);
+    let mut cs: Vec<Vec<O>> = vec![];
+    let r = (|| -> Res<()> {
+        if same {
+            let mut slot = vec![];
+            for o in g.board.clone() {
+                if g.targetable(o, Some(pid))? && pr[0].call(g, &[Value::Item(it), Value::Obj(o)])?.truthy() {
+                    slot.push(o);
+                }
+            }
+            for c in combos(slot.len(), n, rep) {
+                cs.push(c.into_iter().map(|i| slot[i]).collect());
+            }
+        } else {
+            // prédicats dépendants (la 2e cible selon la 1re) : it.targets se remplit au fil des cibles
+            fn walk(g: &mut Game, it: crate::game::ItemId, pr: &[Value], pid: usize, rep: bool, i: usize, pre: &mut Vec<O>, out: &mut Vec<Vec<O>>) -> Res<()> {
+                if i == pr.len() {
+                    out.push(pre.clone());
+                    return Ok(());
+                }
+                let ts: Vec<(Option<u32>, i64, Value)> = pre.iter().map(|&o| (Some(g.o(o).uid), g.o(o).oid, Value::None)).collect();
+                let ch: BTreeSet<u32> = pre.iter().map(|&o| g.o(o).uid).collect();
+                g.it_mut(it).targets = ts;
+                g.it_mut(it).chosen = ch;
+                let mut cand = vec![];
+                for o in g.board.clone() {
+                    if g.targetable(o, Some(pid))? && pr[i].call(g, &[Value::Item(it), Value::Obj(o)])?.truthy() {
+                        cand.push(o);
+                    }
+                }
+                for o in cand {
+                    if rep || !pre.contains(&o) {
+                        pre.push(o);
+                        walk(g, it, pr, pid, rep, i + 1, pre, out)?;
+                        pre.pop();
+                    }
+                }
+                Ok(())
+            }
+            walk(g, it, &pr, pid, rep, 0, &mut vec![], &mut cs)?;
+        }
+        Ok(())
+    })();
+    g.items.pop();
+    r.map(|_| cs)
+}
+
+/// Tous les choix du joueur humain : ceux de la carte, dans leur ordre, puis les cibles légales qu'elle n'a pas proposées
+/// (« a unit » vise aussi une unité à soi, ou à l'adversaire). L'IA garde les choix de la carte.
+pub fn toutes_les_cibles(im: &Impl, rep: bool) -> Value {
+    let (choices, preds) = (im.choices.clone(), im.preds.list().to_vec());
+    Value::func("toutes_les_cibles", move |g, a| {
+        let pid = a[0].int() as usize;
+        let mut out = choices.call(g, a)?.list().to_vec();
+        // deux cibles de même nature : leur ordre ne compte pas
+        let cle = |tg: &Value| {
+            let mut v: Vec<i64> = tg.list().iter().map(|x| x.int()).collect();
+            if meme_pred(&preds) {
+                v.sort();
+            }
+            v
+        };
+        let vus: BTreeSet<Vec<i64>> = out.iter().map(|ch| cle(&ch.map().g("tg"))).collect();
+        for c in cibles_legales(g, pid, &preds, rep, loc_of(&a[1].map().g("hidden_bf")))? {
+            let tg = Value::Tuple(c.iter().map(|&o| g.o(o).uid.into()).collect());
+            if !vus.contains(&cle(&tg)) {
+                out.push(crate::map! { tg = tg }.into());
+            }
+        }
+        Ok(Value::List(out))
+    })
+}
+
+/// « here » d'une capacité déclenchée : l'endroit où se trouve sa source, relu à chaque instruction (359.3.f.2, exemple
+/// de Yasuo, Remorseful ramené à sa base), et nulle part si elle a quitté le plateau (359.3.e.12).
+#[derive(Clone, Copy)]
+pub struct Ici {
+    uid: u32,
+    oid: i64,
+}
+
+impl Ici {
+    pub fn de(g: &Game, source: O) -> Ici {
+        Ici { uid: g.o(source).uid, oid: g.o(source).oid }
+    }
+    fn source(self, g: &Game) -> Option<O> {
+        g.obj(self.uid).filter(|&o| g.o(o).oid == self.oid)
+    }
+    pub fn lieu(self, g: &Game) -> Option<Loc> {
+        self.source(g).and_then(|o| g.o(o).loc)
+    }
+    /// L'unité `u` est-elle « ici » ? Un équipement est au même endroit que son porteur (719.3), mais n'est pas une unité. Une base appartient à un joueur : deux unités adverses à leur base ne sont pas ensemble.
+    pub fn a(self, g: &Game, u: O) -> bool {
+        self.source(g).is_some_and(|me| {
+            let l = g.o(me).loc;
+            l.is_some() && g.spec(u).type_ == "Unit" && g.o(u).loc == l && (is_bf(l) || g.o(u).ctrl == g.o(me).ctrl)
+        })
+    }
+    pub fn unites(self, g: &Game, ctrl: Option<usize>) -> Vec<O> {
+        g.units(ctrl, self.lieu(g)).into_iter().filter(|&u| self.a(g, u)).collect()
+    }
 }

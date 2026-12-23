@@ -12,6 +12,7 @@ use super::common::maps_v;
 use super::common::{kw, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
     equip_ability_cost, may_pay, p_enemy, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_gear_v, p_unit, p_unit_bf_v,
     p_unit_v, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations, trig_target, unit_play_choices,
@@ -1813,11 +1814,11 @@ fn katarina() -> Value {
 fn broadmane() -> Value {
     Value::func("_broadmane", |g, a| {
         let o = a[0].obj();
-        let here = g.o(o).loc;
+        let here = Ici::de(g, o);
         let res = Value::func("res", move |g_, a| {
             let it = a[0].item();
             let c = ctrl(g_, it);
-            for u in g_.units(Some(c), here) {
+            for u in here.unites(g_, Some(c)) {
                 if Some(g_.o(u).uid) != g_.it(it).src {
                     g_.grant(u, "Assault", 1, turn());
                 }
@@ -1832,15 +1833,15 @@ fn broadmane() -> Value {
 
 /// trig_target(lambda g_, it: [u for u in enemies(g_, it.ctrl) if u.loc == here],
 ///             lambda g_, it, u: P_enemy(g_, it, u) and u.loc == here, deflect=True)
-fn enemy_here_target(here: Option<Loc>) -> Value {
+fn enemy_here_target(here: Ici) -> Value {
     let opts = Value::func("opts", move |g, a| {
         let c = ctrl(g, a[0].item());
-        let us: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| g.o(u).loc == here).collect();
+        let us: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| here.a(g, u)).collect();
         Ok(ov(&us).into())
     });
     let pred = Value::func("pred", move |g, a| {
         let (it, u) = (a[0].item(), a[1].obj());
-        Ok((p_enemy(g, it, u) && g.o(u).loc == here).into())
+        Ok((p_enemy(g, it, u) && here.a(g, u)).into())
     });
     trig_target(opts, pred, "target", false, true)
 }
@@ -1864,7 +1865,7 @@ fn lucian() -> Value {
     Value::func("_lucian", |g, a| {
         let o = a[0].obj();
         if a[1].str() == "attack" && is_o(&a[2].map().g("obj"), o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let dmg = g.kw_value(o, "Assault")?;
             let (c, u) = (g.o(o).ctrl, uid(g, o));
             g.queue_trigger(
@@ -2010,15 +2011,14 @@ fn attack_trigger(name: &'static str, f: fn() -> Value) -> Value {
 }
 
 /// `_renekton_res(g, it)`
-fn renekton_res() -> Value {
-    Value::func("_renekton_res", |g, a| {
+fn renekton_res(here: Ici) -> Value {
+    Value::func("_renekton_res", move |g, a| {
         let it = a[0].item();
         let c = ctrl(g, it);
         if g.p[c].runes.len() > 4 {
             return Ok(Value::None);
         }
-        let here = g.it(it).data.g("here").opt_loc();
-        for u in g.units(Some(1 - c), here) {
+        for u in here.unites(g, Some(1 - c)) {
             g.deal(Some(u), 2, "ability", Some(c), None)?;
         }
         Ok(Value::None)
@@ -2031,8 +2031,8 @@ fn renekton() -> Value {
         let o = a[0].obj();
         let c = g.o(o).ctrl;
         if a[1].str() == "attack" && is_o(&a[2].map().g("obj"), o) && g.p[c].runes.len() <= 4 {
-            let (here, u) = (g.o(o).loc, uid(g, o));
-            qt(g, c, "Renekton, Rage Fueled", renekton_res(), map! { here = here }, Some(u));
+            let (here, u) = (Ici::de(g, o), uid(g, o));
+            qt(g, c, "Renekton, Rage Fueled", renekton_res(here), Map::new(), Some(u));
         }
         Ok(Value::None)
     })
@@ -2276,12 +2276,11 @@ fn tg_of(al: &[(u32, i64)]) -> Map {
 }
 
 /// `_voli_choose(g, it)` : Volibear, Furious
-fn voli_choose() -> Value {
-    Value::func("_voli_choose", |g, a| {
+fn voli_choose(here: Ici) -> Value {
+    Value::func("_voli_choose", move |g, a| {
         let it = a[0].item();
         let c = ctrl(g, it);
-        let here = g.it(it).data.g("here").opt_loc();
-        let us: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| g.o(u).loc == here).collect();
+        let us: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| here.a(g, u)).collect();
         let mut opts = vec![];
         for al in split_options(g, c, &us, 5)? {
             let r = deflect_reqs(g, c, &tg_of(&al))?;
@@ -2300,9 +2299,9 @@ fn voli_choose() -> Value {
             return Ok(false.into());
         }
         for &(u, _) in &al {
-            let pred = Value::func("pred", |g_, a| {
+            let pred = Value::func("pred", move |g_, a| {
                 let (it_, u) = (a[0].item(), a[1].obj());
-                Ok((p_enemy(g_, it_, u) && g_.o(u).loc == g_.it(it_).data.g("here").opt_loc()).into())
+                Ok((p_enemy(g_, it_, u) && here.a(g_, u)).into())
             });
             let o = g.obj(u).unwrap();
             g.add_target(it, o, pred);
@@ -2332,15 +2331,15 @@ fn volibear() -> Value {
     Value::func("volibear", |g, a| {
         let o = a[0].obj();
         if a[1].str() == "attack" && is_o(&a[2].map().g("obj"), o) {
-            let (c, u, here) = (g.o(o).ctrl, uid(g, o), g.o(o).loc);
+            let (c, u, here) = (g.o(o).ctrl, uid(g, o), Ici::de(g, o));
             g.queue_trigger(
                 c,
                 "Volibear, Furious",
                 voli_res(),
-                map! { here = here },
+                Map::new(),
                 Some(u),
                 false,
-                voli_choose(),
+                voli_choose(here),
                 Value::None,
             );
         }
@@ -2456,7 +2455,7 @@ fn bow() -> Value {
         let (gear, unit) = (a[0].obj(), a[1].obj());
         let ev = a[2].str();
         if (ev == "attack" || ev == "defend") && is_o(&a[3].map().g("obj"), unit) {
-            let here = g.o(unit).loc;
+            let here = Ici::de(g, unit);
             let (c, gu) = (g.o(unit).ctrl, uid(g, gear));
             g.queue_trigger(c, "Recurve Bow", deal_ability(2), map! { dmg = 2 }, Some(gu), false, enemy_here_target(here), Value::None);
         }

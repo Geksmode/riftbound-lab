@@ -153,6 +153,18 @@ async function run(tag, ctxOpts, touch) {
   for (const v of ["mydecks", "games", "bilan", "puz", "main"]) { await ev(`menuRender('${v}')`); await pg.waitForTimeout(400); }
   await ev("menuRender('mydecks')"); await tap("#menu [data-edit^='img']"); await pg.waitForTimeout(500);
   ok(`${tag} : contenu hostile : rien n'est exécuté ni injecté`, await ev("!window.__xss && !document.querySelector('img[src=x]')"));
+  // les mêmes pièges par les autres entrées : partie ouverte par un fichier ou un lien, état du match envoyé par l'hôte d'un duel
+  const piege = JSON.stringify({ id: "piege", seed: 1, moves: [], mine: "akali", opp: "leblanc", names: ["A", "B"], result: { winner: 1, conceded: true, pts: [x, x], turn: 1 } });
+  await ev(`importGames.last = null; importGames(new File([${JSON.stringify(piege)}], "piege.json"))`);
+  ok(`${tag} : partie importée au score piégé : refusée`, await ev("!localGames().piege && importGames.last === null"));
+  ok(`${tag} : partie saine : acceptée par le même contrôle`, await ev(`gameOK({ ...${piege}, result: { winner: 1, conceded: true, pts: [3, 8], turn: 9 } }) && !gameOK(${piege})`));
+  ok(`${tag} : duel : mode, scores et noms piégés ramenés aux formes attendues`, await ev(`(() => { const d = duelNet({ mode: ${JSON.stringify(x)}, names: [${JSON.stringify(x)}, null], st: { wins: [${JSON.stringify(x)}, 1], seed: 5 }, decks: [], mid: 3 });
+    return d.mode === "bo1" && d.st.wins.join() === "0,1" && d.st.seed === 5 && d.names.every(n => typeof n === "string" && n.length <= 24) && d.mid === "3"; })()`));
+  // écran de sideboard d'un duel : le score contient le pseudo de l'adversaire
+  await ev(`sbOpen({ deck: { legend: "Akali, Rogue Assassin", champion: "Akali, Deadly", main: ["Stalwart Poro"], sideboard: ["Pakaa Cub"] }, game: 2, score: "toi 1 – 0 <img src=x>", done: () => {} })`);
+  ok(`${tag} : sideboard : pseudo piégé affiché en texte`, await ev("!document.querySelector('#mbox img[src=x]') && /<img src=x>/.test($('mbox').textContent)"));
+  await ev("closeModal()");
+  ok(`${tag} : partie aux coups illisibles : refusée`, await ev(`!gameOK({ ...${piege}, result: null, moves: [null] })`));
   await ctx.close();
 }
 

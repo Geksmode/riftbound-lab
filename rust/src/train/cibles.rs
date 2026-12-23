@@ -1,6 +1,7 @@
 //! Cibles pour l'humain (`expand`).
 #[allow(unused_imports)]
 use super::*;
+use crate::cards_helpers::{cibles_legales, fake_item};
 
 // ------------------------------------------------------------------ cibles pour l'humain
 /// clé d'une action (`repr(a[:3] + (sorted(a[3].items()),))`)
@@ -17,44 +18,6 @@ pub(super) fn akey(g: &Game, a: &Value) -> String {
         }
     }
     crate::actions::py_repr(g, a)
-}
-
-/// Item factice (`_It`) pour évaluer les prédicats de cible au moment du choix ; retiré ensuite (aucun numéro pris).
-pub(super) fn fake_item(g: &mut Game, pid: usize, hb: Option<Loc>) -> crate::game::ItemId {
-    let mut data = Map::new();
-    data.set("hidden_bf", hb);
-    g.items.push(crate::game::Item {
-        id: 0,
-        kind: "spell",
-        ctrl: pid,
-        name: String::new(),
-        fn_: Value::None,
-        card: None,
-        src: None,
-        data,
-        targets: vec![],
-        chosen: BTreeSet::new(),
-        uncounterable: false,
-    });
-    crate::game::ItemId(g.items.len() as u32 - 1)
-}
-
-pub(super) fn combos(n: usize, k: usize, rep: bool) -> Vec<Vec<usize>> {
-    let mut out = vec![];
-    let mut cur = vec![];
-    fn rec(n: usize, k: usize, rep: bool, start: usize, cur: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
-        if cur.len() == k {
-            out.push(cur.clone());
-            return;
-        }
-        for i in start..n {
-            cur.push(i);
-            rec(n, k, rep, if rep { i } else { i + 1 }, cur, out);
-            cur.pop();
-        }
-    }
-    rec(n, k, rep, 0, &mut cur, &mut out);
-    out
 }
 
 /// `_expand(g, d)` : pour le joueur humain, toutes les combinaisons de cibles légales (prédicats de la carte, Deflect
@@ -99,58 +62,11 @@ pub(super) fn expand(g: &mut Game, d: &mut Decision) -> Res<()> {
         }
         let pr: Vec<Value> = (0..n).map(|i| preds[i.min(preds.len() - 1)].clone()).collect();
         let hb = if srcv.str() == "facedown" { g.o(card).hidden_bf } else { None };
-        let it = fake_item(g, pid, hb);
         let rep = lst.iter().any(|a| {
             let t: BTreeSet<i64> = a.list()[3].map().g("tg").list().iter().map(|x| x.int()).collect();
             t.len() < n
         });
-        // `p is pr[0]` : les prédicats nommés du moteur (P_unit...) sont une seule fonction en Python ; en Rust chaque
-        // `p_*_v()` crée sa fermeture : même nom = même fonction
-        let same = pr.iter().all(|p| *p == pr[0] || matches!((p, &pr[0]), (Value::Fn(a), Value::Fn(b)) if a.1 == b.1));
-        let mut cs: Vec<Vec<O>> = vec![];
-        let r = (|| -> Res<()> {
-            if same {
-                let mut slot = vec![];
-                for o in g.board.clone() {
-                    if g.targetable(o, Some(pid))? && pr[0].call(g, &[Value::Item(it), Value::Obj(o)])?.truthy() {
-                        slot.push(o);
-                    }
-                }
-                for c in combos(slot.len(), n, rep) {
-                    cs.push(c.into_iter().map(|i| slot[i]).collect());
-                }
-            } else {
-                // prédicats dépendants (la 2e cible selon la 1re) : it.targets se remplit au fil des cibles
-                fn walk(g: &mut Game, it: crate::game::ItemId, pr: &[Value], pid: usize, rep: bool, i: usize, pre: &mut Vec<O>, out: &mut Vec<Vec<O>>) -> Res<()> {
-                    if i == pr.len() {
-                        out.push(pre.clone());
-                        return Ok(());
-                    }
-                    let ts: Vec<(Option<u32>, i64, Value)> = pre.iter().map(|&o| (Some(g.o(o).uid), g.o(o).oid, Value::None)).collect();
-                    let ch: BTreeSet<u32> = pre.iter().map(|&o| g.o(o).uid).collect();
-                    g.it_mut(it).targets = ts;
-                    g.it_mut(it).chosen = ch;
-                    let mut cand = vec![];
-                    for o in g.board.clone() {
-                        if g.targetable(o, Some(pid))? && pr[i].call(g, &[Value::Item(it), Value::Obj(o)])?.truthy() {
-                            cand.push(o);
-                        }
-                    }
-                    for o in cand {
-                        if rep || !pre.contains(&o) {
-                            pre.push(o);
-                            walk(g, it, pr, pid, rep, i + 1, pre, out)?;
-                            pre.pop();
-                        }
-                    }
-                    Ok(())
-                }
-                walk(g, it, &pr, pid, rep, 0, &mut vec![], &mut cs)?;
-            }
-            Ok(())
-        })();
-        g.items.pop();
-        r?;
+        let cs = cibles_legales(g, pid, &pr, rep, hb)?;
         let mut extra = lst[0].list()[3].map().clone();
         extra.remove("tg");
         for c in cs {

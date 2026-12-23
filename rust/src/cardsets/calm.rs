@@ -20,6 +20,7 @@ use super::common::ctrl;
 use super::common::{kw as kwm, preds};
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, gain_control_item, hb_ok, impl_empower,
     impl_equip, item_by_id, make_token, p_enemy_bf_v, p_enemy_v, p_friend_bf_v, p_friend_v, p_unit, p_unit_bf_v,
     p_unit_v, pay_deflect, remake_choices, repeat_cost, repeatable, tg_choices, token_locations, trig_target,
@@ -410,20 +411,20 @@ fn kill_lethal(g: &mut Game, units: &[O], by_pid: usize) -> Res<Vec<O>> {
 }
 
 /// options d'un trig_target : « une unité ennemie ici » (Daisy!, Riven, Yasuo).
-fn enemies_here_opts(here: Option<Loc>) -> Value {
+fn enemies_here_opts(here: Ici) -> Value {
     Value::func("enemies_here", move |g, a| {
         let it = a[0].item();
         let c = ctrl(g, it);
-        let es: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| g.o(u).loc == here).collect();
+        let es: Vec<O> = enemies(g, c, false, None, true)?.into_iter().filter(|&u| here.a(g, u)).collect();
         Ok(vo(&es).into())
     })
 }
 
 /// prédicat `lambda g_, it, u: u.ctrl != it.ctrl and u.loc == here`
-fn enemy_here_pred(here: Option<Loc>) -> Value {
+fn enemy_here_pred(here: Ici) -> Value {
     Value::func("enemy_here_pred", move |g, a| {
         let (it, u) = (a[0].item(), a[1].obj());
-        Ok((g.o(u).ctrl != ctrl(g, it) && g.o(u).loc == here).into())
+        Ok((g.o(u).ctrl != ctrl(g, it) && here.a(g, u)).into())
     })
 }
 
@@ -694,7 +695,7 @@ fn daisy() -> Value {
         if ev == "attack" && same(&info.g("obj"), o) {
             let c = g.o(o).ctrl;
             if pet_tags(g, c)?.len() == 4 {
-                let here = g.o(o).loc;
+                let here = Ici::de(g, o);
                 let u = uid(g, o);
                 let ch = trig_target(enemies_here_opts(here), enemy_here_pred(here), "target", false, true);
                 trig(g, c, "Daisy!", stun_legal0("_daisy.res"), Map::new(), Some(u), false, ch, Value::None);
@@ -729,9 +730,9 @@ fn promoter() -> Value {
     Value::func("_promoter", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "hold" && hold(g, o, info) {
-            let bf = info.g("bf").int() as usize;
+            let here = Ici::de(g, o);
             let res = Value::func("_promoter.res", move |g, _a| {
-                for u in g.units(None, Some(Loc::Bf(bf))) {
+                for u in here.unites(g, None) {
                     g.buff(Some(u), None)?;
                 }
                 none()
@@ -747,19 +748,17 @@ fn promoter() -> Value {
 fn frisky() -> Value {
     Value::func("_frisky", |g, a| {
         let o = a[0].obj();
-        let res = Value::func("_frisky.res", |g, a| {
+        let here = Ici::de(g, o);
+        let res = Value::func("_frisky.res", move |g, a| {
             let it = a[0].item();
-            let me = src_alive(g, it);
             let c = ctrl(g, it);
-            let loc = match me {
-                Some(m) => g.o(m).loc.unwrap(),
-                None => data(g, it, "loc").loc(),
-            };
-            make_token(g, "Bird", c, loc, false)?;
+            if let Some(loc) = here.lieu(g) {
+                make_token(g, "Bird", c, loc, false)?;
+            }
             none()
         });
-        let (c, u, od, loc) = (g.o(o).ctrl, uid(g, o), oid(g, o), g.o(o).loc);
-        trig(g, c, "Frisky Hunter", res, map! { oid = od, loc = loc }, Some(u), false, Value::None, Value::None);
+        let (c, u) = (g.o(o).ctrl, uid(g, o));
+        trig(g, c, "Frisky Hunter", res, Map::new(), Some(u), false, Value::None, Value::None);
         none()
     })
 }
@@ -935,15 +934,15 @@ fn hold_trigger(name: &'static str, res: fn() -> Value) -> Value {
 fn janna() -> Value {
     Value::func("_janna", |g, a| {
         let o = a[0].obj();
-        let here = g.o(o).loc;
+        let here = Ici::de(g, o);
         let res = Value::func("_janna.res", move |g, a| {
             let it = a[0].item();
             let c = ctrl(g, it);
-            for u in units_at(g, Some(c), here) {
+            for u in here.unites(g, Some(c)) {
                 g.o_mut(u).damage = 0;
             }
             if let Some(u) = g.legal(it, 0)? {
-                if g.o(u).loc == here {
+                if here.a(g, u) {
                     g.move_(&[u], Loc::Base, Some(c), false)?;
                 }
             }
@@ -953,7 +952,7 @@ fn janna() -> Value {
             let it = a[0].item();
             let c = ctrl(g, it);
             let es0: Vec<O> =
-                enemies(g, c, false, None, true)?.into_iter().filter(|&u| g.o(u).loc == here && is_bf(here)).collect();
+                enemies(g, c, false, None, true)?.into_iter().filter(|&u| here.a(g, u)).collect();
             let mut es = vec![];
             for u in es0 {
                 let reqs = deflect_reqs(g, c, &map! { tg = tg_of(g, &[u]) })?;
@@ -966,7 +965,7 @@ fn janna() -> Value {
                 if pay_deflect(g, it, u)? {
                     let pred = Value::func("_janna.pred", move |g, a| {
                         let (it2, x) = (a[0].item(), a[1].obj());
-                        Ok((g.o(x).ctrl != ctrl(g, it2) && g.o(x).loc == here).into())
+                        Ok((g.o(x).ctrl != ctrl(g, it2) && here.a(g, x)).into())
                     });
                     g.add_target(it, u, pred);
                 }
@@ -1221,7 +1220,7 @@ fn riven() -> Value {
     Value::func("_riven", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "attack" && same(&info.g("obj"), o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = Value::func("_riven.res", |g, a| {
                 let it = a[0].item();
                 let me = src_alive(g, it);
@@ -1314,11 +1313,12 @@ fn shen() -> Value {
     Value::func("_shen", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "hold" && hold(g, o, info) && shen_ok(g, Some(uid(g, o)), g.o(o).ctrl, info.g("bf").int() as usize) {
-            let bf = info.g("bf").int() as usize;
+            let here = Ici::de(g, o);
             let res = Value::func("_shen.res", move |g, a| {
                 let it = a[0].item();
                 let c = ctrl(g, it);
-                if shen_ok(g, g.it(it).src, c, bf) {
+                let src = g.it(it).src;
+                if here.unites(g, Some(c)).iter().filter(|&&x| Some(g.o(x).uid) != src).count() == 1 {
                     g.draw(c, 1)?;
                 }
                 none()
@@ -1406,11 +1406,13 @@ fn trevor() -> Value {
     Value::func("_trevor", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "hold" && hold(g, o, info) {
-            let bf = info.g("bf").int() as usize;
+            let here = Ici::de(g, o);
             let res = Value::func("_trevor.res", move |g, a| {
                 let it = a[0].item();
                 let c = ctrl(g, it);
-                make_token(g, "Sprite", c, Loc::Bf(bf), true)?;
+                if let Some(l) = here.lieu(g) {
+                    make_token(g, "Sprite", c, l, true)?;
+                }
                 none()
             });
             let (c, u) = (g.o(o).ctrl, uid(g, o));
@@ -1451,7 +1453,7 @@ fn yasuo() -> Value {
     Value::func("_yasuo", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "attack" && same(&info.g("obj"), o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = Value::func("_yasuo.res", |g, a| {
                 let it = a[0].item();
                 let me = src_alive(g, it);
@@ -1478,7 +1480,7 @@ fn yuumi() -> Value {
     Value::func("_yuumi", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if (ev == "attack" || ev == "defend") && same(&info.g("obj"), o) {
-            let here = g.o(o).loc;
+            let here = Ici::de(g, o);
             let res = Value::func("_yuumi.res", |g, a| {
                 let it = a[0].item();
                 if let Some(u) = g.legal(it, 0)? {
@@ -1492,13 +1494,13 @@ fn yuumi() -> Value {
                 let (c, s) = (ctrl(g, it), g.it(it).src);
                 let us: Vec<O> = friends(g, c, false, None)?
                     .into_iter()
-                    .filter(|&u| g.o(u).loc == here && Some(g.o(u).uid) != s)
+                    .filter(|&u| here.a(g, u) && Some(g.o(u).uid) != s)
                     .collect();
                 Ok(vo(&us).into())
             });
             let pred = Value::func("_yuumi.pred", move |g, a| {
                 let (it, u) = (a[0].item(), a[1].obj());
-                Ok((g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == here).into())
+                Ok((g.o(u).ctrl == ctrl(g, it) && here.a(g, u) && Some(g.o(u).uid) != g.it(it).src).into())
             });
             let (c, u) = (g.o(o).ctrl, uid(g, o));
             trig(g, c, "Yuumi, Magical Cat", res, Map::new(), Some(u), false, trig_target(opts, pred, "friendly_target", false, true), Value::None);
@@ -1553,11 +1555,11 @@ fn cape_effect() -> Value {
     Value::func("_cape_effect", |g, a| {
         let (unit, ev, info) = (a[1].obj(), a[2].str(), a[3].map());
         if (ev == "attack" || ev == "defend") && same(&info.g("obj"), unit) {
-            let here = g.o(unit).loc;
+            let here = Ici::de(g, unit);
             let res = Value::func("_cape_effect.res", move |g, a| {
                 let it = a[0].item();
                 let c = ctrl(g, it);
-                for u in units_at(g, Some(1 - c), here) {
+                for u in here.unites(g, Some(1 - c)) {
                     g.deal(Some(u), 2, "ability", Some(c), None)?;
                 }
                 none()

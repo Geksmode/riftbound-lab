@@ -21,6 +21,7 @@ use super::common::ctrl;
 use super::common::kw1;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
+    Ici,
     ability, add_ability, cap, enemies, equip_ability_cost, flow_cost, friends, impl_empower, impl_equip, item_by_id,
     make_token, may_pay, p_enemy, p_enemy_bf, p_enemy_bf_v, p_enemy_v, p_friend_bf_v, p_friend_v, p_gear_v, p_unit, p_unit_bf,
     p_unit_bf_v, p_unit_v, pay_deflect, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations,
@@ -2767,7 +2768,7 @@ fn c_sinister_poro() -> Impl {
         on_event: f("_sinister", |g, a| {
             let (o, ev, info) = ev_args(a);
             if ev == "attack" && is_obj(info, o) {
-                let here = g.o(o).loc;
+                let here = Ici::de(g, o);
                 let res = f("_sinister_res", |g_, a_| {
                     let it = a_[0].item();
                     if let Some(u) = g_.legal(it, 0)? {
@@ -2778,12 +2779,12 @@ fn c_sinister_poro() -> Impl {
                 });
                 let opts = f("_sinister_opts", move |g_, a_| {
                     let c = ctrl(g_, a_[0].item());
-                    let us: Vec<O> = en(g_, c)?.into_iter().filter(|&u| g_.o(u).loc == here).collect();
+                    let us: Vec<O> = en(g_, c)?.into_iter().filter(|&u| here.a(g_, u)).collect();
                     Ok(us.into())
                 });
                 let pred = f("_sinister_pred", move |g_, a_| {
                     let (it, u) = (a_[0].item(), a_[1].obj());
-                    Ok((g_.o(u).ctrl != g_.it(it).ctrl && g_.o(u).loc == here).into())
+                    Ok((g_.o(u).ctrl != g_.it(it).ctrl && here.a(g_, u)).into())
                 });
                 let choose = trig_target(opts, pred, "target", false, true);
                 q(g, o, "Sinister Poro", res, Map::new(), true, choose, may_pay(1, Value::None));
@@ -3353,7 +3354,8 @@ fn tornado(g: &mut Game, a: &[Value]) -> Res<Value> {
     if ctx.g("src").opt_str() != Some("facedown") {
         return Ok(Value::None);
     }
-    let here = ctx.g("hidden_bf").opt_loc();
+    // « here » : son battlefield tant qu'elle y est, plus rien si elle est partie (811.1.d.3.a)
+    let here = Ici::de(g, o);
     let res = f("_tornado_res", |g_, a_| {
         let it = a_[0].item();
         let Some(x) = g_.legal(it, 0)? else { return Ok(Value::None) };
@@ -3379,16 +3381,17 @@ fn tornado(g: &mut Game, a: &[Value]) -> Res<Value> {
         g_.add_effect(d);
         Ok(Value::None)
     });
+    let ici = move |g_: &Game, x: O| g_.o(x).loc.is_some_and(|l| l.is_bf() && here.lieu(g_) == Some(l));
     let opts = f("_tornado_opts", move |g_, a_| {
         let c = ctrl(g_, a_[0].item());
-        let xs: Vec<O> = g_.board.iter().copied().filter(|&x| g_.o(x).loc == here && !g_.o(x).empowered).collect();
+        let xs: Vec<O> = g_.board.iter().copied().filter(|&x| ici(g_, x) && !g_.o(x).empowered).collect();
         let mut ks = vec![];
         for &x in &xs {
             ks.push((g_.o(x).ctrl != c, -value(g_, x)?));
         }
         Ok(sort_keys(xs, ks).into())
     });
-    let pred = f("_tornado_pred", move |g_, a_| Ok((g_.o(a_[1].obj()).loc == here).into()));
+    let pred = f("_tornado_pred", move |g_, a_| Ok(ici(g_, a_[1].obj()).into()));
     q(g, o, "Tornado Warrior", res, Map::new(), true, trig_target(opts, pred, "empower_target", false, true), Value::None);
     Ok(Value::None)
 }
@@ -3498,7 +3501,7 @@ fn tf_pick(g: &mut Game, it: ItemId, opts: Vec<O>, kind: &str) -> Res<Option<O>>
     Ok(Some(u))
 }
 
-fn tf_res(g: &mut Game, a: &[Value]) -> Res<Value> {
+fn tf_res(g: &mut Game, a: &[Value], here: Ici) -> Res<Value> {
     let it = a[0].item();
     let c = ctrl(g, it);
     if g.p[c].rune_deck.is_empty() {
@@ -3508,11 +3511,10 @@ fn tf_res(g: &mut Game, a: &[Value]) -> Res<Value> {
     g.p[c].rune_deck.push(r); // recycler : dessous du deck de runes
     let dom = g.r(r).domain.clone();
     g.log(|| format!("  Twisted Fate reveals a {dom} rune"));
-    let here = dget(g, it, "here").opt_loc();
     if dom == "Fury" {
-        let os: Vec<O> = en(g, c)?.into_iter().filter(|&u| g.o(u).loc == here).collect();
+        let os: Vec<O> = en(g, c)?.into_iter().filter(|&u| here.a(g, u)).collect();
         if let Some(u) = tf_pick(g, it, os, "target")? {
-            let others: Vec<O> = g.units(Some(1 - c), here).into_iter().filter(|&x| x != u).collect();
+            let others: Vec<O> = here.unites(g, Some(1 - c)).into_iter().filter(|&x| x != u).collect();
             g.deal(Some(u), 2, "ability", Some(c), None)?;
             for x in others {
                 g.deal(Some(x), 1, "ability", Some(c), None)?;
@@ -3536,8 +3538,8 @@ fn c_twisted_fate_gambler() -> Impl {
         on_event: f("_tf", |g, a| {
             let (o, ev, info) = ev_args(a);
             if ev == "attack" && is_obj(info, o) {
-                let data = map! { here = g.o(o).loc };
-                q(g, o, "Twisted Fate, Gambler", f("_tf_res", tf_res), data, false, Value::None, Value::None);
+                let here = Ici::de(g, o);
+                q(g, o, "Twisted Fate, Gambler", f("_tf_res", move |g_, a_| tf_res(g_, a_, here)), Map::new(), false, Value::None, Value::None);
             }
             Ok(Value::None)
         }),
