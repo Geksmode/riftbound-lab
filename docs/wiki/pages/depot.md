@@ -19,7 +19,7 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (menu de la table) |
 | `riftbound/retex/` | retex écrits |
 | `docs/` | `wiki/` (ce wiki), `memoire/`, `vault/`, `REPRISE.md`, `MISSIONS.md` |
-| `.claude/`, `scripts/`, `.github/` | rôles des agents, outils d'équipe et de contrôle, CI |
+| `.claude/`, `scripts/`, `.github/` | rôles des agents, outils de contrôle, CI |
 
 Commandes (le moteur est en Rust : `cd rust && cargo build --release` ; seuls `scripts/wiki_lint.py`, `riftbound/decks/*.py`, `riftbound/cards/*.py`, `riftbound/tools/` et les scripts Playwright de `riftbound/train/` restent en Python). Les outils lisent et écrivent leurs fichiers (`results*.json`, `empreinte.json`) à côté : les lancer depuis `riftbound/engine` :
 ```bash

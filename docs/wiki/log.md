@@ -572,3 +572,6 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-22] decision | Deux bugs de la recherche corrigés au niveau 8
 `h_men_mix=1,jetons=1` : deux tests de non-infériorité gardés (144 et 80 paires), allumés dans `level_opts(8)`. Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-23] decision | Équipe de dev en sous-agents
+La session principale code ; `cartes`, `ia`, `simulation`, `design`, `retex` cherchent, mesurent et relisent sans modifier. Rôles réécrits pour le moteur Rust, lanceur tmux et rôle du chef supprimés, missions d'octobre archivées. Voir `pages/equipe.md`. (Claude)

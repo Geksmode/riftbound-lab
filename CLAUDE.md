@@ -60,7 +60,7 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
 - Processus de fond (serveur http, PeerJS) : les arrêter par leur PID enregistré, jamais `pkill -f` (il tue ton propre shell).
 - Avant de committer sur la branche de travail : vérifier si la PR précédente est fusionnée (`git log origin/main`) ; si oui,
   repartir de `origin/main` (une PR fusionnée ne reçoit plus rien).
-- Travail en équipe (chef + agents tmux) : `docs/wiki/pages/equipe.md`, missions : `docs/MISSIONS.md`.
+- Travail en équipe (session principale qui code + sous-agents qui cherchent, mesurent, relisent) : `docs/wiki/pages/equipe.md`, missions : `docs/MISSIONS.md`.
 
 - Partie ou test `sprt` qui n'avance plus : rejouer les graines une par une avec une limite de temps pour isoler la
   fautive, puis chronométrer chaque décision avant de corriger (coup répété sans fin, ou une seule décision très lente :

@@ -48,4 +48,4 @@ GitHub joue **tout** ; main n'est poussé que si la CI est verte sur ce commit e
 - Mesures du 2026-12-18 : `scripts/verifier.sh table` en une fois, à chaud, 6 min 45, 43 robots, 897 + 7 + 88 + 16 contrôles verts ; `tout` à froid avant les changements 31 min (tests 1083 s à cause de la charge de la machine, pas de la porte) et un `verif_reactif` (limite 500 ms, 565 ms) puis un `verif_multi` ont échoué sous cette charge : verts à la reprise. À froid et sur machine calme, compter ≈ 9 min comme le 2026-11-24.
 - Testé : erreur injectée (fichier de mémoire orphelin) : code 1. Limite : dans le robot, les coups sont injectés (`T.act`), pas cliqués sur les cartes.
 - État noté à la fin (`scripts/porte_etat.mjs`, `.claude/state/porte.json`) : les hooks de push et de fin de session s'en servent ([harness.md](harness.md)).
-- Règle d'équipe : le chef ne fusionne une branche `agent/*` qu'après `verifier.sh tout` vert sur la branche fusionnée.
+- Règle d'équipe : les agents ne modifient rien ; la session principale lance la porte ([equipe.md](equipe.md)).
