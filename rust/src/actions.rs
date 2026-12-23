@@ -1762,6 +1762,9 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
                     g.it_mut(it).chosen.insert(ou);
                 }
             }
+            if let Some(u) = as_uid(&rc.g("mover")) {
+                g.it_mut(it).chosen.insert(u);
+            }
             rc.set("_oids", oids);
             reps.push(Value::Map(rc));
         }
@@ -1796,6 +1799,10 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
             d.get_mut("t2").unwrap().list_mut().push(Value::Tuple(vec![u.into(), oid.into()]));
             g.it_mut(it).chosen.insert(u);
         }
+    }
+    if let Some(u) = as_uid(&ch.g("mover")) {
+        // « move a friendly unit » (Shuriken Flip) : une cible aussi (355.10, 383.4.b)
+        g.it_mut(it).chosen.insert(u);
     }
     if !ch.g("item").is_none() {
         g.it_mut(it).data.set("target_item", ch.g("item"));
