@@ -1,3 +1,13 @@
+# Missions de l'équipe
+
+## En cours
+Aucune. Ajouter ici chaque mission décidée par l'utilisateur : livrable, hors périmètre, critère de fin.
+
+---
+
+# Archive (2026-10-07 au 2026-12-23)
+Texte d'époque, écrit pour l'ancien moteur Python et l'équipe tmux, partiellement mis à jour depuis : ne pas s'y fier pour les chemins et commandes.
+
 # Missions de l'équipe (décidées par l'utilisateur, 7 octobre 2026)
 
 Le chef envoie chaque mission à l'agent concerné avec `scripts/equipe.sh send <agent> - <<'EOF' ... EOF`, en

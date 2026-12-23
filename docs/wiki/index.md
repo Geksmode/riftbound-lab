@@ -9,13 +9,13 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | trouver un fichier, lancer tests ou build | [pages/depot.md](pages/depot.md) |
 | comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
-| modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), `riftbound/engine/cardsets/GUIDE.md`, [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
+| modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
 | analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md) |
 | comparer ou regrouper des résultats, garder un réglage de l'IA | [pages/resultats.md](pages/resultats.md), [test séquentiel](../memoire/ia-sprt.md), [réalisme](../memoire/ia-realisme.md) |
 | lancer une simulation ou un retex | [méthode retex](../memoire/retex-method.md), [manager](../memoire/riftbound-manager.md) |
 | toucher la table, le menu, l'éditeur de deck | [table](../memoire/riftbound-training-table.md), [éditeur](../memoire/riftbound-deckbuilder.md), [design](pages/design.md), [publication](pages/publication.md), [tutoriel](pages/tutoriel.md), [version anglaise](pages/anglais.md) |
-| coordonner des agents | [pages/equipe.md](pages/equipe.md), `docs/MISSIONS.md`, `.claude/chef.md` |
+| coordonner des agents | [pages/equipe.md](pages/equipe.md), `docs/MISSIONS.md` |
 | comprendre un hook qui bloque, contrat de tâche, worktrees | [pages/harness.md](pages/harness.md) |
 | connaître le jeu, les règles, la méta | `docs/vault/Riftbound - Accueil.md` (index du vault), `riftbound/rules/` |
 | reprendre le compte, la routine, les artefacts | `docs/REPRISE.md` (§2 artefacts, §3 publication, §4 routine) |
@@ -24,7 +24,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
-- [Équipe d'agents](pages/equipe.md) : chef, agents tmux, intégration
+- [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, fin de session, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges

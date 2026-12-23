@@ -578,3 +578,6 @@ Un changement du mulligan de l'IA ne rend plus les parties impossibles à rejoue
 
 ## [2026-12-23] resultat | Gain total du swarm IA au niveau 8
 58,2 % ± 1,5 contre le niveau 8 d'avant (400 paires à taille fixe, graines neuves 84000000, decks `meta`, plans de la table). Voir `pages/swarm-ia-2026-12-22.md`. (Claude, session cloud)
+
+## [2026-12-23] decision | Équipe de dev en sous-agents
+La session principale code ; `cartes`, `ia`, `simulation`, `design`, `retex` cherchent, mesurent et relisent sans modifier. Rôles réécrits pour le moteur Rust, lanceur tmux et rôle du chef supprimés, missions d'octobre archivées. Voir `pages/equipe.md`. (Claude)
