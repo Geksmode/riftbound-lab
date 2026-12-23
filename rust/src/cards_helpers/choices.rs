@@ -257,6 +257,9 @@ pub fn remake_choices(g: &mut Game, it: ItemId, pid: usize) -> Res<()> {
             let u = t.list()[0].int() as u32;
             g.it_mut(it).chosen.insert(u);
         }
+        if let Some(u) = as_uid(&ch.g("mover")) {
+            g.it_mut(it).chosen.insert(u);
+        }
     }
     if !g.it(it).data.g("t2").is_none() {
         // Repeat imprimé : les cibles de la répétition
@@ -297,6 +300,9 @@ pub fn remake_choices(g: &mut Game, it: ItemId, pid: usize) -> Res<()> {
     for rc in g.it(it).data.g("reps").list().to_vec() {
         for k in rc.map().g("_oids").map_or_empty().keys() {
             let u: u32 = k.parse().unwrap();
+            g.it_mut(it).chosen.insert(u);
+        }
+        if let Some(u) = as_uid(&rc.map().g("mover")) {
             g.it_mut(it).chosen.insert(u);
         }
     }

@@ -596,3 +596,12 @@ Signalé sur la table (Bedeviling Stranger) ; corrigé aussi pour Elnuk Herd, He
 
 ## [2026-12-23] decision | Audit de l'outil, lot 1 : failles, cartes, coach, Bilan
 Demandé par l'utilisateur après un audit à 5 agents. Tests `rust/tests/ici.rs`, `cibles_texte.rs`, `coach.rs` et cas piégés dans `verif_donnees.mjs` ; 1 partie de référence refigée (9011, Vi, Peacekeeper). Conseil plus lent : moyenne provisoire affichée (`verif_entrain.mjs`). `scripts/verifier.sh` et `build.sh` tournent sous macOS (bash 3.2, sans `timeout` ni `stat -c`). Détail : `pages/etat.md`. (Claude)
+
+## [2026-12-24] resultat | Akali lovestorm contre la méta
+Nuit demandée par l'utilisateur. Démontré au niveau 8 : Ruined Monastery au lieu de Targon's Peak, plan Decree of Focus contre Rengar et Kai'Sa. Changements de cartes non démontrés. Outil `banc_deck` ajouté ; relecture de `retex`. Voir `pages/nuit-2026-12-24.md`. (Claude)
+
+## [2026-12-25] ingest | Musique d'ambiance pendant la partie
+Boucle de 80 s calculée dans la page (aucun fichier), case et volume au menu « ♪ », robot `verif_son.mjs` complété. Écoutée et validée par l'utilisateur. Détail : `docs/memoire/riftbound-training-table.md`.
+
+## [2026-12-27] decision | Shuriken Flip choisit l'unité qu'il déplace
+Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplacée est une cible (355.10, 383.4.b) ; seule la cible des dégâts était comptée comme choisie. Vaut aussi pour la légende Irelia, Blade Dancer, avec Flow et Repeat. Test `rust/tests/flip_choisit.rs` ; aucune partie de référence changée. (Claude)
