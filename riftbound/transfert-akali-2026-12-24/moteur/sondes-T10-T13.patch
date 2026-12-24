@@ -1,0 +1,1112 @@
+diff --color -ruN -x target -x b -x b rust/src/ai/recherche.rs rust/src/ai/recherche.rs
+--- a/rust/src/ai/recherche.rs	2026-12-24 09:23:08
++++ a/rust/src/ai/recherche.rs	2026-12-24 10:53:38
+@@ -619,6 +619,7 @@
+         // seconde unité sur un battlefield déjà tenu ne rapporte rien à l'évaluation.
+         let w_renfort = self.cfg.num("renfort", 0.0);
+         let w_menace = self.cfg.num("h_menace", 0.0); // `vod::menace`
++        let w_nu = self.cfg.num("h_nu", 0.0);
+         let h_mix = self.cfg.num("h_mix", 0.0);
+         let men_mix = self.cfg.truthy("h_men_mix", false);
+         let w_cle = self.cfg.num("h_cle", 0.0); // `vod::cles_exposees`
+@@ -646,6 +647,12 @@
+             if *a == end && w_cle != 0.0 {
+                 bonus -= w_cle * crate::vod::cles_exposees(&mut c, me, s.cfg.truthy("cle2", false))? as f64;
+             }
++            if *a == end && w_nu != 0.0 {
++                // cfg `h_nu` = x (essai T-10) : x points de moins par Equipment à moi que ma suite laisse non attaché en fin de tour.
++                // La valeur apprise compte tout objet non-unité pareil (`valeur::joueur`, critère 18), attaché ou non.
++                let nus = st.gear(Some(me)).into_iter().filter(|&x| st.spec(x).tags.contains("Equipment") && st.o(x).attached_to.is_none()).count();
++                bonus -= w_nu * nus as f64;
++            }
+             if *a == end && w_humain != 0.0 {
+                 bonus += w_humain * humain::score(&mut c, me, pts0, adv0)?;
+             }
+@@ -691,10 +698,14 @@
+             let mut kids: Vec<(f64, usize, usize, Value, f64, usize)> = vec![];
+             for (ni, nd) in beam.iter_mut().enumerate() {
+                 let mut acts = nd.options.clone();
++                acts.retain(|a| crate::probe::permis(&nd.states[0], lvl, a));
+                 if m_rep > 0.0 && !(note_tous && lvl == 0) {
+                     acts = replique::sans_jumeaux(&nd.states[0], &acts);
+                 }
+                 if lvl > 0 {
++                    if acts.len() > self.max_cands {
++                        crate::probe::trace(|t| t.tronque += 1);
++                    }
+                     acts.truncate(self.max_cands);
+                 }
+                 for a in acts {
+@@ -723,8 +734,29 @@
+                 }
+             }
+             kids.sort_by(|x, y| (-x.0).partial_cmp(&-y.0).unwrap_or(std::cmp::Ordering::Equal).then(x.1.cmp(&y.1)));
++            crate::probe::trace(|t| {
++                for (r, k) in kids.iter().enumerate() {
++                    t.kids.push((lvl, r, r < wid, k.0, k.4, done[k.5].1.clone()));
++                }
++            });
+             let mut nbeam = vec![];
+-            for (_, _, ni, a, pri, di) in kids.into_iter().take(wid) {
++            let mut large = wid;
++            // cfg `turn_emp` (essai T-02) : au premier coup, l'Empower d'une de mes unités le mieux noté est prolongé même hors faisceau
++            if lvl == 0 && kids.len() > wid && self.cfg.truthy("turn_emp", false) {
++                let emp = |a: &Value| {
++                    let l = a.list();
++                    matches!(&l[..], [k, Value::Int(u), i, ..] if k.str() == "act" && i.int() == 0
++                        && g.obj(*u as u32).is_some_and(|o| is_unit_spec(g, o) && !g.o(o).empowered && g.spec(o).text.contains("[Empower]")))
++                };
++                if !kids[..wid].iter().any(|k| emp(&k.3)) {
++                    if let Some(i) = kids.iter().position(|k| emp(&k.3)) {
++                        let k = kids.remove(i);
++                        kids.insert(wid, k);
++                        large = wid + 1;
++                    }
++                }
++            }
++            for (_, _, ni, a, pri, di) in kids.into_iter().take(large) {
+                 let nd = &beam[ni];
+                 let mut nxt = vec![];
+                 let mut ctr = vec![];
+@@ -844,6 +876,7 @@
+                     x.2 = false;
+                 }
+                 for (i, v) in notes {
++                    crate::probe::trace(|t| t.fin.push((done[i].1.clone(), done[i].0, v)));
+                     done[i].0 = v;
+                     done[i].2 = true;
+                 }
+diff --color -ruN -x target -x b -x b rust/src/ai/replique.rs rust/src/ai/replique.rs
+--- a/rust/src/ai/replique.rs	2026-12-23 16:55:04
++++ a/rust/src/ai/replique.rs	2026-12-24 11:17:46
+@@ -116,7 +116,11 @@
+             if c.winner.is_none() {
+                 self.finir(&mut c);
+             }
+-            let v = evaluate_res(&mut c, pid, self.ev)?;
++            let mut v = evaluate_res(&mut c, pid, self.ev)?;
++            let nu = self.pol.cfg.num("h_nu", 0.0); // essai T-10 : Equipment à moi laissé non attaché
++            if nu != 0.0 && c.winner.is_none() {
++                v -= nu * c.gear(Some(pid)).into_iter().filter(|&x| c.spec(x).tags.contains("Equipment") && c.o(x).attached_to.is_none()).count() as f64;
++            }
+             if v > best.0 + 1e-6 {
+                 best = (v, a.clone());
+             }
+diff --color -ruN -x target -x b -x b rust/src/bin/sonde_empower.rs rust/src/bin/sonde_empower.rs
+--- a/rust/src/bin/sonde_empower.rs	1970-01-01 01:00:00
++++ a/rust/src/bin/sonde_empower.rs	2026-12-24 10:53:38
+@@ -0,0 +1,429 @@
++//! T-02 (copie de travail seulement) : Empower d'Akali, occasions, notes des suites, fins de partie.
++//!   script <b1.json> <dossier> <i0> <i1> <procs> [version]
++//!   notes  <b1.json> <dossier> <positions.txt> <procs> <versionA;versionB...> <repet>
++//!   fins   <b1.json> <dossier> <positions.txt> <procs> <monde0> <mondes> <version du tour> <version de la suite>
++use riftbound::ai::{counters, determinize, set_counters, SearchAgent};
++use riftbound::game::{Agent, Counters, Decision, Game, Res, O};
++use riftbound::outils::exp_search::{agents, Setup};
++use riftbound::outils::pool;
++use riftbound::plans::NoPlan;
++use riftbound::probe;
++use riftbound::pyrandom::PyRandom;
++use riftbound::replay::describe;
++use riftbound::train::{deck_arg, default_decks, tload, TDeck};
++use riftbound::value::{Loc, Map, Value};
++use std::collections::VecDeque;
++use std::fmt::Write as _;
++use std::sync::{Arc, Mutex};
++
++const ADV: [&str; 8] = ["Vex", "Evelynn", "Nasus", "Kai'Sa", "Lillia", "Rengar", "Diana", "Irelia"];
++const S0: i64 = 371000000;
++const CLES: [&str; 6] = ["Kai'Sa, Survivor", "Jhin, Murderous Artist", "Akali, Deadly Weapon", "Vilemaw", "Blitzcrank, Impassive", "Ferrous Forerunner"];
++const GA: &str = "Guardian Angel";
++
++#[derive(Clone)]
++struct Rec {
++    a: Box<dyn Agent>,
++    log: Arc<Mutex<Vec<String>>>,
++    tours: Arc<Mutex<Vec<String>>>,
++    moi: usize,
++}
++
++fn dw(g: &Game) -> Option<O> {
++    g.units(Some(0), None).into_iter().find(|&u| g.cname(u) == "Akali, Deadly Weapon")
++}
++fn est_emp(g: &Game, a: &Value) -> u8 {
++    // 1 : Empower de la championne ; 2 : Empower de la légende ; 3 : Retreat ; 0 : autre
++    let l = a.list();
++    if l[0].str() != "act" {
++        return 0;
++    }
++    match &l[1] {
++        Value::Int(u) => (g.obj(*u as u32).is_some_and(|o| g.cname(o) == "Akali, Deadly Weapon") && l[2].int() == 0) as u8,
++        _ => if l[2].int() == 0 { 2 } else { 3 },
++    }
++}
++
++/// 1 : poser GA ; 2 : équiper GA (uid de la cible) ; 0 : autre
++fn est_ga(g: &Game, a: &Value) -> (u8, u32) {
++    let l = a.list();
++    let u = match l.get(1) { Some(Value::Int(u)) => *u as u32, _ => return (0, 0) };
++    if !g.obj(u).is_some_and(|o| g.cname(o) == GA) && !g.p[0].hand.iter().any(|&c| g.o(c).uid == u && g.cname(c) == GA) {
++        return (0, 0);
++    }
++    match l[0].str() {
++        "play" => (1, 0),
++        "act" => {
++            let t = l.iter().find_map(|x| if let Value::Map(m) = x { m.get("tg").map(|t| t.list()[0].int() as u32) } else { None });
++            (2, t.unwrap_or(0))
++        }
++        _ => (0, 0),
++    }
++}
++/// unités clés de la règle c)
++fn cles(g: &Game) -> Vec<u32> {
++    g.units(Some(0), None).into_iter().filter(|&u| CLES.contains(&g.cname(u)) && (matches!(g.o(u).loc, Some(Loc::Bf(_))) || !g.o(u).exh && !g.o(u).stunned))
++        .map(|u| g.o(u).uid).collect()
++}
++/// occasion de la règle : 0 non, 1 GA en main, 2 GA en jeu non attachée
++fn occasion(g: &Game, o: &[Value]) -> u8 {
++    let k = cles(g);
++    if k.is_empty() { return 0; }
++    if o.iter().any(|a| { let (x, t) = est_ga(g, a); x == 2 && k.contains(&t) && !attachee(g, a) }) { return 2; }
++    let prets = g.p[0].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
++    let calm = g.p[0].runes.iter().any(|&r| g.r(r).domain == "Calm");
++    if prets >= 2 && calm && o.iter().any(|a| est_ga(g, a).0 == 1) { 1 } else { 0 }
++}
++fn attachee(g: &Game, a: &Value) -> bool {
++    match &a.list()[1] { Value::Int(u) => g.obj(*u as u32).is_some_and(|o| g.o(o).attached_to.is_some()), _ => false }
++}
++fn etat(g: &mut Game, d: &Decision, n: usize) -> String {
++    let o = d.options.as_ref().unwrap();
++    let c = o.iter().any(|a| est_emp(g, a) == 1);
++    let l = o.iter().any(|a| est_emp(g, a) == 2);
++    let (mut lieu, mut prete, mut emp) = ("-".to_string(), 0, 0);
++    if let Some(u) = dw(g) {
++        lieu = match g.o(u).loc { Some(Loc::Bf(b)) => format!("bf{b}"), _ => "base".into() };
++        prete = (!g.o(u).exh && !g.o(u).stunned) as u8;
++        emp = g.o(u).empowered as u8;
++    }
++    let mut en = vec![];
++    for b in 0..g.bfs.len() {
++        for u in g.units(Some(1), Some(Loc::Bf(b))) {
++            let r = g.might(u).unwrap_or(0) - g.o(u).damage as i64;
++            en.push(format!("{b}:{r}:{}", g.cname(u).replace([',', ';', '|'], "")));
++        }
++    }
++    let leg = g.p[0].legend;
++    let pr = g.units(Some(0), Some(Loc::Base)).into_iter().filter(|&u| !g.o(u).exh && !g.o(u).stunned).count();
++    let runes = g.p[0].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
++    let oc = occasion(g, d.options.as_ref().unwrap());
++    let mg = g.p[0].hand.iter().filter(|&&c| g.cname(c) == GA).count();
++    let jg: Vec<String> = g.gear(Some(0)).into_iter().filter(|&x| g.cname(x) == GA).map(|x| if g.o(x).attached_to.is_some() { "a".into() } else { "n".to_string() }).collect();
++    let kb = g.units(Some(0), None).into_iter().filter(|&u| CLES.contains(&g.cname(u)) && matches!(g.o(u).loc, Some(Loc::Bf(_)))).count();
++    format!(
++        "{n}|{}|{}-{}|{runes}|{}|{lieu}|{prete}|{emp}|{}|{}|{}|{}|{pr}|{}",
++        g.turn_no, g.p[0].points, g.p[1].points, g.p[0].hand.len(), c as u8, g.o(leg).empowered as u8, !g.o(leg).exh as u8, l as u8, en.join(";")
++    ) + &format!("|{oc}|{mg}|{}|{kb}", jg.concat())
++}
++
++impl Agent for Rec {
++    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
++        let r = self.a.choose(g, pid, kind, options, ctx)?;
++        if g.logging {
++            self.log.lock().unwrap().push(format!("C{r}"));
++        }
++        Ok(r)
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        let m = self.a.mulligan(g, pid)?;
++        let ix: Vec<String> = m.iter().map(|x| g.p[pid].hand.iter().position(|y| y == x).unwrap().to_string()).collect();
++        self.log.lock().unwrap().push(format!("M{}", ix.join(",")));
++        Ok(m)
++    }
++    fn start(&mut self, g: &mut Game) {
++        self.a.start(g)
++    }
++    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
++        let n = self.log.lock().unwrap().len();
++        let mut e = None;
++        if self.moi == 0 && d.kind == "main" {
++            let t = g.turn_no.to_string();
++            let nouveau = self.tours.lock().unwrap().iter().rev().find(|x| x.starts_with("T|")).is_none_or(|x| x.split('|').nth(2) != Some(&t[..]));
++            if nouveau {
++                e = Some(format!("T|{}", etat(g, d, n)));
++            }
++        }
++        if let Some(e) = e {
++            self.tours.lock().unwrap().push(e);
++        }
++        let a = self.a.decide(g, d)?;
++        if self.moi == 0 {
++            let k = est_emp(g, &a);
++            let (q, t) = est_ga(g, &a);
++            if q > 0 {
++                let nom = g.obj(t).filter(|_| q == 2).map(|o| (g.cname(o).to_string(), matches!(g.o(o).loc, Some(Loc::Bf(_))), g.o(o).exh));
++                self.tours.lock().unwrap().push(format!("Q|{n}|{}|{q}|{}|{nom:?}", g.turn_no, d.kind));
++            }
++            if k > 0 {
++                self.tours.lock().unwrap().push(format!("A|{n}|{}|{k}", g.turn_no));
++            }
++        }
++        let i = d.options.as_ref().unwrap().iter().position(|x| *x == a).expect("coup hors liste");
++        self.log.lock().unwrap().push(format!("D{i}"));
++        Ok(a)
++    }
++    fn every_choice(&self) -> bool {
++        self.a.every_choice()
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        self.a.wide_choice(c)
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++/// Rejoue un script.
++#[derive(Clone)]
++struct Rejeu {
++    s: Arc<Mutex<VecDeque<String>>>,
++    large: bool,
++}
++impl Rejeu {
++    fn pop(&self, c: char) -> String {
++        let x = self.s.lock().unwrap().pop_front().expect("script fini");
++        assert!(x.starts_with(c), "script : {x} au lieu de {c}");
++        x[1..].to_string()
++    }
++}
++impl Agent for Rejeu {
++    fn choose(&mut self, _g: &mut Game, _p: usize, _k: &str, _o: &[Value], _c: &Map) -> Res<usize> {
++        Ok(self.pop('C').parse().unwrap())
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        Ok(self.pop('M').split(',').filter(|x| !x.is_empty()).map(|x| g.p[pid].hand[x.parse::<usize>().unwrap()]).collect())
++    }
++    fn decide(&mut self, _g: &mut Game, d: &Decision) -> Res<Value> {
++        Ok(d.options.as_ref().unwrap()[self.pop('D').parse::<usize>().unwrap()].clone())
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        self.large && c == "Star-Crossed"
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++fn partie(i: i64, deck: &TDeck, advs: &[TDeck]) -> (i64, Setup) {
++    let (n, o) = (i / 8, (i % 8) as usize);
++    let graine = S0 + i;
++    let mut r = PyRandom::new(graine as i128 * 104729);
++    let tire = |x: &TDeck, r: &mut PyRandom| {
++        let mut b = x.battlefields.clone();
++        b.sort();
++        x.with_bf(r.choice(&b))
++    };
++    let decks = [tire(deck, &mut r), tire(&advs[o], &mut r)];
++    (graine, Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: (n % 2) as usize })
++}
++
++/// Partie rejouée jusqu'à la décision numéro `n` du script.
++fn position(dossier: &str, i: i64, n: usize, deck: &TDeck, advs: &[TDeck]) -> (Game, Decision, Setup, i64) {
++    let (graine, s) = partie(i, deck, advs);
++    let t = std::fs::read_to_string(format!("{dossier}/{i}.script")).expect("script");
++    let q: VecDeque<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let total = q.len();
++    let q = Arc::new(Mutex::new(q));
++    let ag: Vec<Box<dyn Agent>> = (0..2).map(|_| Box::new(Rejeu { s: q.clone(), large: true }) as Box<dyn Agent>).collect();
++    let listes = [s.decks[0].list(), s.decks[1].list()];
++    let mut g = Game::new(&listes, ag, Some(s.first), graine as i128, true, riftbound::spec::VICTORY as i64, Arc::new(Counters::default()));
++    loop {
++        let d = g.advance(false).expect("partie finie avant la position");
++        if total - q.lock().unwrap().len() == n {
++            return (g, d, s, graine);
++        }
++        let mut a = g.agents[d.player].clone_box();
++        let x = a.decide(&mut g, &d).unwrap();
++        g.apply(&x);
++    }
++}
++
++fn dit(g: &mut Game, s: &[Value]) -> String {
++    let v: Vec<String> = s.iter().map(|a| describe(g, a, 0, None)).collect();
++    v.join(" > ")
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    let j = riftbound::json::parse(&std::fs::read_to_string(&a[1]).unwrap()).unwrap();
++    let deck = deck_arg(&j.arr()[0], riftbound::train::g2).unwrap();
++    let dd = default_decks();
++    let advs: Vec<TDeck> = ADV.iter().map(|v| tload(&dd[dd.keys().find(|l| l.starts_with(v)).unwrap()])).collect();
++    let dos = a[2].clone();
++    eprintln!("moteur {}", riftbound::outils::version::engine_md5());
++    if a[0] == "script" {
++        let (i0, i1, pr): (i64, i64, usize) = (a[3].parse().unwrap(), a[4].parse().unwrap(), a[5].parse().unwrap());
++        let ver = a.get(6).cloned().unwrap_or("niv8@plan=leg1".into());
++        let t: Vec<i64> = (i0..i1).filter(|i| !std::path::Path::new(&format!("{dos}/{i}.tours")).exists()).collect();
++        pool::imap(pr, &t, |&i| {
++            let (graine, s) = partie(i, &deck, &advs);
++            let (log, tours) = (Arc::new(Mutex::new(vec![])), Arc::new(Mutex::new(vec![])));
++            let listes = [s.decks[0].list(), s.decks[1].list()];
++            let ag: Vec<Box<dyn Agent>> = agents(graine, &s, &ver, &ver).into_iter().enumerate()
++                .map(|(m, x)| Box::new(Rec { a: Box::new(x), log: log.clone(), tours: tours.clone(), moi: m }) as Box<dyn Agent>).collect();
++            let g = riftbound::agents::play_game(&listes, ag, graine as i128, Some(s.first), true, usize::MAX);
++            std::fs::write(format!("{dos}/{i}.txt"), g.lines.join("\n")).unwrap();
++            std::fs::write(format!("{dos}/{i}.script"), log.lock().unwrap().join(" ")).unwrap();
++            let mut t = tours.lock().unwrap().join("\n");
++            write!(t, "\nW|{}|{}", g.winner.unwrap_or(-1), g.turn_no).unwrap();
++            for (z, l) in [("main", &g.p[0].hand), ("deck", &g.p[0].deck), ("defausse", &g.p[0].trash)] {
++                for _ in l.iter().filter(|&&c| g.cname(c) == GA) { write!(t, "\nZ|{z}").unwrap(); }
++            }
++            for x in g.gear(Some(0)) { if g.cname(x) == GA { write!(t, "\nZ|{}", if g.o(x).attached_to.is_some() { "attachee" } else { "en jeu non attachee" }).unwrap(); } }
++            std::fs::write(format!("{dos}/{i}.tours"), t).unwrap();
++        }, |_, _| true);
++        return;
++    }
++    let pos: Vec<(i64, usize)> = std::fs::read_to_string(&a[3]).unwrap().lines().filter(|l| !l.is_empty())
++        .map(|l| { let mut x = l.split_whitespace(); (x.next().unwrap().parse().unwrap(), x.next().unwrap().parse().unwrap()) }).collect();
++    let pr: usize = a[4].parse().unwrap();
++    if a[0] == "notes" {
++        // pour chaque position, version et répétition : note de la suite choisie, meilleure suite commençant par chaque Empower
++        let vers: Vec<String> = a[5].split(';').map(|x| x.to_string()).collect();
++        let rep: i64 = a[6].parse().unwrap();
++        let mut t = vec![];
++        for &(i, n) in &pos { for v in &vers { for r in 0..rep { t.push((i, n, v.clone(), r)); } } }
++        pool::imap(pr, &t, |(i, n, v, r)| {
++            let (mut g, d, s, graine) = position(&dos, *i, *n, &deck, &advs);
++            let opts = d.options.clone().unwrap();
++            let mut ag = agents(graine + 7_000_000 * (r + 1), &s, v, v).remove(0);
++            let h = std::time::Instant::now();
++            let worlds: Vec<i128> = (0..ag.samples).map(|_| ag.rng.getrandbits(30) as i128).collect();
++            let n0 = counters(&g);
++            let mut out = String::new();
++            let une = |g: &mut Game, ag: &mut SearchAgent, nom: &str, o: &[Value]| -> String {
++                let mut out = String::new();
++                probe::TRACE.with(|t| *t.borrow_mut() = Some(Default::default()));
++                let (q, x, _) = ag.turn_search(g, 0, o, &worlds).unwrap();
++                set_counters(g, n0);
++                let tr = probe::TRACE.with(|t| t.borrow_mut().take()).unwrap();
++                writeln!(out, "R|{i}|{n}|{v}|{r}|{nom}|{x:.2}|{}|{}", tr.tronque, dit(g, &q)).unwrap();
++                if nom == "tout" {
++                    for k in [1u8, 2] {
++                        // premier niveau : rang et note de l'Empower seul ; puis meilleure suite qui le contient, à chaque profondeur
++                        for lvl in 0..5 {
++                            let m: Vec<_> = tr.kids.iter().filter(|x| x.0 == lvl).collect();
++                            if let Some(b) = m.iter().filter(|x| x.5.iter().any(|a| est_emp(g, a) == k)).min_by_key(|x| x.1) {
++                                writeln!(out, "K|{i}|{n}|{v}|{r}|emp{k}|prof{lvl}|rang{}/{}|garde{}|{:.2}|pri{:.2}|premier {:.2}|dernier garde {:.2}|{}", b.1, m.len(), b.2 as u8, b.3, b.4, m[0].3,
++                                    m.iter().filter(|x| x.2).last().map_or(0.0, |x| x.3), dit(g, &b.5)).unwrap();
++                            }
++                        }
++                        if let Some(b) = tr.fin.iter().filter(|x| x.0.iter().any(|a| est_emp(g, a) == k)).max_by(|x, y| x.2.total_cmp(&y.2)) {
++                            writeln!(out, "F|{i}|{n}|{v}|{r}|emp{k}|finaliste|{:.2}|{:.2}|{}", b.1, b.2, dit(g, &b.0)).unwrap();
++                        }
++                    }
++                }
++                out
++            };
++            out += &une(&mut g, &mut ag, "tout", &opts);
++            writeln!(out, "H|{i}|{n}|{v}|{r}|{:.3}", h.elapsed().as_secs_f64()).unwrap();
++            if std::env::var("COURT").is_ok() { return out; }
++            for k in [1u8, 2] {
++                let e: Vec<Value> = opts.iter().filter(|a| est_emp(&g, a) == k).cloned().collect();
++                if !e.is_empty() {
++                    out += &une(&mut g, &mut ag, if k == 1 { "emp1" } else { "emp2" }, &e);
++                    let p = ag.prior_of(&mut g, 0, &e[0]).unwrap();
++                    writeln!(out, "P|{i}|{n}|{v}|{r}|emp{k}|{p:.2}").unwrap();
++                }
++            }
++            out
++        }, |_, o| { print!("{o}"); true });
++        return;
++    }
++    // ga : mêmes mondes pour chaque branche
++    let (m0, nm): (i64, i64) = (a[5].parse().unwrap(), a[6].parse().unwrap());
++    let (vt, vf) = (a[7].clone(), a[8].clone());
++    let mut t = vec![];
++    for &(i, n) in &pos { for b in ["libre", "ga", "ia", "nu"] { if std::env::var("BR").map_or(b != "nu", |x| x.split(',').any(|y| y == b)) { t.push((i, n, b)); } } }
++    pool::imap(pr, &t, |&(i, n, nom)| {
++        let (g0, d, s, graine) = position(&dos, i, n, &deck, &advs);
++        let mut g0 = g0;
++        let opts = d.options.clone().unwrap();
++        let t0 = g0.turn_no;
++        let n0 = counters(&g0);
++        let mut out = String::new();
++        let k = cles(&g0);
++        let pose = occasion(&g0, &opts) == 1;
++        let (seq, note) = if nom == "ia" {
++            let v = coups_du_tour(&dos, i, n, &deck, &advs);
++            if !v.iter().any(|a| est_ga(&g0, a).0 > 0 ) && !ga_dans_tour(&dos, i, t0) { return out; }
++            (v, f64::NAN)
++        } else {
++            let libre = nom == "libre";
++            let nu = nom == "nu";
++            let vt = if nu { format!("{vt},h_nu={}", std::env::var("NU").unwrap()) } else { vt.clone() };
++            let k2 = k.clone();
++            let filtre: probe::Filtre = Box::new(move |g, lvl, a| {
++                let (q, t) = est_ga(g, a);
++                if nu { true } else if libre { q == 0 }
++                else if pose && lvl == 0 { q == 1 }
++                else if lvl == pose as usize { q == 2 && k2.contains(&t) && !attachee(g, a) }
++                else { true }
++            });
++            let mut ch = agents(graine + 9_000_000, &s, &vt, &vt).remove(0);
++            if !libre && !nu && !opts.iter().any(|a| filtre(&g0, 0, a)) { return out; }
++            if !libre && !nu {
++                let mut c = (*ch.cfg).clone();
++                c.set("turn_d", riftbound::ai::CfgV::Num(6.0 + pose as i64 as f64));
++                ch.cfg = Arc::new(c);
++            }
++            let mondes: Vec<i128> = (0..ch.samples).map(|_| ch.rng.getrandbits(30) as i128).collect();
++            probe::FILTRE.with(|f| *f.borrow_mut() = Some(filtre));
++            let r = ch.turn_search(&g0, 0, &opts, &mondes);
++            probe::FILTRE.with(|f| *f.borrow_mut() = None);
++            set_counters(&g0, n0);
++            let (q, x, _) = r.unwrap();
++            (q, x)
++        };
++        let txt = dit(&mut g0, &seq);
++        for w in m0..m0 + nm {
++            let vj = "niv8@plan=leg1";
++            let mut ag = agents(graine + 9_000_000 + w * 1000, &s, vj, vj);
++            ag[0].tplan = Some(((t0, 0), seq[1..].to_vec()));
++            let mut c = g0.clone_game();
++            determinize(&mut c, 0, &mut PyRandom::new((graine + w * 7919) as i128));
++            c.rng = PyRandom::new((graine * 3 + w) as i128);
++            c.agents = riftbound::game::Agents(ag.into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect());
++            c.apply(&seq[0]);
++            let (mut fini, mut lieu, mut sauve) = (false, "-".to_string(), 0);
++            for _ in 0..4000 {
++                let Some(mut d) = c.advance(false) else { break };
++                if !fini && c.turn_no != t0 {
++                    fini = true;
++                    let eq = c.gear(Some(0)).into_iter().filter(|&x| c.cname(x) == GA).filter_map(|x| c.o(x).attached_to).filter_map(|u| c.obj(u)).next();
++                    if let Some(u) = eq { lieu = format!("{}:{}", if matches!(c.o(u).loc, Some(Loc::Bf(_))) { "bf" } else { "base" }, c.cname(u)); }
++                    c.agents = riftbound::game::Agents(match vf.strip_prefix("g:") {
++                        Some(m) => (0..2).map(|q| Box::new(riftbound::outils::valeur::Glouton::new((graine + w) as i128 * 2 + q, m, 0.0)) as Box<dyn Agent>).collect(),
++                        None => agents(graine + 11_000_000 + w, &s, &vf, &vf).into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect(),
++                    });
++                }
++                if !fini && nom == "libre" && d.player == 0 && d.kind == "main" {
++                    if let Some(o) = d.options.as_mut() { o.retain(|a| est_ga(&c, a).0 == 0); }
++                }
++                let ph = c.agents[d.player].clone_box();
++                let mut x = std::mem::replace(&mut c.agents[d.player], ph);
++                let r = x.decide(&mut c, &d).unwrap();
++                c.agents[d.player] = x;
++                c.apply(&r);
++            }
++            sauve += c.stats.get("death_rep_Guardian Angel");
++            writeln!(out, "E|{i}|{n}|{w}|{nom}|{}|{}|{note:.2}|{lieu}|{sauve}|{txt}", if c.winner == Some(0) { 1 } else { 0 }, c.turn_no).unwrap();
++            set_counters(&g0, n0);
++        }
++        out
++    }, |_, o| { print!("{o}"); true });
++}
++
++/// Coups « main » d'Akali joués par l'IA dans la partie, de la décision `n` à la fin de ce tour.
++fn coups_du_tour(dossier: &str, i: i64, n: usize, deck: &TDeck, advs: &[TDeck]) -> Vec<Value> {
++    let t = std::fs::read_to_string(format!("{dossier}/{i}.script")).unwrap();
++    let toks: Vec<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let mut out = vec![];
++    let mut m = n;
++    let mut t0 = None;
++    while m < toks.len() {
++        if toks[m].starts_with('D') {
++            let (g, d, ..) = position(dossier, i, m, deck, advs);
++            if *t0.get_or_insert(g.turn_no) != g.turn_no { break; }
++            if d.player == 0 && d.kind == "main" {
++                out.push(d.options.as_ref().unwrap()[toks[m][1..].parse::<usize>().unwrap()].clone());
++            }
++        }
++        m += 1;
++    }
++    out
++}
++fn ga_dans_tour(dossier: &str, i: i64, t0: i64) -> bool {
++    std::fs::read_to_string(format!("{dossier}/{i}.tours")).unwrap().lines().any(|l| { let p: Vec<&str> = l.split('|').collect(); p[0] == "Q" && p[2] == t0.to_string() })
++}
+diff --color -ruN -x target -x b -x b rust/src/bin/sonde_ls.rs rust/src/bin/sonde_ls.rs
+--- a/rust/src/bin/sonde_ls.rs	1970-01-01 01:00:00
++++ a/rust/src/bin/sonde_ls.rs	2026-12-24 15:16:39
+@@ -0,0 +1,545 @@
++//! T-02 (copie de travail seulement) : Empower d'Akali, occasions, notes des suites, fins de partie.
++//!   script <b1.json> <dossier> <i0> <i1> <procs> [version]
++//!   notes  <b1.json> <dossier> <positions.txt> <procs> <versionA;versionB...> <repet>
++//!   fins   <b1.json> <dossier> <positions.txt> <procs> <monde0> <mondes> <version du tour> <version de la suite>
++use riftbound::ai::{counters, determinize, set_counters, SearchAgent};
++use riftbound::game::{Agent, Counters, Decision, Game, Res, O};
++use riftbound::outils::exp_search::{agents, Setup};
++use riftbound::outils::pool;
++use riftbound::plans::NoPlan;
++use riftbound::probe;
++use riftbound::pyrandom::PyRandom;
++use riftbound::replay::describe;
++use riftbound::train::{deck_arg, default_decks, tload, TDeck};
++use riftbound::value::{Loc, Map, Value};
++use std::collections::VecDeque;
++use std::fmt::Write as _;
++use std::sync::{Arc, Mutex};
++
++const ADV: [&str; 8] = ["Vex", "Evelynn", "Nasus", "Kai'Sa", "Lillia", "Rengar", "Diana", "Irelia"];
++
++const CLES: [&str; 6] = ["Kai'Sa, Survivor", "Jhin, Murderous Artist", "Akali, Deadly Weapon", "Vilemaw", "Blitzcrank, Impassive", "Ferrous Forerunner"];
++const GA: &str = "Long Sword";
++
++#[derive(Clone)]
++struct Rec {
++    a: Box<dyn Agent>,
++    log: Arc<Mutex<Vec<String>>>,
++    tours: Arc<Mutex<Vec<String>>>,
++    moi: usize,
++}
++
++fn dw(g: &Game) -> Option<O> {
++    g.units(Some(0), None).into_iter().find(|&u| g.cname(u) == "Akali, Deadly Weapon")
++}
++fn est_emp(g: &Game, a: &Value) -> u8 {
++    // 1 : Empower de la championne ; 2 : Empower de la légende ; 3 : Retreat ; 0 : autre
++    let l = a.list();
++    if l[0].str() != "act" {
++        return 0;
++    }
++    match &l[1] {
++        Value::Int(u) => (g.obj(*u as u32).is_some_and(|o| g.cname(o) == "Akali, Deadly Weapon") && l[2].int() == 0) as u8,
++        _ => if l[2].int() == 0 { 2 } else { 3 },
++    }
++}
++
++/// 1 : poser GA ; 2 : équiper GA (uid de la cible) ; 0 : autre
++fn est_ga(g: &Game, a: &Value) -> (u8, u32) {
++    let l = a.list();
++    let u = match l.get(1) { Some(Value::Int(u)) => *u as u32, _ => return (0, 0) };
++    if !g.obj(u).is_some_and(|o| g.cname(o) == GA) && !g.p[0].hand.iter().any(|&c| g.o(c).uid == u && g.cname(c) == GA) {
++        return (0, 0);
++    }
++    match l[0].str() {
++        "play" => (1, 0),
++        "act" => {
++            let t = l.iter().find_map(|x| if let Value::Map(m) = x { m.get("tg").map(|t| t.list()[0].int() as u32) } else { None });
++            (2, t.unwrap_or(0))
++        }
++        _ => (0, 0),
++    }
++}
++/// unités clés de la règle c)
++fn cles(g: &Game) -> Vec<u32> {
++    g.units(Some(0), None).into_iter().filter(|&u| CLES.contains(&g.cname(u)) && (matches!(g.o(u).loc, Some(Loc::Bf(_))) || !g.o(u).exh && !g.o(u).stunned))
++        .map(|u| g.o(u).uid).collect()
++}
++/// occasion de la règle : 0 non, 1 GA en main, 2 GA en jeu non attachée
++fn occasion(g: &Game, o: &[Value]) -> u8 {
++    let k = cles(g);
++    if k.is_empty() { return 0; }
++    if o.iter().any(|a| { let (x, t) = est_ga(g, a); x == 2 && k.contains(&t) && !attachee(g, a) }) { return 2; }
++    let prets = g.p[0].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
++    let calm = g.p[0].runes.iter().any(|&r| g.r(r).domain == "Calm");
++    if prets >= 2 && calm && o.iter().any(|a| est_ga(g, a).0 == 1) { 1 } else { 0 }
++}
++fn attachee(g: &Game, a: &Value) -> bool {
++    match &a.list()[1] { Value::Int(u) => g.obj(*u as u32).is_some_and(|o| g.o(o).attached_to.is_some()), _ => false }
++}
++fn etat(g: &mut Game, d: &Decision, n: usize) -> String {
++    let o = d.options.as_ref().unwrap();
++    let c = o.iter().any(|a| est_emp(g, a) == 1);
++    let l = o.iter().any(|a| est_emp(g, a) == 2);
++    let (mut lieu, mut prete, mut emp) = ("-".to_string(), 0, 0);
++    if let Some(u) = dw(g) {
++        lieu = match g.o(u).loc { Some(Loc::Bf(b)) => format!("bf{b}"), _ => "base".into() };
++        prete = (!g.o(u).exh && !g.o(u).stunned) as u8;
++        emp = g.o(u).empowered as u8;
++    }
++    let mut en = vec![];
++    for b in 0..g.bfs.len() {
++        for u in g.units(Some(1), Some(Loc::Bf(b))) {
++            let r = g.might(u).unwrap_or(0) - g.o(u).damage as i64;
++            en.push(format!("{b}:{r}:{}", g.cname(u).replace([',', ';', '|'], "")));
++        }
++    }
++    let leg = g.p[0].legend;
++    let pr = g.units(Some(0), Some(Loc::Base)).into_iter().filter(|&u| !g.o(u).exh && !g.o(u).stunned).count();
++    let runes = g.p[0].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
++    let oc = occasion(g, d.options.as_ref().unwrap());
++    let mg = g.p[0].hand.iter().filter(|&&c| g.cname(c) == GA).count();
++    let jg: Vec<String> = g.gear(Some(0)).into_iter().filter(|&x| g.cname(x) == GA).map(|x| if g.o(x).attached_to.is_some() { "a".into() } else { "n".to_string() }).collect();
++    let kb = g.units(Some(0), None).into_iter().filter(|&u| CLES.contains(&g.cname(u)) && matches!(g.o(u).loc, Some(Loc::Bf(_)))).count();
++    format!(
++        "{n}|{}|{}-{}|{runes}|{}|{lieu}|{prete}|{emp}|{}|{}|{}|{}|{pr}|{}",
++        g.turn_no, g.p[0].points, g.p[1].points, g.p[0].hand.len(), c as u8, g.o(leg).empowered as u8, !g.o(leg).exh as u8, l as u8, en.join(";")
++    ) + &format!("|{oc}|{mg}|{}|{kb}", jg.concat())
++}
++
++impl Agent for Rec {
++    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
++        let r = self.a.choose(g, pid, kind, options, ctx)?;
++        if g.logging {
++            self.log.lock().unwrap().push(format!("C{r}"));
++        }
++        Ok(r)
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        let m = self.a.mulligan(g, pid)?;
++        let ix: Vec<String> = m.iter().map(|x| g.p[pid].hand.iter().position(|y| y == x).unwrap().to_string()).collect();
++        self.log.lock().unwrap().push(format!("M{}", ix.join(",")));
++        Ok(m)
++    }
++    fn start(&mut self, g: &mut Game) {
++        self.a.start(g)
++    }
++    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
++        let n = self.log.lock().unwrap().len();
++        let mut e = None;
++        if self.moi == 0 && d.kind == "main" {
++            let t = g.turn_no.to_string();
++            let nouveau = self.tours.lock().unwrap().iter().rev().find(|x| x.starts_with("T|")).is_none_or(|x| x.split('|').nth(2) != Some(&t[..]));
++            if nouveau {
++                e = Some(format!("T|{}", etat(g, d, n)));
++            }
++        }
++        if let Some(e) = e {
++            self.tours.lock().unwrap().push(e);
++        }
++        let a = self.a.decide(g, d)?;
++        if self.moi == 0 {
++            let k = est_emp(g, &a);
++            let (q, t) = est_ga(g, &a);
++            if q > 0 {
++                let nom = g.obj(t).filter(|_| q == 2).map(|o| (g.cname(o).to_string(), matches!(g.o(o).loc, Some(Loc::Bf(_))), g.o(o).exh));
++                self.tours.lock().unwrap().push(format!("Q|{n}|{}|{q}|{}|{nom:?}", g.turn_no, d.kind));
++            }
++            if k > 0 {
++                self.tours.lock().unwrap().push(format!("A|{n}|{}|{k}", g.turn_no));
++            }
++        }
++        let i = d.options.as_ref().unwrap().iter().position(|x| *x == a).expect("coup hors liste");
++        self.log.lock().unwrap().push(format!("D{i}"));
++        Ok(a)
++    }
++    fn every_choice(&self) -> bool {
++        self.a.every_choice()
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        self.a.wide_choice(c)
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++/// Rejoue un script.
++#[derive(Clone)]
++struct Rejeu {
++    s: Arc<Mutex<VecDeque<String>>>,
++    large: bool,
++}
++impl Rejeu {
++    fn pop(&self, c: char) -> String {
++        let x = self.s.lock().unwrap().pop_front().expect("script fini");
++        assert!(x.starts_with(c), "script : {x} au lieu de {c}");
++        x[1..].to_string()
++    }
++}
++impl Agent for Rejeu {
++    fn choose(&mut self, _g: &mut Game, _p: usize, _k: &str, _o: &[Value], _c: &Map) -> Res<usize> {
++        Ok(self.pop('C').parse().unwrap())
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        Ok(self.pop('M').split(',').filter(|x| !x.is_empty()).map(|x| g.p[pid].hand[x.parse::<usize>().unwrap()]).collect())
++    }
++    fn decide(&mut self, _g: &mut Game, d: &Decision) -> Res<Value> {
++        Ok(d.options.as_ref().unwrap()[self.pop('D').parse::<usize>().unwrap()].clone())
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        self.large && c == "Star-Crossed"
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++fn partie(i: i64, deck: &TDeck, advs: &[TDeck]) -> (i64, Setup) {
++    let (n, o) = (i / 8, (i % 8) as usize);
++    let graine = std::env::var("S0").expect("S0").parse::<i64>().unwrap() + i;
++    let mut r = PyRandom::new(graine as i128 * 104729);
++    let tire = |x: &TDeck, r: &mut PyRandom| {
++        let mut b = x.battlefields.clone();
++        b.sort();
++        x.with_bf(r.choice(&b))
++    };
++    let decks = [tire(deck, &mut r), tire(&advs[o], &mut r)];
++    (graine, Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: (n % 2) as usize })
++}
++
++/// Partie rejouée jusqu'à la décision numéro `n` du script.
++fn position(dossier: &str, i: i64, n: usize, deck: &TDeck, advs: &[TDeck]) -> (Game, Decision, Setup, i64) {
++    let (graine, s) = partie(i, deck, advs);
++    let t = std::fs::read_to_string(format!("{dossier}/{i}.script")).expect("script");
++    let q: VecDeque<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let total = q.len();
++    let q = Arc::new(Mutex::new(q));
++    let ag: Vec<Box<dyn Agent>> = (0..2).map(|_| Box::new(Rejeu { s: q.clone(), large: true }) as Box<dyn Agent>).collect();
++    let listes = [s.decks[0].list(), s.decks[1].list()];
++    let mut g = Game::new(&listes, ag, Some(s.first), graine as i128, true, riftbound::spec::VICTORY as i64, Arc::new(Counters::default()));
++    loop {
++        let d = g.advance(false).expect("partie finie avant la position");
++        if total - q.lock().unwrap().len() == n {
++            return (g, d, s, graine);
++        }
++        let mut a = g.agents[d.player].clone_box();
++        let x = a.decide(&mut g, &d).unwrap();
++        g.apply(&x);
++    }
++}
++
++fn dit(g: &mut Game, s: &[Value]) -> String {
++    let v: Vec<String> = s.iter().map(|a| describe(g, a, 0, None)).collect();
++    v.join(" > ")
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    let j = riftbound::json::parse(&std::fs::read_to_string(&a[1]).unwrap()).unwrap();
++    let deck = deck_arg(&j.arr()[0], riftbound::train::g2).unwrap();
++    let dd = default_decks();
++    let advs: Vec<TDeck> = ADV.iter().map(|v| tload(&dd[dd.keys().find(|l| l.starts_with(v)).unwrap()])).collect();
++    let dos = a[2].clone();
++    eprintln!("moteur {}", riftbound::outils::version::engine_md5());
++    if a[0] == "script" {
++        let (i0, i1, pr): (i64, i64, usize) = (a[3].parse().unwrap(), a[4].parse().unwrap(), a[5].parse().unwrap());
++        let ver = a.get(6).cloned().unwrap_or("niv8@plan=leg1".into());
++        let t: Vec<i64> = (i0..i1).filter(|i| !std::path::Path::new(&format!("{dos}/{i}.tours")).exists()).collect();
++        pool::imap(pr, &t, |&i| {
++            let (graine, s) = partie(i, &deck, &advs);
++            let (log, tours) = (Arc::new(Mutex::new(vec![])), Arc::new(Mutex::new(vec![])));
++            let listes = [s.decks[0].list(), s.decks[1].list()];
++            let ag: Vec<Box<dyn Agent>> = joueurs(graine, &s, &ver).into_iter().enumerate()
++                .map(|(m, x)| Box::new(Rec { a: x, log: log.clone(), tours: tours.clone(), moi: m }) as Box<dyn Agent>).collect();
++            let g = riftbound::agents::play_game(&listes, ag, graine as i128, Some(s.first), true, usize::MAX);
++            std::fs::write(format!("{dos}/{i}.txt"), g.lines.join("\n")).unwrap();
++            std::fs::write(format!("{dos}/{i}.script"), log.lock().unwrap().join(" ")).unwrap();
++            let mut t = tours.lock().unwrap().join("\n");
++            write!(t, "\nW|{}|{}", g.winner.unwrap_or(-1), g.turn_no).unwrap();
++            for (z, l) in [("main", &g.p[0].hand), ("deck", &g.p[0].deck), ("defausse", &g.p[0].trash)] {
++                for _ in l.iter().filter(|&&c| g.cname(c) == GA) { write!(t, "\nZ|{z}").unwrap(); }
++            }
++            for x in g.gear(Some(0)) { if g.cname(x) == GA { write!(t, "\nZ|{}", if g.o(x).attached_to.is_some() { "attachee" } else { "en jeu non attachee" }).unwrap(); } }
++            std::fs::write(format!("{dos}/{i}.tours"), t).unwrap();
++        }, |_, _| true);
++        return;
++    }
++    if a[0] == "usage" {
++        let (i0, i1): (i64, i64) = (a[3].parse().unwrap(), a[4].parse().unwrap());
++        let t: Vec<i64> = (i0..i1).collect();
++        pool::imap(a[5].parse().unwrap(), &t, |&i| usage(&dos, i, &deck, &advs), |_, o| { print!("{o}"); true });
++        return;
++    }
++    jeu(&a, &deck, &advs);
++}
++
++fn joueurs(graine: i64, s: &Setup, v: &str) -> Vec<Box<dyn Agent>> {
++    match v.strip_prefix("g:") {
++        Some(m) => (0..2).map(|q| Box::new(riftbound::outils::valeur::Glouton::new(graine as i128 * 2 + q, m, 0.0)) as Box<dyn Agent>).collect(),
++        None => agents(graine, s, v, v).into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect(),
++    }
++}
++
++fn runes_ok(g: &Game) -> bool {
++    let p = g.p[0].runes.iter().filter(|&&r| !g.r(r).exhausted).count() as i64 + g.p[0].pool_e;
++    p >= 2 && g.p[0].runes.iter().any(|&r| g.r(r).domain == "Fury")
++}
++fn en_main(g: &Game) -> usize {
++    g.p[0].hand.iter().filter(|&&c| g.cname(c) == GA).count()
++}
++fn autre_reaction(g: &Game) -> bool {
++    g.p[0].hand.iter().any(|&c| g.cname(c) != GA && { let t = &g.spec(c).text; t.contains("[Reaction]") || t.contains("[Quick-Draw]") || t.contains("[Ambush]") })
++}
++/// jouer LS depuis la main
++fn joue_ls(g: &Game, a: &Value) -> bool {
++    est_ga(g, a).0 == 1
++}
++/// (mes morts, morts adverses, battlefields à moi, à lui, mes points, les siens) si plus personne ne joue après `a`
++fn issue(g: &Game, a: &Value) -> [i64; 6] {
++    let n0 = counters(g);
++    let mut c = g.clone_game();
++    let cfg = Arc::new(riftbound::ai::level_opts(8).cfg);
++    let pol = riftbound::ai::PolicyAgent { cfg, plan: None };
++    c.agents = riftbound::game::Agents(vec![Box::new(pol.clone()), Box::new(pol)]);
++    let av: Vec<(u32, usize)> = c.units(None, None).into_iter().map(|u| (c.o(u).uid, c.o(u).ctrl)).collect();
++    c.apply(a);
++    riftbound::ai::settle_pass(&mut c, 200);
++    let ap: Vec<u32> = c.units(None, None).into_iter().map(|u| c.o(u).uid).collect();
++    let m = |p: usize| av.iter().filter(|x| x.1 == p && !ap.contains(&x.0)).count() as i64;
++    let b = |p: usize| c.bfs.iter().filter(|b| b.ctrl == Some(p)).count() as i64;
++    let r = [m(0), m(1), b(0), b(1), c.p[0].points, c.p[1].points];
++    set_counters(g, n0);
++    r
++}
++/// gain[k] : LS meilleure que passer sur le point k ; None si moins bonne quelque part ou identique
++fn mieux(p: [i64; 6], l: [i64; 6]) -> Option<String> {
++    let d = [p[0] - l[0], l[1] - p[1], l[2] - p[2], p[3] - l[3], l[4] - p[4], p[5] - l[5]];
++    if d.iter().any(|x| *x < 0) || d.iter().all(|x| *x == 0) { return None; }
++    let n = ["sauve", "tue", "bf+", "bf_adv-", "pt+", "pt_adv-"];
++    Some((0..6).filter(|&k| d[k] > 0).map(|k| n[k]).collect::<Vec<_>>().join("+"))
++}
++
++struct Joue { uid: u32, n: usize, tour: i64, ctx: String, gain: String, unite: String, combat: bool, lieu: String, epuisee: bool }
++
++fn usage(dossier: &str, i: i64, deck: &TDeck, advs: &[TDeck]) -> String {
++    let (graine, s) = partie(i, deck, advs);
++    let t = std::fs::read_to_string(format!("{dossier}/{i}.script")).expect("script");
++    let q: VecDeque<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let total = q.len();
++    let q = Arc::new(Mutex::new(q));
++    let ag: Vec<Box<dyn Agent>> = (0..2).map(|_| Box::new(Rejeu { s: q.clone(), large: true }) as Box<dyn Agent>).collect();
++    let listes = [s.decks[0].list(), s.decks[1].list()];
++    let mut g = Game::new(&listes, ag, Some(s.first), graine as i128, true, riftbound::spec::VICTORY as i64, Arc::new(Counters::default()));
++    let mut out = String::new();
++    let mut js: Vec<Joue> = vec![];
++    let mut tour = 0;
++    // état du tour
++    let (mut pa, mut pb, mut pc, mut debut, mut equipe): (Option<usize>, Option<(usize, String)>, Option<usize>, Option<(usize, bool)>, bool) = (None, None, None, None, false);
++    let mut joue_apres_b = false;
++    let mut tp_tour = 0;
++    macro_rules! fin_tour { () => {
++        if let Some(n) = pa { writeln!(out, "OCC|a|{i}|{n}|{tour}|{tp_tour}|").unwrap(); }
++        if let Some((n, x)) = &pb { if !joue_apres_b { writeln!(out, "OCC|b|{i}|{n}|{tour}|{tp_tour}|{x}").unwrap(); } }
++        if let Some(n) = pc { if !equipe { writeln!(out, "OCC|c|{i}|{n}|{tour}|{tp_tour}|").unwrap(); } else { writeln!(out, "FAIT|c|{i}|{n}|{tour}").unwrap(); } }
++    } }
++    loop {
++        let Some(d) = g.advance(false) else { break };
++        let n = total - q.lock().unwrap().len();
++        if g.turn_no != tour {
++            fin_tour!();
++            tour = g.turn_no; tp_tour = g.tp;
++            (pa, pb, pc, debut, equipe, joue_apres_b) = (None, None, None, None, false, false);
++        }
++        for j in js.iter_mut().filter(|j| j.tour == g.turn_no) {
++            if let Some(o) = g.obj(j.uid) {
++                if let Some(u) = g.o(o).attached_to.and_then(|u| g.obj(u)) {
++                    if j.unite.is_empty() { j.unite = g.cname(u).to_string(); j.epuisee = g.o(u).exh; }
++                    j.lieu = if matches!(g.o(u).loc, Some(Loc::Bf(_))) { "bf".into() } else { "base".into() };
++                    if g.sd.as_ref().is_some_and(|s| g.o(u).loc == Some(Loc::Bf(s.bf)) && !g.units(Some(1), Some(Loc::Bf(s.bf))).is_empty()) { j.combat = true; }
++                } else if !j.unite.is_empty() && j.lieu != "detachee" { j.lieu = "detachee".into(); }
++            }
++        }
++        let mut a = g.agents[d.player].clone_box();
++        let x = a.decide(&mut g, &d).unwrap();
++        if d.player == 0 {
++            let o = d.options.clone().unwrap();
++            let ls = o.iter().find(|a| joue_ls(&g, a)).cloned();
++            if d.kind == "main" {
++                if debut.is_none() {
++                    debut = Some((n, runes_ok(&g) && en_main(&g) > 0));
++                    writeln!(out, "T|{i}|{tour}|{}|{}", en_main(&g), ls.is_some() as u8).unwrap();
++                    if o.iter().any(|a| est_ga(&g, a).0 == 2 && !attachee(&g, a)) { pc = Some(n); }
++                    if ls.is_some() && g.units(Some(0), Some(Loc::Base)).into_iter().any(|u| !g.o(u).exh && !g.o(u).stunned) { writeln!(out, "OCC|m|{i}|{n}|{tour}|{tp_tour}|").unwrap(); }
++                }
++                if est_ga(&g, &x).0 == 2 {
++                    let att = attachee(&g, &x); equipe |= !att;
++                    let u = g.obj(est_ga(&g, &x).1).map(|u| g.cname(u).to_string());
++                    writeln!(out, "EQ|{i}|{n}|{tour}|{}|{u:?}", if att { "deplacee" } else { "rattachee" }).unwrap();
++                }
++                if x.list()[0].str() == "end" && en_main(&g) > 0 {
++                    let bf = g.units(Some(0), None).into_iter().any(|u| matches!(g.o(u).loc, Some(Loc::Bf(_))));
++                    writeln!(out, "FIN|{i}|{tour}|payable{}|bf{}|autre{}", runes_ok(&g) as u8, bf as u8, autre_reaction(&g) as u8).unwrap();
++                    if bf && !runes_ok(&g) && debut.unwrap().1 { writeln!(out, "OCC|d2|{i}|{}|{tour}|{tp_tour}|", debut.unwrap().0).unwrap(); }
++                    if bf && !autre_reaction(&g) && !runes_ok(&g) && debut.unwrap().1 { writeln!(out, "OCC|d|{i}|{}|{tour}|{tp_tour}|", debut.unwrap().0).unwrap(); }
++                }
++            } else if let Some(l) = &ls {
++                let g2 = mieux(issue(&g, &Value::Tuple(vec!["pass".into()])), issue(&g, l));
++                let passe = x.list()[0].str() == "pass";
++                writeln!(out, "R|{i}|{n}|{tour}|{}|{}|{}|{}", g.tp, d.kind, if passe { "passe" } else if joue_ls(&g, &x) { "LS" } else { "autre" }, g2.clone().unwrap_or("-".into())).unwrap();
++                if passe { if let Some(x) = g2 { pb = Some((n, x)); joue_apres_b = false; } }
++            }
++            if joue_ls(&g, &x) {
++                joue_apres_b = true;
++                if d.kind != "main" && mieux(issue(&g, &Value::Tuple(vec!["pass".into()])), issue(&g, &x)).is_none() { writeln!(out, "OCC|a2|{i}|{n}|{tour}|{tp_tour}|").unwrap(); }
++                let adv = g.chain.last().is_some_and(|&it| g.it(it).ctrl == 1);
++                let ctx = match (d.kind, g.sd.is_some(), g.tp, adv) {
++                    ("main", ..) => "mon tour, hors showdown",
++                    (_, true, 0, false) => "showdown, mon tour",
++                    (_, true, 0, true) => "showdown, mon tour, en reponse",
++                    (_, true, _, false) => "showdown, tour adverse",
++                    (_, true, _, true) => "showdown, tour adverse, en reponse",
++                    (_, false, 0, _) => "hors showdown, mon tour, en reponse",
++                    _ => "hors showdown, tour adverse, en reponse",
++                };
++                if d.kind == "main" && pa.is_none() && g.sd.is_none() && g.chain.is_empty() { pa = Some(n); }
++                let gain = if d.kind == "main" { "main".into() } else { mieux(issue(&g, &Value::Tuple(vec!["pass".into()])), issue(&g, &x)).unwrap_or("-".into()) };
++                let Value::Int(u) = x.list()[1] else { panic!() };
++                js.push(Joue { uid: u as u32, n, tour: g.turn_no, ctx: ctx.into(), gain, unite: String::new(), combat: false, lieu: "-".into(), epuisee: false });
++            }
++        }
++        g.apply(&x);
++    }
++    fin_tour!();
++    for j in js { writeln!(out, "J|{i}|{}|{}|{}|{}|{}|combat{}|{}|epuisee{}", j.n, j.tour, j.ctx, j.gain, j.unite, j.combat as u8, j.lieu, j.epuisee as u8).unwrap(); }
++    for (z, l) in [("main", &g.p[0].hand), ("deck", &g.p[0].deck), ("defausse", &g.p[0].trash)] {
++        for _ in l.iter().filter(|&&c| g.cname(c) == GA) { writeln!(out, "Z|{i}|{z}").unwrap(); }
++    }
++    for x in g.gear(Some(0)) { if g.cname(x) == GA { writeln!(out, "Z|{i}|{}", if g.o(x).attached_to.is_some() { "attachee" } else { "non attachee" }).unwrap(); } }
++    writeln!(out, "W|{i}|{}|{}", g.winner.unwrap_or(-1), g.turn_no).unwrap();
++    out
++}
++
++fn jeu(a: &[String], deck: &TDeck, advs: &[TDeck]) {
++    // jeu <b1> <dossier> <positions : type i n> <procs> <monde0> <mondes>
++    let dos = a[2].clone();
++    let pos: Vec<(String, i64, usize)> = std::fs::read_to_string(&a[3]).unwrap().lines().filter(|l| !l.is_empty())
++        .map(|l| { let x: Vec<&str> = l.split_whitespace().collect(); (x[0].into(), x[1].parse().unwrap(), x[2].parse().unwrap()) }).collect();
++    let pr: usize = a[4].parse().unwrap();
++    let (m0, nm): (i64, i64) = (a[5].parse().unwrap(), a[6].parse().unwrap());
++    const VT: &str = "niv8@plan=leg1,h_sortie=1";
++    const VM: &str = "niv8@plan=leg1,h_sortie=1,n=1,turn_w=3,rep=0";
++    const VF: &str = "niv8@plan=leg1,h_sortie=1,n=1,turn_w=3,rep=0,react_n=1,react_mix=0";
++    let mut t = vec![];
++    for (ty, i, n) in &pos {
++        let b: &[&str] = match &ty[..] { "a" => &["ia", "A1", "A2"], _ => &["ia", "alt"] };
++        for x in b { t.push((ty.clone(), *i, *n, *x)); }
++    }
++    pool::imap(pr, &t, |(ty, i, n, nom)| {
++        let (i, n) = (*i, *n);
++        let (g0, d, s, graine) = position(&dos, i, n, deck, advs);
++        let mut g0 = g0;
++        let opts = d.options.clone().unwrap();
++        let t0 = g0.turn_no;
++        let n0 = counters(&g0);
++        let mut out = String::new();
++        let mut seq = coups_du_tour(&dos, i, n, deck, advs);
++        let mut note = f64::NAN;
++        let mut premier: Option<Value> = None; // décision hors « main » (b)
++        let mut cherche = |g0: &Game, prof: f64, f: probe::Filtre| -> Option<(Vec<Value>, f64)> {
++            if !opts.iter().any(|a| f(g0, 0, a)) { return None; }
++            let mut ch = agents(graine + 9_000_000, &s, VT, VT).remove(0);
++            let mut c = (*ch.cfg).clone();
++            c.set("turn_d", riftbound::ai::CfgV::Num(prof));
++            ch.cfg = Arc::new(c);
++            let mondes: Vec<i128> = (0..ch.samples).map(|_| ch.rng.getrandbits(30) as i128).collect();
++            probe::FILTRE.with(|x| *x.borrow_mut() = Some(f));
++            let r = ch.turn_search(g0, 0, &opts, &mondes);
++            probe::FILTRE.with(|x| *x.borrow_mut() = None);
++            set_counters(g0, n0);
++            r.ok().map(|(q, v, _)| (q, v))
++        };
++        let sans_ls = *nom == "A1" || *nom == "A2";
++        let garde = ty.starts_with('d') && *nom == "alt";
++        match (&ty[..], *nom) {
++            ("b" | "a2", x) => {
++                premier = Some(if (x == "ia") == (ty == "b") { Value::Tuple(vec!["pass".into()]) } else { opts.iter().find(|a| joue_ls(&g0, a)).unwrap().clone() });
++            }
++            (_, "ia") => {}
++            (_, "A1") => { let g = &g0; seq.retain(|a| !joue_ls(g, a)); while !seq.is_empty() && !opts.contains(&seq[0]) { seq.remove(0); } if seq.is_empty() { seq.push(Value::Tuple(vec!["end".into()])); } }
++            (_, "A2") => { let Some(r) = cherche(&g0, 5.0, Box::new(|g, _, a| !joue_ls(g, a))) else { return out }; (seq, note) = r; }
++            ("c", _) => { let Some(r) = cherche(&g0, 6.0, Box::new(|g, l, a| l > 0 || est_ga(g, a).0 == 2 && !attachee(g, a))) else { return out }; (seq, note) = r; }
++            ("m", _) => { let Some(r) = cherche(&g0, 6.0, Box::new(|g, l, a| l > 0 || joue_ls(g, a))) else { return out }; (seq, note) = r; }
++            ("d" | "d2", _) => { let Some(r) = cherche(&g0, 5.0, Box::new(|g, _, a| laisse(g, a))) else { return out }; (seq, note) = r; }
++            _ => unreachable!(),
++        }
++        let txt = match &premier { Some(p) => dit(&mut g0, std::slice::from_ref(p)), None => dit(&mut g0, &seq) };
++        for w in m0..m0 + nm {
++            let mut ag = agents(graine + 9_000_000 + w * 1000, &s, VT, VT);
++            let mut c = g0.clone_game();
++            determinize(&mut c, 0, &mut PyRandom::new((graine + w * 7919) as i128));
++            c.rng = PyRandom::new((graine * 3 + w) as i128);
++            // premier coup : appliqué tel quel ; le reste du tour suit la suite prévue
++            let (p, reste) = match &premier { Some(p) => (p.clone(), seq.clone()), None => (seq[0].clone(), seq[1..].to_vec()) };
++            if g0.tp == 0 { ag[0].tplan = Some(((t0, 0), reste)); }
++            c.agents = riftbound::game::Agents(ag.into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect());
++            c.apply(&p);
++            let mut phase = 0;
++            let mut ls = String::new();
++            for _ in 0..4000 {
++                let Some(mut d) = c.advance(false) else { break };
++                let v = if c.turn_no > t0 + 1 { 2 } else if c.turn_no > t0 { 1 } else { 0 };
++                if v > phase {
++                    phase = v;
++                    c.agents = riftbound::game::Agents(agents(graine + 11_000_000 + w + v as i64 * 500, &s, if v == 1 { VM } else { VF }, if v == 1 { VM } else { VF }).into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect());
++                }
++                if phase == 0 && d.player == 0 && d.kind == "main" {
++                    if sans_ls { if let Some(o) = d.options.as_mut() { o.retain(|a| !joue_ls(&c, a)); } }
++                    if garde { if let Some(o) = d.options.as_mut() { o.retain(|a| laisse(&c, a)); } }
++                }
++                let ph = c.agents[d.player].clone_box();
++                let mut x = std::mem::replace(&mut c.agents[d.player], ph);
++                let r = x.decide(&mut c, &d).unwrap();
++                c.agents[d.player] = x;
++                if d.player == 0 && phase < 2 && joue_ls(&c, &r) { write!(ls, "{}{}", if phase == 0 { "t" } else { "adv" }, if d.kind == "main" { "M" } else { "R" }).unwrap(); }
++                c.apply(&r);
++            }
++            writeln!(out, "E|{ty}|{i}|{n}|{w}|{nom}|{}|{}|{note:.2}|{ls}|{txt}", if c.winner == Some(0) { 1 } else { 0 }, c.turn_no).unwrap();
++            set_counters(&g0, n0);
++        }
++        out
++    }, |_, o| { print!("{o}"); true });
++}
++/// (d) : `a` laisse de quoi payer LS (ou finit le tour)
++fn laisse(g: &Game, a: &Value) -> bool {
++    if a.list()[0].str() == "end" { return true; }
++    let n0 = counters(g);
++    let mut c = g.clone_game();
++    let pol = riftbound::ai::PolicyAgent { cfg: Arc::new(riftbound::ai::level_opts(8).cfg), plan: None };
++    c.agents = riftbound::game::Agents(vec![Box::new(pol.clone()), Box::new(pol)]);
++    c.apply(a);
++    riftbound::ai::settle_pass(&mut c, 200);
++    let r = c.winner.is_some() || runes_ok(&c) ;
++    set_counters(g, n0);
++    r
++}
++
++/// Coups « main » d'Akali joués par l'IA dans la partie, de la décision `n` à la fin de ce tour.
++fn coups_du_tour(dossier: &str, i: i64, n: usize, deck: &TDeck, advs: &[TDeck]) -> Vec<Value> {
++    let t = std::fs::read_to_string(format!("{dossier}/{i}.script")).unwrap();
++    let toks: Vec<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let mut out = vec![];
++    let mut m = n;
++    let mut t0 = None;
++    while m < toks.len() {
++        if toks[m].starts_with('D') {
++            let (g, d, ..) = position(dossier, i, m, deck, advs);
++            if *t0.get_or_insert(g.turn_no) != g.turn_no { break; }
++            if d.player == 0 && d.kind == "main" {
++                out.push(d.options.as_ref().unwrap()[toks[m][1..].parse::<usize>().unwrap()].clone());
++            }
++        }
++        m += 1;
++    }
++    out
++}
+diff --color -ruN -x target -x b -x b rust/src/probe.rs rust/src/probe.rs
+--- a/rust/src/probe.rs	2026-12-23 10:55:27
++++ a/rust/src/probe.rs	2026-12-24 10:27:11
+@@ -127,3 +127,32 @@
+ pub fn on_pick_turn(turn: i64, first: String, v: f64, plan: Vec<String>) {
+     PICKS.with(|p| p.borrow_mut().push(jo! { "turn" => turn, "first" => first, "v" => v, "plan" => plan }));
+ }
++
++// T-02 : trace du faisceau de `turn_search` (sonde hors jeu, éteinte par défaut)
++#[derive(Clone, Default)]
++pub struct Trace {
++    /// (profondeur, rang parmi les suites prolongeables, gardée, note, a priori, suite)
++    pub kids: Vec<(usize, usize, bool, f64, f64, Vec<crate::value::Value>)>,
++    /// (suite, note du faisceau) : toutes, dans l'ordre, avant la réponse adverse ; et finalistes (suite, note finale)
++    pub fin: Vec<(Vec<crate::value::Value>, f64, f64)>,
++    pub tronque: usize,
++}
++thread_local! {
++    pub static TRACE: RefCell<Option<Trace>> = const { RefCell::new(None) };
++}
++pub fn trace(f: impl FnOnce(&mut Trace)) {
++    TRACE.with(|t| {
++        if let Some(t) = t.borrow_mut().as_mut() {
++            f(t)
++        }
++    })
++}
++
++/// T-10 : coups permis à chaque profondeur de `turn_search` (essais seulement ; None : tous)
++pub type Filtre = Box<dyn Fn(&Game, usize, &crate::value::Value) -> bool>;
++thread_local! {
++    pub static FILTRE: RefCell<Option<Filtre>> = const { RefCell::new(None) };
++}
++pub fn permis(g: &Game, lvl: usize, a: &crate::value::Value) -> bool {
++    FILTRE.with(|f| f.borrow().as_ref().is_none_or(|f| f(g, lvl, a)))
++}

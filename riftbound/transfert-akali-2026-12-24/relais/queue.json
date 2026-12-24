@@ -1,0 +1,139 @@
+[
+ {
+  "id": "T-01",
+  "owner": "developpeur",
+  "input": "SCRATCH/ag/vitesse/lab/rust/src/ai/politique.rs",
+  "done_when": "dans la copie : un test cargo échoue sans h_sortie et passe avec ; le joueur rapide active Retreat en partie réelle ; sans le réglage, parties identiques à avant",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-02",
+  "owner": "ia",
+  "input": "SCRATCH/ag/empower/lab/rust/src/ai/recherche.rs",
+  "done_when": "cause de l'absence d'Empower démontrée sur au moins 5 positions réelles, avec les notes des suites comparées",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-03",
+  "owner": "cartes",
+  "input": "DEPOT/rust/src/cardsets",
+  "done_when": "liste des légendes et unités dont une capacité [Action]/[Reaction] est ignorée par la simulation, fichier:ligne pour chacune",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-04",
+  "owner": "general-purpose",
+  "input": "SCRATCH/ag/bo3/lab/rust/src/bin/banc_deck.rs",
+  "done_when": "banc_bo3 joue des BO3 légaux (486, 403) sans erreur, même graine = même résultat, sideboards et battlefields contrôlés dans un journal",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-05",
+  "owner": "general-purpose",
+  "input": "DEPOT/riftbound/gameplans",
+  "done_when": "JSON des échanges de sideboard des 12 adversaires contre Akali, chacun légal et sourcé ou marqué déduit",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-06",
+  "owner": "relecteur",
+  "input": "T-01-developpeur.md",
+  "done_when": "note >= 85 avec rubric.yaml, tests relancés",
+  "depends_on": [
+   "T-01"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-07",
+  "owner": "general-purpose",
+  "input": "riftbound/gameplans/tournois_2026-12/fiches",
+  "done_when": "règles de pilotage d'Akali sourcées fichier:ligne, chacune avec un critère comptable dans un journal",
+  "depends_on": [],
+  "status": "done"
+ },
+ {
+  "id": "T-08",
+  "owner": "ia",
+  "input": "SCRATCH/ag/pilotage/lab",
+  "done_when": "erreurs récurrentes d'Akali classées par coût, chacune démontrée par fins de partie simulées sur des positions choisies par une règle fixe",
+  "depends_on": [],
+  "status": "retry",
+  "reason": "T-11 : 25/100, surprise adverse mal détectée (carte qui fait piocher), reprise de partie, test trop faible, affirmation fausse"
+ },
+ {
+  "id": "T-09",
+  "owner": "developpeur",
+  "input": "SCRATCH/ag/valeur/lab/rust/src/outils/valeur.rs",
+  "done_when": "modèle réappris sur des parties d'Akali complète et de listes variées, duel sur graines neuves avec erreur type",
+  "depends_on": [
+   "T-01"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-10",
+  "owner": "ia",
+  "input": "T-02-ia.md",
+  "done_when": "dire si l'IA sous-joue Guardian Angel, par occasions forcées contre meilleure suite, fins de partie simulées, erreur type",
+  "depends_on": [
+   "T-02"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-11",
+  "owner": "relecteur",
+  "input": "T-08.diff et T-08-ia.md",
+  "done_when": "note /100 selon rubric.yaml, tests relancés, verdict OK ou À CORRIGER",
+  "depends_on": [
+   "T-08"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-12",
+  "owner": "lead",
+  "input": "T-08-ia.md §4",
+  "done_when": "sprt h_surprise (règle 9), puis second sprt sur graines neuves",
+  "depends_on": [
+   "T-11-r1"
+  ],
+  "status": "running"
+ },
+ {
+  "id": "T-08-r1",
+  "owner": "developpeur",
+  "input": "T-11-relecteur.md",
+  "done_when": "4 corrections faites, test qui échoue sans elles, tests verts, éteint = identique",
+  "depends_on": [
+   "T-11"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-11-r1",
+  "owner": "relecteur",
+  "input": "T-08-r1-developpeur.md",
+  "done_when": "note >= 85 sans contrôle obligatoire raté",
+  "depends_on": [
+   "T-08-r1"
+  ],
+  "status": "done"
+ },
+ {
+  "id": "T-13",
+  "owner": "ia",
+  "input": "T-10-ia.md, T-07-general-purpose.md",
+  "done_when": "mal jouée / bien jouée / on ne sait pas pour 4 usages de Long Sword, erreur type",
+  "depends_on": [
+   "T-10"
+  ],
+  "status": "running"
+ }
+]

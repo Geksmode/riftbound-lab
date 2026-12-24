@@ -1,0 +1,4 @@
+places faibles ['Scuttle Crab', 'Guardian Angel', 'Lonely Poro', 'Shuriken Flip']
+forte                                         53.2 ±0.9 |  +3.2 ±1.1 z=+2.9 |  52  62  38  38  74  42  66  54
+base                                          50.0 ±0.9 |  +0.0 ±0.0 z=+0.0 |  46  60  39  36  71  41  59  49
+5068 listes, illegales : 0 [] | vues par carte 45 112

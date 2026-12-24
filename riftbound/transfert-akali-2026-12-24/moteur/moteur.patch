@@ -1,0 +1,1678 @@
+diff --color -ruN a/rust/src/ai/heur.rs b/rust/src/ai/heur.rs
+--- a/rust/src/ai/heur.rs	2026-12-23 10:55:27
++++ b/rust/src/ai/heur.rs	2026-12-24 15:26:22
+@@ -62,12 +62,14 @@
+ /// cfg `mull3` (2026-12-23) : ce que vaut un exemplaire de chaque carte dans la main du premier tour, légende par légende, en points
+ /// de chance de gagner (`riftbound/engine/texel/fit_mulligan.py`, 184 000 mains du joueur glouton). On renvoie au plus 2 cartes
+ /// (règle 117), les moins bonnes d'abord, quand une carte prise au hasard dans le deck vaut mieux d'au moins `MARGE`. None : légende
+-/// absente de la table. C'est ce qui réussit à l'IA avec son jeu, pas un conseil pour un humain (elle se sert mal des contres).
++/// absente de la table. `RB_MULLIGAN=<fichier>` : une autre table, pour les essais. C'est ce qui réussit à l'IA avec son jeu, pas un conseil pour un humain (elle se sert mal des contres).
+ pub fn mulligan_appris(g: &Game, pid: usize) -> Option<Vec<O>> {
+     const MARGE: f64 = 0.3;
+     static T: OnceLock<BTreeMap<(&'static str, &'static str), f64>> = OnceLock::new();
+     let t = T.get_or_init(|| {
+-        include_str!("mulligan_poids.txt")
++        let essai = env_var("RB_MULLIGAN").map(|f| &*std::fs::read_to_string(f).expect("RB_MULLIGAN").leak());
++        essai
++            .unwrap_or(include_str!("mulligan_poids.txt"))
+             .lines()
+             .filter_map(|l| {
+                 let mut p = l.split('|');
+diff --color -ruN a/rust/src/ai/politique.rs b/rust/src/ai/politique.rs
+--- a/rust/src/ai/politique.rs	2026-12-23 10:55:27
++++ b/rust/src/ai/politique.rs	2026-12-24 15:26:22
+@@ -268,8 +268,17 @@
+         None
+     }
+ 
+-    /// `react(g, d)`
++    /// `react(g, d)` : une carte ou « passer » (`react_cartes`), puis, avec `h_sortie`, la capacité de ma légende si elle vaut mieux.
+     pub fn react(&self, g: &mut Game, d: &Decision) -> Res<Value> {
++        let a = self.react_cartes(g, d)?;
++        if d.kind == "focus" && g.tp == d.player && self.cfg.truthy("h_sortie", false) {
++            return self.capacite_legende(g, d, a);
++        }
++        Ok(a)
++    }
++
++    /// `react` sans la légende.
++    pub fn react_cartes(&self, g: &mut Game, d: &Decision) -> Res<Value> {
+         let pid = d.player;
+         let pass = tup(&["pass"]);
+         let bf = match &g.sd {
+@@ -300,6 +309,34 @@
+             return Ok(plays[0].clone());
+         }
+         Ok(pass)
++    }
++
++    /// cfg `h_sortie` (2026-12-24, éteint) : à mon tour, showdown ouvert, activer ma légende (Akali, Rogue Assassin : ramener l'unité à
++    /// la base) au lieu de `sinon`, la carte ou le « passer » de `react_cartes`. Chaque coup est joué, mon tour fini aussitôt, et la
++    /// position notée au début du tour suivant, comme au niveau 8 ; à égalité, `sinon`. Sans ce réglage, la recherche croit qu'une unité
++    /// envoyée au combat y reste. Dans ces essais le réglage est éteint : pas de récursion, mais une sortie plus tard dans le même
++    /// showdown n'y est pas vue. Les essais lisent la main adverse de `g` : dans une vraie partie, passer une copie `determinize`.
++    fn capacite_legende(&self, g: &mut Game, d: &Decision, sinon: Value) -> Res<Value> {
++        let pid = d.player;
++        let acts = match &d.options {
++            None => crate::actions::ability_options(g, pid, false, true, false, false)?,
++            Some(o) => o.iter().filter(|x| kind_of(x) == "act").cloned().collect(),
++        };
++        let mut opts = vec![sinon.clone()];
++        opts.extend(acts.into_iter().filter(|a| matches!(a.list()[1], Value::Tuple(_)))); // ('legend', pid)
++        if opts.len() == 1 {
++            return Ok(sinon);
++        }
++        let mut cfg = (*self.cfg).clone();
++        cfg.set("h_sortie", CfgV::Num(0.0));
++        let pol = PolicyAgent { cfg: Arc::new(cfg), plan: None };
++        let mut ev = conf().ev.clone();
++        ev.val = self.cfg.num("val", 0.0) as usize;
++        let agents: Vec<Box<dyn Agent>> = g.agents.0.iter().map(|x| x.clone_box()).collect();
++        let n0 = counters(g);
++        let r = replique::Replique { pol: &pol, ev: Some(&ev), agents: &agents }.meilleur(g, pid, &opts);
++        set_counters(g, n0);
++        Ok(r.unwrap_or(sinon)) // Err : la partie simulée finit pendant un calcul
+     }
+ 
+     /// cfg `h_contre` (2026-12-22, 12 matchs de pros) : hors showdown, le joueur simulé contre un gros sort adverse (4 en
+diff --color -ruN a/rust/src/ai/recherche.rs b/rust/src/ai/recherche.rs
+--- a/rust/src/ai/recherche.rs	2026-12-23 16:55:14
++++ b/rust/src/ai/recherche.rs	2026-12-24 15:26:22
+@@ -70,6 +70,8 @@
+     pub retenus: Vec<(i64, Value)>,
+     /// cfg `h_replan` : ce que l'on savait en choisissant la suite (`vu`)
+     pub tvu: (std::collections::BTreeSet<u32>, usize),
++    /// cfg `h_surprise` : ce que l'on savait en choisissant la suite (`connu`) ; vrai si j'ai joué depuis une carte ou une capacité en réaction
++    pub tadv: (std::collections::BTreeSet<u32>, usize, bool),
+     /// PlanAgent : plan du joueur (None : SearchAgent simple)
+     pub plan: Option<Arc<dyn Plan>>,
+     /// PlanAgent : plan prêté à l'adversaire dans les simulations
+@@ -114,6 +116,12 @@
+     (g.p[me].hand.iter().map(|&c| g.o(c).uid).collect(), g.p[1 - me].hand.len())
+ }
+ 
++/// Uids de ma main et nombre de cartes que l'adversaire a jouées ce tour (visible des deux joueurs). `finalized` et non `played` : une carte
++/// contrée a été jouée elle aussi (419.4.b). Une carte jouée face cachée compte, la cacher ne compte pas (811.1.c.1).
++fn connu(g: &Game, me: usize) -> (std::collections::BTreeSet<u32>, usize, bool) {
++    (vu(g, me).0, g.finalized[1 - me].len(), false)
++}
++
+ /// Nœud du faisceau de `turn_search`.
+ pub(super) struct Node {
+     seq: Vec<Value>,
+@@ -177,6 +185,7 @@
+             tplan: None,
+             retenus: vec![],
+             tvu: Default::default(),
++            tadv: Default::default(),
+             plan: None,
+             opp_plan: None,
+             wrng: PyRandom::new(seed * 31 + 7),
+@@ -227,9 +236,22 @@
+         (Some(Decision { kind: d.kind, player: d.player, options: Some(left) }), vec![sig, exact])
+     }
+ 
+-    /// Reprise d'une partie enregistrée (`train::ScriptAI`) : la décision `a` vient du journal de l'IA ; seule la mémoire
+-    /// de l'anti-boucle est tenue à jour, comme si l'agent l'avait prise lui-même.
+-    pub fn suivre(&mut self, g: &mut Game, d: &Decision, a: &Value) {
++    /// cfg `h_surprise` : `a` est-il une carte ou une capacité jouée en réaction ?
++    fn reagi(&mut self, d: &Decision, a: &Value) {
++        if d.kind != "main" && kind_of(a) != "pass" {
++            self.tadv.2 = true;
++        }
++    }
++
++    /// Reprise d'une partie enregistrée (`train::ScriptAI`) : la décision `a` vient du journal de l'IA ; seules la mémoire
++    /// de l'anti-boucle et celle de `h_surprise` sont tenues à jour, comme si l'agent l'avait prise lui-même. `tires` : nombres tirés
++    /// par `rng` après cette décision dans la partie d'origine ; en « main », seule une recherche en tire, donc une suite vient d'être choisie.
++    pub fn suivre(&mut self, g: &mut Game, d: &Decision, a: &Value, tires: u64) {
++        if d.kind == "main" && tires > self.rng.tires() {
++            self.tadv = connu(g, d.player);
++        }
++        self.rng.avancer(tires);
++        self.reagi(d, a);
+         let (_, sig) = self.no_repeat(g, d);
+         for s in sig {
+             self.seen.1.push((s, a.clone()));
+@@ -393,7 +415,7 @@
+                 let mn = vals.iter().cloned().fold(f64::INFINITY, f64::min);
+                 if mx - mn < 1e-6 {
+                     let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+-                    let a = pol.decide_pol(g, d)?;
++                    let a = pol.react_cartes(g, d)?; // vraie partie : jamais `h_sortie`, qui lirait la main adverse
+                     if opts.contains(&a) {
+                         return Ok(a);
+                     }
+@@ -560,6 +582,7 @@
+         let (seq, v, scored) = r?;
+         self.tplan = Some(((g.turn_no, me), seq[1..].to_vec()));
+         self.tvu = vu(g, me);
++        self.tadv = connu(g, me);
+         Ok((seq[0].clone(), v, scored))
+     }
+ 
+@@ -1063,6 +1086,15 @@
+                     self.tplan = None;
+                 }
+             }
++            // cfg `h_surprise` (2026-12-24, éteint) : la suite prévue reste légale (« finir » l'est toujours) quand elle n'a plus de sens. On
++            // cherche à nouveau si, depuis qu'elle est choisie, l'adversaire a joué une carte (de sa main ou face cachée, contrée ou non), si
++            // j'ai joué une carte ou une capacité pendant un showdown, ou si j'ai pioché.
++            if self.cfg.truthy("h_surprise", false) && self.tplan.as_ref().is_some_and(|t| t.0 == (g.turn_no, me)) {
++                let (main, jouees, _) = connu(g, me);
++                if self.tadv.2 || jouees > self.tadv.1 || !main.is_subset(&self.tadv.0) {
++                    self.tplan = None;
++                }
++            }
+             // on suit la suite choisie tant que son prochain coup est légal
+             if let Some(tp) = self.tplan.as_mut() {
+                 if tp.0 == (g.turn_no, me) && !tp.1.is_empty() && opts.contains(&tp.1[0]) {
+@@ -1193,6 +1225,7 @@
+                 crate::vod::log_decision(g, d.player, &d.kind, o, &a)?;
+             }
+         }
++        self.reagi(d, &a);
+         for s in sig {
+             self.seen.1.push((s, a.clone()));
+         }
+diff --color -ruN a/rust/src/bin/banc_bo3.rs b/rust/src/bin/banc_bo3.rs
+--- a/rust/src/bin/banc_bo3.rs	1970-01-01 01:00:00
++++ b/rust/src/bin/banc_bo3.rs	2026-12-24 15:26:22
+@@ -0,0 +1,262 @@
++//! `banc_bo3` : `banc_deck` en BO3 complet (sideboard et battlefields choisis), mêmes graines pour toutes les listes.
++//!
++//! ```text
++//!   banc_bo3 <decks.json> <plans.json> <matchs> <graine0> <joueur> <légendes séparées par ;> <sortie.csv> [processus]
++//! ```
++//! `decks.json`, `joueur`, `RB_JOUEUR_A`, `RB_REFUS`, adversaires : comme `banc_deck`. `plans.json` :
++//! `{"akali": {"Rengar": {"moins": {"Long Sword": 3}, "plus": {...}, "battlefields": ["Void Gate", ...]}},
++//! "adversaires": {"Rengar": {"moins": {...}, "plus": {...}}}}`. « akali » vaut pour toutes les listes de `decks.json`.
++//! `battlefields` : le préféré de la manche 1, puis 2, puis 3 (le premier encore permis est joué) ; absent = au hasard.
++//! Plan absent = pas d'échange. Un plan illégal est refusé avant la première partie.
++//!
++//! Règles (`match_`, `docs/wiki/pages/match.md`) : battlefields choisis à chaque manche et retirés après une manche
++//! gagnée (486.5) ; le perdant de la manche précédente choisit qui commence (tournoi 407.4) et commence toujours, comme
++//! l'IA de la table ; le gagnant du tirage de la manche 1 aussi, une fois sur deux chacun ; sideboard dès qu'une manche
++//! a été gagnée (403.5, 403.10), gardé jusqu'à la fin du match ; après une nulle, mêmes battlefields (406.1.b).
++//!
++//! Une ligne par manche : deck,adversaire,graine,manche,commence,score,tours,battlefield,battlefield adverse ; puis une
++//! ligne par match, avec « match » à la place du numéro de manche : commence = manche 1, score 1 ou 0, tours = total
++//! (score vide = erreur). `RB_JOURNAL=<dossier>` : un journal par match.
++mod commun;
++use riftbound::json::{parse, Json};
++use riftbound::match_ as m;
++use riftbound::outils::commun::args::{arg, procs};
++use riftbound::outils::commun::resultats::sc;
++use riftbound::outils::{pool, version};
++use riftbound::train::{deck_arg, default_decks, g2, TDeck};
++use std::fmt::Write as _;
++use std::io::Write;
++
++/// Un camp contre un adversaire donné : deck enregistré (manche 1), deck après sideboard, battlefields par préférence.
++struct Camp {
++    deck: TDeck,
++    apres: TDeck,
++    prefs: Vec<String>,
++    echanges: String,
++}
++
++/// `{"carte": nombre}` : la liste des exemplaires.
++fn cartes(j: &Json) -> Result<Vec<String>, String> {
++    let v = match j {
++        Json::Null => return Ok(vec![]),
++        Json::Obj(v) => v,
++        _ => return Err("« moins » et « plus » s'écrivent {\"carte\": nombre}".into()),
++    };
++    let mut out = vec![];
++    for (n, q) in v {
++        let q = q.int().filter(|q| *q > 0).ok_or(format!("{n} : nombre d'exemplaires illisible"))?;
++        out.extend((0..q).map(|_| n.clone()));
++    }
++    Ok(out)
++}
++
++/// Le camp d'un deck selon son plan (`Null` = pas d'échange), ou la raison du refus.
++fn camp(deck: &TDeck, plan: &Json) -> Result<Camp, String> {
++    let (moins, plus) = (cartes(plan.g("moins"))?, cartes(plan.g("plus"))?);
++    for (v, zone, nom) in [(&moins, &deck.main, "Main Deck"), (&plus, &deck.sideboard, "sideboard")] {
++        for n in v {
++            let nb = |l: &[String]| l.iter().filter(|x| *x == n).count();
++            if nb(v) > nb(zone) {
++                return Err(format!("{n} : {} demandé(s), {} dans le {nom}", nb(v), nb(zone)));
++            }
++        }
++    }
++    let prefs: Vec<String> = plan.g("battlefields").arr().iter().map(|b| b.str().unwrap_or("?").to_string()).collect();
++    for (i, b) in prefs.iter().enumerate() {
++        if !deck.battlefields.contains(b) || prefs[..i].contains(b) {
++            return Err(format!("battlefield « {b} » absent de la liste ou cité deux fois ({})", deck.battlefields.join(", ")));
++        }
++    }
++    let apres = deck_arg(&m::sideboard_swap(&deck.json(), &moins, &plus, None)?, g2)?;
++    let echanges = if plus.is_empty() { "aucun".into() } else { format!("-[{}] +[{}]", moins.join(" | "), plus.join(" | ")) };
++    Ok(Camp { deck: deck.clone(), apres, prefs, echanges })
++}
++
++/// Plan de `plans[cote]` pour la légende `l`. Une clé qui ne désigne aucune légende est refusée (faute de frappe).
++fn plan<'a>(plans: &'a Json, cote: &str, l: &str) -> Result<&'a Json, String> {
++    let dd = default_decks();
++    let mut trouve = &Json::Null;
++    for (k, p) in plans.g(cote).obj() {
++        let lg = dd.keys().find(|x| x.starts_with(k.as_str())).ok_or(format!("{cote} : légende inconnue « {k} »"))?;
++        if lg == l {
++            trouve = p;
++        }
++    }
++    Ok(trouve)
++}
++
++/// Premier joueur et battlefields de la manche à venir.
++fn preparer(st: &Json, prefs: [&[String]; 2]) -> (usize, [String; 2]) {
++    if let Some(f) = m::forced_first(st) {
++        let b = st.g("history").arr().last().unwrap().g("bfs").arr();
++        return (f as usize, [0, 1].map(|p| b[p].str().unwrap().to_string()));
++    }
++    let choix = |p: usize, ok: &[String]| prefs[p].iter().find(|b| ok.contains(b)).cloned();
++    let a = choix(0, &m::allowed_bfs(st, 0));
++    (m::chooser(st).unwrap() as usize, m::pick_bfs(st, Some(&|ok: &[String]| choix(1, ok)), a.as_deref()))
++}
++
++/// Une manche jouée : (premier joueur, battlefields, score d'Akali, tours) ; Err : message de l'erreur.
++type Manche = (usize, [String; 2], Result<(f64, i64), String>);
++
++/// Joue le match : ses manches et son journal (vide sans `journal`).
++fn jouer(graine: i64, premier: i64, camps: [&Camp; 2], versions: [&str; 2], journal: bool) -> (Vec<Manche>, String) {
++    let tri = |c: &Camp| {
++        let mut b = c.deck.battlefields.clone();
++        b.sort();
++        b
++    };
++    let mut st = m::new("bo3", graine, camps.map(tri));
++    st.set("roll", premier); // tirage de la manche 1 : chacun une fois sur deux, au lieu du hasard
++    let (mut decks, mut manches, mut texte) = (camps.map(|c| &c.deck), vec![], String::new());
++    while !m::over(&st) {
++        let side = m::can_sideboard(&st);
++        if side {
++            decks = camps.map(|c| &c.apres);
++        }
++        let (f, bfs) = preparer(&st, camps.map(|c| c.prefs.as_slice()));
++        if journal {
++            writeln!(texte, "===== Manche {} : joueur {f} commence", m::game_no(&st)).unwrap();
++            for p in 0..2 {
++                let ech = if side { &camps[p].echanges } else { "interdit" };
++                let ok = m::allowed_bfs(&st, p).join(", ");
++                writeln!(texte, "  joueur {p} : sideboard {ech} ; battlefield {} (permis : {ok})", bfs[p]).unwrap();
++            }
++        }
++        let g = m::seed_of(&st);
++        let res = pool::attempt(|| {
++            let d = [0, 1].map(|p| decks[p].with_bf(&bfs[p]));
++            let listes = [d[0].list(), d[1].list()];
++            let ag = commun::joueurs(g, d, f, versions);
++            riftbound::agents::play_game(&listes, ag, g as i128, Some(f), journal, usize::MAX)
++        })
++        .and_then(|p| p.winner.map(|w| (w, p)).ok_or("partie arrêtée sans résultat".into()));
++        match res {
++            Ok((w, p)) => {
++                if journal {
++                    writeln!(texte, "{}\n  gagnant : {w}", p.lines.join("\n")).unwrap();
++                }
++                st = m::record(&st, f as i64, &bfs.clone().map(Json::from), w);
++                manches.push((f, bfs, Ok((sc(Some(w), 0), p.turn_no))));
++            }
++            Err(e) => {
++                manches.push((f, bfs, Err(e)));
++                break;
++            }
++        }
++    }
++    (manches, texte)
++}
++
++fn refuser(e: String) -> ! {
++    eprintln!("refusé : {e}");
++    std::process::exit(2)
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    if a.len() < 7 {
++        eprintln!("banc_bo3 <decks.json> <plans.json> <matchs> <graine0> <joueur> <légendes;...> <sortie.csv> [processus]");
++        std::process::exit(2);
++    }
++    let decks = commun::lire_decks(&a[0]);
++    let plans = parse(&std::fs::read_to_string(&a[1]).expect("plans illisibles")).unwrap_or_else(|e| refuser(format!("{} : {e}", a[1])));
++    let (n, s0): (i64, i64) = (arg(&a, 2, "matchs"), arg(&a, 3, "graine0"));
++    let joueur = &a[4];
++    let joueur_a = std::env::var("RB_JOUEUR_A").unwrap_or_else(|_| joueur.to_string());
++    let advs = commun::adversaires(&a[5]);
++    // camps[o][d] : la liste d contre l'adversaire o ; adverses[o] : l'adversaire o
++    let (mut camps, mut adverses): (Vec<Vec<Camp>>, Vec<Camp>) = (vec![], vec![]);
++    for (nom, o) in &advs {
++        let lire = |cote: &str, qui: &str, d: &TDeck| {
++            let c = plan(&plans, cote, &o.legend).and_then(|p| camp(d, p));
++            let c = c.unwrap_or_else(|e| refuser(format!("plan « {cote} », {qui}, match contre {nom} : {e}")));
++            println!("{nom} · {qui} : échanges {} ; battlefields {}", c.echanges, if c.prefs.is_empty() { "au hasard".into() } else { c.prefs.join(" > ") });
++            c
++        };
++        camps.push(decks.iter().map(|(k, d)| lire("akali", k, d)).collect());
++        adverses.push(lire("adversaires", &o.key, o));
++    }
++    let mut taches = vec![];
++    for g in 0..n {
++        for o in 0..advs.len() {
++            for d in 0..decks.len() {
++                taches.push((g, o, d));
++            }
++        }
++    }
++    let mut f = std::io::BufWriter::new(std::fs::File::create(&a[6]).expect("sortie"));
++    let qui = if joueur_a == *joueur { joueur.to_string() } else { format!("{joueur_a} contre {joueur}") };
++    writeln!(f, "# {} · {qui} · graines {s0}-{}", version::engine_md5(), s0 + n * advs.len() as i64 - 1).unwrap();
++    let journal = std::env::var("RB_JOURNAL").ok().filter(|x| !x.is_empty());
++    let mut errs = 0;
++    pool::imap(
++        procs(&a, 7, 14),
++        &taches,
++        |&(g, o, d)| {
++            let graine = s0 + g * advs.len() as i64 + o as i64; // une graine par (match, adversaire)
++            let (manches, texte) = jouer(graine, g % 2, [&camps[o][d], &adverses[o]], [&joueur_a, joueur], journal.is_some());
++            if let Some(j) = &journal {
++                let nom = format!("{}_{}_{graine}.txt", decks[d].0.replace([' ', ':', ','], "-"), advs[o].0);
++                std::fs::write(std::path::Path::new(j).join(nom), texte).expect("journal");
++            }
++            (graine, manches)
++        },
++        |i, (graine, manches)| {
++            let (_, o, d) = taches[i];
++            let tete = format!("{},{},{graine}", decks[d].0, advs[o].0);
++            let (mut total, mut fin) = (0, String::new());
++            for (k, (premier, bfs, res)) in manches.iter().enumerate() {
++                let t = match res {
++                    Ok((s, t)) => {
++                        fin = s.to_string(); // le gagnant de la dernière manche gagne le match
++                        total += t;
++                        t
++                    }
++                    Err(e) => {
++                        errs += 1;
++                        fin = String::new();
++                        println!("ERREUR {} {graine} manche {} : {e}", advs[o].0, k + 1);
++                        &0
++                    }
++                };
++                writeln!(f, "{tete},{},{},{fin},{t},{},{}", k + 1, (*premier == 0) as u8, bfs[0], bfs[1]).unwrap();
++            }
++            writeln!(f, "{tete},match,{},{fin},{total},,", (manches[0].0 == 0) as u8).unwrap();
++            f.flush().unwrap();
++            true
++        },
++    );
++    println!("{} matchs, {errs} erreurs", taches.len());
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    // Après une nulle : même premier joueur (407.4), mêmes battlefields (406.1.b), pas de sideboard (403.10)
++    #[test]
++    fn nulle() {
++        let d = g2();
++        let st = m::new("bo3", 7, [d.battlefields.clone(), d.battlefields.clone()]);
++        let (f, b) = preparer(&st, [&[], &[]]);
++        let nul = m::record(&st, f as i64, &b.clone().map(Json::from), -1);
++        assert_eq!(preparer(&nul, [&[], &[]]), (f, b));
++        assert!(!m::can_sideboard(&nul));
++    }
++
++    // Après une manche gagnée : le perdant commence, les battlefields joués sont retirés, la préférence suivante sert
++    #[test]
++    fn manche_gagnee() {
++        let d = g2();
++        let st = m::new("bo3", 7, [d.battlefields.clone(), d.battlefields.clone()]);
++        let prefs = [&d.battlefields[..], &[]];
++        let (f, b) = preparer(&st, prefs);
++        assert_eq!(b[0], d.battlefields[0]);
++        let st = m::record(&st, f as i64, &b.clone().map(Json::from), 1);
++        let (f2, b2) = preparer(&st, prefs);
++        assert_eq!((f2, &b2[0]), (0, &d.battlefields[1]));
++        assert_ne!(b2[1], b[1]);
++        assert!(m::can_sideboard(&st));
++    }
++}
+diff --color -ruN a/rust/src/bin/banc_deck.rs b/rust/src/bin/banc_deck.rs
+--- a/rust/src/bin/banc_deck.rs	2026-12-24 03:21:25
++++ b/rust/src/bin/banc_deck.rs	2026-12-24 15:26:22
+@@ -11,77 +11,24 @@
+ //! `RB_JOURNAL=<dossier>` : écrit aussi le journal de chaque partie (`<deck>_<adversaire>_<graine>.txt`), pour relire
+ //! comment une carte est jouée. `RB_REFUS=1` : l'adversaire refuse toujours de rejouer Dancing Grenade (l'IA accepte
+ //! toujours, ce qui surestime la carte).
+-use riftbound::game::{Agent, Decision, Game, Res, O};
++mod commun;
+ use riftbound::outils::commun::args::{arg, procs};
+ use riftbound::outils::commun::resultats::sc;
+-use riftbound::outils::exp_search::{agents, Setup};
+-use riftbound::outils::{pool, valeur::Glouton, version};
+-use riftbound::plans::NoPlan;
++use riftbound::outils::{pool, version};
+ use riftbound::pyrandom::PyRandom;
+-use riftbound::train::{default_decks, deck_arg, tload, validate, TDeck};
+-use riftbound::value::{Map, Value};
++use riftbound::train::TDeck;
+ use std::io::Write;
+-use std::sync::Arc;
+ 
+-/// Adversaire qui refuse de rejouer Dancing Grenade.
+-#[derive(Clone)]
+-struct Refus(Box<dyn Agent>);
+-
+-impl Agent for Refus {
+-    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+-        if kind == "may" && matches!(ctx.g("reason"), Value::Str(s) if &*s == "dancing_grenade") {
+-            return Ok(options.iter().position(|o| !o.truthy()).unwrap());
+-        }
+-        self.0.choose(g, pid, kind, options, ctx)
+-    }
+-    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+-        self.0.mulligan(g, pid)
+-    }
+-    fn start(&mut self, g: &mut Game) {
+-        self.0.start(g)
+-    }
+-    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+-        self.0.decide(g, d)
+-    }
+-    fn every_choice(&self) -> bool {
+-        self.0.every_choice()
+-    }
+-    fn wide_choice(&self, card: &str) -> bool {
+-        self.0.wide_choice(card)
+-    }
+-    fn clone_box(&self) -> Box<dyn Agent> {
+-        Box::new(self.clone())
+-    }
+-}
+-
+ fn main() {
+     let a: Vec<String> = std::env::args().skip(1).collect();
+     if a.len() < 6 {
+         eprintln!("banc_deck <decks.json> <parties> <graine0> <joueur> <légendes;...> <sortie.csv> [processus]");
+         std::process::exit(2);
+     }
+-    let texte = std::fs::read_to_string(&a[0]).expect("fichier illisible");
+-    let j = riftbound::json::parse(&texte).expect("JSON illisible");
+-    let decks: Vec<(String, TDeck)> = j
+-        .arr()
+-        .iter()
+-        .map(|d| {
+-            let k = d.g("key").str().expect("key").to_string();
+-            let e = validate(d);
+-            assert!(e.is_empty(), "{k} : {}", e.join(" | "));
+-            (k, deck_arg(d, riftbound::train::g2).expect("deck"))
+-        })
+-        .collect();
++    let decks = commun::lire_decks(&a[0]);
+     let (n, s0): (i64, i64) = (arg(&a, 1, "parties"), arg(&a, 2, "graine0"));
+     let joueur = &a[3];
+-    let dd = default_decks();
+-    let advs: Vec<(String, TDeck)> = a[4]
+-        .split(';')
+-        .map(|v| {
+-            let l = dd.keys().find(|l| l.starts_with(v)).unwrap_or_else(|| panic!("légende inconnue : {v}"));
+-            (v.to_string(), tload(&dd[l]))
+-        })
+-        .collect();
++    let advs = commun::adversaires(&a[4]);
+     let mut taches = vec![];
+     for g in 0..n {
+         for o in 0..advs.len() {
+@@ -91,9 +38,10 @@
+         }
+     }
+     let mut f = std::io::BufWriter::new(std::fs::File::create(&a[5]).expect("sortie"));
+-    writeln!(f, "# {} · {joueur} · graines {s0}-{}", version::engine_md5(), s0 + n * advs.len() as i64 - 1).unwrap();
++    let joueur_a = std::env::var("RB_JOUEUR_A").unwrap_or_else(|_| joueur.to_string());
++    let contre = if joueur_a == *joueur { joueur.to_string() } else { format!("{joueur_a} contre {joueur}") };
++    writeln!(f, "# {} · {contre} · graines {s0}-{}", version::engine_md5(), s0 + n * advs.len() as i64 - 1).unwrap();
+     let journal = std::env::var("RB_JOURNAL").ok().filter(|x| !x.is_empty());
+-    let refus = std::env::var("RB_REFUS").is_ok_and(|x| x == "1");
+     let mut errs = 0;
+     pool::imap(
+         procs(&a, 6, 14),
+@@ -112,19 +60,7 @@
+             let bfs = [decks[0].battlefield.clone(), decks[1].battlefield.clone()];
+             let res = pool::attempt(|| {
+                 let listes = [decks[0].list(), decks[1].list()];
+-                let mut ag: Vec<Box<dyn Agent>> = match joueur.strip_prefix("g:") {
+-                    Some(m) => {
+-                        (0..2).map(|i| Box::new(Glouton::new(graine as i128 * 2 + i, m, 0.0)) as Box<dyn Agent>).collect()
+-                    }
+-                    None => {
+-                        let s = Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: premier };
+-                        agents(graine, &s, joueur, joueur).into_iter().map(|x| Box::new(x) as Box<dyn Agent>).collect()
+-                    }
+-                };
+-                if refus {
+-                    let a = ag.pop().unwrap();
+-                    ag.push(Box::new(Refus(a)));
+-                }
++                let ag = commun::joueurs(graine, decks, premier, [&joueur_a, joueur]);
+                 let g = riftbound::agents::play_game(&listes, ag, graine as i128, Some(premier), journal.is_some(), usize::MAX);
+                 if let Some(j) = &journal {
+                     let nom = format!("{}_{}_{graine}.txt", nom.replace([' ', ':', ','], "-"), advs[o].0);
+diff --color -ruN a/rust/src/bin/commun/mod.rs b/rust/src/bin/commun/mod.rs
+--- a/rust/src/bin/commun/mod.rs	1970-01-01 01:00:00
++++ b/rust/src/bin/commun/mod.rs	2026-12-24 15:26:22
+@@ -0,0 +1,83 @@
++//! Ce que `banc_deck` (BO1) et `banc_bo3` partagent : listes, adversaires, joueurs. Rangé sous `src/bin/` et pas dans
++//! `outils` pour ne pas changer la version du moteur (`build.rs` ignore `bin/`).
++use riftbound::game::{Agent, Decision, Game, Res, O};
++use riftbound::outils::exp_search::{agents, Setup};
++use riftbound::outils::valeur::Glouton;
++use riftbound::plans::NoPlan;
++use riftbound::train::{deck_arg, default_decks, tload, validate, TDeck};
++use riftbound::value::{Map, Value};
++use std::sync::Arc;
++
++/// Adversaire qui refuse de rejouer Dancing Grenade.
++#[derive(Clone)]
++struct Refus(Box<dyn Agent>);
++
++impl Agent for Refus {
++    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
++        if kind == "may" && matches!(ctx.g("reason"), Value::Str(s) if &*s == "dancing_grenade") {
++            return Ok(options.iter().position(|o| !o.truthy()).unwrap());
++        }
++        self.0.choose(g, pid, kind, options, ctx)
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        self.0.mulligan(g, pid)
++    }
++    fn start(&mut self, g: &mut Game) {
++        self.0.start(g)
++    }
++    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
++        self.0.decide(g, d)
++    }
++    fn every_choice(&self) -> bool {
++        self.0.every_choice()
++    }
++    fn wide_choice(&self, card: &str) -> bool {
++        self.0.wide_choice(card)
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++/// Listes à mesurer (tableau JSON, format de `check_decks`) : (clé, deck). Une liste illégale arrête l'outil.
++pub fn lire_decks(chemin: &str) -> Vec<(String, TDeck)> {
++    let texte = std::fs::read_to_string(chemin).expect("fichier illisible");
++    let j = riftbound::json::parse(&texte).expect("JSON illisible");
++    j.arr()
++        .iter()
++        .map(|d| {
++            let k = d.g("key").str().expect("key").to_string();
++            let e = validate(d);
++            assert!(e.is_empty(), "{k} : {}", e.join(" | "));
++            (k, deck_arg(d, riftbound::train::g2).expect("deck"))
++        })
++        .collect()
++}
++
++/// Decks par défaut des légendes dont le nom commence par chacun des `noms` (séparés par « ; »).
++pub fn adversaires(noms: &str) -> Vec<(String, TDeck)> {
++    let dd = default_decks();
++    noms.split(';')
++        .map(|v| {
++            let l = dd.keys().find(|l| l.starts_with(v)).unwrap_or_else(|| panic!("légende inconnue : {v}"));
++            (v.to_string(), tload(&dd[l]))
++        })
++        .collect()
++}
++
++/// Les deux joueurs d'une partie : « g:1 » = glouton, sinon une version d'`exp_search`. `RB_REFUS=1` : l'adversaire
++/// refuse de rejouer Dancing Grenade.
++pub fn joueurs(graine: i64, decks: [TDeck; 2], premier: usize, versions: [&str; 2]) -> Vec<Box<dyn Agent>> {
++    let s = Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: premier };
++    let mut ag: Vec<Box<dyn Agent>> = (0..2)
++        .map(|i| match versions[i].strip_prefix("g:") {
++            Some(m) => Box::new(Glouton::new(graine as i128 * 2 + i as i128, m, 0.0)) as Box<dyn Agent>,
++            None => Box::new(agents(graine, &s, versions[i], versions[i]).swap_remove(i)),
++        })
++        .collect();
++    if std::env::var("RB_REFUS").is_ok_and(|x| x == "1") {
++        let a = ag.pop().unwrap();
++        ag.push(Box::new(Refus(a)));
++    }
++    ag
++}
+diff --color -ruN a/rust/src/bin/sonde_pilotage.rs b/rust/src/bin/sonde_pilotage.rs
+--- a/rust/src/bin/sonde_pilotage.rs	1970-01-01 01:00:00
++++ b/rust/src/bin/sonde_pilotage.rs	2026-12-24 15:26:22
+@@ -0,0 +1,334 @@
++//! T-08 (copie de travail seulement) : décisions d'Akali (joueur 0), audit par fins de partie simulées.
++//!   script <decks.json> <dossier> <graine0> <i0> <i1> <procs> <joueur A> <joueur B>
++//!     parties identiques à `banc_deck` (graine0 + i, 8 adversaires) ; écrit <graine>.txt, .script, .dec (une ligne JSON par décision)
++//!   audit  <decks.json> <dossier> <positions.txt> <procs> <fini> <tri> <neufs> <joueur des fins>
++//!     positions : « graine n » ou « graine n i,j,... » (indices d'options à comparer au coup joué ; sinon toutes).
++//!     tri : mondes par option (puis x3 sur les 4 meilleures) ; neufs : mondes neufs pour le coup joué et la meilleure option.
++mod commun;
++use riftbound::ai::{counters, determinize, set_counters};
++use riftbound::game::{Agent, Agents, Counters, Decision, Game, Res, O};
++use riftbound::outils::commun::args::arg;
++use riftbound::outils::pool;
++use riftbound::outils::valeur::Glouton;
++use riftbound::pyrandom::PyRandom;
++use riftbound::replay::describe;
++use riftbound::train::TDeck;
++use riftbound::value::{Loc, Map, Value};
++use std::collections::VecDeque;
++use std::sync::{Arc, Mutex};
++
++const ADV: &str = "Vex;Evelynn;Nasus;Kai'Sa;Lillia;Rengar;Diana;Irelia";
++
++#[derive(Clone)]
++struct Rec {
++    a: Box<dyn Agent>,
++    log: Arc<Mutex<Vec<String>>>,
++    dec: Arc<Mutex<Vec<String>>>,
++    moi: usize,
++}
++
++fn unites(g: &mut Game, p: usize) -> String {
++    let mut v = vec![];
++    for u in g.units(Some(p), None) {
++        let l = match g.o(u).loc { Some(Loc::Bf(b)) => b as i64, _ => -1 };
++        let m = g.might(u).unwrap_or(0);
++        let att: Vec<String> = g.o(u).attached.iter().filter_map(|&x| g.obj(x)).map(|x| g.cname(x).to_string()).collect();
++        let o = g.o(u);
++        v.push(format!("[{:?},{l},{m},{},{},{},{},{},{:?}]", g.cname(u), o.damage, o.exh as u8, o.stunned as u8, o.empowered as u8, o.uid, att));
++    }
++    format!("[{}]", v.join(","))
++}
++
++fn etat(g: &mut Game, d: &Decision, n: usize) -> String {
++    let pret = |g: &Game, p: usize| g.p[p].runes.iter().filter(|&&r| !g.r(r).exhausted).count();
++    let mut main: Vec<String> = g.p[0].hand.iter().map(|&c| g.cname(c).to_string()).collect();
++    main.sort();
++    let (u0, u1) = (unites(g, 0), unites(g, 1));
++    let bfs: Vec<String> = g.bfs.iter().map(|b| format!("[{:?},{},{},{}]", b.name, b.ctrl.map_or(-1, |x| x as i64), b.facedowns.len(), b.scored.contains(&0) as u8)).collect();
++    let opts: Vec<String> = d.options.as_ref().unwrap().iter().map(|a| format!("{:?}", describe(g, a, 0, None))).collect();
++    let kinds: Vec<String> = d.options.as_ref().unwrap().iter().map(|a| format!("{:?}", a.list()[0].str())).collect();
++    let sd = g.sd.as_ref().map_or("null".into(), |s| format!("[{},{},{},{:?}]", s.bf, s.combat as u8, s.attacker, s.stage));
++    let ch: Vec<String> = g.chain.iter().map(|&i| format!("[{:?},{}]", g.it(i).name, g.it(i).ctrl)).collect();
++    let leg = g.p[0].legend;
++    let pp: i64 = g.p[0].pool_p.0.iter().map(|x| x.1 as i64).sum();
++    format!(
++        "{{\"n\":{n},\"l\":{},\"k\":{:?},\"tp\":{},\"t\":{},\"pts\":[{},{}],\"rp\":[{},{}],\"rt\":[{},{}],\"pe\":{},\"pp\":{pp},\"main\":{:?},\"mainadv\":{},\"legexh\":{},\"legemp\":{},\"u0\":{u0},\"u1\":{u1},\"bf\":[{}],\"sd\":{sd},\"ch\":[{}],\"kinds\":[{}],\"opts\":[{}]",
++        g.lines.len(), d.kind, g.tp, g.turn_no, g.p[0].points, g.p[1].points, pret(g, 0), pret(g, 1), g.p[0].runes.len(), g.p[1].runes.len(),
++        g.p[0].pool_e, main, g.p[1].hand.len(), g.o(leg).exh as u8, g.o(leg).empowered as u8, bfs.join(","), ch.join(","), kinds.join(","), opts.join(",")
++    )
++}
++
++impl Agent for Rec {
++    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
++        let r = self.a.choose(g, pid, kind, options, ctx)?;
++        if g.logging {
++            self.log.lock().unwrap().push(format!("C{r}"));
++        }
++        Ok(r)
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        let m = self.a.mulligan(g, pid)?;
++        let ix: Vec<String> = m.iter().map(|x| g.p[pid].hand.iter().position(|y| y == x).unwrap().to_string()).collect();
++        self.log.lock().unwrap().push(format!("M{}", ix.join(",")));
++        Ok(m)
++    }
++    fn start(&mut self, g: &mut Game) {
++        self.a.start(g)
++    }
++    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
++        let n = self.log.lock().unwrap().len();
++        let o = d.options.as_ref().unwrap();
++        let e = (self.moi == 0 && (o.len() > 1 || d.kind == "main")).then(|| {
++            let n0 = counters(g);
++            let mut c = g.clone_game();
++            let e = etat(&mut c, d, n);
++            set_counters(g, n0);
++            e
++        });
++        // OMBRES="nom:clé=nombre,...;..." (réactions) et OMBRES_MAIN (coups du tour) : ce que choisirait, ici, la même IA avec d'autres
++        // réglages (« n » = mondes) et d'autres tirages ; sans effet sur la partie
++        let mut ombres = vec![];
++        if self.moi == 0 && o.len() > 1 {
++            let v = std::env::var(if d.kind == "main" { "OMBRES_MAIN" } else { "OMBRES" }).unwrap_or_default();
++            for (j, x) in v.split(';').filter(|x| !x.is_empty()).enumerate() {
++                let (nom, regl) = x.split_once(':').unwrap();
++                let mut b = self.a.clone_box();
++                let sa = b.as_any().and_then(|z| z.downcast_mut::<riftbound::ai::SearchAgent>()).expect("SearchAgent");
++                let mut cfg = (*sa.cfg).clone();
++                for kv in regl.split(',').filter(|x| !x.is_empty()) {
++                    let (c, v) = kv.split_once('=').unwrap();
++                    let v: f64 = v.parse().unwrap();
++                    if c == "n" { sa.samples = v as usize } else { cfg.set(c, riftbound::ai::CfgV::Num(v)) }
++                }
++                sa.cfg = Arc::new(cfg);
++                sa.rng = PyRandom::new((n * 1000 + j) as i128 + 77);
++                if d.kind == "main" { sa.tplan = None }
++                let n0 = counters(g);
++                let mut c = g.clone_game();
++                c.agents = Agents(g.agents.0.iter().map(|x| x.clone_box()).collect());
++                let r = sa.decide(&mut c, d)?;
++                set_counters(g, n0);
++                ombres.push(format!("{nom:?}:{}", o.iter().position(|y| *y == r).unwrap()));
++            }
++        }
++        let a = self.a.decide(g, d)?;
++        let i = o.iter().position(|x| *x == a).expect("coup hors liste");
++        if let Some(e) = e {
++            self.dec.lock().unwrap().push(format!("{e},\"omb\":{{{}}},\"i\":{i}}}", ombres.join(",")));
++        }
++        self.log.lock().unwrap().push(format!("D{i}"));
++        Ok(a)
++    }
++    fn every_choice(&self) -> bool {
++        self.a.every_choice()
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        self.a.wide_choice(c)
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++/// Rejoue un script.
++#[derive(Clone)]
++struct Rejeu(Arc<Mutex<VecDeque<String>>>);
++impl Rejeu {
++    fn pop(&self, c: char) -> String {
++        let x = self.0.lock().unwrap().pop_front().expect("script fini");
++        assert!(x.starts_with(c), "script : {x} au lieu de {c}");
++        x[1..].to_string()
++    }
++}
++impl Agent for Rejeu {
++    fn choose(&mut self, _g: &mut Game, _p: usize, _k: &str, _o: &[Value], _c: &Map) -> Res<usize> {
++        Ok(self.pop('C').parse().unwrap())
++    }
++    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
++        Ok(self.pop('M').split(',').filter(|x| !x.is_empty()).map(|x| g.p[pid].hand[x.parse::<usize>().unwrap()]).collect())
++    }
++    fn decide(&mut self, _g: &mut Game, d: &Decision) -> Res<Value> {
++        Ok(d.options.as_ref().unwrap()[self.pop('D').parse::<usize>().unwrap()].clone())
++    }
++    fn wide_choice(&self, c: &str) -> bool {
++        c == "Star-Crossed"
++    }
++    fn clone_box(&self) -> Box<dyn Agent> {
++        Box::new(self.clone())
++    }
++}
++
++/// Même tirage que `banc_deck` : graine0 multiple de 8 attendu (adversaire = i % 8, premier = (i / 8) % 2).
++fn partie(s0: i64, graine: i64, deck: &TDeck, advs: &[(String, TDeck)]) -> ([TDeck; 2], usize, usize) {
++    let i = graine - s0;
++    let mut r = PyRandom::new(graine as i128 * 104729);
++    let tire = |x: &TDeck, r: &mut PyRandom| {
++        let mut b = x.battlefields.clone();
++        b.sort();
++        x.with_bf(r.choice(&b))
++    };
++    let o = (i % 8) as usize;
++    let a = tire(deck, &mut r);
++    let b = tire(&advs[o].1, &mut r);
++    ([a, b], ((i / 8) % 2) as usize, o)
++}
++
++fn s0(dossier: &str) -> i64 {
++    std::fs::read_to_string(format!("{dossier}/graine0")).expect("graine0").trim().parse().unwrap()
++}
++
++fn position(dossier: &str, graine: i64, n: usize, deck: &TDeck, advs: &[(String, TDeck)]) -> (Game, Decision, usize) {
++    let (decks, premier, _) = partie(s0(dossier), graine, deck, advs);
++    let t = std::fs::read_to_string(format!("{dossier}/{graine}.script")).expect("script");
++    let q: VecDeque<String> = t.split_whitespace().map(|x| x.to_string()).collect();
++    let total = q.len();
++    let joue: usize = q[n][1..].parse().unwrap();
++    let q = Arc::new(Mutex::new(q));
++    let ag: Vec<Box<dyn Agent>> = (0..2).map(|_| Box::new(Rejeu(q.clone())) as Box<dyn Agent>).collect();
++    let listes = [decks[0].list(), decks[1].list()];
++    let mut g = Game::new(&listes, ag, Some(premier), graine as i128, true, riftbound::spec::VICTORY as i64, Arc::new(Counters::default()));
++    loop {
++        let d = g.advance(false).expect("partie finie avant la position");
++        if total - q.lock().unwrap().len() == n {
++            return (g, d, joue);
++        }
++        let mut a = g.agents[d.player].clone_box();
++        let x = a.decide(&mut g, &d).unwrap();
++        g.apply(&x);
++    }
++}
++
++/// Fin de partie dans le monde `w` : le coup imposé, puis les joueurs `vf` des deux côtés. 1 = victoire du joueur 0.
++/// `vt` : joueurs (moi, adversaire) qui finissent d'abord le tour en cours, sinon `vf` tout de suite.
++fn fin(g0: &Game, a: &Value, graine: i64, w: i64, vf: &str, vt: Option<&([TDeck; 2], usize, String, String)>) -> f64 {
++    let n0 = counters(g0);
++    let mut c = g0.clone_game();
++    let trace = std::env::var("TRACE").is_ok();
++    c.logging = trace;
++    let l0 = c.lines.len();
++    determinize(&mut c, 0, &mut PyRandom::new((graine * 1009 + w * 7919) as i128));
++    c.rng = PyRandom::new((graine * 3 + w * 104_723) as i128);
++    c.agents = Agents((0..2).map(|q| Box::new(Glouton::new((graine + w * 613) as i128 * 2 + q, vf, 0.0)) as Box<dyn Agent>).collect());
++    let rapides = std::mem::take(&mut c.agents.0);
++    let mut fini = vt.is_none();
++    c.agents = Agents(match vt {
++        Some((d, p, x, y)) => commun::joueurs(graine + 9_000_000 + w * 1000, d.clone(), *p, [x, y]),
++        None => rapides.iter().map(|x| x.clone_box()).collect(),
++    });
++    let t0 = c.turn_no;
++    c.apply(a);
++    for _ in 0..4000 {
++        let Some(d) = c.advance(false) else { break };
++        if !fini && c.turn_no != t0 {
++            fini = true;
++            c.agents = Agents(rapides.iter().map(|x| x.clone_box()).collect());
++        }
++        let ph = c.agents[d.player].clone_box();
++        let mut x = std::mem::replace(&mut c.agents[d.player], ph);
++        let r = x.decide(&mut c, &d);
++        c.agents[d.player] = x;
++        match r {
++            Ok(r) => c.apply(&r),
++            Err(_) => break,
++        }
++    }
++    set_counters(g0, n0);
++    if trace {
++        println!("##### monde {w}\n{}", c.lines[l0..].join("\n"));
++    }
++    match c.winner { Some(0) => 1.0, Some(1) => 0.0, _ => 0.5 }
++}
++
++fn main() {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    let deck = commun::lire_decks(&a[1]).remove(0).1;
++    let advs = commun::adversaires(ADV);
++    let dos = a[2].clone();
++    eprintln!("moteur {}", riftbound::outils::version::engine_md5());
++    if a[0] == "script" {
++        let (g0, i0, i1): (i64, i64, i64) = (arg(&a, 3, "graine0"), arg(&a, 4, "i0"), arg(&a, 5, "i1"));
++        let pr: usize = a[6].parse().unwrap();
++        std::fs::write(format!("{dos}/graine0"), g0.to_string()).unwrap();
++        let t: Vec<i64> = (i0..i1).map(|i| g0 + i).filter(|i| !std::path::Path::new(&format!("{dos}/{i}.dec")).exists()).collect();
++        pool::imap(pr, &t, |&graine| {
++            let (decks, premier, o) = partie(g0, graine, &deck, &advs);
++            let (log, dec) = (Arc::new(Mutex::new(vec![])), Arc::new(Mutex::new(vec![])));
++            let listes = [decks[0].list(), decks[1].list()];
++            let ag: Vec<Box<dyn Agent>> = commun::joueurs(graine, decks, premier, [&a[7], &a[8]]).into_iter().enumerate()
++                .map(|(m, x)| Box::new(Rec { a: x, log: log.clone(), dec: dec.clone(), moi: m }) as Box<dyn Agent>).collect();
++            let g = riftbound::agents::play_game(&listes, ag, graine as i128, Some(premier), true, usize::MAX);
++            std::fs::write(format!("{dos}/{graine}.txt"), g.lines.join("\n")).unwrap();
++            std::fs::write(format!("{dos}/{graine}.script"), log.lock().unwrap().join(" ")).unwrap();
++            let mut t = dec.lock().unwrap().clone();
++            t.push(format!("{{\"fin\":{},\"adv\":{:?},\"premier\":{premier},\"tours\":{},\"pts\":[{},{}]}}", g.winner.unwrap_or(-1), advs[o].0, g.turn_no, g.p[0].points, g.p[1].points));
++            std::fs::write(format!("{dos}/{graine}.dec"), t.join("\n")).unwrap();
++        }, |_, _| true);
++        return;
++    }
++    let pos: Vec<(i64, usize, Vec<usize>)> = std::fs::read_to_string(&a[3]).unwrap().lines().filter(|l| !l.trim().is_empty())
++        .map(|l| {
++            let x: Vec<&str> = l.split_whitespace().collect();
++            (x[0].parse().unwrap(), x[1].parse().unwrap(), x.get(2).map_or(vec![], |v| v.split(',').map(|y| y.parse().unwrap()).collect()))
++        }).collect();
++    let pr: usize = a[4].parse().unwrap();
++    let (tri, neufs): (i64, i64) = (a[5].parse().unwrap(), a[6].parse().unwrap());
++    let vf = a[7].clone();
++    let vt: Option<(String, String)> = a.get(8).map(|x| (x.clone(), a[9].clone()));
++    pool::imap(pr, &pos, |(graine, n, alt)| {
++        let h = std::time::Instant::now();
++        let (g0, d, joue) = position(&dos, *graine, *n, &deck, &advs);
++        let opts = d.options.clone().unwrap();
++        let vt = vt.as_ref().map(|(x, y)| {
++            let (decks, premier, _) = partie(s0(&dos), *graine, &deck, &advs);
++            (decks, premier, x.clone(), y.clone())
++        });
++        let mut cand: Vec<usize> = if alt.is_empty() { (0..opts.len()).collect() } else { alt.clone() };
++        if !cand.contains(&joue) {
++            cand.push(joue);
++        }
++        let mut tot = vec![0.0; opts.len()];
++        let mut nb = vec![0i64; opts.len()];
++        let lance = |i: usize, w0: i64, w1: i64, tot: &mut [f64], nb: &mut [i64]| {
++            for w in w0..w1 {
++                tot[i] += fin(&g0, &opts[i], *graine, w, &vf, vt.as_ref());
++                nb[i] += 1;
++            }
++        };
++        let best;
++        if cand.len() == 2 {
++            best = *cand.iter().find(|&&x| x != joue).unwrap();
++        } else {
++            for &i in &cand {
++                lance(i, 0, tri, &mut tot, &mut nb);
++            }
++            cand.sort_by(|&x, &y| tot[y].total_cmp(&tot[x]).then(x.cmp(&y)));
++            let mut fin4: Vec<usize> = cand.iter().copied().take(4).collect();
++            if !fin4.contains(&joue) {
++                fin4.push(joue);
++            }
++            for &i in &fin4 {
++                lance(i, tri, 4 * tri, &mut tot, &mut nb);
++            }
++            fin4.sort_by(|&x, &y| tot[y].total_cmp(&tot[x]).then((x != joue).cmp(&(y != joue))).then(x.cmp(&y)));
++            if fin4[0] != joue {
++                best = fin4[0];
++            } else {
++                best = joue;
++            }
++        }
++        let (mut dif, mut vj, mut vb) = (vec![], 0.0, 0.0);
++        if best != joue {
++            for w in 1000..1000 + neufs {
++                let (x, y) = (fin(&g0, &opts[joue], *graine, w, &vf, vt.as_ref()), fin(&g0, &opts[best], *graine, w, &vf, vt.as_ref()));
++                vj += x;
++                vb += y;
++                dif.push(y - x);
++            }
++        }
++        let k = dif.len().max(1) as f64;
++        let m = dif.iter().sum::<f64>() / k;
++        let et = (dif.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (k - 1.0).max(1.0) / k).sqrt();
++        let tr: Vec<String> = (0..opts.len()).map(|i| if nb[i] == 0 { "null".into() } else { format!("{:.2}", tot[i] / nb[i] as f64) }).collect();
++        format!("{{\"g\":{graine},\"n\":{n},\"joue\":{joue},\"best\":{best},\"vj\":{:.3},\"vb\":{:.3},\"d\":{m:.4},\"et\":{et:.4},\"tri\":[{}],\"s\":{:.1}}}", vj / k, vb / k, tr.join(","), h.elapsed().as_secs_f64())
++    }, |_, o| { println!("{o}"); true });
++}
+diff --color -ruN a/rust/src/outils/valeur.rs b/rust/src/outils/valeur.rs
+--- a/rust/src/outils/valeur.rs	2026-12-23 10:55:27
++++ b/rust/src/outils/valeur.rs	2026-12-24 15:26:22
+@@ -1,18 +1,20 @@
+ //! Apprentissage de la valeur d'une position (2026-12-23, `ai::valeur`) : joueur glouton, parties, duels.
+ //!
+ //! ```text
+-//!   valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard]
++//!   valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard] [listes.json] [modèle des listes]
+ //!   valeur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]
+ //!   valeur bf <parties> <graine0> <modèle> <légendes|meta|defaut> <adversaire|meta> [processus]
+ //! ```
+ //! Joueur glouton : ses coups « main » viennent de `ai::replique` (chaque coup essayé, tour fini, note au début du tour
+ //! suivant), dans un seul monde tiré ; ses réactions, de la politique. Une partie prend environ 0,1 s. `<modèle>`, `<A>`, `<B>` : 0 =
+ //! `evaluate` (poids Texel), k = modèle appris k (`RB_VALEUR=<dossier>` : fichiers `<k>.txt`), suivi au besoin de réglages de
+-//! cfg ajoutés à ceux du niveau 8 : « 3:choix=1,mull3=1 ».
++//! cfg ajoutés à ceux du niveau 8 : « 3:choix=1,mull3=1 ». « 1:h_sortie=1 » : il active aussi sa légende en showdown, à son tour.
+ //!
+ //! `gen` : parties du glouton contre lui-même (2/3 decks méta, 1/3 decks par défaut des 58 légendes), un coup au hasard avec
+ //! la probabilité `hasard` (0,08). Une ligne binaire par début de phase principale : graine u32, tour u16, victoire du joueur actif u8, 0 u8,
+ //! `D` critères f32, 64 cartes i32 (numéro de carte × 4 + zone, -1 = vide). Les noms des cartes sont dans `<sortie>.cartes.txt`.
++//! Avec `listes.json` (format de `check_decks`) : un camp, une place sur deux, joue une liste du fichier tirée au hasard, avec le
++//! `modèle des listes` (« 1:h_sortie=1 » ; sinon `<modèle>`), contre un deck méta d'une autre légende.
+ //! `duel` : paires appariées, places échangées.
+ //! `bf` : pour chaque deck par défaut, victoires du glouton avec chacun de ses 3 battlefields, contre le deck d'une légende ou
+ //! contre les decks méta tirés au hasard ; mêmes graines pour les 3 battlefields, chaque joueur commence une partie sur deux.
+@@ -24,11 +26,13 @@
+ use super::commun::partie::{demarrer_agents, jouer, nouvelle};
+ use super::commun::resultats::sc;
+ use super::commun::stats::mean_se_paires;
+-use super::exp_search::setup;
++use super::exp_search::{meta_defaults, setup, Setup};
+ use super::pool;
+ use crate::ai::{self, level_opts, replique::Replique, valeur, Ev, PolicyAgent};
+-use crate::game::{Agent, Counters, Decision, Game, Res, O};
++use crate::game::{Agent, Agents, Counters, Decision, Game, Res, O};
++use crate::plans::NoPlan;
+ use crate::pyrandom::PyRandom;
++use crate::train::{deck_arg, g2, tload, TDeck};
+ use crate::value::{Map, Value};
+ 
+ pub const CARTES: usize = 64;
+@@ -49,6 +53,7 @@
+         let mut ev = ai::ev().clone();
+         ev.val = k.parse().expect("numéro de modèle");
+         let mut cfg = level_opts(8).cfg;
++        cfg.set("val", ai::CfgV::Num(ev.val as f64)); // `h_sortie` note avec le même modèle
+         for kv in regl.split(',').filter(|x| !x.is_empty()) {
+             let (c, v) = kv.split_once('=').expect("clé=nombre");
+             cfg.set(c, ai::CfgV::Num(v.parse().expect("nombre")));
+@@ -65,15 +70,22 @@
+         self.pol.mulligan(g, pid)
+     }
+     fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
++        let ags: Vec<Box<dyn Agent>> = vec![Box::new(self.pol.clone()), Box::new(self.pol.clone())];
+         if d.kind != "main" {
+-            return self.pol.decide_pol(g, d);
++            if d.kind != "focus" || g.tp != d.player || !self.pol.cfg.truthy("h_sortie", false) {
++                return self.pol.decide_pol(g, d);
++            }
++            // `h_sortie` simule la fin du tour : dans un monde tiré, sans voir la main adverse
++            let mut c = g.clone_game();
++            c.agents = Agents(ags);
++            ai::determinize(&mut c, d.player, &mut self.rng);
++            return self.pol.decide_pol(&mut c, d); // (compteurs d'objets rendus par la politique)
+         }
+         let opts = d.options.as_ref().expect("coups");
+         if self.hasard > 0.0 && self.rng.random() < self.hasard {
+             return Ok(self.rng.choice(opts).clone());
+         }
+         let n0 = ai::counters(g);
+-        let ags: Vec<Box<dyn Agent>> = vec![Box::new(self.pol.clone()), Box::new(self.pol.clone())];
+         let r = Replique { pol: &self.pol, ev: Some(&self.ev), agents: &ags };
+         let mut c = g.clone_game();
+         ai::determinize(&mut c, d.player, &mut self.rng);
+@@ -90,10 +102,36 @@
+     crate::spec::specs().keys().map(|k| k.as_str()).collect()
+ }
+ 
+-/// Lignes d'une partie (voir l'en-tête).
+-fn lignes(graine: i64, modele: &str, hasard: f64, noms: &[&'static str]) -> Vec<u8> {
+-    let s = setup(graine, if graine % 3 == 0 { "defaut" } else { "meta" });
+-    let ag: Vec<Box<dyn Agent>> = (0..2).map(|i| Box::new(Glouton::new(graine as i128 * 2 + i, modele, hasard)) as Box<dyn Agent>).collect();
++/// Une des `listes` contre un deck méta d'une autre légende : la partie et la place de la liste.
++pub fn setup_liste(graine: i64, listes: &[TDeck]) -> (Setup, usize) {
++    let mut r = PyRandom::new(graine as i128 * 7919);
++    let mut a = r.choice(listes).clone();
++    let mut b = tload(r.choice(meta_defaults()));
++    while b.legend == a.legend {
++        b = tload(r.choice(meta_defaults()));
++    }
++    for d in [&mut a, &mut b] {
++        d.battlefields.sort();
++        *d = d.with_bf(r.choice(&d.battlefields));
++    }
++    let siege = r.randrange(2) as usize;
++    let decks = if siege == 0 { [a, b] } else { [b, a] };
++    (Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: r.randrange(2) as usize }, siege)
++}
++
++/// Lignes d'une partie (voir l'en-tête) ; `listes` : les listes et leur modèle.
++fn lignes(graine: i64, modele: &str, hasard: f64, noms: &[&'static str], listes: Option<&(Vec<TDeck>, String)>) -> Vec<u8> {
++    let mut m = [modele; 2];
++    let s = match listes {
++        None => setup(graine, if graine % 3 == 0 { "defaut" } else { "meta" }),
++        Some((l, k)) => {
++            let (s, siege) = setup_liste(graine, l);
++            m[siege] = k;
++            s
++        }
++    };
++    let ag: Vec<Box<dyn Agent>> =
++        (0..2).map(|i| Box::new(Glouton::new(graine as i128 * 2 + i as i128, m[i], hasard)) as Box<dyn Agent>).collect();
+     let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), graine as i128, Arc::new(Counters::default()));
+     demarrer_agents(&mut g);
+     let mut pos: Vec<(i64, usize, [f64; valeur::D], [i32; CARTES])> = vec![];
+@@ -142,6 +180,11 @@
+     let sortie = &a[3];
+     let p = procs(a, 4, 5);
+     let hasard = arg_ou(a, 5, "hasard", 0.08);
++    let listes = a.get(6).map(|f| {
++        let j = crate::json::parse(&std::fs::read_to_string(f).expect("listes")).expect("JSON illisible");
++        let l = j.arr().iter().map(|d| deck_arg(d, g2).expect("liste")).collect();
++        (l, a.get(7).unwrap_or(&k).clone())
++    });
+     let noms = noms();
+     std::fs::write(format!("{sortie}.cartes.txt"), noms.join("\n")).expect("noms des cartes");
+     let mut fo = std::io::BufWriter::new(std::fs::File::create(sortie).expect("sortie"));
+@@ -151,7 +194,7 @@
+     pool::imap(
+         p,
+         &graines,
+-        |&s| pool::attempt(|| lignes(s, &k, hasard, &noms)),
++        |&s| pool::attempt(|| lignes(s, &k, hasard, &noms, listes.as_ref())),
+         |_, r| {
+             match r {
+                 Ok(b) => {
+@@ -289,7 +332,7 @@
+         Some("duel") if a.len() >= 5 => duel(&a[1..]),
+         Some("bf") if a.len() >= 6 => bf(&a[1..]),
+         _ => {
+-            eprintln!("valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard]\nvaleur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]");
++            eprintln!("valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard] [listes.json] [modèle des listes]\nvaleur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]");
+             2
+         }
+     }
+diff --color -ruN a/rust/src/train/agents.rs b/rust/src/train/agents.rs
+--- a/rust/src/train/agents.rs	2026-12-23 10:55:27
++++ b/rust/src/train/agents.rs	2026-12-24 15:26:22
+@@ -177,9 +177,10 @@
+ }
+ 
+ // Mémoire de l'IA après chacune de ses décisions (5e élément d'une entrée « d » du journal, 2026-12-21) : mots tirés de
+-// ses deux générateurs, et suite prévue du tour s'il en reste une. Une partie reprise après un rechargement continue
+-// ainsi exactement comme si elle n'avait pas été interrompue, sans recalculer les coups déjà joués.
+-fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
++// ses deux générateurs, suite prévue du tour s'il en reste une, sorts retenus pour le showdown (`h_ordre`, 2026-12-24) s'il y en
++// a. Une partie reprise après un rechargement continue ainsi exactement comme si elle n'avait pas été interrompue, sans
++// recalculer les coups déjà joués.
++pub(crate) fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
+     let x = a.as_any()?;
+     if x.is::<ScriptAI>() {
+         return chercheur(&mut x.downcast_mut::<ScriptAI>().unwrap().ag);
+@@ -191,11 +192,15 @@
+ pub(super) fn memoire(a: &mut Box<dyn Agent>, qui: (i64, usize)) -> Json {
+     let Some(s) = chercheur(a) else { return Json::Null };
+     let mut m = vec![Json::Int(s.rng.tires() as i64), Json::Int(s.wrng.tires() as i64)];
+-    if let Some((_, suite)) = s.tplan.as_ref().filter(|t| t.0 == qui && !t.1.is_empty()) {
+-        if let Some(v) = suite.iter().map(coup_json).collect::<Option<Vec<_>>>() {
+-            m.push(Json::Arr(v));
+-        }
++    let l = |x: Vec<&Value>| x.into_iter().map(coup_json).collect::<Option<Vec<_>>>().unwrap_or_default();
++    let suite = l(s.tplan.iter().filter(|t| t.0 == qui).flat_map(|t| &t.1).collect());
++    let retenus = l(s.retenus.iter().filter(|r| r.0 == qui.0).map(|r| &r.1).collect());
++    if !suite.is_empty() || !retenus.is_empty() {
++        m.push(Json::Arr(suite));
+     }
++    if !retenus.is_empty() {
++        m.push(Json::Arr(retenus));
++    }
+     Json::Arr(m)
+ }
+ 
+@@ -214,6 +219,8 @@
+         Value::Loc(Loc::Bf(i)) => jo! { "b" => *i },
+         Value::List(x) => l(x)?,
+         Value::Tuple(x) => jo! { "t" => l(x)? },
++        // choix d'une carte jouée (cibles, emplacement) ; sans eux, une suite qui joue une carte était perdue à la reprise (avant le 2026-12-24)
++        Value::Map(m) => jo! { "m" => m.0.iter().map(|(k, v)| Some(Json::Arr(vec![(&**k).into(), coup_json(v)?]))).collect::<Option<Vec<_>>>().map(Json::Arr)? },
+         _ => return None,
+     })
+ }
+@@ -230,6 +237,12 @@
+         Json::Obj(_) => {
+             if let Some(x) = j.get("t") {
+                 Value::Tuple(l(x)?)
++            } else if let Some(x) = j.get("m") {
++                let mut m = Map::new();
++                for e in x.arr() {
++                    m.set(e.arr().first()?.str()?, json_coup(e.arr().get(1)?)?);
++                }
++                Value::Map(m)
+             } else if let Some(x) = n("o") {
+                 Value::Obj(O(x as u32))
+             } else if let Some(x) = n("r") {
+@@ -259,14 +272,15 @@
+     /// (`m` ; absente des parties enregistrées avant le 2026-12-21 : ses générateurs restent où ils sont).
+     fn souvenir(&mut self, g: &mut Game, d: &Decision, a: &Value, m: Option<&Json>) {
+         let Some(s) = chercheur(&mut self.ag) else { return };
+-        s.suivre(g, d, a);
+-        let Some(Json::Arr(m)) = m else { return };
++        let m = m.map_or(&[][..], |x| x.arr());
+         let k = |i: usize| m.get(i).and_then(|x| x.int()).unwrap_or(0).max(0) as u64;
+-        s.rng.avancer(k(0));
++        s.suivre(g, d, a, k(0));
+         s.wrng.avancer(k(1));
+-        if let Some(suite) = m.get(2).and_then(|x| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>()) {
++        let l = |i: usize| m.get(i).and_then(|x| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>());
++        if let Some(suite) = l(2) {
+             s.tplan = Some(((g.turn_no, d.player), suite));
+         }
++        s.retenus = l(3).unwrap_or_default().into_iter().map(|a| (g.turn_no, a)).collect();
+     }
+ 
+     pub(super) fn e(&self, typ: &str, kind: &str, n: usize) -> Res<Option<Json>> {
+diff --color -ruN a/rust/src/train_dbg.rs b/rust/src/train_dbg.rs
+--- a/rust/src/train_dbg.rs	2026-12-23 10:55:27
++++ b/rust/src/train_dbg.rs	2026-12-24 15:26:22
+@@ -228,6 +228,14 @@
+             }
+             Json::Null
+         }
++        "ai_set" => {
++            // réglage de l'IA de la partie en cours (`CfgV::Num`) : ["ai_set", clé, valeur]
++            if let Some(s) = crate::train::chercheur(&mut g.agents.0[1 - crate::train::dbg_me()]) {
++                let v = a(2).int().unwrap_or(0) as f64;
++                std::sync::Arc::make_mut(&mut s.cfg).set(a(1).str().unwrap_or(""), crate::ai::CfgV::Num(v));
++            }
++            Json::Null
++        }
+         "d_none" => {
+             *d = None;
+             Json::Null
+diff --color -ruN a/rust/tests/reprise.rs b/rust/tests/reprise.rs
+--- a/rust/tests/reprise.rs	2026-12-23 10:55:27
++++ b/rust/tests/reprise.rs	2026-12-24 15:26:22
+@@ -25,8 +25,16 @@
+     stack: Vec<usize>,
+     moves: Vec<Json>,
+     r: PyRandom,
++    /// réglage de l'IA allumé en plus de son niveau ; pas de « Reprendre » alors : les états gardés au rejeu ne l'ont pas
++    regle: Option<&'static str>,
+ }
+ 
++fn allume(regle: Option<&str>) {
++    if let Some(k) = regle {
++        j("dbg", &[parse(&format!(r#"[["ai_set", "{k}", 1]]"#)).unwrap()]);
++    }
++}
++
+ impl Table {
+     fn pose(&mut self, v: Json) {
+         self.log.extend(v.g("log").arr().iter().cloned());
+@@ -41,7 +49,7 @@
+     /// un coup du joueur, tiré au hasard (parfois « Reprendre »), enregistré comme le fait la page
+     fn coup(&mut self) {
+         let undo = self.v.g("undo").int().unwrap_or(0) > 0;
+-        if self.v.g("dec").truthy() && undo && self.r.random() < 0.12 {
++        if self.regle.is_none() && self.v.g("dec").truthy() && undo && self.r.random() < 0.12 {
+             self.moves.push(parse(r#"["undo"]"#).unwrap());
+             let n = self.stack.pop().unwrap_or(self.log.len());
+             self.log.truncate(n);
+@@ -86,14 +94,21 @@
+         g
+     }
+     fn neuve(graine: i64, niv: i64, mine: &str, opp: &str) -> Table {
++        Table::neuve_avec(graine, niv, mine, opp, None)
++    }
++    fn neuve_avec(graine: i64, niv: i64, mine: &str, opp: &str, regle: Option<&'static str>) -> Table {
+         call("new", &[graine.into(), Json::Null, Json::Null, niv.into(), mine.into(), opp.into(), Json::Null]).unwrap();
+-        let mut t = Table { v: Json::Null, log: vec![], stack: vec![], moves: vec![], r: PyRandom::new(graine as i128 + 77) };
++        allume(regle);
++        let mut t = Table { v: Json::Null, log: vec![], stack: vec![], moves: vec![], r: PyRandom::new(graine as i128 + 77), regle };
+         let v = j("step", &[]);
+         t.pose(v);
+         t.pompe();
+         t
+     }
+     fn reprise(rec: &Json, r: PyRandom) -> Table {
++        Table::reprise_avec(rec, r, None)
++    }
++    fn reprise_avec(rec: &Json, r: PyRandom, regle: Option<&'static str>) -> Table {
+         let x = j("resume", &[Json::Str(rec.dump())]);
+         assert!(x.get("desync").is_none(), "écart : {} {}", x.g("desync").dump(), x.g("why").dump());
+         let mut t = Table {
+@@ -102,7 +117,9 @@
+             stack: x.g("stack").arr().iter().map(|n| n.int().unwrap() as usize).collect(),
+             moves: rec.g("moves").arr().to_vec(),
+             r,
++            regle,
+         };
++        allume(regle);
+         t.pompe();
+         t
+     }
+@@ -156,6 +173,89 @@
+         }
+     }
+     assert!(undos >= 4 && rep >= 8, "le test doit couvrir « Reprendre » ({undos}) et les questions ({rep})");
++}
++
++/// Réglage `h_surprise` : l'IA reprise au milieu de son tour sait ce qu'elle savait en choisissant sa suite (main, cartes adverses jouées,
++/// réaction jouée depuis), et retrouve une suite qui joue des cartes. Reprise à chaque décision du joueur pendant le tour de l'IA.
++#[test]
++fn reprise_au_milieu_du_tour_avec_h_surprise() {
++    let _seul = seul();
++    let (niv, mine, opp, regle) = (8, "leblanc-iq5", "akali-g2", Some("h_surprise"));
++    let (mut essais, mut ecarts) = (0, vec![]);
++    for graine in [355000003, 355000005] {
++        let mut t = Table::neuve_avec(graine, niv, mine, opp, regle);
++        // journal de l'IA compris : il dit si elle a cherché à nouveau
++        let etat = |t: &Table| t.empreinte() + &t.partie(graine, niv, mine, opp).dump();
++        let (mut points, mut vues) = (vec![], vec![etat(&t)]);
++        for n in 0..40 {
++            if t.finie() {
++                break;
++            }
++            if !matches!(t.v.g("dec").g("kind").str(), None | Some("main")) {
++                points.push((n, t.partie(graine, niv, mine, opp), t.r.clone()));
++            }
++            t.coup();
++            vues.push(etat(&t));
++        }
++        for (n0, rec, r) in points {
++            let mut u = Table::reprise_avec(&rec, r, regle);
++            essais += 1;
++            if vues.iter().skip(n0 + 1).take(4).any(|vue| {
++                u.coup();
++                etat(&u) != *vue
++            }) {
++                ecarts.push((graine, n0));
++            }
++        }
++    }
++    assert!(essais >= 20, "{essais} reprises seulement");
++    assert!(ecarts.is_empty(), "{} reprises sur {essais} s'écartent (graine, coup) : {ecarts:?}", ecarts.len());
++}
++
++/// Page fermée au milieu du tour de l'IA, juste après une réaction qu'elle a jouée ou un sort de combat retenu pour le showdown (`h_ordre`) :
++/// la suite est la même, journal de l'IA compris (il dit si elle a cherché à nouveau).
++#[test]
++fn page_fermee_apres_une_reaction_ou_un_sort_retenu() {
++    let _seul = seul();
++    let (niv, mine, opp, regle) = (8, "leblanc-iq5", "akali-g2", Some("h_surprise"));
++    let (mut reactions, mut retenus) = (0, 0);
++    for (graine, coups) in [(355000001, 8), (355000017, 12)] {
++        let mut t = Table::neuve_avec(graine, niv, mine, opp, regle);
++        let mut cas = vec![];
++        for _ in 0..coups {
++            let n = t.partie(graine, niv, mine, opp).g("ai").arr().len();
++            t.coup();
++            let p = t.partie(graine, niv, mine, opp);
++            let ai = p.g("ai").arr();
++            for k in n..ai.len() {
++                let e = ai[k].arr();
++                // mémoire : 3e élément, la suite prévue ; 4e, les sorts retenus
++                let m = e.get(4).map_or(0, |m| m.arr().len());
++                let reaction = m == 3 && e[2].str() != Some("main") && e[1].int() != Some(0);
++                if m == 4 || reaction {
++                    let mut rec = p.clone();
++                    rec.set("ai", Json::Arr(ai[..=k].to_vec()));
++                    cas.push((rec, t.r.clone(), t.empreinte(), p.dump()));
++                    if m == 4 { retenus += 1 } else { reactions += 1 }
++                }
++            }
++        }
++        for (rec, r, vue, p) in cas {
++            let k = rec.g("ai").arr().len();
++            let u = Table::reprise_avec(&rec, r, regle);
++            assert_eq!(u.partie(graine, niv, mine, opp).dump(), p, "graine {graine}, {k} décisions reprises : journal de l'IA");
++            assert_eq!(u.empreinte(), vue, "graine {graine}, {k} décisions reprises");
++            // journal d'avant le 2026-12-24, sans sorts retenus : il se reprend toujours, coups enregistrés compris
++            let (mut vieux, mut ai) = (rec.clone(), rec.g("ai").arr().to_vec());
++            for e in ai.iter_mut().filter(|e| e.arr().len() == 5) {
++                let m = e.arr()[4].arr().iter().take(2).cloned().collect();
++                e.arr_mut()[4] = Json::Arr(m);
++            }
++            vieux.set("ai", Json::Arr(ai));
++            assert!(j("resume", &[Json::Str(vieux.dump())]).get("desync").is_none(), "journal d'avant");
++        }
++    }
++    assert!(reactions > 0 && retenus > 0, "{reactions} réactions, {retenus} sorts retenus : le test ne prouve rien");
+ }
+ 
+ #[test]
+diff --color -ruN a/rust/tests/sortie.rs b/rust/tests/sortie.rs
+--- a/rust/tests/sortie.rs	1970-01-01 01:00:00
++++ b/rust/tests/sortie.rs	2026-12-24 15:26:22
+@@ -0,0 +1,98 @@
++//! Réglage `h_sortie` (2026-12-24, éteint par défaut) : le joueur simulé, et le joueur glouton en partie réelle, activent leur légende
++//! en showdown. Position : Akali, Deadly Weapon (Might 3, 1 dégât par déplacement) en base ; au battlefield adverse, deux Recruit (1)
++//! et un Mega-Mech (8) ; l'autre battlefield est déjà à moi. Rester au combat, c'est perdre Akali contre deux jetons. La bonne ligne :
++//! entrer (un Recruit meurt), ressortir par Akali, Rogue Assassin (l'autre meurt) : Akali est à la base.
++use std::sync::Arc;
++
++use riftbound::ai::{counters, level_opts, CfgV, SearchAgent};
++use riftbound::cards_helpers::make_token;
++use riftbound::game::{Agent, Counters, Game, O};
++use riftbound::outils::valeur::Glouton;
++use riftbound::train::{default_decks, tload};
++use riftbound::value::{Loc, Value};
++
++fn position(ia: &dyn Agent) -> (Game, O) {
++    let dd = default_decks();
++    let deck = |l: &str| tload(&dd[dd.keys().find(|k| k.starts_with(l)).unwrap()]).list();
++    let ag = vec![ia.clone_box(), ia.clone_box()];
++    let mut g = Game::new(&[deck("Akali"), deck("Master Yi")], ag, Some(0), 7, true, 8, Arc::new(Counters::default()));
++    g.advance(false).unwrap();
++    assert_eq!((g.tp, g.stage), (0, "main"));
++    for p in 0..2 {
++        // rien d'autre à jouer
++        let mut main = std::mem::take(&mut g.p[p].hand);
++        g.p[p].deck.append(&mut main);
++        g.p[p].champ.clear();
++        for r in g.p[p].runes.clone() {
++            g.r_mut(r).exhausted = true;
++        }
++    }
++    let mut pose = |nom: &str, p: usize, l: Loc, prete: bool| {
++        let o = g.new_obj(nom, p, false);
++        g.enter_board(o, p, l, prete)
++    };
++    let akali = pose("Akali, Deadly Weapon", 0, Loc::Base, true);
++    pose("Vanguard Sergeant", 0, Loc::Bf(1), false);
++    pose("Mega-Mech", 1, Loc::Bf(0), true);
++    for _ in 0..2 {
++        make_token(&mut g, "Recruit", 1, Loc::Bf(0), true).unwrap().unwrap();
++    }
++    (g.bfs[0].ctrl, g.bfs[1].ctrl) = (Some(1), Some(0));
++    (g, akali)
++}
++
++/// Joue le tour de P0 (l'adversaire passe) ; renvoie les coups de P0.
++fn tour(g: &mut Game, ia: &mut dyn Agent) -> Vec<String> {
++    let mut coups = vec![];
++    for _ in 0..100 {
++        let Some(d) = g.advance(false) else { break };
++        if d.player != 0 {
++            g.apply(&Value::Tuple(vec!["pass".into()]));
++            continue;
++        }
++        let (avant, n0) = (riftbound::replay::snap(g).dump(), counters(g));
++        let a = ia.decide(g, &d).unwrap();
++        assert!(d.options.as_ref().unwrap().contains(&a), "coup illégal {a:?}");
++        assert!(avant == riftbound::replay::snap(g).dump() && n0 == counters(g), "décider ne change pas la partie");
++        let k = a.list()[0].str().to_string();
++        if k != "pass" {
++            coups.push(k.clone());
++        }
++        if k == "end" {
++            break;
++        }
++        g.apply(&a);
++    }
++    coups
++}
++
++fn recruits(g: &Game) -> usize {
++    g.board.iter().filter(|&&o| g.cname(o) == "Recruit").count()
++}
++
++#[test]
++fn entrer_tirer_ressortir_tirer() {
++    for modele in ["0", "1"] {
++        let mut sans = Glouton::new(1, modele, 0.0);
++        let (mut g, _) = position(&sans);
++        let coups = tour(&mut g, &mut sans);
++        assert!(!coups.contains(&"act".to_string()) && recruits(&g) == 2, "modèle {modele}, sans : il n'attaque pas\n{}", g.lines.join("\n"));
++
++        let mut avec = Glouton::new(1, &format!("{modele}:h_sortie=1"), 0.0);
++        let (mut g, akali) = position(&avec);
++        assert_eq!(tour(&mut g, &mut avec), ["move", "act", "end"], "modèle {modele}, avec\n{}", g.lines.join("\n"));
++        assert_eq!((g.o(akali).loc, recruits(&g)), (Some(Loc::Base), 0), "deux tirs, et Akali est rentrée");
++    }
++}
++
++#[test]
++fn le_niveau_8_prevoit_la_sortie() {
++    for (h, act, reste) in [(0.0, false, 2), (1.0, true, 0)] {
++        let mut o = level_opts(8);
++        o.cfg.set("h_sortie", CfgV::Num(h));
++        let mut ia = SearchAgent::new(1, o);
++        let (mut g, _) = position(&ia);
++        let coups = tour(&mut g, &mut ia);
++        assert_eq!((coups.contains(&"act".to_string()), recruits(&g)), (act, reste), "h_sortie={h}\n{}", g.lines.join("\n"));
++    }
++}
+diff --color -ruN a/rust/tests/surprise.rs b/rust/tests/surprise.rs
+--- a/rust/tests/surprise.rs	1970-01-01 01:00:00
++++ b/rust/tests/surprise.rs	2026-12-24 15:26:22
+@@ -0,0 +1,163 @@
++//! Réglage `h_surprise` (2026-12-24, éteint par défaut) : après une surprise, la suite prévue du tour n'est plus suivie, l'IA cherche à
++//! nouveau. Chaque cas joue le tour pour de bon : l'IA choisit sa suite, envoie une unité, la surprise arrive pendant le showdown, puis on
++//! regarde si la décision suivante est une recherche (elle tire des nombres) ou la suite prévue (elle n'en tire pas).
++use std::sync::Arc;
++
++use riftbound::ai::{level_opts, CfgV, SearchAgent};
++use riftbound::game::{Agent, Counters, Decision, Game, Zone};
++use riftbound::train::{default_decks, tload};
++use riftbound::value::{Loc, Value};
++
++#[derive(Clone, Copy, PartialEq, Debug)]
++enum Cas {
++    Rien,
++    /// l'adversaire joue Stupefy de sa main (pioche 1 : sa main garde le même nombre de cartes)
++    Main,
++    /// le même Stupefy, contré
++    Contre,
++    /// l'adversaire joue Consult the Past face cachée (pioche 2)
++    Cachee,
++    /// ma légende, activée pendant le showdown
++    Reaction,
++    /// Kai'Sa, Survivor pioche en conquérant
++    Pioche,
++}
++
++fn sorte(a: &Value) -> &str {
++    a.list()[0].str()
++}
++
++/// Tour de P0 : trois unités prêtes en base, battlefields vides, rien de jouable en main.
++fn position(cas: Cas, h_surprise: f64) -> (Game, SearchAgent) {
++    let dd = default_decks();
++    let deck = |l: &str| tload(&dd[dd.keys().find(|k| k.starts_with(l)).unwrap()]).list();
++    let mut o = level_opts(8);
++    o.cfg.set("h_surprise", CfgV::Num(h_surprise));
++    let ia = SearchAgent::new(1, o);
++    let ag: Vec<Box<dyn Agent>> = vec![Box::new(ia.clone()), Box::new(ia.clone())];
++    let mut g = Game::new(&[deck("Akali"), deck("Master Yi")], ag, Some(0), 7, true, 8, Arc::new(Counters::default()));
++    g.advance(false).unwrap();
++    assert_eq!((g.tp, g.stage), (0, "main"));
++    for p in 0..2 {
++        let mut main = std::mem::take(&mut g.p[p].hand);
++        g.p[p].deck.append(&mut main);
++        g.p[p].champ.clear();
++    }
++    for r in g.p[0].runes.clone() {
++        g.r_mut(r).exhausted = true;
++    }
++    let garde = g.new_obj("Mega-Mech", 0, false);
++    g.o_mut(garde).zone = Some(Zone::Hand);
++    g.p[0].hand.push(garde);
++    for nom in [if cas == Cas::Pioche { "Kai'Sa, Survivor" } else { "Vanguard Sergeant" }, "Vanguard Sergeant", "Vanguard Sergeant"] {
++        let u = g.new_obj(nom, 0, false);
++        g.enter_board(u, 0, Loc::Base, true);
++    }
++    match cas {
++        Cas::Main | Cas::Contre => {
++            let c = g.new_obj("Stupefy", 1, false);
++            g.o_mut(c).zone = Some(Zone::Hand);
++            g.p[1].hand.push(c);
++            g.p[1].pool_e = 1;
++        }
++        Cas::Cachee => {
++            let (c, t) = (g.new_obj("Consult the Past", 1, false), g.turn_no);
++            let o = g.o_mut(c);
++            (o.zone, o.hidden_turn, o.hidden_bf) = (Some(Zone::Facedown), Some(t - 1), Some(Loc::Bf(1)));
++            g.bfs[1].facedowns.push(c);
++            g.bfs[1].ctrl = Some(1);
++            // une unité à lui, sans quoi il perdrait le battlefield et sa carte
++            let u = g.new_obj("Mega-Mech", 1, false);
++            g.enter_board(u, 1, Loc::Bf(1), true);
++        }
++        _ => {}
++    }
++    (g, ia)
++}
++
++/// Décisions « main » de P0 après la première, jusqu'à la fin du tour ou à la troisième : l'IA cherche-t-elle à nouveau (vrai) ou suit-elle
++/// la suite prévue ? La surprise arrive avant la première de ces décisions, rien ensuite.
++fn cherche(cas: Cas, h_surprise: f64) -> Vec<bool> {
++    let (mut g, mut ia) = position(cas, h_surprise);
++    let (mut faite, mut vues) = (matches!(cas, Cas::Rien | Cas::Pioche), vec![]);
++    for _ in 0..60 {
++        let mut d = g.advance(false).unwrap();
++        if ia.tplan.is_none() {
++            // premier coup : une seule unité vers le battlefield 0, pour qu'il reste un choix après le showdown
++            d.options.as_mut().unwrap().retain(|a| sorte(a) == "move" && a.list()[1].list().len() == 1 && a.list()[2] == Value::Loc(Loc::Bf(0)));
++        }
++        let opts = d.options.clone().unwrap();
++        if d.kind == "main" {
++            let suite = ia.tplan.as_ref().map(|t| t.1.clone());
++            let n = ia.rng.tires();
++            let a = ia.decide(&mut g, &d).unwrap();
++            if let Some(s) = suite {
++                assert!(faite, "{cas:?} : surprise non jouée");
++                assert!(opts.contains(&s[0]), "{cas:?} : la suite prévue doit rester légale, sinon le test ne prouve rien");
++                assert!(sorte(&a) == "end" || opts.len() > 1, "{cas:?} : un vrai choix");
++                vues.push(ia.rng.tires() > n);
++            }
++            if vues.len() == 2 || sorte(&a) == "end" {
++                return vues;
++            }
++            g.apply(&a);
++            continue;
++        }
++        let voulu = |a: &&Value| match cas {
++            _ if faite => false,
++            Cas::Reaction => d.player == 0 && sorte(a) != "pass",
++            _ => d.player == 1 && sorte(a) == "play",
++        };
++        let coup = opts.iter().find(voulu).cloned();
++        let surprise = coup.is_some();
++        let a = coup.unwrap_or_else(|| opts.iter().find(|a| sorte(a) == "pass").unwrap().clone());
++        // une seule option : le coup de P0 passe par `decide`, sans choix
++        let a = if d.player == 0 { ia.decide(&mut g, &Decision { options: Some(vec![a]), ..d }).unwrap() } else { a };
++        g.apply(&a);
++        if surprise {
++            faite = true;
++            if cas == Cas::Contre {
++                let it = *g.chain.last().unwrap();
++                assert!(g.counter(it).unwrap());
++            }
++        }
++    }
++    panic!("{cas:?} : tour trop long");
++}
++
++fn verifie(cas: Cas) {
++    let v = cherche(cas, 1.0);
++    assert!(v[0], "{cas:?} : la surprise doit faire chercher à nouveau");
++    assert!(!v[1..].contains(&true), "{cas:?} : la nouvelle suite est suivie, plus de surprise depuis");
++    assert!(!cherche(cas, 0.0).contains(&true), "{cas:?}, réglage éteint : la suite prévue est suivie");
++}
++
++#[test]
++fn sans_surprise_la_suite_est_suivie() {
++    assert_eq!(cherche(Cas::Rien, 1.0), [false, false]);
++}
++
++#[test]
++fn carte_adverse_qui_se_remplace_en_main() {
++    verifie(Cas::Main);
++}
++
++#[test]
++fn carte_adverse_contree() {
++    verifie(Cas::Contre);
++}
++
++#[test]
++fn carte_adverse_jouee_face_cachee() {
++    verifie(Cas::Cachee);
++}
++
++#[test]
++fn ma_reaction() {
++    verifie(Cas::Reaction);
++}
++
++#[test]
++fn ma_pioche() {
++    verifie(Cas::Pioche);
++}
+diff --color -ruN a/rust/tests/valeur.rs b/rust/tests/valeur.rs
+--- a/rust/tests/valeur.rs	2026-12-23 10:55:27
++++ b/rust/tests/valeur.rs	2026-12-24 15:26:22
+@@ -72,3 +72,22 @@
+     o.cfg.set("val", CfgV::Num(1.0));
+     assert_eq!(SearchAgent::new(1, o).ev.map(|e| e.val), Some(1));
+ }
++
++#[test]
++fn une_liste_du_fichier_contre_un_deck_meta() {
++    use riftbound::outils::valeur::setup_liste;
++    use riftbound::train::{default_decks, tload, TDeck};
++    let akali = tload(&default_decks()["Akali, Rogue Assassin"]);
++    let listes: Vec<TDeck> = (0..3).map(|i| TDeck { key: format!("liste {i}"), ..akali.clone() }).collect();
++    let mut vus = std::collections::BTreeSet::new();
++    for s in 0..200 {
++        let (x, siege) = setup_liste(s, &listes);
++        assert_eq!(x.decks[siege].legend, "Akali, Rogue Assassin");
++        assert!(akali.battlefields.contains(&x.decks[siege].battlefield));
++        assert_ne!(x.decks[1 - siege].legend, "Akali, Rogue Assassin", "pas de miroir");
++        let (y, siege2) = setup_liste(s, &listes);
++        assert_eq!((siege, x.first, &x.decks[siege].key), (siege2, y.first, &y.decks[siege].key), "même graine, même partie");
++        vus.insert((siege, x.first, x.decks[siege].key.clone()));
++    }
++    assert_eq!(vus.len(), 12, "chaque liste, à chaque place, en premier et en second");
++}

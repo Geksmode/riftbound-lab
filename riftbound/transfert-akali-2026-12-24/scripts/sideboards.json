@@ -1,0 +1,179 @@
+{
+ "adversaires": {
+  "Vex": {
+   "moins": {
+    "Gust": 1,
+    "Switcheroo": 2
+   },
+   "plus": {
+    "Not So Fast": 1,
+    "Star-Crossed": 1,
+    "Vex, Apathetic": 1
+   },
+   "source": "riftbound/gameplans/tournois_2026-12/fiches/-pCeeYs9eqc.md:9",
+   "confiance": "guide",
+   "raison": "Side de Vex contre Akali entendu en match (liste différente, peu sûr ; nombres d'exemplaires non dits, choisis ici).",
+   "liste": "riftbound/decks/raw/vex_arcturus-gabriel-mendenilla_manila-showdown_5th.txt"
+  },
+  "Evelynn": {
+   "moins": {
+    "Momentary Companion": 1,
+    "Ezreal, Prodigy": 1,
+    "Ember Monk": 1
+   },
+   "plus": {
+    "Stalwart Goatherd": 2,
+    "Ruin Runner": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:168)",
+   "confiance": "déduit",
+   "raison": "Goatherd tue les 6 équipements d'Akali (coût <= 4) ; Ruin Runner ne peut pas être choisi par Falling Star ni le tir d'Akali ; sortent des exemplaires d'appoint.",
+   "liste": "riftbound/decks/raw/evelynn_andre-ryan-see_manila-showdown_1st.txt"
+  },
+  "Nasus": {
+   "moins": {
+    "Consult the Past": 1,
+    "Tasty Faefolk": 1,
+    "Life from Stone": 1
+   },
+   "plus": {
+    "Decree of Focus": 1,
+    "Hush": 1,
+    "Bellows Breath": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:169)",
+   "confiance": "déduit",
+   "raison": "Focus contre unités et sorts Fury, Hush contre Falling Star (2 power), Bellows contre les petites unités ; sortent les cartes lentes.",
+   "liste": "riftbound/decks/raw/nasus_2am-alygu-25_convergence-v_3rd.txt"
+  },
+  "Kai'Sa": {
+   "moins": {
+    "Lecturing Yordle": 1,
+    "Perfect Execution": 1
+   },
+   "plus": {
+    "Brittle Steel": 1,
+    "Thermo Beam": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:171)",
+   "confiance": "déduit",
+   "raison": "Akali joue 6 équipements ; sortent un petit corps et un tour de combat en un exemplaire.",
+   "liste": "riftbound/decks/raw/kaisa_nbc-prohell_convergence-v_4th.txt"
+  },
+  "Lillia": {
+   "moins": {
+    "Heart of Dark Ice": 1,
+    "Consult the Past": 1,
+    "Battle Preparations": 1
+   },
+   "plus": {
+    "Decree of Focus": 2,
+    "Not So Fast": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:175)",
+   "confiance": "déduit",
+   "raison": "Focus contre les unités et sorts Fury, Not So Fast contre Falling Star et le tir d'Akali ; sortent des cartes de valeur lente.",
+   "liste": "riftbound/decks/raw/lillia_subops-peninha_convergence-v_2nd.txt"
+  },
+  "Rengar": {
+   "moins": {
+    "Inferna": 2,
+    "Gem Jammer": 1,
+    "Darius, Trifarian": 1
+   },
+   "plus": {
+    "Stalwart Goatherd": 2,
+    "Ruin Runner": 2
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:170)",
+   "confiance": "déduit",
+   "raison": "Goatherd tue les équipements, Ruin Runner est inciblable ; Inferna (1 M) meurt au tir d'Akali.",
+   "liste": "riftbound/decks/raw/rengar_justin-cu_manila-showdown_10th.txt"
+  },
+  "Diana": {
+   "moins": {
+    "Patched Porobot": 2,
+    "Flash": 1
+   },
+   "plus": {
+    "Acceptable Losses": 2,
+    "Gust": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:173)",
+   "confiance": "déduit",
+   "raison": "Akali a plus d'équipements que Diana ; Porobot ne pioche qu'avec 3 équipements ; Gust renvoie Akali (3 M).",
+   "liste": "riftbound/decks/raw/diana_romani_sao-paulo-showdown_1st.txt"
+  },
+  "Irelia": {
+   "moins": {
+    "Orianna, Exquisite": 1,
+    "The Good Stuff": 1,
+    "Battle Preparations": 1
+   },
+   "plus": {
+    "Adaptatron": 2,
+    "Not So Fast": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:176)",
+   "confiance": "déduit",
+   "raison": "Adaptatron tue un équipement en conquérant, Not So Fast répond à Falling Star ; sortent des cartes d'appoint.",
+   "liste": "riftbound/decks/raw/irelia_hxn-tats_budapest-showdown_2nd.txt"
+  },
+  "LeBlanc": {
+   "moins": {
+    "B.F. Sword": 1,
+    "Sprite Fountain": 1
+   },
+   "plus": {
+    "Deadly Flourish": 2
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:172)",
+   "confiance": "déduit",
+   "raison": "Flourish (3 dégâts) tue Akali Deadly Weapon (3 M) ; Decree of Insight et Unity sont morts (ni Body ni Chaos en face).",
+   "liste": "riftbound/decks/raw/leblanc_mtyalley-angelo_manila-showdown_15th.txt"
+  },
+  "Mordekaiser": {
+   "moins": {
+    "Blighted Battleaxe": 2,
+    "Gem Jammer": 1
+   },
+   "plus": {
+    "Falling Star": 2,
+    "Salvage": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:174)",
+   "confiance": "déduit",
+   "raison": "Falling Star nettoie les petites unités, Salvage tue un équipement ; sortent un équipement lent et un petit corps.",
+   "liste": "riftbound/decks/raw/mordekaiser_cyberdreigon_sao-paulo-showdown_3rd.txt"
+  },
+  "Riven": {
+   "moins": {
+    "Traveling Merchant": 2,
+    "Baron Nashor": 1
+   },
+   "plus": {
+    "Decree of Focus": 2,
+    "Not So Fast": 1
+   },
+   "source": "déduit (texte des cartes ; recoupé avec riftbound/gameplans/tournois_2026-12/meta.md:184)",
+   "confiance": "déduit",
+   "raison": "Focus contre Fury, Not So Fast contre les choix d'Akali ; Merchant (2 M) meurt au tir, Baron (10 énergie) est trop lent contre un tempo.",
+   "liste": "riftbound/decks/raw/riven_rey-andrian-perez_manila-showdown_4th.txt"
+  },
+  "Orianna": {
+   "moins": {
+    "Charm": 2,
+    "Back Off": 1,
+    "Cloth Armor": 1
+   },
+   "plus": {
+    "Disarming Rake": 2,
+    "Decree of Focus": 2
+   },
+   "source": "déduit (texte des cartes)",
+   "confiance": "déduit",
+   "raison": "Rake tue les équipements, Focus contre les unités et sorts Fury ; sortent des cartes de tempo en double.",
+   "liste": "riftbound/decks/raw/orianna_akb-havatite_manila-showdown_51st.txt"
+  }
+ }
+}
