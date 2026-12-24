@@ -1,0 +1,4 @@
+Sons des scènes de match (tournoi, BO3, duel) : Kenney « RPG Audio » et « Impact Sounds » (https://kenney.nl),
+Creative Commons Zero, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Fichiers repris du paquet npm game-sound-effects 0.2.4 (public/sounds/rpg-audio et public/sounds/impact-sounds), qui les a
+convertis en MP3 mono et en a égalisé le niveau. Noms de fichiers d'origine conservés.

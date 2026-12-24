@@ -1,0 +1,7 @@
+/* effets « combat » */
+.fx-combat-lisere { box-sizing: border-box; border: 2px solid; border-radius: 4px; }
+.fx-combat-compteur { overflow: hidden; text-align: center; white-space: nowrap; }
+.fx-combat-compteur b { display: block; font: inherit; height: 200%; }
+.fx-combat-compteur i { display: block; height: 50%; font-style: inherit; }
+.fx-combat-match { font: 400 24px/1.25 var(--f-display); color: var(--moon); border-bottom: 2px solid var(--gold); white-space: nowrap; }
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) { .fx-combat-match { font-size: 14px; border-bottom-width: 1px; } }

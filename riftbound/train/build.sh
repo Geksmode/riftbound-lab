@@ -44,6 +44,10 @@ def min_css(css):
 S = '../web/shared/'
 rd = lambda f: open(f).read()
 s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css')))
+# effets de match : socle (fx.js, fx.css) puis un module par famille (fx/<nom>.js et fx/<nom>.css), dans l'ordre alphabétique
+import glob
+fx = lambda ext: '\n'.join(rd(f) for f in ['fx.' + ext] + sorted(glob.glob('fx/*.' + ext)))
+s = s.replace('/*FX_CSS*/', min_css(fx('css'))).replace('/*FX_JS*/', fx('js'))
 # français : amorce minimale (i18n-boot.js) ; en anglais elle charge i18n.js, copié à côté de la page (dictionnaire de 116 Ko)
 s = s.replace('/*I18N_JS*/', rd('i18n-boot.js'))
 s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*/', rd(S + 'cards.js'))

@@ -1,0 +1,6 @@
+/* Effets « impacts » : le seul objet ajouté est le trait d'encre ; aplats, aucun flou */
+.fx-impacts-trait { position: absolute; }
+.fx-impacts-trait > i { position: absolute; inset: -3px -5px; background: var(--papier, #efe6d0); clip-path: polygon(0% 50%, 30% 8%, 62% 0%, 100% 46%, 100% 54%, 58% 100%, 26% 88%); }
+.fx-impacts-trait > i + i { inset: 0; background: var(--encre, #14121f); }
+#fxLayer .fxg.fx-impacts-moitie { border: 0; }
+@media (max-width: 820px) { .fx-impacts-trait > i:first-child { inset: -2px -3px; } }

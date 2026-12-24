@@ -1,0 +1,18 @@
+#fxLayer .fx-moments-nuit { inset: 0; background: var(--night); }
+/* noms sous les cartes d'ouverture */
+.fx-moments-nom { display: flex; flex-direction: column; align-items: center; text-align: center; font-family: var(--f-display); line-height: 1.05; color: var(--moon); }
+.fx-moments-nom b { font-weight: 400; font-size: 40px; }
+.fx-moments-nom small { font-size: 19px; color: var(--moon-3); }
+/* à toi : lettres pleines, cernées d'encre nette (ombres sans flou) pour rester lisibles sur les décors */
+.fx-moments-tour { display: flex; flex-direction: column; align-items: center; font-family: var(--f-display); line-height: 1; white-space: nowrap; color: var(--moon); text-shadow: -1.5px 0 0 var(--night), 1.5px 0 0 var(--night), 0 -1.5px 0 var(--night), 0 1.5px 0 var(--night); }
+.fx-moments-tour b { font-weight: 400; font-size: 72px; color: var(--akali); }
+.fx-moments-tour small { font-size: 24px; margin-top: 2px; }
+/* fin de partie */
+#fxLayer .fx-moments-mot { text-align: center; font: 400 92px/1.1 var(--f-display); color: var(--moon); }
+#fxLayer .fx-moments-mot.v { color: var(--gold); }
+#fxLayer .fx-moments-rune { background-color: var(--relief); border-radius: 6px; background-size: cover; }
+@media (max-width: 600px) {
+  .fx-moments-nom b { font-size: 24px; } .fx-moments-nom small { font-size: 13px; }
+  .fx-moments-tour b { font-size: 56px; } .fx-moments-tour small { font-size: 17px; }
+  #fxLayer .fx-moments-mot { font-size: 56px; }
+}

@@ -596,3 +596,6 @@ Signalé sur la table (Bedeviling Stranger) ; corrigé aussi pour Elnuk Herd, He
 
 ## [2026-12-23] decision | Audit de l'outil, lot 1 : failles, cartes, coach, Bilan
 Demandé par l'utilisateur après un audit à 5 agents. Tests `rust/tests/ici.rs`, `cibles_texte.rs`, `coach.rs` et cas piégés dans `verif_donnees.mjs` ; 1 partie de référence refigée (9011, Vi, Peacekeeper). Conseil plus lent : moyenne provisoire affichée (`verif_entrain.mjs`). `scripts/verifier.sh` et `build.sh` tournent sous macOS (bash 3.2, sans `timeout` ni `stat -c`). Détail : `pages/etat.md`. (Claude)
+
+## [2026-12-24] decision | Effets et scènes de match
+Demandés par l'utilisateur, puis refaits « pas slopesques » : on anime les vraies cartes, sans symbole inventé. Socle `fx.js`, modules `fx/`, scènes de tournoi, BO3 et duel, sons Kenney. Cause du manque d'animations trouvée : `show()` les coupait (94 sur 113). Robots `verif_effets.mjs`, `verif_scenes.mjs`. Détail : `pages/effets.md`. (Claude)

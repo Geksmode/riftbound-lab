@@ -1,0 +1,101 @@
+.fx-tb-scene { display: flex; align-items: center; justify-content: center; color: var(--moon); font-family: var(--f-body); }
+.fx-tb-c { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 100%; padding: 12px; }
+.fx-tb-c b, .fx-tb-c i, .fx-tb-c em { font-style: normal; }
+.fx-tb-p0 { --tb: var(--akali); } .fx-tb-p1 { --tb: var(--leblanc); }
+
+/* portrait : le dessin de la carte */
+.fx-tb-por { display: block; position: relative; overflow: hidden; aspect-ratio: 1; background: var(--deep); flex: none; }
+.fx-tb-por > span { position: absolute; left: -27%; top: -9%; width: 135%; aspect-ratio: 744 / 1039; background-size: 100% 100%; background-repeat: no-repeat; }
+.fx-tb-nom { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; text-align: center; line-height: 1.05; }
+.fx-tb-nom b { font-family: var(--f-display); font-weight: 400; font-size: clamp(19px, 3.4vmin, 32px); overflow-wrap: anywhere; }
+.fx-tb-nom i { font-size: clamp(11px, 1.7vmin, 15px); opacity: .72; margin-top: 3px; text-wrap: balance; }
+.fx-tb-camp { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.fx-tb-qui { font-weight: 600; font-size: clamp(13px, 2vmin, 18px); color: var(--tb); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-tb-duo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; column-gap: clamp(8px, 3vw, 48px); width: min(100%, 860px); }
+.fx-tb-score { display: flex; align-items: center; gap: .14em; font-family: var(--f-display); font-variant-numeric: tabular-nums; line-height: 1; }
+.fx-tb-score b { font-weight: 400; } .fx-tb-score em { opacity: .5; font-size: .6em; }
+
+/* manche */
+.fx-tb-titre { font-family: var(--f-display); font-size: clamp(54px, 11vmin, 104px); line-height: 1; }
+.fx-tb-decisive { font-family: var(--f-display); font-size: clamp(22px, 4vmin, 36px); line-height: 1.2; height: 1.2em; color: var(--gold); margin: 4px 0 3vmin; }
+.fx-tb-manche .fx-tb-por { width: min(100%, 38vmin, 340px); border-bottom: 3px solid var(--tb); }
+.fx-tb-manche .fx-tb-score { font-size: clamp(52px, 15vmin, 140px); align-self: center; }
+.fx-tb-manche .fx-tb-score b { color: var(--tb); }
+
+/* champs de bataille : côte à côte en paysage, l'un sous l'autre (adversaire en haut) en portrait */
+.fx-tb-champs { flex-flow: row wrap; align-content: center; column-gap: 3vw; row-gap: 5vh; --cw: min(46vw, 640px, 130vh); }
+.fx-tb-terrain { width: var(--cw); min-width: 0; margin: 0; }
+.fx-tb-terrain.fx-tb-p0 { order: 1; } .fx-tb-terrain.fx-tb-p1 { order: 2; }
+.fx-tb-proprio { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-bottom: 8px; border-bottom: 2px solid var(--tb); padding-bottom: 4px; }
+.fx-tb-proprio b { font-family: var(--f-display); font-weight: 400; font-size: clamp(22px, 3.6vmin, 34px); color: var(--tb); white-space: nowrap; }
+.fx-tb-proprio span { flex: 1; min-width: 0; text-align: right; font-size: clamp(12px, 1.8vmin, 15px); color: var(--moon-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-tb-carte { position: relative; aspect-ratio: 780 / 343; }
+.fx-tb-face { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; box-sizing: border-box; }
+/* dos : le même que celui des cartes de la table */
+.fx-tb-dos { background: var(--relief); border: 1px solid var(--trait-2); }
+.fx-tb-dos::after { content: ""; position: absolute; inset: 32% 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13a8 8 0 0 1 6.500-7.860V13zM13.500 5.140A8 8 0 0 1 20 13h-6.500zM3 14.500h18V16H3zM5 17.500h14V21H5z' fill='%236F78B4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fx-tb-recto { background: var(--deep); }
+.fx-tb-recto .bfth { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background-size: cover; background-position: center; border: 0; border-radius: 0; }
+.fx-tb-illu { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.fx-tb-bfnom { font-family: var(--f-display); font-size: clamp(22px, 3.8vmin, 36px); line-height: 1.1; padding-top: 8px; }
+.fx-tb-annonce { order: 3; width: 100%; font-family: var(--f-display); font-size: clamp(36px, 7vmin, 68px); line-height: 1.05; text-align: center; overflow-wrap: anywhere; color: var(--tb); }
+.fx-tb-annonce.fx-tb-long { font-size: clamp(26px, 5vmin, 52px); }
+@media (orientation: portrait) {
+  .fx-tb-champs { flex-flow: column nowrap; row-gap: 3vh; --cw: min(94vw, 620px, 66vh); }
+  .fx-tb-terrain.fx-tb-p1 { order: 0; } .fx-tb-terrain.fx-tb-p0 { order: 1; }
+  .fx-tb-annonce { margin-top: 1vh; }
+}
+
+/* feuille de tournoi : papier, encre, filets, chiffres alignés */
+.fx-tb-feuille { box-sizing: border-box; width: min(100%, 600px); color: var(--encre); background: linear-gradient(rgba(236,229,210,.9), rgba(236,229,210,.9)), var(--papier); background-color: #ECE5D2; padding: clamp(14px, 3vmin, 26px) clamp(12px, 3.4vmin, 30px); border-radius: 2px; font-variant-numeric: tabular-nums; }
+.fx-tb-tete { font-family: var(--f-display); font-size: clamp(26px, 4.6vmin, 38px); line-height: 1.1; }
+.fx-tb-ronde .fx-tb-tete { border-bottom: 2px solid var(--encre); padding-bottom: 6px; margin-bottom: clamp(14px, 2.4vmin, 22px); }
+.fx-tb-feuille .fx-tb-duo { width: 100%; column-gap: clamp(10px, 2.6vmin, 24px); }
+.fx-tb-ronde .fx-tb-por { width: min(100%, 24vmin, 190px); }
+.fx-tb-feuille .fx-tb-qui { color: color-mix(in srgb, var(--tb) 32%, var(--encre)); }
+.fx-tb-ronde .fx-tb-score { font-size: clamp(46px, 11vmin, 88px); margin-top: min(6vmin, 46px); }
+.fx-tb-case { margin-top: clamp(14px, 2.4vmin, 22px); border-top: 1px solid var(--encre); padding: 10px 0; text-align: center; }
+.fx-tb-resultat { display: inline-block; font-family: var(--f-display); font-size: clamp(42px, 8vmin, 64px); line-height: 1.05; padding: 0 4px; }
+.fx-tb-cw { color: #0C5A43; } .fx-tb-cl { color: #96251B; } .fx-tb-cd { color: var(--encre); }
+.fx-tb-total { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--encre); }
+.fx-tb-total span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; font-size: 13px; font-weight: 600; color: var(--encre); }
+.fx-tb-total span + span { border-left: 1px solid color-mix(in srgb, var(--encre) 30%, transparent); }
+.fx-tb-total b { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 5.4vmin, 42px); line-height: 1; }
+
+/* bilan : un tableau, une ligne par ronde, hauteur partagée pour tenir sans défiler */
+.fx-tb-bilan .fx-tb-feuille { --rh: min(56px, calc((100vh - 236px) / var(--n))); }
+@supports (height: 100dvh) { .fx-tb-bilan .fx-tb-feuille { --rh: min(56px, calc((100dvh - 236px) / var(--n))); } }
+.fx-tb-entete { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; }
+.fx-tb-entete .fx-tb-por { width: 64px; }
+.fx-tb-entete .fx-tb-nom { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; text-align: left; }
+.fx-tb-entete .fx-tb-nom b { font-size: 19px; }
+.fx-tb-bilan table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.fx-tb-bilan th, .fx-tb-bilan td { color: var(--encre); background: none; border: 0; box-sizing: border-box; }
+.fx-tb-bilan th { font: 600 12px/1.2 var(--f-body); text-align: left; padding: 0 4px 4px; border-bottom: 2px solid var(--encre); white-space: nowrap; }
+.fx-tb-bilan td { height: var(--rh); padding: 0 4px; border-bottom: 1px solid color-mix(in srgb, var(--encre) 30%, transparent); vertical-align: middle; overflow: hidden; }
+.fx-tb-knum { width: 46px; } .fx-tb-kvig { width: calc(var(--rh) - 8px); } .fx-tb-kpts { width: 62px; } .fx-tb-kres { width: 72px; }
+.fx-tb-bilan .fx-tb-num { text-align: center; } .fx-tb-bilan td.fx-tb-num { font-family: var(--f-display); font-size: 20px; }
+.fx-tb-bilan td.fx-tb-vig { padding: 0; }
+.fx-tb-bilan td.fx-tb-cw { color: #0C5A43; } .fx-tb-bilan td.fx-tb-cl { color: #96251B; }
+.fx-tb-vig .fx-tb-por { width: calc(var(--rh) - 8px); }
+.fx-tb-adv .fx-tb-nom { align-items: flex-start; text-align: left; padding-left: 4px; }
+.fx-tb-adv .fx-tb-nom b, .fx-tb-adv .fx-tb-nom i { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-tb-adv .fx-tb-nom b { font-size: min(21px, calc(var(--rh) * .46)); }
+.fx-tb-adv .fx-tb-nom i { font-size: min(12px, calc(var(--rh) * .27)); margin-top: 0; }
+.fx-tb-bilan .fx-tb-pts, .fx-tb-bilan .fx-tb-res { text-align: right; } .fx-tb-bilan td.fx-tb-pts { font-family: var(--f-display); font-size: 22px; white-space: nowrap; }
+.fx-tb-bilan td.fx-tb-res { font-family: var(--f-display); font-size: 20px; }
+.fx-tb-bilan .fx-tb-total { border-top: 0; }
+@media (max-width: 360px) {
+  .fx-tb-bilan th { font-size: 11px; padding-inline: 2px; }
+  .fx-tb-knum { width: 34px; } .fx-tb-kvig { width: min(calc(var(--rh) - 8px), 34px); } .fx-tb-kpts { width: 52px; } .fx-tb-kres { width: 56px; }
+  .fx-tb-bilan td.fx-tb-num { font-size: 17px; } .fx-tb-vig .fx-tb-por { width: min(calc(var(--rh) - 8px), 34px); }
+  .fx-tb-bilan td.fx-tb-pts { font-size: 19px; } .fx-tb-bilan td.fx-tb-res { font-size: 17px; }
+  .fx-tb-adv .fx-tb-nom i { font-size: 10.5px; }
+}
+
+/* écran bas (téléphone couché) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .fx-tb-titre { font-size: 40px; } .fx-tb-decisive { font-size: 18px; margin-bottom: 4px; } .fx-tb-manche .fx-tb-camp { gap: 2px; } .fx-tb-manche .fx-tb-por { width: 34vh; }
+  .fx-tb-ronde .fx-tb-feuille { padding-top: 6px; padding-bottom: 6px; } .fx-tb-ronde .fx-tb-tete { font-size: 20px; margin-bottom: 6px; }
+  .fx-tb-ronde .fx-tb-por { width: 20vh; } .fx-tb-case { margin-top: 4px; padding: 0; } .fx-tb-resultat { font-size: 32px; } .fx-tb-ronde .fx-tb-total b { font-size: 22px; } .fx-tb-ronde .fx-tb-total span { flex-direction: row; gap: 6px; justify-content: center; align-items: baseline; padding-top: 2px; }
+}

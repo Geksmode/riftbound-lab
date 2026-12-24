@@ -1,0 +1,13 @@
+/* Effets de match : couche posée au-dessus du plateau et des flèches (40), sous les bulles et messages (45 et plus) */
+#fxLayer { position: fixed; inset: 0; z-index: 41; pointer-events: none; overflow: hidden; contain: strict; }
+#fxLayer * { pointer-events: none; }
+#fxLayer .fxg { position: absolute; margin: 0; transform: none; transition: none; box-shadow: none; outline: none; }
+#fxLayer .fxn { position: absolute; }
+/* scènes plein écran (tournoi) : au-dessus des fenêtres (60) et de l'agrandi (70), sous les messages (80) */
+.fxscene { position: fixed; inset: 0; z-index: 75; overflow: hidden; background: var(--night); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.fxscene * { pointer-events: none; }
+/* la scène montre déjà ce que dit le message (battlefields révélés) */
+body:has(> .fxscene) .toast { visibility: hidden; }
+.fxvoile { position: fixed; inset: 0; z-index: 75; }
+@media (prefers-reduced-motion: reduce) { #fxLayer, .fxscene { display: none; } }
+@media print { #fxLayer, .fxscene { display: none; } }

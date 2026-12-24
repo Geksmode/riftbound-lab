@@ -1225,6 +1225,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .dkdeck { border-left: 1px solid var(--line); border-top: 0; }
 }
 /*OBS_CSS*/
+/*FX_CSS*/
 </style>
 
 <div class="shell">
@@ -1280,6 +1281,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 <script src="vendor/peerjs.min.js"></script>
 <script>/*SHARED_DOM_JS*/</script>
 <script>/*SHARED_CARDS_JS*/</script>
+<script>/*FX_JS*/</script>
 <script>
 let PN = ["Akali", "LeBlanc"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1288,6 +1290,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // l'onglet et vibration, rbt-alert), écran maintenu allumé pendant une partie (rbt-wake). Tout est activé par défaut.
 const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 100)), might: store.get("rbt-might") !== "0",
   alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0",
+  fx: store.get("rbt-fx") !== "0",   // effets de match : cartes qui volent, éclats, bandeaux (2026-12-24, fx.js)
   prev: store.get("rbt-prev") !== "0",   // prévision de combat (2026-12-21)
   one: store.get("rbt-one") !== "0", autopass: store.get("rbt-autopass") !== "0" };   // jouer en un clic une carte qui n'a qu'une façon d'être jouée (rbt-one, 2026-12-10)
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
@@ -1359,6 +1362,7 @@ const SFX = (() => {
     if (!ctx()) return;
     if (p === "cartes") liste().then(() => cartesFiles().forEach(f => load(p, f)));
     else [...new Set(Object.values(MAP))].forEach(f => load(p, f));
+    if (SET.fx) Object.keys(PIC).forEach(f => load("scene", f));   // ≈ 90 Ko : prêts avant la première scène
   };
   function play(k, delay = 0) {
     const a = ctx(); if (!a) return;
@@ -1375,6 +1379,34 @@ const SFX = (() => {
     const b = load(p, f);
     if (b instanceof Promise) b.then(go); else go(b);   // premier usage : le son part dès qu'il est chargé
   }
+  // Sons des scènes de match (fx.js, 2026-12-24) : vrais enregistrements Kenney (sfx/scene/, CC0), les mêmes dans toutes les ambiances.
+  // Nom → couches [fichier, gain, vitesse de lecture, décalage en ms]. PIC : instant du pic dans le fichier (mesuré avec ffmpeg) ;
+  // cue(nom, ms) place ce pic à l'instant ms, donc le son tombe avec l'image. Niveaux réglés à la mesure, pas à l'oreille.
+  const PIC = { knifeSlice: 188, drawKnife1: 115, cloth1: 59, cloth3: 157, cloth4: 91, bookFlip2: 6, bookFlip3: 6, bookPlace1: 55, metalLatch: 34,
+    handleCoins2: 62, impactMetal_light_000: 2, impactMetal_light_002: 0, impactSoft_heavy_000: 6, impactWood_heavy_000: 4,
+    impactBell_heavy_000: 1, impactPlank_medium_000: 9 };
+  const SCENE = {
+    glisse: [["cloth1", .3, .9, 0]], lame: [["knifeSlice", .34, .9, 0], ["cloth4", .2, .8, -40]],
+    choc: [["impactSoft_heavy_000", .7, 1, 0], ["impactWood_heavy_000", .45, .9, 0], ["impactPlank_medium_000", .18, .8, 12]],
+    rideau: [["cloth3", .4, .8, 0], ["cloth1", .26, .75, 130]],
+    jet: [["impactMetal_light_002", .26, 1.9, 0], ["metalLatch", .16, 1.3, 10]], tourne: [["impactMetal_light_002", .06, 2.4, 0]],
+    rebond: [["impactMetal_light_000", .34, 1.6, 0], ["impactWood_heavy_000", .2, 1.3, 0]], pose: [["handleCoins2", .3, 1, 0], ["impactMetal_light_002", .16, 1.4, 0]],
+    papier: [["bookFlip3", .34, 1, 0]], retourne: [["bookFlip2", .42, .9, 0], ["bookPlace1", .3, 1, 150]],
+    cran: [["impactWood_heavy_000", .26, 1.7, 0], ["metalLatch", .14, 1.1, 0]],
+    cloche: [["impactBell_heavy_000", .3, 1, 0]],
+  };
+  // joue un son de scène dans ms millisecondes ; rend une fonction qui l'arrête (scène passée). Fichier pas encore là : joué s'il arrive à temps.
+  function cue(k, ms = 0, vol = 1) {
+    const a = SCENE[k] && ctx(); if (!a) return () => {};
+    const t0 = a.currentTime, vivants = []; let stop = false;
+    for (const [f, g0, rate, dt] of SCENE[k]) {
+      const at = t0 + (ms + dt - PIC[f] / rate) / 1000, go = b => {
+        if (!b || !b.length || stop || a.currentTime > at + .15 + PIC[f] / 1000) return;
+        try { const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = g0 * vol; s.connect(g); g.connect(out); s.start(Math.max(a.currentTime, at)); vivants.push([s, g]); } catch (e) {} };
+      const b = load("scene", f); if (b instanceof Promise) b.then(go); else go(b);
+    }
+    return () => { stop = true; vivants.forEach(([s, g]) => { try { g.gain.setTargetAtTime(0, a.currentTime, .025); s.stop(a.currentTime + .12); } catch (e) {} }); };
+  }
   // plusieurs sons d'un même rendu : légèrement décalés, sans dépasser quatre
   const seq = ks => ks.slice(0, 4).forEach((k, j) => play(k, j * 0.12));
   function setOn(v) { on = !!v; store.set("rbt-son", on ? "1" : "0"); if (!on && ac) { try { ac.suspend(); } catch (e) {} } if (on) { preload(pack); play("tick"); } }
@@ -1382,7 +1414,7 @@ const SFX = (() => {
   // les navigateurs n'ouvrent l'audio qu'après un geste : on le prépare (et on charge l'ambiance) au premier toucher
   document.addEventListener("pointerdown", () => preload(pack), { capture: true, once: true });
   function setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); store.set("rbt-sonvol", String(vol)); if (out) out.gain.setTargetAtTime(gainOf(vol), ac.currentTime, 0.02); }
-  return { play, seq, setOn, setPack, setVol, PACKS, cartesFiles, get on() { return on; }, get pack() { return pack; }, get vol() { return vol; } };
+  return { play, seq, cue, SCENE, PIC, setOn, setPack, setVol, PACKS, cartesFiles, get on() { return on; }, get pack() { return pack; }, get vol() { return vol; } };
 })();
 // Sons d'un nouveau rendu du moteur : lignes du journal, points, fin de partie. prev : rendu affiché avant.
 function sfxView(prev, v) {
@@ -1738,6 +1770,13 @@ function tourSync() {   // appelé par matchSave : score de la ronde, puis son r
 }
 function tourOpen() {
   const t = tourGet(); if (!t) return setupForm();
+  const fini = t.r.filter(r => r.res).length;   // résultat de la dernière ronde, puis bilan du tournoi : une seule fois
+  if (fini && (t.vu || 0) < fini) {
+    const k = fini - 1, r = t.r[k], N = x => t.r.filter(q => q.res === x).length, base = { a: (t.deck && t.deck.legend) || "", nb: "IA", adv: "L'IA", n: t.n, w: N("w"), l: N("l"), d: N("d") };
+    t.vu = fini; tourSet(t);
+    FX.scene("ronde", { ...base, b: r.lg, ronde: k + 1, res: r.res, wins: r.w.slice() });
+    if (!tourLeft(t)) FX.scene("bilan", { ...base, rondes: t.r.map(q => ({ lg: q.lg, res: q.res, w: q.w.slice() })) });
+  }
   const cur = t.r.find(r => !r.res), n = k => t.r.filter(r => r.res === k).length, left = tourLeft(t);
   const row = i => { const r = t.r[i], st = !r ? "à jouer" : r.res === "w" ? "Gagnée" : r.res === "l" ? "Perdue" : r.res === "d" ? "Nulle" : "en cours";
     return `<li class="${r && r.res || (r ? "on" : "")}"><span>Ronde ${i + 1}</span><b>${r ? esc(r.lg) : "?"}</b><span>${st}</span><span class="tw">${r ? r.w[0] + "-" + r.w[1] : ""}</span></li>`; };
@@ -1800,9 +1839,15 @@ async function matchPrep() {
   MATCH.opp = nx.ai_deck ? JSON.stringify(nx.ai_deck) : MATCH.opp0;
   MATCH.pick = { first: nx.chooser === 0 ? null : nx.first, bf: nx.allowed.length === 1 ? nx.allowed[0] : null };
   MATCH.pick.step = MATCH.pick.bf ? "first" : "bf";   // battlefield d'abord (113, 486.5), puis l'ordre des tours (115)
+  // scènes de match (fx/tournoi*.js), une seule fois chacune : les légendes face à face avant la manche 1, le score avant les suivantes
+  const fxd = fxMatch();
+  if (nx.game === 1) { if (!MATCH.fxvs) { MATCH.fxvs = 1; FX.scene("vs", fxd); } }
+  else if (MATCH.fxg !== nx.game) { MATCH.fxg = nx.game; FX.scene("manche", { ...fxd, game: nx.game, wins: MATCH.st.wins.slice() }); }
   if (nx.sideboard && !MATCH.sb[nx.game]) return sbOpen();
   prepRender();
 }
+// données communes des scènes : a = toi, b = l'IA ; ronde (à partir de 1) et n seulement en tournoi
+const fxMatch = () => ({ a: MATCH.deck.legend, b: deckLegend(MATCH.ok), ronde: MATCH.tour ? MATCH.tour.k + 1 : 0, n: MATCH.tour ? MATCH.tour.n : 0, nb: "IA", adv: "L'IA" });
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
   const head = `<h3>Manche ${nx.game} · BO3</h3>${tourHead()}<div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `L'IA a échangé ${nx.ai_swaps} cartes` : "L'IA a échangé 1 carte")}</span>` : ""}</div>
@@ -1821,6 +1866,8 @@ function prepRender() {
     return;
   }
   let who;
+  // tirage au sort (407.1) : la pièce montre nx.roll, déjà tiré par le moteur
+  if (nx.game === 1 && !MATCH.fxcoin) { MATCH.fxcoin = 1; FX.scene("piece", { ...fxMatch(), win: nx.roll === 0 ? 0 : 1 }); }
   if (nx.game === 1) {
     who = `<div class="mres ${nx.roll === 0 ? "me" : "opp"}" id="pRoll">${nx.roll === 0 ? "Tu gagnes le tirage au sort." : "L'IA gagne le tirage au sort."}</div>
       <div class="small rule">Règles 407.1-407.2 : le gagnant du tirage choisit de jouer en premier ou en second.</div>`;
@@ -1928,11 +1975,13 @@ async function launchGame(nx, bf, first) {
   TUNDO = false; TBASE = null; MATCH.cur = { game: nx.game, done: false, prev: null }; delete MATCH.old; matchSave();
   // bf et first enregistrés tels que joués : la partie se rejoue à l'identique avec obf (battlefield de l'IA).
   recStart(META, META.bf[0], String(META.first), lvl, MATCH.mine, MATCH.opp);
+  FX.debut = !bo3();   // ouverture (fx/moments.js) au premier rendu ; en BO3, la scène « vs » a déjà présenté les légendes
   REC.obf = nx.ai_bf; REC.match = { id: MATCH.id, mode: MATCH.mode, game: nx.game, seed: MATCH.st.seed, ...(MATCH.tour ? { tour: MATCH.tour } : {}) };
   $("gmeta").textContent = `Donne ${MATCH.st.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · IA ${lvlName(lvl)}`;
   $("gres").hidden = true;
   matchChip();
   if (kept) toast(KEPT); else if (bo3()) toast(`Battlefields révélés : toi ${META.bf[0]} · IA ${META.bf[1]}`);
+  if (bo3()) { const g = GEN; FX.scene("champs", { ...fxMatch(), bfa: META.bf[0], bfb: META.bf[1], first: META.first, game: nx.game }); await FX.idle(); if (g !== GEN) return; }   // battlefields révélés ensemble (486.5)
   await pump(J(T.step()));
 }
 function matchChip() {
@@ -2113,6 +2162,7 @@ function sonPop(open) {
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
     `<label class="setrow"><input type="checkbox" id="setAlert"${SET.alert ? " checked" : ""}>Me prévenir quand c'est à moi</label>` +
     `<label class="setrow"><input type="checkbox" id="setAnim"${SET.anim ? " checked" : ""}>Animations des cartes</label>` +
+    `<label class="setrow"><input type="checkbox" id="setFx"${SET.fx ? " checked" : ""}>Effets de match (sorts, combats, victoire)</label>` +
     `<label class="setrow"><input type="checkbox" id="setOne"${SET.one ? " checked" : ""}>Jouer en un clic (carte à un seul coup)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPass"${SET.autopass ? " checked" : ""}>Passer tout seul quand c'est le seul coup (contre l'IA)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPrev"${SET.prev ? " checked" : ""}>Prévision de combat</label>` +
@@ -2125,8 +2175,9 @@ $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 $("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
-  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
+  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
+  if ((k === "anim" || k === "fx") && !SET[k]) { FX.sceneStop(); FX.clear(); }
   if (k === "might" && V) show(V);
   if (k === "prev") { PV = null; if (V) decorate(); }
   if (k === "alert" || k === "wake") nudge(V); });
@@ -2188,6 +2239,7 @@ function show(v) {
     mode = v.ask.tg ? multiMode(v.ask) : { type: "ask", a: v.ask, pick: null, mull: new Set() }; sel = null;
   }
   ALIAS = v.alias || {};
+  if (v !== V) { fxSur(() => FX.before()); FX.prev = V; }
   V = v;
   const st = v.st, fxPrev = FXP;
   const srcs = new Set();
@@ -2206,6 +2258,8 @@ function show(v) {
   renderCtrl(v);
   decorate();
   fxRun(fxPrev, v);
+  if (FX.debut) { FX.debut = false; FX.emit("start"); }
+  fxSur(() => FX.rebind());   // les animations en cours reprennent sur les nouveaux éléments
   tutoCheck(v);
   nudge(v);
 }
@@ -2277,13 +2331,11 @@ function fxSnap(v) {
   const st = v.st, u = new Map(), add = (x, z) => u.set(String(x.u), { m: x.m, d: x.d || 0, x: !!x.x, z });
   st.bfs.forEach((b, i) => { b.u.forEach(x => add(x, "b" + i)); (b.g || []).forEach(x => add(x, "b" + i)); });
   st.p.forEach((p, k) => { p.base.forEach(x => add(x, "p" + k)); p.gear.forEach(x => add(x, "p" + k)); });
-  return { t: st.t, u, hand: new Set(st.p[MEP].hand.map(([h]) => String(h))), pts: st.pts.slice(), ctrl: st.bfs.map(b => b.c), nb: st.bfs.length, ch: st.chain.length };
+  return { t: st.t, u, hand: new Set(st.p[MEP].hand.map(([h]) => String(h))), pts: st.pts.slice(), ctrl: st.bfs.map(b => b.c), nb: st.bfs.length, ch: st.chain.length, st };
 }
-function fxCls(el, c) {
-  if (!el) return;
-  el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
-  el.addEventListener("animationend", () => { el.classList.remove(c); fxArrows(); }, { once: true });
-}
+// get : fonction qui retrouve l'élément ; FX (fx.js) reprend l'animation quand show() reconstruit le plateau
+const FXDUR = { "fx-in": 450, "fx-draw": 420, "fx-mv": 350, "fx-hit": 450, "fx-pop": 450, "fx-exh": 300, "fx-rdy": 300, "fx-score": 600, "fx-chin": 400, "fx-conq": 1100 };
+function fxCls(get, c, delay = 0) { FX.cls(get, c, FXDUR[c], delay); }
 // une carte qui bouge pendant son animation déplace le bout des flèches : on les redessine une fois l'animation finie
 function fxArrows() { if (fxArrows.t) return; fxArrows.t = requestAnimationFrame(() => { fxArrows.t = 0; if (typeof drawArrows === "function") drawArrows(); }); }
 // petit nombre qui monte au-dessus d'une carte (« −2 », « +1 ») ; en position fixe : le plateau est mis à l'échelle
@@ -2296,33 +2348,35 @@ function fxFloat(el, txt, cls) {
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 1100);
 }
+const fxSur = f => { try { f(); } catch (e) { console.warn("effet", e); } };   // un effet raté ne doit jamais passer pour une erreur du moteur
 function fxRun(prev, v) {
   const now = fxSnap(v); FXP = now;
   const skip = fxRun.skip; fxRun.skip = false;
+  if (skip || !prev) FX.clear();
   if (!prev || skip || !SET.anim || FXRM.matches) return;
   // nouvelle partie, coup repris, saut dans un replay : pas d'animation à rebours
-  if (now.t < prev.t || now.nb !== prev.nb || now.pts.some((p, k) => p < prev.pts[k])) return;
-  const B = $("board"), q = u => B.querySelector(`.bf [data-uid="${CSS.escape(u)}"], .zone [data-uid="${CSS.escape(u)}"]`);
+  if (now.t < prev.t || now.nb !== prev.nb || now.pts.some((p, k) => p < prev.pts[k])) { FX.clear(); return; }
+  const B = $("board"), q = u => $("board").querySelector(`.bf [data-uid="${CSS.escape(u)}"], .zone [data-uid="${CSS.escape(u)}"]`);
   const fresh = [...now.u.keys()].filter(k => !prev.u.has(k));
-  if (fresh.length && fresh.length <= 8) fresh.forEach(k => fxCls(q(k), "fx-in"));
+  if (fresh.length && fresh.length <= 8) fresh.forEach(k => fxCls(() => q(k), "fx-in"));
   for (const [k, a] of now.u) {
     const b = prev.u.get(k), el = b && q(k); if (!el) continue;
-    if (a.z !== b.z) fxCls(el, "fx-mv");
-    if (a.d > b.d) { fxCls(el, "fx-hit"); fxFloat(el, "−" + (a.d - b.d), "hit"); }
-    if (a.m != null && b.m != null && a.m !== b.m) { fxCls(el.querySelector(".mt"), "fx-pop"); fxFloat(el, (a.m > b.m ? "+" : "−") + Math.abs(a.m - b.m), a.m > b.m ? "up" : "dn"); }
-    else if (a.x !== b.x && a.z === b.z) fxCls(el, a.x ? "fx-exh" : "fx-rdy");
+    if (a.z !== b.z) fxCls(() => q(k), "fx-mv");
+    if (a.d > b.d) { fxCls(() => q(k), "fx-hit"); fxFloat(el, "−" + (a.d - b.d), "hit"); }
+    if (a.m != null && b.m != null && a.m !== b.m) { fxCls(() => { const e = q(k); return e && e.querySelector(".mt"); }, "fx-pop"); fxFloat(el, (a.m > b.m ? "+" : "−") + Math.abs(a.m - b.m), a.m > b.m ? "up" : "dn"); }
+    else if (a.x !== b.x && a.z === b.z) fxCls(() => q(k), a.x ? "fx-exh" : "fx-rdy");
   }
   const drawn = [...now.hand].filter(k => !prev.hand.has(k));
-  if (drawn.length && drawn.length <= 7) drawn.forEach((k, i) => { const el = B.querySelector(`.half.p0 .hand [data-uid="${CSS.escape(k)}"]`); if (el) { el.style.animationDelay = (i * 70) + "ms"; fxCls(el, "fx-draw"); } });
+  if (drawn.length && drawn.length <= 7) drawn.forEach((k, i) => fxCls(() => B.querySelector(`.half.p0 .hand [data-uid="${CSS.escape(k)}"]`), "fx-draw", i * 70));
   now.pts.forEach((p, k) => {
     if (p <= prev.pts[k]) return;
-    const sc = B.querySelector(`.half.${k === MEP ? "p0" : "p1"} .score`), big = document.querySelector(`#track .trk.p${vp(k)} .on`);
-    fxCls(sc, "fx-score"); fxCls(big, "fx-score");
+    const gs = () => B.querySelector(`.half.${k === MEP ? "p0" : "p1"} .score`), gb = () => document.querySelector(`#track .trk.p${vp(k)} .on`), sc = gs(), big = gb();
+    fxCls(gs, "fx-score"); fxCls(gb, "fx-score");
     fxFloat(sc && sc.offsetWidth ? sc : big, "+" + (p - prev.pts[k]), "pt c" + vp(k));   // grand chiffre sur ordinateur, petit score sur téléphone
   });
-  const bfs = B.querySelectorAll(".bfrow > .bf");
-  now.ctrl.forEach((c, i) => { if (c !== prev.ctrl[i] && c !== null && c !== undefined) fxCls(bfs[i], "fx-conq"); });
-  if (now.ch > prev.ch) fxCls(document.querySelector("#stack .sitem.top"), "fx-chin");   // sans changer sa taille : les flèches partent de la carte
+    now.ctrl.forEach((c, i) => { if (c !== prev.ctrl[i] && c !== null && c !== undefined) fxCls(() => B.querySelectorAll(".bfrow > .bf")[i], "fx-conq"); });
+  if (now.ch > prev.ch) fxCls(() => document.querySelector("#stack .sitem.top"), "fx-chin");   // sans changer sa taille : les flèches partent de la carte
+  fxSur(() => FX.run(prev.st, v));   // effets de match (fx.js) ; en replay, seules les petites animations ci-dessus jouent
 }
 // Pendant que l'IA (ou l'adversaire d'un duel) réfléchit, comme Rift Atlas : dès que c'est à toi, le titre de l'onglet
 // commence par « ● À toi » ; si l'attente a duré (2 s ou plus) ou si la page n'est pas à l'écran, le téléphone vibre
@@ -3567,7 +3621,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "bMistakes") return working ? null : recGame().then(g => { showMenu("puz"); pzScan(g); });
   if (b.id === "fRead" && mode && mode.type === "move") { const el = srcEl(mode.units[mode.units.length - 1]); if (el) showZoom(el); return; }
   if (b.id === "bNextGame") return DU ? duelNextGame() : matchPrep();
-  if (b.id === "bDuelMenu") { duelLeave(); return showMenu(); }
+  if (b.id === "bDuelMenu") return duelOut();
   if (b.id === "bSame") { setupForm().then(() => { if ($("sSeed")) $("sSeed").value = MATCH ? MATCH.st.seed : META.seed; }); return; }
   if (b.id === "bSeenOk") { SEENX = JSON.stringify(V.seen); return decorate(); }
   if (b.id === "bKeep") return answer([...mode.mull]);
@@ -5241,6 +5295,7 @@ function duelLeave() {
   if (!DU) return;
   duelSend({ t: "bye" });
   const d = DU; DU = null; MEP = 0;
+  if (!d.st || !d.st.over) FX.sceneStop();
   setTimeout(() => { try { d.peer && d.peer.destroy(); } catch (e) {} }, 200);
   sess.del("rbt-duel"); netChip();
 }
@@ -5419,10 +5474,14 @@ async function duelHandle(m, c) {
 }
 
 // ---------- préparation d'une manche (règles du match : 407, 485, 486, 403 ; les deux places sont humaines)
+// Scènes du match (fx/tournoi*.js), comme contre l'IA : chacun les voit de son côté (a = toi, b = l'ami). Elles se jouent sur
+// chaque appareil sans rien envoyer : les passer ou les avoir coupées ne change rien pour l'autre. Jamais à une reprise (duelResume).
+const fxDuel = () => ({ a: DU.decks[DU.place].legend, b: DU.decks[1 - DU.place].legend, ronde: 0, n: 0, nb: oppName(), adv: oppName(), duel: true });
 async function duelBegin() {
   sess.set("rbt-duel-mid", DU.mid || "");
   netChip();
   await duelPrepNew();
+  FX.scene("vs", fxDuel()); FX.scene("piece", { ...fxDuel(), win: DU.prep.nx.roll === DU.place ? 0 : 1 });
   hideMenu(); closeModal();
   duelPrepUI(true);
 }
@@ -5438,7 +5497,19 @@ async function duelPrepNew() {
 }
 const prepOpen = () => DU && DU.prepShown && !$("modal").hidden;
 function duelPrepRefresh() { if (prepOpen() && !DU.sbOpen) duelPrepUI(); }
-function duelNextGame() { if (!DU || !DU.prep) return; duelPrepUI(true); }
+function duelNextGame() {
+  if (!DU || !DU.prep) return;
+  const g = DU.prep.game;
+  if (DU.fxg !== g) { DU.fxg = g; FX.scene("manche", { ...fxDuel(), game: g, wins: [DU.st.wins[DU.place], DU.st.wins[1 - DU.place]] }); }
+  duelPrepUI(true);
+}
+// fin du match : la fiche du résultat, puis le menu
+function duelOut() {
+  if (!DU) return showMenu();   // duel déjà quitté : ce bouton de fin est resté sur l'ancienne table
+  const w = DU.st.winner, me = DU.place;
+  if (DU.mode === "bo3") FX.scene("ronde", { ...fxDuel(), res: w === me ? "w" : w === 1 - me ? "l" : "d", wins: [DU.st.wins[me], DU.st.wins[1 - me]] });
+  duelLeave(); showMenu();
+}
 function duelPrepUI(force) {
   const P = DU && DU.prep; if (!P || P.started) return;
   if (!force && !prepOpen()) return;
@@ -5529,6 +5600,12 @@ async function duelStartGame(args, game) {
   try { await duelEngine(args, game); }
   catch (err) { working = false; console.error(err); toast("Erreur du moteur : " + errTxt(err), "flash"); return; }
   toast(`Battlefields révélés : toi ${META.bf[MEP]} · ${PN[OPP()]} ${META.bf[OPP()]}`);
+  // battlefields révélés ensemble ; working reste vrai : les coups de l'ami, s'il a passé la scène, attendent (duelHandle)
+  const d = DU, gen = GEN;
+  FX.scene("champs", { ...fxDuel(), bfa: META.bf[MEP], bfb: META.bf[OPP()], first: META.first === MEP ? 0 : 1, game });
+  await FX.idle();
+  if (gen !== GEN) return;
+  if (DU !== d) { working = false; return; }   // duel quitté pendant la scène
   await pump(J(T.step()));
 }
 // Entrée du joueur local : numérotée, envoyée, puis appliquée par choose / answer.
@@ -5620,7 +5697,7 @@ function duelCtrlEnd(v) {
   $("gres").hidden = false; $("gres").className = "res " + (w ? "w" : "l"); $("gres").textContent = `${w ? "Victoire" : l ? "Défaite" : "Nulle"} ${v.st.pts[MEP]}-${v.st.pts[OPP()]}`;
   M.disabled = false;
   if (!DU.st.over) { M.textContent = "Manche suivante"; M.onclick = () => duelNextGame(); }
-  else { M.textContent = "Retour au menu"; M.onclick = () => { duelLeave(); showMenu(); }; }
+  else { M.textContent = "Retour au menu"; M.onclick = duelOut; }
 }
 // Enregistre la manche finie dans le match (réponse du moteur plus tard), prépare la suivante, puis redessine la fin.
 // Les messages de l'adversaire attendent DU.recP (duelHandle) : un choix pour la manche suivante n'est pas perdu.

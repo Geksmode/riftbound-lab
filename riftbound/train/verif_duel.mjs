@@ -23,6 +23,8 @@ const ok = (n, v) => { console.log((v ? "OK   " : "ÉCHEC") + " " + n); if (!v) 
 async function page(W, H, mobile, name) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile });
   const pg = await ctx.newPage(); const P = { pg, name, mobile, errs: [] };
+  // scènes de match affichées, avec leur texte
+  await pg.addInitScript(() => { window.SCENES = []; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList && n.classList.contains("fxscene")) window.SCENES.push([n.className.split("fx-sc-")[1].split(" ")[0], n.textContent.replace(/\s+/g, " ")]); }))).observe(document, { childList: true, subtree: true }); });
   pg.on("pageerror", e => P.errs.push(String(e)));
   pg.on("console", m => { if (m.type() === "error" && !/favicon/.test(m.text() + ((m.location() || {}).url || ""))) P.errs.push("console: " + m.text()); });
   P.ev = s => pg.evaluate(s);
@@ -125,6 +127,14 @@ async function prep(game) {
   await H.waitFor("DU.game && DU.game.no === " + game + " && V && !working", 60000); await G.waitFor("DU.game && DU.game.no === " + game + " && V && !working", 60000);
   const mh = await H.ev("JSON.stringify([META.bf, META.first, META.seed])"), mg = await G.ev("JSON.stringify([META.bf, META.first, META.seed])");
   ok(`manche ${game} : mêmes battlefields, premier joueur et graine (${mh})`, mh === mg && JSON.parse(mh)[0][0] === hb && JSON.parse(mh)[0][1] === pick);
+  // scènes de match (fx/tournoi-*.js) : chacun les voit de son côté, la pièce désigne le même gagnant
+  const [sh, sg] = [JSON.parse(await H.ev("JSON.stringify(window.SCENES || [])")), JSON.parse(await G.ev("JSON.stringify(window.SCENES || [])"))];
+  const noms = l => l.map(x => x[0]).join(" "), attendu = game === 1 ? "vs piece champs" : "vs piece champs manche champs";
+  ok(`manche ${game} : scènes vues des deux côtés (hôte : ${noms(sh)} ; invité : ${noms(sg)})`, noms(sh) === attendu && noms(sg) === attendu);
+  if (game === 1) {
+    const [ph, pg_] = [sh, sg].map(l => (l.find(x => x[0] === "piece") || ["", ""])[1]), hote = /Tu gagnes/.test(ph);
+    ok(`manche 1 : la pièce désigne le même gagnant des deux côtés (hôte : ${ph} / invité : ${pg_})`, hote ? /Huy gagne/.test(pg_) : /Tu gagnes/.test(pg_) && /Ami gagne/.test(ph));
+  }
   return gone;
 }
 
@@ -191,6 +201,7 @@ try {
   const after = await G.ev(STATE);
   ok(`rechargement de l'invité : même état que l'hôte (${before.n} entrées rejouées, tour ${after.t})`, same(before, after));
   ok("rechargement : l'invité est de nouveau connecté", await G.ev("!!(DU.conn && DU.conn.open)") && await H.ev("!!(DU.conn && DU.conn.open)"));
+  ok("rechargement : aucune scène de match rejouée", await G.ev("window.SCENES.length === 0"));
   await G.shot("e-reprise");
   await play(25, "manche 2 (après reprise)");
   await H.shot("e-apres-reprise"); await G.shot("e-apres-reprise");

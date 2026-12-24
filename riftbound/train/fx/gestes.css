@@ -1,0 +1,8 @@
+/* Gestes du joueur (fx/gestes) : mire et bouton enfoncé */
+.fx-gestes-mire i { position: absolute; width: 16px; height: 16px; border: 0 solid #EEE6D2; }
+.fx-gestes-mire i:nth-child(1) { left: 0; top: 0; border-width: 3px 0 0 3px; }
+.fx-gestes-mire i:nth-child(2) { right: 0; top: 0; border-width: 3px 3px 0 0; }
+.fx-gestes-mire i:nth-child(3) { right: 0; bottom: 0; border-width: 0 3px 3px 0; }
+.fx-gestes-mire i:nth-child(4) { left: 0; bottom: 0; border-width: 0 0 3px 3px; }
+/* le fond papier découpé rogne les ombres : on assombrit et on descend d'un pixel (pas plus : le clic resterait dehors) */
+button.fx-gestes-bas.fx-gestes-bas { filter: brightness(.8); translate: 0 1px; transition: none; }

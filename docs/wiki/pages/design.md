@@ -1,7 +1,7 @@
 ---
 titre: Design de la table (refonte « Observatory »)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-22
+maj: 2026-12-24
 sources: riftbound/train/observatoire.css, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
 ## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter)
@@ -12,7 +12,8 @@ sources: riftbound/train/observatoire.css, riftbound/train/decors.py, riftbound/
    estampe, petite coupole sur la neige et grand ciel vide. Pas de lueur, pas d'icône filigranée, pas de carte encadrée.
 5. **Boutons** : jamais du simple texte ; des blocs d'encre imprimés dans la matière de l'estampe, les mêmes partout.
 6. **Chaîne** : visible seulement si elle contient quelque chose, sans déplacer le plateau.
-7. **Animations** discrètes, décor fixe, mode sobre (`prefers-reduced-motion`) respecté.
+7. **Animations** : décor fixe, mode sobre (`prefers-reduced-motion`) respecté. Depuis le 2026-12-24, vrais effets de match à sa demande,
+   mais « pas slopesques » : règle dans [effets](effets.md).
 Choix de Claude acceptés sur la maquette : grand chiffre et crans à la place des ronds 0 à 8, totaux de Might au centre de la
 bande du battlefield (ordinateur), bouton principal en bas à droite. Toujours valable : zones délimitées par leurs coins (2026-11-30).
 

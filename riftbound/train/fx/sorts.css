@@ -1,0 +1,4 @@
+/* module « sorts » */
+#fxLayer .fx-sorts-c { border-radius: 8px; }
+#fxLayer .fx-sorts-gris { filter: grayscale(1) brightness(.7); }
+#fxLayer .fx-sorts-m svg { display: block; }

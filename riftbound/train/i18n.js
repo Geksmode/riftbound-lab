@@ -66,6 +66,10 @@
     ["Touche une carte ou une zone en surbrillance.", "Tap a highlighted card or zone."], ["Valider", "Confirm"],
     ["Depuis la défausse", "From the trash"], ["Depuis la main", "From the hand"],
     ["Accelerate (+1 énergie +1 ${}, arrive prête)", "Accelerate (+1 energy +1 ${}, enters ready)"], ["Normal", "Normal"],
+    // effets et scènes de match (fx/*.js)
+    ["Effets de match (sorts, combats, victoire)", "Match effects (spells, combat, victory)"], ["Point de match", "Match point"], ["Tour ${}", "Turn ${}"],
+    ["Manche ${}", "Game ${}"], ["Manche décisive", "Deciding game"], ["Ronde ${} sur ${}", "Round ${} of ${}"], ["Match gagné", "Match won"], ["Match perdu", "Match lost"], ["Match nul", "Match drawn"],
+    ["Gagnées", "Won"], ["Perdues", "Lost"], ["Ronde", "Round"], ["Manches", "Games"],
     ["Victoire !", "Victory!"], ["Victoire", "Victory"], ["Défaite", "Defeat"], ["Partie nulle", "Draw"],
     ["Manche suivante", "Next game"], ["Nouveau match", "New match"], ["Rejouer la même donne", "Replay the same deal"],
     ["Manche ${} terminée · Match : ${}", "Game ${} over · Match: ${}"],
