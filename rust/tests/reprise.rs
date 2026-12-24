@@ -25,6 +25,14 @@ struct Table {
     stack: Vec<usize>,
     moves: Vec<Json>,
     r: PyRandom,
+    /// réglage de l'IA allumé en plus de son niveau ; pas de « Reprendre » alors : les états gardés au rejeu ne l'ont pas
+    regle: Option<&'static str>,
+}
+
+fn allume(regle: Option<&str>) {
+    if let Some(k) = regle {
+        j("dbg", &[parse(&format!(r#"[["ai_set", "{k}", 1]]"#)).unwrap()]);
+    }
 }
 
 impl Table {
@@ -41,7 +49,7 @@ impl Table {
     /// un coup du joueur, tiré au hasard (parfois « Reprendre »), enregistré comme le fait la page
     fn coup(&mut self) {
         let undo = self.v.g("undo").int().unwrap_or(0) > 0;
-        if self.v.g("dec").truthy() && undo && self.r.random() < 0.12 {
+        if self.regle.is_none() && self.v.g("dec").truthy() && undo && self.r.random() < 0.12 {
             self.moves.push(parse(r#"["undo"]"#).unwrap());
             let n = self.stack.pop().unwrap_or(self.log.len());
             self.log.truncate(n);
@@ -86,14 +94,21 @@ impl Table {
         g
     }
     fn neuve(graine: i64, niv: i64, mine: &str, opp: &str) -> Table {
+        Table::neuve_avec(graine, niv, mine, opp, None)
+    }
+    fn neuve_avec(graine: i64, niv: i64, mine: &str, opp: &str, regle: Option<&'static str>) -> Table {
         call("new", &[graine.into(), Json::Null, Json::Null, niv.into(), mine.into(), opp.into(), Json::Null]).unwrap();
-        let mut t = Table { v: Json::Null, log: vec![], stack: vec![], moves: vec![], r: PyRandom::new(graine as i128 + 77) };
+        allume(regle);
+        let mut t = Table { v: Json::Null, log: vec![], stack: vec![], moves: vec![], r: PyRandom::new(graine as i128 + 77), regle };
         let v = j("step", &[]);
         t.pose(v);
         t.pompe();
         t
     }
     fn reprise(rec: &Json, r: PyRandom) -> Table {
+        Table::reprise_avec(rec, r, None)
+    }
+    fn reprise_avec(rec: &Json, r: PyRandom, regle: Option<&'static str>) -> Table {
         let x = j("resume", &[Json::Str(rec.dump())]);
         assert!(x.get("desync").is_none(), "écart : {} {}", x.g("desync").dump(), x.g("why").dump());
         let mut t = Table {
@@ -102,7 +117,9 @@ impl Table {
             stack: x.g("stack").arr().iter().map(|n| n.int().unwrap() as usize).collect(),
             moves: rec.g("moves").arr().to_vec(),
             r,
+            regle,
         };
+        allume(regle);
         t.pompe();
         t
     }
@@ -156,6 +173,89 @@ fn partie_reprise_comme_si_elle_n_avait_pas_ete_interrompue() {
         }
     }
     assert!(undos >= 4 && rep >= 8, "le test doit couvrir « Reprendre » ({undos}) et les questions ({rep})");
+}
+
+/// Réglage `h_surprise` : l'IA reprise au milieu de son tour sait ce qu'elle savait en choisissant sa suite (main, cartes adverses jouées,
+/// réaction jouée depuis), et retrouve une suite qui joue des cartes. Reprise à chaque décision du joueur pendant le tour de l'IA.
+#[test]
+fn reprise_au_milieu_du_tour_avec_h_surprise() {
+    let _seul = seul();
+    let (niv, mine, opp, regle) = (8, "leblanc-iq5", "akali-g2", Some("h_surprise"));
+    let (mut essais, mut ecarts) = (0, vec![]);
+    for graine in [355000003, 355000005] {
+        let mut t = Table::neuve_avec(graine, niv, mine, opp, regle);
+        // journal de l'IA compris : il dit si elle a cherché à nouveau
+        let etat = |t: &Table| t.empreinte() + &t.partie(graine, niv, mine, opp).dump();
+        let (mut points, mut vues) = (vec![], vec![etat(&t)]);
+        for n in 0..40 {
+            if t.finie() {
+                break;
+            }
+            if !matches!(t.v.g("dec").g("kind").str(), None | Some("main")) {
+                points.push((n, t.partie(graine, niv, mine, opp), t.r.clone()));
+            }
+            t.coup();
+            vues.push(etat(&t));
+        }
+        for (n0, rec, r) in points {
+            let mut u = Table::reprise_avec(&rec, r, regle);
+            essais += 1;
+            if vues.iter().skip(n0 + 1).take(4).any(|vue| {
+                u.coup();
+                etat(&u) != *vue
+            }) {
+                ecarts.push((graine, n0));
+            }
+        }
+    }
+    assert!(essais >= 20, "{essais} reprises seulement");
+    assert!(ecarts.is_empty(), "{} reprises sur {essais} s'écartent (graine, coup) : {ecarts:?}", ecarts.len());
+}
+
+/// Page fermée au milieu du tour de l'IA, juste après une réaction qu'elle a jouée ou un sort de combat retenu pour le showdown (`h_ordre`) :
+/// la suite est la même, journal de l'IA compris (il dit si elle a cherché à nouveau).
+#[test]
+fn page_fermee_apres_une_reaction_ou_un_sort_retenu() {
+    let _seul = seul();
+    let (niv, mine, opp, regle) = (8, "leblanc-iq5", "akali-g2", Some("h_surprise"));
+    let (mut reactions, mut retenus) = (0, 0);
+    for (graine, coups) in [(355000001, 8), (355000017, 12)] {
+        let mut t = Table::neuve_avec(graine, niv, mine, opp, regle);
+        let mut cas = vec![];
+        for _ in 0..coups {
+            let n = t.partie(graine, niv, mine, opp).g("ai").arr().len();
+            t.coup();
+            let p = t.partie(graine, niv, mine, opp);
+            let ai = p.g("ai").arr();
+            for k in n..ai.len() {
+                let e = ai[k].arr();
+                // mémoire : 3e élément, la suite prévue ; 4e, les sorts retenus
+                let m = e.get(4).map_or(0, |m| m.arr().len());
+                let reaction = m == 3 && e[2].str() != Some("main") && e[1].int() != Some(0);
+                if m == 4 || reaction {
+                    let mut rec = p.clone();
+                    rec.set("ai", Json::Arr(ai[..=k].to_vec()));
+                    cas.push((rec, t.r.clone(), t.empreinte(), p.dump()));
+                    if m == 4 { retenus += 1 } else { reactions += 1 }
+                }
+            }
+        }
+        for (rec, r, vue, p) in cas {
+            let k = rec.g("ai").arr().len();
+            let u = Table::reprise_avec(&rec, r, regle);
+            assert_eq!(u.partie(graine, niv, mine, opp).dump(), p, "graine {graine}, {k} décisions reprises : journal de l'IA");
+            assert_eq!(u.empreinte(), vue, "graine {graine}, {k} décisions reprises");
+            // journal d'avant le 2026-12-24, sans sorts retenus : il se reprend toujours, coups enregistrés compris
+            let (mut vieux, mut ai) = (rec.clone(), rec.g("ai").arr().to_vec());
+            for e in ai.iter_mut().filter(|e| e.arr().len() == 5) {
+                let m = e.arr()[4].arr().iter().take(2).cloned().collect();
+                e.arr_mut()[4] = Json::Arr(m);
+            }
+            vieux.set("ai", Json::Arr(ai));
+            assert!(j("resume", &[Json::Str(vieux.dump())]).get("desync").is_none(), "journal d'avant");
+        }
+    }
+    assert!(reactions > 0 && retenus > 0, "{reactions} réactions, {retenus} sorts retenus : le test ne prouve rien");
 }
 
 #[test]

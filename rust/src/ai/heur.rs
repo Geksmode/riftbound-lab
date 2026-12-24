@@ -62,12 +62,14 @@ pub fn heur_mulligan(cfg: &Cfg, g: &mut Game, pid: usize) -> Res<Vec<O>> {
 /// cfg `mull3` (2026-12-23) : ce que vaut un exemplaire de chaque carte dans la main du premier tour, légende par légende, en points
 /// de chance de gagner (`riftbound/engine/texel/fit_mulligan.py`, 184 000 mains du joueur glouton). On renvoie au plus 2 cartes
 /// (règle 117), les moins bonnes d'abord, quand une carte prise au hasard dans le deck vaut mieux d'au moins `MARGE`. None : légende
-/// absente de la table. C'est ce qui réussit à l'IA avec son jeu, pas un conseil pour un humain (elle se sert mal des contres).
+/// absente de la table. `RB_MULLIGAN=<fichier>` : une autre table, pour les essais. C'est ce qui réussit à l'IA avec son jeu, pas un conseil pour un humain (elle se sert mal des contres).
 pub fn mulligan_appris(g: &Game, pid: usize) -> Option<Vec<O>> {
     const MARGE: f64 = 0.3;
     static T: OnceLock<BTreeMap<(&'static str, &'static str), f64>> = OnceLock::new();
     let t = T.get_or_init(|| {
-        include_str!("mulligan_poids.txt")
+        let essai = env_var("RB_MULLIGAN").map(|f| &*std::fs::read_to_string(f).expect("RB_MULLIGAN").leak());
+        essai
+            .unwrap_or(include_str!("mulligan_poids.txt"))
             .lines()
             .filter_map(|l| {
                 let mut p = l.split('|');

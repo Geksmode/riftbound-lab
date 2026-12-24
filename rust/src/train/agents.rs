@@ -177,9 +177,10 @@ pub fn table_plan_for(d: &TDeck) -> Arc<dyn Plan> {
 }
 
 // Mémoire de l'IA après chacune de ses décisions (5e élément d'une entrée « d » du journal, 2026-12-21) : mots tirés de
-// ses deux générateurs, et suite prévue du tour s'il en reste une. Une partie reprise après un rechargement continue
-// ainsi exactement comme si elle n'avait pas été interrompue, sans recalculer les coups déjà joués.
-fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
+// ses deux générateurs, suite prévue du tour s'il en reste une, sorts retenus pour le showdown (`h_ordre`, 2026-12-24) s'il y en
+// a. Une partie reprise après un rechargement continue ainsi exactement comme si elle n'avait pas été interrompue, sans
+// recalculer les coups déjà joués.
+pub(crate) fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
     let x = a.as_any()?;
     if x.is::<ScriptAI>() {
         return chercheur(&mut x.downcast_mut::<ScriptAI>().unwrap().ag);
@@ -191,10 +192,14 @@ fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
 pub(super) fn memoire(a: &mut Box<dyn Agent>, qui: (i64, usize)) -> Json {
     let Some(s) = chercheur(a) else { return Json::Null };
     let mut m = vec![Json::Int(s.rng.tires() as i64), Json::Int(s.wrng.tires() as i64)];
-    if let Some((_, suite)) = s.tplan.as_ref().filter(|t| t.0 == qui && !t.1.is_empty()) {
-        if let Some(v) = suite.iter().map(coup_json).collect::<Option<Vec<_>>>() {
-            m.push(Json::Arr(v));
-        }
+    let l = |x: Vec<&Value>| x.into_iter().map(coup_json).collect::<Option<Vec<_>>>().unwrap_or_default();
+    let suite = l(s.tplan.iter().filter(|t| t.0 == qui).flat_map(|t| &t.1).collect());
+    let retenus = l(s.retenus.iter().filter(|r| r.0 == qui.0).map(|r| &r.1).collect());
+    if !suite.is_empty() || !retenus.is_empty() {
+        m.push(Json::Arr(suite));
+    }
+    if !retenus.is_empty() {
+        m.push(Json::Arr(retenus));
     }
     Json::Arr(m)
 }
@@ -214,6 +219,8 @@ fn coup_json(v: &Value) -> Option<Json> {
         Value::Loc(Loc::Bf(i)) => jo! { "b" => *i },
         Value::List(x) => l(x)?,
         Value::Tuple(x) => jo! { "t" => l(x)? },
+        // choix d'une carte jouée (cibles, emplacement) ; sans eux, une suite qui joue une carte était perdue à la reprise (avant le 2026-12-24)
+        Value::Map(m) => jo! { "m" => m.0.iter().map(|(k, v)| Some(Json::Arr(vec![(&**k).into(), coup_json(v)?]))).collect::<Option<Vec<_>>>().map(Json::Arr)? },
         _ => return None,
     })
 }
@@ -230,6 +237,12 @@ fn json_coup(j: &Json) -> Option<Value> {
         Json::Obj(_) => {
             if let Some(x) = j.get("t") {
                 Value::Tuple(l(x)?)
+            } else if let Some(x) = j.get("m") {
+                let mut m = Map::new();
+                for e in x.arr() {
+                    m.set(e.arr().first()?.str()?, json_coup(e.arr().get(1)?)?);
+                }
+                Value::Map(m)
             } else if let Some(x) = n("o") {
                 Value::Obj(O(x as u32))
             } else if let Some(x) = n("r") {
@@ -259,14 +272,15 @@ impl ScriptAI {
     /// (`m` ; absente des parties enregistrées avant le 2026-12-21 : ses générateurs restent où ils sont).
     fn souvenir(&mut self, g: &mut Game, d: &Decision, a: &Value, m: Option<&Json>) {
         let Some(s) = chercheur(&mut self.ag) else { return };
-        s.suivre(g, d, a);
-        let Some(Json::Arr(m)) = m else { return };
+        let m = m.map_or(&[][..], |x| x.arr());
         let k = |i: usize| m.get(i).and_then(|x| x.int()).unwrap_or(0).max(0) as u64;
-        s.rng.avancer(k(0));
+        s.suivre(g, d, a, k(0));
         s.wrng.avancer(k(1));
-        if let Some(suite) = m.get(2).and_then(|x| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>()) {
+        let l = |i: usize| m.get(i).and_then(|x| x.arr().iter().map(json_coup).collect::<Option<Vec<_>>>());
+        if let Some(suite) = l(2) {
             s.tplan = Some(((g.turn_no, d.player), suite));
         }
+        s.retenus = l(3).unwrap_or_default().into_iter().map(|a| (g.turn_no, a)).collect();
     }
 
     pub(super) fn e(&self, typ: &str, kind: &str, n: usize) -> Res<Option<Json>> {

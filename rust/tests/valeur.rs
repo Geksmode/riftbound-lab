@@ -72,3 +72,22 @@ fn val_remplace_la_somme_de_criteres() {
     o.cfg.set("val", CfgV::Num(1.0));
     assert_eq!(SearchAgent::new(1, o).ev.map(|e| e.val), Some(1));
 }
+
+#[test]
+fn une_liste_du_fichier_contre_un_deck_meta() {
+    use riftbound::outils::valeur::setup_liste;
+    use riftbound::train::{default_decks, tload, TDeck};
+    let akali = tload(&default_decks()["Akali, Rogue Assassin"]);
+    let listes: Vec<TDeck> = (0..3).map(|i| TDeck { key: format!("liste {i}"), ..akali.clone() }).collect();
+    let mut vus = std::collections::BTreeSet::new();
+    for s in 0..200 {
+        let (x, siege) = setup_liste(s, &listes);
+        assert_eq!(x.decks[siege].legend, "Akali, Rogue Assassin");
+        assert!(akali.battlefields.contains(&x.decks[siege].battlefield));
+        assert_ne!(x.decks[1 - siege].legend, "Akali, Rogue Assassin", "pas de miroir");
+        let (y, siege2) = setup_liste(s, &listes);
+        assert_eq!((siege, x.first, &x.decks[siege].key), (siege2, y.first, &y.decks[siege].key), "même graine, même partie");
+        vus.insert((siege, x.first, x.decks[siege].key.clone()));
+    }
+    assert_eq!(vus.len(), 12, "chaque liste, à chaque place, en premier et en second");
+}

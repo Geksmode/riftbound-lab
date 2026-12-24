@@ -24,6 +24,10 @@
 //! - `h_cle` = x                 : fin de tour, coûte x par unité clé prenable (`cles_exposees`) ;
 //! - `h_garde` = x               : garder son dernier contre pour le sort qui compte (`garde_contre`) ;
 //! - `h_mix` = m (recherche.rs)  : part de la note prise après un tour adverse simulé, bornée.
+//! Équipements [Quick-Draw] à bonus de Might (Long Sword, Sterak's Gage ; 2026-12-24, demande de l'utilisateur) :
+//! - `epee_garde` : garder l'équipement en main pour un showdown où l'on a une unité, ou pour répondre à une carte adverse qui
+//!                  vise une de ses unités (`epee_utile`), au lieu de l'abattre en phase principale ;
+//! - `epee_cible` : en réponse à des dégâts, l'attacher à l'unité qu'il sauve (`cible_epee`).
 //! Les règles ne lisent que ce que voit le joueur (runes prêtes et taille de la main adverses, plateau, main révélée).
 
 use crate::ai::Cfg;
@@ -354,6 +358,63 @@ pub fn choose(cfg: &Cfg, g: &Game, kind: &str, options: &[Value]) -> Option<usiz
         return None;
     }
     options.iter().position(|o| o.opt_obj().is_some_and(|c| interaction(g, c)))
+}
+
+/// Équipement [Quick-Draw] (819) dont le bonus de Might est connu.
+pub fn est_epee(g: &Game, c: O) -> bool {
+    let n = g.cname(c);
+    crate::spec::equip_bonus(n) > 0 && crate::cards::impl_of(n).is_some_and(|i| i.quickdraw)
+}
+
+/// Une unité de `me` est au showdown ouvert, ou une carte adverse de la chaîne vise une de ses unités.
+fn moment_epee(g: &Game, me: usize) -> bool {
+    if g.sd.as_ref().is_some_and(|s| !g.units(Some(me), Some(crate::value::Loc::Bf(s.bf))).is_empty()) {
+        return true;
+    }
+    g.chain.iter().any(|&i| {
+        let it = g.it(i);
+        it.ctrl != me && it.targets.iter().filter_map(|t| t.0).filter_map(|u| g.obj(u)).any(|u| g.o(u).ctrl == me && g.o(u).loc.is_some())
+    })
+}
+
+/// `epee_garde` : ce coup n'est pas un équipement [Quick-Draw] joué de la main sans combat ni menace.
+pub fn epee_utile(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> bool {
+    if kind(a) != "play" || !cfg.truthy("epee_garde", false) {
+        return true;
+    }
+    !played(g, a).is_some_and(|c| est_epee(g, c)) || moment_epee(g, me)
+}
+
+/// Dégâts « Deal N » du texte d'une carte (0 : pas de nombre fixe).
+fn degats_texte(t: &str) -> i64 {
+    let t = t.to_lowercase();
+    t.split("deal ").nth(1).map_or(0, |r| r.chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0))
+}
+
+/// `epee_cible` : l'unité la plus chère que le bonus de l'équipement sauve des sorts adverses en attente. None : choix habituel.
+pub fn cible_epee(cfg: &Cfg, g: &mut Game, pid: usize, kind: &str, options: &[Value], gear: Option<O>) -> Res<Option<usize>> {
+    if kind != "equip_target" || !cfg.truthy("epee_cible", false) {
+        return Ok(None);
+    }
+    let bonus = gear.map_or(0, |c| crate::spec::equip_bonus(g.cname(c))) as i64;
+    let mut coups: Vec<(O, i64)> = vec![];
+    for &i in &g.chain {
+        let it = g.it(i);
+        let Some(c) = it.card.filter(|_| it.ctrl != pid) else { continue };
+        let n = degats_texte(&g.spec(c).text);
+        coups.extend(it.targets.iter().filter_map(|t| t.0).filter_map(|u| g.obj(u)).map(|u| (u, n)));
+    }
+    let mut best: Option<(i32, usize)> = None;
+    for (i, o) in options.iter().enumerate() {
+        let Some(u) = o.opt_obj() else { continue };
+        let d: i64 = coups.iter().filter(|x| x.0 == u).map(|x| x.1).sum();
+        let reste = g.might(u)? - g.o(u).damage as i64 - d;
+        let prix = g.spec(u).e + g.spec(u).p;
+        if d > 0 && reste <= 0 && reste + bonus > 0 && best.is_none_or(|b| prix > b.0) {
+            best = Some((prix, i));
+        }
+    }
+    Ok(best.map(|b| b.1))
 }
 
 /// Comptage de `vod_sab` (appelé par l'agent avant son choix, si `log_on`).

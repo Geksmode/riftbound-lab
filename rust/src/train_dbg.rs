@@ -228,6 +228,14 @@ fn one(g: &mut Game, d: &mut Option<crate::game::Decision>, ex: &mut BTreeMap<St
             }
             Json::Null
         }
+        "ai_set" => {
+            // réglage de l'IA de la partie en cours (`CfgV::Num`) : ["ai_set", clé, valeur]
+            if let Some(s) = crate::train::chercheur(&mut g.agents.0[1 - crate::train::dbg_me()]) {
+                let v = a(2).int().unwrap_or(0) as f64;
+                std::sync::Arc::make_mut(&mut s.cfg).set(a(1).str().unwrap_or(""), crate::ai::CfgV::Num(v));
+            }
+            Json::Null
+        }
         "d_none" => {
             *d = None;
             Json::Null

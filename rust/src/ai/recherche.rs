@@ -70,6 +70,8 @@ pub struct SearchAgent {
     pub retenus: Vec<(i64, Value)>,
     /// cfg `h_replan` : ce que l'on savait en choisissant la suite (`vu`)
     pub tvu: (std::collections::BTreeSet<u32>, usize),
+    /// cfg `h_surprise` : ce que l'on savait en choisissant la suite (`connu`) ; vrai si j'ai joué depuis une carte ou une capacité en réaction
+    pub tadv: (std::collections::BTreeSet<u32>, usize, bool),
     /// PlanAgent : plan du joueur (None : SearchAgent simple)
     pub plan: Option<Arc<dyn Plan>>,
     /// PlanAgent : plan prêté à l'adversaire dans les simulations
@@ -112,6 +114,12 @@ fn moyenne(vals: &[f64], rep: bool) -> f64 {
 /// Uids de sa main et nombre de cartes de la main adverse.
 fn vu(g: &Game, me: usize) -> (std::collections::BTreeSet<u32>, usize) {
     (g.p[me].hand.iter().map(|&c| g.o(c).uid).collect(), g.p[1 - me].hand.len())
+}
+
+/// Uids de ma main et nombre de cartes que l'adversaire a jouées ce tour (visible des deux joueurs). `finalized` et non `played` : une carte
+/// contrée a été jouée elle aussi (419.4.b). Une carte jouée face cachée compte, la cacher ne compte pas (811.1.c.1).
+fn connu(g: &Game, me: usize) -> (std::collections::BTreeSet<u32>, usize, bool) {
+    (vu(g, me).0, g.finalized[1 - me].len(), false)
 }
 
 /// Nœud du faisceau de `turn_search`.
@@ -177,6 +185,7 @@ impl SearchAgent {
             tplan: None,
             retenus: vec![],
             tvu: Default::default(),
+            tadv: Default::default(),
             plan: None,
             opp_plan: None,
             wrng: PyRandom::new(seed * 31 + 7),
@@ -227,9 +236,22 @@ impl SearchAgent {
         (Some(Decision { kind: d.kind, player: d.player, options: Some(left) }), vec![sig, exact])
     }
 
-    /// Reprise d'une partie enregistrée (`train::ScriptAI`) : la décision `a` vient du journal de l'IA ; seule la mémoire
-    /// de l'anti-boucle est tenue à jour, comme si l'agent l'avait prise lui-même.
-    pub fn suivre(&mut self, g: &mut Game, d: &Decision, a: &Value) {
+    /// cfg `h_surprise` : `a` est-il une carte ou une capacité jouée en réaction ?
+    fn reagi(&mut self, d: &Decision, a: &Value) {
+        if d.kind != "main" && kind_of(a) != "pass" {
+            self.tadv.2 = true;
+        }
+    }
+
+    /// Reprise d'une partie enregistrée (`train::ScriptAI`) : la décision `a` vient du journal de l'IA ; seules la mémoire
+    /// de l'anti-boucle et celle de `h_surprise` sont tenues à jour, comme si l'agent l'avait prise lui-même. `tires` : nombres tirés
+    /// par `rng` après cette décision dans la partie d'origine ; en « main », seule une recherche en tire, donc une suite vient d'être choisie.
+    pub fn suivre(&mut self, g: &mut Game, d: &Decision, a: &Value, tires: u64) {
+        if d.kind == "main" && tires > self.rng.tires() {
+            self.tadv = connu(g, d.player);
+        }
+        self.rng.avancer(tires);
+        self.reagi(d, a);
         let (_, sig) = self.no_repeat(g, d);
         for s in sig {
             self.seen.1.push((s, a.clone()));
@@ -393,7 +415,7 @@ impl SearchAgent {
                 let mn = vals.iter().cloned().fold(f64::INFINITY, f64::min);
                 if mx - mn < 1e-6 {
                     let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
-                    let a = pol.decide_pol(g, d)?;
+                    let a = pol.react_cartes(g, d)?; // vraie partie : jamais `h_sortie`, qui lirait la main adverse
                     if opts.contains(&a) {
                         return Ok(a);
                     }
@@ -560,6 +582,7 @@ impl SearchAgent {
         let (seq, v, scored) = r?;
         self.tplan = Some(((g.turn_no, me), seq[1..].to_vec()));
         self.tvu = vu(g, me);
+        self.tadv = connu(g, me);
         Ok((seq[0].clone(), v, scored))
     }
 
@@ -677,7 +700,9 @@ impl SearchAgent {
             c.apply(a);
             let mut dd = settle(&mut c)?;
             if let Some(d) = dd.as_mut() {
-                d.options = Some(c.options_main(me)?);
+                let mut o = c.options_main(me)?;
+                o.retain(|a| crate::vod::epee_utile(&self.cfg, &c, me, a));
+                d.options = Some(o);
             }
             Ok((c, dd))
         };
@@ -1039,6 +1064,10 @@ impl SearchAgent {
         }
         let mut opts = all.clone();
         let me = d.player;
+        opts.retain(|a| crate::vod::epee_utile(&self.cfg, g, me, a)); // « end » ou « pass » reste toujours
+        if opts.len() == 1 {
+            return Ok(opts[0].clone());
+        }
         if d.kind != "main" && self.cfg.truthy("react_utile", false) {
             let f = self.useful_reactions(g, me, opts.clone())?;
             if !f.is_empty() {
@@ -1060,6 +1089,15 @@ impl SearchAgent {
             if self.cfg.truthy("h_replan", false) && self.tplan.as_ref().is_some_and(|t| t.0 == (g.turn_no, me)) {
                 let v = vu(g, me);
                 if v.0.iter().any(|u| !self.tvu.0.contains(u)) || v.1 < self.tvu.1 {
+                    self.tplan = None;
+                }
+            }
+            // cfg `h_surprise` (2026-12-24, éteint) : la suite prévue reste légale (« finir » l'est toujours) quand elle n'a plus de sens. On
+            // cherche à nouveau si, depuis qu'elle est choisie, l'adversaire a joué une carte (de sa main ou face cachée, contrée ou non), si
+            // j'ai joué une carte ou une capacité pendant un showdown, ou si j'ai pioché.
+            if self.cfg.truthy("h_surprise", false) && self.tplan.as_ref().is_some_and(|t| t.0 == (g.turn_no, me)) {
+                let (main, jouees, _) = connu(g, me);
+                if self.tadv.2 || jouees > self.tadv.1 || !main.is_subset(&self.tadv.0) {
                     self.tplan = None;
                 }
             }
@@ -1174,6 +1212,9 @@ impl Agent for SearchAgent {
         if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
             return Ok(i);
         }
+        if let Some(i) = crate::vod::cible_epee(&self.cfg, g, pid, kind, options, ctx.g("gear").opt_obj())? {
+            return Ok(i);
+        }
         if self.cfg.truthy("choix", false) {
             if let Some(i) = choix::choisir(g, pid, kind, options, ctx)? {
                 return Ok(i);
@@ -1193,6 +1234,7 @@ impl Agent for SearchAgent {
                 crate::vod::log_decision(g, d.player, &d.kind, o, &a)?;
             }
         }
+        self.reagi(d, &a);
         for s in sig {
             self.seen.1.push((s, a.clone()));
         }

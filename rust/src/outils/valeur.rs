@@ -1,18 +1,20 @@
 //! Apprentissage de la valeur d'une position (2026-12-23, `ai::valeur`) : joueur glouton, parties, duels.
 //!
 //! ```text
-//!   valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard]
+//!   valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard] [listes.json] [modèle des listes]
 //!   valeur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]
 //!   valeur bf <parties> <graine0> <modèle> <légendes|meta|defaut> <adversaire|meta> [processus]
 //! ```
 //! Joueur glouton : ses coups « main » viennent de `ai::replique` (chaque coup essayé, tour fini, note au début du tour
 //! suivant), dans un seul monde tiré ; ses réactions, de la politique. Une partie prend environ 0,1 s. `<modèle>`, `<A>`, `<B>` : 0 =
 //! `evaluate` (poids Texel), k = modèle appris k (`RB_VALEUR=<dossier>` : fichiers `<k>.txt`), suivi au besoin de réglages de
-//! cfg ajoutés à ceux du niveau 8 : « 3:choix=1,mull3=1 ».
+//! cfg ajoutés à ceux du niveau 8 : « 3:choix=1,mull3=1 ». « 1:h_sortie=1 » : il active aussi sa légende en showdown, à son tour.
 //!
 //! `gen` : parties du glouton contre lui-même (2/3 decks méta, 1/3 decks par défaut des 58 légendes), un coup au hasard avec
 //! la probabilité `hasard` (0,08). Une ligne binaire par début de phase principale : graine u32, tour u16, victoire du joueur actif u8, 0 u8,
 //! `D` critères f32, 64 cartes i32 (numéro de carte × 4 + zone, -1 = vide). Les noms des cartes sont dans `<sortie>.cartes.txt`.
+//! Avec `listes.json` (format de `check_decks`) : un camp, une place sur deux, joue une liste du fichier tirée au hasard, avec le
+//! `modèle des listes` (« 1:h_sortie=1 » ; sinon `<modèle>`), contre un deck méta d'une autre légende.
 //! `duel` : paires appariées, places échangées.
 //! `bf` : pour chaque deck par défaut, victoires du glouton avec chacun de ses 3 battlefields, contre le deck d'une légende ou
 //! contre les decks méta tirés au hasard ; mêmes graines pour les 3 battlefields, chaque joueur commence une partie sur deux.
@@ -24,11 +26,13 @@ use super::commun::args::{arg, arg_ou, procs};
 use super::commun::partie::{demarrer_agents, jouer, nouvelle};
 use super::commun::resultats::sc;
 use super::commun::stats::mean_se_paires;
-use super::exp_search::setup;
+use super::exp_search::{meta_defaults, setup, Setup};
 use super::pool;
 use crate::ai::{self, level_opts, replique::Replique, valeur, Ev, PolicyAgent};
-use crate::game::{Agent, Counters, Decision, Game, Res, O};
+use crate::game::{Agent, Agents, Counters, Decision, Game, Res, O};
+use crate::plans::NoPlan;
 use crate::pyrandom::PyRandom;
+use crate::train::{deck_arg, g2, tload, TDeck};
 use crate::value::{Map, Value};
 
 pub const CARTES: usize = 64;
@@ -49,6 +53,7 @@ impl Glouton {
         let mut ev = ai::ev().clone();
         ev.val = k.parse().expect("numéro de modèle");
         let mut cfg = level_opts(8).cfg;
+        cfg.set("val", ai::CfgV::Num(ev.val as f64)); // `h_sortie` note avec le même modèle
         for kv in regl.split(',').filter(|x| !x.is_empty()) {
             let (c, v) = kv.split_once('=').expect("clé=nombre");
             cfg.set(c, ai::CfgV::Num(v.parse().expect("nombre")));
@@ -65,15 +70,24 @@ impl Agent for Glouton {
         self.pol.mulligan(g, pid)
     }
     fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        let ags: Vec<Box<dyn Agent>> = vec![Box::new(self.pol.clone()), Box::new(self.pol.clone())];
         if d.kind != "main" {
-            return self.pol.decide_pol(g, d);
+            if d.kind != "focus" || g.tp != d.player || !self.pol.cfg.truthy("h_sortie", false) {
+                return self.pol.decide_pol(g, d);
+            }
+            // `h_sortie` simule la fin du tour : dans un monde tiré, sans voir la main adverse
+            let mut c = g.clone_game();
+            c.agents = Agents(ags);
+            ai::determinize(&mut c, d.player, &mut self.rng);
+            return self.pol.decide_pol(&mut c, d); // (compteurs d'objets rendus par la politique)
         }
-        let opts = d.options.as_ref().expect("coups");
+        let mut opts = d.options.clone().expect("coups");
+        opts.retain(|a| crate::vod::epee_utile(&self.pol.cfg, g, d.player, a));
+        let opts = &opts;
         if self.hasard > 0.0 && self.rng.random() < self.hasard {
             return Ok(self.rng.choice(opts).clone());
         }
         let n0 = ai::counters(g);
-        let ags: Vec<Box<dyn Agent>> = vec![Box::new(self.pol.clone()), Box::new(self.pol.clone())];
         let r = Replique { pol: &self.pol, ev: Some(&self.ev), agents: &ags };
         let mut c = g.clone_game();
         ai::determinize(&mut c, d.player, &mut self.rng);
@@ -90,10 +104,36 @@ fn noms() -> Vec<&'static str> {
     crate::spec::specs().keys().map(|k| k.as_str()).collect()
 }
 
-/// Lignes d'une partie (voir l'en-tête).
-fn lignes(graine: i64, modele: &str, hasard: f64, noms: &[&'static str]) -> Vec<u8> {
-    let s = setup(graine, if graine % 3 == 0 { "defaut" } else { "meta" });
-    let ag: Vec<Box<dyn Agent>> = (0..2).map(|i| Box::new(Glouton::new(graine as i128 * 2 + i, modele, hasard)) as Box<dyn Agent>).collect();
+/// Une des `listes` contre un deck méta d'une autre légende : la partie et la place de la liste.
+pub fn setup_liste(graine: i64, listes: &[TDeck]) -> (Setup, usize) {
+    let mut r = PyRandom::new(graine as i128 * 7919);
+    let mut a = r.choice(listes).clone();
+    let mut b = tload(r.choice(meta_defaults()));
+    while b.legend == a.legend {
+        b = tload(r.choice(meta_defaults()));
+    }
+    for d in [&mut a, &mut b] {
+        d.battlefields.sort();
+        *d = d.with_bf(r.choice(&d.battlefields));
+    }
+    let siege = r.randrange(2) as usize;
+    let decks = if siege == 0 { [a, b] } else { [b, a] };
+    (Setup { decks, plans: [Arc::new(NoPlan), Arc::new(NoPlan)], first: r.randrange(2) as usize }, siege)
+}
+
+/// Lignes d'une partie (voir l'en-tête) ; `listes` : les listes et leur modèle.
+fn lignes(graine: i64, modele: &str, hasard: f64, noms: &[&'static str], listes: Option<&(Vec<TDeck>, String)>) -> Vec<u8> {
+    let mut m = [modele; 2];
+    let s = match listes {
+        None => setup(graine, if graine % 3 == 0 { "defaut" } else { "meta" }),
+        Some((l, k)) => {
+            let (s, siege) = setup_liste(graine, l);
+            m[siege] = k;
+            s
+        }
+    };
+    let ag: Vec<Box<dyn Agent>> =
+        (0..2).map(|i| Box::new(Glouton::new(graine as i128 * 2 + i as i128, m[i], hasard)) as Box<dyn Agent>).collect();
     let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), graine as i128, Arc::new(Counters::default()));
     demarrer_agents(&mut g);
     let mut pos: Vec<(i64, usize, [f64; valeur::D], [i32; CARTES])> = vec![];
@@ -142,6 +182,11 @@ fn gen(a: &[String]) -> i32 {
     let sortie = &a[3];
     let p = procs(a, 4, 5);
     let hasard = arg_ou(a, 5, "hasard", 0.08);
+    let listes = a.get(6).map(|f| {
+        let j = crate::json::parse(&std::fs::read_to_string(f).expect("listes")).expect("JSON illisible");
+        let l = j.arr().iter().map(|d| deck_arg(d, g2).expect("liste")).collect();
+        (l, a.get(7).unwrap_or(&k).clone())
+    });
     let noms = noms();
     std::fs::write(format!("{sortie}.cartes.txt"), noms.join("\n")).expect("noms des cartes");
     let mut fo = std::io::BufWriter::new(std::fs::File::create(sortie).expect("sortie"));
@@ -151,7 +196,7 @@ fn gen(a: &[String]) -> i32 {
     pool::imap(
         p,
         &graines,
-        |&s| pool::attempt(|| lignes(s, &k, hasard, &noms)),
+        |&s| pool::attempt(|| lignes(s, &k, hasard, &noms, listes.as_ref())),
         |_, r| {
             match r {
                 Ok(b) => {
@@ -289,7 +334,7 @@ pub fn main(a: &[String]) -> i32 {
         Some("duel") if a.len() >= 5 => duel(&a[1..]),
         Some("bf") if a.len() >= 6 => bf(&a[1..]),
         _ => {
-            eprintln!("valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard]\nvaleur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]");
+            eprintln!("valeur gen <parties> <graine0> <modèle> <sortie.bin> [processus] [hasard] [listes.json] [modèle des listes]\nvaleur duel <paires> <graine0> <A> <B> [meta|defaut] [processus]");
             2
         }
     }

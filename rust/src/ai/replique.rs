@@ -132,7 +132,8 @@ impl Replique<'_> {
             if cur.winner.is_some() || cur.tp != pid {
                 return Ok(cur);
             }
-            let tous = cur.options_main(pid)?;
+            let mut tous = cur.options_main(pid)?;
+            tous.retain(|a| crate::vod::epee_utile(&self.pol.cfg, &cur, pid, a));
             let opts = sans_jumeaux(&cur, &tous);
             let mut vue = self.copie(&cur);
             if let Some(r) = hasard.as_deref_mut() {

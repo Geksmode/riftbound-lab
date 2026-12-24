@@ -179,6 +179,7 @@ impl PolicyAgent {
             // (2026-10-10) garder les sorts de combat (is_trick) pour les showdowns
             plays.retain(|o| !self.trick_card(g, o));
         }
+        plays.retain(|o| crate::vod::epee_utile(&self.cfg, g, pid, o));
         if let Some(p) = plays.first() {
             return Ok(p.clone());
         }
@@ -220,7 +221,7 @@ impl PolicyAgent {
                 continue; // (aucun choix : vu ci-dessus)
             }
             let o = Value::Tuple(vec!["play".into(), g.o(c).uid.into()]);
-            if keep && self.reaction_card(g, &o) || trick && self.trick_card(g, &o) {
+            if keep && self.reaction_card(g, &o) || trick && self.trick_card(g, &o) || !crate::vod::epee_utile(&self.cfg, g, pid, &o) {
                 continue;
             }
             let chs = crate::actions::card_choices(g, pid, c, src, false, false, false)?;
@@ -268,8 +269,17 @@ impl PolicyAgent {
         None
     }
 
-    /// `react(g, d)`
+    /// `react(g, d)` : une carte ou « passer » (`react_cartes`), puis, avec `h_sortie`, la capacité de ma légende si elle vaut mieux.
     pub fn react(&self, g: &mut Game, d: &Decision) -> Res<Value> {
+        let a = self.react_cartes(g, d)?;
+        if d.kind == "focus" && g.tp == d.player && self.cfg.truthy("h_sortie", false) {
+            return self.capacite_legende(g, d, a);
+        }
+        Ok(a)
+    }
+
+    /// `react` sans la légende.
+    pub fn react_cartes(&self, g: &mut Game, d: &Decision) -> Res<Value> {
         let pid = d.player;
         let pass = tup(&["pass"]);
         let bf = match &g.sd {
@@ -300,6 +310,34 @@ impl PolicyAgent {
             return Ok(plays[0].clone());
         }
         Ok(pass)
+    }
+
+    /// cfg `h_sortie` (2026-12-24, éteint) : à mon tour, showdown ouvert, activer ma légende (Akali, Rogue Assassin : ramener l'unité à
+    /// la base) au lieu de `sinon`, la carte ou le « passer » de `react_cartes`. Chaque coup est joué, mon tour fini aussitôt, et la
+    /// position notée au début du tour suivant, comme au niveau 8 ; à égalité, `sinon`. Sans ce réglage, la recherche croit qu'une unité
+    /// envoyée au combat y reste. Dans ces essais le réglage est éteint : pas de récursion, mais une sortie plus tard dans le même
+    /// showdown n'y est pas vue. Les essais lisent la main adverse de `g` : dans une vraie partie, passer une copie `determinize`.
+    fn capacite_legende(&self, g: &mut Game, d: &Decision, sinon: Value) -> Res<Value> {
+        let pid = d.player;
+        let acts = match &d.options {
+            None => crate::actions::ability_options(g, pid, false, true, false, false)?,
+            Some(o) => o.iter().filter(|x| kind_of(x) == "act").cloned().collect(),
+        };
+        let mut opts = vec![sinon.clone()];
+        opts.extend(acts.into_iter().filter(|a| matches!(a.list()[1], Value::Tuple(_)))); // ('legend', pid)
+        if opts.len() == 1 {
+            return Ok(sinon);
+        }
+        let mut cfg = (*self.cfg).clone();
+        cfg.set("h_sortie", CfgV::Num(0.0));
+        let pol = PolicyAgent { cfg: Arc::new(cfg), plan: None };
+        let mut ev = conf().ev.clone();
+        ev.val = self.cfg.num("val", 0.0) as usize;
+        let agents: Vec<Box<dyn Agent>> = g.agents.0.iter().map(|x| x.clone_box()).collect();
+        let n0 = counters(g);
+        let r = replique::Replique { pol: &pol, ev: Some(&ev), agents: &agents }.meilleur(g, pid, &opts);
+        set_counters(g, n0);
+        Ok(r.unwrap_or(sinon)) // Err : la partie simulée finit pendant un calcul
     }
 
     /// cfg `h_contre` (2026-12-22, 12 matchs de pros) : hors showdown, le joueur simulé contre un gros sort adverse (4 en
@@ -427,6 +465,9 @@ impl Agent for PolicyAgent {
             }
         }
         if let Some(i) = crate::vod::choose(&self.cfg, g, kind, options) {
+            return Ok(i);
+        }
+        if let Some(i) = crate::vod::cible_epee(&self.cfg, g, pid, kind, options, ctx.g("gear").opt_obj())? {
             return Ok(i);
         }
         if self.cfg.truthy("choix", false) {

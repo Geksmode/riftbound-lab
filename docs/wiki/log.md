@@ -596,3 +596,9 @@ Signalé sur la table (Bedeviling Stranger) ; corrigé aussi pour Elnuk Herd, He
 
 ## [2026-12-23] decision | Audit de l'outil, lot 1 : failles, cartes, coach, Bilan
 Demandé par l'utilisateur après un audit à 5 agents. Tests `rust/tests/ici.rs`, `cibles_texte.rs`, `coach.rs` et cas piégés dans `verif_donnees.mjs` ; 1 partie de référence refigée (9011, Vi, Peacekeeper). Conseil plus lent : moyenne provisoire affichée (`verif_entrain.mjs`). `scripts/verifier.sh` et `build.sh` tournent sous macOS (bash 3.2, sans `timeout` ni `stat -c`). Détail : `pages/etat.md`. (Claude)
+
+## [2026-12-24] resultat | Akali lovestorm contre la méta
+Nuit demandée par l'utilisateur. Démontré au niveau 8 : Ruined Monastery au lieu de Targon's Peak, plan Decree of Focus contre Rengar et Kai'Sa. Changements de cartes non démontrés. Outil `banc_deck` ajouté ; relecture de `retex`. Voir `pages/nuit-2026-12-24.md`. (Claude)
+
+## [2026-12-24] decision | Réglages d'IA pour Akali et format des parties enregistrées
+Accord de l'utilisateur pour committer le travail du Mac et le nouveau format des parties enregistrées. `h_sortie`, `h_surprise`, `epee_garde`, `epee_cible` éteints, force non démontrée. Voir `pages/nuit-2026-12-24.md`. (Claude)
