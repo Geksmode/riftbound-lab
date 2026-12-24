@@ -39,6 +39,8 @@ for (const [w, h] of [[393, 851], [360, 740], [412, 915], [1875, 902], [1400, 90
     await py(JSON.stringify(ops));
   }
   await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working)"); await pg.waitForTimeout(500);
+  // la mise en page se juge au repos : on attend la fin des animations du plateau (charge au combat, 620 ms ; fx/combat.js)
+  await waitFor("!document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < 1e5 && a.effect.target && a.effect.target.closest('#board'))", 5000);
   const m = JSON.parse(await ev(`(()=>{
     const out = [];
     const check = (sel, kids) => document.querySelectorAll(sel).forEach(z => { const r = z.getBoundingClientRect(); z.querySelectorAll(kids).forEach(c => { const q = c.getBoundingClientRect(); if (q.width && (q.left < r.left - 2 || q.right > r.right + 2)) out.push(sel + ' : ' + (c.dataset.card || c.className) + ' ' + Math.round(q.left) + '-' + Math.round(q.right) + ' hors ' + Math.round(r.left) + '-' + Math.round(r.right)); }); });

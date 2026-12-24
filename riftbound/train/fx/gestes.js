@@ -1,6 +1,8 @@
 // Gestes du joueur : la carte survolée s'incline, la carte tenue penche, la carte refusée dit « non », mire sur la cible
 // choisie, boutons qui s'enfoncent. Seul l'objet touché bouge. Écouteurs passifs : aucun gestionnaire de src.html modifié.
-(() => {
+{
+  // la page (drag, mode, SET…) est définie par le script principal, chargé après : rien n'est écouté avant qu'il ait tourné
+  const brancher = () => {
   const P = { passive: true }, PC = { passive: true, capture: true };
   const full = () => FX.full();
   const q = u => document.querySelector(`#board [data-uid="${CSS.escape(String(u))}"]`);
@@ -102,4 +104,6 @@
     if (b && !b.disabled) { bas = b; b.classList.add("fx-gestes-bas"); }
   }, P);
   addEventListener("pointerup", relever, PC); addEventListener("pointercancel", relever, PC);
-})();
+  };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", brancher, { once: true }); else brancher();
+}
