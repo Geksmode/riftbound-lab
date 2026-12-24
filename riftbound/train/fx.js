@@ -128,6 +128,22 @@ const FX = (() => {
   RM.addEventListener("change", () => { if (RM.matches) { sceneStop(); clear(); } });
   const sceneStop = () => { sceneGen++; document.querySelectorAll(".fxscene").forEach(x => x.fxEnd && x.fxEnd()); };
 
+  // --- carte glissée : au lâcher, elle reste où le joueur l'a posée jusqu'à la réponse du moteur, et son vol part de là (pas de la main)
+  let lache = null;
+  const poser = () => { if (lache) { lache.g.remove(); lache = null; } };
+  let tenue = null;
+  addEventListener("pointerup", () => {   // capture : avant le gestionnaire de la page, qui retire la carte tenue
+    tenue = null; if (typeof drag === "undefined" || !drag || !drag.on || !drag.g || !full()) return;
+    const uid = String(drag.src), el = hand(uid), r = drag.g.getBoundingClientRect(); if (!el || !r.width) return;
+    tenue = { uid, n: el.dataset.card, b: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: drag.w, h: drag.h, rot: 0 } };
+  }, true);
+  addEventListener("pointerup", () => {   // même évènement, après lui : aucune image entre les deux
+    const l = tenue; tenue = null;
+    if (!l || !working) return;   // rien n'est joué (cible à choisir, coup refusé) : la carte est revenue dans la main
+    poser(); l.g = ghost(l.b, { name: l.n }); lache = l; anim(() => hand(l.uid), [{ opacity: 0 }, { opacity: 0 }], 600);
+    setTimeout(() => { if (lache === l) poser(); }, 600);
+  });
+
   // --- évènements
   const listen = (k, f) => { (H[k] = H[k] || []).push(f); };
   function emit(k, e = {}) { (H[k] || []).forEach(f => { try { f(e); } catch (err) { console.warn("effet " + k, err); } }); return (H[k] || []).length > 0; }
@@ -177,7 +193,8 @@ const FX = (() => {
     if (B.t !== A.t) { late = []; lateOpp = []; }
     const leave = n => { const i = gone.findIndex(([, h]) => h.n === n); if (i >= 0) return gone.splice(i, 1)[0][1]; const j = late.findIndex(h => h.n === n); return j < 0 ? null : late.splice(j, 1)[0]; };
     for (let i = A.p[OPP()].hand.length - B.p[OPP()].hand.length; i > 0 && P.opp.length; i--) lateOpp.push({ ...P.opp[P.opp.length >> 1], back: true });
-    const fromHand = (n, pid) => pid === MEP ? leave(n) : lateOpp.shift() || null;
+    const pris = n => { const h = leave(n); return h && lache && lache.n === n ? { ...h, ...lache.b, lache: true } : h; };
+    const fromHand = (n, pid) => pid === MEP ? pris(n) : lateOpp.shift() || null;
     for (let i = k; i < cb.length - s; i++) { const n = cardFor(cb[i].n) || cb[i].n; emit("cast", { i, n, pid: cb[i].c, kind: cb[i].k, tg: (cb[i].tg || []).map(String), from: cb[i].k === "spell" ? fromHand(n, cb[i].c) : null }); }
     // cartes du plateau
     const news = [...b].filter(([u]) => !a.has(u)), outs = [...a].filter(([u]) => !b.has(u));
@@ -215,8 +232,9 @@ const FX = (() => {
     B.bfs.forEach((x, i) => { const y = A.bfs[i]; if (y && x.c !== y.c && x.c !== null && x.c !== undefined) emit("conquer", { bf: i, pid: x.c, was: y.c === undefined ? null : y.c, n: x.n }); });
     B.pts.forEach((p, i) => { if (p > A.pts[i]) emit("point", { pid: i, by: p - A.pts[i], total: p, goal: B.v, match: p === B.v - 1 && A.pts[i] < p }); });
     if (over && !(V0 && V0.winner !== null && V0.winner !== undefined)) emit("over", { winner: v.winner, won: v.winner === MEP, pts: B.pts });
+    poser();   // les modules ont repris la carte lâchée
   }
   let moi = 0, V0 = null, late = [], lateOpp = [];   // vue affichée avant (posée par show) ; cartes parties d'une main, pas encore posées
-  function clear() { live.forEach(x => { if (x.a) x.a.cancel(); }); live = []; pre = null; late = []; lateOpp = []; if (layer) layer.innerHTML = ""; }
+  function clear() { live.forEach(x => { if (x.a) x.a.cancel(); }); live = []; pre = null; lache = null; late = []; lateOpp = []; if (layer) layer.innerHTML = ""; }
   return { on: listen, emit, before, run, rebind, clear, active: on, full, rnd, css, pcol, dcol, box, unit, hand, zone, top, anim, cls, ghost, node, fly, at, SC, scene, sceneStop, idle: () => sceneQ, get scenes() { return sceneN; }, get layer() { return L(); }, set prev(v) { V0 = v; }, get n() { return layer ? layer.childElementCount : 0; }, H };
 })();

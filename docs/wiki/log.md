@@ -599,3 +599,6 @@ Demandé par l'utilisateur après un audit à 5 agents. Tests `rust/tests/ici.rs
 
 ## [2026-12-24] decision | Effets et scènes de match
 Demandés par l'utilisateur, puis refaits « pas slopesques » : on anime les vraies cartes, sans symbole inventé. Socle `fx.js`, modules `fx/`, scènes de tournoi, BO3 et duel, sons Kenney. Cause du manque d'animations trouvée : `show()` les coupait (94 sur 113). Robots `verif_effets.mjs`, `verif_scenes.mjs`. Détail : `pages/effets.md`. (Claude)
+
+## [2026-12-24] decision | Pose d'une carte corrigée
+Signalé par l'utilisateur : le vol part du lâcher et non de la main, sans rotation en route ni image vide (`fx.js`, `fx/cartes.js`). Contrôle au glisser dans `verif_effets.mjs`. (Claude)

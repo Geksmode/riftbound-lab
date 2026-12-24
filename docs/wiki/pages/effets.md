@@ -21,6 +21,9 @@ Une première version (lames dessinées, étoile de choc, étendard, spirale, ru
 - `FX.before` (places avant le rendu) puis `FX.run` (différence des deux états) émettent : turn, showdown, sdend, cast, resolve, play, attach,
   death, leave, move, damage, heal, might, buff, stun, empower, exhaust, ready, draw, discard, runes, xp, conquer, point, over ; `start` pour
   l'ouverture d'une partie simple. Rien à une reprise de coup. En replay, seules les petites animations de `fxRun` jouent.
+- **Carte glissée** (retour de l'utilisateur, 2026-12-24 : « bizarre ») : elle repartait de la main après le lâcher, tournait en vol et disparaissait un
+  instant. Elle reste maintenant où on la lâche, gagne sa place droit, puis se couche si elle entre épuisée. **Leçon** : regarder un vrai film du geste
+  (glisser compris), pas seulement des images figées d'évènements forcés.
 - Cartes en vol : couche `#fxLayer`, jamais cliquable. Une exception dans un effet est rattrapée (`fxSur`) : jamais une « erreur du moteur ».
 
 | Module (`fx/`) | Ce qu'on voit |

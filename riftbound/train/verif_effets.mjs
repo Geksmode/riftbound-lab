@@ -205,6 +205,35 @@ async function partie(mob, log) {
 }
 
 // 5 bis. mode sobre : une vraie partie de quelques coups et l'état posé, rien du tout
+// Carte glissée de la main (signalé par l'utilisateur, 2026-12-24 : « l'animation de posage de carte est bizarre ») : elle repartait
+// de la main après le lâcher, tournait en vol et disparaissait avant de se poser. Vrai glisser à la souris, chaque image relevée.
+async function glisser(log) {
+  const P = await ouvrir(false, false, log), { pg, ev, wait } = P;
+  const unite = "(() => { const o = V.dec && V.dec.kind === 'main' && V.dec.options.find(o => o.k === 'play' && V.st.p[MEP].hand.some(([u, n]) => String(u) === String(o.src) && CARDS[n].t === 'Unit')); return o ? String(o.src) : null; })()";
+  let u = null;
+  for (let k = 0; k < 60 && !u; k++) {
+    await wait("!!(V && !working)");
+    if (await ev("!!document.getElementById('bKeep')")) await pg.click("#bKeep");
+    else if (await ev("!!V.ask")) await ev("(async () => { await pump(J(T.answer(JSON.stringify(0)))); })()");
+    else if (!(u = await ev(unite))) await ev("(async () => { await pump(J(T.act(Math.max(0, V.dec.options.findIndex(o => o.k === 'pass' || o.k === 'end'))))); })()");
+  }
+  await pg.waitForTimeout(1500);
+  const c = await pg.locator(`#board .half.p0 .hand [data-uid="${u}"]`).boundingBox(), z = await pg.locator("#board .half.p0 .zbase").boundingBox();
+  const X = z.x + z.width * .8, Y = z.y + z.height / 2;
+  await pg.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await pg.mouse.down(); await pg.mouse.move(X, Y, { steps: 10 }); await pg.waitForTimeout(200);
+  // à chaque image après le lâcher : cartes volantes (centre, angle), carte encore visible dans la main, vraie carte visible sur le plateau
+  await ev(`window.IMG0 = []; addEventListener("pointerup", () => { const t0 = performance.now(), f = () => { const op = e => { let o = 1; for (; e && e.id !== "board"; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+    const g = [...document.querySelectorAll("#fxLayer .fxg")].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, parseFloat(getComputedStyle(e).rotate) || 0]; }), m = FX.hand("${u}"), b = FX.unit("${u}");
+    IMG0.push({ t: performance.now() - t0, g, main: !!m && op(m) > .05, pose: !!b && op(b) > .3 }); if (performance.now() - t0 < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { once: true }); 0`);
+  await pg.mouse.up(); await pg.waitForTimeout(1200);
+  const I = await ev("IMG0"), pl = await ev(`(() => { const r = FX.unit("${u}").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  const loin = I.flatMap(i => i.g).filter(([x, y]) => Math.hypot(x - X, y - Y) > Math.hypot(pl[0] - X, pl[1] - Y) + 40);
+  P.ok(`carte glissée : le vol part du lâcher et va droit à sa place (${I.length} images, ${loin.length} hors du trajet)`, I.length > 10 && I.some(i => i.g.length) && !loin.length);
+  P.ok(`carte glissée : jamais revenue dans la main (${I.filter(i => i.main).length} image(s))`, !I.some(i => i.main));
+  P.ok(`carte glissée : visible à chaque image (${I.filter(i => !i.g.length && !i.pose).length} vide(s))`, I.every(i => i.g.length || i.pose));
+  const tourne = I.flatMap(i => i.g).filter(([x, y, r]) => Math.abs(r) > 8 && Math.hypot(x - pl[0], y - pl[1]) > 12);
+  P.ok(`carte glissée : elle ne se couche qu'une fois à sa place (${tourne.length} image(s) penchées en vol)`, !tourne.length);
+}
 async function sobre(mob, log) {
   const P = await ouvrir(mob, true, log);
   for (let i = 0; i < 6; i++) await P.coup();
@@ -213,9 +242,9 @@ async function sobre(mob, log) {
   P.ok(`rien du tout (${r.n} ajout(s), ${r.l} élément(s), classes ${r.fx.join(" ") || "0"}, ${r.a} animation(s))`, !r.n && !r.l && !r.fx.length && !r.a);
 }
 
-const logs = [[], [], [], []];
+const logs = [[], [], [], [], []];
 try {
-  const res = await Promise.allSettled([partie(false, logs[0]), partie(true, logs[1]), sobre(false, logs[2]), sobre(true, logs[3])]);
+  const res = await Promise.allSettled([partie(false, logs[0]), partie(true, logs[1]), sobre(false, logs[2]), sobre(true, logs[3]), glisser(logs[4])]);
   res.forEach((r, i) => { if (r.status === "rejected") { fails++; logs[i].push("ÉCHEC exception : " + (r.reason && r.reason.message || r.reason).split("\n")[0]); } });
 } finally { await b.close(); }
 logs.flat().forEach(l => console.log(l));
