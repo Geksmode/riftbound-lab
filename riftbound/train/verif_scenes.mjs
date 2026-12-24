@@ -19,10 +19,13 @@ async function run(mob) {
   const vide = "!document.querySelector('.fxscene, .fxvoile') && FX.scenes === 0";
   await pg.goto(`http://localhost:${PORT}/train.html`);
   await wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
-  await ev(`window.J0 = []; window.SONS = []; const c0 = SFX.cue; SFX.cue = (k, ms, v) => { SONS.push(k); return c0(k, ms, v); };
-    new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList && n.classList.contains("fxscene")) J0.push(n.className.split("fx-sc-")[1].split(" ")[0]); }))).observe(document.body, { childList: true }); 0`);
-  const scene = async (n, ms) => { await wait(`!!document.querySelector('.fx-sc-${n}')`); await pg.waitForTimeout(ms); await pg.screenshot({ path: `${OUT}/scene-${n}-${mob ? "tel" : "ordi"}.png` });
-    const t = await ev(`document.querySelector('.fx-sc-${n}')?.innerText.replace(/\\s+/g, " ") || ""`); await wait(`!document.querySelector('.fx-sc-${n}')`); return t; };
+  await ev(`window.J0 = []; window.TXT = []; window.SONS = []; const c0 = SFX.cue; SFX.cue = (k, ms, v) => { SONS.push(k); return c0(k, ms, v); };
+    new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList && n.classList.contains("fxscene")) { J0.push(n.className.split("fx-sc-")[1].split(" ")[0]); TXT.push(n.innerText.replace(/\\s+/g, " ")); } }))).observe(document.body, { childList: true }); 0`);
+  // le texte est lu dès que la scène apparaît (tout y est déjà, avant les animations) : une machine lente ne la manque pas ; la capture
+  // est pour l'œil, elle peut tomber après la fin
+  let vues = 0;
+  const scene = async (n, ms) => { await wait(`J0.length > ${vues}`); const k = vues++, nom = await ev(`J0[${k}]`), t = nom === n ? await ev(`TXT[${k}]`) : `scène « ${nom} » au lieu de « ${n} »`;
+    await pg.waitForTimeout(ms); await pg.screenshot({ path: `${OUT}/scene-${n}-${mob ? "tel" : "ordi"}.png` }); await wait(`!document.querySelector('.fx-sc-${n}')`); return t; };
 
   // (a) un tournoi, par clics
   await tap("[data-m=new]"); await wait("!!document.getElementById('bStart')"); await tap("#sTour"); await tap("#bStart");
