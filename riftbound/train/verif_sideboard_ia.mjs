@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 // Robot du sideboard de l'IA (match_::sideboard_ia) : BO3 Akali contre Ornn, manche 1 enregistrée comme gagnée, écran de la
-// manche 2 (« L'IA a échangé N cartes »), puis manche 2 lancée avec le deck échangé, et retour au deck de départ en manche 3.
+// manche 2 (« Sehuy a échangé N cartes »), puis manche 2 lancée avec le deck échangé, et retour au deck de départ en manche 3.
 // Usage : comme verif_match.mjs.
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
 const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});

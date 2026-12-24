@@ -602,3 +602,6 @@ Demandés par l'utilisateur, puis refaits « pas slopesques » : on anime les vr
 
 ## [2026-12-24] decision | Pose d'une carte corrigée
 Signalé par l'utilisateur : le vol part du lâcher et non de la main, sans rotation en route ni image vide (`fx.js`, `fx/cartes.js`). Contrôle au glisser dans `verif_effets.mjs`. (Claude)
+
+## [2026-12-24] decision | Sehuy, l'adversaire
+L'utilisateur veut une mascotte contre qui on joue, et la nomme Sehuy. Un ours fait de ciel étoilé, une étoile par niveau. Page seulement, robot `verif_sehuy.mjs`. Détail : `pages/sehuy.md`. (Claude)

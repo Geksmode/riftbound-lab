@@ -89,7 +89,7 @@ async function run(W, H, mobile) {
   const fl = await ev("({ l: RP.r.flags[0][2], k: RP.r.flags[0][0], log: RP.r.log.filter(x => x[2] === RP.r.flags[0][0]).map(x => x[1]) })");
   ok(`la marque est à l'étape du coup marqué (« ${fl.l} » → étape ${fl.k + 1} : « ${fl.log[0]} »)`, fl.l === "termine son tour" ? /^Tour \d+, à Akali/.test(fl.log[0]) : fl.log.length > 0);
   await tap("#rpMkL"); await waitFor("!!$('rpMkList')");
-  ok("la liste montre la marque de l'IA et sa précision, en texte seul", await ev("[...document.querySelectorAll('#rpMkList button[data-c=ia]')].some(x => /Erreur de l'IA : Autre erreur/.test(x.textContent) && x.textContent.includes('il <b>devait</b> attaquer')) && !document.querySelector('#rpMkList b')"));
+  ok("la liste montre la marque de l'IA et sa précision, en texte seul", await ev("[...document.querySelectorAll('#rpMkList button[data-c=ia]')].some(x => /Erreur de Sehuy : Autre erreur/.test(x.textContent) && x.textContent.includes('il <b>devait</b> attaquer')) && !document.querySelector('#rpMkList b')"));
   await shot("reperes"); await tap("#rpMkL"); await waitFor("!$('rpMkList')");
   // analyse d'une de tes décisions (celle d'un exercice : elle a plusieurs coups possibles)
   const ka = items[0].k;

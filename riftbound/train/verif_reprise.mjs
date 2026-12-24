@@ -102,7 +102,8 @@ async function run(w, h, mob) {
   await tap("#gex"); await waitFor(`!!(RP && RP.shown === ${k})`);
   ok(`${w} px : ↩ Replay ramène au replay à la même étape`, chip && await ev(`RP.g.id === '${id1}' && RP.k === ${k}`));
   const kn = await ev("[...Array(RP.r.n).keys()].find(i => i > 0 && !RP.r.mine.some(x => x[0] === i) && RP.r.mine.some(x => x[0] > i))"), kd = await ev(`RP.r.mine.find(x => x[0] > ${kn})[0]`);
-  await ev(`rpGo(${kn})`); await waitFor(`RP.shown === ${kn}`); await tap("#rpFrom"); await waitFor("!!(REC && REC.ex && V && !working && !RP)");
+  await ev(`rpGo(${kn})`); await waitFor(`RP.shown === ${kn}`); await tap("#rpFrom");
+  await waitFor(`!!(REC && REC.ex && REC.id !== '${idx}' && V && !working && !RP)`);   // le nouvel exercice : en quittant le replay, la table réaffiche l'ancien quelques ms
   ok(`${w} px : étape ${kn + 1} sans décision : reprise à la suivante (étape ${kd + 1}), et c'est dit`, await ev(`!!(V.dec || V.ask) && $('aiLine').textContent.includes('étape ${kd + 1}')`));
   await tap("#gex"); await waitFor("!!RP");
   await tap("#rpQuit"); await waitFor("!RP");

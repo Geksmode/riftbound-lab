@@ -300,3 +300,14 @@ body { background-image:
 .phead { border: 0; border-bottom: 1px solid var(--trait-2); border-radius: 0; padding: 0 0 10px; }
 .pmk { border: 0; padding: 0; } .pmk::before { content: "("; } .pmk::after { content: ")"; }
 .exchip { border-radius: 2px !important; background: none; }
+
+/* ---------- Sehuy (sehuy/dessin.py) : portrait imprimé sur papier, à côté du nom de l'adversaire */
+img.sehuy { display: block; flex: none; border-radius: 3px; }
+.zone.pile .who:has(.sehuy) { display: flex; align-items: center; gap: 9px; line-height: 1; }
+.snm { min-width: 0; } .snm small { display: block; margin-top: 3px; font: 400 13px/1.1 var(--f-body); color: var(--moon-2); white-space: nowrap; }
+.prompt img.sehuy.fin { margin: 0 auto 6px; }
+.sehuyciel { position: fixed; z-index: -1; pointer-events: none; right: 7%; top: 9%; width: min(48vw, 860px); }
+/* choix du niveau : le portrait sur le coin de l'illustration, sans allonger l'écran */
+.vpad.cpu #sTete { position: absolute; left: 8px; bottom: 8px; width: var(--pw); height: var(--pw); }
+#recapChip { display: inline-flex; align-items: center; gap: 6px; } #recapChip[hidden] { display: none; }
+@media (max-width: 999px) { .sehuyciel { right: 8px; top: 30px; width: 50vw; } .vpad.cpu #sTete { left: auto; right: 6px; bottom: auto; top: 6px; width: 54px; height: 54px; } .zone.pile .who img.sehuy { width: 26px; height: 26px; } .snm small { display: none; } .zone.pile .who:has(.sehuy) { gap: 5px; } }

@@ -101,7 +101,7 @@ async function run(W, H, mobile, SEED) {
     await tap(`[data-pf="${firstPick}"]`);
   } else {
     const dec = await ev("document.getElementById('pDecision').textContent");
-    ok(`manche 1 : décision de l'IA affichée (« ${dec} »)`, /L'IA/.test(dec));
+    ok(`manche 1 : décision de l'IA affichée (« ${dec} »)`, /Sehuy/.test(dec));
   }
   ok("prépa : pas de défilement horizontal", await noHScroll());
   const tgt = await small("#mbox .choices button, #bLaunch, #pBack");
@@ -111,7 +111,7 @@ async function run(W, H, mobile, SEED) {
   await waitFor("!!(V && META)");
   const m1 = await ev("({bf: META.bf, first: META.first, chip: document.getElementById('gmatch').textContent, rec: REC.match, obf: REC.obf})");
   ok(`manche 1 lancée : battlefields ${m1.bf.join(" / ")}, ${m1.first === 0 ? "tu commences" : "l'IA commence"}`, m1.bf[0] === bfs1[1] && (firstPick === undefined || m1.first === firstPick));
-  ok(`barre d'infos : « ${m1.chip} »`, m1.chip === "Manche 1 · toi 0 – 0 IA");
+  ok(`barre d'infos : « ${m1.chip} »`, m1.chip === "Manche 1 · toi 0 – 0 Sehuy");
   ok(`REC.match = ${JSON.stringify(m1.rec)}, obf = ${m1.obf}`, m1.rec && m1.rec.mode === "bo3" && m1.rec.game === 1 && m1.obf === m1.bf[1]);
   let seed = 12345; const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
   let moves = 0;
@@ -127,7 +127,7 @@ async function run(W, H, mobile, SEED) {
   const w1 = await ev("V.winner");
   ok(`manche 1 jouée jusqu'au bout (${moves} coups, tour ${await ev("V.st.t")}, ${await ev("V.st.pts.join('-')")}, ${w1 === 0 ? "victoire" : w1 === 1 ? "défaite" : "nulle"})`, w1 !== null && w1 !== undefined);
   const sc = await ev("({f: (document.getElementById('fScore')||{}).textContent, chip: document.getElementById('gmatch').textContent, wins: MATCH.st.wins, main: document.getElementById('bMain').textContent})");
-  const exp = w1 === 0 ? "toi 1 – 0 IA" : w1 === 1 ? "toi 0 – 1 IA" : "toi 0 – 0 IA";
+  const exp = w1 === 0 ? "toi 1 – 0 Sehuy" : w1 === 1 ? "toi 0 – 1 Sehuy" : "toi 0 – 0 Sehuy";
   ok(`score du match : « ${sc.f} », barre « ${sc.chip} », bouton « ${sc.main} »`, sc.f && sc.f.includes("Match : " + exp) && sc.chip.includes(exp) && sc.main === "Manche suivante");
   ok("REC.result et REC.match.wins enregistrés", await ev("!!(REC.result && REC.match && REC.match.wins)"));
   await pg.screenshot({ path: `${OUT}/bo3-fin-manche1-${tag}.png` });
@@ -164,7 +164,7 @@ async function run(W, H, mobile, SEED) {
   // 486.5 : après une manche gagnée (par l'un ou l'autre), les battlefields joués sont retirés ; après une nulle ils resservent.
   if (w1 === 0 || w1 === 1) ok(`manche 2 : « ${bfs1[1]} » (joué en manche 1, gagnée par ${w1 === 0 ? "toi" : "l'IA"}) n'est plus proposé : ${prep2.bfs.join(", ")} (486.5)`, !prep2.bfs.includes(bfs1[1]) && prep2.bfs.length === 2 && prep2.gone);
   else ok(`manche 2 : tes 3 battlefields restent proposés (manche nulle, 486.5.a) : ${prep2.bfs.join(", ")}`, prep2.bfs.length === 3);
-  if (w1 === 0) ok("manche 2 : l'IA a perdu, elle choisit (407.4)", /L'IA a perdu/.test(prep2.t2) && !prep2.pf);
+  if (w1 === 0) ok("manche 2 : Sehuy a perdu, il choisit (407.4)", /Sehuy a perdu/.test(prep2.t2) && !prep2.pf);
   if (w1 === 1) ok("manche 2 : tu as perdu, tu choisis (407.4)", /Tu as perdu/.test(prep2.t2) && prep2.pf);
   if (prep2.pf) await tap('[data-pf="0"]');
   await pg.screenshot({ path: `${OUT}/bo3-manche2-prepa-${tag}.png` });

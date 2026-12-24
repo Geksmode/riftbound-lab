@@ -61,10 +61,10 @@
   const son = (racine, n, ms, vol = 1) => racine.son && racine.son(n, Math.round(ms), vol);
 
   // --- la pièce : deux faces, une tranche faite de petits pans, le tout en 3D
-  function face(nom, moi, qui, D) {
+  function face(nom, moi, qui, D, tete) {   // tete : portrait de Sehuy à la place de la légende
     const f = Math.round(D * .76), cw = Math.round(f * 1.38);
     const crans = `<svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="99" stroke="#7A5A1E" stroke-width="2"/><circle cx="100" cy="100" r="92" stroke="#7A5A1E" stroke-width="7" stroke-dasharray="1.6 5.6"/><circle cx="100" cy="100" r="85" stroke="#7A5A1E" stroke-width="2"/><circle cx="100" cy="100" r="83" stroke="#F8E3A6" stroke-width="1.5"/></svg>`;
-    return `<div class="fx-ta-face ${moi ? "moi" : "lui"}">${crans}<div class="fx-ta-medaillon" style="width:${f}px;height:${f}px">${illus(nom, f, f, cw, .52, .29)}</div>
+    return `<div class="fx-ta-face ${moi ? "moi" : "lui"}">${crans}<div class="fx-ta-medaillon" style="width:${f}px;height:${f}px">${tete ? `<div class="fx-ta-art" style="inset:0;background:url('${tete}') center/cover"></div>` : illus(nom, f, f, cw, .52, .29)}</div>
       <div class="fx-ta-grave" style="font-size:${Math.round(D * (Array.from(qui).length > 9 ? .068 : .09))}px">${esc(qui)}</div></div>`;
   }
 
@@ -78,7 +78,7 @@
     const N = 56, pan = Math.ceil(Math.PI * D / N) + 1;
     let tranche = "";
     for (let i = 0; i < N; i++) tranche += `<i style="width:${pan}px;height:${ep}px;left:${D / 2 - pan / 2}px;top:${D / 2 - ep / 2}px;background:${i % 2 ? "#8C6823" : "#C79F47"};transform:rotateZ(${i * 360 / N}deg) translateY(${-D / 2 + .6}px) rotateX(90deg)"></i>`;
-    piece.innerHTML = tranche + face(d.a, true, "Toi", D) + face(d.b, false, abrege(nb, 12), D);
+    piece.innerHTML = tranche + face(d.a, true, "Toi", D) + face(d.b, false, abrege(nb, 12), D, d.tete);
     const [fa, fb] = piece.querySelectorAll(".fx-ta-face");
     fa.style.transform = `translateZ(${ep / 2}px)`; fb.style.transform = `rotateX(180deg) translateZ(${ep / 2}px)`;
 
