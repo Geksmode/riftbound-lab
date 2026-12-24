@@ -1578,7 +1578,7 @@ async function setupForm(msg) {
   const pad = (who, lbl) => `<div class="vpad ${who}" data-side="${who}" role="button" tabindex="0" aria-label="Choisir pour ${who === "p1" ? "toi" : "Sehuy"}">
       <div class="vpart"></div><div class="vpinfo"><div class="vtag">${lbl}</div><div class="vlg"></div>
       <select id="${who === "p1" ? "sMine" : "sOpp"}" aria-label="${who === "p1" ? "Ton deck (variantes de la légende)" : "Deck de Sehuy (variantes de la légende)"}">${legendOptions(deckLegend(who === "p1" ? mk : ok), who === "p1" ? mk : ok)}</select>
-      ${who === "cpu" ? `<img class="sehuy" id="sTete" src="${tete(6)}" width="64" height="64" alt=""><div class="vlvl" role="radiogroup" aria-label="Niveau de Sehuy"><button data-lvs="-1" aria-label="Niveau plus faible">−</button><span>Niv. <b id="sLvlNo"></b> <b id="sLvlName"></b></span>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button role="radio" data-lvl="${n}" aria-label="Niveau ${n}">${n}</button>`).join("")}<button data-lvs="1" aria-label="Niveau plus fort">+</button></div>` : ""}<div class="small vdk"></div></div></div>`;
+      ${who === "cpu" ? `<img class="sehuy" id="sTete" src="${tete(6, "scene")}" width="600" height="240" alt=""><div class="vlvl" role="radiogroup" aria-label="Niveau de Sehuy"><button data-lvs="-1" aria-label="Niveau plus faible">−</button><span>Niv. <b id="sLvlNo"></b> <b id="sLvlName"></b></span>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button role="radio" data-lvl="${n}" aria-label="Niveau ${n}">${n}</button>`).join("")}<button data-lvs="1" aria-label="Niveau plus fort">+</button></div>` : ""}<div class="small vdk"></div></div></div>`;
   openModal(`<h3>Affronter Sehuy</h3>${msg ? `<div class="small flash">${esc(msg)}</div>` : ""}<div class="setup vs">
     <div class="small vhelp">Touche ton panneau ou celui de Sehuy, puis une légende. Chaque légende arrive avec son deck par défaut (meilleure liste de tournoi jouable, sideboard compris).</div>
     <div class="roster" role="group" aria-label="Légendes">${tiles}</div>
@@ -1618,7 +1618,7 @@ async function setupForm(msg) {
   const setTN = n => { TN = Math.min(TOUR_MAX, Math.max(TOUR_MIN, n)); $("sTourNb").textContent = TN; for (const b of document.querySelectorAll("[data-trn]")) b.disabled = +b.dataset.trn < 0 ? TN <= TOUR_MIN : TN >= TOUR_MAX; };
   for (const b of document.querySelectorAll("[data-trn]")) b.onclick = () => setTN(TN + +b.dataset.trn);
   for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => setMode(b.dataset.mode);
-  const setLvl = v => { $("sLvl").value = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
+  const setLvl = v => { $("sLvl").value = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v, "scene"); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
   for (const b of document.querySelectorAll("[data-lvl]")) b.onclick = e => { e.stopPropagation(); setLvl(b.dataset.lvl); };
   // téléphone : « − » et « + » à la place des dix boutons (ils ne tiennent pas sur une rangée)
   for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(8, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
@@ -2142,7 +2142,7 @@ const tete = (n, h = "calme") => `decors/sehuy-${Math.max(1, Math.min(8, +n || 6
 const rivalLvl = () => { const g = RP ? RP.g : REC; return g ? +lvlOf(g) || 6 : 6; };
 // humeur : seulement ce qui se voit déjà (il réfléchit, la partie est finie), jamais un indice sur sa main
 const humeur = v => v && v.winner === 0 ? "clos" : v && v.busy ? "pense" : "calme";
-const foeHTML = () => rival() ? `<img class="sehuy" src="${tete(rivalLvl(), humeur(V))}" width="44" height="44" alt=""><span class="snm">${RIVAL}<small>joue ${esc(PN[OPP()].replace(/ \((IA|AI)\)$/, ""))}</small></span>` : esc(PN[OPP()]);
+const foeHTML = () => rival() ? `<img class="sehuy" src="${tete(rivalLvl(), humeur(V))}" width="46" height="46" alt=""><span class="snm">${RIVAL}<small>joue ${esc(PN[OPP()].replace(/ \((IA|AI)\)$/, ""))}</small></span>` : esc(PN[OPP()]);
 // Journal : le moteur nomme les joueurs par leur légende. On ne remplace que les places où il écrit un joueur (formules de
 // rust/src/replay.rs), jamais une carte : « Vi meurt » reste la carte Vi.
 const DIRE_V = "joue|active|déplace|cache une|paie|révèle|prend le contrôle|perd le contrôle|pioche|est à court|termine|passe|\\+\\d+ point|plays|activates|moves|hides|pays|reveals|takes control|loses control|draws|runs out|ends|passes";
@@ -2150,17 +2150,6 @@ function dire(t) {
   if (!rival()) return t;
   const n = PN[OPP()].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return t.replace(new RegExp(`^${n}(?= (?:${DIRE_V})| :|: | WINS$)`), RIVAL).replace(new RegExp(`((?:, attaquant|, initiative|, attacker|^VICTOIRE de) |^(?:Tour|Turn) \\d+, (?:à )?)${n}(?=$| de jouer| to play)`), "$1" + RIVAL);
-}
-// Menu : Sehuy est dans le ciel, une ombre à peine plus sombre que la nuit et sa constellation ; étoiles allumées = niveau choisi.
-// Tracés de sehuy/dessin.py (MARCHE, FOND, DIP, ALCOR).
-const SEHUY_CIEL = ["M44 222C43 217 43 211 46 208C48 204 54 202 60 200C66 197 75 197 82 194C88 190 92 185 98 180C103 175 110 168 116 164C122 159 129 159 134 155C138 151 139 143 143 140C147 136 153 133 158 133C162 133 169 136 172 140C174 143 171 153 175 154C179 155 187 151 196 146C204 140 213 127 224 120C235 112 249 103 262 100C274 97 286 99 300 102C314 104 330 113 346 114C362 114 379 107 396 106C412 104 430 101 446 104C461 106 476 112 488 122C499 131 508 146 514 160C519 174 521 191 522 206C523 220 521 233 520 246C518 259 513 272 512 284C511 296 513 308 514 318C515 327 518 334 518 340C517 346 512 354 512 354C512 354 452 354 452 354C452 354 441 349 440 346C439 342 443 338 446 334C449 330 456 328 458 322C460 315 460 305 458 296C455 287 451 275 444 268C436 260 426 253 414 252C402 250 386 256 372 258C357 259 339 262 326 262C312 262 301 256 292 258C283 259 277 263 272 270C267 277 264 290 262 300C259 310 259 322 258 330C257 337 257 342 256 346C254 350 250 354 250 354C250 354 188 354 188 354C188 354 177 349 177 346C176 342 180 337 184 334C187 330 194 330 198 324C201 317 203 304 204 294C204 283 202 271 200 262C197 253 193 244 188 240C183 235 176 235 170 236C163 236 157 241 150 244C142 246 133 249 124 250C115 251 105 250 96 250C87 249 77 248 70 246C62 244 56 242 52 238C47 234 45 227 44 222Z",
-  "M140 230C129 233 149 251 150 262C151 273 148 286 146 296C143 306 138 315 134 322C129 328 121 330 118 334C114 338 111 342 112 346C112 349 120 354 120 354C120 354 174 354 174 354C174 354 178 349 180 342C182 334 182 322 186 310C189 298 195 281 200 270C204 258 224 246 214 240C204 233 150 226 140 230ZM352 240C339 243 363 261 366 272C368 282 369 293 368 302C366 311 362 320 358 326C353 331 345 332 342 336C338 339 335 343 336 346C336 349 344 354 344 354C344 354 398 354 398 354C398 354 402 349 404 342C405 335 404 322 408 312C411 301 420 290 426 280C431 269 452 256 440 250C427 243 364 236 352 240Z"];
-function sehuyCiel(n) {
-  const D = [[206,196],[254,168],[302,160],[352,176],[366,222],[452,214],[462,156]], R = [3, 2.6, 2.9, 2.5, 2.5, 3, 3.2], m = Math.min(7, n);
-  const st = (x, y, r, on) => `<circle cx="${x}" cy="${y}" r="${on ? r : 1.3}" fill="${on ? "#e9e3d0" : "#5d86a0"}"/>`;
-  return `<svg class="sehuyciel" viewBox="30 90 510 275" aria-hidden="true"><defs><filter id="mordu"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></defs>
-    <g fill="#030a18" opacity=".62" filter="url(#mordu)"><path d="${SEHUY_CIEL[1]}"/><path d="${SEHUY_CIEL[0]}"/></g><path d="M112 190C113 189 116 186 118 186C120 186 125 188 125 189C125 190 120 192 118 192C116 192 113 190 112 190Z" fill="#e9e3d0"/>
-    ${m > 1 ? `<polyline points="${D.slice(0, m).map(p => p.join()).join(" ")}" fill="none" stroke="#e9e3d0" stroke-opacity=".45"/>` : ""}${D.map(([x, y], i) => st(x, y, R[i], i < m)).join("")}${st(264, 154, 1.9, n >= 8)}</svg>`;
 }
 const lvlName = l => +l ? `niveau ${+l}` : "normale";
 async function thinking(p) {
@@ -6853,9 +6842,9 @@ function menuRender(view) {
     const en = I18N.lang === "en";
     const b = (id, t, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}>${t}</button>`;
     const rub = (t, ...l) => `<div><b>${t}</b><span class="l">${l.join("")}</span></div>`;
-    h = `<div class="accin"><div class="accfond" aria-hidden="true"></div>${sehuyCiel(Math.max(1, Math.min(8, +store.get("rbt-niv") || 6)))}<h1>Riftbound <br>Observatory</h1>
+    h = `<div class="accin"><div class="accfond" aria-hidden="true" style="--sehuy:url(${tete(store.get("rbt-niv"), "menu")})"></div><h1>Riftbound <br>Observatory</h1>
       <div class="mstat${ENGERR ? " err" : ""}" id="mstat">${ENGERR ? "Le moteur n'a pas pu se charger : " + esc(ENGERR) + ". Recharge la page." : READY ? "" : "Chargement du moteur de jeu…"}</div>
-      <div class="accjouer">${b("new", "Jouer", "go")}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
+      <div class="accjouer">${b("new", "Jouer", "go").replace("</button>", `<img class="sehuy sgo" src="${tete(store.get("rbt-niv"), "tete")}" alt=""></button>`)}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
       <nav class="accrub">
         ${rub("Decks", b("mydecks", "Mes decks"), dkDraft() ? b("deck", "Éditeur ●").replace("<button", `<button title="Brouillon non enregistré."`) : b("deck", "Éditeur"))}
         ${rub("Parties", b("games", "Mes parties"), b("bilan", "Bilan"))}

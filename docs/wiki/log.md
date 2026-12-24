@@ -605,3 +605,6 @@ Signalé par l'utilisateur : le vol part du lâcher et non de la main, sans rota
 
 ## [2026-12-24] decision | Sehuy, l'adversaire
 L'utilisateur veut une mascotte contre qui on joue, et la nomme Sehuy. Un ours fait de ciel étoilé, une étoile par niveau. Page seulement, robot `verif_sehuy.mjs`. Détail : `pages/sehuy.md`. (Claude)
+
+## [2026-12-24] decision | Sehuy dans le paysage
+« On dirait qu'il flotte » : l'ours est maintenant sur la neige de l'estampe (ombre, traces, pattes enfoncées), ou dans le bouton « Jouer » sur petit écran. Contrôle sur neuf tailles d'écran dans `verif_sehuy.mjs`. (Claude)

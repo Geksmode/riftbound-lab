@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-// Robot « Sehuy » (2026-12-24, docs/wiki/pages/sehuy.md) : l'ours est l'adversaire contre l'IA. Menu (étoiles = niveau choisi), choix du
-// niveau (portrait), partie (portrait et nom, humeur quand il réfléchit, journal), fin (portrait yeux clos s'il perd), et partout où il n'a
+// Robot « Sehuy » (2026-12-24, docs/wiki/pages/sehuy.md) : l'ours est l'adversaire contre l'IA. Menu (sur la neige de l'estampe, ou dans « Jouer » s'il n'y a pas la place),
+// choix du niveau (scène), partie (portrait et nom, humeur quand il réfléchit, journal), fin (portrait yeux clos s'il perd), et partout où il n'a
 // rien à faire : tutoriel, bac à sable. Cas piège : la légende Vi, dont la carte porte le même nom que le joueur dans le journal.
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_sehuy.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
@@ -16,13 +16,23 @@ async function run(mob) {
   const wait = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(40); } throw new Error("attente : " + s); };
   const pret = () => wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
   await pg.goto(`http://localhost:${PORT}/train.html`); await pret();
-  ok(`${T} : les 32 dessins se chargent`, await ev(`Promise.all([1,2,3,4,5,6,7,8].flatMap(n => ["calme", "pense", "clos", "estampe"].map(h => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 100); i.onerror = () => r(false); i.src = tete(n, h); })))).then(l => l.length === 32 && l.every(Boolean))`));
-  const allumees = "document.querySelectorAll('.sehuyciel circle[fill=\"#e9e3d0\"]').length";
-  ok(`${T} : menu : Sehuy dans le ciel, 6 étoiles au niveau 6 (${await ev(allumees)}), ne prend aucun clic, pas de défilement`, await ev(allumees) === 6 && await ev("getComputedStyle(document.querySelector('.sehuyciel')).pointerEvents === 'none' && document.documentElement.scrollWidth <= innerWidth + 1"));
+  ok(`${T} : les 56 dessins se chargent`, await ev(`Promise.all([1,2,3,4,5,6,7,8].flatMap(n => ["calme", "pense", "clos", "estampe", "menu", "scene", "tete"].map(h => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 100); i.onerror = () => r(false); i.src = tete(n, h); })))).then(l => l.length === 56 && l.every(Boolean))`));
+  // menu : sur la crête (calque aux dimensions de l'estampe, même cadrage) s'il y a la place, sinon dans « Jouer » ; jamais sous un texte ou un bouton
+  for (const [w, h] of mob ? [[393, 851], [329, 685], [851, 393]] : [[1920, 1080], [1400, 900], [1366, 768], [1200, 850], [1000, 900], [2560, 1080]]) {
+    await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(120);
+    const m = await ev(`(() => { const f = document.querySelector(".accfond"), c = getComputedStyle(f), la = /sehuy-6-menu/.test(c.backgroundImage), t = document.querySelector(".sgo"), tv = t.getClientRects().length > 0;
+      // le grand ours occupe x 462-868, y 538-742 dans l'estampe de 1200 x 770, cadrée « right bottom / cover »
+      const k = Math.max(innerWidth / 1200, innerHeight / 770), X = innerWidth - 1200 * k, Y = innerHeight - 770 * k, o = { l: X + 462 * k, r: X + 868 * k, t: Y + 538 * k, b: Y + 742 * k };
+      const gene = la ? [...document.querySelectorAll(".accin h1, .accin button, .accin h2, .accin h3, .accin .small, .accin .dtag")].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > o.l && r.left < o.r && r.bottom > o.t && r.top < o.b; }).map(e => e.textContent.trim().slice(0, 20)) : [];
+      const b = t.parentElement.getBoundingClientRect(), q = t.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(t.parentElement.firstChild); const x = g.getBoundingClientRect();
+      return { la, tv, deux: (c.backgroundSize.match(/cover/g) || []).length, gene, tete: !tv || (q.right <= b.right && q.top >= b.top - 1 && x.right <= q.left + 14), larg: document.documentElement.scrollWidth <= innerWidth + 1 }; })()`);
+    ok(`${T} ${w}×${h} : menu : Sehuy ${m.la ? "sur la crête" : "dans « Jouer »"}, un seul des deux, sans gêner (${m.gene.join(", ") || "rien dessus"})`, m.la !== m.tv && (!m.la || m.deux === 2) && !m.gene.length && m.tete && m.larg);
+  }
+  await pg.setViewportSize(mob ? { width: 393, height: 851 } : { width: 1400, height: 900 });
   await tap("[data-m=new]"); await wait("!!document.getElementById('bStart')");
   const src = () => ev("$('sTete').getAttribute('src')");
-  for (let k = 0; k < 2; k++) await ev("document.querySelector('[data-lvs=\"1\"]').click()"); ok(`${T} : niveau 8 : son portrait suit (${await src()})`, /sehuy-8-calme/.test(await src()));
-  for (let k = 0; k < 7; k++) await ev("document.querySelector('[data-lvs=\"-1\"]').click()"); ok(`${T} : niveau 1 : l'ourson (${await src()})`, /sehuy-1-calme/.test(await src()));
+  for (let k = 0; k < 2; k++) await ev("document.querySelector('[data-lvs=\"1\"]').click()"); ok(`${T} : niveau 8 : la scène suit (${await src()})`, /sehuy-8-scene/.test(await src()));
+  for (let k = 0; k < 7; k++) await ev("document.querySelector('[data-lvs=\"-1\"]').click()"); ok(`${T} : niveau 1 : l'ourson (${await src()})`, /sehuy-1-scene/.test(await src()));
   const r = await ev("(() => { const a = $('sTete').getBoundingClientRect(), s = $('sOpp').getBoundingClientRect(), v = document.querySelector('.vlvl').getBoundingClientRect(), x = q => !(a.right <= q.left || a.left >= q.right || a.bottom <= q.top || a.top >= q.bottom); return a.width > 40 && !x(s) && !x(v); })()"); ok(`${T} : le portrait ne couvre ni le deck ni le niveau`, r);
   // partie contre Vi, niveau 1
   await ev("(() => { const o = [...$('sOpp').options]; })(); document.querySelector('.vpad.cpu').click()"); await ev("[...document.querySelectorAll('.vtile')].find(x => /^Vi,/.test(x.dataset.leg)).click()");
@@ -45,7 +55,7 @@ async function run(mob) {
   ok(`${T} : fin : yeux clos s'il perd, ouverts s'il gagne (${fin.join(", ")})`, /-clos/.test(fin[0]) && /-calme/.test(fin[1]));
   // ailleurs : ni au tutoriel, ni au bac à sable
   await pg.reload(); await pret(); await ev("tutoStart(); 0"); await wait("!!(TUTO && TUTO.meta === META && V && document.querySelector('#board .half.p1 .who'))");
-  ok(`${T} : tutoriel : l'adversaire reste Darius (${await nom()})`, /Darius/.test(await nom()) && !(await ev("!!document.querySelector('img.sehuy')")) && await ev("!rival()"));
+  ok(`${T} : tutoriel : l'adversaire reste Darius (${await nom()})`, /Darius/.test(await nom()) && !(await ev("!!document.querySelector('#board img.sehuy')")) && await ev("!rival()"));
   ok(`${T} : aucune erreur (${errs.slice(0, 2).join(" ; ")})`, !errs.length);
 }
 try { await Promise.all([run(false), run(true)]); } catch (e) { fails++; console.log("ÉCHEC exception : " + (e && e.message)); }

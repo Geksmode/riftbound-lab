@@ -9,13 +9,19 @@ sources: riftbound/train/sehuy/dessin.py, riftbound/train/src.html, riftbound/tr
 ## Qui il est
 Un ours découpé dans la nuit : son corps est le ciel de l'estampe du menu. **Une étoile allumée par niveau** : les 7 de la casserole, puis Alcor au
 niveau 8. Trois âges : ourson (1-2), ours (3-5), grand ours (6-8). Il est muet. Dessins tracés à la main (`sehuy/dessin.py`, qui refait
-`decors/sehuy-*.webp`, 32 images, 121 Ko) ; pas d'image générée, sauf la matière du ciel, prise dans `menu.webp` (Gemini).
+`decors/sehuy-*.webp`, 56 images, 575 Ko, une seule du menu chargée à la fois) ; pas d'image générée, sauf la matière du ciel, prise dans `menu.webp` (Gemini).
+
+## Toujours dans l'estampe (retour de l'utilisateur, 2026-12-24 : « on dirait qu'il flotte dans le ciel »)
+La première version le posait en plein ciel et son portrait sur un carré de papier : refusés. Règle : **il est quelque part**. Pattes enfoncées dans
+la neige (masque irrégulier : la neige devant lui est celle du décor), ombre au sol, traces depuis la coupole, un peu de neige sur le dos, sombre
+contre l'horizon clair. Portraits, estampe et vignette sont des cadrages du même paysage.
 
 ## Où il apparaît
 | Endroit | Ce qu'on voit |
 |---|---|
-| Menu | son ombre et sa constellation dans le ciel (`sehuyCiel`, étoiles = dernier niveau choisi) |
-| « Affronter Sehuy » | son portrait change avec le niveau |
+| Menu, écran large (≥ 1200 px, 3:2 ou plus) | il marche sur la crête devant la coupole (calque `-menu`, même cadrage que `menu.webp`), à l'âge du dernier niveau choisi |
+| Menu, téléphone et écran étroit | sa tête est imprimée dans « Jouer » : le paysage y est couvert par les textes |
+| « Affronter Sehuy » | la scène change avec le niveau : ourson loin, grand ours tout près |
 | Partie | portrait et « Sehuy, joue LeBlanc » ; journal, messages, chaîne, battlefields, « Main de Sehuy » |
 | Pièce, fin de partie | sa tête sur la face adverse ; son estampe quand il gagne |
 

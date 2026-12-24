@@ -6,11 +6,13 @@
 Un ours découpé dans la nuit : formes tracées à la main (points ci-dessous, courbe lisse), remplies avec le ciel de l'estampe du menu
 (decors/menu.webp), bords un peu mordus comme une gravure sur bois. Pas d'image générée. Étoiles allumées = niveau de l'IA :
 les 7 de la casserole, puis Alcor, la petite, au niveau 8. Trois âges : ourson (1-2), ours (3-5), grand ours (6-8).
-Produit : sehuy-<niveau>-<calme|pense|clos>.webp (portrait) et sehuy-<niveau>-estampe.webp (fin de partie). Le menu dessine
-Sehuy lui-même (SEHUY_CIEL dans src.html, mêmes points : MARCHE, FOND, DIP, ALCOR)."""
-import os, subprocess, sys, tempfile
+Toujours DANS l'estampe (2026-12-24, « on dirait qu'il flotte ») : pattes enfoncées dans la neige, ombre au sol, traces depuis la coupole,
+sombre contre l'horizon clair ; jamais posé en plein ciel ni sur un fond uni.
+Produit, par niveau : sehuy-<n>-menu.webp (calque transparent, mêmes dimensions que menu.webp, à superposer exactement),
+-<calme|pense|clos> (portrait devant l'horizon), -estampe (fin de partie, 5:7), -scene (choix du niveau, 5:2), -tete (sans fond)."""
+import os, random, subprocess, tempfile
 ICI = os.path.dirname(os.path.abspath(__file__)); DECORS = os.path.join(ICI, "..", "decors")
-PAP, PALE, NUIT, FONDP = "#e9e3d0", "#3f7390", "#071529", "#cfd0c6"
+PAP, PALE, NUIT = "#e9e3d0", "#4a7f9c", "#071529"
 
 
 def B(P, ferme=True):
@@ -65,7 +67,7 @@ PS = [(66,274),(96,258),(126,256),(156,262),(170,287),(222,281),(232,251)]; PA =
 def age(n): return "ourson" if n <= 2 else "ours" if n <= 5 else "grand"
 
 
-def portrait(n, humeur):
+def portrait(n, humeur, fond=True):
     a = AGES[age(n)]; ox, oy, k = a["oeil"]; dur = age(n) == "grand"; o = ""
     for s, x in ((1, ox), (-1, 300 - ox)):
         q = lambda P: [(x + s * u * k, oy + v * k) for u, v in P]
@@ -78,7 +80,7 @@ def portrait(n, humeur):
     b = trait([(150, y0), (150, y1)], 3) + trait([(150 - 2 * e, y1 + (8 if dur else 3)), (150 - e, y1 + (2 if dur else 3)), (150, y1), (150 + e, y1 + (2 if dur else 3)), (150 + 2 * e, y1 + (8 if dur else 3))], 3)
     oreilles = "".join(plein(P, NUIT, 'fill-opacity=".8"') for P in (a["oreille"], [(300 - x, y) for x, y in a["oreille"]]))
     tete = B(miroir(a["tete"]))
-    return (f'<rect width="300" height="300" fill="{FONDP}"/><g filter="url(#bois)"><path d="{tete}" fill="url(#ciel2)" stroke="{NUIT}" stroke-width="3"/>{oreilles}'
+    return ((aube(930, 520, 300 / 250, 672) if fond else "") + f'<g filter="url(#bois)"><path d="{tete}" fill="url(#ciel2)" stroke="#040c1a" stroke-width="3"/>{oreilles}'
             f'{plein(miroir(a["mufle"]), PALE, "fill-opacity=" + chr(34) + ".5" + chr(34))}{plein(miroir(a["truffe"]), NUIT)}{b}{o}</g>' + etoiles(PS, PA, n))
 
 
@@ -87,42 +89,93 @@ FO = [[(96,160),(92,200),(86,222),(94,242,0),(128,242,0),(130,200)]]
 DO = [(142,116),(154,128),(164,142),(172,160),(160,172),(176,200),(190,188)]
 
 
-def figure(corps, fond, detail, ciel="ciel"):
-    f = "".join(plein(P, NUIT) for P in fond)
-    return f'<g filter="url(#bois)">{f}<path d="{B(corps)}" fill="url(#{ciel})" stroke="{NUIT}" stroke-width="3"/>{detail}</g>'
+def horizon(x, y, k): return f'<image href="menu.webp" x="{-x * k:.1f}" y="{-y * k:.1f}" width="{1200 * k:.1f}" height="{770 * k:.1f}" preserveAspectRatio="none"/>'
 
 
-def ourson(n):
-    d = plein([(74,108),(80,102),(88,106),(81,111)], PAP) + plein([(32,113),(35,103),(46,99),(54,104),(50,112),(41,117)], NUIT) + trait([(102,62),(105,53),(113,53),(118,61)], 3) + trait([(134,206),(150,184),(178,180)], 2)
-    return figure(OURSON, FO, d) + etoiles(DO, (150,114), n, .8)
+def aube(x, y, k, sol):
+    """Horizon cadré, avec le dégradé pâle au ras du sol des estampes (bokashi) : la silhouette sombre s'y détache, même à 44 px."""
+    h = (sol - y) * k
+    return (f'<defs><linearGradient id="aube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f95ac" stop-opacity=".25"/><stop offset=".75" stop-color="#a9c0bf" stop-opacity=".8"/><stop offset="1" stop-color="#d3d6cb" stop-opacity=".95"/></linearGradient></defs>'
+            + horizon(x, y, k) + f'<rect width="300" height="{h:.0f}" fill="url(#aube)"/><path d="M0 {h - 5:.0f}C80 {h - 14:.0f} 190 {h + 2:.0f} 300 {h - 9:.0f}V300H0Z" fill="#e2dfd2"/>')
 
 
-def marche(n):
-    d = plein([(112,190),(118,186),(125,189),(118,192)], PAP) + plein([(43,218),(46,207),(58,203),(66,207),(62,216),(52,222)], NUIT) + trait([(58,232),(76,233),(96,230)], 2.2) + trait([(150,152),(153,143),(161,142),(165,150)], 3)
-    return figure(MARCHE, FOND, d) + etoiles(DIP, ALCOR, n)
+# --- l'ours dans l'estampe (repère 1200 x 770) : la neige avale le bas des pattes par un masque irrégulier, donc la neige qu'on voit
+# devant lui est celle du décor
+SOMBRE = "#040c1a"
+def neige(P, w): return f'<path d="{B(P, False)}" fill="none" stroke="#d9dbd3" stroke-width="{w}" stroke-linecap="round" stroke-opacity=".8"/>'
 
 
-def debout(n=8):
-    d = plein([(113,100),(119,95),(128,99),(120,103)], PAP) + plein([(65,108),(68,97),(81,93),(90,97),(86,106),(75,112)], NUIT) + trait([(82,126),(98,130),(116,126)], 2.4) + trait([(168,64),(169,53),(177,51),(183,59)], 3)
-    return figure(DEBOUT, FDEB, d, "ciel3") + etoiles(DD, DA, n)
+def pose(nom, corps, fond, detail, ciel, tx, ty, k, sol, ombres, rot=0.0):
+    r = random.Random(5); x0, x1 = min(p[0] for p in corps + sum(fond, [])) - 60, max(p[0] for p in corps + sum(fond, [])) + 60
+    x, bord = x0, []
+    while x < x1: bord.append((x, sol - r.random() * 9)); x += 9 + r.random() * 13
+    masque = f'<mask id="m{nom}" maskUnits="userSpaceOnUse" x="{x0}" y="-80" width="{x1 - x0}" height="{sol + 90}"><path d="M{x0} -80H{x1}V{sol}L' + " L".join(f"{a:.0f} {b:.0f}" for a, b in reversed(bord)) + 'Z" fill="#fff"/></mask>'
+    # neige repoussée au pied de chaque patte, puis ombre couchée qui part de dessous
+    o = "".join(f'<path d="{B(P)}" fill="#6b7c8f" fill-opacity=".6"/>' for P in ombres)
+    f = "".join(plein(P, SOMBRE) for P in fond)
+    return (f'<defs>{masque}</defs><g transform="translate({tx},{ty}) rotate({rot}) scale({k})"><g filter="url(#fin)">{o}</g>'
+            f'<g mask="url(#m{nom})"><g filter="url(#bois)">{f}<path d="{B(corps)}" fill="url(#{ciel})" stroke="{SOMBRE}" stroke-width="2.4"/>{detail}</g></g>{ciel_etoiles[nom]}</g>')
+
+
+ciel_etoiles = {}
+
+
+def ourson(n, tx=0, ty=0, k=1.0):
+    d = plein([(74,108),(80,102),(88,106),(81,111)], PAP) + plein([(32,113),(35,103),(46,99),(54,104),(50,112),(41,117)], SOMBRE) + trait([(102,62),(105,53),(113,53),(118,61)], 3, SOMBRE) + trait([(134,206),(150,184),(178,180)], 2, SOMBRE) + neige([(134,64),(150,77),(164,92)], 2.4) + neige([(96,46),(106,42),(116,44)], 2)
+    ciel_etoiles["o"] = etoiles(DO, (150,114), n, .85)
+    return pose("o", OURSON, FO, d, "nuit", tx, ty, k, 237, [[(66,238),(120,232),(210,236),(290,243),(220,250),(110,248)]])
+
+
+def marche(n, tx=0, ty=0, k=1.0, rot=-2.2):
+    d = (plein([(112,190),(118,186),(125,189),(118,192)], PAP) + plein([(43,218),(46,207),(58,203),(66,207),(62,216),(52,222)], SOMBRE) + trait([(58,232),(76,233),(96,230)], 2.2, SOMBRE) + trait([(150,152),(153,143),(161,142),(165,150)], 3, SOMBRE)
+         + trait([(262,264),(236,250),(222,224)], 2, SOMBRE) + trait([(414,254),(436,238),(446,210)], 2, SOMBRE)
+         + neige([(228,120),(246,108),(264,102),(284,102)], 2.6) + neige([(398,108),(422,106),(448,106),(470,114)], 2.4) + neige([(100,181),(112,170)], 1.6) + neige([(148,136),(158,134)], 1.8))
+    ciel_etoiles["m"] = etoiles(DIP, ALCOR, n)
+    return pose("m", MARCHE, FOND, d, "nuit", tx, ty, k, 344, [[(112,342),(150,338),(200,341),(262,340),(330,349),(250,356),(150,353)], [(334,342),(380,338),(440,341),(520,340),(604,350),(520,357),(400,354)], [(262,349),(380,344),(520,350),(420,356),(300,355)]], rot)
+
+
+def debout(n, tx=0, ty=0, k=1.0):
+    d = plein([(113,100),(119,95),(128,99),(120,103)], PAP) + plein([(65,108),(68,97),(81,93),(90,97),(86,106),(75,112)], SOMBRE) + trait([(82,126),(98,130),(116,126)], 2.4, SOMBRE) + trait([(168,64),(169,53),(177,51),(183,59)], 3, SOMBRE) + neige([(204,63),(226,74),(250,91)], 2.6) + neige([(166,38),(176,36),(186,40)], 2)
+    ciel_etoiles["d"] = etoiles(DD, DA, n)
+    return pose("d", DEBOUT, FDEB, d, "nuit", tx, ty, k, 550, [[(118,548),(200,542),(330,546),(470,556),(360,564),(180,562)]])
+
+
+def traces(P, r0, r1):
+    s = ""
+    for i, (x, y) in enumerate(P):
+        r = r0 + (r1 - r0) * i / (len(P) - 1); y += r * (.45 if i % 2 else -.45)
+        s += f'<ellipse cx="{x}" cy="{y:.1f}" rx="{r:.1f}" ry="{r * .36:.1f}" fill="#7c8a98" fill-opacity=".8"/><ellipse cx="{x + r * .1:.1f}" cy="{y + r * .22:.1f}" rx="{r * .8:.1f}" ry="{r * .2:.1f}" fill="#efece0" fill-opacity=".85"/>'
+    return f'<g filter="url(#fin)">{s}</g>'
+
+
+def dans_estampe(n):
+    """Sehuy sur la neige, à gauche de la coupole ; plus le niveau monte, plus il est grand et proche."""
+    a = age(n)
+    if a == "ourson": return traces([(872,667),(862,676),(848,684),(832,690),(816,695)], 2.4, 4) + ourson(n, 690, 602, .5)
+    if a == "ours": return traces([(872,667),(878,676),(876,686),(864,695),(848,702),(832,708)], 2.6, 5.5) + marche(n, 520, 525, .56)
+    return traces([(872,667),(886,675),(895,686),(896,698),(888,710),(872,720)], 2.8, 7.5) + marche(n, 428, 468, .8)
 
 
 def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUse" x="-40" y="-40" width="1000" height="900"><image href="menu.webp" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"/></pattern>'
 
 
-DEFS = ("<defs>" + motif("ciel", -40, -235, 1100, 706) + motif("ciel2", -60, -300, 1100, 706) + motif("ciel3", -60, -40, 1100, 800) +
-        '<filter id="bois" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/></filter></defs>')
-VUES = {f"sehuy-{n}-{h}": (300, 300, 216, 216, portrait(n, h)) for n in range(1, 9) for h in ("calme", "pense", "clos")}
-# estampe de fin de partie, au format d'une carte (5:7) : papier, neige, l'ours à son âge
-def estampe(n):
-    fig, tr = (ourson(n), "translate(92,262) scale(1.42)") if n <= 2 else (marche(n), "translate(14,270) scale(.86)") if n <= 5 else (debout(n), "translate(66,34) scale(1.02)")
-    return f'<rect width="500" height="700" fill="{FONDP}"/><path d="M0 588C120 562 260 580 500 568V700H0Z" fill="#e9e6da"/><g transform="{tr}">{fig}</g>'
-VUES.update({f"sehuy-{n}-estampe": (500, 700, 400, 560, estampe(n)) for n in range(1, 9)})
+def bruit(i, f, o, g, e): return f'<filter id="{i}" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="{f}" numOctaves="{o}" seed="{g}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="{e}"/></filter>'
+DEFS = "<defs>" + motif("nuit", 0, 0, 1200, 770) + motif("ciel2", -60, -100, 1100, 706) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
+# vues : largeur et hauteur du repère, taille de l'image, dessin, fond transparent
+VUES = {f"sehuy-{n}-{h}": (300, 300, 216, 216, portrait(n, h), False) for n in range(1, 9) for h in ("calme", "pense", "clos")}
+for _n in range(1, 9):
+    VUES[f"sehuy-{_n}-menu"] = (1200, 770, 2100, 1348, dans_estampe(_n), True)
+    # tête seule, pour l'imprimer dans le bouton « Jouer » du téléphone
+    VUES[f"sehuy-{_n}-tete"] = (300, 300, 200, 200, portrait(_n, "calme", False), True)
+    # choix du niveau : la même scène, cadrée large (5:2), l'ours entier et la coupole ; un ourson y reste petit
+    VUES[f"sehuy-{_n}-scene"] = (600, 240, 600, 240, f'<g transform="translate(-400,-514)">{horizon(0, 0, 1)}{dans_estampe(_n)}</g>', False)
+    _f = ourson(_n, 700, 594, .52) if _n <= 2 else marche(_n, 652, 566, .43) if _n <= 5 else debout(_n, 690, 432, .5)
+    VUES[f"sehuy-{_n}-estampe"] = (275, 385, 400, 560, f'<g transform="translate(-660,-385)">{horizon(0, 0, 1)}{_f}</g>', False)
 
 RENDU = """import { createRequire } from "node:module"; import { existsSync, readFileSync } from "node:fs";
 const G = "/opt/node22/lib/node_modules/playwright/index.mjs", { chromium } = await import(process.env.PW_MODULE || (existsSync(G) ? G : "playwright"));
 const b = await chromium.launch({ args: ["--allow-file-access-from-files"] }); const d = process.argv[2];
-for (const v of JSON.parse(readFileSync(d + "/v.json"))) { const p = await b.newPage({ viewport: { width: v.w, height: v.h } }); await p.goto("file://" + d + "/" + v.n + ".html"); await p.waitForTimeout(60); await p.screenshot({ path: d + "/" + v.n + ".png" }); await p.close(); }
+for (const v of JSON.parse(readFileSync(d + "/v.json"))) { const p = await b.newPage({ viewport: { width: v.w, height: v.h } }); await p.goto("file://" + d + "/" + v.n + ".html"); await p.waitForTimeout(60); await p.screenshot({ path: d + "/" + v.n + ".png", omitBackground: v.t }); await p.close(); }
 await b.close();"""
 
 
@@ -131,13 +184,13 @@ def rendre():
     from PIL import Image
     with tempfile.TemporaryDirectory() as t:
         shutil.copy(os.path.join(DECORS, "menu.webp"), t)
-        for n, (vw, vh, w, h, s) in VUES.items():
+        for n, (vw, vh, w, h, s, _) in VUES.items():
             open(f"{t}/{n}.html", "w").write(f'<body style="margin:0"><svg width="{w}" height="{h}" viewBox="0 0 {vw} {vh}" style="display:block">{DEFS}{s}</svg>')
-        json.dump([dict(n=n, w=v[2], h=v[3]) for n, v in VUES.items()], open(f"{t}/v.json", "w"))
+        json.dump([dict(n=n, w=v[2], h=v[3], t=v[5]) for n, v in VUES.items()], open(f"{t}/v.json", "w"))
         open(f"{t}/r.mjs", "w").write(RENDU); subprocess.run(["node", f"{t}/r.mjs", t], check=True)
         k = 0
         for n in VUES:
-            f = os.path.join(DECORS, n + ".webp"); Image.open(f"{t}/{n}.png").convert("RGB").save(f, quality=82, method=6); k += os.path.getsize(f)
+            f = os.path.join(DECORS, n + ".webp"); Image.open(f"{t}/{n}.png").convert("RGBA" if VUES[n][5] else "RGB").save(f, quality=82, method=6); k += os.path.getsize(f)
         print(f"{len(VUES)} images, {k // 1024} Ko")
 
 
