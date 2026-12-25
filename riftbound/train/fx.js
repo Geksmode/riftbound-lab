@@ -74,7 +74,7 @@ const FX = (() => {
   // carte qui n'est plus (ou pas encore) sur le plateau ; b : box() ; o.back : dos ; o.name ; rendue centrée sur (0,0) de b
   function ghost(b, o = {}) {
     const e = document.createElement("div"); e.className = "fxg card" + (o.back ? " back" : "") + (o.cls ? " " + o.cls : "");
-    e.style.cssText = `left:${b.x - b.w / 2}px;top:${b.y - b.h / 2}px;width:${b.w}px;height:${b.h}px;rotate:${b.rot || 0}deg;` + (o.back ? "" : art(o.name || ""));
+    e.style.cssText = `left:${b.x - b.w / 2}px;top:${b.y - b.h / 2}px;width:${b.w}px;height:${b.h}px;rotate:${b.rot || 0}deg;` + (o.back ? "" : artHD(o.name || ""));
     L().appendChild(e); return e;
   }
   function node(html, c = "", style = "") { const e = document.createElement("div"); e.className = "fxn " + c; e.style.cssText = style; e.innerHTML = html; L().appendChild(e); return e; }

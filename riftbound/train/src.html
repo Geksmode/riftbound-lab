@@ -1807,6 +1807,7 @@ async function start(again) {
     seed: $("sSeed").value.trim(), mk: $("sMine").value, ok: $("sOpp").value, mode: $("bStart").dataset.mode === "bo3" ? "bo3" : "bo1" };
   const tr = again && again.tour;   // ronde de tournoi : liste figée au départ, aucun réglage de l'écran changé
   const mine = tr ? tr.mine : deckArg(mk), opp = deckArg(ok);
+  hdPrecharge([tr ? tr.deck.legend : deckLegend(mk), deckLegend(ok)]);   // prêtes pour la première scène
   if (!tr) { store.set("rbt-bf", bf); store.set("rbt-first", first); store.set("rbt-niv", lvl); store.set("rbt-mine", mk); store.set("rbt-opp", ok); store.set("rbt-mode", mode); }
   let st;
   GEN++; working = true;   // jusqu'au lancement : l'ancien plateau ne se joue plus pendant que le moteur prépare la partie
@@ -1899,7 +1900,7 @@ function sbOpen(ctx) {
 // aperçu du sideboard (grande carte) ; le survol ne change que lui, pas la fenêtre : un bouton sous la souris garde son clic
 function sbPrevHTML(pv) {
   const pc = CAT.by[pv] || {};
-  return `<div class="sbpimg" style="${art(pv)}"></div><div class="t">${esc(pv)}</div>
+  return `<div class="sbpimg" style="${artHD(pv)}"></div><div class="t">${esc(pv)}</div>
       <div class="small sbpi"><span>${[pc.s, pc.t].filter(Boolean).join(" ")}</span>${(pc.d || []).map(x => `<i class="rune" style="background:var(--${DOMC[x]})">${GLYPH[x]}</i>`).join("")}${pc.e !== "" && pc.e !== undefined ? `<span>coût ${pc.e}${+pc.p ? " + " + pc.p : ""}</span>` : ""}${pc.mi ? `<span>Might ${pc.mi}</span>` : ""}</div>`;
 }
 function sbRender() {
@@ -2257,6 +2258,7 @@ function show(v) {
     mode = v.ask.tg ? multiMode(v.ask) : { type: "ask", a: v.ask, pick: null, mull: new Set() }; sel = null;
   }
   ALIAS = v.alias || {};
+  if (HDP !== CARDS) { HDP = CARDS; const c = CARDS, r = n => (c[n].t === "Legend" ? 0 : c[n].s === "Champion" ? 1 : 2); hdPrecharge(Object.keys(c).sort((a, b) => r(a) - r(b))); }
   if (v !== V) { fxSur(() => FX.before()); FX.prev = V; }
   V = v;
   const st = v.st, fxPrev = FXP;
@@ -3003,7 +3005,7 @@ function card(name, o = {}) {
   // équipement attaché : cartes réelles posées derrière l'unité, décalées vers la gauche (une bande par équipement)
   let behind = "";
   if (o.gear && o.gear.length) behind = o.gear.map((g, i) => card(g, { raw: true, cls: "behind" + (o.x ? " x" : ""), p: o.p, style: `--gk:${o.gear.length - i};` })).join("");
-  const style = (o.style || "") + (img && !o.back ? art(name) : "");
+  const style = (o.style || "") + (img && !o.back ? (PLATHD ? artHD : art)(name) : "");
   const label = o.back ? "Carte cachée" : name + (o.dn ? " #" + o.dn : "");
   const inner = !img && !o.back ? esc(name) : "";
   const uid = o.uid !== undefined ? ` data-uid="${o.uid}"` : "";
@@ -3062,7 +3064,7 @@ function rowHTML(st, pid, srcs) {
 }
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(foe())}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
 // illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
-const decor = n => "decors/" + n.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".webp";
+const decor = n => "decors/" + nomFichier(n) + ".webp";
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i;
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -3163,7 +3165,7 @@ function showZoom(el) {
   const c = CARDS[n] || {};
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${IMG[n] ? `<img src="${IMG[n]}" alt="">` : ATL[n] ? `<div class="zspr" style="${art(n)}"></div>` : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}`;
+  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n) || !IMG[n] ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${IMG[n]}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}`;
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = 250, h = Z.offsetHeight;
   let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left));
@@ -4103,7 +4105,7 @@ function sheetHTML(n) {
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || !has(c.e) ? "" : ` · coût ${c.e}${+c.p ? " + " + c.p + " power" : ""}${has(c.mi) ? " · might " + c.mi : ""}`;
   const ks = glossFor(c.tx);
-  return `<div class="csheet" data-sheet="${esc(n)}"><div class="csimg">${IMG[n] ? `<img src="${IMG[n]}" alt="">` : ATL[n] ? `<div class="zspr" style="${art(n)}"></div>` : ""}</div>
+  return `<div class="csheet" data-sheet="${esc(n)}"><div class="csimg">${IMG[n] || ATL[n] ? (hdDe(n) || !IMG[n] ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${IMG[n]}" alt="">`) : ""}</div>
     <div><h3>${esc(n)}</h3><div class="small">${esc(typ)}${esc(cost)}</div>${c.todo ? `<div class="small">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>` : ""}${c.ban ? `<div class="small">Bannie en Standard.</div>` : ""}
     <div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div></div>`;
 }
@@ -4206,6 +4208,27 @@ function art(n) {
   const a = ATL[n]; if (!a) return "";
   const k = a[1];
   return `background-image:url('atlas/a${a[0]}.jpg');background-size:1000% 600%;background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 5 * 100}%;`;
+}
+
+// Même image en HD (hd/<nom>.avif, hd.py : 520 px, 744 pour les légendes) pour tout ce qui s'affiche en grand : scènes, sorts, fin de
+// partie, agrandi. Posée PAR-DESSUS l'image du plateau, qui se voit tant que la HD n'est pas arrivée (ou hors ligne). Pas de HD pour les
+// battlefields (decors/) ni pour une carte sans image.
+const nomFichier = n => n.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const hdDe = n => (IMG[n] || ATL[n]) && (CARDS[n] || (CAT && CAT.by && CAT.by[n]) || {}).t !== "Battlefield" ? `hd/${nomFichier(n)}.avif` : null;
+function artHD(n) {
+  const a = art(n), h = hdDe(n); if (!a || !h) return a;
+  const im = /background-image:([^;]+);/.exec(a)[1], sz = /background-size:([^;]+);/.exec(a), po = /background-position:([^;]+);/.exec(a);
+  return `background-image:url('${h}'),${im};background-size:100% 100%,${sz ? sz[1] : "100% 100%"};background-position:0 0,${po ? po[1] : "center"};background-repeat:no-repeat;`;
+}
+// Cartes du plateau en HD seulement sur un écran d'ordinateur à haute densité : ailleurs, la vignette (200 px) suffit à leur taille.
+const PLATHD = devicePixelRatio >= 1.5 && !MOBILE.matches;
+// Les cartes de la partie sont demandées d'avance, quatre à la fois, pour que la première animation soit déjà nette.
+const HDVU = new Set(); let HDP = null;
+async function hdPrecharge(noms) {
+  if (navigator.connection && navigator.connection.saveData) return;
+  const L = [...new Set(noms.map(hdDe))].filter(u => u && !HDVU.has(u)); L.forEach(u => HDVU.add(u));
+  const un = async () => { for (let u; (u = L.shift());) await new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = u; }); };
+  await Promise.all([un(), un(), un(), un()]);
 }
 
 // Miniature d'une carte dans une liste (éditeur, sideboard) : la bande de l'illustration, comme les listes de RiftAtlas.

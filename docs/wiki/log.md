@@ -608,3 +608,6 @@ L'utilisateur veut une mascotte contre qui on joue, et la nomme Sehuy. Un ours f
 
 ## [2026-12-24] decision | Sehuy dans le paysage
 « On dirait qu'il flotte » : l'ours est maintenant sur la neige de l'estampe (ombre, traces, pattes enfoncées), ou dans le bouton « Jouer » sur petit écran. Contrôle sur neuf tailles d'écran dans `verif_sehuy.mjs`. (Claude)
+
+## [2026-12-25] ingest | Images HD des cartes
+Signalé par l'utilisateur : flou pendant les animations (vignettes de 200 px agrandies). Images officielles en 520 et 744 px (`hd/`, `hd.py`), contrôle `verif_hd.mjs`. Environnement cloud « riftbound-lab » créé avec l'accès à `cmsassets.rgpub.io`. (Claude)

@@ -13,7 +13,7 @@
   const ronde = d => d.ronde > 0 && !d.duel ? `Ronde ${d.ronde | 0} sur ${d.n | 0}` : "";
   // illustration : la carte entière agrandie dans un cadre qui coupe le texte. cw : largeur de la carte ; (fx, fy) : point
   // de la carte (en fraction) amené au centre du cadre de w × h
-  const illus = (nom, w, h, cw, fx, fy) => `<div class="fx-ta-art" style="width:${cw}px;height:${cw * 1.397}px;left:${w / 2 - cw * fx}px;top:${h / 2 - cw * 1.397 * fy}px"><div style="${art(nom)}"></div></div>`;
+  const illus = (nom, w, h, cw, fx, fy) => `<div class="fx-ta-art" style="width:${cw}px;height:${cw * 1.397}px;left:${w / 2 - cw * fx}px;top:${h / 2 - cw * 1.397 * fy}px"><div style="${artHD(nom)}"></div></div>`;
   FX.SC.vs = (racine, d) => {
     const W = innerWidth, H = innerHeight, haut = H > W * 1.1, { nb } = noms(d), SORTIE = 2150, TOTAL = 2620, CHOC = 330;
     // l'illustration, sans cadre : en haut à gauche et en bas à droite ; au téléphone, en haut et en bas sur toute la largeur

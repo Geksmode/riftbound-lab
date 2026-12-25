@@ -16,7 +16,7 @@
   const nom = n => { const i = String(n).indexOf(", "); return i < 0 ? [n, ""] : [n.slice(0, i), n.slice(i + 2)]; };
   const legende = n => { const [a, b] = nom(n || ""); return `<span class="${P}nom"><b>${E(a)}</b>${b ? `<i>${E(b)}</i>` : ""}</span>`; };
   // le dessin seul de la carte : la carte réelle, agrandie dans un cadre
-  const portrait = (n, cls = "") => `<span class="${P}por ${cls}"><span style="${art(n || "")}"></span></span>`;
+  const portrait = (n, cls = "") => `<span class="${P}por ${cls}"><span style="${artHD(n || "")}"></span></span>`;
   const qui = (d, p) => p === 0 ? "Toi" : E(d.nb || "IA");
   const camp = (d, p) => `<div class="${P}camp ${P}p${p}">${portrait(p ? d.b : d.a)}<span class="${P}qui">${qui(d, p)}</span>${legende(p ? d.b : d.a)}</div>`;
   const score = s => `<div class="${P}score"><b class="${P}p0">${+s[0]}</b><em>–</em><b class="${P}p1">${+s[1]}</b></div>`;

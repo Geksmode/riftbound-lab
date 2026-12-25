@@ -72,6 +72,6 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT) || req.headers.has("range")) return;
   if (url.searchParams.has("v")) e.respondWith(cacheFirst(e));
-  else if (/\/(atlas|img|sfx|decors)\/.*\.(jpg|jpeg|png|webp|mp3)$/.test(url.pathname)) e.respondWith(media(e));
+  else if (/\/(atlas|img|hd|sfx|decors)\/.*\.(jpg|jpeg|png|webp|avif|mp3)$/.test(url.pathname)) e.respondWith(media(e));
   else e.respondWith(networkFirst(e, url));
 });

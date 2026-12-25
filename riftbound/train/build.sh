@@ -75,6 +75,8 @@ cp $E/replays/img/* $B/img/
 cp atlas/* $B/atlas/
 # illustrations des battlefields et estampe du menu (decors.py)
 mkdir -p $B/decors && cp decors/*.webp $B/decors/
+# images HD des cartes (hd.py) : affichage en grand
+cp -r hd $B/hd
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)
 cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)

@@ -92,7 +92,7 @@ partie() {   # partie <robot> : 1 à 4 (un `case` et non `declare -A` : macOS li
   case "$1" in
     verif_anglais|verif_charm|verif_cibles|verif_deckimg|verif_drapeau|verif_match|verif_mulligan|verif_nashor|verif_predict|verif_riftduels|verif_effets|verif_vs|verif_partie) echo 2 ;;
     verif_bac|verif_banish|verif_charge|verif_dash|verif_fizz|verif_flow|verif_liens|verif_neeko|verif_reactif|verif_stats|verif_tuto|verif_reprise|verif_donnees|verif_scenes|verif_sehuy) echo 3 ;;
-    verif_atlas2|verif_espace|verif_fleches|verif_gold|verif_multi|verif_regard|verif_repeat|verif_replay|verif_resonating|verif_revele|verif_unclic|verif_telephone|verif_analyse) echo 4 ;;
+    verif_atlas2|verif_espace|verif_fleches|verif_gold|verif_multi|verif_regard|verif_repeat|verif_replay|verif_resonating|verif_revele|verif_unclic|verif_telephone|verif_analyse|verif_hd) echo 4 ;;
     *) echo 1 ;;   # base, cout, deploy, duel, entrain, hidden, mobile, preuve, qol, showoff, son, puzzles, tournoi, rondes, accueil, et tout robot absent de cette liste
   esac
 }
@@ -175,7 +175,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_dash:600 cache:verif_hidden:900 cache:verif_cout:900 cache:verif_predict:600 cache:verif_flow:600
   cache:verif_mulligan:600 cache:verif_vs:600 cache:verif_revele:600 cache:verif_cibles:600 cache:verif_charm:600 cache:verif_resonating:600 cache:verif_drapeau:900
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
-  cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900
+  cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900 cache:verif_hd:900
   cache:verif_accueil:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200 cache:verif_sideboard_ia:600
   cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900"
 NROB="${RB_ROBOTS:-$JOBS}"; SEULS=""   # SEULS : robots retenus en mode cible

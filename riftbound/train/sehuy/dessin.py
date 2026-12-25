@@ -162,15 +162,15 @@ def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUs
 def bruit(i, f, o, g, e): return f'<filter id="{i}" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="{f}" numOctaves="{o}" seed="{g}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="{e}"/></filter>'
 DEFS = "<defs>" + motif("nuit", 0, 0, 1200, 770) + motif("ciel2", -60, -100, 1100, 706) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
 # vues : largeur et hauteur du repère, taille de l'image, dessin, fond transparent
-VUES = {f"sehuy-{n}-{h}": (300, 300, 216, 216, portrait(n, h), False) for n in range(1, 9) for h in ("calme", "pense", "clos")}
+VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 9) for h in ("calme", "pense", "clos")}
 for _n in range(1, 9):
     VUES[f"sehuy-{_n}-menu"] = (1200, 770, 2100, 1348, dans_estampe(_n), True)
     # tête seule, pour l'imprimer dans le bouton « Jouer » du téléphone
-    VUES[f"sehuy-{_n}-tete"] = (300, 300, 200, 200, portrait(_n, "calme", False), True)
+    VUES[f"sehuy-{_n}-tete"] = (300, 300, 260, 260, portrait(_n, "calme", False), True)
     # choix du niveau : la même scène, cadrée large (5:2), l'ours entier et la coupole ; un ourson y reste petit
-    VUES[f"sehuy-{_n}-scene"] = (600, 240, 600, 240, f'<g transform="translate(-400,-514)">{horizon(0, 0, 1)}{dans_estampe(_n)}</g>', False)
+    VUES[f"sehuy-{_n}-scene"] = (600, 240, 1000, 400, f'<g transform="translate(-400,-514)">{horizon(0, 0, 1)}{dans_estampe(_n)}</g>', False)
     _f = ourson(_n, 700, 594, .52) if _n <= 2 else marche(_n, 652, 566, .43) if _n <= 5 else debout(_n, 690, 432, .5)
-    VUES[f"sehuy-{_n}-estampe"] = (275, 385, 400, 560, f'<g transform="translate(-660,-385)">{horizon(0, 0, 1)}{_f}</g>', False)
+    VUES[f"sehuy-{_n}-estampe"] = (275, 385, 800, 1120, f'<g transform="translate(-660,-385)">{horizon(0, 0, 1)}{_f}</g>', False)
 
 RENDU = """import { createRequire } from "node:module"; import { existsSync, readFileSync } from "node:fs";
 const G = "/opt/node22/lib/node_modules/playwright/index.mjs", { chromium } = await import(process.env.PW_MODULE || (existsSync(G) ? G : "playwright"));

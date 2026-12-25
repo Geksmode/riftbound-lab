@@ -45,10 +45,16 @@ fiche de fin. Jamais à une reprise.
 **Sons** : `racine.son(nom, ms)`, vrais enregistrements Kenney (`sfx/scene/`, 16 fichiers, CC0) ; le pic du son tombe à l'instant `ms`. Niveaux réglés à la
 mesure, **pas à l'oreille**.
 
+## Images nettes (2026-12-25, « les images sont pas en HD […] ils sont flou »)
+Tout ce qui s'affiche en grand passe par `artHD(nom)` : `hd/<nom>.avif` (1 029 cartes, 31 Mo ; 520 px de large, 744 pour les légendes, la taille
+officielle), posée par-dessus la vignette de `atlas/` tant qu'elle n'est pas arrivée ou hors ligne. Les cartes de la partie (~50, 1 à 2 Mo) sont demandées
+d'avance (`hdPrecharge`). Nouvelle extension : `python3 riftbound/train/hd.py` (réseau vers `cmsassets.rgpub.io`), `--verifier` dit ce qui manque.
+Reste agrandi 1,4 fois : la scène `vs` au téléphone (densité 2,6), l'image officielle n'est pas plus grande. Contrôle : `verif_hd.mjs`.
+
 ## Réglages
 Menu ♪ : « Animations des cartes » (`rbt-anim`, coupe tout) et « Effets de match » (`rbt-fx`). Mode sobre du système : rien.
 
 ## Vérifié, et pas
 Robots `verif_effets.mjs` (évènements, survie, couche vide, clics, mise en page, secret, réglages) et `verif_scenes.mjs` (préparation d'un tournoi par clics,
 ordre, pièce = tirage du moteur, touchers de trop, erreurs) ; `verif_duel.mjs` contrôle les scènes des deux côtés. **Pas vérifié** : vrai téléphone,
-son à l'oreille, fluidité, un tournoi joué en entier, un vrai sort contré. Illustrations de légende d'environ 200 px : un peu douces en grand.
+son à l'oreille, fluidité, un tournoi joué en entier, un vrai sort contré.

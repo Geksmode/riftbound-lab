@@ -1,0 +1,43 @@
+import { existsSync, readdirSync } from "node:fs";
+// Robot « images nettes » (2026-12-25, signalé par l'utilisateur : « pendant les animations ils sont flou ») : chaque carte a son image HD
+// (hd/, hd.py) ; rien de ce qui s'affiche en grand n'est agrandi au-delà de sa taille : scènes de tournoi, ouverture, sort montré, fin
+// de partie, agrandi d'une carte. Mesuré sur les vraies images chargées, à densité 1 (ordinateur) et 2,6 (téléphone).
+// Usage : (cd build && python3 -m http.server 8771 &) ; node verif_hd.mjs <dossier des captures> [port]
+const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
+const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
+const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
+let fails = 0; const ok = (n, v) => { if (!v) fails++; console.log((v ? "OK   " : "ÉCHEC") + " " + n); };
+const fichiers = readdirSync(new URL("./hd/", import.meta.url)).length;
+async function run(mob) {
+  const T = mob ? "téléphone" : "ordinateur", errs = [], hd = new Set();
+  const pg = await (await b.newContext({ ...(mob ? { viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 } : { viewport: { width: 1400, height: 900 } }), serviceWorkers: "block" })).newPage();
+  pg.on("pageerror", e => errs.push(String(e))); pg.on("response", r => { if (/\/hd\//.test(r.url())) { hd.add(r.url()); if (r.status() >= 400) errs.push(r.status() + " " + r.url()); } });
+  const ev = s => pg.evaluate(s), wait = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(40); } throw new Error("attente : " + s); };
+  await pg.goto(`http://localhost:${PORT}/train.html`); await wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
+  const cat = await ev("Object.values(CAT.by).filter(c => c.t !== 'Battlefield' && (IMG[c.n] || ATL[c.n])).map(c => [c.n, hdDe(c.n)])");
+  const manque = cat.filter(([, u]) => !u || !existsSync(new URL("./" + u, import.meta.url))).map(x => x[0]);
+  ok(`${T} : une image HD par carte du catalogue (${cat.length} cartes, ${fichiers} fichiers) ${manque.slice(0, 5).join(", ")}`, cat.length > 900 && !manque.length);
+  // agrandissement : pixels affichés (densité comprise) / pixels de la première image du fond, une fois chargée
+  await ev(`window.nette = async q => { const o = []; for (const e of document.querySelectorAll(q)) { const c = getComputedStyle(e), u = (/url\\("?([^")]+)"?\\)/.exec(c.backgroundImage) || [])[1], r = e.getBoundingClientRect(); if (!u || !r.width) continue;
+      const i = new Image(); i.src = u; try { await i.decode(); } catch (x) { o.push([u, "non chargée"]); continue; }
+      // taille affichée du fond : l'image couvre l'élément (scale des animations compris dans le rectangle ; carte couchée : petit côté)
+      const w = /hd\\//.test(u) || /sehuy/.test(u) ? Math.min(r.width, r.height) * devicePixelRatio : null; o.push([u.split("/").slice(-2).join("/"), w ? +(w / Math.min(i.naturalWidth, i.naturalHeight)).toFixed(2) : "vignette"]); } return o; }; 0`);
+  const juge = (n, l, max = 1.15) => ok(`${T} : ${n} (${l.slice(0, 4).map(x => x.join(" ×")).join(", ") || "rien vu"})`, l.length > 0 && l.every(x => typeof x[1] === "number" && x[1] <= max));
+  const A = "'Akali, Rogue Assassin'", B = "'LeBlanc, Deceiver'";
+  await pg.click("[data-m=new]"); await wait("!!document.getElementById('bStart')");
+  for (const [n, d, q, t, max] of [["vs", `{a:${A},b:${B},ronde:1,n:5,nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .fx-ta-art > div", 1200, mob ? 1.6 : 1.15], ["piece", `{a:${A},b:${B},win:0,nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .moi .fx-ta-art > div", 2300], ["manche", `{a:${A},b:${B},game:2,wins:[1,0],nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .fx-tb-por > span", 1200]]) {
+    await ev(`FX.scene('${n}', ${d}); 0`); await pg.waitForTimeout(t); juge("scène " + n, await ev(`nette("${q}")`), max); await pg.screenshot({ path: `${OUT}/hd-${n}-${mob ? "tel" : "ordi"}.png` }); await ev("FX.sceneStop(); 0"); await pg.waitForTimeout(400); }
+  await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await pg.click("#bStart"); await wait("document.querySelectorAll('#fxLayer .fxg').length >= 2"); await pg.waitForTimeout(500);
+  juge("ouverture, les deux légendes", await ev(`nette("#fxLayer .fxg")`)); await wait("!!document.getElementById('bKeep')"); await pg.click("#bKeep"); await wait("!!V && !working && !$('bKeep')");
+  const N = await ev("Object.keys(CARDS).filter(n => hdDe(n)).length"); await wait(`performance.getEntriesByType('resource').filter(e => /\\/hd\\//.test(e.name)).length >= ${N}`, 30000).catch(() => {});
+  ok(`${T} : les cartes de la partie sont demandées d'avance (${hd.size} sur ${N})`, hd.size >= N);
+  await pg.waitForTimeout(1500);
+  await ev(`(() => { const v = structuredClone(V); v.log = []; v.st.chain = [{ n: "Falling Star", c: MEP, k: "spell", tg: [] }]; show(v); })()`); await pg.waitForTimeout(330); juge("sort montré en grand", await ev(`nette("#fxLayer .fx-sorts-c")`));
+  await pg.waitForTimeout(900); await ev(`showZoom(document.querySelector("#board .half.p0 .hand .card")); 0`); juge("agrandi d'une carte", await ev(`nette("#zoom .zspr")`), mob ? 1.35 : 1.15); await ev("$('zoom').hidden = true");
+  await ev("concede(); 0"); await wait("[...document.querySelectorAll('#fxLayer .fxg')].some(e => e.getBoundingClientRect().height > 150)"); await pg.waitForTimeout(500); juge("fin de partie", await ev(`nette("#fxLayer .fxg")`));
+  await pg.screenshot({ path: `${OUT}/hd-fin-${mob ? "tel" : "ordi"}.png` });
+  ok(`${T} : aucune erreur (${errs.slice(0, 2).join(" ; ")})`, !errs.length); await pg.context().close();
+}
+try { await Promise.all([run(false), run(true)]); } catch (e) { fails++; console.log("ÉCHEC exception : " + (e && e.message)); }
+await b.close(); console.log(fails ? `${fails} échec(s)` : "tout est vert"); process.exitCode = fails ? 1 : 0;
