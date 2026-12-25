@@ -194,6 +194,7 @@
     ["Victoire du match ${}", "Match won ${}"], ["Défaite du match ${}", "Match lost ${}"], ["Match nul ${}", "Match drawn ${}"],
     // ---------------------------------------------------------------- sons
     ["coupés", "muted"], ["Son activé", "Sound on"], ["Son coupé", "Sound off"], ["Volume", "Volume"], ["Volume des sons", "Sound volume"],
+    ["Musique d'ambiance", "Background music"], ["Musique pendant la partie", "Music during the game"], ["Volume de la musique", "Music volume"],
     ["Ambiance", "Theme"], ["Cartes", "Cards"], ["Cinéma", "Cinema"], ["Feutré", "Muffled"], ["Bois", "Wood"], ["Verre", "Glass"],
     ["Studio", "Studio"], ["Zen", "Zen"],
     // ---------------------------------------------------------------- erreurs, chargement

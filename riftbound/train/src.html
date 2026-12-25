@@ -267,7 +267,8 @@ body { background: radial-gradient(1200px 700px at 30% 0%, #1d2540 0%, #12141c 6
 .tbtns button { border-radius: 20px; padding: 6px 14px; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); font-weight: 500; }
 .tbtns button.son { min-width: 38px; padding-left: 10px; padding-right: 10px; }
 .tbtns button.son.off { opacity: .5; text-decoration: line-through; }
-.sonpop { min-width: 220px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
+.sonpop { min-width: 220px; z-index: 80; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.sonpop > * { flex: none; }
 .sonpop .sonon.on, .sonpop .sonpk button.on { border-color: var(--brass); background: rgba(243,213,138,.16); }
 .sonpop .sonpk { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .sonpop button { min-height: 36px; }
@@ -1414,7 +1415,78 @@ const SFX = (() => {
   // les navigateurs n'ouvrent l'audio qu'après un geste : on le prépare (et on charge l'ambiance) au premier toucher
   document.addEventListener("pointerdown", () => preload(pack), { capture: true, once: true });
   function setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); store.set("rbt-sonvol", String(vol)); if (out) out.gain.setTargetAtTime(gainOf(vol), ac.currentTime, 0.02); }
-  return { play, seq, cue, SCENE, PIC, setOn, setPack, setVol, PACKS, cartesFiles, get on() { return on; }, get pack() { return pack; }, get vol() { return vol; } };
+  return { play, seq, cue, SCENE, PIC, setOn, setPack, setVol, ctx, PACKS, cartesFiles, get on() { return on; }, get pack() { return pack; }, get vol() { return vol; } };
+})();
+// ------------------------------------------------------------ musique d'ambiance
+// Nappes lentes et quelques notes de harpe en ré mineur (8 accords de 10 s, en boucle), composées ici : aucun fichier,
+// aucune licence. Le morceau est calculé une seule fois, à la première partie (OfflineAudioContext, hors du fil de la
+// page), puis rejoué en boucle : presque rien à calculer ensuite. Elle ne joue que pendant une partie (nudge), se tait au
+// menu, à la fin de la partie et quand la page est cachée. « Son coupé » la coupe aussi ; son volume est à part.
+// Clés rbt-mus (0 = coupée) et rbt-musvol.
+const MUS = (() => {
+  const BAR = 10, TAIL = 6, SR = 24000;   // secondes par accord ; résonance après le dernier ; rien d'utile au-dessus de 12 kHz
+  // [basse, notes de la nappe, notes de harpe [seconde, note]] (numéros MIDI)
+  const SCORE = [
+    [38, [53, 57, 60, 64], [[1.5, 69], [3, 72], [5.5, 76]]],
+    [34, [53, 57, 62, 65], [[1, 74], [4, 69]]],
+    [41, [53, 57, 60, 67], [[1.5, 72], [3, 79], [6, 72]]],
+    [36, [52, 55, 62, 67], [[2, 74], [5, 67]]],
+    [43, [53, 58, 62, 69], [[1, 70], [2.5, 74], [5.5, 77]]],
+    [38, [53, 57, 62, 64], [[1.5, 76], [4.5, 69]]],
+    [34, [50, 57, 60, 65], [[1, 72], [3, 77], [6, 74]]],
+    [36, [55, 60, 62, 65], [[2, 74], [4, 72], [7, 67]]]];
+  const LEN = SCORE.length * BAR, hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const v0 = parseInt(store.get("rbt-musvol"), 10);
+  let vol = v0 >= 0 && v0 <= 100 ? v0 : 40, on = store.get("rbt-mus") !== "0", live = false;
+  let buf = null, src = null, g = null, t0 = 0, pos = 0;   // pos : où reprendre dans la boucle
+  const gainOf = v => Math.pow(v / 100, 2);
+  function render() {
+    const o = new OfflineAudioContext(2, (LEN + TAIL) * SR, SR);
+    // réverbération : bruit stéréo qui s'éteint en 5 s (xorshift, jamais Math.random)
+    const ir = o.createBuffer(2, 5 * SR, SR); let r = 20261225;
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0;
+      for (let i = 0; i < d.length; i++) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; y += .35 * ((r | 0) / 2147483648 - y); d[i] = y * Math.exp(-i / SR * 1.3); } }
+    const wet = o.createConvolver(), wg = o.createGain(), bus = o.createGain();
+    wet.buffer = ir; wg.gain.value = .9; bus.connect(o.destination); bus.connect(wet); wet.connect(wg); wg.connect(o.destination);
+    const voice = (type, f, det, dest, a, b) => { const x = o.createOscillator(); x.type = type; x.frequency.value = f; x.detune.value = det; x.connect(dest); x.start(a); x.stop(b); };
+    const env = (dest, pan) => { const e = o.createGain(), p = o.createStereoPanner(); e.gain.value = 0; p.pan.value = pan; e.connect(p); p.connect(dest); return e; };
+    SCORE.forEach(([bass, pad, harp], i) => {
+      const t = i * BAR, end = t + BAR + 4;
+      // nappe : dents de scie désaccordées derrière un filtre grave qui s'ouvre et se referme
+      const lp = o.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = .4; lp.connect(bus);
+      lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(800, t + BAR / 2); lp.frequency.linearRampToValueAtTime(300, end);
+      pad.forEach((n, j) => { const e = env(lp, (j - 1.5) * .4);
+        e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.05, t + 3.5); e.gain.setValueAtTime(.05, t + BAR - 1); e.gain.linearRampToValueAtTime(0, end);
+        voice("sawtooth", hz(n), -7, e, t, end); voice("sawtooth", hz(n), 7, e, t, end); });
+      const b = env(bus, 0);
+      b.gain.setValueAtTime(0, t); b.gain.linearRampToValueAtTime(.09, t + 2.5); b.gain.setValueAtTime(.09, t + BAR - 1.5); b.gain.linearRampToValueAtTime(0, end - 1);
+      voice("sine", hz(bass), 0, b, t, end); voice("sine", hz(bass + 12), 0, b, t, end);
+      // harpe : trois harmoniques douces, les aiguës s'éteignent plus vite
+      harp.forEach(([dt, n], j) => [[1, .07, 1.1], [2, .02, .5], [3, .007, .25]].forEach(([h, lvl, tau]) => { const a = t + dt, e = env(bus, j % 2 ? .35 : -.35);
+        e.gain.setValueAtTime(0, a); e.gain.linearRampToValueAtTime(lvl, a + .012); e.gain.setTargetAtTime(0, a + .012, tau);
+        voice("sine", hz(n) * h, 0, e, a, a + 6 * tau); }));
+    });
+    return o.startRendering().then(b => {   // la résonance de la fin passe sous le début : la boucle ne s'entend pas
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < TAIL * SR; i++) d[i] += d[LEN * SR + i]; }
+      return b;
+    });
+  }
+  function sync(l) {
+    if (l !== undefined) live = l;
+    const a = live && on && SFX.on && !document.hidden ? SFX.ctx() : null;
+    if (!a) {
+      if (src) { const now = src.context.currentTime; pos = (pos + now - t0) % LEN; g.gain.setTargetAtTime(0, now, .5); src.stop(now + 3); src = null; }
+      return;
+    }
+    if (src || buf instanceof Promise) return;
+    if (!buf) { try { buf = render().then(b => { buf = b; sync(); }).catch(() => { on = false; }); } catch (e) { on = false; } return; }
+    src = a.createBufferSource(); g = a.createGain(); src.buffer = buf; src.loop = true; src.loopEnd = LEN;
+    g.gain.value = 0; g.gain.setTargetAtTime(gainOf(vol), a.currentTime, 1.5);
+    src.connect(g); g.connect(a.destination); t0 = a.currentTime; src.start(0, pos);
+  }
+  function setOn(v) { on = !!v; store.set("rbt-mus", on ? "1" : "0"); sync(); }
+  function setVol(v) { vol = Math.max(0, Math.min(100, Math.round(+v || 0))); store.set("rbt-musvol", String(vol)); if (src) g.gain.setTargetAtTime(gainOf(vol), src.context.currentTime, .05); }
+  return { sync, setOn, setVol, render, get on() { return on; }, get vol() { return vol; }, get playing() { return !!src; } };
 })();
 // Sons d'un nouveau rendu du moteur : lignes du journal, points, fin de partie. prev : rendu affiché avant.
 function sfxView(prev, v) {
@@ -2176,6 +2248,8 @@ function sonPop(open) {
   P.innerHTML = `<div class="pt">Sons de la table</div><button class="sonon ${SFX.on ? "on" : ""}" data-son="toggle" aria-pressed="${SFX.on}">${SFX.on ? "Son activé" : "Son coupé"}</button>` +
     `<label class="sonvol"><span class="small">Volume</span><input type="range" id="sonVol" min="0" max="100" step="1" value="${SFX.vol}" aria-label="Volume des sons"><b id="sonVolN">${SFX.vol}</b></label>` +
     `<div class="small">Ambiance</div><div class="sonpk">${Object.entries(SFX.PACKS).map(([k, n]) => `<button data-pk="${k}" class="${SFX.on && SFX.pack === k ? "on" : ""}" aria-pressed="${SFX.on && SFX.pack === k}">${n}</button>`).join("")}</div>` +
+    `<hr><div class="pt">Musique d'ambiance</div><label class="setrow"><input type="checkbox" id="setMus"${MUS.on ? " checked" : ""}>Musique pendant la partie</label>` +
+    `<label class="sonvol"><span class="small">Volume</span><input type="range" id="musVol" min="0" max="100" step="1" value="${MUS.vol}" aria-label="Volume de la musique"><b id="musVolN">${MUS.vol}</b></label>` +
     `<hr><div class="pt">Affichage</div>` +
     `<label class="sonvol csrow"><span class="small">Taille des cartes en jeu</span><input type="range" id="setCs" min="70" max="130" step="5" value="${SET.cs}" aria-label="Taille des cartes en jeu"><b id="setCsN">${SET.cs} %</b></label>` +
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
@@ -2188,12 +2262,15 @@ function sonPop(open) {
     `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`;
   const r = $("bSon").getBoundingClientRect();
   P.style.left = Math.max(8, Math.min(innerWidth - P.offsetWidth - 8, r.right - P.offsetWidth)) + "px"; P.style.top = (r.bottom + 6) + "px";
+  P.style.maxHeight = (innerHeight - r.bottom - 14) + "px";   // menu plus haut que l'écran : il défile
 }
 $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 // barre de volume : réglée en direct, un son d'essai quand on la lâche
 $("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
+  if (e.target.id === "musVol") { MUS.setVol(e.target.value); $("musVolN").textContent = MUS.vol; }
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
+  if (e.target.id === "setMus") MUS.setOn(e.target.checked);
   const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if ((k === "anim" || k === "fx") && !SET[k]) { FX.sceneStop(); FX.clear(); }
@@ -2204,7 +2281,7 @@ $("sonPop").addEventListener("click", e => {
   e.stopPropagation();
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.son) SFX.setOn(!SFX.on); else if (b.dataset.pk) SFX.setPack(b.dataset.pk); else return;
-  sonBtn(); sonPop(true);
+  MUS.sync(); sonBtn(); sonPop(true);
 });
 document.addEventListener("click", e => { if (!$("sonPop").hidden && !e.target.closest("#sonPop, #bSon")) sonPop(false); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") sonPop(false); });
@@ -2423,6 +2500,7 @@ function nudge(v) {
   const t = SET.alert && mine ? "● " + (window.I18N && I18N.lang === "en" ? I18N.t("À toi") : "À toi") + " · " + TITLE0 : TITLE0;
   if (document.title !== t) document.title = t;
   wakeSync(SET.wake && live);
+  MUS.sync(live);
 }
 function wakeSync(on) {
   if (!("wakeLock" in navigator)) return;

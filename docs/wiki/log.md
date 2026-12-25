@@ -614,3 +614,6 @@ Signalé par l'utilisateur : flou pendant les animations (vignettes de 200 px ag
 
 ## [2026-12-25] decision | Matière d'aquarelle, façon GRIS, dans la nuit marine et or
 Demandes de l'utilisateur ; une version claire sur papier a été essayée puis écartée (« plus subtil, un mélange »). Peinte par `riftbound/train/aquarelle.py` ([design](pages/design.md)).
+
+## [2026-12-25] ingest | Musique d'ambiance pendant la partie
+Boucle de 80 s calculée dans la page (aucun fichier), case et volume au menu « ♪ », robot `verif_son.mjs` complété. Écoutée et validée par l'utilisateur. Détail : `docs/memoire/riftbound-training-table.md`.

@@ -11,10 +11,10 @@ const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHRO
 const pg = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("rbt-one", "0"); } catch (e) {} });   // ce robot teste le menu d'une carte : « jouer en un clic » coupé (verif_unclic le teste)
 await pg.addInitScript(() => {
-  window.__snd = 0;
+  window.__snd = 0; window.__mus = 0;   // gestes / musique (la seule source en boucle) ; les notes calculées à l'avance ne comptent pas
   for (const C of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode, window.OscillatorNode]) {
     const P = C && C.prototype;
-    if (P && Object.prototype.hasOwnProperty.call(P, "start")) { const s = P.start; P.start = function (...a) { window.__snd++; return s.apply(this, a); }; }
+    if (P && Object.prototype.hasOwnProperty.call(P, "start")) { const s = P.start; P.start = function (...a) { if (this.loop) window.__mus++; else if (!(this.context instanceof OfflineAudioContext)) window.__snd++; return s.apply(this, a); }; }
   }
 });
 const errs = []; pg.on("pageerror", e => errs.push(String(e)));
@@ -67,6 +67,8 @@ n = await snd();
 await pg.click("#bMain"); await pg.waitForTimeout(150);
 ok(`Terminer le tour : un son (${(await snd()) - n})`, (await snd()) > n);
 await idle();
+await waitFor("MUS.playing", 30000).catch(() => {});
+ok(`musique d'ambiance lancée une seule fois pendant la partie (${await ev("window.__mus")})`, await ev("MUS.playing && window.__mus === 1"));
 await pg.click("#bSon"); await pg.waitForTimeout(150);
 ok("menu ♪ ouvert : son activé et 7 ambiances", await ev("!$('sonPop').hidden && $('sonPop').querySelectorAll('[data-pk]').length === 7"));
 ok(`barre de volume à ${await ev("$('sonVol') ? $('sonVol').value : 'absente'")} par défaut`, await ev("!!$('sonVol') && $('sonVol').value === '70'"));
@@ -80,7 +82,16 @@ const cineOk = () => [...sfx.ok].filter(f => f.startsWith("cinematic/")).length;
 for (let t = 0; t < 200 && !sfx.bad.length && (cineOk() < 21 || (await snd()) <= n); t++) await pg.waitForTimeout(100);
 const cin = [...sfx.ok].filter(f => f.startsWith("cinematic/")).length;
 ok(`ambiance Cinéma : son d'essai (${(await snd()) - n}) et ses fichiers chargés (${cin}/21)`, (await snd()) > n && cin === 21 && !sfx.bad.length);
+await pg.click("#setMus"); await pg.waitForTimeout(100);
+ok("musique décochée : elle s'arrête, les sons restent", await ev("!MUS.playing && SFX.on && localStorage.getItem('rbt-mus') === '0'"));
+await pg.click("#setMus"); await pg.waitForTimeout(100);
+ok("musique recochée : elle repart", await ev("MUS.playing"));
+await ev("showMenu()"); await pg.waitForTimeout(100);
+const auMenu = await ev("MUS.playing"); await ev("hideMenu()"); await pg.waitForTimeout(100);
+ok("musique : arrêtée au menu, reprise dans la partie", !auMenu && await ev("MUS.playing"));
+if (await ev("$('sonPop').hidden")) await pg.click("#bSon");
 await pg.click("#sonPop [data-son]"); await pg.waitForTimeout(100);
+ok("« Son coupé » coupe aussi la musique", await ev("!MUS.playing"));
 ok("son coupé (bouton barré, « Sons : coupés »)", await ev("$('bSon').classList.contains('off') && $('bSon').getAttribute('aria-label') === 'Sons : coupés'"));
 await pg.mouse.click(5, 300); await pg.waitForTimeout(100);
 ok("toucher ailleurs ferme le menu ♪", await ev("$('sonPop').hidden"));
