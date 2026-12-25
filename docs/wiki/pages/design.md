@@ -1,16 +1,27 @@
 ---
-titre: Design de la table (refonte « Observatory »)
+titre: Design de la table (« Observatory », aquarelle)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-24
-sources: riftbound/train/observatoire.css, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
+maj: 2026-12-25
+sources: riftbound/train/observatoire.css, riftbound/train/aquarelle.py, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
-## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter)
+## Direction artistique : nuit marine et or, matière d'aquarelle (2026-12-25)
+Trois demandes de l'utilisateur le même jour : « que ça ressemble plus à Gris le jeu » ; « adapté à Riftbound, donc peut-être changer les couleurs » ;
+puis, devant une version claire sur papier : « plus subtil, un mélange [de] cette DA et de l'ancienne ». **Le mélange retenu** :
+- **De l'ancienne** : nuit marine, or, texte clair, polices, mise en page, rôles des boutons. Ne pas repasser en thème clair.
+- **De GRIS, par petites touches** : lavis à la place des aplats, bord un peu irrégulier, trait fin, carte du ciel au trait clair, astre fendu
+  par une faille, aqueduc dans la brume, bord des battlefields dilué dans la nuit.
+- **De Riftbound** : les six domaines, petites planètes autour de l'astre ; sur le plateau, un lavis discret (30 %) par joueur aux couleurs des
+  domaines de sa légende (`lavisDomaines`, `--moi-*`, `--lui-*`, masque `lavis-coin.webp`).
+- Tout est peint par `riftbound/train/aquarelle.py` (calculé ; aucune image générée ni reprise du jeu GRIS), puis relancer `sehuy/dessin.py`.
+- Bleu posé sur jaune fait du vert : lever le pigment d'abord (`Toile.lever`).
+
+## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter ; seule l'estampe est remplacée, voir ci-dessus)
 1. Identité « Observatory » gardée (nom, nuit marine, or). Conçu pour l'ordinateur d'abord, téléphone ensuite.
 2. **Plateau** : l'illustration officielle du battlefield remplit sa zone, le reste est épuré.
 3. **Menu** : un gros « Jouer », puis Decks, Parties, S'entraîner, Apprendre ; « Ce que vérifie le moteur » en petit.
-4. **Pas d'image qui « fait IA »** : un observatoire steampunk doré a été refusé (« trop slopesque »). Fond choisi parmi trois : une
-   estampe, petite coupole sur la neige et grand ciel vide. Pas de lueur, pas d'icône filigranée, pas de carte encadrée.
-5. **Boutons** : jamais du simple texte ; des blocs d'encre imprimés dans la matière de l'estampe, les mêmes partout.
+4. **Pas d'image qui « fait IA »** : un observatoire steampunk doré a été refusé (« trop slopesque »). Le fond, une
+   estampe de nuit, est repeint à l'aquarelle ; la coupole sur la neige reste. Pas de lueur, pas d'icône filigranée, pas de carte encadrée.
+5. **Boutons** : jamais du simple texte ; des bandes de lavis, les mêmes partout.
 6. **Chaîne** : visible seulement si elle contient quelque chose, sans déplacer le plateau.
 7. **Animations** : décor fixe, mode sobre (`prefers-reduced-motion`) respecté. Depuis le 2026-12-24, vrais effets de match à sa demande,
    mais « pas slopesques » : règle dans [effets](effets.md).
@@ -21,15 +32,15 @@ bande du battlefield (ordinateur), bouton principal en bas à droite. Toujours v
 | Matière (`observatoire.css`) | Rôle |
 |---|---|
 | `--ocre` | l'action principale, une seule à la fois : Jouer, Terminer le tour, Garder ma main, Commencer, Enregistrer |
-| `--papier` | l'action conseillée ou « Passer » ; aussi l'état survolé |
-| `--bloc` (encre bleue) | tout le reste |
-Bord taillé : `--taille` (clip-path en pixels : en pourcentage, un bouton large se déforme). Un bouton qui **contient** une carte
+| `--clair` (papier) | l'action conseillée ou « Passer » ; aussi l'état survolé et le choix retenu |
+| `--bloc` (bleu) | tout le reste |
+Images `lavis-*.webp` étirées à la taille du bouton : leur bord est peu ondulé, sinon un bouton large ressemble à du papier déchiré. Un bouton qui **contient** une carte
 (mulligan) est exclu (`:has(.card)`), sinon le coût est rogné. Au clavier : liseré intérieur, un contour serait coupé.
 
 ## Fichiers
 - `riftbound/train/observatoire.css` : posé **en dernier** par `build.sh` (marqueur `/*OBS_CSS*/`), après `base.css`, le style de
   `src.html` et `da.css`. Menu : `.menu.accueil` / `.accin` ; ses boutons gardent la classe `mitem` (les robots s'en servent).
-- `riftbound/train/decors/` : 76 illustrations (780 × 343, ≈ 2,2 Mo en tout) et `menu.webp` (218 Ko, image générée avec Gemini).
+- `riftbound/train/decors/` : 76 illustrations (780 × 343, ≈ 2,2 Mo en tout) et les matières peintes par `aquarelle.py` (`menu.webp`, papier, lavis, bords).
   Nouvelle extension : `python3 riftbound/train/decors.py` ajoute les manquantes ; `--verifier` dit ce qui manque.
 - Artefact claude.ai : 77 fichiers de plus à publier (`decors/`), voir [publication](publication.md).
 
@@ -48,7 +59,7 @@ trois battlefields ; conquête et point animés, rien en mode sobre. Chaîne de 
 Demande de l'utilisateur : repérer tout ce qui ressemble à de l'IA dans la table et le corriger. Règles à garder pour tout nouvel écran :
 - **Jamais** : lueur (`box-shadow` ou `text-shadow` flou et coloré), verre dépoli, bouton en pilule ou en dégradé, étoile « ✦ » ou émoji
   en guise d'icône, surtitre en capitales espacées, bord gauche coloré, pile de cartes encadrées, trio de gros chiffres.
-- **À la place** : contour net de 2 ou 3 px (carte jouable, cible, contrôle), blocs d'encre, filets entre les rubriques, vraies cartes
+- **À la place** : contour net de 2 ou 3 px (carte jouable, cible, contrôle), bandes de lavis, filets entre les rubriques, vraies cartes
   dans le tutoriel, crans pour toute progression (comme le score), choix retenu en papier. Marque et dos des cartes : la coupole.
 - **Textes** : pas de « ce n'est pas X, c'est Y », de félicitation, de slogan, ni de consigne de développement (Claude, dépôt, nom de
   fichier). « Moteur », « modélisée », les ± et les numéros de règle restent : ce sont les mots et les règles de l'utilisateur.

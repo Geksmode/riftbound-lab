@@ -1,17 +1,17 @@
 ---
 titre: Sehuy, l'adversaire
 resume: l'ours de l'observatoire qui incarne l'IA adverse ; dessins, niveaux, humeurs, où il apparaît, ce qui garde le mot « IA »
-maj: 2026-12-24
+maj: 2026-12-25
 sources: riftbound/train/sehuy/dessin.py, riftbound/train/src.html, riftbound/train/verif_sehuy.mjs
 ---
 **Décidé par l'utilisateur (2026-12-24)** : l'IA a une mascotte, et c'est **contre elle qu'on joue**. Il l'a nommée Sehuy (« il »). Ours choisi sur croquis.
 
 ## Qui il est
-Un ours découpé dans la nuit : son corps est le ciel de l'estampe du menu. **Une étoile allumée par niveau** : les 7 de la casserole, puis Alcor au
+Un ours peint d'un lavis de nuit (`decors/encre-ours.webp`, depuis l'aquarelle du 2026-12-25), au trait fin. **Une étoile allumée par niveau** : les 7 de la casserole, puis Alcor au
 niveau 8. Trois âges : ourson (1-2), ours (3-5), grand ours (6-8). Il est muet. Dessins tracés à la main (`sehuy/dessin.py`, qui refait
-`decors/sehuy-*.webp`, 56 images, 575 Ko, une seule du menu chargée à la fois) ; pas d'image générée, sauf la matière du ciel, prise dans `menu.webp` (Gemini).
+`decors/sehuy-*.webp`, 56 images, 1,1 Mo, une seule du menu chargée à la fois) ; aucune image générée ; relancer `sehuy/dessin.py` après `aquarelle.py`.
 
-## Toujours dans l'estampe (retour de l'utilisateur, 2026-12-24 : « on dirait qu'il flotte dans le ciel »)
+## Toujours dans le paysage (retour de l'utilisateur, 2026-12-24 : « on dirait qu'il flotte dans le ciel »)
 La première version le posait en plein ciel et son portrait sur un carré de papier : refusés. Règle : **il est quelque part**. Pattes enfoncées dans
 la neige (masque irrégulier : la neige devant lui est celle du décor), ombre au sol, traces depuis la coupole, un peu de neige sur le dos, sombre
 contre l'horizon clair. Portraits, estampe et vignette sont des cadrages du même paysage.

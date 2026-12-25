@@ -4,7 +4,7 @@ Lit les adresses des images officielles dans riftbound/cards/cards_all_printings
 la partie peinte sans le bandeau « BATTLEFIELD » ni le nom (coin bas gauche) et écrit decors/<nom>.webp (nom en minuscules,
 tirets : même règle que `decor()` dans src.html). À relancer quand une extension ajoute des battlefields :
     python riftbound/train/decors.py            (--verifier : seulement dire ce qui manque, code 1 s'il en manque)
-Demande Pillow. L'estampe du menu (decors/menu.webp) est une image générée (Gemini, 2026-12-21), pas une carte."""
+Demande Pillow. L'aquarelle du menu et les matières (menu, papier, plateau, lavis-*, bord-*) sont peintes par aquarelle.py."""
 import io, json, re, sys, unicodedata, urllib.request
 from pathlib import Path
 

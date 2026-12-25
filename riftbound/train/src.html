@@ -2250,6 +2250,14 @@ function toast(msg, cls = "") {
   toastT = setTimeout(() => { t.hidden = true; }, cls === "flash" ? 2600 : 5000);
 }
 
+/* lavis des deux coins de la table : couleurs des domaines des légendes en jeu (observatoire.css, --moi-* et --lui-*) */
+function lavisDomaines(v) {
+  const R = document.documentElement.style;
+  for (const [k, pid] of [["moi", MEP], ["lui", OPP()]]) {
+    const p = v && v.st && v.st.p[pid], c = p && p.leg && CAT && CAT.by[p.leg.n], d = (c && c.d || []).filter(x => DOMC[x]);
+    for (const i of [0, 1]) d.length ? R.setProperty(`--${k}-${i + 1}`, `var(--p-${DOMC[d[i] || d[0]]})`) : R.removeProperty(`--${k}-${i + 1}`);
+  }
+}
 function show(v) {
   if (bacOn() && typeof v.me === "number") MEP = v.me;   // bac à sable : plateau vu par la place qui décide
   if (v !== V) { sfxView(V, v); addLog(v.log || []); if (v.ai) { toast(foe() + " " + v.ai, "opp"); lastAIlab = v.ai; } if (v.aii) lastAI = v.aii; recapAdd(v); }
@@ -2260,7 +2268,7 @@ function show(v) {
   ALIAS = v.alias || {};
   if (HDP !== CARDS) { HDP = CARDS; const c = CARDS, r = n => (c[n].t === "Legend" ? 0 : c[n].s === "Champion" ? 1 : 2); hdPrecharge(Object.keys(c).sort((a, b) => r(a) - r(b))); }
   if (v !== V) { fxSur(() => FX.before()); FX.prev = V; }
-  V = v;
+  V = v; lavisDomaines(v);
   const st = v.st, fxPrev = FXP;
   const srcs = new Set();
   if (v.dec) for (const o of v.dec.options) { if (o.src !== null) srcs.add(String(o.src)); if (o.us) o.us.forEach(u => srcs.add(String(u))); }

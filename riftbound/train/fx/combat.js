@@ -27,7 +27,7 @@
 
   // --- conquête : le liseré du nouveau contrôleur part de son côté et fait le tour ; l'illustration avance et s'éclaircit
   let conq = null;   // conquête du même rendu : le chiffre tourne après elle
-  const lisere = c => `inset 0 0 0 2px ${c}, inset 0 0 46px 10px rgba(14,18,48,.75)`;
+  const lisere = c => `inset 0 0 0 2px ${c}`;
   FX.on("conquer", e => {
     conq = { pid: e.pid, t: performance.now() };
     if (!FX.full()) return;

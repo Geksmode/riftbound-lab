@@ -3,8 +3,8 @@
 
     python3 sehuy/dessin.py      # refait decors/sehuy-*.webp (demande Playwright et Pillow)
 
-Un ours découpé dans la nuit : formes tracées à la main (points ci-dessous, courbe lisse), remplies avec le ciel de l'estampe du menu
-(decors/menu.webp), bords un peu mordus comme une gravure sur bois. Pas d'image générée. Étoiles allumées = niveau de l'IA :
+Un ours découpé dans la nuit : formes tracées à la main (points ci-dessous, courbe lisse), remplies d'un lavis de nuit
+(decors/encre-ours.webp, peint par ../aquarelle.py), bords un peu mordus. Pas d'image générée. Étoiles allumées = niveau de l'IA :
 les 7 de la casserole, puis Alcor, la petite, au niveau 8. Trois âges : ourson (1-2), ours (3-5), grand ours (6-8).
 Toujours DANS l'estampe (2026-12-24, « on dirait qu'il flotte ») : pattes enfoncées dans la neige, ombre au sol, traces depuis la coupole,
 sombre contre l'horizon clair ; jamais posé en plein ciel ni sur un fond uni.
@@ -156,11 +156,11 @@ def dans_estampe(n):
     return traces([(872,667),(886,675),(895,686),(896,698),(888,710),(872,720)], 2.8, 7.5) + marche(n, 428, 468, .8)
 
 
-def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUse" x="-40" y="-40" width="1000" height="900"><image href="menu.webp" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"/></pattern>'
+def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUse" x="-40" y="-40" width="1000" height="900"><image href="encre-ours.webp" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"/></pattern>'
 
 
 def bruit(i, f, o, g, e): return f'<filter id="{i}" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="{f}" numOctaves="{o}" seed="{g}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="{e}"/></filter>'
-DEFS = "<defs>" + motif("nuit", 0, 0, 1200, 770) + motif("ciel2", -60, -100, 1100, 706) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
+DEFS = "<defs>" + motif("nuit", -40, -40, 1000, 800) + motif("ciel2", -60, -100, 800, 640) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
 # vues : largeur et hauteur du repère, taille de l'image, dessin, fond transparent
 VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 9) for h in ("calme", "pense", "clos")}
 for _n in range(1, 9):
@@ -183,7 +183,7 @@ def rendre():
     import json, shutil
     from PIL import Image
     with tempfile.TemporaryDirectory() as t:
-        shutil.copy(os.path.join(DECORS, "menu.webp"), t)
+        for f in ("menu.webp", "encre-ours.webp"): shutil.copy(os.path.join(DECORS, f), t)
         for n, (vw, vh, w, h, s, _) in VUES.items():
             open(f"{t}/{n}.html", "w").write(f'<body style="margin:0"><svg width="{w}" height="{h}" viewBox="0 0 {vw} {vh}" style="display:block">{DEFS}{s}</svg>')
         json.dump([dict(n=n, w=v[2], h=v[3], t=v[5]) for n, v in VUES.items()], open(f"{t}/v.json", "w"))

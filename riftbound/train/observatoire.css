@@ -1,26 +1,32 @@
-/* Refonte « Observatory » (2026-12-21, docs/wiki/pages/design.md) : posée après da.css et les styles de la table, dernière du
-   fichier. Ne change que l'apparence. Trois idées : l'illustration du battlefield remplit sa zone ; le menu est une estampe
-   (decors/menu.webp) ; les boutons sont des blocs imprimés dans la matière de cette estampe. */
+/* Refonte « Observatory » (2026-12-21), matière d'aquarelle depuis le 2026-12-25 (docs/wiki/pages/design.md) : posée après da.css et les
+   styles de la table, dernière du fichier. Ne change que l'apparence. Trois idées : l'illustration du battlefield remplit sa zone et son
+   bord se dilue ; le menu est un paysage de nuit (decors/menu.webp) ; les boutons sont des bandes de lavis. */
 
-/* ---------- ciel : arcs de carte astronomique, très discrets */
+/* ---------- fond de la partie : lavis de nuit et arcs de carte du ciel (peints par aquarelle.py) */
 .boardgrid { background: transparent !important; border-color: transparent !important; }
-body { background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23A9AED6'%3E%3Cg stroke-opacity='.10'%3E%3Ccircle cx='800' cy='500' r='330'/%3E%3Ccircle cx='800' cy='500' r='520'/%3E%3Ccircle cx='800' cy='500' r='760'/%3E%3Cpath d='M800 0V1000M0 500H1600M140 0L1460 1000M1460 0L140 1000'/%3E%3C/g%3E%3Ccircle cx='800' cy='500' r='526' stroke-opacity='.16' stroke-width='8' stroke-dasharray='1 26'/%3E%3C/svg%3E") !important;
-  background-size: cover !important; background-position: center !important; }
+body, .menu:not(.accueil), .fxscene:not(.fx-sc-vs) { background: var(--night) url("decors/plateau.webp") center / cover no-repeat fixed !important; }
+/* un lavis discret par joueur, aux couleurs des domaines de sa légende (lavisDomaines, src.html) : le tien en bas à gauche, l'adversaire
+   en haut à droite. Le masque est la densité du pigment. Sans partie : bleu et or. */
+:root { --p-fury: #C9423C; --p-calm: #3D9466; --p-mind: #3F78BD; --p-body: #DD7A30; --p-chaos: #8552B0; --p-order: #DCB02C; --p-nuit: #3F78BD; --p-or: #C9963C; }
+body::before, body::after, .menu:not(.accueil)::before, .menu:not(.accueil)::after { content: ""; position: fixed; z-index: -1; left: 0; bottom: 0; width: min(62vw, 1200px); aspect-ratio: 8 / 5; pointer-events: none; opacity: .3;
+  background: linear-gradient(20deg, var(--moi-1, var(--p-nuit)) 30%, var(--moi-2, var(--p-nuit)) 62%); -webkit-mask: url("decors/lavis-coin.webp") left bottom / 100% 100% no-repeat; mask: url("decors/lavis-coin.webp") left bottom / 100% 100% no-repeat; }
+body::after, .menu:not(.accueil)::after { left: auto; bottom: auto; right: 0; top: 0; rotate: 180deg; background-image: linear-gradient(20deg, var(--lui-1, var(--p-or)) 30%, var(--lui-2, var(--p-or)) 62%); }
+@media (max-width: 999px) { body::before, body::after, .menu:not(.accueil)::before, .menu:not(.accueil)::after { width: 96vw; } }
 
 /* ---------- battlefields : l'illustration remplit la zone */
-.bf { background: var(--deep) !important; isolation: isolate; }
-.bf::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--art, none) center / cover no-repeat; }
+.bf { background: transparent !important; isolation: isolate; }
+.bf::before { content: ""; position: absolute; inset: 3px; z-index: 0; background: var(--art, none) center / cover no-repeat;
+  -webkit-mask: url("decors/bord-champ.webp") center / 100% 100% no-repeat; mask: url("decors/bord-champ.webp") center / 100% 100% no-repeat; }
 .bf > .side, .bf > .mid { position: relative; z-index: 1; }
 /* voile : plus dense sous les cartes, plus léger au centre où l'illustration respire */
 .bf > .side { background: linear-gradient(to bottom, rgba(14,18,48,.52), rgba(14,18,48,.16)); }
 .bf > .side:not(.top) { background: linear-gradient(to top, rgba(14,18,48,.52), rgba(14,18,48,.16)); }
-.bf::after { inset: 0 !important; z-index: 2 !important; background: none !important; box-shadow: inset 0 0 0 1px rgba(237,235,250,.16), inset 0 0 46px 10px rgba(14,18,48,.75); transition: box-shadow .35s ease-out; }
-.bf.c0::after { box-shadow: inset 0 0 0 2px var(--akali), inset 0 0 46px 10px rgba(14,18,48,.75); }
-.bf.c1::after { box-shadow: inset 0 0 0 2px var(--leblanc), inset 0 0 46px 10px rgba(14,18,48,.75); }
-.bf.sd::after { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 46px 10px rgba(14,18,48,.75); }
+.bf::after { inset: 0 !important; z-index: 2 !important; background: none !important; box-shadow: inset 0 0 0 1px rgba(237,235,250,.16); transition: box-shadow .35s ease-out; }
+.bf.c0::after { box-shadow: inset 0 0 0 2px var(--akali); }
+.bf.c1::after { box-shadow: inset 0 0 0 2px var(--leblanc); }
+.bf.sd::after { box-shadow: inset 0 0 0 3px var(--gold); }
 .bf.sd, .bf.cbt { box-shadow: none !important; }
-.bf.cbt::after { box-shadow: inset 0 0 0 3px #d8434f, inset 0 0 46px 10px rgba(14,18,48,.75); }
+.bf.cbt::after { box-shadow: inset 0 0 0 3px #d8434f; }
 
 /* bande du milieu : un trait fin et le nom ; toute la bande ouvre la carte (texte de règle) */
 .bf .mid { background: linear-gradient(90deg, rgba(14,18,48,.86), rgba(14,18,48,.62) 50%, rgba(14,18,48,.86)) !important; min-height: 34px; padding: 3px 14px; }
@@ -77,17 +83,17 @@ body { background-image:
   .stackcol:has(> .empty) { display: none !important; }
   .bf .mid { min-height: 26px; padding: 2px 8px; }
   .bf .bname { font-size: 15px; }
+  .bf::before { -webkit-mask-image: url("decors/bord-champ-haut.webp"); mask-image: url("decors/bord-champ-haut.webp"); }
   .bf.sd .ctrl { display: none; }   /* la place revient au nom ; le camp se lit au contour hors combat */
 }
 
-/* ---------- matière des boutons : elle vient de l'estampe elle-même (ciel, neige), le bord est taillé à la main.
-   Encre bleue = action courante ; ocre = l'action principale, une seule à la fois ; papier = conseillée, « Passer », survol. */
-:root { --encre: #14203F;
-  --taille: polygon(0 2px, 2px 0, calc(100% - 2px) 1px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 1px calc(100% - 1px));
-  --papier: linear-gradient(rgba(238,230,210,.5), rgba(238,230,210,.5)), url("decors/menu.webp") 62% 100% / 2100px auto;
-  --bloc: linear-gradient(rgba(34,82,114,.58), rgba(34,82,114,.58)), url("decors/menu.webp") 92% 62% / 2100px auto;
-  --ocre: linear-gradient(rgba(240,196,98,.84), rgba(240,196,98,.84)), var(--papier);
-  --ocre-vif: linear-gradient(rgba(255,218,136,.88), rgba(255,218,136,.88)), var(--papier); }
+/* ---------- matière des boutons : une bande de lavis au bord irrégulier (peinte par aquarelle.py).
+   Bleu = action courante ; ocre = l'action principale, une seule à la fois ; papier = conseillée, « Passer », survol. */
+:root { --encre: #14203F; --papier: url("decors/papier.webp");
+  --bord: url("decors/lavis-bleu.webp") center / 100% 100% no-repeat;   /* masque : le même bord, pour une image */
+  --bloc: url("decors/lavis-bleu.webp") center / 100% 100% no-repeat;
+  --clair: url("decors/lavis-papier.webp") center / 100% 100% no-repeat;
+  --ocre: url("decors/lavis-ocre.webp") center / 100% 100% no-repeat; }
 
 /* ---------- menu d'accueil : l'estampe, un bouton ocre, quatre rubriques de blocs, le deck et la dernière partie */
 .menu.accueil { padding: 0 !important; background: #081433 !important; }
@@ -98,17 +104,17 @@ body { background-image:
 .accin { position: relative; z-index: 0; width: min(500px, 100%); min-height: 100%; padding: clamp(24px, 6vh, 72px) 0 4px clamp(24px, 5vw, 88px); display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 28px); }
 .accin h1 { font: 400 clamp(46px, 5vw, 74px)/.92 var(--f-display); letter-spacing: -.02em; color: var(--moon); }
 .accin .mstat { text-align: left; } .accin .mstat:empty { display: none; }
-.accin button { display: inline-grid; place-items: center; min-height: 46px; margin: 0; padding: 0 16px 1px; border: 0; border-radius: 2px; clip-path: var(--taille); box-shadow: none; white-space: nowrap;
+.accin button { display: inline-grid; place-items: center; min-height: 46px; margin: 0; padding: 0 16px 1px; border: 0; border-radius: 2px; box-shadow: none; white-space: nowrap;
   color: #EDEBFA; font-size: 15px; font-weight: 500; background: var(--bloc); transition: color .12s, transform .12s; }
-.accin button:hover, .accin button:focus-visible { color: var(--encre); background: var(--papier); outline: 0; }
+.accin button:hover, .accin button:focus-visible { color: var(--encre); background: var(--clair); outline: 0; }
 .accin button:focus-visible { box-shadow: inset 0 0 0 3px var(--gold); }
 .accin button:active { transform: translateY(1px); }
 .accin button:disabled { opacity: .55; cursor: default; }
 .accjouer { display: flex; gap: 8px; margin-top: 10px; }
 .accin .go { min-height: 62px; padding: 0 56px 4px; font: 400 32px/1 var(--f-display); color: #2A1C04; background: var(--ocre); }
-.accin .go:hover, .accin .go:focus-visible { color: #2A1C04; background: var(--ocre-vif); } .accin .go:focus-visible { box-shadow: inset 0 0 0 3px var(--encre); }
+.accin .go:hover, .accin .go:focus-visible { color: #2A1C04; background: var(--ocre); filter: brightness(1.1); } .accin .go:focus-visible { box-shadow: inset 0 0 0 3px var(--encre); }
 .accin .ami { min-height: 62px; padding: 0 24px 1px; font-size: 16px; }
-.accin .ami.hot { color: var(--encre); background: var(--papier); }
+.accin .ami.hot { color: var(--encre); background: var(--clair); }
 .accrub { display: grid; gap: 6px; }
 .accrub > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; }
 .accrub b { font: 400 23px/1 var(--f-display); color: var(--moon); white-space: nowrap; }
@@ -123,7 +129,7 @@ body { background-image:
 .accin .dcard h2, .accin .dcard h3 { font-size: 22px; }
 .accin .dcard .acts { margin: 0; gap: 6px; padding-top: 6px; }
 .accin .dcard .acts button { min-height: 46px; padding: 0 16px 1px; border-radius: 2px; }
-.accin .dcard .acts .main { color: var(--encre); font-weight: 600; background: var(--papier); }
+.accin .dcard .acts .main { color: var(--encre); font-weight: 600; background: var(--clair); }
 /* dernière partie : le bouton à droite du résultat, jamais posé sur la neige */
 .accin .dcard.lastc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; }
 .accin .dcard.lastc > :not(.acts) { grid-column: 1; }
@@ -176,15 +182,15 @@ body { background-image:
 
 /* ---------- les mêmes blocs dans la partie : barre du haut, colonne d'actions, questions, bulles et fenêtres */
 .topbar .tbtns button, .endbtn, .ctrlrow button, .prompt button:not(.pk, :has(.card)), .pop button, .mbox .big button, .mbox button.go, .menu:not(.accueil) .mback, .menu:not(.accueil) .mcard button {
-  border: 0 !important; border-radius: 2px !important; clip-path: var(--taille); box-shadow: none !important; text-shadow: none; animation: none !important; color: #EDEBFA !important; background: var(--bloc) !important; font-weight: 500; }
+  border: 0 !important; border-radius: 2px !important; box-shadow: none !important; text-shadow: none; animation: none !important; color: #EDEBFA !important; background: var(--bloc) !important; font-weight: 500; }
 .topbar .tbtns button:hover, .ctrlrow button:not(:disabled):hover, .prompt button:not(.pk, :has(.card)):not(:disabled):hover, .pop button:not(:disabled):hover, .mbox .big button:not(:disabled):hover, .menu:not(.accueil) .mback:hover, .menu:not(.accueil) .mcard button:not(:disabled):hover,
-.topbar .tbtns button:focus-visible, .ctrlrow button:focus-visible, .prompt button:not(.pk, :has(.card)):focus-visible, .pop button:focus-visible, .mbox .big button:focus-visible { background: var(--papier) !important; color: var(--encre) !important; outline: 0; }
+.topbar .tbtns button:focus-visible, .ctrlrow button:focus-visible, .prompt button:not(.pk, :has(.card)):focus-visible, .pop button:focus-visible, .mbox .big button:focus-visible { background: var(--clair) !important; color: var(--encre) !important; outline: 0; }
 .topbar .tbtns button:focus-visible, .ctrlrow button:focus-visible, .prompt button:not(.pk, :has(.card)):focus-visible, .pop button:focus-visible, .mbox .big button:focus-visible, .endbtn:focus-visible { box-shadow: inset 0 0 0 3px var(--gold) !important; }
 /* action principale : ocre, une seule à la fois ; « Passer » : papier */
 .endbtn, .prompt button.go, .mbox .big button.main, .mbox button.go, .menu:not(.accueil) .mcard button.go, .menu:not(.accueil) .mcard button.main { background: var(--ocre) !important; color: #2A1C04 !important; }
 .endbtn { font: 400 23px/1 var(--f-display) !important; }
-.endbtn.pass { background: var(--papier) !important; color: var(--encre) !important; }
-.endbtn:not(:disabled):hover, .prompt button.go:not(:disabled):hover, .mbox .big button.main:not(:disabled):hover { background: var(--ocre-vif) !important; color: #2A1C04 !important; }
+.endbtn.pass { background: var(--clair) !important; color: var(--encre) !important; }
+.endbtn:not(:disabled):hover, .prompt button.go:not(:disabled):hover, .mbox .big button.main:not(:disabled):hover { background: var(--ocre) !important; filter: brightness(1.1); color: #2A1C04 !important; }
 .endbtn:focus-visible { box-shadow: inset 0 0 0 3px var(--encre) !important; outline: 0; }
 .endbtn:disabled { background: rgba(34,82,114,.22) !important; color: var(--moon-3) !important; opacity: 1; }
 .ctrlrow button:disabled, .prompt button:disabled { opacity: .4; }
@@ -197,11 +203,9 @@ body { background-image:
 @media (min-width: 1000px) { .ctrlcol .stackcol { border-radius: 4px !important; } .endbtn { min-height: 62px !important; } }
 @media (max-width: 999px) { .endbtn { font-size: 21px !important; } }
 
-/* autres écrans du menu : le ciel de l'estampe seul (la neige reste hors cadre, le texte est toujours sur la nuit) */
-.menu:not(.accueil) { background: linear-gradient(rgba(14,18,48,.45), rgba(14,18,48,.45)), #081433 url("decors/menu.webp") center top / auto max(130vh, 84vw) no-repeat !important; }
 /* éditeur de deck : mêmes blocs */
-.dkbar button:not(.mclose), .dkact button { border: 0 !important; border-radius: 2px !important; clip-path: var(--taille); box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
-.dkbar button:not(.mclose):not(:disabled):hover, .dkact button:not(:disabled):hover { background: var(--papier) !important; color: var(--encre) !important; }
+.dkbar button:not(.mclose), .dkact button { border: 0 !important; border-radius: 2px !important; box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
+.dkbar button:not(.mclose):not(:disabled):hover, .dkact button:not(:disabled):hover { background: var(--clair) !important; color: var(--encre) !important; }
 .dkact button.main { background: var(--ocre) !important; color: #2A1C04 !important; }
 .deckview button:not(.mclose), .deckview select, .deckview input:not([type="checkbox"]) { border-radius: 3px !important; }
 @media (max-width: 999px) { .stackcol { border: 1px solid var(--trait-2) !important; border-radius: 4px !important; } }
@@ -243,12 +247,12 @@ body { background-image:
 
 /* boutons restés en pilule ou en dégradé : mêmes blocs que le reste */
 .coach .chb button, .mbox .seg button, .mbox .choices:not(.bfch, .bfbig) button, .menu:not(.accueil) .seg button, .vlvl button, .dkto button, .dkvw button, #bJClose, .rpnav button, .rpfold, .rpmine button, #rpQuit, #rpFrom, .rpnote button, .pzacts button, .rpmklist button, .undobar button, .newver button, .dkdraft button, .rchip {
-  border: 0 !important; border-radius: 2px !important; clip-path: var(--taille); box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
+  border: 0 !important; border-radius: 2px !important; box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
 .coach .chb .go { color: #2A1C04 !important; background: var(--ocre) !important; }
 /* choix retenu : papier (l'état survolé et l'état retenu ont la même matière, comme partout) */
-.mbox .seg button[aria-checked="true"], .menu:not(.accueil) .mcard .seg button[aria-checked="true"]:not(:disabled), .vlvl button[aria-checked="true"], .dkto button[aria-pressed="true"], .dkvw button[aria-pressed="true"], .sonpk button[aria-pressed="true"], .mbox .choices:not(.bfch, .bfbig) button[aria-pressed="true"] { color: var(--encre) !important; background: var(--papier) !important; }
+.mbox .seg button[aria-checked="true"], .menu:not(.accueil) .mcard .seg button[aria-checked="true"]:not(:disabled), .vlvl button[aria-checked="true"], .dkto button[aria-pressed="true"], .dkvw button[aria-pressed="true"], .sonpk button[aria-pressed="true"], .mbox .choices:not(.bfch, .bfbig) button[aria-pressed="true"] { color: var(--encre) !important; background: var(--clair) !important; }
 .seg button[aria-checked="true"]::before, .choices button[aria-pressed="true"]::before { content: none; }
-.seg button[aria-checked="true"] small { color: inherit; }
+.seg button small, .hintrow .v { color: #D3D8F2; } .seg button[aria-checked="true"] small { color: inherit; } .hintrow.best .v { color: var(--gold); }
 .coach .chb button:focus-visible, .seg button:focus-visible, .vlvl button:focus-visible, .dkto button:focus-visible, .dkvw button:focus-visible, .rpmine button:focus-visible, #rpQuit:focus-visible, #rpFrom:focus-visible, .rpnote button:focus-visible, .pzacts button:focus-visible, .rpmklist button:focus-visible, .undobar button:focus-visible, .newver button:focus-visible, .dkdraft button:focus-visible, .rchip:focus-visible, .choices button:focus-visible, .rpnav button:focus-visible, .rpfold:focus-visible, #bJClose:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--gold) !important; }
 .bfbig button[aria-pressed="true"], .choices button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
 .mclose { border-radius: 2px !important; }
@@ -258,7 +262,7 @@ body { background-image:
 .rplab { border-left: 0; border-radius: 3px; background: var(--relief); }
 .rpmine { border: 0; border-top: 1px solid var(--trait-2); border-radius: 0; background: none; padding: 8px 0; }
 /* sideboard : une flèche par ligne, donc en encre bleue (l'ocre reste à « Valider ») */
-.mbox .sbr button.go { background: var(--bloc) !important; color: #EDEBFA !important; } .mbox .sbr button.go:not(:disabled):hover { background: var(--papier) !important; color: var(--encre) !important; }
+.mbox .sbr button.go { background: var(--bloc) !important; color: #EDEBFA !important; } .mbox .sbr button.go:not(:disabled):hover { background: var(--clair) !important; color: var(--encre) !important; }
 .log div.pt, .log div.cb { box-shadow: none; }
 .tchip, .step, .step i, .bilv, .log div .lx, .shead .st { border-radius: 2px !important; }
 
@@ -293,7 +297,7 @@ body { background-image:
 @media (max-width: 999px) { .ctrlcol { border-radius: 0 !important; box-shadow: none; } }
 
 /* confort d'usage (reprise, notes, plans, prévision, récapitulatif) : mêmes règles */
-.rpmklist button.on { color: var(--encre) !important; background: var(--papier) !important; }
+.rpmklist button.on { color: var(--encre) !important; background: var(--clair) !important; }
 .pv, .rclist li, .pold { border-left: 0; border-radius: 3px; background: var(--relief); }
 .rpnote .nt { border-left: 0; padding-left: 0; }
 .rpnote textarea { border-radius: 3px; background: var(--night); }
@@ -305,13 +309,13 @@ body { background-image:
 
 /* ---------- Sehuy (sehuy/dessin.py) : toujours dans l'estampe. Menu : calque posé sur menu.webp, même cadrage (.accfond, deux images).
    Partie : son portrait est un bloc imprimé, taillé comme les boutons, calé dans le coin de sa zone */
+img.sehuy:not(.sgo) { -webkit-mask: var(--bord); mask: var(--bord); }
 img.sehuy { display: block; flex: none; object-fit: cover; }
 .zone.pile .who:has(.sehuy) { display: flex; align-items: center; gap: 11px; line-height: 1; }
-.zone.pile .who img.sehuy { clip-path: var(--taille); }
 .snm { min-width: 0; } .snm small { display: block; margin-top: 3px; font: 400 13px/1.1 var(--f-body); color: var(--moon-2); white-space: nowrap; }
-.prompt img.sehuy.fin { margin: 0 auto 6px; clip-path: var(--taille); }
+.prompt img.sehuy.fin { margin: 0 auto 6px; }
 /* choix du niveau : la scène du menu cadrée sur lui, sous l'illustration de sa légende */
-.vpad.cpu #sTete { width: 100%; height: 82px; object-position: 50% 62%; margin: 2px 0; clip-path: var(--taille); }
+.vpad.cpu #sTete { width: 100%; height: 82px; object-position: 50% 62%; margin: 2px 0; }
 .accin .go { position: relative; } .accin .go .sgo { display: none; }
 @media not all and (min-width: 1200px) and (min-aspect-ratio: 3/2) { .accin .go { padding: 0 70px 4px 20px; } .accin .go .sgo { display: block; position: absolute; right: 8px; bottom: -14px; width: 74px; height: 74px; } }
 #recapChip { display: inline-flex; align-items: center; gap: 6px; } #recapChip[hidden] { display: none; }
