@@ -179,11 +179,11 @@ impl PolicyAgent {
             // (2026-10-10) garder les sorts de combat (is_trick) pour les showdowns
             plays.retain(|o| !self.trick_card(g, o));
         }
-        plays.retain(|o| crate::vod::epee_utile(&self.cfg, g, pid, o));
+        plays.retain(|o| crate::vod::coup_utile(&self.cfg, g, pid, o));
         if let Some(p) = plays.first() {
             return Ok(p.clone());
         }
-        if let Some(o) = acts.first() {
+        if let Some(o) = acts.iter().find(|o| crate::vod::coup_utile(&self.cfg, g, pid, o)) {
             return Ok(o.clone());
         }
         Ok(tup(&["end"]))
@@ -221,7 +221,7 @@ impl PolicyAgent {
                 continue; // (aucun choix : vu ci-dessus)
             }
             let o = Value::Tuple(vec!["play".into(), g.o(c).uid.into()]);
-            if keep && self.reaction_card(g, &o) || trick && self.trick_card(g, &o) || !crate::vod::epee_utile(&self.cfg, g, pid, &o) {
+            if keep && self.reaction_card(g, &o) || trick && self.trick_card(g, &o) || !crate::vod::coup_utile(&self.cfg, g, pid, &o) {
                 continue;
             }
             let chs = crate::actions::card_choices(g, pid, c, src, false, false, false)?;

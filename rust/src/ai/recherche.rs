@@ -72,6 +72,8 @@ pub struct SearchAgent {
     pub tvu: (std::collections::BTreeSet<u32>, usize),
     /// cfg `h_surprise` : ce que l'on savait en choisissant la suite (`connu`) ; vrai si j'ai joué depuis une carte ou une capacité en réaction
     pub tadv: (std::collections::BTreeSet<u32>, usize, bool),
+    /// cfg `enclume` : cartes bannies jouables quand la suite a été choisie (`vod::bannies`)
+    pub tban: std::collections::BTreeSet<i64>,
     /// PlanAgent : plan du joueur (None : SearchAgent simple)
     pub plan: Option<Arc<dyn Plan>>,
     /// PlanAgent : plan prêté à l'adversaire dans les simulations
@@ -186,6 +188,7 @@ impl SearchAgent {
             retenus: vec![],
             tvu: Default::default(),
             tadv: Default::default(),
+            tban: Default::default(),
             plan: None,
             opp_plan: None,
             wrng: PyRandom::new(seed * 31 + 7),
@@ -583,6 +586,9 @@ impl SearchAgent {
         self.tplan = Some(((g.turn_no, me), seq[1..].to_vec()));
         self.tvu = vu(g, me);
         self.tadv = connu(g, me);
+        if self.cfg.num("enclume", 0.0) > 0.0 {
+            self.tban = crate::vod::bannies(g, me);
+        }
         Ok((seq[0].clone(), v, scored))
     }
 
@@ -701,7 +707,7 @@ impl SearchAgent {
             let mut dd = settle(&mut c)?;
             if let Some(d) = dd.as_mut() {
                 let mut o = c.options_main(me)?;
-                o.retain(|a| crate::vod::epee_utile(&self.cfg, &c, me, a));
+                o.retain(|a| crate::vod::coup_utile(&self.cfg, &c, me, a));
                 d.options = Some(o);
             }
             Ok((c, dd))
@@ -727,6 +733,7 @@ impl SearchAgent {
                     if pioche != 0.0 && crate::vod::fait_piocher(&nd.states[0], &a) {
                         pri += pioche - 0.1 * lvl as f64; // piocher d'abord : la suite est recalculée avec la carte (`h_replan`)
                     }
+                    pri += crate::vod::enclume_dabord(&self.cfg, &nd.states[0], me, &a, lvl);
                     let mut vals = Vec::with_capacity(nd.states.len());
                     for (i, st) in nd.states.iter().enumerate() {
                         if let Some(&n) = nd.ctr.get(i) {
@@ -1064,7 +1071,7 @@ impl SearchAgent {
         }
         let mut opts = all.clone();
         let me = d.player;
-        opts.retain(|a| crate::vod::epee_utile(&self.cfg, g, me, a)); // « end » ou « pass » reste toujours
+        opts.retain(|a| crate::vod::coup_utile(&self.cfg, g, me, a)); // « end » ou « pass » reste toujours
         if opts.len() == 1 {
             return Ok(opts[0].clone());
         }
@@ -1100,6 +1107,10 @@ impl SearchAgent {
                 if self.tadv.2 || jouees > self.tadv.1 || !main.is_subset(&self.tadv.0) {
                     self.tplan = None;
                 }
+            }
+            // cfg `enclume` (2026-12-25, éteint) : une carte vient d'être bannie et n'est jouable que ce tour ; la suite prévue ne la connaît pas
+            if self.cfg.num("enclume", 0.0) > 0.0 && self.tplan.is_some() && !crate::vod::bannies(g, me).is_subset(&self.tban) {
+                self.tplan = None;
             }
             // on suit la suite choisie tant que son prochain coup est légal
             if let Some(tp) = self.tplan.as_mut() {

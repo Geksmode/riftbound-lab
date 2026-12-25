@@ -42,7 +42,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Attaques et placement des humains](pages/attaques-humaines.md) : 69 replays, renforts, libre ou attaque, unités laissées à la base, cible la plus faible, comparés au niveau 8 (`attaques.js`)
 - [Jeu humain dans les VOD](pages/vod-humains.md) : fiches tirées de VOD de tournois sur simulateur (1 072 fiches, 48 parties), 6 règles codées dans `vod.rs` (interrupteurs `vod_*`), comptage et tests
 - [Plan : IA d'entraînement pour le tournoi](pages/plan-tournoi.md) : Akali à Châteauroux, IA seul adversaire ; décisions, étapes, mini-Maia, calendrier
-- [Nuit du 24 décembre](pages/nuit-2026-12-24.md) : Akali lovestorm contre la méta : Ruined Monastery démontré au niveau 8, plan de sideboard contre Rengar et Kai'Sa, pièges de mesure
+- [Nuit du 24 décembre](pages/nuit-2026-12-24.md) : Akali lovestorm contre la méta : Ruined Monastery démontré au niveau 8, plan de sideboard contre Rengar et Kai'Sa, pièges de mesure ; le 25 : Long Sword, combos (En Garde + Irelia), deck gear
 - [Nuit du 23 décembre](pages/nuit-2026-12-23.md) : valeur d'une position apprise sur les parties d'un joueur glouton, réplique cherchée, corrections de l'équipe, mesures et décisions ; [comment la réapprendre](../memoire/ia-valeur.md)
 - [Swarm du 22 décembre](pages/swarm-ia-2026-12-22.md) : bugs `h_menace` et jetons, réglages mulligan, réactions, évaluation (éteints), tests de force
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8

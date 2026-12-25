@@ -411,7 +411,10 @@ fn minus_targets(g: &mut Game, pid: usize, hb: Option<Loc>, at_bf: bool) -> Res<
 /// bannissement (actions.playable_cards).
 fn banish_playable(g: &mut Game, pid: usize) -> Res<Option<O>> {
     if g.p[pid].deck.is_empty() {
-        return Ok(None); // pas une pioche : pas de burn out (431)
+        g.burn_out(pid)?; // « put one or more cards from their Main Deck in any other zone » (431.1.b)
+        if g.winner.is_some() || g.p[pid].deck.is_empty() {
+            return Ok(None);
+        }
     }
     let c = g.p[pid].deck[0];
     g.to_zone(c, "banish", false, Some(pid))?;

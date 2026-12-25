@@ -28,6 +28,10 @@
 //! - `epee_garde` : garder l'équipement en main pour un showdown où l'on a une unité, ou pour répondre à une carte adverse qui
 //!                  vise une de ses unités (`epee_utile`), au lieu de l'abattre en phase principale ;
 //! - `epee_cible` : en réponse à des dégâts, l'attacher à l'unité qu'il sauve (`cible_epee`).
+//! Runeblade Anvil (2026-12-25, demande de l'utilisateur ; 8 cartes bannies jouées sur 59 dans 64 parties du niveau 8 allégé) :
+//! - `enclume` = x : ne déclencher l'Anvil que si une part x du deck au moins reste payable après (`enclume_utile`),
+//!                   la déclencher d'abord (`enclume_dabord`), chercher à
+//!                   nouveau dès qu'une carte bannie devient jouable (`bannies`, recherche.rs) au lieu de suivre la suite prévue.
 //! Les règles ne lisent que ce que voit le joueur (runes prêtes et taille de la main adverses, plateau, main révélée).
 
 use crate::ai::Cfg;
@@ -383,6 +387,100 @@ pub fn epee_utile(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> bool {
         return true;
     }
     !played(g, a).is_some_and(|c| est_epee(g, c)) || moment_epee(g, me)
+}
+
+/// `epee_garde` et `enclume` : ce coup n'est pas écarté.
+pub fn coup_utile(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> bool {
+    epee_utile(cfg, g, me, a) && enclume_utile(cfg, g, me, a)
+}
+
+const ENCLUME: &str = "Runeblade Anvil";
+const INTENDANT: &str = "Legion Quartermaster";
+
+/// Uids des cartes que `me` peut jouer depuis le bannissement (Runeblade Anvil ; Akali, Brash).
+pub fn bannies(g: &Game, me: usize) -> std::collections::BTreeSet<i64> {
+    let e = g.effects.iter().filter(|e| e.d.g("kind").opt_str() == Some("play_banished") && e.d.g("pid") == Value::from(me));
+    e.map(|e| e.d.g("uid").int()).collect()
+}
+
+/// Ce coup de `me` déclenche l'Anvil : la poser, la tuer, ou jouer Legion Quartermaster en la reprenant. Rend (énergie payée, vient
+/// du bannissement).
+fn declenche(g: &Game, me: usize, a: &Value) -> Option<(i64, bool)> {
+    let k = kind(a);
+    let &Value::Int(uid) = a.list().get(1)? else { return None }; // la légende est (« legend », joueur)
+    let meme = |c: &O| Value::from(g.o(*c).uid) == Value::Int(uid);
+    if k == "act" {
+        // (`Game::obj` ne voit que le plateau) ; la rune Fury se recycle même épuisée (164.2)
+        return g.obj(uid as u32).filter(|&c| g.cname(c) == ENCLUME).map(|_| (2, false));
+    }
+    if k != "play" {
+        return None;
+    }
+    let ban = g.p[me].banish.iter().copied().find(|c| meme(c));
+    let c = ban.or_else(|| g.p[me].hand.iter().copied().find(|c| meme(c)))?;
+    let e = g.spec(c).e as i64;
+    if g.cname(c) == ENCLUME {
+        // Ornn's Forge : le premier gear du tour coûte 1 de moins
+        let forge = g.hist.gear_played[me] == 0 && g.bfs.iter().any(|b| b.name == "Ornn's Forge" && b.ctrl == Some(me));
+        return Some(((e - forge as i64).max(0), ban.is_some()));
+    }
+    let Some(Value::Map(m)) = a.list().get(3) else { return None };
+    let rend = m.get("ret_gear").and_then(|u| if let Value::Int(u) = u { g.obj(*u as u32) } else { None });
+    (g.cname(c) == INTENDANT && rend.is_some_and(|x| g.cname(x) == ENCLUME)).then_some((e, ban.is_some()))
+}
+
+/// Part du reste du deck (composition connue du joueur, ordre inconnu) jouable ce tour après avoir payé `cout`.
+fn part_jouable(g: &Game, me: usize, cout: i64) -> f64 {
+    let (reste, runes) = (g.p[me].pool_e as i64 + ready(g, me) - cout, g.p[me].runes.len() as i64);
+    let deck = &g.p[me].deck;
+    let jouables = deck.iter().filter(|&&d| {
+        let sp = g.spec(d);
+        let t = sp.text.to_lowercase();
+        let e = sp.e as i64 - if t.contains("[legion]") && t.contains("i cost 2 energy less") { 2 } else { 0 }; // une carte vient d'être jouée
+        e <= reste && sp.p as i64 <= runes && !(sp.type_ == "Spell" && t.contains("counter")) // un contre attend le sort adverse
+    });
+    jouables.count() as f64 / deck.len().max(1) as f64
+}
+
+/// `enclume` = x : la carte bannie n'est jouable que jusqu'à la fin du tour, donc poser ou tuer l'Anvil attend qu'une part x au
+/// moins du reste du deck soit payable avec ce qui reste. Exceptions : la poser pour que Legion Quartermaster, en main, ait un gear
+/// à reprendre ; l'Anvil elle-même bannie, perdue si elle attend. Quartermaster n'est pas retenu (son corps vaut son prix), mais
+/// `enclume_dabord` le fait jouer tant qu'il reste de quoi payer la suite.
+pub fn enclume_utile(cfg: &Cfg, g: &Game, me: usize, a: &Value) -> bool {
+    let k = kind(a);
+    if k != "play" && k != "act" {
+        return true;
+    }
+    let x = cfg.num("enclume", 0.0);
+    if x <= 0.0 {
+        return true;
+    }
+    // le déclenchement de l'Anvil attend sur la chaîne, sans carte adverse : ne rien dépenser avant d'avoir vu la carte bannie
+    if g.chain.iter().any(|&i| g.it(i).name.starts_with(ENCLUME)) && g.chain.iter().all(|&i| g.it(i).ctrl == me) {
+        return false; // « pass » reste
+    }
+    let Some((cout, bannie)) = declenche(g, me, a) else { return true };
+    if g.p[me].deck.is_empty() {
+        return false; // Burn Out : un point à l'adversaire (431.1.b)
+    }
+    let pose = k == "play" && cout < 3;
+    if k == "play" && (bannie || !pose) || pose && g.gear(Some(me)).is_empty() && g.p[me].hand.iter().any(|&h| g.cname(h) == INTENDANT) {
+        return true;
+    }
+    part_jouable(g, me, cout) >= x
+}
+
+/// `enclume` : bonus d'une suite qui déclenche l'Anvil tôt dans le tour, quand la carte bannie a de bonnes chances d'être payable
+/// (même idée que `h_replan`, qui pioche d'abord). 0 sans le réglage.
+pub fn enclume_dabord(cfg: &Cfg, g: &Game, me: usize, a: &Value, rang: usize) -> f64 {
+    let x = cfg.num("enclume", 0.0);
+    if x <= 0.0 {
+        return 0.0;
+    }
+    match declenche(g, me, a) {
+        Some((cout, _)) if part_jouable(g, me, cout) >= x => (BONUS - 0.3 * rang as f64).max(0.0),
+        _ => 0.0,
+    }
 }
 
 /// Dégâts « Deal N » du texte d'une carte (0 : pas de nombre fixe).

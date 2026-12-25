@@ -82,7 +82,7 @@ impl Agent for Glouton {
             return self.pol.decide_pol(&mut c, d); // (compteurs d'objets rendus par la politique)
         }
         let mut opts = d.options.clone().expect("coups");
-        opts.retain(|a| crate::vod::epee_utile(&self.pol.cfg, g, d.player, a));
+        opts.retain(|a| crate::vod::coup_utile(&self.pol.cfg, g, d.player, a));
         let opts = &opts;
         if self.hasard > 0.0 && self.rng.random() < self.hasard {
             return Ok(self.rng.choice(opts).clone());

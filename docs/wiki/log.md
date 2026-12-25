@@ -602,3 +602,9 @@ Nuit demandée par l'utilisateur. Démontré au niveau 8 : Ruined Monastery au l
 
 ## [2026-12-24] decision | Réglages d'IA pour Akali et format des parties enregistrées
 Accord de l'utilisateur pour committer le travail du Mac et le nouveau format des parties enregistrées. `h_sortie`, `h_surprise`, `epee_garde`, `epee_cible` éteints, force non démontrée. Voir `pages/nuit-2026-12-24.md`. (Claude)
+
+## [2026-12-25] resultat | Long Sword et combos d'Akali
+Long Sword : aucun effet démontré, correction de l'IA comprise. Combos : En Garde + Irelia, Fervent +7,5 ± 1,8 au niveau 8 allégé, pas encore confirmé. Biais du premier tri (Akali commençait toujours) noté. Piste gear arrêtée par l'utilisateur. Voir `pages/nuit-2026-12-24.md`. (Claude)
+
+## [2026-12-25] decision | Runeblade Anvil : réglage d'IA `enclume` et deck vide
+Réglage demandé par l'utilisateur, éteint, force non démontrée, relu par `retex`. Burn Out quand l'Anvil ou Akali, Brash bannit d'un deck vide (431.1.b), trouvé par `cartes`. Tests `rust/tests/enclume.rs`. (Claude)
