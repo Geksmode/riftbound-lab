@@ -155,7 +155,7 @@ body::after, .menu:not(.accueil)::after { left: auto; bottom: auto; right: 0; to
   .accin .accrub button { padding-inline: 2px; font-size: 13.5px; }
   .accin .dcard .acts button { padding-inline: 12px; font-size: 14px; }
   .accin .dcard.lastc { grid-template-columns: auto auto; justify-content: start; column-gap: 24px; }
-  .accin .foot { justify-content: flex-end; } .accin .foot button { min-height: 44px; margin-bottom: 4px; padding: 0 10px; }
+  .accin .foot { justify-content: flex-end; } .accin .foot button { min-height: 44px; margin-bottom: 4px; padding: 0 10px; background: rgba(226,226,218,.82); }   /* clair : une colline sombre passe derrière */
 }
 /* téléphone étroit ou affichage agrandi (320 à 359 px) : tout tient en largeur */
 @media (max-width: 359px) {
