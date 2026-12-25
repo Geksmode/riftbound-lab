@@ -1,0 +1,40 @@
+# legend: Akali, Rogue Assassin
+# player: proposition du labo (à partir de la liste équipement de l'utilisateur)
+# event: aucune : jamais jouée en tournoi
+# date: 2026-12-25
+# note: main deck mesuré (docs/vault/Akali équipement améliorée.md) ; sideboard tiré des 28 listes Akali d'après ban, PAS simulé
+[legend]
+1 Akali, Rogue Assassin
+[champion]
+1 Akali, Deadly Weapon
+[main]
+1 Akali, Deadly Weapon
+2 Blitzcrank, Impassive
+3 Defy
+3 Discipline
+3 En Garde
+3 Falling Star
+3 Ferrous Forerunner
+3 Irelia, Fervent
+3 Kai'Sa, Survivor
+3 Lonely Poro
+3 Long Sword
+3 Scuttle Crab
+3 Shuriken Flip
+3 Vilemaw
+[runes]
+7 Fury Rune
+5 Calm Rune
+[battlefields]
+1 Targon's Peak
+1 Void Gate
+1 Ruined Monastery
+[sideboard]
+2 Decree of Focus
+2 Hush
+1 Akali, Silent
+1 Tomb-Raider Barbara
+1 Not So Fast
+1 Against the Odds
+1 Brittle Steel
+1 Decree of Rage

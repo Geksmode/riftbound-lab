@@ -19,6 +19,7 @@ Tout ce que le projet Riftbound LAB a appris jusqu'au 2026-10-02. Les chiffres d
 - [[Méta après ban (décembre 2026)]] : 1 177 listes des Showdowns de Budapest et Manille, parts, listes types, plans des 16 decks méta, Châteauroux
 - [[Méta Vendetta (septembre 2026)]] : qui gagne, tier list, tendances
 - [[Akali, Rogue Assassin]] : ma légende, cœur des listes, cartes clés
+- [[Akali équipement améliorée]] : liste équipement refaite et mesurée le 2026-12-25 (contre lovestorm : on ne sait pas)
 - [[Akali Heron (Gorica)]] : **ma liste**, et son plan de side contre LeBlanc
 - [[LeBlanc, Deceiver]] : comment elle gagne, sa liste type
 - [[Akali vs LeBlanc]] : le matchup, ce qui est mesuré et ce qui ne l'est pas

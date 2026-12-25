@@ -596,3 +596,6 @@ Signalé sur la table (Bedeviling Stranger) ; corrigé aussi pour Elnuk Herd, He
 
 ## [2026-12-23] decision | Audit de l'outil, lot 1 : failles, cartes, coach, Bilan
 Demandé par l'utilisateur après un audit à 5 agents. Tests `rust/tests/ici.rs`, `cibles_texte.rs`, `coach.rs` et cas piégés dans `verif_donnees.mjs` ; 1 partie de référence refigée (9011, Vi, Peacekeeper). Conseil plus lent : moyenne provisoire affichée (`verif_entrain.mjs`). `scripts/verifier.sh` et `build.sh` tournent sous macOS (bash 3.2, sans `timeout` ni `stat -c`). Détail : `pages/etat.md`. (Claude)
+
+## [2026-12-25] ingest | Liste Akali équipement améliorée, outil `exp_decks`
+Demandé par l'utilisateur. 18 cartes changées ; bat la liste de départ avec trois IA, pas de différence démontrée avec lovestorm. `exp_decks` compare des listes entre elles. Détail : `docs/vault/Akali équipement améliorée.md`. (Claude)
