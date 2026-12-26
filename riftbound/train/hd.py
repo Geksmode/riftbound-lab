@@ -7,7 +7,7 @@
 Les vignettes du plateau (atlas/, 200 px) ne suffisent pas à ces tailles (signalé par l'utilisateur, 2026-12-25 : « ils sont flou »).
 Source : images officielles de riftbound/cards/cards_all_printings.json (744 x 1039). 520 px de large, 744 pour les légendes (vues en
 plein écran). Même règle de nom que `decor()` dans src.html. Sans les battlefields : leur illustration est dans decors/."""
-import csv, io, json, re, sys, unicodedata, urllib.request
+import csv, io, json, os, re, sys, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,22 +25,35 @@ def voulues():
         f = nom_fichier(c["name"])
         if f in r: raise SystemExit(f"deux cartes pour le même fichier : {c['name']} et {r[f][0]}")
         r[f] = (c["name"], adr.get(c["id"]), 744 if c["type"] == "Legend" else 520)
+    # jetons nommés par les textes, sans ligne dans cards_unique.csv (source : cards/jetons.json, voir arts.py)
+    for n, (_, u) in json.loads((CARTES / "jetons.json").read_text(encoding="utf-8")).items(): r[nom_fichier(n)] = (n, u, 520)
     return r
+
+
+def ouvre(u):
+    """Image officielle, réessayée trois fois. RB_IMAGES=<dossier> : fichiers déjà téléchargés à la main, lus par leur nom d'abord (le wiki
+    des jetons refuse par moments les téléchargements répétés)."""
+    from PIL import Image
+    local = Path(os.environ.get("RB_IMAGES") or "/inexistant") / u.rsplit("/", 1)[1]
+    if local.exists(): return Image.open(local).convert("RGB")
+    for essai in range(3):
+        try:
+            q = urllib.request.Request(u + ("?w=744&fm=webp&q=95" if "rgpub.io" in u else ""), headers={"User-Agent": "Mozilla/5.0"})
+            return Image.open(io.BytesIO(urllib.request.urlopen(q, timeout=60).read())).convert("RGB")
+        except Exception as e: err = e
+    raise err
 
 
 def une(x):
     from PIL import Image
     f, (nom, u, w) = x
-    for essai in range(3):
-        try:
-            q = urllib.request.Request(u + "?w=744&fm=webp&q=95", headers={"User-Agent": "Mozilla/5.0"})
-            im = Image.open(io.BytesIO(urllib.request.urlopen(q, timeout=60).read())).convert("RGB")
-            if im.width > im.height: im = im.rotate(90, expand=True)
-            h = round(w * 1039 / 744)
-            if im.size != (w, h): im = im.resize((w, h), Image.LANCZOS)
-            im.save(HD / (f + ".avif"), quality=62 if w == 744 else 55, speed=4); return None
-        except Exception as e: err = e
-    return f"{nom} : {err}"
+    try:
+        im = ouvre(u)
+        if im.width > im.height: im = im.rotate(90, expand=True)
+        h = round(w * 1039 / 744)
+        if im.size != (w, h): im = im.resize((w, h), Image.LANCZOS)
+        im.save(HD / (f + ".avif"), quality=62 if w == 744 else 55, speed=4)
+    except Exception as e: return f"{nom} : {e}"
 
 
 if __name__ == "__main__":

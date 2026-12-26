@@ -1,0 +1,73 @@
+import { existsSync, readFileSync } from "node:fs";
+// Robot des arts alternatifs et des jetons (demande de l'utilisateur, 2026-12-26) : chaque jeton du moteur a son image sur le plateau ;
+// page Cartes, fiche et éditeur de deck : on choisit l'art d'une carte, il se voit partout (catalogue, deck, partie), survit au
+// rechargement et se retire ; un choix inconnu est ignoré ; un battlefield change aussi le décor de sa zone.
+// Joué deux fois : ordinateur 1400×900 (souris) et téléphone 393×851 (toucher simulé).
+// Usage : (cd build && python3 -m http.server 8771 &) ; node verif_arts.mjs <dossier des captures> [port]
+const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
+const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771", AK = "Akali, Rogue Assassin", KDA = "kda-004-sig-005", OVN = "ven-189";
+const JETONS = ["Recruit", "Mech", "Sand Soldier", "Tentacle", "Shadow Clone", "Sprite", "Bird", "Reflection"], OBJETS = ["Gold", "Bomb"];
+const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
+let fails = 0;
+async function run(mob) {
+  const T = mob ? "téléphone" : "ordinateur", errs = [], ok = (n, v) => { if (!v) fails++; console.log(`${v ? "OK   " : "ÉCHEC"} ${T} : ${n}`); };
+  const pg = await (await b.newContext({ ...(mob ? { viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true } : { viewport: { width: 1400, height: 900 } }), deviceScaleFactor: 1, serviceWorkers: "block" })).newPage();
+  pg.on("pageerror", e => errs.push(String(e))); pg.on("response", r => { if (r.status() >= 400 && /\/(alt|atlas|hd|decors)\//.test(r.url())) errs.push(r.status() + " " + r.url()); });
+  const ev = s => pg.evaluate(s), clic = s => mob ? pg.tap(s) : pg.click(s);
+  const wait = async (s, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(60); } throw new Error("attente : " + s); };
+  const pret = () => wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()");
+  const shot = n => pg.screenshot({ path: `${OUT}/arts-${n}-${mob ? "tel" : "ordi"}.png` });
+  const fond = q => ev(`(() => { const e = document.querySelector(${JSON.stringify(q)}); return e ? getComputedStyle(e).backgroundImage : ""; })()`);
+  await pg.addInitScript(() => { if (!localStorage.getItem("rbt-arts")) localStorage.setItem("rbt-arts", JSON.stringify({ "Falling Star": "nimporte/quoi", "Calm Rune": 3 })); });
+  await pg.goto(`http://localhost:${PORT}/train.html`); await pret();
+  ok("un choix enregistré inconnu est ignoré", await ev(`!altDe("Falling Star") && !altDe("Calm Rune") && art("Falling Star").includes("img/")`));
+  const inc = await ev("Object.keys(ALT).filter(n => !IMG[n] && !ATL[n])"); ok(`toute carte à variantes est connue de la table (${await ev("Object.keys(ALT).length")}) ${inc.join(", ")}`, !inc.length);
+  // page Cartes
+  await ev("showMenu('cards')"); await wait("!!document.getElementById('cQ')"); await pg.fill("#cQ", AK);
+  await wait(`document.querySelectorAll('[data-cc]').length === 1`); if (mob) await clic("[data-cc]");
+  await wait("document.querySelectorAll('[data-artn]').length === 5"); ok("la fiche d'Akali propose l'art d'origine et 4 autres", true);
+  await clic(`[data-artv="${KDA}"]`); await pg.waitForTimeout(400);
+  ok("art K/DA choisi : catalogue et grande image changés", (await fond("[data-cc] span")).includes(KDA) && (await fond(mob ? ".csimg .zspr" : ".cbig")).includes(KDA) && await ev(`document.querySelector('[data-artv="${KDA}"]').getAttribute('aria-pressed') === 'true'`));
+  if (mob) ok("le choix est juste sous l'image, avant le texte", await ev("document.querySelector('.csheet .arts').getBoundingClientRect().top < document.querySelector('.csheet h3').getBoundingClientRect().top"));
+  ok("aucun débordement horizontal de la page", await ev("document.documentElement.scrollWidth <= innerWidth + 1"));
+  await ev("Promise.all([...document.querySelectorAll('.artl .ai')].map(e => { const i = new Image(); i.src = /url\\(\"(.*?)\"/.exec(getComputedStyle(e).backgroundImage)[1]; return i.decode(); })).then(() => 1)"); await pg.waitForTimeout(200); await shot("fiche");
+  // battlefield : la vignette de la page Cartes et le décor suivent
+  if (mob) await ev("closeModal()"); await pg.fill("#cQ", "Packed Amphitheater"); await wait(`document.querySelector('[data-cc]').dataset.cc === "Packed Amphitheater"`); if (mob) await clic("[data-cc]");
+  await wait(`document.querySelectorAll('[data-artn="Packed Amphitheater"]').length === 4`); await clic('[data-artv="rad-184"]'); await pg.waitForTimeout(400);
+  ok("battlefield : illustration de la zone changée", (await fond("[data-cc] span")).includes("alt/rad-184-d.webp") && await ev(`decor("Packed Amphitheater") === "alt/rad-184-d.webp"`)); await shot("battlefield");
+  // éditeur de deck : menu d'une image → fiche → overnumbered
+  if (mob) await ev("closeModal()"); await clic("#rail [data-rail=mydecks]"); await clic("#menu [data-m=deck]"); await wait("!!document.getElementById('dkSave')"); await pg.selectOption("#dkLoad", "akali-g2"); await wait("!!document.getElementById('dkSideH')");
+  if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await clic("#dkSheet");
+  await clic("#dkVImg"); await wait("!!document.querySelector('.dkv[data-vz=leg]')");
+  ok("éditeur : la légende a l'art choisi", (await fond(".dkv[data-vz=leg] .dkimg")).includes(KDA));
+  await clic(".dkv[data-vz=leg]"); await wait("!!document.querySelector('#dkPop [data-part]')"); await clic("#dkPop [data-part]"); await wait(`!!document.querySelector('.csheet [data-artv="${OVN}"]')`);
+  await clic(`.csheet [data-artv="${OVN}"]`); await pg.waitForTimeout(400); ok("éditeur : « Changer l'illustration » pose l'overnumbered", (await fond(".dkv[data-vz=leg] .dkimg")).includes(OVN + ".avif")); await shot("editeur"); await ev("closeModal()");
+  // rechargement, puis vraie partie : la légende du plateau
+  await pg.reload(); await pret(); ok("choix gardé après rechargement", await ev(`altDe(${JSON.stringify(AK)}) === "alt/${OVN}.avif" && altDe("Packed Amphitheater") === "alt/rad-184.avif"`));
+  await ev(`artChoisir("Calm Rune", "rad-r02a"); artChoisir("Recruit", "ogn-272"); store.set("rbt-mine", "akali-g2"); 0`);
+  await ev("showMenu('main')"); await clic("[data-m=new]"); await wait("!!document.getElementById('bStart')"); await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await clic("#bStart");
+  for (let i = 0; i < 200; i++) {
+    await wait("!!(V && !working)");
+    if (await ev("!!document.getElementById('bKeep')")) { await pg.waitForTimeout(300); await ev("document.getElementById('bKeep').click()"); await pg.waitForTimeout(100); continue; }
+    if (await ev("!!V.ask")) { await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()"); continue; }
+    if (await ev("!!(V.dec && V.dec.kind === 'main')")) break;
+    await ev("(async()=>{ await pump(J(T.act(0))) })()");
+  }
+  ok("en partie : la légende a l'overnumbered", (await fond(`#board [data-card="${AK}"]`)).includes(OVN + ".avif"));
+  ok("en partie : la rune Calm a l'art choisi", (await fond('#board .rune[data-card="Calm Rune"]')).includes("rad-r02a"));
+  const pose = async l => { await ev(`pyExec(${JSON.stringify(JSON.stringify([...l.map((n, i) => ({ as: "J" + i, op: ["token", "me", n, "base", true] })), ["d_none"]]))})`); await ev("(async()=>{ await pump(J(T.step())) })()"); await wait("!!(V && !working)"); await pg.waitForTimeout(600); };
+  await pose([...JETONS, ...OBJETS]);
+  const sans = await ev(`${JSON.stringify([...JETONS, ...OBJETS])}.filter(n => { const e = document.querySelector('#board .half.p0 [data-card="' + n + '"]'); return !e || e.classList.contains("noimg") || getComputedStyle(e).backgroundImage === "none"; })`);
+  ok(`les ${JETONS.length + OBJETS.length} jetons du moteur ont leur image sur le plateau ${sans.join(", ")}`, !sans.length);
+  ok("un jeton prend aussi l'art choisi (Recruit)", (await fond('#board [data-card="Recruit"]')).includes("ogn-272")); await pg.waitForTimeout(1200); await shot("jetons");
+  if (!mob) { await pg.click(`#board .half.p0 [data-card="${AK}"]`, { button: "right" }); await wait("!!document.querySelector('.csheet [data-artv=\"\"]')"); await pg.click('.csheet [data-artv=""]'); await pg.waitForTimeout(400);
+    ok("clic droit en partie : retour à l'art d'origine, plateau à jour", (await fond(`#board .half.p0 [data-card="${AK}"]`)).includes("img/") && await ev(`!(${JSON.stringify(AK)} in JSON.parse(store.get("rbt-arts")))`)); }
+  ok(`aucune erreur (${errs.slice(0, 3).join(" ; ")})`, !errs.length); await pg.context().close();
+}
+// chaque jeton du moteur (rust/src/spec.rs) a une image dans atlas/index.json
+const spec = readFileSync(new URL("../../rust/src/spec.rs", import.meta.url), "utf8"), noms = [...spec.slice(spec.indexOf("// jetons (règle 187)")).matchAll(/(?:insert\(\s*"|^\s*\(?")([A-Z][A-Za-z ]+)"(?:\.into\(\)|,\s*\d|,$)/gm)].map(m => m[1]).filter(n => n !== "Gear" && n !== "Unit");
+const atl = JSON.parse(readFileSync(new URL("./atlas/index.json", import.meta.url), "utf8")), nus = [...new Set(noms)].filter(n => !atl[n]);
+if (nus.length || new Set(noms).size < 8) fails++; console.log(`${nus.length || new Set(noms).size < 8 ? "ÉCHEC" : "OK   "} jetons déclarés par le moteur : ${[...new Set(noms)].join(", ")} ; sans image : ${nus.join(", ") || "aucun"}`);
+await Promise.all([false, true].map(m => run(m).catch(e => { fails++; console.log(`ÉCHEC exception (${m ? "téléphone" : "ordinateur"}) : ${e && e.message}`); })));
+await b.close(); console.log(fails ? `${fails} échec(s)` : "tout est vert"); process.exitCode = fails ? 1 : 0;

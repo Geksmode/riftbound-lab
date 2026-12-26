@@ -121,9 +121,11 @@ function cardsSide() {
   S.innerHTML = `<div class="cbig${bf ? " large" : ""}" style="${bf ? `background-image:url('${decor(c.n)}')` : artHD(c.n)}" role="img" aria-label="${esc(c.n)}"></div>
     <div class="ctxt"><h2>${esc(c.n)}</h2><div class="cty">${(c.d || []).filter(d => DOMC[d]).map(d => `<i style="--c:var(--p-${DOMC[d]})"></i>`).join("")}<span>${esc([c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : ""))}</span> <span>${esc(SETN[c.set] || c.set)}</span></div>${cost}
       ${c.ban ? `<div class="cban">Bannie en Standard.</div>` : ""}${c.m ? "" : `<div class="cban">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>`}
-      <div class="crule">${cardText(c.tx)}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>
+      <div class="crule">${cardText(c.tx)}</div>${artsHTML(c.n)}${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>
     <div class="cnav"><button data-cnav="-1" aria-label="Carte précédente"${i > 0 ? "" : " disabled"}>←</button><span>${i + 1} sur ${CF.res.length}</span><button data-cnav="1" aria-label="Carte suivante"${i < CF.res.length - 1 ? "" : " disabled"}>→</button></div>`;
 }
+// art changé (artChoisir) : la case de la feuille et le panneau de droite, sans perdre la place dans la liste
+function cardsArt(n) { const el = $("cGrid") && cardEl(n), c = CAT.by[n]; if (el && c) { const s = document.createElement("div"); s.innerHTML = cardCell(c); el.replaceWith(s.firstChild); } const S = $("cSide"), t = S && S.querySelector(".ctxt"), y = t ? t.scrollTop : 0; cardsSide(); const u = S && S.querySelector(".ctxt"); if (u) u.scrollTop = y; }
 const cardsIdx = () => CF.res.findIndex(c => c.n === CF.sel);
 $("menu").addEventListener("click", e => {
   if (MENUV !== "cards") return;

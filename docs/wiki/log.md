@@ -626,3 +626,6 @@ Le contrôle comptait les images affichées pendant le vol et échouait quand la
 
 ## [2026-12-26] decision | Table inclinée à 6° sur ordinateur
 Choix de l'utilisateur ; réglage pour revenir à plat ([client](pages/client.md)). Robots `verif_scenes` (trois touchers) et `verif_effets` (survie) : une mesure arrivée trop tard sur une machine chargée est refaite, au lieu d'échouer et de bloquer la mise en ligne.
+
+## [2026-12-26] ingest | Arts alternatifs et images des jetons
+Demande de l'utilisateur. 386 variantes au choix, carte par carte ; les six jetons sans image en ont une. Page seulement, moteur inchangé, robot `verif_arts.mjs`. Environnement cloud ouvert à `wiki.leagueoflegends.com`, `api.rifthunt.com`, `rifthunt.com` et `tcgplayer-cdn.tcgplayer.com` ([arts](pages/arts.md)). (Claude)

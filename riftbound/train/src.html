@@ -464,8 +464,17 @@ body.dkopen { overflow: hidden; }
 .csheet { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .csheet img { width: 100%; border-radius: 10px; display: block; }
 .csheet h3 { margin: 0 0 4px; } .csheet .zt { white-space: pre-wrap; margin-top: 8px; line-height: 1.45; }
+/* choix de l'illustration : une rangée qui défile, l'art choisi cerclé d'or */
+.arts { grid-column: 1 / -1; min-width: 0; } .arth { font-size: 13px; color: var(--moon-2, #b9c0da); margin-bottom: 6px; }
+.artl { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.artl button { flex: none; width: 84px; min-height: 0; height: auto; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; gap: 5px; text-align: center; box-shadow: none; }
+.artl .ai { display: block; aspect-ratio: 744 / 1039; border-radius: 6px; background-color: #151a26; background-size: cover; background-position: center; }
+.arts.lieu .artl button { width: 132px; } .arts.lieu .artl .ai { aspect-ratio: 1039 / 744; }
+.artl .al { font-size: 12px; line-height: 1.2; white-space: normal; }
+.artl button[aria-pressed="true"] .ai { box-shadow: 0 0 0 3px var(--gold, #d6b25e); } .artl button[aria-pressed="true"] .al { font-weight: 700; }
+.artl button:focus-visible { outline: 2px solid var(--moon, #cfd8ff); outline-offset: 2px; border-radius: 6px; }
 .csheet .zkw { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-@media (max-width: 560px) { .csheet { grid-template-columns: 1fr; } .csheet .csimg { max-width: 220px; margin: 0 auto; width: 100%; } }
+@media (max-width: 560px) { .csheet { grid-template-columns: 1fr; } .csheet .csimg { max-width: 220px; margin: 0 auto; width: 100%; } .csheet > .arts { order: 1; } .csheet > :not(.csimg, .arts) { order: 2; } }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; margin: 0; }
 .keys dt { white-space: nowrap; } .keys dd { margin: 0; color: var(--ink-2); }
 kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--chrome); }
@@ -1510,7 +1519,7 @@ function sfxView(prev, v) {
 }
 let HANDOPEN = false;   // téléphone : main serrée ouverte en grand (handDense)
 let BASEOPEN = null;    // téléphone : joueur dont la base serrée est ouverte en grand (baseDense), sinon null
-let IMG = {}, ATL = {}, CAT = null, CARDS = {}, T = null, V = null, META = null, sel = null, mode = null, ALIAS = {}, lastAI = null, drag = null, noClick = false, LOG = [], LOGSTACK = [], working = false, mullSel = new Set(), chainFocus = null;   // chainFocus : élément de la chaîne dont on montre les cibles (null : le haut)
+let IMG = {}, ATL = {}, ALT = {}, CAT = null, CARDS = {}, T = null, V = null, META = null, sel = null, mode = null, ALIAS = {}, lastAI = null, drag = null, noClick = false, LOG = [], LOGSTACK = [], working = false, mullSel = new Set(), chainFocus = null;   // chainFocus : élément de la chaîne dont on montre les cibles (null : le haut)
 const rep = { get cards() { return CARDS; } };
 // Place locale (0 contre l'IA ; 0 = hôte, 1 = invité en duel) : le plateau se dessine toujours avec toi en bas.
 // vp() donne la place « visuelle » (0 = toi, 1 = l'adversaire) qui sert aux couleurs et aux classes c0/c1, p0/p1.
@@ -1551,7 +1560,7 @@ async function boot() {
   const ver = encodeURIComponent([BUILD.commit, BUILD.engine].filter(Boolean).join("-") || String(Date.now()));
   const eng = engineStart(ver);
   eng.catch(() => {});
-  [IMG, ATL] = await Promise.all(["img/index.json", "atlas/index.json"].map(u => fetch(u).then(r => r.json()).catch(() => ({}))));
+  [IMG, ATL, ALT] = await Promise.all(["img/index.json", "atlas/index.json", "alt/index.json"].map(u => fetch(u).then(r => r.json()).catch(() => ({}))));
   T = await eng;
   if (I18N.lang === "en") await T.set_lang("en");   // version anglaise : questions, coups et journal du moteur (engine/lang.py)
   // catalogue et verdicts des decks avant d'activer le menu : sinon il se redessine quand ils arrivent (worker), et un
@@ -1631,7 +1640,7 @@ function legendOptions(lg, selKey) {
     + (pre.length ? `<optgroup label="Listes de tournoi">${pre.map(p => opt(p.key, (p.key === dk ? "★ " : "") + presetLabel(p, false), !presetOK(p))).join("")}</optgroup>` : "");
 }
 function tileArt(n) {
-  if (IMG[n]) return `background-image:url('${IMG[n]}');background-size:100% auto;background-position:50% 12%;`;
+  if (imgDe(n)) return `background-image:url('${imgDe(n)}');background-size:100% auto;background-position:50% 12%;`;
   const a = ATL[n]; if (!a) return "";
   return `background-image:url('atlas/a${a[0]}.jpg');--c:${a[1] % 10};--r:${Math.floor(a[1] / 10)};`;
 }
@@ -2593,6 +2602,11 @@ function localGames() { try { return JSON.parse(store.get(LOCAL_GAMES) || "{}");
 function stSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
 const jsonObj = s => { try { const o = JSON.parse(s || "{}"); return isObj(o) ? o : {}; } catch (e) { return {}; } };
+// Art choisi par le joueur (alternatif, overnumbered, signé, promo ; alt/index.json, arts.py) : un choix par carte, gardé dans le navigateur
+// (clé rbt-arts, { nom : fichier }) et montré partout où la carte apparaît, y compris chez l'adversaire. Le moteur n'en sait rien.
+let ARTS = jsonObj(store.get("rbt-arts"));
+const altDe = n => Object.hasOwn(ARTS, n) && (ALT[n] || []).some(v => v[0] === ARTS[n]) ? `alt/${ARTS[n]}.avif` : null;
+const imgDe = n => altDe(n) || IMG[n] || null;
 // Au-delà de LOCAL_MAX parties, le détail (Revoir) des plus anciennes est effacé, mais leur résumé reste (clé rbt-bilan) :
 // le Bilan reste complet (2026-12-21).
 const LOCAL_BILAN = "rbt-bilan", localBilan = () => jsonObj(store.get(LOCAL_BILAN));
@@ -3165,7 +3179,7 @@ function rowHTML(st, pid, srcs) {
 }
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(foe())}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
 // illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
-const decor = n => "decors/" + nomFichier(n) + ".webp";
+const decor = (n, base) => !base && altDe(n) ? `alt/${ARTS[n]}-d.webp` : "decors/" + nomFichier(n) + ".webp";
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i;
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -3190,7 +3204,7 @@ function bfHTML(st, i, srcs) {
       return card(seen ? f[1] : "", { back: !seen, raw: true, style: "width:22px;height:31px;", uid: mine ? u : undefined, can: mine && can(srcs, u) }); }).join("")}${fds.length > 1 ? fds.length + " cachées" : "cachée"}</span>`; }
   return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}" style="--art:url('${decor(b.n)}')">
     <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
-    <div class="mid"><div class="bfcard" data-card="${esc(b.n)}" tabindex="0" style="${IMG[b.n] ? art(b.n) : ""}">${!IMG[b.n] && ATL[b.n] ? `<span class="bfrot" style="${art(b.n)}"></span>` : ""}</div>
+    <div class="mid"><div class="bfcard" data-card="${esc(b.n)}" tabindex="0" style="${imgDe(b.n) ? art(b.n) : ""}">${!imgDe(b.n) && ATL[b.n] ? `<span class="bfrot" style="${art(b.n)}"></span>` : ""}</div>
       <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${fd}${ctrl}</div>
     <div class="side" style="--n:${nB};--nx:${xB}">${bot}</div>${sums}
   </div>`;
@@ -3288,7 +3302,7 @@ function showZoom(el) {
   const c = CARDS[n] || {};
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n) || !IMG[n] ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${IMG[n]}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}`;
+  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n) || !imgDe(n) ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${imgDe(n)}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}`;
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = 250, h = Z.offsetHeight;
   let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left));
@@ -4228,9 +4242,9 @@ function sheetHTML(n) {
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || !has(c.e) ? "" : ` · coût ${c.e}${+c.p ? " + " + c.p + " power" : ""}${has(c.mi) ? " · might " + c.mi : ""}`;
   const ks = glossFor(c.tx);
-  return `<div class="csheet" data-sheet="${esc(n)}"><div class="csimg">${IMG[n] || ATL[n] ? (hdDe(n) || !IMG[n] ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${IMG[n]}" alt="">`) : ""}</div>
+  return `<div class="csheet" data-sheet="${esc(n)}"><div class="csimg">${IMG[n] || ATL[n] ? (hdDe(n) || !imgDe(n) ? `<div class="zspr" style="${artHD(n)}"></div>` : `<img src="${imgDe(n)}" alt="">`) : ""}</div>
     <div><h3>${esc(n)}</h3><div class="small">${esc(typ)}${esc(cost)}</div>${c.todo ? `<div class="small">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>` : ""}${c.ban ? `<div class="small">Bannie en Standard.</div>` : ""}
-    <div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div></div>`;
+    <div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>${artsHTML(n)}</div>`;
 }
 function openCard(n) { if (!n || !$("modal").hidden) return false; Z.hidden = true; openModal(sheetHTML(n)); return true; }
 let FD = { res: [], i: 0 };
@@ -4325,9 +4339,30 @@ boot().catch(err => { ENGERR = err.message || String(err); menuRender(MENUV); $(
 // ------------------------------------------------------------ images : fichier propre (cartes du pool) ou planche de 60 cartes
 // Vignette d'un battlefield (choix de la manche suivante) : une image propre est déjà en paysage ; une case de planche
 // montre la carte imprimée de côté, on la tourne comme sur le plateau (.bfrot).
-const bfThumb = b => `<span class="bfth" style="${IMG[b] ? art(b) : ""}">${!IMG[b] && ATL[b] ? `<span class="bfrot" style="${art(b)}"></span>` : ""}</span>`;
-function art(n) {
-  if (IMG[n]) return `background-image:url('${IMG[n]}');`;
+const bfThumb = b => `<span class="bfth" style="${imgDe(b) ? art(b) : ""}">${!imgDe(b) && ATL[b] ? `<span class="bfrot" style="${art(b)}"></span>` : ""}</span>`;
+const ARTG = { alt: "Alternative", ovn: "Overnumbered", sig: "Signée", show: "Showcase", kda: "K/DA", ult: "Ultimate", promo: "Promo", jeton: "Autre dessin" };
+// Choix de l'illustration sous une carte (fiche, page Cartes) ; rien si la carte n'a qu'un dessin.
+function artsHTML(n) {
+  const L = ALT[n] || []; if (!L.length) return "";
+  const cur = altDe(n) ? ARTS[n] : "", lieu = (cardInfo(n) || {}).t === "Battlefield";
+  const b = (id, lab, code, st) => `<button data-artn="${esc(n)}" data-artv="${id}" aria-pressed="${cur === id}" title="${lab}${code ? " · " + code : ""}"><span class="ai" style="${st}"></span><span class="al">${lab}</span></button>`;
+  return `<div class="arts${lieu ? " lieu" : ""}" role="group" aria-label="Illustration"><div class="arth">Illustration</div><div class="artl">${b("", "D'origine", "", lieu ? `background-image:url('${decor(n, true)}');` : art(n, true))}${L.map(v => b(v[0], ARTG[v[1]] || "Autre dessin", v[2], `background-image:url('alt/${v[0]}.avif');`)).join("")}</div></div>`;
+}
+function artChoisir(n, id) {
+  if (id && (ALT[n] || []).some(v => v[0] === id)) ARTS[n] = id; else delete ARTS[n];
+  store.set("rbt-arts", JSON.stringify(ARTS)); SFX.play("tick");
+  const F = [...document.querySelectorAll(".csheet[data-sheet]")].find(x => x.dataset.sheet === n);
+  const foc = `[data-artn="${CSS.escape(n)}"][data-artv="${CSS.escape(id)}"]`, sc = document.querySelector(".artl:hover, .artl:focus-within"), x = sc ? sc.scrollLeft : 0;
+  if (F) F.outerHTML = sheetHTML(n);
+  if (!$("menu").hidden) { if (MENUV === "cards") cardsArt(n); else if (F) menuRender(MENUV); }
+  if (!$("deckView").hidden) dkRender();
+  if (V && !working) show(V);
+  const el = [...document.querySelectorAll(foc)].pop(); if (el) { el.closest(".artl").scrollLeft = x; el.focus({ preventScroll: true }); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-artn]"); if (b) { e.stopPropagation(); artChoisir(b.dataset.artn, b.dataset.artv); } }, true);
+function art(n, base) {   // base : le dessin d'origine, quel que soit l'art choisi
+  const im = base ? IMG[n] : imgDe(n);
+  if (im) return `background-image:url('${im}');`;
   const a = ATL[n]; if (!a) return "";
   const k = a[1];
   return `background-image:url('atlas/a${a[0]}.jpg');background-size:1000% 600%;background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 5 * 100}%;`;
@@ -4337,7 +4372,7 @@ function art(n) {
 // partie, agrandi. Posée PAR-DESSUS l'image du plateau, qui se voit tant que la HD n'est pas arrivée (ou hors ligne). Pas de HD pour les
 // battlefields (decors/) ni pour une carte sans image.
 const nomFichier = n => n.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const hdDe = n => (IMG[n] || ATL[n]) && (CARDS[n] || (CAT && CAT.by && CAT.by[n]) || {}).t !== "Battlefield" ? `hd/${nomFichier(n)}.avif` : null;
+const hdDe = n => (IMG[n] || ATL[n]) && (CARDS[n] || (CAT && CAT.by && CAT.by[n]) || {}).t !== "Battlefield" ? altDe(n) || `hd/${nomFichier(n)}.avif` : null;
 function artHD(n) {
   const a = art(n), h = hdDe(n); if (!a || !h) return a;
   const im = /background-image:([^;]+);/.exec(a)[1], sz = /background-size:([^;]+);/.exec(a), po = /background-position:([^;]+);/.exec(a);
@@ -4842,7 +4877,7 @@ function dkPop() {
     : z === "bf" ? [b("data-add", "− Retirer")]
     : z === "side" ? [b("data-ssub", "− Retirer du sideboard"), b("data-sadd", "+ Ajouter au sideboard"), b("data-tmain", "⇄ Passer au deck principal")]
     : [b("data-sub", "− Retirer"), b("data-add", "+ Ajouter"), ...(z === "main" ? [b("data-tside", "⇄ Passer au sideboard")] : []), ...(z === "main" && canChamp(c) ? [b("data-champ", "★ En faire le champion choisi")] : [])];
-  P.innerHTML = `<div class="t">${a}</div>${acts.join("")}<button data-pzoom="1">Voir la carte</button><button data-pclose="1">Fermer</button>`;
+  P.innerHTML = `<div class="t">${a}</div>${acts.join("")}<button data-pzoom="1">Voir la carte</button>${(ALT[n] || []).length ? `<button data-part="1">Changer l'illustration</button>` : ""}<button data-pclose="1">Fermer</button>`;
   P.hidden = false;
   const r = el.getBoundingClientRect(), w = P.offsetWidth, hh = P.offsetHeight;
   let x = r.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(innerWidth - w - 8, x));
@@ -5052,6 +5087,7 @@ document.addEventListener("click", e => {
   if (v) { const p = { n: v.dataset.vn, z: v.dataset.vz }; p.i = dkTiles(p).indexOf(v); if (!HOVER) Z.hidden = true; DKPOP = p; SFX.play("tick"); return dkPop(); }
   if (e.target.closest("#dkPop [data-pclose]")) { Z.hidden = true; return closeDkPop(); }
   if (e.target.closest("#dkPop [data-pzoom]")) { const L = DKPOP ? dkTiles(DKPOP) : []; if (L.length) showZoom(L[Math.min(DKPOP.i, L.length - 1)]); return; }
+  if (e.target.closest("#dkPop [data-part]")) { const n = DKPOP && DKPOP.n; closeDkPop(); openCard(n); return; }
   if (DKPOP && !e.target.closest("#dkPop")) closeDkPop();
   const t = e.target.closest("[data-add],[data-sub],[data-champ],[data-radd],[data-rsub],[data-dom],[data-unleg],[data-sadd],[data-ssub],[data-tside],[data-tmain]");
   if (!t || !$("deckView").contains(t)) return;

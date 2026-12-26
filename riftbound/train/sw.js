@@ -10,7 +10,7 @@ const PREFIX = "riftbound-lab-", APP = PREFIX + "app-" + VERSION, MEDIA = PREFIX
 const ROOT = new URL("./", self.location).pathname;
 // indispensables pour jouer hors ligne contre l'IA
 const ESSENTIAL = ["train.html", "engine.worker.js?v=" + PAGE_VER, "riftbound.wasm?v=" + PAGE_VER, "img/index.json", "atlas/index.json", "vendor/peerjs.min.js"];
-const OPTIONAL = ["i18n.js", "replays.html", "puzzles.html", "preuve.html", "preuve.json", "sfx/cartes/liste.json", "manifest.webmanifest", "icone-192.png", "icone-180.png",
+const OPTIONAL = ["i18n.js", "alt/index.json", "replays.html", "puzzles.html", "preuve.html", "preuve.json", "sfx/cartes/liste.json", "manifest.webmanifest", "icone-192.png", "icone-180.png",
   ...["gameplans", "legendes", "notes_akali_videos", "notes_leblanc_videos", "akali-leblanc", "akali-yi", "akali-liste"].map(f => "plans/" + f + ".md")];   // plans de jeu : lisibles sans réseau
 const fresh = u => new Request(u, { cache: "no-cache" });
 
@@ -72,6 +72,6 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT) || req.headers.has("range")) return;
   if (url.searchParams.has("v")) e.respondWith(cacheFirst(e));
-  else if (/\/(atlas|img|hd|sfx|decors)\/.*\.(jpg|jpeg|png|webp|avif|mp3)$/.test(url.pathname)) e.respondWith(media(e));
+  else if (/\/(atlas|img|hd|alt|sfx|decors)\/.*\.(jpg|jpeg|png|webp|avif|mp3)$/.test(url.pathname)) e.respondWith(media(e));
   else e.respondWith(networkFirst(e, url));
 });

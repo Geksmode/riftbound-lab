@@ -78,6 +78,8 @@ cp atlas/* $B/atlas/
 mkdir -p $B/decors && cp decors/*.webp $B/decors/
 # images HD des cartes (hd.py) : affichage en grand
 cp -r hd $B/hd
+# arts alternatifs, overnumbered, signés, promos (arts.py) : choisis carte par carte par le joueur
+cp -r alt $B/alt
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)
 cp -r sfx $B/sfx
 # PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)

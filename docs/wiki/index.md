@@ -30,6 +30,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Client](pages/client.md) : navigation commune, page Cartes, S'entraîner, Réglages, comment ajouter un écran, ce qui n'existe pas (amis en ligne)
 - [Effets et scènes de match](pages/effets.md) : animations du plateau, scènes de tournoi, BO3 et duel, sons, règle « pas slopesque »
 - [Sehuy, l'adversaire](pages/sehuy.md) : l'ours qui incarne l'IA adverse, ses dessins, ses niveaux, où le mot « IA » reste
+- [Arts alternatifs et jetons](pages/arts.md) : choisir l'illustration d'une carte (OVN, alt, signées, K/DA), images des jetons, ajouter une extension
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
 - [Duel entre amis](pages/duel.md) : room avec code (PeerJS), BO1 / BO3, ce qui est testé et ce qui ne l'est pas

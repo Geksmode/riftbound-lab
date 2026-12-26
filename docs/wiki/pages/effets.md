@@ -46,7 +46,7 @@ fiche de fin. Jamais à une reprise.
 mesure, **pas à l'oreille**.
 
 ## Images nettes (2026-12-25, « les images sont pas en HD […] ils sont flou »)
-Tout ce qui s'affiche en grand passe par `artHD(nom)` : `hd/<nom>.avif` (1 029 cartes, 31 Mo ; 520 px de large, 744 pour les légendes, la taille
+Tout ce qui s'affiche en grand passe par `artHD(nom)` : `hd/<nom>.avif` (1 035 cartes et jetons, 31 Mo ; 520 px de large, 744 pour les légendes, la taille
 officielle), posée par-dessus la vignette de `atlas/` tant qu'elle n'est pas arrivée ou hors ligne. Les cartes de la partie (~50, 1 à 2 Mo) sont demandées
 d'avance (`hdPrecharge`). Nouvelle extension : `python3 riftbound/train/hd.py` (réseau vers `cmsassets.rgpub.io`), `--verifier` dit ce qui manque.
 Reste agrandi 1,4 fois : la scène `vs` au téléphone (densité 2,6), l'image officielle n'est pas plus grande. Contrôle : `verif_hd.mjs`.
