@@ -34,8 +34,8 @@ const fuzz = +ver.match(/RB_FUZZ:-(\d+)/)[1] * (ver.match(/^MODULES="([^"]+)"/m)
 const T = await page(`http://localhost:${PORT}/train.html`);
 await T.waitFor("typeof READY !== 'undefined' && READY && !!CAT");
 const ref = await T.ev("({ t: CAT.cards.length, m: CAT.cards.filter(c => c.m).length })");
-ok("menu : entrée « Ce que vérifie le moteur »", await T.ev("!!document.querySelector('[data-m=preuve]')"));
-await T.ev("document.querySelector('[data-m=preuve]').click()");
+ok("menu : entrée « Ce que vérifie le moteur »", await T.ev("(menuRender('reglages'), !!document.querySelector('#menu [data-m=preuve]'))"));
+await T.ev("menuRender('reglages'); document.querySelector('#menu [data-m=preuve]').click()");
 await T.pg.waitForURL(/preuve\.html/);
 const P = T;
 await P.waitFor("!!window.__CARDS && !!window.__P");

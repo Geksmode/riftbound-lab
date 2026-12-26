@@ -20,6 +20,16 @@
   if (q === "en" || q === "fr") { try { localStorage.setItem("rbt-lang", q); } catch (e) {} }
 
   const D = [
+    // ---------------------------------------------------------------- client : navigation, Cartes, S'entraîner, Réglages (client.js)
+    ["Navigation", "Navigation"], ["Accueil", "Home"], ["Entraîner", "Practice"], ["Réglages", "Settings"], ["Ami", "Friend"], ["Duel", "Duel"],
+    ["← S'entraîner", "← Practice"], ["← Parties", "← Games"], ["← Réglages", "← Settings"],
+    ["Une partie guidée en 6 défis, pour qui débute.", "A guided game in 6 challenges, for beginners."],
+    ["Les décisions difficiles de tes propres parties, à rejouer.", "The hard decisions from your own games, to replay."],
+    ["Pose la position que tu veux et joue-la, seul ou contre Sehuy.", "Set up any position and play it, alone or against Sehuy."],
+    ["Les règles de la table, les raccourcis et les boutons.", "Table rules, shortcuts and buttons."], ["Ouvrir", "Open"],
+    ["Langue", "Language"], ["Voir la liste", "See the list"], ["Les cartes modélisées et les tests, chiffres à l'appui.", "Modelled cards and tests, with the numbers."],
+    ["Chargement des cartes…", "Loading the cards…"], ["Nom ou texte", "Name or text"], ["Reprendre le brouillon", "Resume the draft"], ["Domaines", "Domains"], ["Type", "Type"], ["Coût", "Cost"], ["Extension", "Set"],
+    ["${} cartes", "${} cards"], ["${} carte", "${} card"], ["Carte choisie", "Selected card"], ["Carte précédente", "Previous card"], ["Carte suivante", "Next card"],
     // ---------------------------------------------------------------- mission « telephone » : tour, éditeur, installation
     ["Tour adverse", "Opponent's turn"], ["Partie finie", "Game over"], ["Tour ${} · ${}", "Turn ${} · ${}"],
     ["Filtres", "Filters"], ["Mon deck · ${}/40", "My deck · ${}/40"], ["Mon deck · ${}/40 ●", "My deck · ${}/40 ●"],

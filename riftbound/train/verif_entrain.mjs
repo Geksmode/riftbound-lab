@@ -30,7 +30,7 @@ async function run(W, H, mobile) {
   const tapLoc = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center", inline: "nearest" })); await pg.waitForTimeout(100); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(220); };
   const tap = sel => tapLoc(pg.locator(sel).first());
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
-  const menuReady = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
+  const menuReady = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
 
   await pg.goto(`http://localhost:${PORT}/train.html`);
   await menuReady();
@@ -51,7 +51,7 @@ async function run(W, H, mobile) {
   G.push(mk(id++, "Ami", 1, 6, 0, key, { duel: { me: 0, room: "ABCD" } }), mk(id++, "LeBlanc", null, 6, 0, key));
   await ev(`localStorage.setItem('rbt-games', ${JSON.stringify(JSON.stringify(Object.fromEntries(G.map(g => [g.id, g]))))}); localStorage.setItem('rbt-train', ${JSON.stringify(key)}); localStorage.removeItem('rbt-puz')`);
   await pg.reload(); await menuReady();
-  await tap("#menu [data-m=bilan]"); await waitFor("!!document.getElementById('bilOpp')");
+  await tap("#rail [data-rail=games]"); await tap("#menu [data-m=bilan]"); await waitFor("!!document.getElementById('bilOpp')");
   const rowsOf = sel => ev(`[...document.querySelectorAll('${sel} .bilrow')].map(r=>({k:r.dataset.k,w:+r.dataset.w,l:+r.dataset.l,lo:+r.dataset.lo,hi:+r.dataset.hi,v:r.querySelector('.bilv').textContent,t:r.textContent.replace(/\\s+/g,' ').trim()}))`);
   const find = (L, k) => L.find(r => r.k === String(k)) || {};
   let tot = (await rowsOf("#bilTot"))[0], opp = await rowsOf("#bilOpp"), lvl = await rowsOf("#bilLvl"), fst = await rowsOf("#bilFst");
@@ -73,7 +73,7 @@ async function run(W, H, mobile) {
   ok("sans partie finie : le bilan le dit, sans tableau", await ev("!document.getElementById('bilOpp')"));
 
   // ---------------------------------------------------------------- 2. testeur de main
-  await ev("showMenu('main')"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+  await ev("showMenu('main')"); await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   await pg.selectOption("#dkLoad", key); await waitFor("!!DK.legend && cnt(DK.main) === 39");
   if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : liste du deck repliée
   await tap("#dkHand"); await waitFor("!!document.getElementById('htHand')");

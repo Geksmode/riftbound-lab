@@ -22,7 +22,7 @@ async function run(tag, ctxOpts, touch) {
   const tap = async s => { await sheet(s); return touch ? pg.tap(s) : pg.click(s); };
   const open = async (q = "") => { await pg.goto(`http://localhost:${PORT}/train.html${q}`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
   const reload = async () => { await pg.reload(); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
-  const editor = async () => { await tap("#menu .mitem[data-m=deck]"); await waitFor("!$('deckView').hidden && !!$('dkName')"); };
+  const editor = async () => { await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!$('deckView').hidden && !!$('dkName')"); };
   const decks = () => ev("JSON.parse(localStorage.getItem('rbt-decks')||'{}')");
   const note = () => ev("($('aiLine').hidden ? '' : $('aiLine').textContent)");
   const save = async () => { await ev("toast('')"); await tap("#dkSave"); };
@@ -43,12 +43,12 @@ async function run(tag, ctxOpts, touch) {
   const edited = await ev("JSON.stringify(DK.main)"), savedMain = JSON.stringify((await decks())["mon-akali"].main);
   ok(`${tag} : une modification écrit le brouillon, pas le deck enregistré`, await ev("!!localStorage.getItem('rbt-draft')") && edited !== savedMain && !!champ0);
   await reload();
-  ok(`${tag} : le menu signale le brouillon`, /brouillon/i.test(await ev("document.querySelector('#menu .mitem[data-m=deck]').title")));
+  ok(`${tag} : le menu signale le brouillon`, /brouillon/i.test(await ev("document.querySelector('#rail [data-rail=mydecks]').title")));
   await editor();
   ok(`${tag} : après rechargement, le brouillon est repris (« ● non enregistré », bandeau)`, (await ev("JSON.stringify(DK.main)")) === edited && await ev("!!$('dkDraftNote') && !$('dkUns').hidden"));
   ok(`${tag} : le deck enregistré n'a pas bougé`, JSON.stringify((await decks())["mon-akali"].main) === savedMain);
   await shot("brouillon");
-  await reload(); await tap("#menu .mitem[data-m=mydecks]"); await tap("#menu [data-edit='mon-akali']"); await waitFor("!$('deckView').hidden && !!$('dkName')");
+  await reload(); await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-edit='mon-akali']"); await waitFor("!$('deckView').hidden && !!$('dkName')");
   ok(`${tag} : « Mes decks → Modifier » sur ce deck reprend aussi le brouillon`, (await ev("JSON.stringify(DK.main)")) === edited);
   await tap("#dkDrop"); await pg.waitForTimeout(100);
   ok(`${tag} : « Jeter le brouillon » revient au deck enregistré`, (await ev("JSON.stringify(DK.main)")) === savedMain && await ev("!localStorage.getItem('rbt-draft') && !$('dkDraftNote') && $('dkUns').hidden"));
@@ -96,7 +96,7 @@ async function run(tag, ctxOpts, touch) {
     for (let i = 0; i < 65; i++) localSave({ id: 'g' + i, seed: i, moves: [['act', 0]], names: ['Akali', 'LeBlanc'], level: 6, lvs: 10, whoFirst: i % 2, mine, started: '2026-01-01T00:00:00Z', updated: '2026-01-01T00:' + String(i).padStart(2, '0') + ':00Z', result: { winner: i < 40 ? 0 : 1, pts: [8, 3], turn: 9, conceded: 1 }, log: ['x'] }); })()`);
   ok(`${tag} : 60 parties en détail, 5 résumés, avec un avertissement`, await ev("Object.keys(localGames()).length === 60 && Object.keys(localBilan()).length === 5 && localBilan().g0.result.conceded === 1 && localBilan().g0.mine.length < 200") && /résultat reste dans le Bilan/.test(await note()));
   await tap("#dkClose"); await waitFor("!$('menu').hidden");
-  await tap("#menu .mitem[data-m=bilan]"); await waitFor("!!document.querySelector('#bilTot .bilrow')");
+  await tap("#rail [data-rail=games]"); await tap("#menu [data-m=bilan]"); await waitFor("!!document.querySelector('#bilTot .bilrow')");
   const tot = () => ev("(() => { const d = document.querySelector('#bilTot .bilrow').dataset; return d.w + '-' + d.l; })()");
   ok(`${tag} : le Bilan compte les 65 parties (${await tot()})`, (await tot()) === "40-25");
   // réimporter par « Ouvrir un fichier » une partie résumée ne la retire pas du Bilan et ne la compte pas deux fois
@@ -108,7 +108,7 @@ async function run(tag, ctxOpts, touch) {
 
   // ---------- sauvegarde complète et restauration
   await ev("localStorage.setItem('rbt-puz', JSON.stringify({ g64: { n: 2, items: [{ k: 3, gap: -5, se: 1 }], done: { 3: 1 } } })); menuRender('main')");
-  await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
+  await tap("#rail [data-rail=reglages]"); await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
   ok(`${tag} : vue Sauvegarde accessible depuis le menu`, await fits("#bBkSave") && await fits("#bBkOpen"));
   const [dl] = await Promise.all([pg.waitForEvent("download"), tap("#bBkSave")]);
   const file = `${OUT}/donnees-${tag}-sauvegarde.json`; await dl.saveAs(file);
@@ -117,7 +117,7 @@ async function run(tag, ctxOpts, touch) {
   // appareil différent : un deck du même nom mais différent, une partie à lui
   await ev(`(() => { localStorage.clear(); const d = ${bk.data["rbt-decks"]}['akali-heron']; const n = Object.keys(d.main)[0]; d.main[n] = d.main[n] > 1 ? d.main[n] - 1 : 2; localStorage.setItem('rbt-decks', JSON.stringify({ 'akali-heron': d }));
     localStorage.setItem('rbt-train', 'my:akali-heron'); localSave({ id: 'ici', seed: 1, moves: [], names: ['Akali','Yi'], updated: '2026-06-01T00:00:00Z', result: { winner: 1, pts: [1,8], turn: 5 } }); })()`);
-  await reload(); await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
+  await reload(); await tap("#rail [data-rail=reglages]"); await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
   const local = (await decks())["akali-heron"];
   // fichiers refusés : rien n'est modifié
   const dump = () => ev("JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]))");
@@ -177,7 +177,7 @@ await run("tel", { viewport: { width: 393, height: 851 }, hasTouch: true, isMobi
   pg.on("pageerror", e => errs.push("en : " + e));
   await pg.goto(`http://localhost:${PORT}/train.html?lang=en`);
   await pg.waitForFunction(() => { const b = document.querySelector("#menu .mitem[data-m=new]"); return b && !b.disabled; }, null, { timeout: 120000 });
-  await pg.click("#menu [data-m=save]"); await pg.waitForTimeout(300);
+  await pg.click("#rail [data-rail=reglages]"); await pg.click("#menu [data-m=save]"); await pg.waitForTimeout(300);
   const t1 = await pg.evaluate(() => $("menu").innerText);
   await pg.setInputFiles("#fBk", `${OUT}/donnees-ordi-sauvegarde.json`); await pg.waitForSelector("#bkList");
   const t2 = await pg.evaluate(() => $("mbox").innerText);

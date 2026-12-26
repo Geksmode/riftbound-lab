@@ -1226,6 +1226,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .dkdeck { border-left: 1px solid var(--line); border-top: 0; }
 }
 /*OBS_CSS*/
+/*CLIENT_CSS*/
 /*FX_CSS*/
 </style>
 
@@ -1274,6 +1275,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 <div class="coach" id="coach" role="status" aria-live="polite" hidden></div>
 <div class="menu" id="menu" role="dialog" aria-label="Menu principal"></div>
 <div class="deckview" id="deckView" hidden role="dialog" aria-label="Éditeur de deck"></div>
+<nav class="crail" id="rail" aria-label="Navigation"></nav>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
 <svg id="arrows" aria-hidden="true"><defs><marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#72E2BC"/></marker><marker id="ahL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF8F7E"/></marker></defs><g id="arrowsG"></g></svg>
@@ -1564,10 +1566,10 @@ async function boot() {
 function openModal(html, closable = true) {
   $("mbox").classList.remove("wide", "sbbox");
   $("mbox").innerHTML = (closable ? `<button class="mclose" id="mClose" aria-label="Fermer">✕</button>` : "") + html;
-  $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : "";
+  $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : ""; delete $("modal").dataset.page;
   const c = $("mClose"); if (c) c.onclick = () => closeModal(true);
 }
-function closeModal(toMenu) { $("modal").hidden = true; $("mbox").innerHTML = ""; if (V && !working) decorate(); if (toMenu === true) prepLeave(); if (toMenu === true && !V && $("deckView").hidden) showMenu(); }
+function closeModal(toMenu) { $("modal").hidden = true; delete $("modal").dataset.page; $("mbox").innerHTML = ""; if (V && !working) decorate(); if (toMenu === true) prepLeave(); if (toMenu === true && !V && $("deckView").hidden) showMenu(); }
 $("modal").addEventListener("click", e => { if (e.target === $("modal") && $("modal").dataset.closable) closeModal(true); });
 // Dessus connu de ton deck (Predict 436, Vision 817, « look at the top… ») : les cartes vues, dans l'ordre, tant
 // qu'elles restent sur le dessus (train : known_top).
@@ -1669,6 +1671,7 @@ async function setupForm(msg) {
     <label for="sSeed" class="notour">Donne (vide = au hasard, même numéro = même partie)<input id="sSeed" inputmode="numeric" placeholder="au hasard"></label>
     <div class="small"><button class="linkb" id="bOpenDecks">Créer ou modifier mes decks</button></div></details>
     <div class="small" id="sPlan"></div></div>`, true);
+  $("modal").dataset.page = "new"; railRender();   // écran du client (client.css) : fond peint et navigation visible
   $("mbox").classList.add("wide");
   let MODE = lm, SIDE = "cpu", RND = last("rnd") === "1";
   const setDeck = (id, k) => { $(id).innerHTML = legendOptions(deckLegend(k), k); $(id).value = k; };
@@ -2242,15 +2245,16 @@ $("bJournal").onclick = () => journal(!$("drawer").classList.contains("open"));
 $("bJClose").onclick = () => journal(false);
 // Bouton « ♪ » : petit menu des sons (activés ou coupés, ambiance ; choisir une ambiance la fait entendre)
 function sonBtn() { const b = $("bSon"); b.classList.toggle("off", !SFX.on); b.setAttribute("aria-label", "Sons : " + (SFX.on ? SFX.PACKS[SFX.pack] : "coupés")); }
-function sonPop(open) {
-  const P = $("sonPop"); P.hidden = !open; $("bSon").setAttribute("aria-expanded", !!open);
-  if (!open) return;
-  P.innerHTML = `<div class="pt">Sons de la table</div><button class="sonon ${SFX.on ? "on" : ""}" data-son="toggle" aria-pressed="${SFX.on}">${SFX.on ? "Son activé" : "Son coupé"}</button>` +
+// Réglages, une rubrique par ligne [titre, contenu] : menu « ♪ » de la table et page Réglages (client.js).
+const setParts = () => [
+  ["Sons de la table", `<button class="sonon ${SFX.on ? "on" : ""}" data-son="toggle" aria-pressed="${SFX.on}">${SFX.on ? "Son activé" : "Son coupé"}</button>` +
     `<label class="sonvol"><span class="small">Volume</span><input type="range" id="sonVol" min="0" max="100" step="1" value="${SFX.vol}" aria-label="Volume des sons"><b id="sonVolN">${SFX.vol}</b></label>` +
     `<div class="small">Ambiance</div><div class="sonpk">${Object.entries(SFX.PACKS).map(([k, n]) => `<button data-pk="${k}" class="${SFX.on && SFX.pack === k ? "on" : ""}" aria-pressed="${SFX.on && SFX.pack === k}">${n}</button>`).join("")}</div>` +
-    `<hr><div class="pt">Musique d'ambiance</div><label class="setrow"><input type="checkbox" id="setMus"${MUS.on ? " checked" : ""}>Musique pendant la partie</label>` +
+    ``],
+  ["Musique d'ambiance", `<label class="setrow"><input type="checkbox" id="setMus"${MUS.on ? " checked" : ""}>Musique pendant la partie</label>` +
     `<label class="sonvol"><span class="small">Volume</span><input type="range" id="musVol" min="0" max="100" step="1" value="${MUS.vol}" aria-label="Volume de la musique"><b id="musVolN">${MUS.vol}</b></label>` +
-    `<hr><div class="pt">Affichage</div>` +
+    ``],
+  ["Affichage", `` +
     `<label class="sonvol csrow"><span class="small">Taille des cartes en jeu</span><input type="range" id="setCs" min="70" max="130" step="5" value="${SET.cs}" aria-label="Taille des cartes en jeu"><b id="setCsN">${SET.cs} %</b></label>` +
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
     `<label class="setrow"><input type="checkbox" id="setAlert"${SET.alert ? " checked" : ""}>Me prévenir quand c'est à moi</label>` +
@@ -2259,17 +2263,22 @@ function sonPop(open) {
     `<label class="setrow"><input type="checkbox" id="setOne"${SET.one ? " checked" : ""}>Jouer en un clic (carte à un seul coup)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPass"${SET.autopass ? " checked" : ""}>Passer tout seul quand c'est le seul coup (contre Sehuy)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPrev"${SET.prev ? " checked" : ""}>Prévision de combat</label>` +
-    `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`;
+    `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`]];
+function sonPop(open) {
+  const P = $("sonPop"); P.hidden = !open; $("bSon").setAttribute("aria-expanded", !!open);
+  if (!open) return;
+  P.innerHTML = setParts().map(([t, h]) => `<div class="pt">${t}</div>${h}`).join("<hr>");
   const r = $("bSon").getBoundingClientRect();
   P.style.left = Math.max(8, Math.min(innerWidth - P.offsetWidth - 8, r.right - P.offsetWidth)) + "px"; P.style.top = (r.bottom + 6) + "px";
   P.style.maxHeight = (innerHeight - r.bottom - 14) + "px";   // menu plus haut que l'écran : il défile
 }
 $("bSon").onclick = e => { e.stopPropagation(); sonPop($("sonPop").hidden); };
 // barre de volume : réglée en direct, un son d'essai quand on la lâche
-$("sonPop").addEventListener("input", e => { if (e.target.id === "sonVol") { SFX.setVol(e.target.value); $("sonVolN").textContent = SFX.vol; }
-  if (e.target.id === "musVol") { MUS.setVol(e.target.value); $("musVolN").textContent = MUS.vol; }
-  if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); $("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
-$("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
+for (const P of [$("sonPop"), $("menu")]) {   // le menu « ♪ » et la page Réglages
+P.addEventListener("input", e => { const N = id => P.querySelector("#" + id); if (e.target.id === "sonVol") { SFX.setVol(e.target.value); N("sonVolN").textContent = SFX.vol; }
+  if (e.target.id === "musVol") { MUS.setVol(e.target.value); N("musVolN").textContent = MUS.vol; }
+  if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); N("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
+P.addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
   if (e.target.id === "setMus") MUS.setOn(e.target.checked);
   const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
@@ -2277,12 +2286,15 @@ $("sonPop").addEventListener("change", e => { if (e.target.id === "sonVol") SFX.
   if (k === "might" && V) show(V);
   if (k === "prev") { PV = null; if (V) decorate(); }
   if (k === "alert" || k === "wake") nudge(V); });
-$("sonPop").addEventListener("click", e => {
-  e.stopPropagation();
-  const b = e.target.closest("button"); if (!b) return;
+P.addEventListener("click", e => {
+  if (P.id === "sonPop") e.stopPropagation();
+  const b = e.target.closest("[data-son],[data-pk]"); if (!b) return;
   if (b.dataset.son) SFX.setOn(!SFX.on); else if (b.dataset.pk) SFX.setPack(b.dataset.pk); else return;
-  MUS.sync(); sonBtn(); sonPop(true);
+  MUS.sync(); sonBtn();
+  if (P.id === "sonPop") return sonPop(true);
+  const k = b.dataset.son ? "[data-son]" : `[data-pk="${b.dataset.pk}"]`, y = P.scrollTop; menuRender("reglages"); P.scrollTop = y; P.querySelector(k).focus();
 });
+}
 document.addEventListener("click", e => { if (!$("sonPop").hidden && !e.target.closest("#sonPop, #bSon")) sonPop(false); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") sonPop(false); });
 sonBtn();
@@ -2866,7 +2878,7 @@ function histGuard() { try { if (!(history.state && history.state.rbt)) history.
 addEventListener("popstate", async e => {
   if (/^#(deck|replay|pz|pos)=/.test(location.hash)) return;   // lien collé dans l'adresse : linkOpen s'en charge
   if (e.state && e.state.rbt) return;
-  if (!$("menu").hidden) { if (MENUV !== "main") menuRender("main"); else history.back(); return; }
+  if (!$("menu").hidden) { if (MENUV !== "main") menuRender(parentOf(MENUV)); else history.back(); return; }
   if (!$("modal").hidden && !$("modal").dataset.closable) { histGuard(); return; }   // calcul ou choix à finir d'abord
   if (!$("deckView").hidden) { $("dkMenu").click(); if (!$("deckView").hidden) histGuard(); return; }
   if (RP) { await exitReplay(); if ($("menu").hidden) histGuard(); return; }
@@ -4575,7 +4587,7 @@ async function openDecks() {
   dkResume();
   if (!DK) { const k = store.get("rbt-dk"); DK = k && MYDECKS[k] ? JSON.parse(JSON.stringify(MYDECKS[k])) : blankDeck(); dkMark(); }
   if (!DK.sideboard) DK.sideboard = {};   // decks enregistrés avant le sideboard
-  $("deckView").hidden = false; document.body.classList.add("dkopen");
+  $("deckView").hidden = false; document.body.classList.add("dkopen"); railRender();
   dkRender();
 }
 function closeDecks(toMenu) { DKPOP = null; $("deckView").hidden = true; document.body.classList.remove("dkopen"); if (DK && DK.id) store.set("rbt-dk", DK.id); if (toMenu === true) showMenu(); }
@@ -4642,19 +4654,26 @@ function makeChamp(n) {
 }
 
 const TRANK = c => c.t === "Legend" ? 0 : c.t === "Unit" ? (c.s === "Champion" ? 1 : 2) : c.t === "Spell" ? 3 : c.t === "Gear" ? 4 : c.t === "Battlefield" ? 5 : 6;
-function dkFiltered() {
-  const q = sNorm(DKF.q), id = ident();
+// Recherche et filtres du catalogue (F : q, dom, type, set, cost, only), communs à l'éditeur et à la page Cartes.
+function catFilter(F, sort, plus = () => true) {
+  const q = sNorm(F.q);
   return CAT.cards.filter(c => {
-    if (DKF.only && !c.m) return false;
-    if (DKF.type === "Champion" ? !(c.t === "Unit" && c.s === "Champion") : DKF.type && c.t !== DKF.type) return false;
-    if (DKF.set && c.set !== DKF.set) return false;
-    if (DKF.cost !== "" && (c.e === "" || c.e === undefined || ["Legend", "Battlefield", "Rune"].includes(c.t) || (DKF.cost === "7" ? +c.e < 7 : +c.e !== +DKF.cost))) return false;
-    if (DKF.dom.length && !c.d.some(d => DKF.dom.includes(d))) return false;
-    if (DKF.mine && DK.legend && !["Legend", "Battlefield"].includes(c.t) && c.d.length && !c.d.every(d => d === "Colorless" || id.includes(d))) return false;   // Neutral (103.2.b.5)
-    if (DKF.mine && DK.legend && c.s === "Signature" && !c.tg.some(t => ltags().includes(t))) return false;
+    if (F.only && !c.m) return false;
+    if (F.type === "Champion" ? !(c.t === "Unit" && c.s === "Champion") : F.type && c.t !== F.type) return false;
+    if (F.set && c.set !== F.set) return false;
+    if (F.cost !== "" && (c.e === "" || c.e === undefined || ["Legend", "Battlefield", "Rune"].includes(c.t) || (F.cost === "7" ? +c.e < 7 : +c.e !== +F.cost))) return false;
+    if (F.dom.length && !c.d.some(d => F.dom.includes(d))) return false;
+    if (!plus(c)) return false;
     if (q && sRank(c, q) === 9) return false;
     return true;
-  }).sort(dkOrder(q));
+  }).sort(dkOrder(q, sort));
+}
+function dkFiltered() {
+  const id = ident();
+  return catFilter(DKF, DKF.sort, c => {
+    if (DKF.mine && DK.legend && !["Legend", "Battlefield"].includes(c.t) && c.d.length && !c.d.every(d => d === "Colorless" || id.includes(d))) return false;   // Neutral (103.2.b.5)
+    return !(DKF.mine && DK.legend && c.s === "Signature" && !c.tg.some(t => ltags().includes(t)));
+  });
 }
 // Tris du catalogue (comme Rift Atlas : nom, coût, Might, domaine) ; par défaut : type, puis coût, puis nom.
 const DKSORT = (() => {
@@ -4663,10 +4682,10 @@ const DKSORT = (() => {
     mi: (a, b) => (mi(b) - mi(a)) || nm(a, b), d: (a, b) => (a.d.join("/") || "~").localeCompare(b.d.join("/") || "~") || (e(a) - e(b)) || nm(a, b) };
 })();
 // Avec une recherche : le nom exact d'abord ; avec le tri par défaut, puis les noms qui commencent par elle ou la contiennent.
-function dkOrder(q) {
-  const by = DKSORT[DKF.sort] || DKSORT[""];
+function dkOrder(q, sort) {
+  const by = DKSORT[sort] || DKSORT[""];
   if (!q) return by;
-  const r = c => Math.min(sRank(c, q), DKF.sort ? 1 : 3);
+  const r = c => Math.min(sRank(c, q), sort ? 1 : 3);
   return (a, b) => (r(a) - r(b)) || by(a, b);
 }
 function dkCard(c) {
@@ -5136,7 +5155,7 @@ function mydecksHTML(back) {
   const ds = Object.values(MYDECKS).sort((a, b) => (by === "date" ? String(b.updated || "").localeCompare(String(a.updated || "")) : 0) || a.name.localeCompare(b.name));
   return `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? `<div class="mdbar"><label>Trier <select id="mdSort"><option value="date"${by === "date" ? " selected" : ""}>par date de modification</option><option value="name"${by === "name" ? " selected" : ""}>par nom</option></select></label></div>` + ds.map(d => { const ok = deckOK(d); return `<div class="mcard row" data-deck="${esc(d.id)}"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}${d.updated ? " · " + esc(fmtDate(d.updated)) : ""}</div>${banTag(deckBans(d))}</div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
     : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Jouer ».</div>`)
-    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button><button data-m="deck">Créer un deck</button></div></div></div>`;
+    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button><button class="mitem" data-m="deck"${dkDraft() ? ` title="Brouillon non enregistré.">Reprendre le brouillon` : ">Créer un deck"}</button></div></div></div>`;
 }
 async function deckDup(id) {
   const src = MYDECKS[id]; if (!src) return;
@@ -6845,6 +6864,7 @@ function tutoEnd(v) {
 }
 $("gtuto").onclick = () => { if (!TUTO) return; TUTO.open = !TUTO.open; if (!TUTO.open) { TUTO.fresh = -1; TUTO.tip = null; } tutoDraw(); };
 
+/*CLIENT_JS*/
 // ------------------------------------------------------------ menu d'accueil
 // Écran d'accueil : point d'entrée de toute la table. Chaque vue (éditeur, nouvelle partie, listes) a un retour au menu.
 let READY = false, ENGERR = "", MENUV = "main";
@@ -6943,25 +6963,19 @@ function pickHTML(back) {
 function menuRender(view) {
   MENUV = view || "main";
   const M = $("menu"); if (!M) return;
-  const back = `<button class="mback" data-m="main">← Menu</button>`;
+  // retour : seulement pour les écrans rangés sous un autre (PARENT) ; les autres sont dans la navigation (client.js)
+  const pa = PARENT[MENUV], back = pa ? `<button class="mback" data-m="${pa[0]}">← ${pa[1]}</button>` : "";
+  const dis = READY ? "" : " disabled";
   let h = "";
   if (MENUV === "main") {
     const inGame = V && (V.winner === null || V.winner === undefined);
-    const dis = READY ? "" : " disabled";
     const en = I18N.lang === "en";
     const b = (id, t, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}>${t}</button>`;
-    const rub = (t, ...l) => `<div><b>${t}</b><span class="l">${l.join("")}</span></div>`;
     h = `<div class="accin"><div class="accfond" aria-hidden="true" style="--sehuy:url(${tete(store.get("rbt-niv"), "menu")})"></div><h1>Riftbound <br>Observatory</h1>
       <div class="mstat${ENGERR ? " err" : ""}" id="mstat">${ENGERR ? "Le moteur n'a pas pu se charger : " + esc(ENGERR) + ". Recharge la page." : READY ? "" : "Chargement du moteur de jeu…"}</div>
       <div class="accjouer">${b("new", "Jouer", "go").replace("</button>", `<img class="sehuy sgo" src="${tete(store.get("rbt-niv"), "tete")}" alt=""></button>`)}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
-      <nav class="accrub">
-        ${rub("Decks", b("mydecks", "Mes decks"), dkDraft() ? b("deck", "Éditeur ●").replace("<button", `<button title="Brouillon non enregistré."`) : b("deck", "Éditeur"))}
-        ${rub("Parties", b("games", "Mes parties"), b("bilan", "Bilan"))}
-        ${rub("S'entraîner", b("puz", "Exercices"), b("puzzles", "Puzzles"), b("bac", "Bac à sable"))}
-        ${rub("Apprendre", b("learn", "Tutoriel"), b("plans", "Plans").replace("<button", `<button title="Fiches par matchup et par légende, avec leur date et leur source."`), b("help", "Aide"))}
-      </nav>
       <div class="dash">${dashDeckHTML(dis)}<section class="dcard lastc" id="dLast">${dashLastHTML(inGame, dis)}</section></div>
-      <div class="foot"><button data-m="save"${dis} title="Tout garder dans un fichier, ou le restaurer.">Sauvegarde</button><button data-m="preuve"${dis}>Ce que vérifie le moteur</button><button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button></div></div>`;
+      <div class="foot"><button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button></div></div>`;
   } else if (MENUV === "pick") {
     h = pickHTML(back);
   } else if (MENUV === "help") {
@@ -6978,6 +6992,13 @@ function menuRender(view) {
       <li><b>Decks.</b> Seules les cartes modélisées par le moteur sont jouables ; les autres sont grisées (« à modéliser »).</li>
       <li><b>Jouer avec un ami.</b> L'un crée une room (BO1 ou BO3) et donne le code ou le lien ; l'autre le tape dans « Rejoindre ». Pas de conseil en duel ; « Reprendre » tant que tu gardes la main. Si l'invité recharge sa page, la partie reprend où elle en était ; si l'hôte ferme la sienne, la room est perdue.</li>
       <li><b>Donne.</b> Même numéro de donne = même partie. Laisse vide pour une donne au hasard.</li></ol></div></div>`;
+  } else if (MENUV === "train") {
+    h = trainHTML(dis);
+  } else if (MENUV === "reglages") {
+    $("sonPop").hidden = true; $("sonPop").innerHTML = "";   // mêmes identifiants
+    h = reglagesHTML(dis);
+  } else if (MENUV === "cards") {
+    h = cardsHTML();
   } else if (MENUV === "mydecks") {
     h = mydecksHTML(back);
   } else if (MENUV === "save") {
@@ -6985,16 +7006,17 @@ function menuRender(view) {
   } else if (MENUV === "friend") {
     h = friendHTML(back);
   } else if (MENUV === "games") {
-    h = `<div class="menuin msub">${back}<h2>Mes parties</h2><div class="mcard" id="gamesBox">Chargement…</div></div>`;
+    h = `<div class="menuin msub">${back}<div class="ptete"><h2>Mes parties</h2><div class="ptabs"><button data-m="games" aria-pressed="true">Mes parties</button><button data-m="bilan" aria-pressed="false">Bilan</button></div></div><div class="mcard" id="gamesBox">Chargement…</div></div>`;
   } else if (MENUV === "bilan") {
-    h = `<div class="menuin msub">${back}<h2>Bilan</h2><div id="bilBox"><div class="mcard">Chargement…</div></div></div>`;
+    h = `<div class="menuin msub"><div class="ptete"><h2>Bilan</h2><div class="ptabs"><button data-m="games" aria-pressed="false">Mes parties</button><button data-m="bilan" aria-pressed="true">Bilan</button></div></div><div id="bilBox"><div class="mcard">Chargement…</div></div></div>`;
   } else if (MENUV === "puz") {
     h = `<div class="menuin msub">${back}<h2>Exercices</h2><div id="pzBox"><div class="mcard">Chargement…</div></div></div>`;
   }
-  M.innerHTML = h; M.classList.toggle("accueil", MENUV === "main");
+  M.innerHTML = h; M.classList.toggle("accueil", MENUV === "main"); M.classList.toggle("cartes", MENUV === "cards"); railRender();
   M.scrollTop = 0;
   if ((MENUV === "main" || MENUV === "pick") && READY && !CAT) loadCatalog().then(() => { if (CAT && (MENUV === "main" || MENUV === "pick") && !$("menu").hidden) menuRender(MENUV); });
   if (MENUV === "main" && READY) dashGames();
+  if (MENUV === "cards") cardsWire();
   if (MENUV === "games") loadGames();
   if (MENUV === "bilan") bilanLoad();
   if (MENUV === "puz") pzLoad();
@@ -7342,7 +7364,10 @@ $("menu").addEventListener("click", async e => {
       DK = JSON.parse(JSON.stringify(MYDECKS[t.dataset.edit])); if (!DK.sideboard) DK.sideboard = {}; dkMark(); }
     hideMenu(); await openDecks(); return; }
   if (t.dataset.play) { store.set("rbt-mine", "my:" + t.dataset.play); hideMenu(); setupForm(); return; }
-  const m = t.dataset.m;
+  menuGo(t.dataset.m);
+});
+// Une destination du menu ou de la navigation (client.js)
+async function menuGo(m) {
   if (m === "new") { if (RP) await exitReplay(); hideMenu(); setupForm(); }
   else if (m === "trainplay") { const k = trainKey(); if (!k) return; store.set("rbt-mine", k); if (RP) await exitReplay(); hideMenu(); setupForm(); }
   else if (m === "pick") { const k = trainKey(); PICKLG = k && CAT ? deckLegend(k) : PICKLG; menuRender("pick"); }
@@ -7351,13 +7376,14 @@ $("menu").addEventListener("click", async e => {
   else if (m === "duel") { hideMenu(); if (!(DU.game && !DU.game.done)) duelPrepUI(true); }
   else if (m === "deck") { hideMenu(); openDecks(); }
   else if (m === "plans") plansOpen();
+  else if (m === "keys") openKeys();
   else if (m === "preuve") { location.href = "preuve.html" + (I18N.lang === "en" ? "?lang=en" : ""); }
   else if (m === "puzzles") { location.href = "puzzles.html"; }
   else if (m === "bac") { if (!CAT) await loadCatalog(); hideMenu(); bacForm(bacOn() ? BAC.spec : null); }
   else if (m === "learn") { if (RP) await exitReplay(); hideMenu(); tutoIntro(0); }
   else menuRender(m);
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menu").hidden && MENUV !== "main") menuRender("main"); });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menu").hidden && $("modal").hidden && MENUV !== "main") menuRender(parentOf(MENUV)); });
 showMenu(/[#&]room=/i.test(location.hash) ? "friend" : "main");
 </script>
 <script>

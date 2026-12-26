@@ -42,7 +42,7 @@ async function run(W, H, touch, lang = "") {
   const FR = /[àâçéèêîôû«»]|\b(le|la|les|des|une|contre|ronde|manche|tournoi|jouer|perdue|gagnée)\b/i;
   const eng = async where => { if (!lang) return; const t = await ev("[...$('mbox').querySelectorAll('h3,button,.small,.mscore,.tourh,.tourl li span,.tourn span')].filter(x => !x.closest('.pdoc') && !x.closest('[hidden]')).map(x => x.innerText)");
     const f = t.filter(x => FR.test(x.replace(/deck essai/g, ""))); ok(`anglais, ${where}${f.length ? " : " + f.join(" | ").slice(0, 200) : ""}`, !f.length); };
-  const boot = async () => { await pg.goto(`http://localhost:${PORT}/train.html${lang ? "?lang=" + lang : ""}`); await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=deck]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()"); };
+  const boot = async () => { await pg.goto(`http://localhost:${PORT}/train.html${lang ? "?lang=" + lang : ""}`); await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()"); };
   const T0 = () => ev("tourGet()");
   const setup = async () => { await ev("menuRender('main')"); await tap("[data-m=new]"); await waitFor("!!document.getElementById('bStart')"); };
   const launch = async g => {   // battlefield, premier joueur, lancement
@@ -109,7 +109,7 @@ async function run(W, H, touch, lang = "") {
   ok("deux coups de suite : le premier ne se reprend pas (clic forcé, Retour arrière)" + (two === null ? " : jamais deux coups de suite, rien de contrôlé" : ""), two);
   ok("bouton allumé seulement si l'IA n'a rien décidé depuis, jamais après « Passer » ou « Terminer le tour »", rule);
   if (await ev("V.winner !== null && V.winner !== undefined")) throw new Error("manche finie pendant l'essai de reprise");
-  await ev("showMenu()"); await tap("[data-m=plans]"); await pg.waitForTimeout(200);
+  await ev("showMenu()"); await tap("#rail [data-rail=train]"); await tap("#menu [data-m=plans]"); await pg.waitForTimeout(200);
   ok("menu « Plans » refusé pendant la manche", await ev("!document.getElementById('planDoc')"));
   await ev("recSave(true)"); await pg.waitForTimeout(800);
   // ---------- rechargement en pleine manche

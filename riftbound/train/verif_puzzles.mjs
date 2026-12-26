@@ -27,7 +27,7 @@ const settle = P => P.waitFor("!!(V && !working && (V.dec || V.ask || (V.winner 
 
 // ---------------------------------------------------------------- 1. menu et page
 const T = await open(ROOT + "train.html");
-await T.ev("document.querySelector('[data-m=puzzles]').click()");
+await T.ev("menuRender('train'); document.querySelector('#menu [data-m=puzzles]').click()");
 await T.pg.waitForURL(/puzzles\.html/, { timeout: 30000 });
 await T.waitFor("document.querySelectorAll('section.pz').length > 0", 30000);
 const PZ = await T.ev("PUZZLES");

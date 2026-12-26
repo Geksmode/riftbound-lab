@@ -27,8 +27,8 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
     ok(`${w} px, ${lab} : coach et puce dans l'écran, pas de défilement horizontal (${JSON.stringify(r)})`, r.out.length && r.out.every(x => x.in && !x.cut) && !r.scroll);
   };
   await pg.goto(`http://localhost:${PORT}/train.html`);
-  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=learn]');return b&&!b.disabled})()");
-  await tap("[data-m=learn]");
+  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
+  await tap("#rail [data-rail=train]"); await tap("#menu [data-m=learn]");
   const nIntro = await ev("TINTRO.length");
   for (let i = 0; i < nIntro; i++) {
     await waitFor("!!document.getElementById('tNext')");

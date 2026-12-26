@@ -1,7 +1,7 @@
 ---
 titre: Design de la table (« Observatory », aquarelle)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-25
+maj: 2026-12-26
 sources: riftbound/train/observatoire.css, riftbound/train/aquarelle.py, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
 ## Direction artistique : nuit marine et or, matière d'aquarelle (2026-12-25)
@@ -18,7 +18,7 @@ puis, devant une version claire sur papier : « plus subtil, un mélange [de] ce
 ## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter ; seule l'estampe est remplacée, voir ci-dessus)
 1. Identité « Observatory » gardée (nom, nuit marine, or). Conçu pour l'ordinateur d'abord, téléphone ensuite.
 2. **Plateau** : l'illustration officielle du battlefield remplit sa zone, le reste est épuré.
-3. **Menu** : un gros « Jouer », puis Decks, Parties, S'entraîner, Apprendre ; « Ce que vérifie le moteur » en petit.
+3. **Menu** : un gros « Jouer », ton deck et ta dernière partie ; le reste est dans la navigation depuis le 2026-12-26 ([client](client.md)).
 4. **Pas d'image qui « fait IA »** : un observatoire steampunk doré a été refusé (« trop slopesque »). Le fond, une
    estampe de nuit, est repeint à l'aquarelle ; la coupole sur la neige reste. Pas de lueur, pas d'icône filigranée, pas de carte encadrée.
 5. **Boutons** : jamais du simple texte ; des bandes de lavis, les mêmes partout.

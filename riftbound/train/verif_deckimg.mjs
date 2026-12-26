@@ -26,8 +26,8 @@ async function run(W, H, mobile) {
   const popInView = () => ev("(()=>{const r=document.getElementById('dkPop').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()");
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const open = async () => {
-    await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
-    await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+    await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
+    await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
     await pg.selectOption("#dkLoad", "leblanc-iq5"); await waitFor("!!document.getElementById('dkSideH')");
     if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : la liste du deck est repliée en bandeau
   };
@@ -76,7 +76,7 @@ async function run(W, H, mobile) {
 
   // masquer le catalogue
   await tap("#dkCatT");
-  ok("Masquer le catalogue : le deck prend toute la largeur", await ev("getComputedStyle(document.querySelector('.dkcat')).display==='none' && document.querySelector('.dkdeck').getBoundingClientRect().width >= innerWidth - 2"));
+  ok("Masquer le catalogue : le deck prend toute la largeur", await ev("getComputedStyle(document.querySelector('.dkcat')).display==='none' && document.querySelector('.dkdeck').getBoundingClientRect().width >= $('deckView').clientWidth - 2"));
   ok("catalogue masqué : pas de défilement horizontal", await noHScroll());
   await pg.screenshot({ path: `${OUT}/deck-images-plein-${W}.png` });
   await tap("#dkCatT");

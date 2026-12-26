@@ -14,7 +14,7 @@ const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.no
 await pg.goto(`http://localhost:${PORT}/train.html`);
 await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
 // le lecteur des simulations n'est plus dans le menu : on revoit ses parties depuis « Mes parties » (verif_replay.mjs)
-ok("menu : plus d'entrée Replays, « Mes parties » présent", await ev("!document.querySelector('#menu a[href=\"replays.html\"]') && !!document.querySelector('#menu [data-m=games]')"));
+ok("menu : plus d'entrée Replays, « Mes parties » présent", await ev("!document.querySelector('#menu a[href=\"replays.html\"]') && !!document.querySelector('#rail [data-rail=games]')"));
 await pg.tap("[data-m=new]"); await waitFor("!!document.getElementById('bStart')");
 await ev("document.getElementById('sSeed').value='7'"); await pg.tap("#bStart");
 let seed = 12345; const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
@@ -37,7 +37,7 @@ await pg.tap("#bAgain"); await waitFor("!!document.getElementById('bStart')", 10
 ok("« Nouvelle partie » de la bulle cliquable au doigt", await ev("!!document.getElementById('bStart')"));
 await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
 await ev("document.getElementById('bMenu') && document.getElementById('bMenu').click()"); 
-await waitFor("!!document.querySelector('[data-m=deck]')", 10000); await pg.tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+await waitFor("!!document.querySelector('#rail [data-rail=mydecks]')", 10000); await pg.tap("#rail [data-rail=mydecks]"); await pg.tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
 await ev("(()=>{ DK = fromEngine(CAT.presets[1].deck, 'Test'); DK.id=''; dkRender(); })()"); await pg.waitForTimeout(400);
 await pg.tap("#dkSheet"); await pg.waitForTimeout(300);   // la liste du deck est repliée en bandeau : on la déplie
 const sz = await ev("[...document.querySelectorAll('.dkr button, .rn button')].map(x=>{const r=x.getBoundingClientRect();return Math.min(r.width,r.height)}).filter(v=>v>0)");

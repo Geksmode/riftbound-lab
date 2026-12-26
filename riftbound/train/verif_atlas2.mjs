@@ -170,7 +170,7 @@ ok("la partie importée se revoit : même nombre d'étapes que l'originale", awa
 await tap("#rpQuit"); await waitFor("!RP");
 
 // ---- éditeur : versions du deck
-await ev("showMenu('main')"); await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+await ev("showMenu('main')"); await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
 const key = await ev("(CAT.presets.find(p => /akali/i.test(p.deck.legend)) || CAT.presets[0]).key");
 await pg.selectOption("#dkLoad", key); await waitFor("!!DK.legend && cnt(DK.main) >= 39");
 ok("deck jamais enregistré : pas de bouton « Versions »", await ev("!$('dkVers')"));
@@ -239,7 +239,7 @@ await tap(`[data-rp="${tgEn}"]`); await waitFor("!!(RP && RP.shown === 0)", 2400
 const jt = await ev("[...document.querySelectorAll('#rpbar .rpjump button')].map(b => b.textContent + '|' + b.title).join(' ; ')");
 ok(`anglais : boutons de saut traduits (${jt})`, /Turn ▶/.test(jt) && /Next turn/.test(jt) && /Score ▶/.test(jt) && !FR.test(jt) && await ev("RP.turns.length >= 2"));
 await tap("#rpQuit"); await waitFor("!RP");
-await ev("showMenu('main')"); await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+await ev("showMenu('main')"); await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
 await pg.selectOption("#dkLoad", await ev("CAT.presets[0].key")); await waitFor("!!DK.legend && cnt(DK.main) >= 39");
 await pg.fill("#dkName", "Robot en"); await tap("#dkSave"); await waitFor("!!$('dkVers') && !dkDirty()");
 await ev("(() => { const n = Object.keys(DK.main).find(n => DK.main[n] >= 2); DK.main[n]--; dkRender(); })()"); await tap("#dkSave"); await waitFor("!dkDirty()");

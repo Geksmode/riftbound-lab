@@ -13,7 +13,7 @@ pg.on("pageerror", e => errs.push(String(e)));
 const ev = s => pg.evaluate(s);
 const attend = s => pg.waitForFunction(s, null, { timeout: 120000 });
 await pg.goto(`http://localhost:${PORT}/train.html`);
-await attend("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
+await attend("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
 const AK = "akali_lovestorm_manila-showdown_6th", OR = "ornn_pow-kapi_budapest-showdown_1st";
 // manche 1 enregistrée par le moteur, sans la jouer ; puis le vrai écran de préparation
 await ev(`(async()=>{ const st=await J(T.match_new('bo3',12,${JSON.stringify(AK)},${JSON.stringify(OR)}));

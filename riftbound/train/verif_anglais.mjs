@@ -67,7 +67,7 @@ async function run1(W, H, mobile, found) {
   const step = async (where, shot) => { const n = await scan(where); if (shot) await pg.screenshot({ path: `${OUT}/en-${shot}-${W}.png` }); if (n) console.log(`  ${where} : ${n} texte(s) en français`); };
 
   await pg.goto(`http://localhost:${PORT}/train.html?lang=en`);
-  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(300);
+  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(300);
   ok("page en anglais (html lang=en, I18N.lang = en)", await ev("document.documentElement.lang === 'en' && I18N.lang === 'en'"));
   ok("menu en anglais (« Play »)", await ev("document.querySelector('#menu .mitem[data-m=new]').textContent.trim() === 'Play'"));
   await step("menu", "menu");
@@ -78,14 +78,15 @@ async function run1(W, H, mobile, found) {
   const k = await ev("document.querySelector('[data-pick]:not([disabled])').dataset.pick");
   await tap(`[data-pick="${k}"]`); await waitFor("!!document.querySelector('.deckc:not(.none)')"); await pg.waitForTimeout(500);
   await step("tableau de bord", "dash");
-  for (const m of ["help", "mydecks", "games", "friend"]) {
-    await ev("menuRender('main')"); await tap(`[data-m=${m}]`); await pg.waitForTimeout(400); await step("menu " + m, m);
+  for (const m of ["train", "mydecks", "cards", "games", "reglages"]) { await tap(`#rail [data-rail=${m}]`); await pg.waitForTimeout(400); await step("client " + m, m); }
+  for (const [p, m] of [["train", "help"], ["games", "bilan"], ["main", "friend"]]) {
+    await ev(`menuRender('${p}')`); await tap(`#menu [data-m=${m}]`); await pg.waitForTimeout(400); await step("menu " + m, m);
   }
   await ev("menuRender('main')");
   // sons
   await ev("document.getElementById('bSon').click()"); await pg.waitForTimeout(200); await step("sons", "sons"); await ev("document.getElementById('bSon').click()");
   // éditeur de deck : deck de référence, import, export
-  await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+  await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   await step("éditeur vide", "editeur");
   await pg.selectOption("#dkLoad", "leblanc-iq5"); await waitFor("!!document.getElementById('dkSideH')");
   await step("éditeur LeBlanc", "editeur2");
@@ -157,7 +158,7 @@ async function run1(W, H, mobile, found) {
   }
   // tutoriel : intro, partie guidée, coach
   await ev("showMenu(); menuRender('main')"); await pg.waitForTimeout(300);
-  await tap("[data-m=learn]");
+  await tap("#rail [data-rail=train]"); await tap("#menu [data-m=learn]");
   const nIntro = await ev("TINTRO.length");
   for (let i = 0; i < nIntro; i++) { await waitFor("!!document.getElementById('tNext')"); await step("tutoriel, intro " + (i + 1), i === 0 ? "tuto" : null); await tap("#tNext"); }
   await waitFor("!!(V && !working && !document.getElementById('coach').hidden)"); await step("tutoriel, coach", "coach");

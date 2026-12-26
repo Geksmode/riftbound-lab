@@ -105,7 +105,7 @@ for (const [w, h] of [[393, 760], [360, 740]]) {
 // ---------- 4. éditeur de deck sur téléphone
 {
   const T = await open(360, 740, true);
-  await T.waitFor(MENU); await T.press("#menu [data-m=deck]"); await T.waitFor("!!document.querySelector('.dkc')"); await T.pg.waitForTimeout(500);
+  await T.waitFor(MENU); await T.press("#rail [data-rail=mydecks]"); await T.press("#menu [data-m=deck]"); await T.waitFor("!!document.querySelector('.dkc')"); await T.pg.waitForTimeout(500);
   const rows = () => T.ev("(()=>{const c=document.querySelector('.dkcat').getBoundingClientRect(),s=new Set();for(const x of document.querySelectorAll('.dkc')){const r=x.getBoundingClientRect();if(r.top>=c.top&&r.bottom<=c.bottom+1)s.add(Math.round(r.top))}return s.size})()");
   const small = () => T.ev("[...document.querySelectorAll('#deckView button:not(.dkc):not(.dkv), #deckView select, #deckView input[type=search], #dkName, #deckView .dkf .ck')].filter(x=>{const h=x.getBoundingClientRect().height;return h>0&&h<40}).map(x=>x.id||x.textContent.trim().slice(0,12))");
   const n0 = await rows();
@@ -147,7 +147,7 @@ for (const [w, h] of [[851, 393], [740, 360], [360, 740]]) {
   await newGame(T); await start(T); await play(T, 2);
   ok("ordinateur : pas de puce de tour, colonne « tour » et logo en place", await T.ev("getComputedStyle($('mTurn')).display === 'none' && $('turnInfo').getBoundingClientRect().height > 0 && document.querySelector('.topbar h1').getBoundingClientRect().width > 100 && $('ctrl').parentElement.classList.contains('boardgrid')"));
   ok("ordinateur : le plateau reste mis à l'échelle, sans défilement", await T.ev("/scale/.test(document.querySelector('.boardgrid').style.transform)"));
-  await T.ev("showMenu('main')"); await T.press("#menu [data-m=deck]"); await T.waitFor("!!document.querySelector('.dkc')");
+  await T.ev("showMenu('main')"); await T.press("#rail [data-rail=mydecks]"); await T.press("#menu [data-m=deck]"); await T.waitFor("!!document.querySelector('.dkc')");
   ok("ordinateur : éditeur inchangé (filtres visibles, ni bouton « Filtres » ni bandeau)", await T.ev("$('dkType').getBoundingClientRect().height > 0 && !$('dkFT').getBoundingClientRect().width && !$('dkSheet').getBoundingClientRect().width && $('dkName').getBoundingClientRect().height > 0"));
   await T.pg.screenshot({ path: OUT + "/tel-ordi-editeur.png" });
   await T.ctx.close();

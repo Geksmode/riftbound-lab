@@ -140,7 +140,7 @@ async function prep(game) {
 
 try {
   await H.pg.goto(URL_); await G.pg.goto(URL_);
-  for (const P of [H, G]) await P.waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=friend]');return b&&!b.disabled})()");
+  for (const P of [H, G]) await P.waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
   // ---------- (a) room BO3
   await H.tap("[data-m=friend]"); await H.pg.fill("#dName", "Huy"); await H.pg.selectOption("#dDeck", "akali-g2");
   await H.tap("#dBo3"); await H.tap("#bCreate");

@@ -24,8 +24,8 @@ async function run(W, H, mobile) {
   const tap = sel => tapLoc(pg.locator(sel).first());
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const open = async () => {
-    await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
-    await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+    await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
+    await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   };
   await pg.goto(`http://localhost:${PORT}/train.html`);
   await ev("localStorage.removeItem('rbt-dkview')");

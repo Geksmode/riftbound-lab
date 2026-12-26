@@ -44,7 +44,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   await pg.reload();
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
   // 1. éditeur
-  await pg.click("#menu [data-m=deck]");
+  await pg.click("#rail [data-rail=mydecks]"); await pg.click("#menu [data-m=deck]");
   await waitFor("!!document.querySelector('#deckView .dkst')");
   await waitFor("document.querySelectorAll('#deckView [data-xleg]').length === 3");
   await ev("(()=>{const s=document.getElementById('dkSheet'); if (s && s.getBoundingClientRect().width && !s.closest('.open')) s.click()})()");   // téléphone : liste du deck repliée

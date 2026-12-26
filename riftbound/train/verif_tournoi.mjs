@@ -25,10 +25,10 @@ async function run(phone) {
   const shot = n => pg.screenshot({ path: `${OUT}/${n}-${tag}.png` });
   const close = () => ev("closeModal()");
   await pg.goto(`http://localhost:${PORT}/train.html`);
-  await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=deck]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
+  await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
 
   // ---------- recherche tolérante
-  await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+  await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   const search = async q => { await pg.fill("#dkQ", q); return ev("[...document.querySelectorAll('.dkgrid [data-add]')].map(x => x.dataset.add)"); };
   let r = await search("kaisa"); ok(`« kaisa » trouve les Kai'Sa (${r.slice(0, 2).join(" ; ")})`, r.length > 0 && r[0].startsWith("Kai'Sa"));
   r = await search("rek sai"); ok(`« rek sai » trouve Rek'Sai (${r[0]})`, r.length > 0 && /^Rek'[Ss]ai/.test(r[0]));
@@ -65,7 +65,7 @@ async function run(phone) {
     MYDECKS = { [d.id]: d, zed: z }; persist(); })()`);
   await ev("Promise.all(Object.values(MYDECKS).map(d => checkAsync(toEngine(d))))");
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
-  await tap("[data-m=mydecks]");
+  await tap("#rail [data-rail=mydecks]");
   const order = () => ev("[...document.querySelectorAll('#menu [data-deck] .t')].map(x => x.textContent).join('|')");
   ok("tri par date : le plus récent d'abord", await order() === "Zed récent|Akali test");
   await pg.selectOption("#mdSort", "name");
@@ -121,7 +121,7 @@ async function run(phone) {
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
   const loaded = () => ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/')).length");
   ok("aucune fiche chargée avant d'ouvrir « Plans de jeu »", await loaded() === 0);
-  await tap("[data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
+  await tap("#rail [data-rail=train]"); await tap("#menu [data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
   await pg.selectOption("#planLg", "Nasus, Curator of the Sands"); await waitFor("/Nasus/.test((document.querySelector('[data-plan=akali-guide] h4') || {}).textContent || '')");
   ok("guide Akali d'après ban ouvert en premier, un adversaire à la fois", await ev("document.querySelectorAll('[data-plan=akali-guide] h4').length === 1 && document.querySelectorAll('#planLg option').length === 20"));
   await pg.selectOption("#planSel", "akali-yi"); await waitFor("!!document.querySelector('[data-plan=akali-yi]')");

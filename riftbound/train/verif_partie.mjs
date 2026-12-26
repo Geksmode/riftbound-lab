@@ -107,7 +107,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   ok(`${T} écran de fin : revanche, revoir, trouver mes erreurs, chaîne vide`, await ev("!!(document.getElementById('bRematch') && document.getElementById('bReview') && document.getElementById('bMistakes') && document.getElementById('bSame') && document.getElementById('bAgain')) && !$('stack').querySelector('.sitem')"));
   ok(`${T} écran de fin entier à l'écran`, await ev("(()=>{ const r = $('fbar').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"));
   await pg.screenshot({ path: `${OUT}/partie-fin-${w}.png` });
-  await tap("#bMenu"); await tap("[data-m=games]"); await waitFor("!!$('gamesBox').querySelector('.gbox, .mcard .t')");
+  await tap("#bMenu"); await tap("#rail [data-rail=games]"); await waitFor("!!$('gamesBox').querySelector('.gbox, .mcard .t')");
   await waitFor("/Concédée/.test($('gamesBox').textContent)", 5000).catch(() => {});
   ok(`${T} « Mes parties » la montre « Concédée »`, await ev("/Concédée/.test($('gamesBox').textContent)"));
   await ev("BILALL = true; showMenu('bilan')"); await waitFor("!!document.querySelector('#bilTot .bilrow')");

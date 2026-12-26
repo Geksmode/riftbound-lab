@@ -617,3 +617,6 @@ Demandes de l'utilisateur ; une version claire sur papier a été essayée puis 
 
 ## [2026-12-25] ingest | Musique d'ambiance pendant la partie
 Boucle de 80 s calculée dans la page (aucun fichier), case et volume au menu « ♪ », robot `verif_son.mjs` complété. Écoutée et validée par l'utilisateur. Détail : `docs/memoire/riftbound-training-table.md`.
+
+## [2026-12-26] decision | Client : navigation commune, page Cartes, S'entraîner, Réglages
+Demande de l'utilisateur d'après la capture d'un autre simulateur, DA gardée. Remplace les quatre rubriques de l'accueil ([client](pages/client.md)).

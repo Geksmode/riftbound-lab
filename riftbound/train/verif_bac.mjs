@@ -34,7 +34,7 @@ const POS = { bac_hand0: "2 Stalwart Poro", bac_top0: "Sunlit Guardian", bac_bf0
 
 // ---------------------------------------------------------------- 1. formulaire et position jouée
 const A = await open(BASE);
-await A.ev("document.querySelector('[data-m=bac]').click()");
+await A.ev("menuRender('train'); document.querySelector('#menu [data-m=bac]').click()");
 await A.waitFor("!!document.getElementById('bacGo')");
 ok("menu « Bac à sable » : le formulaire s'ouvre", true);
 await fill(A, { ...POS, bacAi1: "", bac_bf01: "Stalwart Poro" });   // les deux camps sur le battlefield 1
@@ -47,7 +47,7 @@ ok("noms à virgule reconnus, séparés par des virgules ou des lignes", await A
 await fill(A, { bac_hand0: "Irelia, Fervent", bac_base0: "Akali, Silent" });
 await A.ev("$('bacGo').click()"); await settle(A);
 ok("position avec des noms à virgule posée depuis le formulaire", JSON.stringify(await names(A, 0)) === '["Irelia, Fervent"]' && await A.ev("V.st.p[0].base.some(u => u.n === 'Akali, Silent')"));
-await A.ev("showMenu('main'); document.querySelector('[data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacGo')");
+await A.ev("showMenu('main'); menuRender('train'); document.querySelector('#menu [data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacGo')");
 await fill(A, { ...POS, bacAi1: "", bac_base0: "" });
 await A.ev("$('bacGo').click()"); await settle(A);
 ok(`position posée : main du joueur 1 ${JSON.stringify(await names(A, 0))}`, JSON.stringify(await names(A, 0)) === '["Stalwart Poro","Stalwart Poro"]');
@@ -74,7 +74,7 @@ await settle(A);
 ok(`fin du tour : le plateau passe au joueur 2 (MEP ${await A.ev("MEP")})`, await A.ev("V.me === 1 && MEP === 1"));
 ok("4. rien dans « Mes parties »", await A.ev("!REC && !(window.__GAMES || []).length"));
 // ---------------------------------------------------------------- 3. joueur 2 joué par l'IA
-await A.ev("showMenu('main'); document.querySelector('[data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacGo')");
+await A.ev("showMenu('main'); menuRender('train'); document.querySelector('#menu [data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacGo')");
 await fill(A, { ...POS, bacAi1: "1" });
 await A.ev("$('bacGo').click()"); await settle(A);
 const t0 = await A.ev("V.st.t");
@@ -86,7 +86,7 @@ for (let i = 0; i < 60 && (await A.ev("V.st.t")) === t0; i++) {
 await A.waitFor("!!(V && !working && (V.dec || V.ask || V.winner !== null))", 240000);
 ok(`IA niveau 1 : elle joue son tour, la main revient au joueur 1 (tour ${await A.ev("V.st.t")})`, await A.ev("V.me === 0 && MEP === 0 && V.st.t > " + t0));
 // ---------------------------------------------------------------- 5. partager la position
-await A.ev("showMenu('main'); document.querySelector('[data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacShare')");
+await A.ev("showMenu('main'); menuRender('train'); document.querySelector('#menu [data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacShare')");
 ok("le formulaire reprend la position en cours", (await A.ev("$('bac_hand0').value")) === "2 Stalwart Poro");
 await A.ev("$('bacShare').click()"); await A.waitFor("!!$('shTxt') && /#pos=/.test($('shTxt').value)");
 const url = await A.ev("$('shTxt').value");
@@ -99,7 +99,7 @@ await A.ev("closeModal()");
   await B.ctx.close();
 }
 // ---------------------------------------------------------------- 6. exercice
-await A.ev("showMenu('main'); document.querySelector('[data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacPuz')");
+await A.ev("showMenu('main'); menuRender('train'); document.querySelector('#menu [data-m=bac]').click()"); await A.waitFor("!!document.getElementById('bacPuz')");
 await A.ev("$('bacPuz').click()"); await A.waitFor("!!$('shTxt') && /#pos=/.test($('shTxt').value)");
 const pz = await A.ev("$('shTxt').value");
 {
@@ -119,7 +119,7 @@ await A.ctx.close();
 // ---------------------------------------------------------------- 7. téléphone, anglais
 {
   const M = await open(BASE + "?lang=en", { width: 393, height: 851 }, true);
-  await M.ev("document.querySelector('[data-m=bac]').click()"); await M.waitFor("!!document.getElementById('bacGo')");
+  await M.ev("menuRender('train'); document.querySelector('#menu [data-m=bac]').click()"); await M.waitFor("!!document.getElementById('bacGo')");
   ok(`téléphone, anglais : « ${await M.ev("$('bacGo').textContent")} »`, /Play this position/.test(await M.ev("$('bacGo').textContent")) && /Sandbox/.test(await M.ev("$('mbox').textContent")));
   ok("formulaire sans défilement horizontal", await M.ev("$('mbox').scrollWidth <= $('mbox').clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1"));
   await M.pg.screenshot({ path: OUT + "/bac-393-en.png" });

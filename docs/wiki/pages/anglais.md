@@ -7,7 +7,7 @@ sources: riftbound/train/i18n.js, rust/src/lang.rs, riftbound/train/verif_anglai
 Demande de l'utilisateur (2026-10-17) : « fait une version anglaise de l'app ». Une seule table, deux langues.
 
 ## Choisir la langue
-- Bouton **English / Français** sous le titre du menu principal ; ou l'adresse `train.html?lang=en` (lien à partager).
+- Bouton **English / Français** sur l'accueil et dans Réglages ; ou l'adresse `train.html?lang=en` (lien à partager).
 - Le choix est gardé dans le navigateur (clé `rbt-lang`) ; changer de langue recharge la page (la partie en cours
   est gardée comme d'habitude). Par défaut : français.
 

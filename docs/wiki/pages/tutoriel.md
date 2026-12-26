@@ -9,7 +9,7 @@ progressif, qui explique vraiment pour les débutants qui ne connaissent pas du 
 mots-clés, accompagner pas à pas » (2026-10-17) ; « expliquer le focus et la priorité, pourquoi il faut passer, et les
 cartes Action et Reaction » (2026-10-17).
 
-**Déroulé** (menu → « Apprendre à jouer ») :
+**Déroulé** (S'entraîner → « Tutoriel ») :
 1. **Neuf écrans d'intro** (« Passer l'intro » possible) : ce qu'est Riftbound, le but (8 points), trois sortes de cartes
    (vraies images d'une unité, d'un sort, d'un équipement), les runes, l'ordre d'un tour (redresser, tenir, 2 runes,
    piocher, jouer, terminer : 315), les combats, Action et Reaction (vraies cartes Punch First et Discipline),

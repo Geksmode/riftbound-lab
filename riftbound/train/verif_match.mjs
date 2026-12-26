@@ -26,9 +26,9 @@ async function run(W, H, mobile, SEED) {
 
   await pg.goto(`http://localhost:${PORT}/train.html`);
   // catalogue chargé et decks vérifiés (le menu se redessine alors une fois : on attend avant de toucher)
-  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=deck]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
+  await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()"); await pg.waitForTimeout(200);
   // ---------- (a) éditeur : copie de LeBlanc IQ#5, sideboard
-  await tap("[data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
+  await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!!document.getElementById('dkSave')");
   await pg.selectOption("#dkLoad", "leblanc-iq5"); await waitFor("!!document.getElementById('dkSideH')");
   if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await tap("#dkSheet");   // téléphone : liste du deck repliée
   ok("éditeur : copie de LeBlanc IQ#5, section « Sideboard 10/10 »", await sideN() === 10 && /Sideboard/.test(await ev("document.getElementById('dkSideH').textContent")));
