@@ -21,7 +21,7 @@
 
   const D = [
     // ---------------------------------------------------------------- client : navigation, Cartes, S'entraîner, Réglages (client.js)
-    ["Navigation", "Navigation"], ["Accueil", "Home"], ["Entraîner", "Practice"], ["Réglages", "Settings"], ["Ami", "Friend"], ["Duel", "Duel"],
+    ["Navigation", "Navigation"], ["Accueil", "Home"], ["Tout", "All"], ["Entraîner", "Practice"], ["Réglages", "Settings"], ["Ami", "Friend"], ["Duel", "Duel"],
     ["← S'entraîner", "← Practice"], ["← Parties", "← Games"], ["← Réglages", "← Settings"],
     ["Une partie guidée en 6 défis, pour qui débute.", "A guided game in 6 challenges, for beginners."],
     ["Les décisions difficiles de tes propres parties, à rejouer.", "The hard decisions from your own games, to replay."],
