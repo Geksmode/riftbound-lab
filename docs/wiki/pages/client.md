@@ -17,7 +17,12 @@ d'un client de jeu. Seule la capture (page des cartes) a été vue, pas le simul
 - **Réglages** : les mêmes que le menu « ♪ » de la table (`setParts`, une seule source), plus langue, sauvegarde, raccourcis, preuve.
 - **« Affronter Sehuy »** : un écran du client sur ordinateur (`#modal[data-page]`), plus une fenêtre sur une table vide.
 
+- **Table inclinée** (2026-12-26, choix de l'utilisateur sur trois captures : 6°, pas 13°) : camp adverse, battlefields, ta base, tes runes et
+  ta légende ; ta main, les scores et les boutons restent droits. Ordinateur seulement, réglage « Table inclinée » (`rbt-incl`).
+
 ## Code
+- `incline()` (src.html, après `fitBoard`) : la même perspective autour d'un même point pour chaque zone (`.incl`), donc un seul plan. Une
+  position se lit avec `getBoundingClientRect` ; une taille tirée d'`offsetWidth` se corrige avec `inclEch`. Robot `verif_incline.mjs`.
 - `client.js` et `client.css`, inlinés par `build.sh` (marqueurs `CLIENT_JS`, `CLIENT_CSS`). `#rail` est hors de `#menu`.
 - Ajouter un écran : une branche dans `menuRender` (src.html), son entrée allumée dans `SECT`, son écran parent dans `PARENT` (bouton de
   retour, Échap et « Précédent »), une entrée dans `RAIL` seulement si c'est une destination principale, les textes dans `i18n.js`.

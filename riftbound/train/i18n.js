@@ -28,7 +28,7 @@
     ["Pose la position que tu veux et joue-la, seul ou contre Sehuy.", "Set up any position and play it, alone or against Sehuy."],
     ["Les règles de la table, les raccourcis et les boutons.", "Table rules, shortcuts and buttons."], ["Ouvrir", "Open"],
     ["Langue", "Language"], ["Voir la liste", "See the list"], ["Les cartes modélisées et les tests, chiffres à l'appui.", "Modelled cards and tests, with the numbers."],
-    ["Chargement des cartes…", "Loading the cards…"], ["Nom ou texte", "Name or text"], ["Reprendre le brouillon", "Resume the draft"], ["Domaines", "Domains"], ["Type", "Type"], ["Coût", "Cost"], ["Extension", "Set"],
+    ["Chargement des cartes…", "Loading the cards…"], ["Nom ou texte", "Name or text"], ["Reprendre le brouillon", "Resume the draft"], ["Table inclinée", "Tilted table"], ["Domaines", "Domains"], ["Type", "Type"], ["Coût", "Cost"], ["Extension", "Set"],
     ["${} cartes", "${} cards"], ["${} carte", "${} card"], ["Carte choisie", "Selected card"], ["Carte précédente", "Previous card"], ["Carte suivante", "Next card"],
     // ---------------------------------------------------------------- mission « telephone » : tour, éditeur, installation
     ["Tour adverse", "Opponent's turn"], ["Partie finie", "Game over"], ["Tour ${} · ${}", "Turn ${} · ${}"],

@@ -47,7 +47,13 @@ async function run(mob) {
   // (b) une scène ne bloque ni ne vole rien
   const D = "{ a: 'Akali, Rogue Assassin', b: 'LeBlanc, Deceiver', win: 0, ronde: 0, n: 0, nb: '<img src=x onerror=window.PIEGE=1>', adv: '<img src=x onerror=window.PIEGE=1>' }";
   await ev(`openModal('<button id="zz" style="position:fixed;inset:0">dessous</button>'); window.NB = 0; $('zz').onclick = () => NB++; 0`);
-  await ev(`FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(80); await ici();
+  // le voile de fin de scène dure 350 ms : un troisième toucher arrivé après (machine chargée, CI du 2026-12-26) ne mesure rien, on recommence
+  await ev("window.TOU = []; window.VOI = 0; addEventListener('pointerdown', () => TOU.push(performance.now()), true); new MutationObserver(() => { if (document.querySelector('.fxvoile') && !VOI) VOI = performance.now(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); 0");
+  for (let essai = 1; essai <= 4; essai++) {
+    await ev(`NB = 0; TOU.length = 0; VOI = 0; FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(80); await ici();
+    if (!(await ev("VOI && TOU[TOU.length - 1] - VOI > 330")) || essai === 4) break;
+    await wait(vide);
+  }
   ok(`${T} : trois touchers pour passer une scène : le bouton dessous n'est pas touché`, await ev("NB") === 0);
   await wait(vide); await ici(); ok(`${T} : ensuite il répond`, await ev("NB") === 1);
   await ev(`FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(120); ok(`${T} : un double appui ne passe qu'une scène`, await ev("!!document.querySelector('.fx-sc-piece')"));

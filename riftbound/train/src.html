@@ -1294,6 +1294,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 100)), might: store.get("rbt-might") !== "0",
   alert: store.get("rbt-alert") !== "0", wake: store.get("rbt-wake") !== "0", anim: store.get("rbt-anim") !== "0",
   fx: store.get("rbt-fx") !== "0",   // effets de match : cartes qui volent, éclats, bandeaux (2026-12-24, fx.js)
+  incl: store.get("rbt-incl") !== "0",   // table inclinée, ordinateur seulement (2026-12-26, incline())
   prev: store.get("rbt-prev") !== "0",   // prévision de combat (2026-12-21)
   one: store.get("rbt-one") !== "0", autopass: store.get("rbt-autopass") !== "0" };   // jouer en un clic une carte qui n'a qu'une façon d'être jouée (rbt-one, 2026-12-10)
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
@@ -2256,6 +2257,7 @@ const setParts = () => [
     ``],
   ["Affichage", `` +
     `<label class="sonvol csrow"><span class="small">Taille des cartes en jeu</span><input type="range" id="setCs" min="70" max="130" step="5" value="${SET.cs}" aria-label="Taille des cartes en jeu"><b id="setCsN">${SET.cs} %</b></label>` +
+    `<label class="setrow csrow"><input type="checkbox" id="setIncl"${SET.incl ? " checked" : ""}>Table inclinée</label>` +
     `<label class="setrow"><input type="checkbox" id="setMight"${SET.might ? " checked" : ""}>Total de Might par battlefield</label>` +
     `<label class="setrow"><input type="checkbox" id="setAlert"${SET.alert ? " checked" : ""}>Me prévenir quand c'est à moi</label>` +
     `<label class="setrow"><input type="checkbox" id="setAnim"${SET.anim ? " checked" : ""}>Animations des cartes</label>` +
@@ -2280,9 +2282,10 @@ P.addEventListener("input", e => { const N = id => P.querySelector("#" + id); if
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); N("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 P.addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
   if (e.target.id === "setMus") MUS.setOn(e.target.checked);
-  const k = { setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
+  const k = { setIncl: "incl", setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if ((k === "anim" || k === "fx") && !SET[k]) { FX.sceneStop(); FX.clear(); }
+  if (k === "incl") { fitBoard(); if (V) decorate(); }
   if (k === "might" && V) show(V);
   if (k === "prev") { PV = null; if (V) decorate(); }
   if (k === "alert" || k === "wake") nudge(V); });
@@ -3225,7 +3228,29 @@ function mTurn(v) {
 }
 addEventListener("resize", () => { landKey = ""; });
 document.querySelector(".boardwrap").addEventListener("scroll", () => { if (LAND.matches) redraw(); }, { passive: true });
-function fitBoard() {
+// Table inclinée (demande de l'utilisateur, 2026-12-26 : 6°, ordinateur seulement, réglage « Table inclinée »). Le camp adverse, les
+// battlefields et ta moitié sans la main reçoivent la même perspective autour d'un même point du plateau (transform-origin) : ils
+// forment un seul plan. Ta main, les scores et les boutons restent droits. Les positions à l'écran se lisent avec
+// getBoundingClientRect, comme partout ; une taille calculée depuis offsetWidth se corrige avec inclEch.
+const INCL = { deg: 6, d: 1850, on: false, y: 0, D: 1 };
+const INCL_Z = "#board > .half.p1, #board > .bfrow, #board > .half.p0 .zrunes, #board > .half.p0 .zbase, #board > .half.p0 .legend";
+function incline() {
+  const Z = [...document.querySelectorAll(INCL_Z)], base = document.querySelector("#board > .half.p0 .zbase");
+  for (const z of Z) { z.style.transform = z.style.transformOrigin = ""; z.classList.remove("incl"); }
+  INCL.on = SET.incl && !!base && innerWidth >= 1000 && !MOBILE.matches; if (!INCL.on) return;
+  const bg = document.querySelector(".boardgrid"), k = bg.getBoundingClientRect().width / bg.offsetWidth, b = $("board").getBoundingClientRect();
+  const x = b.left + b.width / 2, R = Z.map(z => z.getBoundingClientRect());
+  INCL.y = base.getBoundingClientRect().bottom; INCL.D = INCL.d * k;
+  Z.forEach((z, i) => { z.style.transformOrigin = `${(x - R[i].left) / k}px ${(INCL.y - R[i].top) / k}px`; z.style.transform = `perspective(${INCL.d}px) rotateX(${INCL.deg}deg)`; z.classList.add("incl"); });
+}
+// échelle de la perspective à l'endroit où un élément est affiché (1 hors du plan incliné) ; y = son centre à l'écran
+function inclEch(el, y) {
+  if (!INCL.on || !el.closest(".incl")) return 1;
+  const a = INCL.deg * Math.PI / 180, Y = y - INCL.y, D = INCL.D, plat = Y * D / (D * Math.cos(a) + Y * Math.sin(a));
+  return D / (D - plat * Math.sin(a));
+}
+function fitBoard() { fitPlat(); incline(); }
+function fitPlat() {
   const wrap = document.querySelector(".boardwrap"), bg = document.querySelector(".boardgrid"), ctrl = $("ctrl");
   if (!wrap || !bg) return;
   if (MOBILE.matches) {

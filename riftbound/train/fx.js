@@ -30,7 +30,7 @@ const FX = (() => {
   function box(el) {
     if (!el || !el.isConnected) return null;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
-    const g = el.closest(".boardgrid"), k = g ? g.getBoundingClientRect().width / g.offsetWidth : 1, w = (el.offsetWidth || r.width / k) * k, h = (el.offsetHeight || r.height / k) * k;
+    const g = el.closest(".boardgrid"), k = g ? g.getBoundingClientRect().width / g.offsetWidth * inclEch(el, r.top + r.height / 2) : 1, w = (el.offsetWidth || r.width / k) * k, h = (el.offsetHeight || r.height / k) * k;
     let rot = 0;
     if (el.classList.contains("card")) {
       if (el.closest(".hand")) { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); rot = Math.round(Math.atan2(m.b, m.a) * 1800 / Math.PI) / 10; }

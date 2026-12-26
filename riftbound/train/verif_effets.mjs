@@ -111,7 +111,7 @@ async function partie(mob, log) {
   // 1. survie au redessin
   await P.poser([{ as: "MW", op: ["board", "me", "Mournful Witness", "base", true] }, ["d_none"]]);
   const u = String(await ev("pyGet('MW')"));
-  const s = await ev(`(async () => {
+  const survie = () => ev(`(async () => {
     const get = () => FX.unit('${u}'), bf = () => FX.zone('bf', 0), sl = ms => new Promise(r => setTimeout(r, ms)); FX.clear();
     const el0 = get(); if (!el0) return null;
     FX.anim(get, [{ translate: '0 0' }, { translate: '0 8px' }], { duration: 3000 }); fxCls(get, 'fx-in'); fxCls(bf, 'fx-conq');
@@ -119,6 +119,8 @@ async function partie(mob, log) {
     const elapsed = a => a.currentTime - a.effect.getTiming().delay, el = get(), an = el.getAnimations();
     const css = an.find(a => a.animationName === 'fxIn'), js = an.find(a => !a.animationName), c = bf().getAnimations({ subtree: true }).find(a => a.animationName === 'obsConq');   // liseré de conquête, sur ::after
     return { neuf: n1, cls: el.classList.contains('fx-in') && bf().classList.contains('fx-conq'), in: css ? elapsed(css) : -1, waapi: js ? js.currentTime : -1, conq: c ? elapsed(c) : -1 }; })()`);
+  // fx-in dure 450 ms : une mesure tombée après (machine chargée) ne dit rien, on recommence
+  let s = await survie(); for (let k = 0; k < 3 && s && s.conq >= 440; k++) { await pg.waitForTimeout(1500); s = await survie(); }
   ok("survie : le redessin a bien remplacé la carte", !!s && s.neuf);
   ok(`survie : FX.anim reprise sur la nouvelle carte, non remise à zéro (${s && Math.round(s.waapi)} ms)`, !!s && s.waapi >= 180);
   ok(`survie : classes de fxCls reprises avec leur avancement (fx-in ${s && Math.round(s.in)} ms, liseré de conquête ${s && Math.round(s.conq)} ms)`, !!s && s.cls && s.in >= 180 && s.conq >= 180);

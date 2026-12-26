@@ -623,3 +623,6 @@ Demande de l'utilisateur d'après la capture d'un autre simulateur, DA gardée. 
 
 ## [2026-12-26] ingest | Robot verif_effets : carte glissée mesurée seule
 Le contrôle comptait les images affichées pendant le vol et échouait quand la machine était chargée (CI de `efbaf30` et `baf4fdf` ; même échec avant et après le client, 6 essais sur 6 chacun). Il tourne maintenant seul, avec une nouvelle mesure si les images manquent ; un mauvais trajet échoue toujours.
+
+## [2026-12-26] decision | Table inclinée à 6° sur ordinateur
+Choix de l'utilisateur ; réglage pour revenir à plat ([client](pages/client.md)). Robots `verif_scenes` (trois touchers) et `verif_effets` (survie) : une mesure arrivée trop tard sur une machine chargée est refaite, au lieu d'échouer et de bloquer la mise en ligne.
