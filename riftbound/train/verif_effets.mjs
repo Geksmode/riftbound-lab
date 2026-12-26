@@ -207,7 +207,7 @@ async function partie(mob, log) {
 // 5 bis. mode sobre : une vraie partie de quelques coups et l'état posé, rien du tout
 // Carte glissée de la main (signalé par l'utilisateur, 2026-12-24 : « l'animation de posage de carte est bizarre ») : elle repartait
 // de la main après le lâcher, tournait en vol et disparaissait avant de se poser. Vrai glisser à la souris, chaque image relevée.
-async function glisser(log) {
+async function glisser(log, essai = 1) {
   const P = await ouvrir(false, false, log), { pg, ev, wait } = P;
   const unite = "(() => { const o = V.dec && V.dec.kind === 'main' && V.dec.options.find(o => o.k === 'play' && V.st.p[MEP].hand.some(([u, n]) => String(u) === String(o.src) && CARDS[n].t === 'Unit')); return o ? String(o.src) : null; })()";
   let u = null;
@@ -226,7 +226,10 @@ async function glisser(log) {
     const g = [...document.querySelectorAll("#fxLayer .fxg")].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, parseFloat(getComputedStyle(e).rotate) || 0]; }), m = FX.hand("${u}"), b = FX.unit("${u}");
     IMG0.push({ t: performance.now() - t0, g, main: !!m && op(m) > .05, pose: !!b && op(b) > .3 }); if (performance.now() - t0 < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { once: true }); 0`);
   await pg.mouse.up(); await pg.waitForTimeout(1200);
-  const I = await ev("IMG0"), pl = await ev(`(() => { const r = FX.unit("${u}").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  const I = await ev("IMG0");
+  // machine trop chargée pour relever assez d'images : on mesure de nouveau (3 essais). Un mauvais trajet, lui, n'est jamais rejoué.
+  if (I.length <= 10 && essai < 3) { await pg.context().close(); return glisser(log, essai + 1); }
+  const pl = await ev(`(() => { const r = FX.unit("${u}").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
   const loin = I.flatMap(i => i.g).filter(([x, y]) => Math.hypot(x - X, y - Y) > Math.hypot(pl[0] - X, pl[1] - Y) + 40);
   P.ok(`carte glissée : le vol part du lâcher et va droit à sa place (${I.length} images, ${loin.length} hors du trajet)`, I.length > 10 && I.some(i => i.g.length) && !loin.length);
   P.ok(`carte glissée : jamais revenue dans la main (${I.filter(i => i.main).length} image(s))`, !I.some(i => i.main));
@@ -244,7 +247,10 @@ async function sobre(mob, log) {
 
 const logs = [[], [], [], [], []];
 try {
-  const res = await Promise.allSettled([partie(false, logs[0]), partie(true, logs[1]), sobre(false, logs[2]), sobre(true, logs[3]), glisser(logs[4])]);
+  const res = await Promise.allSettled([partie(false, logs[0]), partie(true, logs[1]), sobre(false, logs[2]), sobre(true, logs[3])]);
+  // seul, les autres pages fermées : ce contrôle compte les images affichées pendant le vol (2026-12-26, échecs de la CI sous charge)
+  for (const c of b.contexts()) await c.close();
+  res.push(...await Promise.allSettled([glisser(logs[4])]));
   res.forEach((r, i) => { if (r.status === "rejected") { fails++; logs[i].push("ÉCHEC exception : " + (r.reason && r.reason.message || r.reason).split("\n")[0]); } });
 } finally { await b.close(); }
 logs.flat().forEach(l => console.log(l));

@@ -620,3 +620,6 @@ Boucle de 80 s calculée dans la page (aucun fichier), case et volume au menu «
 
 ## [2026-12-26] decision | Client : navigation commune, page Cartes, S'entraîner, Réglages
 Demande de l'utilisateur d'après la capture d'un autre simulateur, DA gardée. Remplace les quatre rubriques de l'accueil ([client](pages/client.md)).
+
+## [2026-12-26] ingest | Robot verif_effets : carte glissée mesurée seule
+Le contrôle comptait les images affichées pendant le vol et échouait quand la machine était chargée (CI de `efbaf30` et `baf4fdf` ; même échec avant et après le client, 6 essais sur 6 chacun). Il tourne maintenant seul, avec une nouvelle mesure si les images manquent ; un mauvais trajet échoue toujours.
