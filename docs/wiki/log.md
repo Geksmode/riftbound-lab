@@ -629,3 +629,6 @@ Choix de l'utilisateur ; réglage pour revenir à plat ([client](pages/client.md
 
 ## [2026-12-26] ingest | Arts alternatifs et images des jetons
 Demande de l'utilisateur. 386 variantes au choix, carte par carte ; les six jetons sans image en ont une. Page seulement, moteur inchangé, robot `verif_arts.mjs`. Environnement cloud ouvert à `wiki.leagueoflegends.com`, `api.rifthunt.com`, `rifthunt.com` et `tcgplayer-cdn.tcgplayer.com` ([arts](pages/arts.md)). (Claude)
+
+## [2026-12-27] decision | Shuriken Flip choisit l'unité qu'il déplace
+Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplacée est une cible (355.10, 383.4.b) ; seule la cible des dégâts était comptée comme choisie. Test `rust/tests/flip_choisit.rs` (depuis la main et avec Flow) ; corrigé aussi pour Repeat et les choix refaits, sans test. (Claude)
