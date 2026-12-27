@@ -608,3 +608,6 @@ Long Sword : aucun effet démontré, correction de l'IA comprise. Combos : En Ga
 
 ## [2026-12-25] decision | Runeblade Anvil : réglage d'IA `enclume` et deck vide
 Réglage demandé par l'utilisateur, éteint, force non démontrée, relu par `retex`. Burn Out quand l'Anvil ou Akali, Brash bannit d'un deck vide (431.1.b), trouvé par `cartes`. Tests `rust/tests/enclume.rs`. (Claude)
+
+## [2026-12-27] resultat | Nouvelle liste Akali confirmée
+En Garde, Irelia, Fervent et Life from Stone dans lovestorm avec Ruined Monastery : +5,5 ± 1,3 en parties simples (2 400), +8,0 ± 2,2 en BO3 (800 matchs), niveau 8 complet, IA contre IA. Nasus et Kai'Sa sans progrès. Voir `pages/nuit-2026-12-24.md`. (Claude)
