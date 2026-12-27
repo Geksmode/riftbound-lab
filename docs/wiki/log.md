@@ -637,4 +637,4 @@ Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplac
 Nuit du 24 demandée par l'utilisateur : Ruined Monastery au lieu de Targon's Peak et plan Decree of Focus contre Rengar et Kai'Sa démontrés au niveau 8 ; changements de cartes non démontrés. Le 27, nouvelle liste (échange déduit) : -4,8 ± 1,1 points, deux lots de graines neuves, niveau 8 allégé. Outil `banc_deck` ajouté. Voir `pages/nuit-2026-12-24.md`. (Claude)
 
 ## [2026-12-27] ingest | Analyse de 60 parties de l'utilisateur
-Rejeu coup par coup avec deux juges : 21 moments coûteux confirmés, Retreat point fort, « conquête gratuite » pas confirmée comme règle ([page](pages/analyse-parties-2026-12-27.md)).
+Rejeu coup par coup avec deux juges : 22 moments coûteux confirmés, Retreat point fort, « conquête gratuite » pas confirmée comme règle ([page](pages/analyse-parties-2026-12-27.md)).
