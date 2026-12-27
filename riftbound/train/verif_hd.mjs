@@ -27,7 +27,12 @@ async function run(mob) {
   const A = "'Akali, Rogue Assassin'", B = "'LeBlanc, Deceiver'";
   await pg.click("[data-m=new]"); await wait("!!document.getElementById('bStart')");
   for (const [n, d, q, t, max] of [["vs", `{a:${A},b:${B},ronde:1,n:5,nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .fx-ta-art > div", 1200, mob ? 1.6 : 1.15], ["piece", `{a:${A},b:${B},win:0,nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .moi .fx-ta-art > div", 2300], ["manche", `{a:${A},b:${B},game:2,wins:[1,0],nb:'Sehuy',adv:'Sehuy'}`, ".fxscene .fx-tb-por > span", 1200]]) {
-    await ev(`FX.scene('${n}', ${d}); 0`); await pg.waitForTimeout(t); juge("scène " + n, await ev(`nette("${q}")`), max); await pg.screenshot({ path: `${OUT}/hd-${n}-${mob ? "tel" : "ordi"}.png` }); await ev("FX.sceneStop(); 0"); await pg.waitForTimeout(400); }
+    // la scène s'efface seule (« manche » : 1,5 s) : sur une machine chargée la mesure peut arriver après. Rien vu = scène rejouée, trois fois au
+    // plus (CI du 2026-12-27) ; une image vue et trop agrandie échoue du premier coup.
+    let l = []; for (let k = 0; k < 3 && !l.length; k++) {
+      await ev(`FX.scene('${n}', ${d}); 0`); await pg.waitForTimeout(t); l = await ev(`nette("${q}")`);
+      await pg.screenshot({ path: `${OUT}/hd-${n}-${mob ? "tel" : "ordi"}.png` }); await ev("FX.sceneStop(); 0"); await pg.waitForTimeout(400); }
+    juge("scène " + n, l, max); }
   await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await pg.click("#bStart"); await wait("document.querySelectorAll('#fxLayer .fxg').length >= 2"); await pg.waitForTimeout(500);
   juge("ouverture, les deux légendes", await ev(`nette("#fxLayer .fxg")`)); await wait("!!document.getElementById('bKeep')"); await pg.click("#bKeep"); await wait("!!V && !working && !$('bKeep')");
   const N = await ev("Object.keys(CARDS).filter(n => hdDe(n)).length"); await wait(`performance.getEntriesByType('resource').filter(e => /\\/hd\\//.test(e.name)).length >= ${N}`, 30000).catch(() => {});
