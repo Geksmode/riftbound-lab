@@ -632,3 +632,6 @@ Demande de l'utilisateur. 386 variantes au choix, carte par carte ; les six jeto
 
 ## [2026-12-27] decision | Shuriken Flip choisit l'unité qu'il déplace
 Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplacée est une cible (355.10, 383.4.b) ; seule la cible des dégâts était comptée comme choisie. Test `rust/tests/flip_choisit.rs` (depuis la main et avec Flow) ; corrigé aussi pour Repeat et les choix refaits, sans test. (Claude)
+
+## [2026-12-27] resultat | Akali lovestorm contre la méta, et nouvelle liste jugée
+Nuit du 24 demandée par l'utilisateur : Ruined Monastery au lieu de Targon's Peak et plan Decree of Focus contre Rengar et Kai'Sa démontrés au niveau 8 ; changements de cartes non démontrés. Le 27, nouvelle liste (échange déduit) : -4,8 ± 1,1 points, deux lots de graines neuves, niveau 8 allégé. Outil `banc_deck` ajouté. Voir `pages/nuit-2026-12-24.md`. (Claude)
