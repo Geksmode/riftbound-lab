@@ -626,3 +626,6 @@ Le contrôle comptait les images affichées pendant le vol et échouait quand la
 
 ## [2026-12-26] decision | Table inclinée à 6° sur ordinateur
 Choix de l'utilisateur ; réglage pour revenir à plat ([client](pages/client.md)). Robots `verif_scenes` (trois touchers) et `verif_effets` (survie) : une mesure arrivée trop tard sur une machine chargée est refaite, au lieu d'échouer et de bloquer la mise en ligne.
+
+## [2026-12-27] decision | Shuriken Flip choisit l'unité qu'il déplace
+Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplacée est une cible (355.10, 383.4.b) ; seule la cible des dégâts était comptée comme choisie. Test `rust/tests/flip_choisit.rs` (depuis la main et avec Flow) ; corrigé aussi pour Repeat et les choix refaits, sans test. (Claude)
