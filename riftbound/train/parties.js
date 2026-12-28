@@ -6,7 +6,7 @@
 // pas), pt: [tour, joueur, "c" conquête | "t" tenue | "o" autre, battlefield], to: joueur actif de chaque tour, d: durée jouée (ms) }
 const ST_V = 1;
 // typ(nom) : type de la carte (« Unit », « Gear »…), undefined si elle n'est pas au catalogue (jeton)
-function matchStats(log, names, typ) {
+function matchStats(log, names, typ, moi = 0) {   // moi : ta place (1 pour l'invité d'un duel), « Tu pioches … »
   const st = { v: ST_V, j: [[], []], pi: [0, 0], co: [0, 0], pe: [0, 0], pt: [], to: [] }, own = {}, morts = [];
   const ordre = names[1].length > names[0].length ? [1, 0] : [0, 1];   // « Akali (IA) » se teste avant « Akali »
   const qui = s => ordre.find(i => s.startsWith(names[i] + " ")), a = (n, i) => (own[n] = own[n] || new Set()).add(i);
@@ -14,7 +14,7 @@ function matchStats(log, names, typ) {
   for (const [, t, camp] of log) {
     const s = t.trim();
     if ((m = /^(?:Tour|Turn) (\d+), (?:à )?(.+?) (?:de jouer|to play) \(/.exec(s))) { tour = +m[1]; st.to[tour - 1] = names.indexOf(m[2]); continue; }
-    if (/^(Tu pioches|You draw) /.test(s)) { st.pi[0]++; continue; }
+    if (/^(Tu pioches|You draw) /.test(s)) { st.pi[moi]++; continue; }
     if ((m = /^COMBAT (?:à|at) .+, (?:attaquant|attacker) (.+)$/.exec(s))) { const i = names.indexOf(m[1]); if (i >= 0) st.co[i]++; continue; }
     if ((m = /^(.+) (?:meurt|dies)$/.exec(s))) { morts.push([m[1], camp]); continue; }
     if ((m = /^(?:Reflet de|Reflection of) (.+?) (?:à|at) /.exec(s))) { a(m[1], 0); a(m[1], 1); continue; }   // copie : même nom des deux côtés, on ne tranche pas
@@ -53,7 +53,7 @@ function mortsCote(a, b, lines) {
 const estMort = l => /^\s*.+ (?:meurt|dies)$/.test(l[1]), campsDe = log => log.filter(estMort).map(l => l.length > 2 ? l[2] : null);
 function campsRendre(log, mc) { let k = 0; return Array.isArray(mc) ? log.map(l => { if (!estMort(l)) return l; const c = mc[k++]; return c === 0 || c === 1 ? [l[0], l[1], c] : l; }) : log; }
 const typeDe = n => { const c = (CAT && CAT.by[n]) || CARDS[n]; return c ? c.t : undefined; };
-const recStats = () => { try { const st = matchStats(LOG, REC.names, typeDe); if (REC.du) st.d = Math.round(REC.du); return st; } catch (e) { return null; } };
+const recStats = () => { try { const st = matchStats(LOG, REC.names, typeDe, REC.duel ? REC.duel.me : 0); if (REC.du) st.d = Math.round(REC.du); return st; } catch (e) { return null; } };
 // Temps passé à jouer : entre deux coups, plus de 10 minutes d'attente ne comptent pas (partie laissée ouverte).
 let recVu = 0;
 function recDuree(debut) { const n = Date.now(); if (!debut && REC && REC.du !== undefined && n - recVu < 6e5) REC.du += n - recVu; recVu = n; }
@@ -62,7 +62,7 @@ function stDe(g) {
   const s = g.st, nb = x => Number.isInteger(x) && x >= 0 && x < 1e4, duo = (a, f) => Array.isArray(a) && a.length === 2 && a.every(f), tx = x => typeof x === "string" && x.length < 90;
   if (s && s.v === ST_V && duo(s.j, l => Array.isArray(l) && l.length < 300 && l.every(tx)) && duo(s.pi, nb) && duo(s.co, nb) && duo(s.pe, x => x === null || nb(x)) && Array.isArray(s.to) && s.to.length < 200
     && Array.isArray(s.pt) && s.pt.length < 100 && s.pt.every(p => Array.isArray(p) && nb(p[0]) && (p[1] === 0 || p[1] === 1) && ["c", "t", "o"].includes(p[2]) && tx(p[3])) && (s.d === undefined || nb(Math.round(s.d / 1000)))) return s;
-  if (Array.isArray(g.log) && g.log.length && g.log.every(l => typeof l === "string") && Array.isArray(g.names)) { try { return matchStats(g.log.map(l => [0, l]), g.names, typeDe); } catch (e) {} }   // claude.ai et version PC : le journal est là
+  if (Array.isArray(g.log) && g.log.length && g.log.every(l => typeof l === "string") && Array.isArray(g.names)) { try { return matchStats(g.log.map(l => [0, l]), g.names, typeDe, g.duel ? g.duel.me : 0); } catch (e) {} }   // claude.ai et version PC : le journal est là
   return null;
 }
 const legDe = x => { const l = CAT && CAT.legends.find(q => q.n === x || q.n.split(",")[0] === String(x).replace(/ \((IA|AI)\)$/, "")); return l ? l.n : null; };

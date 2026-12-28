@@ -2383,7 +2383,7 @@ function show(v) {
   if (v !== V) { fxSur(() => FX.before()); FX.prev = V; }
   const mort = v !== V && (v.log || []).some(estMort);
   V = v; lavisDomaines(v);
-  if (mort && REC && REC.moves.length && !REC.result && !RP) recLive();   // camp des unités mortes : gardé tout de suite, une page tuée ne le perd pas
+  if (mort && REC && !DU && (REC.moves || []).length && !REC.result && !RP) recLive();   // camp des unités mortes : gardé tout de suite, une page tuée ne le perd pas
   const st = v.st, fxPrev = FXP;
   const srcs = new Set();
   if (v.dec) for (const o of v.dec.options) { if (o.src !== null) srcs.add(String(o.src)); if (o.us) o.us.forEach(u => srcs.add(String(u))); }

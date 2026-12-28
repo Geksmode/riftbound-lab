@@ -44,6 +44,7 @@ async function run(mob) {
   await ev(`document.querySelector('[data-partie="${nue.id}"]').scrollIntoView()`); await pg.screenshot({ path: `${OUT}/parties-${mob ? "tel" : "ordi"}.png` });
   await tap(`[data-partie="${nue.id}"] [data-gcarte] >> nth=0`); await wait("!$('modal').hidden"); ok(`${T} : carte jouée touchée : sa fiche`, await ev("!!$('mbox').querySelector('.csheet')")); await ev("closeModal()");
   await tap(`[data-gd="${nue.id}"]`); ok(`${T} : la ligne se referme`, await ev(`document.querySelector('[data-partie="${nue.id}"] .gdet').hidden`));
+  ok(`${T} : invité d'un duel : ses pioches comptées à sa place`, await ev("JSON.stringify(matchStats([[1, 'Tu pioches Defy'], [1, 'Akali pioche une carte'], [1, 'Tu pioches Defy']], ['Akali', 'LeBlanc'], typeDe, 1).pi)") === "[1,2]");
   // 3. données piégées
   const x = "<img src=x onerror=window.PIEGE=1>", st = st2;
   await importe([{ ...nue, id: "piege1", names: [x, x], st: { ...st, j: [[x], [x]], pt: [[1, 0, "c", x]] } }, { ...nue, id: "piege2", st: { ...st, pt: [[1, 5, "c", "x"]] } }, { ...nue, id: "piege3", st: { v: 1, j: 3 } }]);
