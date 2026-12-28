@@ -36,6 +36,8 @@ il y a trop d'encarts et c'est pas beau, ça fait IA slop ». Remplace le point 
    mais « pas slopesques » : règle dans [effets](effets.md).
 Choix de Claude acceptés sur la maquette : grand chiffre et crans à la place des ronds 0 à 8, totaux de Might au centre de la
 bande du battlefield (ordinateur), bouton principal en bas à droite. Toujours valable : zones délimitées par leurs coins (2026-11-30).
+**Choix du battlefield (2026-12-28)** : ni fenêtre ni cadres, trois grandes illustrations (`decors/`), nom et effet en texte ; derrière, sous un voile, le plateau
+de la partie d'avant ou, à la manche 1, un plateau vide avec légendes et champions (`platVide`). Styles `.bfpick`, robot `verif_match`. Duel : ancien écran.
 
 ## Code des couleurs des boutons
 | Matière (`observatoire.css`) | Rôle |

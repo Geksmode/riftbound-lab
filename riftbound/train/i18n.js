@@ -179,8 +179,6 @@
      "Already played in a won game, removed for the rest of the match (rule 486.5): ${3}."],
     ["Choisis ton battlefield", "Choose your battlefield"],
     ["Continuer", "Continue"],
-    ["Choix simultanés : Sehuy a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5). Le premier joueur se décide ensuite (règle 115).",
-     "Simultaneous choices: Sehuy chose its own without seeing yours; both are revealed at the start (rule 486.5). The first player is decided next (rule 115)."],
     ["Choix simultanés : Sehuy a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5).",
      "Simultaneous choices: Sehuy chose its own without seeing yours; both are revealed at the start (rule 486.5)."],
     ["Manche ${} · BO3", "Game ${} · BO3"], ["Match : ${}", "Match: ${}"], ["Battlefield", "Battlefield"],

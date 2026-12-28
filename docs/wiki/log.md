@@ -641,3 +641,6 @@ Demande de l'utilisateur (« trop d'encarts, ça fait IA slop »), captures de N
 
 ## [2026-12-28] decision | Mes parties, façon op.gg
 Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur ses statistiques, comptées dans le journal du moteur. Robot `verif_parties.mjs`. Voir [client](pages/client.md). (Claude)
+
+## [2026-12-28] decision | Choix du battlefield sans cadres
+Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posées sur le plateau, qu'on voit derrière. Voir [design](pages/design.md). (Claude)

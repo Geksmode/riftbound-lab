@@ -725,10 +725,6 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .psteps li + li::after { content: none; }
 .psteps li.on { color: var(--ink); } .psteps li.on::before { border-color: var(--brass); background: rgba(214,178,94,.2); color: var(--ink); }
 .psteps li.done { color: var(--akali); } .psteps li.done::before { content: "✓"; border-color: var(--akali); }
-.bfbig { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
-.bfbig button { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 14px; text-align: center; font-size: 14px; min-height: 44px; }
-.bfbig button .bfth { height: auto; aspect-ratio: 279 / 200; border-radius: 10px; }
-.bfbig button[aria-pressed="true"] { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass), 0 0 20px rgba(214,178,94,.4); }
 .pbfdone { flex-direction: row; align-items: center; gap: 12px; }
 .pbfdone .pbfth { width: 112px; flex: none; } .pbfdone .bfth { height: auto; aspect-ratio: 279 / 200; }
 .pbfdone .grow { flex: 1; min-width: 0; } #pBf { font-family: var(--f-display); font-size: 16px; }
@@ -1573,7 +1569,7 @@ async function boot() {
 
 // ------------------------------------------------------------ fenêtres : nouvelle partie, défausse
 function openModal(html, closable = true) {
-  $("mbox").classList.remove("wide", "sbbox");
+  $("mbox").classList.remove("wide", "sbbox", "bfpick");
   $("mbox").innerHTML = (closable ? `<button class="mclose" id="mClose" aria-label="Fermer">✕</button>` : "") + html;
   $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : ""; delete $("modal").dataset.page;
   const c = $("mClose"); if (c) c.onclick = () => closeModal(true);
@@ -1946,18 +1942,29 @@ async function matchPrep() {
 }
 // données communes des scènes : a = toi, b = l'IA ; ronde (à partir de 1) et n seulement en tournoi
 const fxMatch = () => ({ a: MATCH.deck.legend, b: deckLegend(MATCH.ok), ronde: MATCH.tour ? MATCH.tour.k + 1 : 0, n: MATCH.tour ? MATCH.tour.n : 0, nb: RIVAL, adv: RIVAL, tete: tete(MATCH.lvl) });
+// Plateau derrière la préparation quand aucune partie n'est affichée : légendes et Chosen Champions en place, rien d'autre (111 à 113).
+function platVide(bf) {
+  if (V) return;
+  const D = [MATCH.deck, MATCH.nx.ai_deck || engineDeck(MATCH.ok)];
+  PN = D.map(d => d.legend.split(",")[0]);
+  const st = { v: 8, pts: [0, 0], bfs: [{ n: bf, u: [], c: null }], p: D.map(d => ({ hand: [], runes: [], base: [], gear: [], trash: [], champ: [d.champion], leg: { n: d.legend }, deck: d.main.length, rdeck: 12 })) }, no = new Set();
+  $("board").innerHTML = `<div class="half p1 vide">${rowHTML(st, 1, no)}</div><div class="bfrow" style="--nb:2">${bf ? bfHTML(st, 0, no) : `<div class="bf"></div>`}<div class="bf"></div></div><div class="half p0 vide">${rowHTML(st, 0, no)}</div>`;
+  renderTrack(st); fitBoard();
+}
+// Un battlefield à choisir : son illustration (celle du plateau), son nom et son effet, sans le cadre de la carte.
+const bfTile = (b, on) => `<button data-pbf="${esc(b)}" aria-pressed="${on}"><span class="bfth" style="--art:url('${decor(b)}')"></span><b>${esc(b)}</b><span class="bftx">${esc(((cardInfo(b) || {}).tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</span></button>`;
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
-  const head = `<h3>Manche ${nx.game} · BO3</h3>${tourHead()}<div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `Sehuy a échangé ${nx.ai_swaps} cartes` : "Sehuy a échangé 1 carte")}</span>` : ""}</div>
-    <ol class="psteps"><li class="${P.step === "bf" ? "on" : "done"}">Battlefield</li><li class="${P.step === "first" ? "on" : ""}">Qui commence</li></ol>`;
+  platVide(P.bf);
+  const score = `<div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `Sehuy a échangé ${nx.ai_swaps} cartes` : "Sehuy a échangé 1 carte")}</span>` : ""}</div>`, manche = `Manche ${nx.game} · BO3`;
   if (P.step === "bf") {
     const gone = st.bfs[0].filter(b => !nx.allowed.includes(b));
-    tourModal(`${head}<section class="prep"><div class="prepq">Choisis ton battlefield</div>
-      <div class="bfbig">${nx.allowed.map(b => `<button data-pbf="${esc(b)}" aria-pressed="${P.bf === b}">${bfThumb(b)}<span>${esc(b)}</span></button>`).join("")}</div>
+    tourModal(`<h3>Choisis ton battlefield</h3><div class="bfsub"><span>${manche}</span>${score}</div>${tourHead()}
+      <div class="bfbig">${nx.allowed.map(b => bfTile(b, P.bf === b)).join("")}</div>
       ${gone.length ? `<div class="small rule" id="pGone">Déjà joué${gone.length > 1 ? "s" : ""} lors d'une manche gagnée par un joueur, retiré${gone.length > 1 ? "s" : ""} pour le reste du match (règle 486.5 ; après une nulle ils resservent, 486.5.a) : ${gone.map(esc).join(", ")}.</div>` : ""}
-      <div class="small rule">Choix simultanés : Sehuy a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5). Le premier joueur se décide ensuite (règle 115).</div></section>
+      <div class="small rule">Choix simultanés : Sehuy a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5).</div>
       <div class="big"><button id="pRand">Au hasard</button><button class="main" id="pNext"${P.bf ? "" : " disabled"}>Continuer</button></div>`, prepRender);
-    $("mbox").classList.add("wide");
+    $("mbox").classList.add("bfpick");
     $("mbox").querySelectorAll("[data-pbf]").forEach(b => b.onclick = () => { P.bf = b.dataset.pbf; prepRender(); });
     $("pRand").onclick = () => { P.bf = nx.allowed[Math.floor(Math.random() * nx.allowed.length)]; prepRender(); };
     $("pNext").onclick = () => { if (P.bf) { P.step = "first"; prepRender(); } };
@@ -1976,7 +1983,8 @@ function prepRender() {
       <button data-pf="0" aria-pressed="${P.first === 0}">Jouer en premier</button><button data-pf="1" aria-pressed="${P.first === 1}">Jouer en second</button></div>`;
   else who += `<div class="prepdec" id="pDecision">${nx.chooser === 1 ? (nx.first === 1 ? "Sehuy choisit de jouer en premier." : "Sehuy choisit de jouer en second : tu commences.") : (nx.first === 0 ? "Tu commences." : "Sehuy commence.")}</div>`;
   const ready = P.first !== null && P.first !== undefined && P.bf;
-  tourModal(`${head}<section class="prep pbfdone"><span class="pbfth">${bfThumb(P.bf)}</span><div class="grow"><div class="grp">Ton battlefield</div><div id="pBf">${esc(P.bf)}</div></div>${nx.allowed.length > 1 ? `<button id="pBack">Changer</button>` : ""}</section>
+  tourModal(`<h3>${manche}</h3>${tourHead()}${score}
+    <ol class="psteps"><li class="done">Battlefield</li><li class="on">Qui commence</li></ol><section class="prep pbfdone"><span class="pbfth">${bfThumb(P.bf)}</span><div class="grow"><div class="grp">Ton battlefield</div><div id="pBf">${esc(P.bf)}</div></div>${nx.allowed.length > 1 ? `<button id="pBack">Changer</button>` : ""}</section>
     <section class="prep"><div class="grp">Qui commence</div>${who}</section>
     <div class="big"><button class="main" id="bLaunch"${ready ? "" : " disabled"}>Lancer la manche ${nx.game}</button></div>`, prepRender);
   $("mbox").querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { P.first = +b.dataset.pf; prepRender(); });

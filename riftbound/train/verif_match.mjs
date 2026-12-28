@@ -84,6 +84,12 @@ async function run(W, H, mobile, SEED) {
   ok("manche 1 : « Continuer » bloqué tant qu'aucun battlefield n'est choisi", await ev("document.getElementById('pNext').disabled"));
   const bfs1 = await ev("[...document.querySelectorAll('[data-pbf]')].map(x=>x.dataset.pbf)");
   ok(`manche 1 : 3 battlefields proposés en grand (${bfs1.join(", ")})`, bfs1.length === 3 && await ev("[...document.querySelectorAll('.bfbig [data-pbf] .bfth')].every(x=>x.getBoundingClientRect().height>=80)"));
+  // vue sans fenêtre ni cadres, plateau visible derrière (demande du 2026-12-28)
+  ok("manche 1 : ni fond ni bord autour du choix, voile léger", await ev("(()=>{const m=getComputedStyle($('mbox')),b=getComputedStyle(document.querySelector('[data-pbf]'));return m.backgroundColor==='rgba(0, 0, 0, 0)'&&m.borderTopWidth==='0px'&&b.borderTopWidth==='0px'&&[...getComputedStyle($('modal')).backgroundImage.matchAll(/, ([.\\d]+)\\)/g)].map(x=>+x[1]).join()==='0.45,0.72,0.8,0.8,0.45'})()"));
+  ok("manche 1 : derrière, le plateau avec les deux légendes et les deux champions", await ev("document.querySelectorAll('#board .half .legend .card').length===4 && $('menu').hidden"));
+  ok("manche 1 : illustration, nom et effet de chaque battlefield", await ev("[...document.querySelectorAll('[data-pbf]')].every(x=>x.querySelector('.bfth').getAttribute('style').includes('decors/')&&x.querySelector('b').textContent===x.dataset.pbf&&x.querySelector('.bftx').textContent.length>10)"));
+  ok("manche 1 : tout tient à l'écran sans défiler", await ev("$('mbox').scrollHeight<=$('mbox').clientHeight+1 && document.getElementById('pNext').getBoundingClientRect().bottom<=innerHeight"));
+  if (!mobile) ok("manche 1 : illustrations d'au moins 400 px de large", await ev("[...document.querySelectorAll('.bfbig .bfth')].every(x=>x.getBoundingClientRect().width>=400)"));
   await tap(`[data-pbf="${bfs1[1]}"]`);
   ok("prépa (battlefield) : pas de défilement horizontal", await noHScroll());
   const tg0 = await small("#mbox .bfbig button, #pNext, #pRand");
@@ -158,7 +164,7 @@ async function run(W, H, mobile, SEED) {
     ok("manche 1 nulle : pas de sideboard (403.10)", !(await ev("!!document.getElementById('sbOk')")));
   }
   const prep2 = await ev("({t: document.getElementById('mbox').textContent, bfs: [...document.querySelectorAll('[data-pbf]')].map(x=>x.dataset.pbf), gone: !!document.getElementById('pGone')})");
-  await tap(`[data-pbf="${prep2.bfs[0]}"]`); await tap("#pNext"); await waitFor("!!document.getElementById('bLaunch')");
+  await tap(`[data-pbf="${prep2.bfs[0]}"]`); await pg.screenshot({ path: `${OUT}/bo3-manche2-battlefield-${tag}.png` }); await tap("#pNext"); await waitFor("!!document.getElementById('bLaunch')");
   Object.assign(prep2, await ev("({t2: document.getElementById('mbox').textContent, pf: !!document.querySelector('[data-pf]')})"));
   ok(`manche 2 : score « ${await ev("document.getElementById('pScore').textContent")} »`, prep2.t.includes("Match : " + exp));
   // 486.5 : après une manche gagnée (par l'un ou l'autre), les battlefields joués sont retirés ; après une nulle ils resservent.

@@ -235,15 +235,15 @@ body::after, .menu:not(.accueil)::after { left: auto; bottom: auto; right: 0; to
 .tchip, .vtile.p1::before, .vtile.cpu::after { font-family: var(--f-body); }
 
 /* boutons restés en pilule ou en dégradé : mêmes blocs que le reste */
-.coach .chb button, .mbox .seg button, .mbox .choices:not(.bfch, .bfbig) button, .menu:not(.accueil) .seg button, .vlvl button, .dkto button, .dkvw button, #bJClose, .rpnav button, .rpfold, .rpmine button, #rpQuit, #rpFrom, .rpnote button, .pzacts button, .rpmklist button, .undobar button, .newver button, .dkdraft button, .rchip {
+.coach .chb button, .mbox .seg button, .mbox .choices:not(.bfch) button, .menu:not(.accueil) .seg button, .vlvl button, .dkto button, .dkvw button, #bJClose, .rpnav button, .rpfold, .rpmine button, #rpQuit, #rpFrom, .rpnote button, .pzacts button, .rpmklist button, .undobar button, .newver button, .dkdraft button, .rchip {
   border: 0 !important; border-radius: 2px !important; box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
 .coach .chb .go { color: #2A1C04 !important; background: var(--ocre) !important; }
 /* choix retenu : papier (l'état survolé et l'état retenu ont la même matière, comme partout) */
-.mbox .seg button[aria-checked="true"], .menu:not(.accueil) .mcard .seg button[aria-checked="true"]:not(:disabled), .vlvl button[aria-checked="true"], .dkto button[aria-pressed="true"], .dkvw button[aria-pressed="true"], .sonpk button[aria-pressed="true"], .mbox .choices:not(.bfch, .bfbig) button[aria-pressed="true"] { color: var(--encre) !important; background: var(--clair) !important; }
+.mbox .seg button[aria-checked="true"], .menu:not(.accueil) .mcard .seg button[aria-checked="true"]:not(:disabled), .vlvl button[aria-checked="true"], .dkto button[aria-pressed="true"], .dkvw button[aria-pressed="true"], .sonpk button[aria-pressed="true"], .mbox .choices:not(.bfch) button[aria-pressed="true"] { color: var(--encre) !important; background: var(--clair) !important; }
 .seg button[aria-checked="true"]::before, .choices button[aria-pressed="true"]::before { content: none; }
 .seg button small, .hintrow .v { color: #D3D8F2; } .seg button[aria-checked="true"] small { color: inherit; } .hintrow.best .v { color: var(--gold); }
 .coach .chb button:focus-visible, .seg button:focus-visible, .vlvl button:focus-visible, .dkto button:focus-visible, .dkvw button:focus-visible, .rpmine button:focus-visible, #rpQuit:focus-visible, #rpFrom:focus-visible, .rpnote button:focus-visible, .pzacts button:focus-visible, .rpmklist button:focus-visible, .undobar button:focus-visible, .newver button:focus-visible, .dkdraft button:focus-visible, .rchip:focus-visible, .choices button:focus-visible, .rpnav button:focus-visible, .rpfold:focus-visible, #bJClose:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--gold) !important; }
-.bfbig button[aria-pressed="true"], .choices button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
+.choices button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
 .mclose { border-radius: 2px !important; }
 .coach .kw, .coach .kw.on { border: 0; border-bottom: 1px dashed var(--akali); border-radius: 0; padding: 3px 1px; background: none; }
 .coach .kws { gap: 4px 14px; }
@@ -311,3 +311,34 @@ img.sehuy { display: block; flex: none; object-fit: cover; }
 @media (max-width: 999px) { .vpad.cpu #sTete { position: absolute; top: 6px; right: 6px; width: 52%; height: 64px; margin: 0; object-position: 46% 50%; } .zone.pile .who img.sehuy { width: 28px; height: 28px; } .snm small { display: none; } .zone.pile .who:has(.sehuy) { gap: 5px; } }
 /* table inclinée (incline(), src.html) : un liseré presque invisible déborde des zones, sinon leurs bords penchés font des marches */
 .bfrow.incl { outline: 4px solid rgba(14,18,48,.02); }
+
+/* ---------- choix du battlefield (BO3, 2026-12-28) : ni fenêtre ni cadres, trois grandes illustrations posées sur le plateau, qu'on voit derrière */
+/* voile plus dense à la hauteur des textes, léger en haut et en bas ; la barre et les questions de l'ancienne partie s'effacent */
+.modal:has(.bfpick, .pbfdone) { background: linear-gradient(rgba(7,9,26,.45), rgba(7,9,26,.72) 24%, rgba(7,9,26,.8) 60%, rgba(7,9,26,.8) 80%, rgba(7,9,26,.45)) !important; }
+body:has(.bfpick, .pbfdone) :is(.topbar, .prompt, .pop, .coach) { visibility: hidden; }
+.half.vide .res-line { visibility: hidden; }
+.mbox.bfpick { background: none !important; border: 0 !important; box-shadow: none !important; width: min(1560px, 100%); max-height: 100%; padding: 4px; gap: 12px; align-items: center; text-align: center; }
+.mbox.bfpick h3 { font-size: 40px; line-height: 1.1; padding: 0 48px; }
+.bfpick .mclose { position: fixed; top: 16px; right: 16px; }
+.bfsub { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 14px; }
+.bfpick .tourh { gap: 24px; }
+.bfpick .small.rule { color: var(--moon-2); }
+.bfpick .big { width: min(560px, 100%); }
+.mbox.bfpick .big button:not(.main, :hover, :focus-visible) { background: #2B3158 !important; }
+.bfbig { display: flex; justify-content: center; gap: 28px; width: 100%; margin: 10px 0 6px; }
+.mbox .bfbig button { flex: 0 1 min(500px, calc((100dvh - 330px) * 1.5)); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--moon); font-weight: 400; }
+.bfbig .bfth { width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 4px; border: 0; border-radius: 4px; background: none; overflow: visible; }
+.bfbig .bfth::before { content: ""; position: absolute; inset: 0; background: var(--art) center / cover no-repeat; -webkit-mask: url("decors/bord-champ.webp") center / 100% 100% no-repeat; mask: url("decors/bord-champ.webp") center / 100% 100% no-repeat; }
+.bfbig button:is(:hover, :focus-visible) .bfth { box-shadow: 0 0 0 2px var(--moon-2); }
+.bfbig button[aria-pressed="true"] .bfth { box-shadow: 0 0 0 3px var(--gold); }
+.mbox .bfbig button:focus-visible { outline: 0; }
+.bfbig b { font: 400 27px/1.1 var(--f-display); } .bfbig button[aria-pressed="true"] b { color: var(--gold); }
+.bftx { font-size: 15px; line-height: 1.4; max-width: 40ch; }
+/* téléphone : les trois tiennent à l'écran, l'illustration prend la hauteur qui reste */
+@media (max-width: 820px), (max-height: 520px) {
+  .mbox.bfpick { height: 100%; gap: 6px; } .bfpick .big { position: sticky; bottom: 0; } .mbox.bfpick h3 { font-size: 26px; } .bfpick .mclose { top: 10px; right: 10px; }
+  .bfbig { flex: 1 0 auto; gap: 12px; margin: 4px 0; } .mbox .bfbig button { flex: 1 1 0; gap: 2px; }
+  .bfbig .bfth { flex: 1 0 84px; aspect-ratio: auto; margin-bottom: 2px; } .bfbig b { font-size: 20px; } .bftx { font-size: 12.5px; line-height: 1.3; }
+}
+@media (max-width: 820px) and (orientation: portrait) { .bfbig { flex-direction: column; } .mbox .bfbig button { flex: 1 0 auto; } }
+@media (max-height: 520px) and (orientation: landscape) { .mbox.bfpick h3 { font-size: 22px; } .bfbig { margin: 0; } .bfbig .bfth { flex: none; height: max(84px, calc(100dvh - 292px)); } }
