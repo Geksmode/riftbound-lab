@@ -644,3 +644,6 @@ Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur
 
 ## [2026-12-28] decision | Choix du battlefield sans cadres
 Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posées sur le plateau, qu'on voit derrière. Voir [design](pages/design.md). (Claude)
+
+## [2026-12-28] decision | Revue de partie graphique et explicative
+Demande de l'utilisateur : « Analyser » (courbe des chances, moments clés, flèches, pourquoi). Juge séparé de la recherche, sur des graines neuves ; il remplace l'ancien panneau d'« Analyser ce coup ». Outil `valeur calib`. Voir [revue](pages/revue.md). (Claude)

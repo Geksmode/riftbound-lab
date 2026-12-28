@@ -1,0 +1,45 @@
+/* Revue de partie (revue.js, 2026-12-28). Toi : vert de la table ; l'IA conseil : violet (validé à côté du vert et du corail, daltonismes compris) ; adversaire : corail. */
+:root { --rvme: #72E2BC; --rvia: #A98BFF; --rvop: #FF8F7E; }
+.rva { fill: none; stroke-width: 4; stroke-linecap: round; opacity: .95; paint-order: stroke; } .rva.me { stroke: var(--rvme); } .rva.ia { stroke: var(--rvia); stroke-dasharray: 9 7; }
+@media (min-width: 1000px) { body.replay.revue .boardgrid { grid-template-columns: 46px minmax(0, 1fr) clamp(260px, 25vw, 370px); min-width: 0; } }
+@media (min-width: 1000px) { body.revue .ctrlcol .stackcol:has(> .empty) { display: none; } body.revue .ctrlcol { justify-content: flex-start; } body.revue .ctrlcol .endbtn { min-height: 46px !important; } body.revue .turninfo { min-height: 0; flex: none; } body.revue .rpbar { flex: 1 1 auto; gap: 6px; } }
+/* décision */
+.rvd { display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; line-height: 1.4; } .rvd h4 { margin: 4px 0 0; font: 400 18px/1.1 var(--f-display); color: var(--moon); } .rvd h4 small { font: 400 12px var(--f-body); color: var(--moon-2); }
+.rvv { font-size: 14.5px; font-weight: 600; } .rvd p { margin: 5px 0 0; }
+.rvb { display: grid; gap: 4px; } .rvbl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; } .rvbl .mini { --aw: 40px; } .rvbl b { display: block; font-weight: 600; } .rvbl span span { color: var(--moon-2); } .rvart { display: flex; gap: 2px; } .rvbl > .rvart:empty { display: none; } .rvbl > .rvart:empty + span { grid-column: 1 / -1; } .rvkc .rvart:empty { display: none; }
+.rvk { display: inline-block; width: 18px; height: 0; margin-right: 7px; border-top: 4px solid var(--c); vertical-align: 4px; } .rvb.ia .rvk { border-top-style: dotted; } .me { --c: var(--rvme); } .ia { --c: var(--rvia); }
+.rvbt { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; align-items: center; } .rvbt strong { font-size: 16px; text-align: right; color: var(--moon); }
+.rvbf { position: relative; height: 14px; background: rgba(196,208,255,.1); } .rvbf i { position: absolute; inset: 0 auto 0 0; background: var(--c); border-radius: 0 4px 4px 0; } .rvbf u { position: absolute; top: 6px; height: 2px; background: var(--moon); box-shadow: 0 0 0 1px var(--night); }
+.rvt { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; } .rvt th, .rvt td { padding: 4px 0; text-align: right; font-weight: 400; } .rvt th:first-child { width: 38%; text-align: left; } .rvt th:first-child small { display: block; color: var(--moon-2); font-size: 11.5px; }
+.rvt th:nth-child(n+3), .rvt td:nth-child(n+3) { width: 38px; } .rvt thead th { padding: 0; font-size: 11.5px; color: var(--moon-2); } .rvt td i { display: block; height: 5px; min-width: 2px; border-radius: 0 3px 3px 0; } .rvt td i + i { margin-top: 2px; } .rvm { background: var(--rvme); } .rvi { background: var(--rvia); }
+.rvx summary, .rvtout summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--moon); } .rvx summary::before, .rvtout summary::before { content: "▸"; margin-right: 8px; } .rvx[open] summary::before, .rvtout[open] summary::before { content: "▾"; } .rvx summary:focus-visible, .rvtout summary:focus-visible { outline: 2px solid var(--gold); }
+.rvsu { margin: 4px 0 12px; } .rvsu > b { font-weight: 600; } .rvsu ol, .rvsu ul { margin: 4px 0; padding-left: 20px; } .rvsu ol { list-style: decimal; } .rvsu li::marker { color: var(--c); } .rvd .small { font-size: 12px; color: var(--moon-2); }
+.rvmini { flex: none; cursor: pointer; height: 54px; } #rvVue, .rpbar #rvGo { min-height: 40px; border: 0; border-radius: 2px; box-shadow: none; color: #EDEBFA; background: var(--bloc); } .rpbar #rvGo { color: #2A1C04; background: var(--ocre); font: 400 20px/1 var(--f-display); min-height: 50px; } #rvVue:hover { color: var(--encre); background: var(--clair); }
+#rvVue:focus-visible, #rvGo:focus-visible, .rvkey:focus-visible, .rvtab button:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--gold) !important; }
+/* courbe */
+.rvc { display: block; } .rvc .gr { stroke: rgba(196,208,255,.14); } .rvc .gt { stroke: rgba(196,208,255,.07); } .rvc .ref { stroke: var(--moon-3); stroke-width: 1.5; stroke-dasharray: 6 4; } .rvc.rvcm .ref { stroke-width: 1; opacity: .6; }
+.rvc text { font: 400 12px var(--f-body); fill: var(--moon-2); } .rvc .no { font: 600 13px var(--f-body); fill: var(--moon); } .rvc .li { fill: none; stroke: var(--rvme); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rvc .ah { fill: var(--rvme); opacity: .12; } .rvc .ab { fill: var(--rvop); opacity: .14; } .rvc .ch { stroke: var(--rvia); stroke-width: 2; stroke-dasharray: 3 3; } .rvc .pi { fill: var(--rvia); stroke: var(--deep); stroke-width: 2; } .rvc .pm { fill: var(--rvme); stroke: var(--deep); stroke-width: 2; } .rvc .cu { stroke: var(--moon); }
+.rvc .sc0 { fill: var(--rvme); } .rvc .sc1 { fill: var(--rvop); }
+/* vue de la partie */
+.mbox.rvbox { width: min(1040px, 100%); gap: 14px; } .rvsub { color: var(--moon-2); } .rvsub .me { color: var(--rvme); } .rvsub .op { color: var(--rvop); }
+.rvprog { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; } .rvprog button { min-height: 40px; }
+.rvfig { margin: 0; } .rvfig figcaption { margin-bottom: 6px; font: 400 20px/1.1 var(--f-display); } .rvplot { position: relative; min-height: 210px; cursor: pointer; }
+.rvleg { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--moon-2); } .rvleg span { display: inline-flex; align-items: center; gap: 7px; } .rvleg i { width: 10px; height: 10px; border-radius: 50%; background: var(--rvme); } .rvleg .l { width: 18px; height: 2px; border-radius: 0; } .rvleg .i { background: var(--rvia); } .rvleg .p1 { background: var(--rvop); }
+.rvtip { position: absolute; z-index: 2; width: max-content; max-width: min(270px, 80%); padding: 8px 10px; font-size: 13px; line-height: 1.35; background: var(--night); border-radius: 3px; box-shadow: 0 0 0 1px var(--trait-2); pointer-events: none; } .rvtip > b { font-size: 16px; } .rvtip .ia { color: var(--moon-2); }
+.rvkeys h4 { margin: 0 0 8px; font: 400 20px/1.1 var(--f-display); } .mbox .rvkey { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; margin-bottom: 4px; padding: 10px 14px; text-align: left; white-space: normal; border: 0; box-shadow: none; background: rgba(196,208,255,.07); color: var(--moon); font-weight: 400; }
+.mbox .rvkey:hover { background: rgba(196,208,255,.15); } .rvno { font: 400 26px/1 var(--f-display); } .rvkt { display: grid; gap: 3px; min-width: 0; } .rvkt .small { font-size: 13px; color: var(--moon-2); }
+.rvkc { display: grid; gap: 2px; } .rvkc > span { min-height: 34px; display: flex; gap: 10px; align-items: center; overflow-wrap: anywhere; } .rvkc .mini { flex: none; } .rvkc > span::before { content: ""; flex: none; width: 14px; border-top: 4px solid var(--c); } .rvkc .ia::before { border-top-style: dotted; }
+.rvkd { display: grid; text-align: right; font-size: 13px; color: var(--moon-2); white-space: nowrap; } .rvkd b { font: 400 28px/1 var(--f-display); color: var(--moon); }
+.rvsum { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 4px 0 8px; } .rvtab { width: 100%; border-collapse: collapse; font-size: 14px; } .rvtab th { text-align: left; font-weight: 400; color: var(--moon-2); font-size: 12.5px; } .rvtab td { padding: 2px 10px 2px 0; } .rvtab td:nth-child(n+3) { white-space: nowrap; }
+.mbox .rvtab button { width: 100%; min-height: 36px; padding: 4px 8px; text-align: left; white-space: normal; border: 0; box-shadow: none; background: none; color: var(--moon); font-weight: 400; } .mbox .rvtab button:hover { background: rgba(196,208,255,.12); }
+.ganal2 { display: none !important; }
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  body.revue svg#arrows { z-index: 11; }   /* sous le panneau du replay, sur le plateau */
+  /* téléphone : le jugement juste après la navigation, les autres sauts plus bas */
+  body.revue .rpbar { max-height: 60vh; } body.revue .rpbar > * { order: 3; } body.revue .rpbar > .rpfold, body.revue .rpbar > .rpnav:not(.rpjump) { order: 0; } body.revue .rpbar > .rvmini { order: 1; } body.revue .rpbar > .rpmine, body.revue .rpbar > .rpend, body.revue .rpbar > .rplab { order: 2; }
+  .rpbar.fold .rvmini, .rpbar.fold #rvVue, .rpbar.fold #rvGo { display: none; } .rvmini { height: 54px; }
+  .gligne .ganal { display: none !important; } .ganal2 { display: block !important; }
+  .rvkey { grid-template-columns: 20px minmax(0, 1fr) !important; gap: 8px !important; padding: 10px !important; } .rvkd { grid-column: 2; display: flex; gap: 8px; align-items: baseline; text-align: left; } .rvkd b { font-size: 24px; }
+  .mbox .rvtab button, .rvx summary, .rvtout summary { min-height: 44px; }
+}

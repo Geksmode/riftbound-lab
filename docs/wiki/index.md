@@ -11,7 +11,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
-| analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md) |
+| analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md), [revue graphique](pages/revue.md) |
 | comparer ou regrouper des résultats, garder un réglage de l'IA | [pages/resultats.md](pages/resultats.md), [test séquentiel](../memoire/ia-sprt.md), [réalisme](../memoire/ia-realisme.md) |
 | lancer une simulation ou un retex | [méthode retex](../memoire/retex-method.md), [manager](../memoire/riftbound-manager.md) |
 | toucher la table, le menu, l'éditeur de deck | [table](../memoire/riftbound-training-table.md), [éditeur](../memoire/riftbound-deckbuilder.md), [client](pages/client.md), [design](pages/design.md), [effets et scènes](pages/effets.md), [Sehuy](pages/sehuy.md), [publication](pages/publication.md), [tutoriel](pages/tutoriel.md), [version anglaise](pages/anglais.md) |
@@ -37,6 +37,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius
 - [Boucle des parties](pages/parties.md) : garder, déposer, rejouer fidèlement, analyser tes parties
+- [Revue de partie](pages/revue.md) : « Analyser », courbe des chances, moments clés, ton coup et celui de l'IA fléchés, pourquoi ; comment un coup est jugé
 - [Entraînement pour le tournoi](pages/entrainement-tournoi.md) : BO3 de l'utilisateur contre l'IA, leçons pour lui et pour l'IA
 - [Version PC de la table](pages/version-pc.md) : serveur local, icône du bureau, parties et temps de réflexion rangés dans un dossier
 - [Version anglaise de la table](pages/anglais.md) : bouton English / Français, `i18n.js` (page), `lang.rs` (moteur), robot `verif_anglais.mjs`

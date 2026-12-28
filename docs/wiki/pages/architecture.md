@@ -10,9 +10,9 @@ flowchart TB
   BASE[base : pyrandom, json, value, regex, lang, spec, nommap] --> MOT
   MOT[moteur : game + game_board/costs/events/turn, actions, cards, cards_helpers/, cardsets/] -->|crochets enregistrés| OBS[observateurs.rs]
   OBS -.-> TABLE & REC[replay_rec] & SONDE[probe]
-  MOT --> IA[ai/ : mod réglages, eval, heur, recherche, niveaux, politique ; plans, vod]
+  MOT --> IA[ai/ : mod réglages, eval, heur, recherche, niveaux, politique, juge ; plans, vod]
   IA --> OUTILS[outils/commun : partie, stats, decks, resultats, args] --> BINS[outils/*, bin/*]
-  MOT --> TABLE[train/ : agents, paquets, etat, modes, editeur, partie, revoir, libelles, cibles, bac] --> WASM[wasm.rs]
+  MOT --> TABLE[train/ : agents, paquets, etat, modes, editeur, partie, revoir, revue, libelles, cibles, bac] --> WASM[wasm.rs]
   WASM --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, replays/viewer.html, puzzles.html]
 ```
 **Règle** : une couche n'appelle que celles au-dessus d'elle. Le moteur n'importe ni `train`, ni `ai`, ni `replay_rec`,

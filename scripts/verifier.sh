@@ -177,7 +177,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900 cache:verif_hd:900 cache:verif_arts:600
   cache:verif_accueil:600 cache:verif_client:600 cache:verif_incline:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200 cache:verif_sideboard_ia:600
-  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900"
+  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900 cache:verif_revue:900"
 NROB="${RB_ROBOTS:-$JOBS}"; SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
