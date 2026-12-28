@@ -60,6 +60,8 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
           const uid = await ev(`(() => { const c = [...document.querySelectorAll('.hand .card[data-card="${GEAR}"]')].find(c => c.dataset.uid); return c ? +c.dataset.uid : null; })()`);
           const dest = locs[locs.length - 1];
           const box = async sel => { const r = await pg.locator(sel).first().boundingBox(); return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+          // la carte piochée vole encore vers la main : sa position lue trop tôt, le doigt simulé se posait à côté
+          await waitFor("!document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < 1e5 && a.effect.target && a.effect.target.closest('#board .hand'))", 5000);
           const from = await box(`.hand .card[data-uid="${uid}"]`), to = await box(`#board .bf[data-drop="${dest}"] .mid`);
           const t = await ev("V.st.t");
           if (mob) {           // toucher simulé : évènements pointer de type « touch »
