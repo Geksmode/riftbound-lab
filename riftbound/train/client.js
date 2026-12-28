@@ -47,9 +47,8 @@ document.addEventListener("toggle", e => {
 const pageHead = (t, back = "", right = "") => `${back}<div class="ptete"><h2>${t}</h2>${right}</div>`;
 
 // ---------- S'entraîner : une ligne par façon d'apprendre, cliquable en entier ; sur ordinateur, son illustration à droite
+// Retirés du menu le 2026-12-28 (pas pour tout le monde) : « puz » (Exercices, ouvert depuis Mes parties) et « puzzles » (puzzles.html).
 const TRAIN = [["learn", "Tutoriel", "Une partie guidée en 6 défis, pour qui débute.", "The Grand Plaza"],
-  ["puz", "Exercices", "Les décisions difficiles de tes propres parties, à rejouer.", "Navori Fighting Pit"],
-  ["puzzles", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.", "Monastery of Hirana"],
   ["bac", "Bac à sable", "Pose la position que tu veux et joue-la, seul ou contre Sehuy.", "Windswept Hillock"],
   ["plans", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.", "Forgotten Library"],
   ["help", "Aide", "Les règles de la table, les raccourcis et les boutons.", "The Academy"]];

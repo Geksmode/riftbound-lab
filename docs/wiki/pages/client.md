@@ -11,7 +11,9 @@ d'un client de jeu. Seule la capture (page des cartes) a été vue, pas le simul
 ## Ce qui a changé
 - **Navigation** : Jouer, S'entraîner, Decks, Cartes, Parties, Réglages, puis Contre un ami ; la coupole ramène à l'accueil. À gauche sur
   ordinateur (étroite sous 1 280 px et dans l'éditeur) et au téléphone couché ; en bas au téléphone debout. Absente pendant une partie.
-  Elle remplace les quatre rubriques de l'accueil ; Exercices, Puzzles, Bac à sable, Tutoriel, Plans et Aide sont dans S'entraîner.
+  Elle remplace les quatre rubriques de l'accueil ; Tutoriel, Bac à sable, Plans et Aide sont dans S'entraîner. Exercices et Puzzles
+  Akali – Yi en sont retirés (2026-12-28, demande de l'utilisateur : « pas pour tout le monde », pour l'instant) : les exercices s'ouvrent
+  depuis une partie, `puzzles.html` par son adresse. Les remettre : deux lignes de `TRAIN` (`client.js`).
 - **Cartes** : tout le catalogue sur une feuille inclinée, la carte choisie en grand à droite (texte, mots-clés expliqués, ban).
   Recherche, domaines, type, coût, extension, tri ; flèches du clavier. Au téléphone, grille à plat, toucher une carte ouvre sa fiche.
 - **Réglages** : les mêmes que le menu « ♪ » de la table (`setParts`, une seule source), plus langue, sauvegarde, raccourcis, preuve.

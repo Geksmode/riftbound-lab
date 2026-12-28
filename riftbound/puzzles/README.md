@@ -10,7 +10,7 @@ du moteur Python, sans test) et ses pages (`ui.html`, `plateau-yi.html`, `table.
   sable (`position`, même format que `bac_new`) et la place jugée (`z`). `verif` : lignes jouées par les deux camps
   (solution et pièges, `attendu`) ; `contre_ia` : la ligne d'Akali contre l'IA de la table.
 - `puzzles.html` : la liste ; `riftbound/train/build.sh` y injecte `puzzles.json` et l'écrit dans `build/puzzles.html`
-  (entrée « Puzzles Akali – Yi » du menu de la table).
+  (plus d'entrée dans le menu de la table depuis le 2026-12-28 : la page s'ouvre par son adresse).
 - Vérification : `cd rust && cargo test --release --test puzzles` (chaque position se pose, chaque solution atteint
   l'objectif, chaque piège échoue, la ligne contre l'IA tient ; `RB_PZ_TRACE=1` imprime chaque décision). Robot :
   `riftbound/train/verif_puzzles.mjs` (porte, partie 2).
