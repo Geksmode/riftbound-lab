@@ -18,7 +18,7 @@
     FX.fly(FX.node("", "fx-moments-nuit"), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], 1500);
     for (const [pid, s] of [[MEP, -1], [OPP(), 1]]) {
       const x = tel() ? W / 2 + s * W * .25 : r ? (s < 0 ? r.left / 2 : (r.right + W) / 2) : W * (.5 + s * .22), n = V.st.p[pid].leg.n;
-      const g = FX.ghost({ x, y: cy, w: cw, h: ch }, { name: n });
+      const g = FX.ghost({ x, y: cy, w: cw, h: ch }, { name: n, ex: exU(null, n, pid) });
       const nom = FX.node(pid !== MEP && rival() ? `<b>${RIVAL}</b><small>joue ${esc(n)}</small>` : titre(n), "fx-moments-nom", `left:${x - cw / 2}px;width:${cw}px;top:${cy + ch / 2 + 10}px`);
       const k = [{ translate: `${s * (W / 2)}px 0`, opacity: 1, easing: NET }, { translate: "0 0", opacity: 1, offset: .26 }, { translate: "0 0", opacity: 1, offset: .86, easing: PART }, { translate: `${s * 40}px 0`, opacity: 0 }];
       FX.fly(g, k, 1500);
@@ -52,7 +52,7 @@
     const th = tel() ? 70 : 110, ch = Math.max(0, Math.min(tel() ? 300 : 440, libre - th - 32)), cy = haut + (libre - th) / 2, x = r ? r.left + r.width / 2 : W / 2;
     const tient = [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .85 }, { opacity: 0 }];
     FX.fly(FX.node("", "fx-moments-nuit"), tient, 1800);
-    if (!nul && ch > 80) { const g = FX.ghost({ x, y: cy, w: ch / 1.4, h: ch }, { name: V.st.p[e.winner].leg.n });
+    if (!nul && ch > 80) { const g = FX.ghost({ x, y: cy, w: ch / 1.4, h: ch }, { name: V.st.p[e.winner].leg.n, ex: exU(null, "", e.winner) });
     if (!e.won && rival()) g.style.background = `url('${tete(rivalLvl(), "estampe")}') center / cover`;   // Sehuy a gagné : son estampe
     FX.fly(g,
       [{ translate: `0 ${e.won ? 60 : -60}px`, opacity: 0, easing: NET }, { translate: "0 0", opacity: 1, offset: .25 }, { translate: "0 0", opacity: 1, offset: .85 }, { translate: "0 0", opacity: 0 }], 1800); }
@@ -81,7 +81,7 @@
       if (res) parties.slice(0, 4).forEach(([c, i], j) => {
         const s = FX.box(slot(pid, Math.min(i, b.length - 1))) || FX.box($q(rangee(pid))); if (!s) return;
         const h = Math.max(s.h, tel() ? 22 : 56), w = h * .72;
-        FX.fly(FX.node("", "fx-moments-rune", `left:${s.x - w / 2}px;top:${s.y - h / 2}px;width:${w}px;height:${h}px;${art(dom(c) + " Rune")}`),
+        FX.fly(FX.node("", "fx-moments-rune", `left:${s.x - w / 2}px;top:${s.y - h / 2}px;width:${w}px;height:${h}px;${art(dom(c) + " Rune", pid === MEP ? undefined : "")}`),
           [{ translate: "0 0", scale: "1", opacity: 1 }, { translate: `${res.x - s.x}px ${res.y - s.y}px`, scale: ".3", opacity: 0 }], { duration: 320, delay: j * 70, easing: PART });
       });
     }

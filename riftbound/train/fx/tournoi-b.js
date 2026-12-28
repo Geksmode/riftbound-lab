@@ -16,9 +16,9 @@
   const nom = n => { const i = String(n).indexOf(", "); return i < 0 ? [n, ""] : [n.slice(0, i), n.slice(i + 2)]; };
   const legende = n => { const [a, b] = nom(n || ""); return `<span class="${P}nom"><b>${E(a)}</b>${b ? `<i>${E(b)}</i>` : ""}</span>`; };
   // le dessin seul de la carte : la carte réelle, agrandie dans un cadre
-  const portrait = (n, cls = "") => `<span class="${P}por ${cls}"><span style="${artHD(n || "")}"></span></span>`;
+  const portrait = (n, cls = "", a) => `<span class="${P}por ${cls}"><span style="${artHD(n || "", a)}"></span></span>`;
   const qui = (d, p) => p === 0 ? "Toi" : E(d.nb || "IA");
-  const camp = (d, p) => `<div class="${P}camp ${P}p${p}">${portrait(p ? d.b : d.a)}<span class="${P}qui">${qui(d, p)}</span>${legende(p ? d.b : d.a)}</div>`;
+  const camp = (d, p) => `<div class="${P}camp ${P}p${p}">${portrait(p ? d.b : d.a, "", p ? "" : undefined)}<span class="${P}qui">${qui(d, p)}</span>${legende(p ? d.b : d.a)}</div>`;
   const score = s => `<div class="${P}score"><b class="${P}p0">${+s[0]}</b><em>–</em><b class="${P}p1">${+s[1]}</b></div>`;
   const pose = (racine, cls, html) => { racine.classList.add(P + "scene"); racine.innerHTML = `<div class="${P}c ${P}${cls}">${html}</div>`; };
 
@@ -37,7 +37,7 @@
   // ------------------------------------------------------------ 2. champs de bataille, retournés en même temps (règle 486.5)
   FX.SC.champs = (racine, d) => {
     const carte = p => { const n = p ? d.bfb : d.bfa; return `<figure class="${P}terrain ${P}p${p}"><div class="${P}proprio"><b>${qui(d, p)}</b><span>${E(p ? d.b : d.a)}</span></div>
-      <div class="${P}carte"><div class="${P}face ${P}dos"></div><div class="${P}face ${P}recto">${bfThumb(n || "")}<span class="${P}illu" style="background-image:url(&quot;${E(decor(n || ""))}&quot;)"></span></div></div>
+      <div class="${P}carte"><div class="${P}face ${P}dos"></div><div class="${P}face ${P}recto">${bfThumb(n || "", p ? "" : undefined)}<span class="${P}illu" style="background-image:url(&quot;${E(decor(n || "", p ? "" : undefined))}&quot;)"></span></div></div>
       <figcaption class="${P}bfnom">${E(n)}</figcaption></figure>`; };
     const moi = d.first === 0;
     pose(racine, "champs", `${carte(1)}${carte(0)}<div class="${P}annonce ${P}p${moi ? 0 : 1}${!moi && String(d.adv || "").length > 14 ? " " + P + "long" : ""}">${moi ? "Tu commences" : E(d.adv || "L'IA") + " commence"}</div>`);
@@ -73,7 +73,7 @@
     pose(racine, "bilan", `<div class="${P}feuille" style="--n:${n}">
       <div class="${P}entete">${portrait(d.a)}<div><div class="${P}tete">Tournoi</div>${legende(d.a)}</div></div>
       <table><colgroup><col class="${P}knum"><col class="${P}kvig"><col><col class="${P}kpts"><col class="${P}kres"></colgroup><thead><tr><th class="${P}num">Ronde</th><th colspan="2">Adversaire</th><th class="${P}pts">Manches</th><th class="${P}res">Résultat</th></tr></thead>
-      <tbody>${R.map((r, i) => { const res = MOT[r.res] ? r.res : "d", s = r.w || [0, 0]; return `<tr><td class="${P}num">${i + 1}</td><td class="${P}vig">${portrait(r.lg)}</td><td class="${P}adv">${legende(r.lg)}</td><td class="${P}pts">${+s[0]}–${+s[1]}</td><td class="${P}res ${P}c${res}">${MOT[res]}</td></tr>`; }).join("")}</tbody></table>
+      <tbody>${R.map((r, i) => { const res = MOT[r.res] ? r.res : "d", s = r.w || [0, 0]; return `<tr><td class="${P}num">${i + 1}</td><td class="${P}vig">${portrait(r.lg, "", "")}</td><td class="${P}adv">${legende(r.lg)}</td><td class="${P}pts">${+s[0]}–${+s[1]}</td><td class="${P}res ${P}c${res}">${MOT[res]}</td></tr>`; }).join("")}</tbody></table>
       ${totaux(d)}</div>`);
     parait(el(racine, "feuille"), 0, 180);
     son(racine, "papier", 80);
