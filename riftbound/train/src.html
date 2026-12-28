@@ -1153,6 +1153,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .gptiles { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; } .gptiles.sm { --gw: 74px; gap: 10px; } .gptiles.xs { --gw: 52px; gap: 5px; flex-wrap: nowrap; }
 .gpt { position: relative; margin: 0; width: var(--gw); flex: none; } .gpt.gpbf { width: calc(var(--gw) * 1.4); }
 .gpi { display: block; position: relative; width: 100%; aspect-ratio: 200 / 279; padding: 0; border: 1px solid var(--trait-2); border-radius: 4px !important; background-color: var(--relief); background-size: cover; background-repeat: no-repeat; overflow: hidden; }
+.gpi:hover { background-size: cover; }   /* « button:hover { background } » la remettait à la taille réelle de l'image */
 .gpt.gpbf .gpi, .gpi.gpbf { aspect-ratio: 279 / 200; container-type: size; }
 .gpi:focus-visible, .gpadd:focus-visible, .gpx:focus-visible, .gpnav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .gpleg { width: 128px; }
