@@ -49,6 +49,9 @@ function mortsCote(a, b, lines) {
     if (new Set(p).size > 1 && p.length !== nb[n]) return l;   // deux camps, et pas autant de morts que de disparues : on ne tranche pas
     return [l[0], l[1], p.length > 1 && p.length === nb[n] ? p.shift() : p[0]]; });
 }
+// Camps des unités mortes, dans l'ordre du journal : gardés avec la partie (« mc »), rendus au journal quand elle est reprise.
+const estMort = l => /^\s*.+ (?:meurt|dies)$/.test(l[1]), campsDe = log => log.filter(estMort).map(l => l.length > 2 ? l[2] : null);
+function campsRendre(log, mc) { let k = 0; return Array.isArray(mc) ? log.map(l => { if (!estMort(l)) return l; const c = mc[k++]; return c === 0 || c === 1 ? [l[0], l[1], c] : l; }) : log; }
 const typeDe = n => { const c = (CAT && CAT.by[n]) || CARDS[n]; return c ? c.t : undefined; };
 const recStats = () => { try { const st = matchStats(LOG, REC.names, typeDe); if (REC.du) st.d = Math.round(REC.du); return st; } catch (e) { return null; } };
 // Temps passé à jouer : entre deux coups, plus de 10 minutes d'attente ne comptent pas (partie laissée ouverte).

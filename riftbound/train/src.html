@@ -2381,7 +2381,9 @@ function show(v) {
   ALIAS = v.alias || {};
   if (HDP !== CARDS) { HDP = CARDS; const c = CARDS, r = n => (c[n].t === "Legend" ? 0 : c[n].s === "Champion" ? 1 : 2); hdPrecharge(Object.keys(c).sort((a, b) => r(a) - r(b))); }
   if (v !== V) { fxSur(() => FX.before()); FX.prev = V; }
+  const mort = v !== V && (v.log || []).some(estMort);
   V = v; lavisDomaines(v);
+  if (mort && REC && REC.moves.length && !REC.result && !RP) recLive();   // camp des unités mortes : gardé tout de suite, une page tuée ne le perd pas
   const st = v.st, fxPrev = FXP;
   const srcs = new Set();
   if (v.dec) for (const o of v.dec.options) { if (o.src !== null) srcs.add(String(o.src)); if (o.us) o.us.forEach(u => srcs.add(String(u))); }
@@ -2586,7 +2588,7 @@ function recSave(now, fresh = true) {
   clearTimeout(recT);
   if (!now) { recT = setTimeout(() => recSave(true), 2500); return; }
   const rec = REC;   // la partie visée est figée ici : un enregistrement tardif ne doit pas atterrir sous l'id de la partie suivante
-  const body = { ...REC, updated: new Date().toISOString(), turn: V ? V.st.t : 0, pts: V ? V.st.pts : [0, 0],
+  const body = { ...REC, mc: REC.result ? undefined : campsDe(LOG), updated: new Date().toISOString(), turn: V ? V.st.t : 0, pts: V ? V.st.pts : [0, 0],
     log: LOG.map(([ind, t]) => (ind ? "  " : "") + t).slice(-2500) };
   if (!fresh || !T || DU || RP) return recWrite(rec, body);
   J(T.ai_script()).then(r => {
@@ -2785,7 +2787,7 @@ let LIVEG = null;   // partie de secours lue au démarrage, tant qu'elle n'est p
 const exIdle = () => !!(REC && REC.ex && REC.moves.length <= REC.ex.n);   // partie d'exercice sans coup nouveau : rien à garder
 function recLive() {
   if (!REC || DU || REC.kind === "duel" || exIdle()) return;
-  store.set(LIVE_KEY, JSON.stringify({ ...REC, updated: new Date().toISOString(), turn: V ? V.st.t : 0, pts: V ? V.st.pts : [0, 0] }));
+  store.set(LIVE_KEY, JSON.stringify({ ...REC, mc: campsDe(LOG), updated: new Date().toISOString(), turn: V ? V.st.t : 0, pts: V ? V.st.pts : [0, 0] }));
 }
 function liveMerge(gs) {   // la copie de secours est-elle plus avancée que la partie rangée ?
   const l = LIVEG, i = l ? gs.findIndex(g => g.id === l.id) : -1, o = gs[i];
@@ -2856,7 +2858,7 @@ async function resumeGame(g, msg) {
   REC = { ...rec, moves: g.moves.slice(), result: null }; recDuree(true);
   if (g.engine !== BUILD.engine) { REC.engine = BUILD.engine; REC.commit = BUILD.commit; }   // rejouée sans écart jusqu'ici par ce moteur
   TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PN = META.names; CARDS = cards;
-  LOG = r.log; LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
+  LOG = campsRendre(r.log, g.mc); LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
   chip(""); closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null);
   $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.ex && g.ex.d ? g.ex.d : g.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · Sehuy, ${lvlName(lvlOf(g))}`;
   $("gres").hidden = true; matchChip(); matchSave();
