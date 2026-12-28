@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 // Robot de la page des puzzles (2026-12-18 : puzzles Akali contre Yi joués sur le moteur de la table, plus de moteur JS).
-// 1. Menu de la table → « Puzzles Akali – Yi » ouvre puzzles.html ; 6 puzzles, chacun avec son lien #pos= vers la table,
+// 1. Plus d'entrée dans S'entraîner (2026-12-28), puzzles.html s'ouvre par son adresse ; 6 puzzles, chacun avec son lien #pos= vers la table,
 //    solution et leçon repliées.
 // 2. Chaque lien ouvre l'exercice dans la table : bac à sable, place jugée = joueur 1 (Akali) humain, Yi joué par l'IA,
 //    battlefields et unités d'Akali posés comme écrit dans puzzles.json.
@@ -27,12 +27,13 @@ const settle = P => P.waitFor("!!(V && !working && (V.dec || V.ask || (V.winner 
 
 // ---------------------------------------------------------------- 1. menu et page
 const T = await open(ROOT + "train.html");
-await T.ev("menuRender('train'); document.querySelector('#menu [data-m=puzzles]').click()");
-await T.pg.waitForURL(/puzzles\.html/, { timeout: 30000 });
+await T.ev("menuRender('train')");
+ok("S'entraîner : ni Exercices ni Puzzles dans la liste", await T.ev("document.querySelectorAll('#menu .tligne').length > 0 && !document.querySelector('#menu [data-m=puz], #menu [data-m=puzzles]')"));
+await T.pg.goto(ROOT + "puzzles.html");
 await T.waitFor("document.querySelectorAll('section.pz').length > 0", 30000);
 const PZ = await T.ev("PUZZLES");
 const links = await T.ev("[...document.querySelectorAll('a.play')].map(a => a.href)");
-ok(`menu « Puzzles Akali – Yi » : puzzles.html, ${PZ.length} puzzles`, PZ.length === 6 && links.length === 6);
+ok(`puzzles.html : ${PZ.length} puzzles`, PZ.length === 6 && links.length === 6);
 ok("chaque puzzle ouvre la table par un lien #pos=", links.every(h => /\/train\.html#pos=0[A-Za-z0-9_-]+$/.test(h)));
 ok("solutions et leçons repliées", await T.ev("[...document.querySelectorAll('section.pz details')].every(d => !d.open)"));
 await T.pg.screenshot({ path: OUT + "/puzzles-1400.png", fullPage: true });
