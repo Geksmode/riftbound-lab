@@ -20,7 +20,7 @@
   // plusieurs résolutions dans la même étape : légèrement décalées
   let rang = 0;
   const suivant = () => { if (!rang) queueMicrotask(() => { rang = 0; }); return rang++; };
-  const carteG = (b, n, gris) => FX.ghost(b, { name: n, cls: "fx-sorts-c" + (gris ? " fx-sorts-gris" : "") });
+  const carteG = (b, n, ex, gris) => FX.ghost(b, { name: n, ex, cls: "fx-sorts-c" + (gris ? " fx-sorts-gris" : "") });
 
   // place du passage en grand : à côté de la chaîne, jamais au centre du plateau
   function grande(pid) {
@@ -38,7 +38,7 @@
     if (!FX.full() || e.kind !== "spell") return;
     const { n, pid, i } = e, G = grande(pid), cible = FX.box(chEl(i)), mien = pid === MEP;
     const dep = e.from || FX.box(FX.zone("legend", pid)) || { ...G, y: mien ? innerHeight + G.h : -G.h };
-    const D = 680, ech = dep.w / G.w, face = carteG(G, n);
+    const D = 680, ech = dep.w / G.w, face = carteG(G, n, exU(e.src, n, pid));
     const fin = cible ? FX.at(G, cible, { opacity: 1 }) : { translate: "0 0", scale: "1", opacity: 0 };
     const pose = o => [{ translate: "0 0", scale: "1", rotate: "0deg", opacity: 1, offset: o }, { translate: "0 0", scale: "1", rotate: "0deg", opacity: 1, offset: .72, easing: RETOUR }, { ...fin, offset: .97 }, { ...fin, opacity: 0 }];
     if (dep.back || (!e.from && !mien)) {   // dos, qui se retourne en face à mi-chemin
@@ -76,13 +76,13 @@
   const contre = n => ((V && V.log) || []).some(l => { const t = String(l[1]).trim(); return t.startsWith(n) && /est contrée?(\(e\))?$|is countered$/.test(t); });
   const defausse = (pid, to) => (to === "ban" && FX.box(FX.zone("ban", pid))) || FX.box(FX.zone("trash", pid));   // Flow : le sort est banni (829)
   // contré : la carte part, s'arrête net en route, perd ses couleurs et retombe à la défausse
-  function arretee(n, pid, dep, t) {
+  function arretee(n, pid, dep, t, ex) {
     const G = grande(pid), T = defausse(pid) || { ...dep, y: dep.y + 120 }, D = 760;
     const mi = { ...G, x: (dep.x + G.x) / 2, y: (dep.y + G.y) / 2 };
     const img = [{ ...FX.at(G, dep), offset: 0, easing: DEPART }, { ...FX.at(G, mi), offset: .22 }, { ...FX.at(G, mi), offset: .55, easing: "cubic-bezier(.5,0,1,.7)" }, { ...FX.at(G, T, { rotate: "9deg" }), offset: .93, opacity: 1 }, { ...FX.at(G, T, { rotate: "9deg" }), opacity: 0 }];
-    FX.fly(carteG(G, n), img, { duration: D, delay: t });
+    FX.fly(carteG(G, n, ex), img, { duration: D, delay: t });
     // la même carte sans couleurs, par-dessus, qui apparaît à l'arrêt
-    FX.fly(carteG(G, n, true), img.map((k, j) => ({ ...k, opacity: [0, 0, 1, 1, 0][j] })), { duration: D, delay: t });
+    FX.fly(carteG(G, n, ex, true), img.map((k, j) => ({ ...k, opacity: [0, 0, 1, 1, 0][j] })), { duration: D, delay: t });
   }
   FX.on("resolve", e => {
     if (!FX.full()) return;
@@ -91,7 +91,7 @@
     const cibles = [...new Set((e.tg || []).map(String))].map(u => ({ u, b: FX.box(FX.unit(u)) || (e.boxes && e.boxes.get(u)) })).filter(x => x.b).slice(0, 4);
     const c = col(n, pid), s = TRAIT[dom(n)] || TRAIT.Order;
     if (!sort) return cibles.forEach(x => trait(dep, x.b, c, { ...TRAIT.Order, d: 180 }, 3, t));   // capacité : un trait fin, rien d'autre
-    if (contre(n)) return arretee(n, pid, dep, t);
+    if (contre(n)) return arretee(n, pid, dep, t, exU(e.src, n, pid));
     // avec cibles : la carte reste à côté de la chaîne ; sans cible : au centre de la zone du lanceur
     const zone = !cibles.length && FX.box(FX.zone("base", pid));
     const G = zone ? { ...grande(pid), x: zone.x, y: Math.min(innerHeight - (tel() ? 60 : 95), Math.max(tel() ? 60 : 95, zone.y)) } : grande(pid);
@@ -100,7 +100,7 @@
     const vient = 160, part = vient + 40, arrive = part + s.d;   // la carte se pose, puis le trait part
     const reste = cibles.length ? arrive + s.arret + 90 : vient + 340, D = reste + 200;
     const pose = { translate: "0 0", scale: "1", rotate: tour, opacity: 1 }, fin = T ? FX.at(G, T, { rotate: "0deg" }) : { translate: "0 0", scale: "1", rotate: "0deg" };
-    FX.fly(carteG(G, n), [{ ...FX.at(G, dep), opacity: 1, offset: 0, easing: DEPART }, { ...pose, offset: vient / D }, { ...pose, offset: reste / D, easing: RETOUR }, { ...fin, opacity: 1, offset: .95 }, { ...fin, opacity: 0 }], { duration: D, delay: t });
+    FX.fly(carteG(G, n, exU(e.src, n, pid)), [{ ...FX.at(G, dep), opacity: 1, offset: 0, easing: DEPART }, { ...pose, offset: vient / D }, { ...pose, offset: reste / D, easing: RETOUR }, { ...fin, opacity: 1, offset: .95 }, { ...fin, opacity: 0 }], { duration: D, delay: t });
     cibles.forEach(({ u, b }) => {
       const dx = b.x - G.x, dy = b.y - G.y, q = Math.min(1, G.w / 2 / (Math.abs(dx) || 1), G.h / 2 / (Math.abs(dy) || 1)), l = Math.hypot(dx, dy) || 1;
       trait({ x: G.x + dx * q, y: G.y + dy * q }, b, c, s, tel() ? s.w * .9 : s.w * 1.4, t + part);

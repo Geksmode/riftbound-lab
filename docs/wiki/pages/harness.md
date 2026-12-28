@@ -22,8 +22,8 @@ versions du moteur, dont Rust contre Python), l'éditeur qui bloque les cartes n
   (non versionné) l'empreinte du **contenu** des fichiers de code (committer sans rien changer ne la casse pas).
   Lire : `node scripts/porte_etat.mjs etat`.
 - Seul l'agent est arrêté : l'utilisateur pousse ce qu'il veut depuis son terminal.
-- Relance de fin de session (hook Stop, `scripts/hooks/arret.mjs`) **retirée le 2026-12-28** à la demande de l'utilisateur : quand deux
-  sessions partagent un dossier, elle réclamait à l'une la porte pour le code de l'autre. Le script n'est plus branché.
+- Relance de fin de session (hook Stop, `arret.mjs`) **retirée le 2026-12-28** à la demande de l'utilisateur : quand deux
+  sessions partagent un dossier, elle réclamait à l'une la porte pour le code de l'autre.
 - Vérifié le 2026-10-30 (clone Linux) : push bloqué sans porte (code 2), autorisé après porte verte, autorisé après un
   commit du code vérifié, bloqué après modification ; relance de fin unique ; données seules ignorées ; porte allégée refusée.
   **Non essayé sous Windows** (Claude Code y lance les hooks via Git Bash : à confirmer à la première session).
