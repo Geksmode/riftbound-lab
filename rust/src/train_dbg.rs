@@ -149,6 +149,12 @@ fn one(g: &mut Game, d: &mut Option<crate::game::Decision>, ex: &mut BTreeMap<St
                 .map_err(|_| "GameOver")?;
             o.map(|o| Json::from(g.o(o).uid)).unwrap_or(Json::Null)
         }
+        "attach" => {
+            // équipement déjà en jeu attaché à une unité, sans payer Equip
+            let (x, u) = (g.obj(uid(&a(1))).ok_or("équipement absent")?, g.obj(uid(&a(2))).ok_or("unité absente")?);
+            crate::actions::attach(g, x, u).map_err(|_| "GameOver")?;
+            Json::Null
+        }
         "facedown" => {
             // c = Obj(n, pid) ; c.zone, c.hidden_turn, c.hidden_bf = "facedown", g.turn_no - 1, bf
             let (b, pid) = (a(1).int().unwrap_or(0) as usize, who(&a(2)));

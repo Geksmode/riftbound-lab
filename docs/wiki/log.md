@@ -656,3 +656,6 @@ Demandé par l'utilisateur. Fiches rendues en cartes, plans du joueur dans `rbt-
 
 ## [2026-12-28] decision | Exercices et Puzzles retirés de S'entraîner
 Demande de l'utilisateur (« pas pour tout le monde », pour l'instant). Entrées de menu seulement : page des puzzles et exercices d'une partie gardés. Voir [client](pages/client.md). (Claude)
+
+## [2026-12-28] ingest | Équipements attachés ciblables et visibles au survol
+Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété. Voir `docs/memoire/riftbound-training-table.md`. (Claude)
