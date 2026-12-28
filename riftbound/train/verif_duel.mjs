@@ -161,6 +161,15 @@ try {
   ok("noms : hôte « Huy », invité « Ami » des deux côtés", JSON.stringify(await H.ev("PN")) === JSON.stringify(["Huy", "Ami"]) && JSON.stringify(await G.ev("PN")) === JSON.stringify(["Huy", "Ami"]));
   ok("invité : sa main en bas (« Ta main »), celle de l'hôte cachée en haut", await G.ev("document.querySelector('#board .half.p0 .who-hand').textContent.startsWith('Ta main') && document.querySelectorAll('#board .hand.top .card.back').length === V.st.p[0].hand.length"));
   ok("en duel : pas de « Conseil », « Reprendre » affiché mais éteint au début", await H.ev("!document.getElementById('bUndo').hidden && document.getElementById('bUndo').disabled && document.getElementById('bHint').hidden") && await G.ev("!document.getElementById('bUndo').hidden && document.getElementById('bUndo').disabled && document.getElementById('bHint').hidden"));
+  {   // page modifiée : celle qui attend envoie un coup à la place de l'autre (audit de sécurité du 2026-12-28)
+    const [a, c] = await settled();
+    const [me, ot, st] = (a.dec || a.ask) ? [H, G, a] : [G, H, c];
+    await ot.ev(`DU.conn.send({ t: "in", g: DU.game.no, n: DU.game.inputs.length, op: ${JSON.stringify(st.ask ? "ans" : "act")}, v: ${st.ask ? "[]" : 0}, k: "" })`);
+    await new Promise(r => setTimeout(r, 1500));
+    const [a2, c2] = await settled();
+    ok("coup envoyé par l'ami quand ce n'est pas à lui de jouer : refusé, partie inchangée des deux côtés",
+      same(a2, a) && same(c2, c) && /coup de l'ami refusé/.test(await me.ev("DIAG.join('\\n')")));
+  }
   await H.shot("b-manche1-debut"); await G.shot("b-manche1-debut");
   // ---------- (c) manche 1 jusqu'au bout
   const n1 = await play(6000, "manche 1", 6);

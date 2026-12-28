@@ -59,7 +59,8 @@ pub fn engine_id() -> &'static str {
 /// `duel_new(seed, bf0, bf1, first, deck0, deck1, me, names)` : partie à deux humains.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn duel_new(seed: &Json, bf0: &Json, bf1: &Json, first: &Json, deck0: &Json, deck1: &Json, me: &Json, names: &Json) -> Result<String, String> {
-    let me = jint(me)? as usize;
+    let me = jplace(me)?;
+    let first = jplace(first)?;
     bac_off();
     MODE.with(|m| m.set((me, 1 - me, true)));
     let seed = jint(seed)?;
@@ -83,7 +84,6 @@ pub(super) fn duel_new(seed: &Json, bf0: &Json, bf1: &Json, first: &Json, deck0:
         Some(plan_for(&ab[1 - me])),
         crate::ai::coach_opts(),
     )) };
-    let first = jint(first)? as usize;
     let g = tgame([&a, &b], vec![Box::new(Human::default()), Box::new(Human::default())], seed, first);
     W.with(|w| {
         let mut w = w.borrow_mut();
@@ -132,8 +132,14 @@ pub(super) fn load_state(s: &Json) -> Result<Json, String> {
     }
 }
 
+fn match_state(s: &Json) -> Result<Json, String> {
+    let st = load_state(s)?;
+    m::check(&st)?;
+    Ok(st)
+}
+
 pub(super) fn match_next(state: &Json, mine: &Json, opp: &Json, human_bf: &Json) -> Result<String, String> {
-    let st = load_state(state)?;
+    let st = match_state(state)?;
     let md = deck_arg(mine, g2)?;
     let od = deck_arg(opp, leblanc)?;
     let ai_side = if m::can_sideboard(&st) { deck_ia_sideboard(&od, &md.legend) } else { None };
@@ -173,7 +179,7 @@ pub fn deck_ia_sideboard(od: &TDeck, legende_adv: &str) -> Option<(Json, i64)> {
 }
 
 pub(super) fn match_duel_next(state: &Json) -> Result<String, String> {
-    let st = load_state(state)?;
+    let st = match_state(state)?;
     let bo1 = if st.g("mode").str() == Some("bo1") { Json::from(m::pick_bfs(&st, None, None).to_vec()) } else { Json::Null };
     let gn = m::game_no(&st);
     Ok(jo! {
@@ -186,9 +192,12 @@ pub(super) fn match_duel_next(state: &Json) -> Result<String, String> {
 }
 
 pub(super) fn match_record(state: &Json, first: &Json, bfs: &Json, win: &Json) -> Result<String, String> {
-    let st = load_state(state)?;
+    let st = match_state(state)?;
     let b = load_state(bfs)?;
-    let mut st = m::record(&st, jint(first)?, b.arr(), jint(win)?);
+    if b.arr().len() != 2 {
+        return Err("ValueError: deux battlefields attendus".into());
+    }
+    let mut st = m::record(&st, jplace(first)? as i64, b.arr(), jint(win)?);
     let (o, w) = (m::over(&st), m::winner(&st));
     st.set("over", o);
     st.set("winner", w);

@@ -1,12 +1,22 @@
 ---
 titre: Duel entre amis (room avec code, PeerJS)
 resume: état du duel à deux humains (moteur fait et testé, interface à faire) et spécification complète de l'interface
-maj: 2026-11-06
+maj: 2026-12-28
 sources: rust/src/train.rs (duel_new, match_duel_next), riftbound/train/fetch_vendor.sh, build.sh
 ---
 **Décidé avec l'utilisateur (2026-10-08)** : connexion WebRTC via PeerJS (serveur public de mise en relation 0.peerjs.com, sans compte),
 room créée par l'hôte avec un code, modes BO1 et BO3 avec les règles de match habituelles ([match.md](match.md)), pas de spectateurs.
 Limite acceptée : chaque navigateur fait tourner toute la partie (la main adverse est lisible dans la console).
+
+**Messages de l'ami : ce qui est contrôlé (audit de sécurité du 2026-12-28)**
+- Un coup `{t:"in"}` n'est appliqué que si la vue locale attend l'ami (`V.wait === "adversaire"`), avec `n` entier et `op` `act` / `ans` :
+  le moteur applique un coup à la décision en cours quel que soit son joueur, donc une page modifiée aurait pu jouer nos coups.
+  Robot : `verif_duel.mjs` envoie un faux coup au début de la manche 1.
+- `first` (message `first`, arguments de `duel_new` et `new`) doit valoir 0 ou 1 (`jplace`, `rust/src/train/etat.rs`) ; l'état de match reçu
+  est vérifié par `match_::check` ; le lecteur JSON rend une erreur sur un texte tronqué. Avant : panique, et en WebAssembly le module restait
+  inutilisable jusqu'au rechargement. Test : `rust/tests/entrees_forgees.rs`.
+- `?peer=` n'accepte que `localhost` / `127.0.0.1` (serveur des robots).
+- Pas encore contrôlé : le deck de sideboard de l'invité (message `deck`) n'est pas repassé à `check` par l'hôte.
 
 **Fait et testé (moteur)**
 - `train.duel_new(seed, bf0, bf1, first, deck0, deck1, me, names)` : deux places humaines (0 = hôte, 1 = invité) ; les deux navigateurs
