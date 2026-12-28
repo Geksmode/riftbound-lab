@@ -1,7 +1,8 @@
 //! Revue de partie (`train::replay_judge`, 2026-12-28).
 //! - mêmes arguments, mêmes chiffres ; un coup comparé à lui-même a un écart nul partout ;
 //! - la partie rejouée n'est pas touchée : mêmes images avant et après ;
-//! - une partie perdue finit jugée perdue ; une demande impossible rend `null`.
+//! - une partie perdue finit jugée perdue ; une demande impossible rend `null` ;
+//! - un tour entier (`replay_turn`) garde ta suite coup pour coup et la suit sur quatre étapes.
 use riftbound::json::{parse, Json};
 use riftbound::pyrandom::PyRandom;
 use riftbound::train::call;
@@ -127,5 +128,63 @@ fn demandes_impossibles() {
     assert!(juge(k, &format!("[{n}]"), 4, 0).is_null());
     assert!(juge(k, "[]", 4, 0).is_null());
     assert!(juge(100_000, "[0]", 4, 0).is_null());
+    j("replay_exit", &[]);
+}
+
+/// Tours entiers joués par l'humain : [première image, [[image, coup], …]], coups « main » jusqu'à « finir le tour ».
+fn tours(r: &Json, game: &Json) -> Vec<(i64, Json)> {
+    let (mut out, mut cur): (Vec<(i64, Json)>, Option<(i64, Vec<Json>, i64)>) = (vec![], None);
+    for (m, mv) in r.g("mine").arr().iter().zip(game.g("moves").arr()) {
+        let k = m.arr()[0].int().unwrap();
+        let v = j("replay_frame", &[Json::Int(k)]);
+        let v = v.g("v");
+        if mv.arr()[0].str() != Some("act") || v.g("dec").g("kind").str() != Some("main") {
+            continue;
+        }
+        let t = v.g("st").g("t").int().unwrap();
+        if cur.as_ref().is_none_or(|c| c.2 != t) {
+            if let Some(c) = cur.take() {
+                out.push((c.0, Json::Arr(c.1)));
+            }
+            cur = Some((k, vec![], t));
+        }
+        cur.as_mut().unwrap().1.push(Json::Arr(vec![k.into(), mv.arr()[1].clone()]));
+    }
+    out.extend(cur.map(|c| (c.0, Json::Arr(c.1))));
+    out
+}
+
+/// Un tour entier : mêmes arguments, mêmes chiffres après un conseil déjà fait ; quatre étapes ; ta suite est la tienne, coup pour
+/// coup ; quand rien ne la bat, les écarts sont nuls ; la partie rejouée n'est pas touchée.
+#[test]
+fn un_tour_entier() {
+    let _l = seul();
+    let game = partie(5101, 60);
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let ts = tours(&r, &game);
+    assert!(ts.len() >= 4, "{} tours", ts.len());
+    let avant = call("replay_frame", &[Json::Int(ts[1].0)]).unwrap();
+    let mut memes = 0;
+    for (k, coups) in ts.iter().take(5) {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(1), Json::Int(6), Json::Int(2)]);
+        let (moi, ia) = (x.g("moi"), x.g("ia"));
+        assert_eq!(moi.g("pas").arr().len(), coups.arr().len());
+        for (p, c) in moi.g("pas").arr().iter().zip(coups.arr()) {
+            let f = j("replay_frame", &[c.arr()[0].clone()]);
+            let o = &f.g("v").g("dec").g("options").arr()[c.arr()[1].int().unwrap() as usize];
+            assert_eq!((p.g("k").str(), p.g("src").dumps(false), p.g("loc").dumps(false)), (o.g("k").str(), o.g("src").dumps(false), o.g("loc").dumps(false)));
+        }
+        assert_eq!((moi.g("traj").arr().len(), ia.g("dtraj").arr().len()), (4, 4));
+        if x.g("meme").truthy() {
+            memes += 1;
+            assert_eq!(moi.g("d").g("p").dumps(false), "[0.0, 0.0]");
+            assert_eq!(moi.g("traj").dumps(false), ia.g("traj").dumps(false));
+        }
+    }
+    println!("{memes} tours sur 5 où rien ne bat la suite jouée");
+    assert_eq!(avant, call("replay_frame", &[Json::Int(ts[1].0)]).unwrap());
+    // une réaction ou un coup d'une autre image : `null`
+    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
+    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
     j("replay_exit", &[]);
 }

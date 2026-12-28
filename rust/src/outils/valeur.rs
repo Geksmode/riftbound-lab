@@ -312,7 +312,7 @@ fn calib(a: &[String]) -> i32 {
                     return;
                 }
                 let mut r = PyRandom::new(graine as i128 * 1000 + g.turn_no as i128);
-                let v: Vec<f64> = (0..12).filter_map(|_| juge.juger(g, d.player, true, std::slice::from_ref(act), r.getrandbits(30) as i128, &mut |_, _| Ok(())).ok()).collect();
+                let v: Vec<f64> = (0..12).filter_map(|_| juge.juger(g, d.player, ai::Regles { principale: true, ..Default::default() }, std::slice::from_ref(act), r.getrandbits(30) as i128, &mut |_, _| Ok(())).ok().map(|x| x.0)).collect();
                 if v.len() == 12 {
                     pos.push((d.player, v));
                 }

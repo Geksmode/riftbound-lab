@@ -6608,10 +6608,10 @@ function rpCtrl(v) {
     ${end || gave}
     ${f.lab ? `<div class="rplab ${f.who}">${esc(dire(f.lab))}</div>` : ""}
     ${rpHereHTML(k)}
-    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? (rvRec(k) ? rvPanel(k) : RP.rvnul && RP.rvnul.has(k) ? `<div class="small">Rien à conseiller ici (un seul coup possible).</div>` : hs ? rows : `<button${Object.keys(RP.rv).length > 1 ? ` class="go"` : ""} id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>${rpNoteHTML(k)}` : ""}
+    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? rvPanelTour(k) + (rvRec(k) ? rvPanel(k) : RP.rvnul && RP.rvnul.has(k) ? `<div class="small">Rien à conseiller ici (un seul coup possible).</div>` : hs ? rows : `<button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : rvJugTour(rvTourDe(k)) ? "Analyser ce coup seul" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>${rpNoteHTML(k)}` : ""}
     <button id="rpFrom" class="rpfrom">Jouer d'ici</button><div class="small rpfrom" style="color:var(--ink-3)">Exercice contre Sehuy, hors Bilan.</div>
     <button id="rpQuit">Quitter le replay</button>`;
-  document.body.classList.toggle("revue", Object.keys(RP.rv).length > 0);
+  document.body.classList.toggle("revue", Object.keys(RP.rv).length + Object.keys(RP.rt).length > 0);
   rvMini(); rpPlace(); redraw();   // la colonne a pu s'élargir : flèches refaites après la mise en page
 }
 // Téléphone : le panneau du replay se pose juste au-dessus de la barre de commande (#ctrl), sans la recouvrir.
@@ -6686,7 +6686,7 @@ function rpMarks() {   // [{ k, c: sorte, t: titre, x: texte du joueur }], dans 
   const out = [], mine = new Set(RP.r.mine.map(x => x[0]));
   for (const it of (pzStore()[RP.g.id] || {}).items || []) { const m = RP.mv[rpJ(it.k)];
     if (mine.has(it.k) && m && (it.mi === null || it.mi === undefined || it.mi === m[1])) out.push({ k: it.k, c: "ex", t: it.lose ? "Exercice : dans la simulation, ton coup perd la partie" : `Exercice : écart ${gapTxt(it)} avec le coup préféré de l'IA`, x: "" }); }
-  for (const x of rvPtsList()) if (rvCle(x.r) || x.r.solo) out.push({ k: x.k, c: "an", t: rvVerdict(x.r), x: "" });
+  for (const x of rvReperes()) out.push({ k: x.k, c: "an", t: x.t, x: "" });
   for (const [k, hs] of Object.entries(RP.hint)) if (!rvRec(+k) && hs.length && mine.has(+k)) out.push({ k: +k, c: "an", t: rpVerdict(hs, rpMe(hs, +k)), x: "" });
   for (const [k, why, lab, note] of RP.r.flags || []) out.push({ k, c: "ia", t: `Erreur de Sehuy : ${(FLAGS.find(f => f[0] === why) || ["", "Autre erreur"])[1]}`, l: lab || "", x: note || "" });
   for (const [j, x] of gameNotes(RP.g.id)) if (RP.r.mine[j]) out.push({ k: RP.r.mine[j][0], c: "no", t: "Ta note", x: x.t });

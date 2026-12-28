@@ -25,22 +25,35 @@ pub enum Moment<'a> {
     Coup(usize, &'a Value),
     /// fin du tour en cours
     FinTour,
-    /// après la réponse du joueur suivant
+    /// après la réponse du joueur suivant, puis après chaque tour cherché de plus (`Regles::tours`)
     Reponse,
+}
+
+/// Ce qui est imposé au rejeu.
+#[derive(Clone, Copy, Default)]
+pub struct Regles<'a> {
+    /// la décision est « main » ; sinon la suite est la seule réaction
+    pub principale: bool,
+    /// tours cherchés après la réponse adverse (0 : on s'arrête à la réponse)
+    pub tours: usize,
+    /// dessus de mon deck, première carte piochée d'abord : mes vraies pioches du tour. Sans elles, une carte piochée puis jouée dans
+    /// la vraie partie manquerait dans les mondes tirés, et mon tour serait noté sans elle.
+    pub pioches: &'a [O],
 }
 
 impl SearchAgent {
     /// Rejoue `seq` (coups de `me` à partir de la décision en cours de `g`) dans le monde de graine `w` ; un coup devenu illégal
-    /// dans ce monde est sauté. `principale` : la décision est « main » ; sinon `seq` est la seule réaction, et la fin du tour
-    /// suit la politique (et `prepare_reaction`), comme dans `one`. Les compteurs d'objets sont rendus.
-    pub fn juger(&self, g: &Game, me: usize, principale: bool, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<f64> {
+    /// dans ce monde est sauté. Réaction : la fin du tour suit la politique (et `prepare_reaction`), comme dans `one`. Rend la chance du
+    /// barème et celle du dernier état atteint (`Regles::tours`). Les compteurs d'objets sont rendus.
+    pub fn juger(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
         let n0 = counters(g);
-        let r = self.juger_monde(g, me, principale, seq, w, vu);
+        let r = self.juger_monde(g, me, r, seq, w, vu);
         set_counters(g, n0);
         r
     }
 
-    fn juger_monde(&self, g: &Game, me: usize, principale: bool, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<f64> {
+    fn juger_monde(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
+        let principale = r.principale;
         let ags = self.policies(me);
         let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
         let rep = replique::Replique { pol: &pol, ev: self.ev.as_ref(), agents: &ags };
@@ -48,6 +61,10 @@ impl SearchAgent {
         c.agents = Agents(ags.iter().map(|a| a.clone_box()).collect());
         determinize(&mut c, me, &mut PyRandom::new(w));
         c.rng = PyRandom::new(w * 2 + 1);
+        if !r.pioches.is_empty() {
+            c.p[me].deck.retain(|x| !r.pioches.contains(x));
+            c.p[me].deck.splice(0..0, r.pioches.iter().copied());
+        }
         let tour = c.turn_no;
         for (i, a) in seq.iter().enumerate() {
             if i > 0 {
@@ -79,7 +96,15 @@ impl SearchAgent {
         }
         vu(&mut c, Moment::Reponse)?;
         let p1 = replique::chance(self.value(&mut c, me)?);
+        for _ in 0..r.tours {
+            if c.winner.is_none() {
+                let qui = c.tp;
+                c = rep.tour(c, qui, Some(&mut alea))?;
+            }
+            vu(&mut c, Moment::Reponse)?;
+        }
+        let loin = if r.tours > 0 { replique::chance(self.value(&mut c, me)?) } else { p1 };
         let m = self.cfg.num("rep", 0.0);
-        Ok((1.0 - m) * p0 + m * p1)
+        Ok(((1.0 - m) * p0 + m * p1, loin))
     }
 }

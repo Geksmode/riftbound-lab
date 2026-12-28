@@ -246,6 +246,7 @@ pub fn call(f: &str, a: &[Json]) -> Result<String, String> {
         "replay_frame" => replay_frame(&arg(a, 0)),
         "replay_hint" => replay_hint(&arg(a, 0), &arg(a, 1)),
         "replay_judge" => revue::replay_judge(&arg(a, 0), &arg(a, 1), &arg(a, 2), &arg(a, 3)),
+        "replay_turn" => revue::replay_turn(&arg(a, 0), &arg(a, 1), &arg(a, 2), &arg(a, 3), &arg(a, 4)),
         "replay_exit" => Ok(replay_exit()),
         "replay_from" => replay_from(&arg(a, 0)),
         "resume" => reprendre(&arg(a, 0)),

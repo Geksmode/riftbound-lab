@@ -674,3 +674,6 @@ Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-
 
 ## [2026-12-28] lint | Robots verif_parties et verif_scenes sensibles à la charge
 CI de main rouge puis verte à la relance (`6e535c3`), sans lien avec le code poussé : même échec reproduit sur le main d'avant. `verif_parties` lisait une sauvegarde automatique au lieu de la partie finie ; `verif_scenes` avait des attentes fixes (4 réussites sur 8 sous charge, 12 sur 12 après). (Claude)
+
+## [2026-12-28] decision | La revue raconte des enchaînements, pas des instants
+Demande de l'utilisateur. Tour entier contre tour entier, suivi trois tours plus loin (`replay_turn`) ; phases, battlefields tenus, habitudes (`histoire.js`). Remplace la liste de coups isolés. Voir [revue](pages/revue.md). (Claude)

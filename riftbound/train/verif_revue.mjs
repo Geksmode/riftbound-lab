@@ -1,12 +1,15 @@
 import { existsSync } from "node:fs";
 import { ouvrePlus } from "./robot_plus.mjs";
-// Robot de la revue de partie (revue.js, 2026-12-28) :
-// 1. une vraie partie courte jouée par vrais coups, finie par une concession ; « Analyser » depuis « Mes parties » ;
-// 2. « Arrêter » garde ce qui est fait, « Finir l'analyse » reprend sans refaire ; courbe, bulle au survol, moments clés ;
-// 3. un moment clé ouvre la décision : flèches sur les bonnes cartes, chances, « pourquoi » relu dans les chiffres du moteur ;
-// 4. rechargement : tout est encore là sans recalcul ; revue abîmée ignorée ; la partie en cours est rendue telle quelle.
+// Robot de la revue de partie (revue.js, histoire.js, 2026-12-28 : tours entiers et enchaînements) :
+// 1. une vraie partie jouée par vrais coups, finie par une concession ; « Analyser » depuis « Mes parties » ;
+// 2. « Arrêter » garde ce qui est fait, « Finir l'analyse » reprend sans refaire ;
+// 3. l'histoire relue dans le journal du moteur : points par phase, tours couverts une fois, battlefields tenus ; écarts signalés nets et tenus ;
+// 4. un tour signalé s'ouvre sur le plateau : les deux suites, les flèches numérotées, le « où ça mène » relu dans les chiffres ; rejugé ;
+// 5. rechargement sans recalcul ; revue abîmée ignorée ; partie en cours rendue ; partie d'un ancien moteur : l'arrêt du rejeu est dit.
 // Joué deux fois : ordinateur 1400×900 et téléphone 393×851 (toucher simulé).
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_revue.mjs <dossier des captures> [port]
+import { readFileSync } from "node:fs";
+const ANCIENNE = [JSON.parse(readFileSync(new URL("games/games/mvs7kory-6407823.json", import.meta.url), "utf8"))].flat()[0];
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
@@ -33,7 +36,7 @@ async function run(W, H, mobile) {
     }
   };
   await pg.goto(`http://localhost:${PORT}/train.html`); await pret();
-  await jouer(12, 7);
+  await jouer(12, 9);
   // finie comme après une concession : « Analyser » n'est proposé que pour une partie finie
   await ev("REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true }; recSave(true)"); const G = JSON.stringify(await ev("REC.id"));
   await waitFor(`!!JSON.parse(localStorage.getItem('rbt-games') || '{}')[${G}].result`);
@@ -44,57 +47,64 @@ async function run(W, H, mobile) {
   ok(`${T} « Analyser » : partie finie seulement`, await ev(`[...new Set([...document.querySelectorAll('[data-rv]')].map(x => x.dataset.rv))].join() === ${G}`));
 
   // ---------------------------------------------------------------- arrêter, reprendre
-  await tap(mobile ? ".ganal2" : ".ganal"); await waitFor("!!(RP && RP.scan && RP.rvvu.size >= 2 && $('rvStop'))");
-  ok(`${T} pendant l'analyse : avancement, courbe déjà tracée, fenêtre non fermable`, await ev("/Ta décision \\d+ sur \\d+/.test($('rvTxt').textContent) && !!document.querySelector('#rvPlot svg') && !$('mClose')"));
-  ok(`${T} « Arrêter » reste le même bouton d'une décision à l'autre (un clic à cheval n'est pas perdu)`, await ev("(async()=>{ const b = $('rvStop'), n = RP.rvvu.size; while (RP.scan && RP.rvvu.size === n) await new Promise(r => setTimeout(r, 20)); return !!RP.scan && b === $('rvStop') && b.isConnected })()"));
-  await tap("#rvStop"); await waitFor("!!(RP && !RP.scan && !RP.busy && $('rvRun'))");
-  const d1 = await ev("({ vu: RP.rvvu.size, n: RP.r.mine.filter(rvActe).length, un: JSON.stringify(rvPtsList()[0]) })");
-  ok(`${T} « Arrêter » garde ce qui est fait (${d1.vu} sur ${d1.n})`, d1.vu >= 2 && d1.vu < d1.n && await ev("/Finir l'analyse/.test($('rvRun').textContent)"));
-  const t0 = Date.now(); await tap("#rvRun"); await waitFor("!!(RP && !RP.scan && !RP.busy && RP.rvvu.size === RP.r.mine.filter(rvActe).length && !$('rvRun'))", 200000);
-  ok(`${T} « Finir l'analyse » va au bout (${((Date.now() - t0) / 1000).toFixed(0)} s) sans refaire le début`, await ev("JSON.stringify(rvPtsList()[0])") === d1.un);
+  const pret2 = "!!(RP && !RP.scan && !RP.busy && RP.ft && $('rvPlot') && $('mClose'))";
+  await tap(mobile ? ".ganal2" : ".ganal"); await waitFor("!!(RP && RP.scan && Object.keys(RP.rt).length >= 1 && $('rvStop'))");
+  ok(`${T} pendant l'analyse : avancement, courbe déjà tracée, fenêtre non fermable`, await ev("/Étape \\d+ sur \\d+/.test($('rvTxt').textContent) && !!document.querySelector('#rvPlot svg') && !$('mClose')"));
+  await ev("window.__b = $('rvStop'), 0"); await tap("#rvStop"); await waitFor(pret2);
+  const d1 = await ev("({ vu: RP.rvvu.size, n: rvTaches(RP).length, un: JSON.stringify(Object.values(RP.rt)[0]) })");
+  ok(`${T} « Arrêter » garde ce qui est fait (${d1.vu} sur ${d1.n})`, d1.vu >= 1 && d1.vu < d1.n && await ev("/Finir l'analyse/.test($('rvRun').textContent)"));
+  const t0 = Date.now(); await tap("#rvRun"); await waitFor(`${pret2} && !$('rvRun') && !!$('rvPhases')`, 200000);
+  ok(`${T} « Finir l'analyse » va au bout (${((Date.now() - t0) / 1000).toFixed(0)} s) sans refaire le début`, await ev("JSON.stringify(Object.values(RP.rt)[0])") === d1.un);
 
-  // ---------------------------------------------------------------- vue de la partie
-  const vue = await ev(`(()=>{ const L = rvPtsList(), C = rvCles(L); return { n: L.length, c: C.length, bon: C.every(x => -x.r.d[0] >= RV_CLE && -x.r.d[0] >= 2 * x.r.d[1] && x.r.n === RV_N2), cartes: document.querySelectorAll('.rvkey').length,
-    p: document.querySelectorAll('#rvPlot .pi').length, li: document.querySelector('#rvPlot .li').getAttribute('d').split('L').length, tab: document.querySelectorAll('.rvtab tbody tr').length, nan: /NaN|undefined|null/.test($('mbox').innerHTML) } })()`);
-  ok(`${T} vue de la partie : ${vue.n} décisions sur la courbe, ${vue.c} moment(s) clé(s), tous nets sur tirages neufs`, vue.n >= 3 && vue.c >= 1 && vue.bon && vue.cartes === vue.c && vue.p === vue.c && vue.li >= vue.n && vue.tab === vue.n && !vue.nan);
+  // ---------------------------------------------------------------- l'histoire, relue dans le journal et les images du moteur
+  const h = await ev(`(()=>{ const F = RP.ft, P = rvPhases(), S = rvSuiteP(), tous = P.flatMap(p => p.tours.map(t => t.t)), J = RP.r.log.filter(l => LOG_PT.test(l[1])).length, pese = F.T.filter(t => rvJugTour(t) && rvPese(rvJugTour(t)));
+    return { n: P.length, tous: tous.join(), T: F.T.map(t => t.t).join(), pts: P.reduce((s, p) => s.map((x, i) => x + p.pts[i]), [0, 0]).join(), fin: RP.r.end.pts.join(), J, long: Math.max(...P.map(p => p.X.length)),
+      suite: P.every((p, i) => !i || p.de === P[i - 1].a), somme: P.every(p => Math.abs(p.a - p.de - p.choix - p.reste) < 1e-9),
+      nets: pese.every(t => { const r = rvJugTour(t); return -r.d[0] >= RV_CLE && -r.d[0] >= 2 * r.d[1] && r.dl[0] < 0 && -r.dl[0] >= 2 * r.dl[1] && r.n === RV_NT; }), pese: pese.map(t => t.t), cartes: document.querySelectorAll('.rvl.cher').length,
+      lignes: document.querySelectorAll('.rvl').length, tours: F.T.length, ph: document.querySelectorAll('.rvph').length, nan: /NaN|undefined|\bnull\b/.test($('mbox').innerHTML), S: S.length } })()`);
+  ok(`${T} l'histoire : ${h.n} phase(s), chaque tour une seule fois, 3 de tes tours au plus par phase`, h.n >= 1 && h.tous === h.T && h.long <= 3 && h.ph === h.n && h.lignes === h.tours && h.suite && h.somme && !h.nan);
+  ok(`${T} points racontés = score du moteur (${h.pts})`, h.pts === h.fin);
+  ok(`${T} tours signalés (${h.pese.join(", ")}) : nets, et tenus trois tours plus loin`, h.pese.length >= 1 && h.nets && h.cartes === h.pese.length);
+  const fils = await ev("rvFils().map(f => ({ camp: f.camp, z: f.z, de: f.de, a: f.a, pts: f.pts, vrai: RP.ft.T.filter(t => t.t >= f.de && t.t <= f.a).reduce((s, t) => s + t.pts.filter(p => p[2] === f.z && p[0] === f.camp).length, 0), pris: RP.ft.T.find(t => t.t === f.de).ctrl[f.z] }))");
+  ok(`${T} battlefields tenus : ${fils.map(f => `tours ${f.de} à ${f.a}, ${f.pts} points`).join(" ; ") || "aucun de 2 points"}`, fils.every(f => f.pts === f.vrai && f.pris === f.camp));
   ok(`${T} la fenêtre tient à l'écran, courbe comprise`, await noH() && await ev("(()=>{const m=$('mbox').getBoundingClientRect(),s=document.querySelector('#rvPlot svg').getBoundingClientRect();return m.left>=0&&m.right<=innerWidth+1&&s.right<=m.right+1&&$('mbox').scrollWidth<=$('mbox').clientWidth+1})()"));
   if (!mobile) {
-    const r = await pg.locator("#rvPlot").boundingBox(), X = await ev("RP.rvg.X(RP.rvg.L[1].k)"); await pg.mouse.move(r.x + X, r.y + 100); await pg.waitForTimeout(60);
-    ok(`${T} survol de la courbe : bulle de la décision sous la souris`, await ev("!$('rvTip').hidden && $('rvTip').textContent.includes(rvPc(RP.rvg.L[1].r.me.p[0])) && $('rvTip').textContent.includes(cap(RP.rvg.L[1].r.me.l))"));
+    const r = await pg.locator("#rvPlot").boundingBox(), X = await ev("RP.rvg.X(2)"); await pg.mouse.move(r.x + X, r.y + 100); await pg.waitForTimeout(60);
+    ok(`${T} survol : bulle du tour sous la souris`, await ev("!$('rvTip').hidden && $('rvTip').textContent.startsWith('Tour ' + RP.ft.T[2].t)"));
   }
-  await shot("partie");
+  await shot("partie"); await ev("document.querySelectorAll('.rvph').forEach(d => { d.open = true; }), 0"); await ev("document.querySelector('.rvl.cher').scrollIntoView({ block: 'center' })"); await pg.waitForTimeout(150); await shot("enchainement"); ok(`${T} phases ouvertes : rien ne déborde`, await noH() && await ev("$('mbox').scrollWidth <= $('mbox').clientWidth + 1"));
 
-  // ---------------------------------------------------------------- vue de la décision
-  const cle = await ev("rvCles(rvPtsList()).map(x => x.k)");
-  await tap(".rvkey"); await waitFor(`!!(RP && $('modal').hidden && RP.shown === ${cle[0]} && $('rvPanel'))`);
-  if (mobile) { await pg.waitForTimeout(150); ok(`${T} panneau ouvert : pas de flèche par-dessus`, await ev("!document.querySelector('#arrowsG .rva')")); await shot("decision"); await tap("#rpFold"); }
+  // ---------------------------------------------------------------- un tour sur le plateau
+  await tap(".rvl.cher .rvkey"); await waitFor("!!(RP && $('modal').hidden && RP.shown === RP.k && $('rvTour'))");
+  if (mobile) { await pg.waitForTimeout(150); ok(`${T} panneau ouvert : pas de flèche par-dessus`, await ev("!document.querySelector('#arrowsG .rva')")); await shot("tour"); await tap("#rpFold"); }
   await pg.waitForTimeout(300);
-  const dec = await ev(`(()=>{ const r = rvRec(RP.k), o = RP.f.v.dec.options, but = i => { const x = o[i]; return x.k === 'end' || x.k === 'pass' ? 0 : 1; };
-    return { v: rvV(r), me: but(r.me.i), ia: but(r.ia.i), fm: document.querySelectorAll('#arrowsG .rva.me').length, fi: document.querySelectorAll('#arrowsG .rva.ia').length,
-      labIA: o[r.ia.i].label, l: r.ia.l, joue: RP.r.mine.find(x => x[0] === RP.k)[1], labMoi: o[r.me.i].label } })()`);
-  ok(`${T} décision : coups relus dans la position (« ${dec.labMoi} » / « ${dec.labIA} »)`, dec.v === "gap" && dec.joue.endsWith(dec.labMoi) && (dec.l.startsWith(dec.labIA) || /finir le tour|passer/.test(dec.l)));
-  ok(`${T} flèches : aucune pour « finir le tour » ou « passer », au moins une pour un vrai coup (toi ${dec.fm}, IA ${dec.fi})`, !!dec.fm === !!dec.me && !!dec.fi === !!dec.ia);
+  const dec = await ev(`(()=>{ const t = rvTourDe(RP.k), r = rvJugTour(t), o = RP.f.v.dec.options; return { t: t.t, deb: t.coups[0][0] === RP.k, moi: r.me.s, joue: RP.r.mine.find(x => x[0] === RP.k)[1], un: o[t.coups[0][1]].label, ia: r.ia.s, vuM: [...document.querySelectorAll('#rvTour .rvsu.me li')].length, vuI: [...document.querySelectorAll('#rvTour .rvsu.ia li')].length,
+    vrai: r.ia.pas.filter(p => p.k !== 'end' && p.k !== 'pass').length, fi: document.querySelectorAll('#arrowsG .rva.ia').length, no: [...document.querySelectorAll('#arrowsG .rvano.ia text')].map(x => x.textContent) } })()`);
+  ok(`${T} tour ${dec.t} : ta suite est celle de la partie (${dec.moi.join(" → ")})`, dec.deb && dec.joue.endsWith(dec.un) && dec.vuM === dec.moi.length && dec.vuI === dec.ia.length);
+  ok(`${T} flèches de l'IA (${dec.fi}), numérotées dans l'ordre (${[...new Set(dec.no)].join()})`, dec.fi >= 1 && [...new Set(dec.no)].every((x, i) => +x === i + 1) && dec.vrai >= 1);
   if (mobile) { await shot("plateau"); await tap("#rpFold"); }
-  // le « pourquoi » est relu dans les chiffres du jugement ; mêmes tirages, mêmes chiffres quand on redemande au moteur
-  const pq = await ev(`(()=>{ const r = rvRec(RP.k), D = rvDiffs(r); return { t: rvPhrases(r), ok: D.every(([c, camp, m, bon, st]) => { const x = (st ? r.dq : r.df)[c * 2 + camp]; return x[0] === m && Math.abs(m) >= 2 * x[1] && bon === (camp ? m < 0 : m > 0); }), vu: document.querySelectorAll('.rvp p').length, barres: [...document.querySelectorAll('.rvb strong')].map(x => x.textContent).join() === [r.me, r.ia].map(c => rvPc(c.p[0])).join() } })()`);
-  ok(`${T} pourquoi : « ${pq.t.join(" ")} »`, pq.ok && pq.vu === pq.t.length && pq.vu > 0 && pq.barres);
-  const re = await ev("(async()=>{ const r = rvRec(RP.k), q = await J(T.replay_judge(RP.k, [r.ia.i, r.me.i], 24, 777)); return [r.d, q.c[1].d.p] })()"), z = Math.abs(re[0][0] - re[1][0]) / Math.hypot(re[0][1], re[1][1], .005);
-  ok(`${T} rejugé sur 24 autres tirages : ${re.map(x => (x[0] * 100).toFixed(1) + " ± " + (x[1] * 100).toFixed(1)).join(" puis ")} points, même sens`, re[1][0] < 0 && z < 5);
-  ok(`${T} rien ne déborde`, await noH()); if (!mobile) await shot("decision");
-  await tap("#rvVue"); await waitFor("!!$('rvPlot')"); await tap("#mClose"); await waitFor("$('modal').hidden && !!RP");
+  const pq = await ev(`(()=>{ const r = rvJugTour(rvTourDe(RP.k)), D = rvDiffs(r); return { t: rvPhrases(r), ok: D.length > 0 && D.every(([c, camp, m, bon, st]) => { const x = r.dt[st][c * 2 + camp]; return x[0] === m && Math.abs(m) >= 2 * x[1] && bon === (camp ? m < 0 : m > 0); }), quand: rvQuand(r), vu: document.querySelector('#rvTour .rvp').textContent, tr: document.querySelectorAll('#rvTour .rvtj svg').length } })()`);
+  ok(`${T} où ça mène (${pq.quand}) : « ${pq.t.join(" ")} »`, pq.ok && pq.t.every(x => pq.vu.includes(x)) && pq.tr === 3);
+  const re = await ev("(async()=>{ const t = rvTourDe(RP.k), r = rvJugTour(t), q = await J(T.replay_turn(t.coups[0][0], t.coups, 1, 24, 777)); return [r.d, q.moi.d.p] })()");
+  ok(`${T} tour rejugé sur d'autres tirages : ${re.map(x => (x[0] * 100).toFixed(1) + " ± " + (x[1] * 100).toFixed(1)).join(" puis ")} points, même sens`, re[1][0] < 0 && -re[1][0] >= 2 * re[1][1]);
+  ok(`${T} rien ne déborde`, await noH()); if (!mobile) await shot("tour");
+  await tap("#rpAn"); await waitFor("!!(RP && !RP.busy && $('rvPanel'))"); ok(`${T} « Analyser ce coup seul » s'ajoute sous le tour`, await ev("!!$('rvTour') && $('rpVerdict').textContent.length > 20"));
+  await tap("#rvVue"); await waitFor("!!$('rvPhases')"); await tap("#mClose"); await waitFor("$('modal').hidden && !!RP");
 
-  // ---------------------------------------------------------------- rechargement, revue abîmée, sortie
+  // ---------------------------------------------------------------- rechargement, revue abîmée, ancien moteur, sortie
   await tap("#rpQuit"); await waitFor("!RP && !$('menu').hidden && MENUV === 'games' && !!document.querySelector('.gligne')");   // la partie en cours revient après un aller-retour avec le moteur
-  const rendu = await ev("JSON.stringify([REC.id, V.st.t, V.st.pts, V.st.p[0].hand])");
-  ok(`${T} quitter rend la partie en cours telle quelle`, rendu === live && await ev("!document.body.classList.contains('revue')"));
-  const avant = await ev(`JSON.stringify(JSON.parse(localStorage.getItem('rbt-rev'))[${G}].d)`);
-  await pg.reload(); await pret(); await ev("showMenu('games')"); await waitFor("!!document.querySelector('[data-rv]')"); await tap(mobile ? ".ganal2" : ".ganal"); await waitFor("!!$('rvPlot')");
-  ok(`${T} après rechargement : la revue est là, sans recalcul`, await ev("!RP.scan && !$('rvRun') && JSON.stringify(RP.rv)") === avant);
+  ok(`${T} quitter rend la partie en cours telle quelle`, await ev("JSON.stringify([REC.id, V.st.t, V.st.pts, V.st.p[0].hand])") === live && await ev("!document.body.classList.contains('revue')"));
+  const lit = `(() => { const a = JSON.parse(localStorage.getItem('rbt-rev'))[${G}]; return JSON.stringify([a.tt, a.d]); })()`, avant = await ev(lit);
+  await pg.reload(); await pret(); await ev("showMenu('games')"); await waitFor("!!document.querySelector('[data-rv]')"); await tap(mobile ? ".ganal2" : ".ganal"); await waitFor("!!$('rvPhases')");
+  ok(`${T} après rechargement : l'histoire est là, sans recalcul`, await ev("!RP.scan && !$('rvRun') && JSON.stringify([RP.rt, RP.rv])") === avant);
   await tap("#mClose"); await tap("#rpQuit"); await waitFor("!RP && !$('menu').hidden");
-  await ev(`(()=>{ const a = JSON.parse(localStorage.getItem('rbt-rev')), d = a[${G}].d, k = Object.keys(d); d[k[0]].me.l = 5; d[k[1]].me.p = ['<img src=x onerror=window.__x=1>', 0]; d[k[2]].alt = [['<img src=x onerror=window.__x=1>', [0.5, 0]]]; localStorage.setItem('rbt-rev', JSON.stringify(a)); })()`);
-  await ev(`startReplay(window.__GAMES.find(g => g.id === ${G}))`); await waitFor("!!(RP && RP.shown === RP.k)"); const n2 = await ev("rvPtsList().length");
-  await ev("rpGo(rvPtsList()[0].k)"); await waitFor("RP.shown === RP.k && !!$('rvPanel')");
-  ok(`${T} revue abîmée : entrées illisibles ignorées (${n2} sur ${vue.n}), texte jamais lu comme du HTML`, n2 === vue.n - 2 && await ev("!window.__x"));
+  await ev(`(()=>{ const a = JSON.parse(localStorage.getItem('rbt-rev')), d = a[${G}].tt, k = Object.keys(d); d[k[0]].me.p = ['<img src=x onerror=window.__x=1>', 0]; d[k[1]].me.s = ['<img src=x onerror=window.__x=1>']; localStorage.setItem('rbt-rev', JSON.stringify(a)); })()`);
+  await ev(`startReplay(window.__GAMES.find(g => g.id === ${G}))`); await waitFor("!!(RP && RP.shown === RP.k && RP.ft)"); const n2 = await ev("Object.keys(RP.rt).length");
+  await ev("rpGo(RP.ft.T.find(t => rvJugTour(t)).coups[0][0])"); await waitFor("RP.shown === RP.k && !!$('rvTour')"); await ev("rvOpen()"); await waitFor("!!$('rvPlot')");
+  ok(`${T} revue abîmée : tour illisible ignoré (${n2} sur ${h.S}), texte jamais lu comme du HTML`, n2 === h.S - 1 && await ev("!window.__x && !!$('rvRun')"));
+  await tap("#mClose"); await tap("#rpQuit"); await waitFor("!RP && !$('menu').hidden");
+  await pg.evaluate(async g => { await startReplay({ ...g, id: "vieille" }); await rvOpen(); }, ANCIENNE);
+  ok(`${T} partie d'un ancien moteur : l'arrêt du rejeu est dit`, await ev("/Le moteur a changé depuis cette partie : le rejeu s'arrête au tour \\d+ sur 18/.test($('mbox').textContent)")); await tap("#mClose"); await tap("#rpQuit"); await waitFor("!RP");
   ok(`${T} aucune erreur JS (${errs.join(" | ")})`, !errs.length);
   await ctx.close();
 }
