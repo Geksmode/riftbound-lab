@@ -25,7 +25,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
-- [Garde-fous automatiques](pages/harness.md) : hooks (push, fin de session, démarrage), contrat de tâche, escalade, worktrees
+- [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
 - [Client](pages/client.md) : navigation commune, page Cartes, S'entraîner, Réglages, comment ajouter un écran, ce qui n'existe pas (amis en ligne)
 - [Effets et scènes de match](pages/effets.md) : animations du plateau, scènes de tournoi, BO3 et duel, sons, règle « pas slopesque »
@@ -46,6 +46,8 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Attaques et placement des humains](pages/attaques-humaines.md) : 69 replays, renforts, libre ou attaque, unités laissées à la base, cible la plus faible, comparés au niveau 8 (`attaques.js`)
 - [Jeu humain dans les VOD](pages/vod-humains.md) : fiches tirées de VOD de tournois sur simulateur (1 072 fiches, 48 parties), 6 règles codées dans `vod.rs` (interrupteurs `vod_*`), comptage et tests
 - [Plan : IA d'entraînement pour le tournoi](pages/plan-tournoi.md) : Akali à Châteauroux, IA seul adversaire ; décisions, étapes, mini-Maia, calendrier
+- [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) : liste conseillée contre Kai'Sa et Nasus ; Irelia, Fervent et plan Focus démontrés contre Kai'Sa, rien contre Nasus
+- [Nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md) : la liste du 27 décembre contre celle de Manille : aucun gain, recul probable contre Rengar et Kai'Sa
 - [Nuit du 24 décembre](pages/nuit-2026-12-24.md) : Akali lovestorm contre la méta : Ruined Monastery démontré au niveau 8, plan de sideboard contre Rengar et Kai'Sa, pièges de mesure ; nouvelle liste jugée le 27 (moins bonne)
 - [Nuit du 23 décembre](pages/nuit-2026-12-23.md) : valeur d'une position apprise sur les parties d'un joueur glouton, réplique cherchée, corrections de l'équipe, mesures et décisions ; [comment la réapprendre](../memoire/ia-valeur.md)
 - [Swarm du 22 décembre](pages/swarm-ia-2026-12-22.md) : bugs `h_menace` et jetons, réglages mulligan, réactions, évaluation (éteints), tests de force

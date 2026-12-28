@@ -659,3 +659,9 @@ Demande de l'utilisateur (« pas pour tout le monde », pour l'instant). Entrée
 
 ## [2026-12-28] ingest | Équipements attachés ciblables et visibles au survol
 Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété. Voir `docs/memoire/riftbound-training-table.md`. (Claude)
+
+## [2026-12-28] decision | Relance de fin de session retirée
+Choix de l'utilisateur : hook Stop débranché de `.claude/settings.json`, doc alignée ([garde-fous](pages/harness.md)). (Claude)
+
+## [2026-12-28] ingest | Deux mesures du 27 décembre versées au wiki
+Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) et [nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md). (Claude)
