@@ -653,3 +653,9 @@ Demandé par l'utilisateur. Fiches rendues en cartes, plans du joueur dans `rbt-
 
 ## [2026-12-28] decision | Exercices et Puzzles retirés de S'entraîner
 Demande de l'utilisateur (« pas pour tout le monde », pour l'instant). Entrées de menu seulement : page des puzzles et exercices d'une partie gardés. Voir [client](pages/client.md). (Claude)
+
+## [2026-12-28] decision | Plusieurs portes d'intégration en même temps
+Demande de l'utilisateur : une porte bloquait toutes les branches du PC. Une porte par worktree, 3 à la fois sur le Mac, ports séparés, cœurs partagés. Voir [porte](pages/porte.md). (Claude)
+
+## [2026-12-28] decision | Hook de fin de session retiré
+Demande de l'utilisateur : il réclamait à une session la porte pour le code d'une autre. Le contrôle avant push reste. Voir [harness](pages/harness.md). (Claude)
