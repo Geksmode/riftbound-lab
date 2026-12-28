@@ -120,6 +120,7 @@ async function run(phone) {
 
   // ---------- plans de jeu (menu)
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
+  await waitFor("!CHKLATER");   // decks vérifiés : le menu se redessine alors une fois, on attend avant de toucher
   const loaded = () => ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/')).length");
   ok("aucune fiche chargée avant d'ouvrir « Plans de jeu »", await loaded() === 0);
   await tap("#rail [data-rail=train]"); await tap("#menu [data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
