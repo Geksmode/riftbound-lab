@@ -1,7 +1,7 @@
 ---
 titre: Équipe d'agents (session principale + sous-agents)
 resume: qui fait quoi, protocole commun des agents, comment déléguer et intégrer leur travail
-maj: 2026-12-23
+maj: 2026-12-28
 sources: .claude/agents/, décisions de l'utilisateur du 2026-12-23
 ---
 **Principe** (décidé le 2026-12-23) : la session principale parle à l'utilisateur, découpe, **écrit le code** et lance la porte.
@@ -19,8 +19,9 @@ Claude Code (`.claude/agents/<nom>.md`), chargés au démarrage d'une session. M
 ## Déléguer (session principale)
 - Donner un contrat : question ou livrable, fichiers de départ, hors périmètre, critère de fin mesurable.
 - Une recherche simple ou un seul fichier à lire : le faire soi-même.
-- Recherches indépendantes : en parallèle. **Travail lourd** (`sprt`, `exp_search`, `cargo build`, `cargo test`, robots, porte) :
-  un seul à la fois sur ce PC, toutes sessions et tous worktrees compris.
+- Recherches indépendantes : en parallèle. **Travail lourd** (`sprt`, `exp_search`, `cargo build`, `cargo test`, robots) :
+  un seul à la fois sur ce PC, toutes sessions et tous worktrees compris. La **porte** fait exception : elle se partage le PC toute
+  seule, une par worktree ([porte](porte.md)) ; ne pas en lancer pendant une mesure.
 - Mesure de plus de 10 minutes : la session principale la lance en arrière-plan. Pendant une mesure, ne pas toucher à `rust/`
   ni compiler : les agents partagent ce worktree.
 - Avant `design` : construire la table et installer Playwright dans ce worktree ([porte](porte.md)).

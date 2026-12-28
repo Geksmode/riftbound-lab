@@ -657,11 +657,14 @@ Demandé par l'utilisateur. Fiches rendues en cartes, plans du joueur dans `rbt-
 ## [2026-12-28] decision | Exercices et Puzzles retirés de S'entraîner
 Demande de l'utilisateur (« pas pour tout le monde », pour l'instant). Entrées de menu seulement : page des puzzles et exercices d'une partie gardés. Voir [client](pages/client.md). (Claude)
 
+## [2026-12-28] decision | Plusieurs portes d'intégration en même temps
+Demande de l'utilisateur : une porte bloquait toutes les branches du PC. Une porte par worktree, 3 à la fois sur le Mac, ports séparés, cœurs partagés. Voir [porte](pages/porte.md). (Claude)
+
+## [2026-12-28] decision | Hook de fin de session retiré
+Demande de l'utilisateur : il réclamait à une session la porte pour le code d'une autre. Le contrôle avant push reste. Voir [harness](pages/harness.md). (Claude)
+
 ## [2026-12-28] ingest | Équipements attachés ciblables et visibles au survol
 Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété. Voir `docs/memoire/riftbound-training-table.md`. (Claude)
-
-## [2026-12-28] decision | Relance de fin de session retirée
-Choix de l'utilisateur : hook Stop débranché de `.claude/settings.json`, doc alignée ([garde-fous](pages/harness.md)). (Claude)
 
 ## [2026-12-28] ingest | Deux mesures du 27 décembre versées au wiki
 Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) et [nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md). (Claude)

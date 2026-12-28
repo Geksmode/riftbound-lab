@@ -59,6 +59,8 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
           ok(`${w} px : graine ${seed} : ${GEAR} ne se joue que sur un battlefield (destinations ${locs.join(",")})`, locs.length > 0 && !locs.includes("base"));
           const uid = await ev(`(() => { const c = [...document.querySelectorAll('.hand .card[data-card="${GEAR}"]')].find(c => c.dataset.uid); return c ? +c.dataset.uid : null; })()`);
           const dest = locs[locs.length - 1];
+          // carte piochée à l'instant : mesurée pendant son animation (70 px plus bas), le doigt appuyait à côté
+          await waitFor(`!document.querySelector('.hand .card[data-uid="${uid}"]').getAnimations().length`);
           const box = async sel => { const r = await pg.locator(sel).first().boundingBox(); return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
           const from = await box(`.hand .card[data-uid="${uid}"]`), to = await box(`#board .bf[data-drop="${dest}"] .mid`);
           const t = await ev("V.st.t");

@@ -68,8 +68,8 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
 
 ## Garde-fous (hooks de `.claude/`, détail : `docs/wiki/pages/harness.md`)
 - Un `git push` de code est refusé tant que la porte n'est pas verte sur ce code (`cible` pour une branche ; vers main, porte
-  complète ou CI verte). Plus de relance automatique en fin de session (retirée le 2026-12-28) : avant de rendre la main avec
-  du code non vérifié, lance la porte de toi-même, ou dis clairement ce qui n'est pas vérifié.
+  complète ou CI verte).
+- Fin de session avec du code non vérifié (plus de hook depuis le 2026-12-28) : lance la porte, ou dis clairement ce qui n'est pas vérifié.
 - Tâche non triviale : écris d'abord le contrat (livrable, contraintes, hors périmètre, critère de fin mesurable).
 - Même erreur deux fois de suite : arrête d'éditer, montre la sortie exacte, propose la cause, attends l'utilisateur.
 - Fin de travail : mets à jour `docs/wiki/pages/etat.md` (date `maj`) si l'état du projet a changé.
