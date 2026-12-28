@@ -765,7 +765,7 @@
     ["Lecture", "Play"], ["Pause", "Pause"], ["${} défi${} réussi${} sur ${}", "${1} challenge${2} complete out of ${4}"],
     ["${} · donne ${} · BO3 manche ${} · tour ${} · ${}", "${} · deal ${} · BO3 game ${} · turn ${} · ${}"],
     ["Replay · donne ${} · ${} contre ${} · BO3 manche ${} · ${}", "Replay · deal ${} · ${} vs ${} · BO3 game ${} · ${}"],
-    ["adverse", "enemy"], ["adverse · ${}", "enemy · ${}"], ["à toi · ${}", "yours · ${}"],
+    ["adverse", "enemy"], ["adverse · ${}", "enemy · ${}"], ["à toi · ${}", "yours · ${}"], ["porté par ${}", "attached to ${}"],
     // ---------------------------------------------------------------- bilan, testeur de main, exercices (2026-11-24)
     ["Bilan", "Record"], ["Tes résultats par adversaire, par niveau, selon qui commence.", "Your results by opponent, by level, by who goes first."],
     ["Exercices", "Exercises"], ["Rejoue les positions de tes parties où ton coup s'écartait du conseil.", "Replay the positions of your games where your move strayed from the advice."],

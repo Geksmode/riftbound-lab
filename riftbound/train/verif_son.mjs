@@ -7,7 +7,9 @@ import { existsSync } from "node:fs";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
-const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
+// sans sortie audio réelle : sur un Mac, l'horloge Web Audio du Chromium de test restait figée et la garde anti-doublon de play() avalait les sons
+const args = ["--disable-audio-output"];
+const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME, args } : { args });
 const pg = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("rbt-one", "0"); } catch (e) {} });   // ce robot teste le menu d'une carte : « jouer en un clic » coupé (verif_unclic le teste)
 await pg.addInitScript(() => {

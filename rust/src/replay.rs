@@ -472,9 +472,10 @@ fn unit(g: &mut Game, o: O) -> Json {
         d.set("cp", 1); // copie d'une autre unité (Reflection, Shady Spectacles)
     }
     if !ob.attached.is_empty() {
-        let gs: Vec<Json> =
-            ob.attached.iter().filter_map(|&x| g.obj(x)).map(|x| Json::from(g.cname(x))).collect();
-        d.set("g", Json::Arr(gs));
+        let gear: Vec<O> = ob.attached.iter().filter_map(|&x| g.obj(x)).collect();
+        d.set("g", Json::Arr(gear.iter().map(|&x| Json::from(g.cname(x))).collect()));
+        // uids, dans le même ordre : un équipement attaché reste un équipement, donc une cible (150.4 ; Brittle Steel)
+        d.set("gu", Json::Arr(gear.iter().map(|&x| g.o(x).uid.into()).collect()));
     }
     let mut kws = vec![];
     for kw in ["Temporary", "Tank", "Backline", "Ganking", "Deflect", "Assault", "Shield"] {

@@ -712,6 +712,22 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .zoom .zkw { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 6px; grid-column: 1 / -1; }
 .zoom .zkw .gl { font-size: 11.5px; line-height: 1.35; }
 .zoom .zkw .gl span { color: var(--ink-2); }
+/* agrandi d'une unité équipée : ses équipements dans une colonne à côté (dessous au téléphone) */
+.zoom .zgear { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.zoom .zgh { font-weight: 600; font-size: 13px; }
+.zoom .zgi { display: grid; grid-template: auto 1fr / 78px minmax(0, 1fr); gap: 3px 10px; align-items: start; }
+.zoom .zgi > .zspr { width: 78px; border-radius: 4px; grid-row: 1 / span 2; }
+.zoom .zgi b { font-size: 13.5px; line-height: 1.25; } .zoom .zgi b i { font-style: normal; color: var(--gold); white-space: nowrap; }
+.zoom .zgi .zt { font-size: 12px; line-height: 1.35; }
+@media (min-width: 821px) {
+  .zoom.wg:not([hidden]) { width: 520px; display: grid; grid-template: auto auto 1fr / 228px minmax(0, 1fr); gap: 6px 16px; align-content: start; }
+  .zoom.wg > * { grid-column: 1; } .zoom.wg > .zgear { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 820px) { .zoom .zgear { grid-column: 1 / -1; border-top: 1px solid var(--trait-2); padding-top: 8px; } }
+/* équipement attaché à choisir : pleine lumière ; son numéro serait caché sous l'unité, le contour suffit */
+.slot.geared .card.behind.drop-ok, .slot.geared .card.behind.picked { filter: none; }
+.card.behind.picked::after { display: none; }
+.pick-strip .pk .pkw.held { white-space: normal; }
 .prep { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
 .mres { font-family: var(--f-display); font-size: 17px; } .mres.me { color: var(--akali); } .mres.opp { color: var(--leblanc); }
 .prepq { font-weight: 600; font-size: 14px; margin-top: 2px; }
@@ -2520,6 +2536,7 @@ function objOfUid(st, u) {   // [nom, repère de l'exemplaire]
   const k = String(u);
   for (const b of st.bfs) for (const x of [...b.u, ...(b.g || [])]) if (String(x.u) === k) return [x.n, exU(u, x.n, x.c)];
   for (const [i, p] of st.p.entries()) for (const x of [...p.base, ...p.gear]) if (String(x.u) === k) return [x.n, exU(u, x.n, i)];
+  for (const x of [...st.bfs.flatMap(b => b.u), ...st.p.flatMap(p => p.base)]) { const i = (x.gu || []).findIndex(g => String(g) === k); if (i >= 0) return [x.g[i], exU(u, x.g[i], x.c)]; }   // équipement attaché
   return null;
 }
 const CHKIND = { spell: "Sort", trigger: "Déclenchement", ability: "Capacité" };
@@ -3270,7 +3287,7 @@ function card(name, o = {}) {
   if (o.tags && o.tags.length) extra += `<span class="tags">${o.tags.map(t => `<b>${t}</b>`).join("")}</span>`;
   // équipement attaché : cartes réelles posées derrière l'unité, décalées vers la gauche (une bande par équipement)
   let behind = "";
-  if (o.gear && o.gear.length) behind = o.gear.map((g, i) => card(g, { raw: true, ex: (o.gex || [])[i], cls: "behind" + (o.x ? " x" : ""), p: o.p, style: `--gk:${o.gear.length - i};` })).join("");
+  if (o.gear && o.gear.length) behind = o.gear.map((g, i) => card(g, { raw: true, ex: (o.gex || [])[i], uid: (o.gu || [])[i], cls: "behind" + (o.x ? " x" : ""), p: o.p, style: `--gk:${o.gear.length - i};` })).join("");
   const style = (o.style || "") + (img && !o.back ? (PLATHD ? artHD : art)(name, artEx(name, o.ex)) : "");
   const label = o.back ? "Carte cachée" : name + (o.dn ? " #" + o.dn : "");
   const inner = !img && !o.back ? esc(name) : "";
@@ -3282,7 +3299,7 @@ function card(name, o = {}) {
 const can = (srcs, u) => srcs.has(String(u));
 function unitCard(u, srcs, role) {
   const tags = []; if (u.s) tags.push("ST"); if (u.k && u.k.includes("Temporary")) tags.push("TEMP"); if (u.e) tags.push("EMP"); if (u.bf) tags.push("+" + u.bf); if (u.cp) tags.push("COPIE"); else if (u.t) tags.push("JETON");
-  return card(u.n, { p: vp(u.c), m: u.m, base: u.b, d: u.d, x: u.x, gear: u.g, gex: exGear(u), ex: exU(u.u, u.n, u.c), tags, dn: u.dn, uid: u.u, can: can(srcs, u.u), sel: sel === String(u.u), role });
+  return card(u.n, { p: vp(u.c), m: u.m, base: u.b, d: u.d, x: u.x, gear: u.g, gu: u.gu, gex: exGear(u), ex: exU(u.u, u.n, u.c), tags, dn: u.dn, uid: u.u, can: can(srcs, u.u), sel: sel === String(u.u), role });
 }
 function handHTML(st, pid, srcs) {
   const p = st.p[pid], n = p.hand.length, top = pid !== MEP;
@@ -3447,6 +3464,13 @@ addEventListener("resize", fitBoard);
 
 const Z = $("zoom");
 let zoomOf = null;   // carte dont l'agrandi est affiché
+// équipements attachés à une unité du plateau (cartes posées derrière elle) ; vide pour toute autre carte
+const heldGear = el => el.matches(".slot.geared > .card:not(.behind)") ? [...el.parentNode.querySelectorAll(":scope > .behind")] : [];
+function zoomGear(el) {
+  const gs = heldGear(el); if (!gs.length) return "";
+  return `<div class="zgear"><div class="zgh">Équipements (${gs.length})</div>${gs.map(x => { const n = x.dataset.card, c = CARDS[n] || {};
+    return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>`; }).join("")}</div>`;
+}
 function showZoom(el) {
   const n = el.dataset.card; if (!n) return;
   const a = artEx(n, el.dataset.ex);
@@ -3454,9 +3478,10 @@ function showZoom(el) {
   const c = CARDS[n] || {};
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n, a) || !imgDe(n, a) ? `<div class="zspr" style="${artHD(n, a)}"></div>` : `<img src="${imgDe(n, a)}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}`;
+  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n, a) || !imgDe(n, a) ? `<div class="zspr" style="${artHD(n, a)}"></div>` : `<img src="${imgDe(n, a)}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}${zoomGear(el)}`;
+  Z.classList.toggle("wg", heldGear(el).length > 0);
   Z.hidden = false;
-  const r = el.getBoundingClientRect(), w = 250, h = Z.offsetHeight;
+  const r = el.getBoundingClientRect(), w = Z.offsetWidth, h = Z.offsetHeight;
   let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left));
   let y = Math.min(r.top - 40, innerHeight - h - 8); if (y < 8) y = 8;
   Z.style.left = x + "px"; Z.style.top = y + "px";
@@ -3527,21 +3552,33 @@ function addTarget(u, quiet) {
   mode.P.push(u);
   if (!quiet) { SFX.play("target"); decorate(); }
 }
+// Équipement attaché : seule une bande dépasse de l'unité. Toucher l'unité (ou y lâcher la carte) choisit donc son équipement
+// quand elle n'est pas elle-même un choix possible et qu'un seul de ses équipements l'est ; sinon la bulle les liste.
+function gearVia(el, ok) {
+  if (!el || !el.dataset.uid || ok(el.dataset.uid)) return el;
+  const gs = heldGear(el).filter(x => x.dataset.uid && ok(x.dataset.uid));
+  return gs.length === 1 ? gs[0] : el;
+}
 // Téléphone : les cartes à toucher sont petites ou cachées sous la bulle (ta base) ; la bulle liste donc les choix
 // possibles de l'étape en cours en grandes cartes, avec leur camp et leur emplacement.
 function pickInfo(uid) {
   const el = srcEl(uid); if (!el) return { n: "?", w: "" };
   const mine = el.classList.contains("c0") || !!el.closest(".half.p0"), bf = el.closest(".bf"), zone = el.closest(".zone");
   const where = bf ? (bf.querySelector(".bname") || {}).textContent || "" : zone && zone.dataset.drop === "base" ? "base" : zone ? (zone.querySelector(".label") || {}).textContent || "" : "";
+  if (el.classList.contains("behind")) {   // équipement attaché : dire qui le porte
+    const u = el.parentNode.querySelector(":scope > .card:not(.behind)");
+    return { n: el.dataset.card || "?", dn: 0, w: (mine ? "à toi" : "adverse") + " · porté par " + u.title, held: true };
+  }
   const dn = el.querySelector(":scope > .dupn");   // homonymes en jeu : même numéro que sur le plateau
   return { n: el.dataset.card || "?", dn: dn ? +dn.textContent.slice(1) : 0, w: (mine ? "à toi" : "adverse") + (where ? " · " + where : "") };
 }
-function pickStrip(items, always) {   // items : [{key, uid?, label?, on}] ; always : aussi sur ordinateur
+function pickStrip(items, always) {   // items : [{key, uid?, label?, on}] ; always : aussi sur ordinateur (d'office pour un équipement attaché)
+  always = always || items.some(it => it.uid !== undefined && pickInfo(it.uid).held);
   if ((!MOBILE.matches && !always) || !items.length) return "";
   return `<div class="pick-strip">${items.map(it => {
     if (it.uid === undefined) return `<button class="pk zonepk ${it.on ? "on" : ""}" data-pk="${esc(it.key)}">${esc(it.label)}</button>`;
     const inf = pickInfo(it.uid);
-    return `<button class="pk ${it.on ? "on" : ""}" data-pk="${esc(it.key)}" aria-pressed="${!!it.on}">${card(inf.n, { raw: true, dn: inf.dn })}<span class="pkn">${esc(inf.n)}${inf.dn ? " #" + inf.dn : ""}</span><span class="pkw">${esc(inf.w)}</span></button>`;
+    return `<button class="pk ${it.on ? "on" : ""}" data-pk="${esc(it.key)}" aria-pressed="${!!it.on}">${card(inf.n, { raw: true, dn: inf.dn })}<span class="pkn">${esc(inf.n)}${inf.dn ? " #" + inf.dn : ""}</span><span class="pkw${inf.held ? " held" : ""}">${esc(inf.w)}</span></button>`;
   }).join("")}</div>`;
 }
 function targetItems() {
@@ -4127,13 +4164,14 @@ document.addEventListener("click", e => {
   if (bz) { Z.hidden = true; return openBanish(+bz.dataset.ban); }
   if (e.target.closest("#board [data-deck]")) { Z.hidden = true; return openKnownTop(); }
   if (V && V.ask && mode && mode.type === "ask" && !working && e.target.closest("#board")) {
-    const u = e.target.closest("#board [data-uid]"), z = e.target.closest("#board [data-drop]");
+    const u = gearVia(e.target.closest("#board [data-uid]"), k => (mode.a.uids || []).some(x => x !== null && String(x) === k)), z = e.target.closest("#board [data-drop]");
     let i = u ? (mode.a.uids || []).findIndex(x => x !== null && String(x) === u.dataset.uid) : -1;
     if (i < 0 && z) i = (mode.a.zs || []).findIndex(x => x !== null && x === z.dataset.drop);
     if (i >= 0) { mode.pick = mode.pick === i ? null : i; SFX.play(mode.pick === null ? "untick" : "target"); Z.hidden = true; decorate(); return; }
   }
   if (V && (V.dec || (V.ask && mode && mode.ans)) && !working && e.target.closest("#board")) {
-    const u = e.target.closest("#board [data-uid]"), z = e.target.closest("#board [data-drop]");
+    let u = e.target.closest("#board [data-uid]"); const z = e.target.closest("#board [data-drop]");
+    if (mode && mode.type === "target" && tPhase() === "t1") { const T1 = targetable(); u = gearVia(u, k => T1.has(k) || mode.P.includes(k)); }
     if (mode && mode.type === "bf") { if (z && bfSet().has(z.dataset.drop)) pickBf(z.dataset.drop); return; }
     // déplacement ouvert d'un toucher : toucher une carte qui ne part pas avec (main, équipement, légende) passe à elle
     if (mode && mode.type === "move" && mode.quick && u && u.classList.contains("can") && !(z && z.classList.contains("drop-ok")) && (u.closest(".hand") || !canMove(u.dataset.uid))) mode = null;
@@ -4226,6 +4264,7 @@ document.addEventListener("pointercancel", () => { if (drag && drag.g) drag.g.re
 function dropAt(src, t) {
   if (!t || (t.dataset.uid === src)) { if (!(mode && mode.type === "move")) sel = null; return decorate(); }
   const ops = optsFor(src), isUnit = !!(t.dataset.uid && !t.dataset.drop);
+  if (isUnit) t = gearVia(t, k => ops.some(o => hasT(o) && o.t1.map(String).includes(k)));
   // 1. sort ou capacité ciblée lâchée sur une unité : on passe au choix des cibles, rien n'est joué avant « Valider »
   if (isUnit && ops.some(o => hasT(o) && o.t1.map(String).includes(t.dataset.uid))) { sel = src; return startTarget(ops.filter(o => hasT(o) && o.t1.map(String).includes(t.dataset.uid)), [t.dataset.uid]); }
   const z = (isUnit ? t.closest("[data-drop]") : t);
@@ -4250,7 +4289,11 @@ function dropAt(src, t) {
 }
 
 // ---------- flèches : tes cibles (vert), sorts de la chaîne et dernier coup de LeBlanc (corail), déplacements préparés
-function centre(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function centre(el) {
+  const r = el.getBoundingClientRect();
+  if (el.classList.contains("behind")) return [(r.left + el.nextElementSibling.getBoundingClientRect().left) / 2, r.top + r.height / 2];   // équipement attaché : la bande visible
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}
 // Départ d'une flèche depuis une carte de la chaîne : la carte n'y montre que son haut (le reste est rogné par une marge
 // négative), donc on part du bord gauche, au milieu de la partie VISIBLE (sinon la flèche sortait du vide sous le sort).
 function chainStart(el) {
