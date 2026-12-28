@@ -286,3 +286,13 @@ Demande de l'utilisateur : la liste numérotée était « horrible », il veut d
 - **Accès** : « S'entraîner » puis « Plans », « Plan de jeu » dans le menu ⋯ d'un deck (« Mes decks », éditeur), « Plan contre X » au mulligan (mon plan en premier).
 - Ne pas donner la classe `bf` à une carte battlefield hors du plateau : c'est la zone du plateau, elle en prend tout le style.
 - Robot : `verif_tournoi.mjs`. Pas essayé sur un vrai téléphone.
+
+## Équipements attachés : ciblables et lisibles (2026-12-28)
+Demande de l'utilisateur : viser un équipement déjà porté (Brittle Steel), et voir au survol d'une unité ce qu'elle porte.
+- **Cause** : le moteur proposait déjà ces cibles (150.4), mais la page ne recevait que leurs noms. La photo d'une unité a
+  maintenant `gu` (uids, même ordre que `g`, `rust/src/replay.rs`) ; absent des anciens replays, la page l'accepte.
+- **Choisir** : la bande visible, la liste de la bulle (aussi sur ordinateur, « porté par X »), ou l'unité elle-même si elle
+  n'est pas une cible et qu'un seul de ses équipements l'est (`gearVia`, clic et glisser). Vaut aussi pour les questions du moteur.
+- **Voir** : l'agrandi d'une unité liste ses équipements (image, bonus, texte ; `heldGear`, `zoomGear`), à côté ou dessous au téléphone.
+- Un équipement attaché n'a pas sa capacité Equip (434.1.e) : on ne peut pas le rééquiper en le touchant, c'est la règle.
+- Robot : `verif_cibles.mjs` (opération `attach` de `train_dbg.rs`). Pas essayé sur un vrai téléphone.

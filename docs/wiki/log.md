@@ -662,3 +662,9 @@ Demande de l'utilisateur : une porte bloquait toutes les branches du PC. Une por
 
 ## [2026-12-28] decision | Hook de fin de session retiré
 Demande de l'utilisateur : il réclamait à une session la porte pour le code d'une autre. Le contrôle avant push reste. Voir [harness](pages/harness.md). (Claude)
+
+## [2026-12-28] ingest | Équipements attachés ciblables et visibles au survol
+Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété. Voir `docs/memoire/riftbound-training-table.md`. (Claude)
+
+## [2026-12-28] ingest | Deux mesures du 27 décembre versées au wiki
+Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) et [nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md). (Claude)
