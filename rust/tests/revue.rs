@@ -175,6 +175,18 @@ fn un_tour_entier() {
             assert_eq!((p.g("k").str(), p.g("src").dumps(false), p.g("loc").dumps(false)), (o.g("k").str(), o.g("src").dumps(false), o.g("loc").dumps(false)));
         }
         assert_eq!((moi.g("traj").arr().len(), ia.g("dtraj").arr().len()), (4, 4));
+        // le film : quatre positions, points et unités du monde montré ; la première étape suit mes coups
+        for l in [moi, ia] {
+            let f = l.g("film").arr();
+            assert_eq!(f.len(), 4);
+            assert!(!f[0].g("coups").arr().is_empty() && f[0].g("coups").arr()[0].dumps(false) == l.g("suite").arr()[0].dumps(false));
+            for e in f {
+                assert_eq!((e.g("bfs").arr().len(), e.g("base").arr().len(), e.g("pts").arr().len()), (2, 2, 2));
+            }
+            for w in f.windows(2) {
+                assert!((0..2).all(|i| w[1].g("pts").arr()[i].int() >= w[0].g("pts").arr()[i].int()), "les points ne baissent pas");
+            }
+        }
         if x.g("meme").truthy() {
             memes += 1;
             assert_eq!(moi.g("d").g("p").dumps(false), "[0.0, 0.0]");

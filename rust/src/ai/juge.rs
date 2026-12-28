@@ -99,7 +99,7 @@ impl SearchAgent {
         for _ in 0..r.tours {
             if c.winner.is_none() {
                 let qui = c.tp;
-                c = rep.tour(c, qui, Some(&mut alea))?;
+                c = rep.tour_vu(c, qui, Some(&mut alea), &mut |g, a| vu(g, Moment::Coup(qui, a)))?;
             }
             vu(&mut c, Moment::Reponse)?;
         }

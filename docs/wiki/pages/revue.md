@@ -2,7 +2,7 @@
 titre: Revue de partie (« Analyser »)
 resume: l'histoire d'une partie par phases et par tours entiers, comment un tour est jugé, ce qui est mesuré, limites
 maj: 2026-12-28
-sources: riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/ai/juge.rs, rust/tests/revue.rs
+sources: riftbound/train/film.js, riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/ai/juge.rs, rust/tests/revue.rs
 ---
 Demande de l'utilisateur (2026-12-28) : « un mode review de game et de décision, mais graphique et explicatif ». Il s'ajoute au replay (« Revoir »), dont il se sert.
 
@@ -13,11 +13,14 @@ Demande de l'utilisateur (2026-12-28) : « un mode review de game et de décisio
 Retour de l'utilisateur : « je comprends pas trop les analyses, il faut […] pas se baser sur 1 instant mais un enchaînement d'instants ». L'unité est
 devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js`) :
 - **En deux phrases** : entre quels tours la partie bascule, et le battlefield qui a rapporté le plus au vainqueur.
-- **Graphique** : chances après chaque tour, et sous les mêmes tours, qui tient chaque battlefield et les points qui en sortent.
-- **Phases** (« Tu décroches, tours 7 à 12 ») : la courbe est coupée là où elle change de sens (12 points), puis par 3 de tes tours au plus. Chaque phase
-  déroule tour par tour ce que chacun joue, prend, tient et perd, et dit la part de la baisse due à tes choix.
+- **La courbe** (`histoire.js`) : chances après chaque tour, et sous les mêmes tours, qui tient chaque battlefield et les points qui en sortent. La toucher choisit le tour.
+- **Le film** (`film.js`, même jour, « plus approfondi, visuel, mais intuitif ») : un mini-plateau par fin de tour, lu dans les images du rejeu ; « Lecture », ◀ ▶, flèches du clavier.
+- **« Et si tu avais joué comme l'IA ? »** sur un tour coûteux : ton tour et celui de l'IA côte à côte, dans le même tirage, jusqu'à trois tours plus loin. Dessous, l'écart
+  moyen de tous les tirages. Autres suites essayées, repliées.
 - **À retenir** : ce qui revient dans au moins 2 tours coûteux, et les autres battlefields gardés (2 points ou plus).
-- **Un tour sur le plateau** : ta suite et celle de l'IA pas à pas, flèches numérotées, où chacune mène sur quatre tours. « Analyser ce coup seul » reste possible.
+- **En profondeur** : d'où viennent les écarts (tes choix, ou les cartes et le jeu de Sehuy), Might / cartes en main / runes laissées tour par tour, cartes restées en main 3 tours ou plus.
+- **Récit complet**, replié : phases coupées là où la courbe change de sens (12 points), 3 de tes tours au plus chacune, tour par tour.
+- **Sur le vrai plateau** : ta suite et celle de l'IA pas à pas, flèches numérotées. « Analyser ce coup seul » reste possible.
 
 ## Comment un tour est jugé (règle 2 : graines neuves)
 1. Depuis le début du tour, l'IA cherche 3 fois ses suites (`replay_turn`) ; les 6 meilleures et la tienne passent dans 12 mondes communs.
@@ -26,6 +29,8 @@ devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js
 3. Un tour n'est **signalé** que si l'écart est net (au moins 4 points et 2 erreurs types) **et tient encore trois tours plus loin**. Sinon la page dit qu'il ne se voit plus.
 - Tes réponses pendant le tour de Sehuy sont jugées une par une (`replay_judge`, 12 puis 24 mondes neufs), sans la suite.
 - Les faits (points, prises, pertes, cartes) sont lus dans le journal et les images du rejeu ; le « pourquoi » est compté dans les rejeux, jamais déduit.
+- Le tirage montré (« Et si ? ») est le plus proche de la moyenne sur tous les critères et toutes les étapes ; un tirage qui contredit un écart net est écarté (`typique`).
+  Avant ce choix, une image disait 6-2 contre 6-5 quand la moyenne disait l'inverse. 15 tours de 4 parties vérifiés, aucun contraire.
 - L'IA qui joue n'appelle jamais le juge : ses coups ne changent pas (`empreinte`).
 
 ## Mesuré
@@ -48,5 +53,5 @@ Stabilité (2026-12-28, 24 mondes, 4 parties d'essai, 27 tours, 4 analyses chacu
 - La part « due à tes choix » additionne des écarts mesurés tour par tour : un ordre de grandeur.
 - **Une partie d'un ancien moteur ne se rejoue souvent que quelques tours** (7 parties d'octobre essayées, toutes arrêtées avant la fin) : la page dit où le rejeu s'arrête.
 - Les réponses à une question (cible, mulligan…) ne sont pas jugées. Les textes des coups gardent la langue de l'analyse.
-- Gardé dans le navigateur (`rbt-rev`, 12 parties, ≈ 30 Ko chacune), compris dans la sauvegarde. Les revues d'avant le 2026-12-28 sont à relancer.
+- Gardé dans le navigateur (`rbt-rev`, 12 parties, ≈ 50 Ko chacune), compris dans la sauvegarde. Une revue d'avant le film est à relancer.
 - Vérifié par robot (`verif_revue.mjs`, ordinateur et téléphone simulé). **Pas essayé sur un vrai téléphone.**

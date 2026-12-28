@@ -6570,7 +6570,7 @@ async function rpGo(k) {
   const v = { ...f.v, dec: live ? f.v.dec : null, ask: null, ai: null, aii: null, alias: live ? f.v.alias || {} : {}, undo: 0, busy: false, wait: null };
   V = v; show(v); addLog([]); RP.shown = k;   // étape affichée (les robots l'attendent)
 }
-function rpStop() { if (RP && RP.timer) { clearInterval(RP.timer); RP.timer = null; } }
+function rpStop() { flStop(); if (RP && RP.timer) { clearInterval(RP.timer); RP.timer = null; } }
 function rpPlay() {
   if (!RP) return;
   if (RP.timer) { rpStop(); rpCtrl(V); return; }

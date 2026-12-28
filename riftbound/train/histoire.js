@@ -33,7 +33,8 @@ async function rvLire(rp) {
     else if ((m = /^(?:déplace|moves) .+ (?:vers|to) (.+)$/.exec(r))) { const z = st[Math.max(0, k - 1)].st.bfs.findIndex(b => b.n === m[1]); if (z >= 0) c.va[i].push(z); }
   }
   for (const t of Tt) t.ctrl = st[t.k1].st.bfs.map(b => b.c);
-  for (const t of Tt) if (t.qui === 0) t.pretes = st[t.k1].st.p[0].runes.filter(r => !r.endsWith("x")).length;
+  const pr = (k, i) => st[k].st.p[i].runes.filter(r => !r.endsWith("x")).length;
+  for (const t of Tt) { t.pos = flSt(st[t.k1].st); t.runes = [pr(t.k1, 0), pr(t.k1, 1)]; if (t.qui === 0) { t.pretes = t.runes[0]; t.main = st[t.k1].st.p[0].hand; } }
   for (const [d, sorte, i] of garde) {
     const k = (rp.r.mine[d] || [])[0], q = dec.get(k); if (sorte !== "act" || !q || !q.o || !q.o[i]) continue;
     const t = Tt.filter(x => x.k0 <= k).pop(); if (!t) continue;
@@ -42,6 +43,8 @@ async function rvLire(rp) {
       if (Number.isInteger(o.loc)) { (t.vise = t.vise || new Set()).add(o.loc); if (o.k === "move") (t.vers = t.vers || new Set()).add(o.loc); } }
     else if (q.o.length > 1) t.reac.push([k, d]);
   }
+  // runes en tout au début de ton tour, avant de payer (une rune recyclée quitte la table)
+  for (const t of Tt) if (t.qui === 0) t.nr = st[t.coups.length ? t.coups[0][0] : t.k0].st.p[0].runes.length;
   const bfs = st[n - 1].st.bfs.map(b => b.n);
   rp.ft = { T: Tt, bfs0: bfs, bfs: bfs[0] === bfs[1] ? bfs.map((b, i) => b + (I18N.lang === "en" ? [" (left)", " (right)"][i] : [" (à gauche)", " (à droite)"][i])) : bfs, fin: st[n - 1].st.pts };
   rvTri(rp); return rp.ft;
@@ -146,9 +149,10 @@ function rvHabitudes(rp = RP) {
 
 // ---------- la courbe et les battlefields, sur les mêmes tours
 function rvGraphe(w) {
-  const F = RP.ft, N = F.T.length, S = rvSuiteP(), Ph = RP.scan ? [] : rvPhases(), g = 42, d = 12, h = MOBILE.matches ? 170 : 210, ht = 30, L = h + 26, HL = 44, H = L + F.bfs.length * HL + 24, cw = (w - g - d) / N;
+  const F = RP.ft, N = F.T.length, S = rvSuiteP(), Ph = RP.scan ? [] : rvPhases(), g = 42, d = 12, h = MOBILE.matches ? 140 : 160, ht = 28, L = h + 16, HL = 36, H = L + F.bfs.length * HL + 24, cw = (w - g - d) / N;
   const X = i => g + (i + .5) * cw, x0 = i => g + i * cw, Y = p => ht + (1 - p) * (h - ht), idx = new Map(F.T.map((t, i) => [t.t, i])), end = RP.r.end || {};
   let s = "";
+  if (!RP.scan) { const i = flI().i; s += `<rect class="sel" x="${x0(i)}" y="0" width="${cw}" height="${H}"/>`; }
   Ph.forEach((p, i) => { const a = idx.get(p.t0), b = idx.get(p.t1) + 1, dl = p.a - p.de; s += `<rect class="ph ${dl <= -RV_ZIG ? "b" : dl >= RV_ZIG ? "h" : ""}" x="${x0(a) + 1}" y="0" width="${(b - a) * cw - 2}" height="${H - 24}"/><text class="no" x="${x0(a) + 7}" y="17">${i + 1}</text>`; });
   for (const p of [0, .25, .75, 1]) s += `<line class="gr" x1="${g}" x2="${w - d}" y1="${Y(p)}" y2="${Y(p)}"/>` + (p === .25 || p === .75 ? "" : `<text class="ax" x="${g - 7}" y="${Y(p) + 4}" text-anchor="end">${rvPc(p)}</text>`);
   s += `<line class="ref" x1="${g}" x2="${w - d}" y1="${Y(.5)}" y2="${Y(.5)}"/><text class="ax" x="${g - 7}" y="${Y(.5) + 4}" text-anchor="end">${rvPc(.5)}</text>`;
@@ -171,9 +175,9 @@ function rvMiniC(w, h) {
 
 // ---------- un tour dans une phase
 const rvListe = l => compte(l).map(([n, k]) => n.split(",")[0] + (k > 1 ? " ×" + k : "")).join(", ");
-function rvLigne(t) {
-  const m = t.qui === 0, A = esc(foe()), F = RP.ft, moi = t.cartes[t.qui], autre = t.cartes[1 - t.qui], vers = m ? [...(t.vers || [])] : [...new Set(t.va[1])], q = rvJugTour(t), cher = q && rvPese(q);
-  const f = [];
+// Ce qui s'est passé pendant un tour, en phrases courtes (texte déjà échappé)
+function rvDit(t) {
+  const m = t.qui === 0, A = esc(foe()), F = RP.ft, moi = t.cartes[t.qui], autre = t.cartes[1 - t.qui], vers = m ? [...(t.vers || [])] : [...new Set(t.va[1])], f = [];
   if (moi.length) f.push(m ? `Tu joues ${esc(rvListe(moi))}.` : `${A} joue ${esc(rvListe(moi))}.`);
   if (vers.length) f.push(m ? `Tu vas à ${esc(vers.map(z => F.bfs[z]).join(", "))}.` : `${A} va à ${esc(vers.map(z => F.bfs[z]).join(", "))}.`);
   if (!moi.length && !vers.length) f.push(m ? "Tu ne joues rien." : `${A} ne joue rien.`);
@@ -181,9 +185,13 @@ function rvLigne(t) {
   if (autre.length) f.push(m ? `${A} répond avec ${esc(rvListe(autre))}.` : `Tu réponds avec ${esc(rvListe(autre))}.`);
   if (t.morts[0]) f.push(t.morts[0] > 1 ? `Tu perds ${t.morts[0]} unités.` : "Tu perds une unité.");
   if (t.morts[1]) f.push(t.morts[1] > 1 ? `${A} perd ${t.morts[1]} unités.` : `${A} perd une unité.`);
-  const pts = t.pts.map(([i, g, z]) => `<span class="rvpt ${i ? "op" : "me"}"><b>+1</b> <span>${z === null ? "autre effet" : g === "t" ? `tient ${esc(F.bfs[z])}` : `prend ${esc(F.bfs[z])}`}</span></span>`).join("");
+  return f;
+}
+const rvPtsHTML = t => t.pts.length ? `<div class="rvpts">${t.pts.map(([i, g, z]) => `<span class="rvpt ${i ? "op" : "me"}"><b>+1</b> <span>${z === null ? "autre effet" : g === "t" ? `tient ${esc(RP.ft.bfs[z])}` : `prend ${esc(RP.ft.bfs[z])}`}</span></span>`).join("")}</div>` : "";
+function rvLigne(t) {
+  const m = t.qui === 0, moi = t.cartes[t.qui], q = rvJugTour(t), cher = q && rvPese(q);
   const re = rvReacs(t).map(x => `<div class="rvsi"><p><span>Pendant ce tour, tu choisis : ${esc(rvFin(x.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(x.r.ia.l))}.</span></p><p>${rvPhrases(x.r).slice(0, 1).map(p => esc(p)).join("")}</p>${rvBtn(x.k, x.r)}</div>`).join("");
-  return `<li class="rvl ${m ? "me" : "op"}${cher ? " cher" : ""}"><span class="rvln">${t.t}</span><div><div class="rvlt"><span class="rvart">${[...new Set(moi)].filter(n => ATL[n]).slice(0, 5).map(n => mini(n)).join("")}</span><p>${f.map(x => `<span>${x}</span>`).join(" ")}</p></div>${pts ? `<div class="rvpts">${pts}</div>` : ""}
+  return `<li class="rvl ${m ? "me" : "op"}${cher ? " cher" : ""}"><span class="rvln">${t.t}</span><div><div class="rvlt"><span class="rvart">${[...new Set(moi)].filter(n => ATL[n]).slice(0, 5).map(n => mini(n)).join("")}</span><p>${rvDit(t).map(x => `<span>${x}</span>`).join(" ")}</p></div>${rvPtsHTML(t)}
     ${cher ? `<div class="rvsi"><div class="rvlt">${rvArt(q.ia.l)}<p><b>À la place, l'IA :</b> ${q.ia.s.map(x => `<span>${esc(rvFin(x))}</span>`).join(" → ")}</p></div><p class="rvpq"><span>${rvQuand(q)} :</span> ${rvPhrases(q).slice(0, 2).map((p, i) => `<span>${esc(i ? p : rvMin(p))}</span>`).join(" ")} <span>${rvTient(q)}</span></p>${rvBtn(t.coups[0][0], q)}</div>` : q && rvCle(q) ? `<p class="rvpq">L'IA préférait une autre suite, mais l'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.</p>` : ""}${re}</div></li>`;
 }
 const rvBtn = (k, r) => `<button class="rvkey" data-rvk="${k}"><span class="rvkd"><b>${rvPc(r.me.p[0])}</b> <span>au lieu de ${rvPc(r.ia.p[0])}</span></span><span>Voir sur le plateau</span></button>`;
@@ -212,27 +220,31 @@ async function rvOpen() {
     ${P.length ? `<div class="rvbref">${bref.map(p => `<p>${[p].flat().map(x => `<span>${esc(x)}</span>`).join(" ")}</p>`).join("")}</div>` : ""}
     <figure class="rvfig"><figcaption>Tes chances de gagner, et qui tient les battlefields</figcaption><div class="rvplot" id="rvPlot"></div>
       <div class="rvleg"><span><i class="l"></i>Tes chances après ton tour</span><span><i class="i"></i>Avec la suite de l'IA</span><span><i class="p0"></i>À toi</span><span><i class="p1"></i>À ${esc(foe())}</span></div></figure>
-    ${P.length ? `<section class="rvphases" id="rvPhases"><h4>Comment ça s'est enchaîné</h4>${P.map((p, i) => `<details class="rvph"${i === ouvert ? " open" : ""}><summary><span class="rvno">${i + 1}</span><span class="rvpt1"><b>${rvTitre(p)}</b><span>${rvTours(p)}</span></span><span class="rvpd"><b>${rvPc(p.de)} → ${rvPc(p.a)}</b><span>${p.pts[0]} point${p.pts[0] > 1 ? "s" : ""} pour toi, ${p.pts[1]} pour ${esc(foe())}</span></span></summary>
-        ${rvPart(p) ? `<p class="rvpart">${esc(rvPart(p))}</p>` : ""}${rvPrises(p).length ? `<p class="rvpart rvpq">${rvPrises(p).map(x => `<span>${esc(x)}</span>`).join(" ")}</p>` : ""}<ol class="rvch">${p.tours.map(rvLigne).join("")}</ol></details>`).join("")}</section>` : ""}
+    ${S ? "" : `<div class="rvscene" id="rvScene" data-m=""></div>`}
     ${Hb.length || FL.length ? `<section class="rvret"><h4>À retenir</h4>${Hb.map(x => `<p>${esc(x)}</p>`).join("")}${FL.map(f => `<p>${rvFil(f).map(x => `<span>${esc(x)}</span>`).join(" ")}</p>`).join("")}</section>` : ""}
+    ${P.length ? `<section class="rvfond"><h4 class="rvft">En profondeur</h4><div id="rvFond"></div></section>` : ""}
+    ${P.length ? `<details class="rvtout" id="rvRecit"><summary>Le récit complet, phase par phase</summary><section class="rvphases" id="rvPhases">${P.map((p, i) => `<details class="rvph"${i === ouvert ? " open" : ""}><summary><span class="rvno">${i + 1}</span><span class="rvpt1"><b>${rvTitre(p)}</b><span>${rvTours(p)}</span></span><span class="rvpd"><b>${rvPc(p.de)} → ${rvPc(p.a)}</b><span>${p.pts[0]} point${p.pts[0] > 1 ? "s" : ""} pour toi, ${p.pts[1]} pour ${esc(foe())}</span></span></summary>
+        ${rvPart(p) ? `<p class="rvpart">${esc(rvPart(p))}</p>` : ""}${rvPrises(p).length ? `<p class="rvpart rvpq">${rvPrises(p).map(x => `<span>${esc(x)}</span>`).join(" ")}</p>` : ""}<ol class="rvch">${p.tours.map(rvLigne).join("")}</ol></details>`).join("")}</section></details>` : ""}
     <div class="small">Pour chacun de tes tours, l'IA de niveau 8 compare toute ta suite de coups à la meilleure qu'elle trouve, puis suit les deux sur les trois tours d'après. Un tour n'est signalé que si l'écart tient sur ${RV_NT} tirages neufs, au-delà de 2 erreurs types. Chances entre deux joueurs de même force, à une dizaine de points près, sans regarder les cartes cachées. L'IA peut se tromper.</div>
     ${S ? "" : `<div class="big">${fait ? "" : `<button class="main" id="rvRun">${vus ? "Finir l'analyse" : "Lancer l'analyse"}</button>`}<button id="rvVoir">Revoir la partie</button>${fait && L.length ? `<button id="rvRe">Refaire l'analyse</button>` : ""}</div>`}`, !S);
   $("mbox").classList.add("wide"); $("mbox").classList.add("rvbox");
-  rvPlot();
+  rvPlot(); rvFond(); flScene();
 }
+function rvFond() { const F = $("rvFond"); if (F) { const w = Math.max(260, F.clientWidth), c = MOBILE.matches ? w : (w - 28) / 2; F.innerHTML = flCascade(c) + flMain() + flForces(MOBILE.matches ? w : (w - 56) / 3); } }
 // Pendant l'analyse : mise à jour sur place. Redessiner la fenêtre remplaçait « Arrêter » sous le doigt, et le clic se perdait.
 function rvMaj(S) {
   if (!$("rvPlot") || !$("rvTxt")) return;
   $("rvTxt").textContent = `Étape ${S.i} sur ${S.n}`; document.querySelector(".rvprog .pzprog i").style.width = Math.round(S.i / S.n * 100) + "%"; rvPlot();
 }
 function rvPlot() { const P = $("rvPlot"); if (P && RP && RP.ft) P.innerHTML = rvGraphe(Math.max(260, P.clientWidth)) + `<div class="rvtip" id="rvTip" hidden></div>`; }
+function rvCol(e) { const P = $("rvPlot"), G = RP && RP.rvg; if (!P || !G || !RP.ft || !$("rvScene")) return null; const i = Math.floor((e.clientX - P.getBoundingClientRect().left - G.g) / G.cw); return RP.ft.T[i] ? i : null; }
 function rvSurvol(e) {   // bulle du tour sous la souris
   const P = $("rvPlot"), G = RP && RP.rvg; if (!P || !G || !RP.ft) return null;
-  const i = Math.floor((e.clientX - P.getBoundingClientRect().left - G.g) / G.cw), t = RP.ft.T[i], c = $("rvCross"), b = $("rvTip"); if (!t || !c || !b) return null;
+  const i = rvCol(e), t = RP.ft.T[i], c = $("rvCross"), b = $("rvTip"); if (!t || !c || !b) return null;
   const q = rvJugTour(t), X = G.X(i); c.setAttribute("visibility", "visible"); for (const a of ["x1", "x2"]) c.querySelector("line").setAttribute(a, X);
   b.innerHTML = `<b>Tour ${t.t}</b> <span>${t.qui ? esc(foe()) : "toi"}</span>${q ? `<div><span>Tes chances après ton tour :</span> <b>${rvPc(q.me.p[0])}</b></div>${rvV(q) === "gap" ? `<div class="ia"><span>Avec la suite de l'IA :</span> <b>${rvPc(q.ia.p[0])}</b></div>` : ""}` : ""}<div>${esc(rvListe(t.cartes[t.qui]))}</div>`;
   b.hidden = false; b.style.left = Math.max(0, Math.min(P.clientWidth - b.offsetWidth, X > P.clientWidth / 2 ? X - b.offsetWidth - 12 : X + 12)) + "px"; b.style.top = "34px";
   return t;
 }
 document.addEventListener("pointermove", e => { if (e.target.closest && e.target.closest("#rvPlot")) rvSurvol(e); else if ($("rvTip") && !$("rvTip").hidden) { $("rvTip").hidden = true; $("rvCross").setAttribute("visibility", "hidden"); } });
-addEventListener("resize", () => { if ($("rvPlot")) rvPlot(); });
+addEventListener("resize", () => { if ($("rvPlot")) { rvPlot(); rvFond(); } });

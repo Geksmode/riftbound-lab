@@ -72,7 +72,27 @@ async function run(W, H, mobile) {
     const r = await pg.locator("#rvPlot").boundingBox(), X = await ev("RP.rvg.X(2)"); await pg.mouse.move(r.x + X, r.y + 100); await pg.waitForTimeout(60);
     ok(`${T} survol : bulle du tour sous la souris`, await ev("!$('rvTip').hidden && $('rvTip').textContent.startsWith('Tour ' + RP.ft.T[2].t)"));
   }
-  await shot("partie"); await ev("document.querySelectorAll('.rvph').forEach(d => { d.open = true; }), 0"); await ev("document.querySelector('.rvl.cher').scrollIntoView({ block: 'center' })"); await pg.waitForTimeout(150); await shot("enchainement"); ok(`${T} phases ouvertes : rien ne déborde`, await noH() && await ev("$('mbox').scrollWidth <= $('mbox').clientWidth + 1"));
+  await shot("partie");
+  // ---------------------------------------------------------------- le film : la courbe pilote un mini-plateau, relu dans les images du rejeu
+  const uid = sel => ev(`[...document.querySelectorAll('${sel} .vgt:not(.mort)')].map(x => +x.dataset.u).sort((a, b) => a - b).join()`);
+  const vrai = i => ev(`(async () => { const st = (await J(T.replay_frame(RP.ft.T[${i}].k1))).v.st; return [...st.p.flatMap(p => p.base), ...st.bfs.flatMap(b => b.u)].map(u => u.u).sort((a, b) => a - b).join() + '|' + st.pts.join() })()`);
+  const film = async i => { await pg.waitForTimeout(620); return await uid("#flP") + "|" + await ev("[...document.querySelectorAll('#flP .vgs')].reverse().map(x => x.textContent).join()") === await vrai(i) && await ev(`$('flT').textContent.startsWith('Tour ' + RP.ft.T[${i}].t)`); };
+  ok(`${T} le film s'ouvre sur le premier tour coûteux`, await ev("(t => rvPese(rvJugTour(t)) && RP.fl.i === RP.ft.T.findIndex(x => rvJugTour(x) && rvPese(rvJugTour(x))))(RP.ft.T[RP.fl.i])"));
+  let tous = true; for (let i = 0; i < h.tours; i++) { await ev(`flVa(${i})`); tous = await film(i) && tous; }
+  ok(`${T} les ${h.tours} mini-plateaux montrent les unités et le score du moteur`, tous);
+  const col = async i => { const r = await pg.locator("#rvPlot").boundingBox(), x = r.x + await ev(`RP.rvg.X(${i})`), y = r.y + 60; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
+  await ev("$('rvPlot').scrollIntoView({ block: 'center' })"); await col(3); await pg.waitForTimeout(100); ok(`${T} toucher la courbe choisit le tour`, await ev("RP.fl.i === 3"));
+  await tap('#rvScene [data-fl="1"]'); ok(`${T} ▶ passe au tour suivant`, await ev("RP.fl.i === 4"));
+  if (!mobile) { await pg.keyboard.press("ArrowLeft"); await pg.waitForTimeout(60); ok(`${T} flèche gauche du clavier : tour précédent`, await ev("RP.fl.i === 3")); }
+  await ev(`flVa(${h.tours - 3})`); await tap("#flPlay"); await waitFor(`RP.flt === null && RP.fl.i === ${h.tours - 1}`, 9000); ok(`${T} « Lecture » avance seule et s'arrête à la fin`, await ev("$('flPlay').textContent === 'Lecture'"));
+  await ev("flVa(RP.ft.T.findIndex(x => rvJugTour(x) && rvPese(rvJugTour(x))))"); await tap("#flEt"); await waitFor("RP.flt === null && RP.fl.e === 3", 12000); await pg.waitForTimeout(650);
+  const si = await ev(`(()=>{ const q = rvJugTour(RP.ft.T.find(t => t.j === RP.fl.si)), lu = i => [...document.querySelectorAll('#flP' + i + ' .vgs')].reverse().map(x => +x.textContent), a = lu(0), b = lu(1), m = q.dt[3][0][0] - q.dt[3][1][0], v = a[0] - a[1] - b[0] + b[1];
+    return { a, b, vrai: [q.me, q.ia].map(c => c.film[3].pts).join('|') === [a, b].join('|'), sens: Math.abs(m) < .5 || v * m >= 0, m, v, puces: document.querySelectorAll('.flx').length, suite: [q.me, q.ia].every(c => c.film[0].coups.length && c.film[0].coups[0] === c.s[0]) } })()`);
+  ok(`${T} « Et si ? » : deux plateaux jusqu'à trois tours plus loin (${si.a.join("-")} contre ${si.b.join("-")}), dans le sens de la moyenne (${si.v} montré, ${si.m.toFixed(1)} en moyenne)`, si.vrai && si.sens && si.suite && si.puces >= 1);
+  ok(`${T} rien ne déborde dans la scène`, await noH() && await ev("$('mbox').scrollWidth <= $('mbox').clientWidth + 1")); await shot("et-si");
+  const fond = await ev(`(()=>{ const F = $('rvFond'), t = F.textContent, der = RP.ft.T.filter(x => !x.qui), k = new Map(); der.forEach(x => x.main.forEach(([u]) => k.set(u, (k.get(u) || 0) + 1))); return { n: F.querySelectorAll('.flg').length, nan: /NaN|undefined|null|Infinity/.test(F.innerHTML), att: [...k.values()].filter(x => x >= 3).length, lig: F.querySelectorAll('.flmr').length, runes: der.reduce((s, x) => s + x.pretes, 0), t } })()`);
+  ok(`${T} en profondeur : ${fond.n} images, ${fond.lig} carte(s) qui attendent, ${fond.runes} runes laissées`, fond.n >= 2 && !fond.nan && fond.lig === Math.min(6, fond.att) && fond.t.includes(`Tu en laisses ${fond.runes} en tout`));
+  await ev("$('rvRecit').open = true, 0"); await ev("document.querySelectorAll('.rvph').forEach(d => { d.open = true; }), 0"); await ev("document.querySelector('.rvl.cher').scrollIntoView({ block: 'center' })"); await pg.waitForTimeout(150); await shot("enchainement"); ok(`${T} phases ouvertes : rien ne déborde`, await noH() && await ev("$('mbox').scrollWidth <= $('mbox').clientWidth + 1"));
 
   // ---------------------------------------------------------------- un tour sur le plateau
   await tap(".rvl.cher .rvkey"); await waitFor("!!(RP && $('modal').hidden && RP.shown === RP.k && $('rvTour'))");

@@ -61,6 +61,12 @@ fn base(k: usize, graine: i64) -> i128 {
     k as i128 * 1_000_003 + graine as i128 * 7_919 + 17
 }
 
+/// Les `n` mondes tirés d'une base.
+fn mondes(base: i128, n: usize) -> Vec<i128> {
+    let mut r = PyRandom::new(base);
+    (0..n).map(|_| r.getrandbits(30) as i128).collect()
+}
+
 /// Exécute `f` sur la partie remise à l'image k, puis rend la partie telle qu'elle était.
 fn a_l_image(w: &mut St, k: usize, f: impl FnOnce(&mut St, &[(f64, Vec<Value>)]) -> Result<String, String>) -> Result<String, String> {
     let Some(sv) = w.rp.as_ref().ok_or("KeyError: 'rp'")?.svs.get(&k).cloned().flatten() else { return Ok("null".into()) };
@@ -177,12 +183,21 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             }
             let ia = seqs[mieux].clone();
             let bil = bilans(w, &d, &[ia.clone(), mienne.clone()], n, base(k, graine * 2 + 1), SUIVI, &pioches)?;
+            let montre = typique(&bil[1], &bil[0], n);
+            let monde = mondes(base(k, graine * 2 + 1), n)[montre];
+            let (fm, fi) = (film(w, &d, &mienne, monde, SUIVI, &pioches)?, film(w, &d, &ia, monde, SUIVI, &pioches)?);
+            // les autres suites essayées, de la meilleure à la moins bonne (première passe : `N_CHOIX` mondes)
+            let mut autres: Vec<usize> = (1..seqs.len()).filter(|&i| i != mieux).collect();
+            autres.sort_by(|&a, &b| m(&choix[b]).total_cmp(&m(&choix[a])).then(a.cmp(&b)));
+            let autres: Vec<Json> = autres.iter().take(3).map(|&i| Json::Arr(vec![Json::Arr(choix[i].suite.iter().map(|s| s.as_str().into()).collect()), arr(m(&choix[i]))])).collect();
             let mut pas = |s: &[Value]| Json::Arr(s.iter().enumerate().map(|(i, a)| option_json(w.g(), a, i, me)).collect());
             let (pm, pi) = (pas(&mienne), pas(&ia));
             let (mut jm, mut ji) = (bilan_json(&bil[1], &bil[0], n), bilan_json(&bil[0], &bil[0], n));
             jm.set("pas", pm);
             ji.set("pas", pi);
-            Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "moi" => jm, "ia" => ji }.dumps(false))
+            jm.set("film", fm);
+            ji.set("film", fi);
+            Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "autres" => Json::Arr(autres), "moi" => jm, "ia" => ji }.dumps(false))
         })
     })
 }
@@ -209,6 +224,107 @@ fn suite_de(a: &Value, suites: &[(f64, Vec<Value>)]) -> Vec<Value> {
     best.map(|b| b.0.clone()).unwrap_or_else(|| vec![a.clone()])
 }
 
+/// La position en petit, pour le mini-plateau de la page : points, battlefields (contrôle, unités), bases, nombre de cartes en main.
+/// Une unité : [uid, nom, camp, Might, épuisée].
+fn vignette(g: &mut Game, me: usize) -> Res<Json> {
+    let unites = |g: &mut Game, pid: usize, l: Loc| -> Res<Vec<Json>> {
+        let mut out = vec![];
+        for u in g.units(Some(pid), Some(l)) {
+            let m = g.might(u)?;
+            let o = g.o(u);
+            out.push(Json::Arr(vec![(o.uid as usize).into(), g.cname(u).into(), ((pid != me) as usize).into(), Json::Int(m), Json::Int(o.exh as i64)]));
+        }
+        Ok(out)
+    };
+    let mut bfs = vec![];
+    for b in 0..g.bfs.len() {
+        let mut u = unites(g, me, Loc::Bf(b))?;
+        u.extend(unites(g, 1 - me, Loc::Bf(b))?);
+        let c = g.bfs[b].ctrl.map(|c| (c != me) as i64);
+        bfs.push(jo! { "c" => c.map_or(Json::Null, Json::Int), "u" => Json::Arr(u) });
+    }
+    let base = vec![Json::Arr(unites(g, me, Loc::Base)?), Json::Arr(unites(g, 1 - me, Loc::Base)?)];
+    Ok(jo! {
+        "pts" => Json::Arr(vec![Json::Int(g.p[me].points), Json::Int(g.p[1 - me].points)]), "bfs" => Json::Arr(bfs), "base" => Json::Arr(base),
+        "main" => Json::Arr(vec![g.p[me].hand.len().into(), g.p[1 - me].hand.len().into()]),
+        "fin" => g.winner.map_or(Json::Null, |w| Json::Int((w != me as i64) as i64)),
+    })
+}
+
+/// Poids des critères (points, battlefields, unités, Might, cartes) quand il faut les comparer, comme dans la page (`RV_POIDS`).
+const POIDS: [f64; NC / 2] = [1.0, 1.0, 0.35, 0.15, 0.25];
+
+/// Le monde à montrer : celui qui ressemble le plus à la moyenne, pour les deux suites et leur écart, à chaque étape. Un monde qui contredit le
+/// sens d'un écart net (points, battlefields, unités au bout de la suite, chances) est écarté tant qu'un autre ne le fait pas : l'image ne doit
+/// jamais dire l'inverse des chiffres.
+fn typique(moi: &Bilan, ia: &Bilan, n: usize) -> usize {
+    let mut cout = vec![0.0; n];
+    let mut ajoute = |v: Vec<f64>, poids: f64| {
+        let (m, _) = moy(&v);
+        for (c, x) in cout.iter_mut().zip(v) {
+            *c += poids * (x - m).abs();
+        }
+    };
+    let mut nets: Vec<(Vec<f64>, f64)> = vec![];
+    let ecart = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x - y).collect::<Vec<f64>>();
+    for e in 0..moi.etapes.len() {
+        for j in 0..NC {
+            let col = |b: &Bilan| b.etapes[e].iter().map(|x| x[j]).collect::<Vec<f64>>();
+            let (a, b, p) = (col(moi), col(ia), POIDS[j / 2]);
+            let d = ecart(&a, &b);
+            if e + 1 == moi.etapes.len() && j < 6 {
+                nets.push((d.clone(), p));
+            }
+            ajoute(d, 2.0 * p);
+            ajoute(a, 0.5 * p);
+            ajoute(b, 0.5 * p);
+        }
+    }
+    let dp = ecart(&moi.p, &ia.p);
+    nets.push((dp.clone(), 2.0));
+    ajoute(dp, 4.0);
+    // l'avance en points, telle qu'on la lit sur les deux plateaux
+    let avance = |b: &Bilan| b.etapes.last().unwrap().iter().map(|x| x[0] - x[1]).collect::<Vec<f64>>();
+    nets.push((ecart(&avance(moi), &avance(ia)), 2.0));
+    for (d, p) in nets {
+        let (m, s) = moy(&d);
+        if m.abs() < 0.25 && p < 2.0 || m.abs() < 2.0 * s || m == 0.0 {
+            continue;
+        }
+        for (c, x) in cout.iter_mut().zip(d) {
+            if x * m < 0.0 {
+                *c += 100.0 * p;
+            } else if x == 0.0 {
+                *c += 3.0 * p;
+            }
+        }
+    }
+    (0..n).min_by(|&a, &b| cout[a].total_cmp(&cout[b]).then(a.cmp(&b))).unwrap_or(0)
+}
+
+/// Le monde `m` rejoué pour être montré : à chaque étape (fin du tour, réponse, tours suivis), les coups joués depuis la précédente et la
+/// position. Mêmes tirages que dans le jugement.
+fn film(w: &mut St, d: &Decision, seq: &[Value], m: i128, tours: usize, pioches: &[O]) -> Result<Json, String> {
+    let me = ME();
+    let g = deep(w.g());
+    let c = w.coach.as_mut().ok_or("conseil indisponible")?;
+    c.prepare_reaction(&g, d);
+    let (mut out, mut coups): (Vec<Json>, Vec<Json>) = (vec![], vec![]);
+    c.juger(&g, me, Regles { principale: true, tours, pioches }, seq, m, &mut |g, quoi| {
+        match quoi {
+            Moment::Coup(pid, a) => coups.push(describe(g, a, pid, None).into()),
+            Moment::FinTour | Moment::Reponse => {
+                let mut v = vignette(g, me)?;
+                v.set("coups", Json::Arr(std::mem::take(&mut coups)));
+                out.push(v);
+            }
+        }
+        Ok(())
+    })
+    .map_err(|_| "GameOver".to_string())?;
+    Ok(Json::Arr(out))
+}
+
 /// Joue chaque suite dans les mêmes `n` mondes tirés de `base` ; la partie de `w` est à la décision `d`.
 fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, tours: usize, pioches: &[O]) -> Result<Vec<Bilan>, String> {
     let me = ME();
@@ -217,8 +333,7 @@ fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, t
     c.tplan = None;
     c.prepare_reaction(&g, d);
     let regles = Regles { principale: d.kind == "main", tours, pioches };
-    let mut r = PyRandom::new(base);
-    let mondes: Vec<i128> = (0..n).map(|_| r.getrandbits(30) as i128).collect();
+    let mondes = mondes(base, n);
     let mut bil: Vec<Bilan> = vec![];
     for seq in seqs {
         let mut b = Bilan { etapes: vec![vec![]; 2 + tours], ..Default::default() };
@@ -231,7 +346,7 @@ fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, t
                 .juger(&g, me, regles, seq, m, &mut |g, quoi| {
                     match quoi {
                         Moment::Coup(pid, a) if pid == me && etats.is_empty() => mienne.push(describe(g, a, me, None)),
-                        Moment::Coup(pid, a) if pid != me => {
+                        Moment::Coup(pid, a) if pid != me && etats.len() == 1 => {
                             siens.insert(describe(g, a, pid, None));
                         }
                         Moment::Coup(..) => {}

@@ -677,3 +677,6 @@ CI de main rouge puis verte à la relance (`6e535c3`), sans lien avec le code po
 
 ## [2026-12-28] decision | La revue raconte des enchaînements, pas des instants
 Demande de l'utilisateur. Tour entier contre tour entier, suivi trois tours plus loin (`replay_turn`) ; phases, battlefields tenus, habitudes (`histoire.js`). Remplace la liste de coups isolés. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-28] decision | La revue se regarde : film, « Et si ? », bilan en images
+Demande de l'utilisateur (« plus approfondie, visuel, mais quand même intuitif »). Mini-plateaux pilotés par la courbe, deux futurs côte à côte dans un tirage qui ne contredit jamais la moyenne, origine des écarts, rapport de force, cartes qui attendent. Voir [revue](pages/revue.md). (Claude)
