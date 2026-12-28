@@ -44,6 +44,16 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   ok(`${w} px : les boutons de niveau (dix à l'ordinateur, − et + au téléphone) tiennent dans le panneau de l'IA (police normale ${lvlN}, agrandie ${lvlG})`, lvlN && lvlG);
   const art = await ev("getComputedStyle(document.querySelector('.vtile:not(.off) .vart')).backgroundImage");
   ok(`${w} px : les tuiles montrent l'image de la légende`, /atlas|img/.test(art));
+  // L'affiche (2026-12-28, « mal calibrée ») : jamais les runes ni le cadre de la carte (20 % à gauche, 5,5 % en haut), le panneau toujours
+  // rempli, et le point du visage visible, pour chaque légende et chaque variante ; chaque dessin a sa ligne dans VISAGES.
+  const aff = await ev(`(() => { const d = document.querySelector(".vs .vpart"), av = d.getAttribute("style"), arts = { ...ARTS }, r = d.getBoundingClientRect(), sans = [], mal = []; let nb = 0;
+    for (const l of CAT.legends) for (const v of ["", ...(ALT[l.n] || []).map(x => x[0])]) { nb++; if (v) ARTS[l.n] = v; else delete ARTS[l.n];
+      const k = hdDe(l.n).replace(/^.*\\/|(-sig)?\\.avif$/g, ""), f = VISAGES[k]; if (!f) { sans.push(k); continue; }
+      d.setAttribute("style", artHD(l.n) + visage(l.n)); const c = getComputedStyle(d, "::before");
+      const [W, H] = c.backgroundSize.split(",")[0].split(" ").map(parseFloat), [x, y] = c.backgroundPosition.split(",")[0].split(" ").map(parseFloat), px = x + f[0] / 100 * W, py = y + f[1] / 100 * H;
+      if (!(-x / W > .199 && -y / H > .054 && x + W >= r.width && y + H * .653 >= r.height - 1 && px > 0 && px < r.width && py > 0 && py < r.height * .75)) mal.push(k); }
+    for (const n of Object.keys(ARTS)) delete ARTS[n]; Object.assign(ARTS, arts); d.setAttribute("style", av); return { nb, sans, mal }; })()`);
+  ok(`${w} px : affiche sans runes ni cadre, visage visible, sur ${aff.nb} dessins (sans ligne : ${aff.sans.join(" ") || "aucun"} ; mal cadrés : ${aff.mal.join(" ") || "aucun"})`, aff.nb >= 162 && !aff.sans.length && !aff.mal.length);
   await pg.screenshot({ path: `${OUT}/vs_${w}.png` });
   ok(`${w} px : la grille des légendes s'est refermée au choix`, await ev("!document.querySelector('.vtile').offsetParent && !!$('bStart').offsetParent"));
   await tap(".vpad.cpu .vtag"); await tap('.vtile[data-leg="?"]');

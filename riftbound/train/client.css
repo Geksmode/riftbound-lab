@@ -71,7 +71,10 @@ body.dkopen .crail, body:has(#modal[data-page]:not([hidden])) .crail { display: 
 .vs .vpads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .vs .vpad { display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0 !important; background: none !important; border-radius: 0; container-type: normal; }
 .vs .vpart { width: 100%; height: clamp(190px, 40vh, 420px); border: 0; border-radius: 4px; background-color: var(--relief); font-size: 110px; }
-.vs .vpad .vpart { background-size: 112% auto !important; background-position: 50% 2.5% !important; }
+/* l'illustration sans le cadre ni les runes de la carte (à gauche de 25,5 %, ou 20 % si le visage est tout à gauche : Garen, à droite de 93,5 %, au-dessus de 5,5 %, sous 65 %), le visage (--fx, --fy : VISAGES) au centre, un peu haut */
+.vs .vpad .vpart { container-type: size; overflow: hidden; background-size: 0 0 !important; }
+.vs .vpad .vpart::before { content: ""; position: absolute; inset: 0; --w: max(147.1cqw, 135cqh); --h: calc(var(--w) * 1.397); --g: clamp(.2, var(--fx, .5) - .13, .255); background: inherit; background-size: var(--w) var(--h) !important;
+  background-position: clamp(100cqw - .935 * var(--w), 50cqw - var(--fx, .5) * var(--w), -1 * var(--g) * var(--w)) clamp(100cqh - .652 * var(--h), 38cqh - var(--fy, .2) * var(--h), -.055 * var(--h)) !important; }
 .vpad:hover .vpart { filter: brightness(1.08); } .vpad:focus-visible { outline: 0; } .vpad:focus-visible .vpart { box-shadow: 0 0 0 3px var(--gold); }
 .vs .vpad { position: relative; } .vqui { position: absolute; left: 0; right: 0; top: 0; height: clamp(190px, 40vh, 420px); padding: 0 20px 14px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px; background: linear-gradient(to top, rgba(8,11,36,.92), rgba(8,11,36,.55) 26%, transparent 58%); pointer-events: none; }
 .vpad.cpu .vqui { text-align: right; align-items: flex-end; } .vqui .vtag { font-size: 15px; } .vqui .vlg { font-size: clamp(34px, 4.4vw, 62px); line-height: 1; max-width: 100%; padding-bottom: 2px; } .vch { font-size: 14px; color: #D3D8F2; } .vpad:hover .vch { color: var(--gold); }
@@ -79,7 +82,7 @@ body.dkopen .crail, body:has(#modal[data-page]:not([hidden])) .crail { display: 
 .vs .vpinfo { gap: 8px; } .vs .vdk { font-size: 13.5px; color: var(--moon-2); }
 .vs .vlvl { grid-column: 1; } .vs .vlvl button { border-radius: 0 !important; } .vs .vlvl { gap: 2px; } .vs .vlvl b { color: var(--moon); }
 .vchoix { display: none; } .vs.choix .vchoix { display: block; } .vs.choix .vlance { display: none; } .vchh { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .vchh b { font: 400 24px/1 var(--f-display); } .vchh button { min-height: 44px; border: 0; color: var(--moon-2); background: none; } .vchh button:hover { color: var(--moon); }
-.vs.choix .vpart, .vs.choix .vqui { height: clamp(120px, 20vh, 200px); } .vs.choix .vpad:not(.act) { opacity: .5; } .vs.choix .vch, .vs.choix .vpad .vpinfo, .vs.tour .vpad.cpu .vch { display: none !important; } .vs.choix .vpad .vpart { background-position: 50% 13% !important; } .vs.tour .vpad.cpu { cursor: default; }
+.vs.choix .vpart, .vs.choix .vqui { height: clamp(120px, 20vh, 200px); } .vs.choix .vpad:not(.act) { opacity: .5; } .vs.choix .vch, .vs.choix .vpad .vpinfo, .vs.tour .vpad.cpu .vch { display: none !important; } .vs.tour .vpad.cpu { cursor: default; }
 :is(.vs, .pick) .vtile { border: 0; border-radius: 3px !important; } :is(.vs, .pick) .vtile:not(.off):hover { box-shadow: 0 0 0 2px var(--moon); } .vs .vtile.p1 { box-shadow: 0 0 0 3px var(--akali); } .vs .vtile.cpu { box-shadow: 0 0 0 3px var(--leblanc); } .pick .vtile.sel { box-shadow: 0 0 0 3px var(--gold); }
 .vtile .vnm { font-size: 12px; padding: 2px 5px 3px; }
 .vlance { display: grid; gap: 12px; } .vs .seg .segl { display: none; } .vs .seg { gap: 2px; } .vs .seg button { border-radius: 0 !important; }
@@ -94,14 +97,14 @@ body.dkopen .crail, body:has(#modal[data-page]:not([hidden])) .crail { display: 
   .vs .vpad.cpu .vpinfo { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px 14px; } .vs .vpad.cpu .vpinfo > select, .vs .vpad.cpu .vdk { grid-column: 1 / -1; } .vs .vpad.cpu #sTete { width: 116px; height: 56px; margin: 0; align-self: end; } .vs .vlvl { grid-column: 2; }
 }
 @media (max-width: 999px) {
-  .vs .vpads { gap: 10px; } .vs .vpart, .vqui { height: clamp(120px, 25vh, 230px); } .vs .vpad .vpart { background-size: auto 130% !important; background-position: 50% 2% !important; } .vqui { padding: 0 10px 9px; } .vqui .vlg { font-size: 27px; } .vch { font-size: 12.5px; }
+  .vs .vpads { gap: 10px; } .vs .vpart, .vqui { height: clamp(120px, 25vh, 230px); } .vqui { padding: 0 10px 9px; } .vqui .vlg { font-size: 27px; } .vch { font-size: 12.5px; }
   .vs .vpad select { font-size: 13px; padding: 0 6px; } .vs .vpad.cpu #sTete { position: static; width: 100%; height: 44px; margin: 0; } .vs.choix { --tw: 49px; } .vs .vtile { height: 44px; } .vs .vtile .vnm { font-size: 10.5px; } .vs .seg button small { display: none; }
 }
 
 /* téléphone couché : tout tient sans défiler */
 @media (max-width: 999px) and (max-height: 520px) {
   .modal[data-page] { padding: 4px 12px; } .modal[data-page] .mbox { padding: 0 !important; gap: 4px; max-height: none !important; } .modal[data-page] .mbox > h3 { font-size: 22px; } .vs { gap: 6px; }
-  .vs .vpart, .vqui { height: 27vh; } .vs .vpad { gap: 5px; } .vs .vpad .vpart { background-size: 100% auto !important; background-position: 50% 12% !important; } .vqui { padding: 0 10px 5px; } .vqui .vlg { font-size: 24px; } .vch, .vs .vpad.cpu #sTete { display: none; }
+  .vs .vpart, .vqui { height: 27vh; } .vs .vpad { gap: 5px; } .vqui { padding: 0 10px 5px; } .vqui .vlg { font-size: 24px; } .vch, .vs .vpad.cpu #sTete { display: none; }
   .vs .vpinfo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; } .vs .vpad.p1 select { grid-column: 1 / -1; } .vs .vdk { grid-column: 1 / -1; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vlance { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: center; } .vlance > .big { margin: 0; } .vlance > .vopt { grid-column: 1 / -1; } .vs .big button.main { min-height: 44px; }
 }
