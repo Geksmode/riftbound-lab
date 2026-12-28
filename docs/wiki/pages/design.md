@@ -22,6 +22,7 @@ il y a trop d'encarts et c'est pas beau, ça fait IA slop ». Remplace le point 
 - **L'image ou la ligne entière se clique** (deck, partie, façon de s'entraîner) ; les actions rares sont sous « ⋯ » (`plus`, `client.js`).
 - Pas de filet entre les lignes, pas de cadre autour d'un champ, d'une étiquette ou d'un filtre : l'espace sépare.
 - **Affronter Sehuy** : face-à-face, les deux légendes en grand ; la grille s'ouvre en touchant un camp, se ferme au choix.
+  Affiche : l'illustration sans runes ni cadre, centrée sur le visage (`VISAGES` dans `src.html`, une ligne par dessin, réclamée par `verif_vs.mjs`).
 - **Main de départ** : une scène plein écran (qui commence, le matchup, les battlefields, quatre grandes cartes), le plateau éteint derrière.
 
 ## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter ; seule l'estampe est remplacée, voir ci-dessus)
