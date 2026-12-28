@@ -83,6 +83,10 @@ async function run(W, H, mobile) {
   const col = async i => { const r = await pg.locator("#rvPlot").boundingBox(), x = r.x + await ev(`RP.rvg.X(${i})`), y = r.y + 60; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
   await ev("$('rvPlot').scrollIntoView({ block: 'center' })"); await col(3); await pg.waitForTimeout(100); ok(`${T} toucher la courbe choisit le tour`, await ev("RP.fl.i === 3"));
   await tap('#rvScene [data-fl="1"]'); ok(`${T} ▶ passe au tour suivant`, await ev("RP.fl.i === 4"));
+  if (!mobile) {   // bouton survolé : texte sombre sur fond clair, ou l'inverse (il était devenu gris sur gris)
+    const lum = `(sel => { const c = getComputedStyle(document.querySelector(sel)), l = x => { const [r, g, b, a = 1] = x.match(/[\\d.]+/g).map(Number); return (.2126 * r + .7152 * g + .0722 * b) * a + 34 * (1 - a); }; return Math.abs(l(c.color) - l(c.backgroundColor)); })`;
+    for (const s of ["#flPlay", '#rvScene [data-fl="1"]', ".flv"]) { await pg.hover(s); await pg.waitForTimeout(250); const d = await ev(`${lum}(${JSON.stringify(s)})`); ok(`${T} ${s} survolé : lisible (écart de clarté ${Math.round(d)})`, d > 90); }
+  }
   if (!mobile) { await pg.keyboard.press("ArrowLeft"); await pg.waitForTimeout(60); ok(`${T} flèche gauche du clavier : tour précédent`, await ev("RP.fl.i === 3")); }
   await ev(`flVa(${h.tours - 3})`); await tap("#flPlay"); await waitFor(`RP.flt === null && RP.fl.i === ${h.tours - 1}`, 9000); ok(`${T} « Lecture » avance seule et s'arrête à la fin`, await ev("$('flPlay').textContent === 'Lecture'"));
   await ev("flVa(RP.ft.T.findIndex(x => rvJugTour(x) && rvPese(rvJugTour(x))))"); await tap("#flEt"); await waitFor("RP.flt === null && RP.fl.e === 3", 12000); await pg.waitForTimeout(650);
