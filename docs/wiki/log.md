@@ -677,3 +677,6 @@ CI de main rouge puis verte à la relance (`6e535c3`), sans lien avec le code po
 
 ## [2026-12-28] decision | La revue raconte des enchaînements, pas des instants
 Demande de l'utilisateur. Tour entier contre tour entier, suivi trois tours plus loin (`replay_turn`) ; phases, battlefields tenus, habitudes (`histoire.js`). Remplace la liste de coups isolés. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-28] ingest | Guide Mask Akali lu et mesuré
+Demandé par l'utilisateur. Mask -9,8 ± 1,8 contre Manille, -11,2 ± 1,8 contre la liste conseillée (3 600 parties, deux lots) : liste actuelle gardée. Voir [Mask Akali](pages/mask-akali-2026-12-28.md). (Claude)
