@@ -25,7 +25,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
-- [Garde-fous automatiques](pages/harness.md) : hooks (push, fin de session, démarrage), contrat de tâche, escalade, worktrees
+- [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
 - [Client](pages/client.md) : navigation commune, page Cartes, S'entraîner, Réglages, comment ajouter un écran, ce qui n'existe pas (amis en ligne)
 - [Effets et scènes de match](pages/effets.md) : animations du plateau, scènes de tournoi, BO3 et duel, sons, règle « pas slopesque »

@@ -11,11 +11,13 @@
 #             RB_NAV=0 pour sauter les robots navigateur, RB_MATCH=0 pour sauter le robot du match BO3 (~6 min),
 #             RB_DUEL=0 pour sauter le robot du duel entre amis (serveur PeerJS local : paquet npm peer@1.0.2),
 #             RB_EN=0 pour sauter le robot de la version anglaise (~10 min),
-#             RB_PORT (défaut 8771), RB_JOBS (processus en parallèle pour tests, fuzz et t_rand : défaut, un par cœur),
-#             RB_ROBOTS (robots navigateur lancés en même temps : défaut, un par cœur ; 1 = en série comme avant),
+#             RB_PORT (défaut 8771 ; +300 par place, voir RB_PORTES), RB_JOBS (processus en parallèle pour tests, fuzz et t_rand : défaut, un par cœur),
+#             RB_ROBOTS (robots navigateur lancés en même temps : défaut, un par cœur, partagés entre les portes en cours ;
+#             1 = en série comme avant),
 #             RB_PREBUILT=1 : la table est déjà dans riftbound/train/build/ (job amont de la CI), ne pas la recompiler,
 #             RB_BASE (mode cible : comparer à autre chose qu'origin/main ; pour essayer, ne débloque pas le push),
-#             RB_FILE=0 : ne pas attendre qu'une autre porte finisse sur ce PC (défaut : une seule à la fois, ≤ 1 h d'attente),
+#             RB_PORTES (portes en même temps sur ce PC, une par worktree : défaut, une pour 4 cœurs, au moins 1),
+#             RB_FILE=0 : ne pas attendre une place libre (défaut : attente ≤ 1 h),
 #             RB_PART=k/4 : seulement la k-ième des 4 parties des robots navigateur (CI : une machine par partie,
 #             répartition dans partie() ci-dessous ; un robot qui n'y figure pas tourne dans la partie 1).
 # Code de sortie 0 seulement si tout passe ; un résumé est imprimé à la fin.
@@ -53,31 +55,55 @@ esac
 # macOS n'a pas `timeout` : même effet (robot arrêté après le délai, code non nul)
 command -v timeout >/dev/null 2>&1 || timeout() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; }
 
-# Une seule porte à la fois sur ce PC, tous worktrees confondus (verrou dans le dossier git commun). À plusieurs, elles se
-# ralentissent, et sous Windows deux serveurs de pages acceptent le même port : les robots de l'une lisaient la table de l'autre.
-VERROU=""
-libere() { [ -n "$VERROU" ] && [ "$(cat "$VERROU/pid" 2>/dev/null)" = "$$" ] && rm -rf "$VERROU"; }
-file_attente() {
-  local v p dit=0 t0=$SECONDS vide=0
-  v="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)/porte.verrou" || return 0
-  until mkdir "$v" 2>/dev/null; do
+# Plusieurs portes à la fois sur ce PC (RB_PORTES places, verrous dans le dossier git commun), mais une seule par worktree :
+# elles partageraient build/ et rust/target. Chaque place a sa plage de ports : sous Windows deux serveurs acceptent le même
+# port, et les robots d'une porte lisaient la table de l'autre. Les cœurs sont partagés : voir nrob().
+PORTES="${RB_PORTES:-$((JOBS / 4))}"; [ "$PORTES" -ge 1 ] 2>/dev/null || PORTES=1
+GITC="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)"
+PLACE=1; VERROUS=()
+libere() { local v; for v in ${VERROUS[@]+"${VERROUS[@]}"}; do [ "$(cat "$v/pid" 2>/dev/null)" = "$$" ] && rm -rf "$v"; done; }
+prend() {   # prend <verrou> : un essai, sans attendre ; reprend le verrou d'une porte tuée
+  local v="$1" p
+  if ! mkdir "$v" 2>/dev/null; then
     p="$(cat "$v/pid" 2>/dev/null)"
-    # verrou sans PID : son propriétaire vient de le créer, ou il est mort juste après (10 s de grâce)
-    if [ -z "$p" ]; then vide=$((vide + 1)); else vide=0; fi
-    if { [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null; } || [ $vide -ge 5 ]; then   # porte tuée : reprendre son verrou
-      if mv "$v" "$v.$$" 2>/dev/null; then
-        if [ "$(cat "$v.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$v.$$"; else mv "$v.$$" "$v"; fi
-      fi
-      vide=0; continue
+    # verrou sans PID : son propriétaire vient de le créer, ou il est mort juste après (1 min de grâce)
+    if [ -n "$p" ]; then kill -0 "$p" 2>/dev/null && return 1
+    else [ -n "$(find "$v" -maxdepth 0 -mmin -1 2>/dev/null)" ] && return 1; fi
+    mv "$v" "$v.$$" 2>/dev/null || return 1
+    if [ "$(cat "$v.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$v.$$"; else mv "$v.$$" "$v"; return 1; fi
+    mkdir "$v" 2>/dev/null || return 1
+  fi
+  echo $$ > "$v/pid"; echo "$ROOT" > "$v/dossier"; VERROUS+=("$v")
+}
+file_attente() {
+  local ici k v pourquoi dit=0 t0=$SECONDS
+  [ -n "$GITC" ] && ici="$(cd "$ROOT" && git rev-parse --absolute-git-dir)/porte.dossier" || return 0
+  trap libere EXIT; trap 'exit 130' INT TERM
+  while :; do
+    if [ ${#VERROUS[@]} = 0 ] && ! prend "$ici"; then pourquoi="Une porte tourne déjà dans ce dossier"
+    else
+      for ((k = 1; k <= PORTES; k++)); do   # place 1 = l'ancien nom du verrou : les branches d'avant attendent encore dessus
+        v="$GITC/porte.verrou"; [ $k = 1 ] || v="$v-$k"
+        prend "$v" && { PLACE=$k; break 2; }
+      done
+      pourquoi="$PORTES porte(s) en cours sur ce PC ($(cat "$GITC"/porte.verrou*/dossier 2>/dev/null | tr '\n' ' '))"
     fi
-    [ $dit = 0 ] && { echo "Une autre porte tourne ($(cat "$v/dossier" 2>/dev/null)) : j'attends mon tour." >&2; dit=1; }
-    [ $((SECONDS - t0)) -ge 3600 ] && { echo "Toujours occupé après 1 h : porte NON lancée ($v)." >&2; exit 3; }
+    [ $dit = 0 ] && { echo "$pourquoi : j'attends mon tour." >&2; dit=1; }
+    [ $((SECONDS - t0)) -ge 3600 ] && { echo "Toujours occupé après 1 h : porte NON lancée. $pourquoi." >&2; exit 3; }
     sleep 2
   done
-  echo $$ > "$v/pid"; echo "$ROOT" > "$v/dossier"; VERROU="$v"
-  trap libere EXIT; trap 'exit 130' INT TERM
+  PORT=$((PORT + 300 * (PLACE - 1)))
   [ $dit = 1 ] && echo "À mon tour, après $((SECONDS - t0)) s d'attente." >&2
   return 0
+}
+nrob() {   # robots à la fois pour cette porte : les cœurs partagés entre les portes en cours (relu à chaque départ de robot)
+  local v p n=0
+  [ -n "${RB_ROBOTS:-}" ] && { echo "$RB_ROBOTS"; return; }
+  for v in "$GITC"/porte.verrou "$GITC"/porte.verrou-*; do
+    p="$(cat "$v/pid" 2>/dev/null)"; [ -n "$p" ] && kill -0 "$p" 2>/dev/null && n=$((n + 1))
+  done
+  [ $n -gt 1 ] || n=1
+  n=$((JOBS / n)); [ $n -ge 1 ] || n=1; echo $n
 }
 [ "${RB_FILE:-1}" = 0 ] || file_attente
 
@@ -127,19 +153,20 @@ RS="$ROOT/rust"; BIN="$RS/target/release"
 # moteur Python de référence (rust/tests/golden.rs : 300 parties aux journaux identiques, MD5 figés avant sa suppression).
 tests()  { cd "$RS" || return 1
            # WebAssembly : même RB_ENGINE que build.sh, sinon cargo le recompile une seconde fois à l'étape table (≈ 70 s)
-           cargo build --release -q && RB_ENGINE="$(bash "$TR/engine_id.sh")" cargo build --release -q --lib --target wasm32-unknown-unknown || return 1
-           RB_GOLDEN_IA=1 cargo test --release -q > "$LOG/cargo.txt" 2>&1; local rc=$?
+           # nice (calculs du moteur) : ils cèdent les cœurs aux robots des autres portes, dont certains mesurent la réactivité
+           nice cargo build --release -q && RB_ENGINE="$(bash "$TR/engine_id.sh")" nice cargo build --release -q --lib --target wasm32-unknown-unknown || return 1
+           RB_GOLDEN_IA=1 nice cargo test --release -q > "$LOG/cargo.txt" 2>&1; local rc=$?
            grep -E "FAILED|panicked" "$LOG/cargo.txt" | head -20
            local ok ko; ok=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$4} END {print s+0}')
            ko=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$6} END {print s+0}')
            echo "cargo test : $ok tests passés, $ko échec(s) (dont 312 parties identiques à la référence Python)"
            [ "$rc" = 0 ] && [ "$ko" = 0 ]; }
-empreinte() { cd "$E" && "$BIN/empreinte"; }   # décisions de l'IA à graines fixes = empreinte.json (--maj si le jeu change exprès)
+empreinte() { cd "$E" && nice "$BIN/empreinte"; }   # décisions de l'IA à graines fixes = empreinte.json (--maj si le jeu change exprès)
 MODULES="battlefields body calm chaos fury legends mind order radiance"   # rust/src/cardsets (ordre de register_all)
 fuzz()   {   # un processus par paquet, JOBS à la fois ; bilan dans l'ordre des paquets
   cd "$E" || return 1
   local out bad=0
-  printf '%s\n' cards $MODULES | xargs -P "$JOBS" -I{} sh -c \
+  printf '%s\n' cards $MODULES | nice xargs -P "$JOBS" -I{} sh -c \
     'if [ "$1" = cards ]; then "$4/fuzz_cards" "$2"; else "$4/fuzz_cards" "$2" --module "$1"; fi > "$3/fuzz_$1.txt" 2>&1' _ {} "$FUZZ" "$LOG" "$BIN"
   for m in cards $MODULES; do
     out=$(grep -E "^[0-9]+ games, [0-9]+ exceptions" "$LOG/fuzz_$m.txt" | tail -1)
@@ -151,7 +178,7 @@ fuzz()   {   # un processus par paquet, JOBS à la fois ; bilan dans l'ordre des
 }
 hasard() {
   cd "$E" || return 1
-  local out; out=$(RB_JOBS="$JOBS" "$BIN/t_rand" "$RAND" 2>&1); local rc=$?
+  local out; out=$(RB_JOBS="$JOBS" nice "$BIN/t_rand" "$RAND" 2>&1); local rc=$?
   out=$(grep -E "^[0-9]+ parties" <<<"$out" | head -1); echo "${out:-pas de bilan}"
   [ $rc = 0 ] && grep -q "erreurs 0" <<<"$out"
 }
@@ -164,9 +191,9 @@ table()  {
     return 0
   fi
   [ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || bash fetch_vendor.sh >/dev/null || return 1
-  bash build.sh | tail -1
+  nice bash build.sh | tail -1
 }
-# Robots navigateur : tous lancés par robots(), NROB à la fois (RB_ROBOTS, défaut : un par cœur), sur un seul serveur
+# Robots navigateur : tous lancés par robots(), nrob() à la fois (RB_ROBOTS, défaut : un par cœur), sur un seul serveur
 # de pages. Chaque robot ouvre son propre Chromium et ne partage rien avec les autres. Les plus longs partent d'abord.
 # Format : groupe:robot:délai(s). Le groupe est l'étape du résumé (navigateur, cache, match, anglais, duel).
 ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:900 match:verif_match:1500 duel:verif_duel:1800
@@ -178,7 +205,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900 cache:verif_hd:900 cache:verif_arts:600
   cache:verif_accueil:600 cache:verif_client:600 cache:verif_incline:600 cache:verif_unclic:900 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200 cache:verif_sideboard_ia:600
   cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900 cache:verif_revue:900"
-NROB="${RB_ROBOTS:-$JOBS}"; SEULS=""   # SEULS : robots retenus en mode cible
+SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
 saute() {   # saute <groupe> <robot> : pourquoi ce robot ne tourne pas ici (rien = il tourne)
@@ -201,7 +228,7 @@ un_robot() {   # un_robot <groupe> <robot> <délai> : sortie, code et durée dan
   esac > "$LOG/rob/$r.txt" 2>&1; rc=$?
   echo "$rc $((SECONDS - t0))" > "$LOG/rob/$r.rc"
 }
-robots() {   # lance tous les robots qui tournent ici, NROB à la fois ; le bilan par étape est fait par bilan()
+robots() {   # lance tous les robots qui tournent ici, nrob() à la fois ; le bilan par étape est fait par bilan()
   mkdir -p "$LOG/rob"
   local x g r t afaire=() psrv="" srv
   for x in $ROBOTS; do IFS=: read -r g r t <<<"$x"; [ -z "$(saute "$g" "$r")" ] && afaire+=("$x"); done
@@ -216,14 +243,17 @@ robots() {   # lance tous les robots qui tournent ici, NROB à la fois ; le bila
     "$(peerjs)" --port "$((PORT + 3))" --host "$PEERHOST" --path /myapp >/dev/null 2>&1 & psrv=$!
   fi
   sleep 2
-  for x in "${afaire[@]}"; do   # NROB robots à la fois : dès qu'un finit, le suivant part
-    while [ "$(jobs -rp | grep -cvxE "$srv|${psrv:-x}")" -ge "$NROB" ]; do wait -n 2>/dev/null || sleep 1; done
+  # sw.js porte l'empreinte de toute la table construite : c'est bien celle de ce dossier qui est servie
+  if ! curl -s --noproxy '*' --retry 5 --retry-connrefused "http://localhost:$PORT/sw.js" | cmp -s - "$TR/build/sw.js"; then
+    echo "ÉCHEC : le port $PORT ne sert pas la table de ce dossier"; kill $srv $psrv 2>/dev/null; return 1; fi
+  for x in "${afaire[@]}"; do   # nrob() robots à la fois : dès qu'un finit, le suivant part
+    while [ "$(jobs -rp | grep -cvxE "$srv|${psrv:-x}")" -ge "$(nrob)" ]; do wait -n 2>/dev/null || sleep 1; done
     IFS=: read -r g r t <<<"$x"; un_robot "$g" "$r" "$t" &
   done
   while [ "$(jobs -rp | grep -cvxE "$srv|${psrv:-x}")" -gt 0 ]; do wait -n 2>/dev/null || sleep 1; done
   kill $srv $psrv 2>/dev/null
   for x in "${afaire[@]}"; do IFS=: read -r g r t <<<"$x"; read -r rc t < "$LOG/rob/$r.rc"; printf '%4s s  %s%s\n' "$t" "$r" "$([ "$rc" = 0 ] || echo "  (code $rc)")"; done | sort -rn
-  echo "${#afaire[@]} robots, $NROB à la fois"
+  echo "${#afaire[@]} robots, $(nrob) à la fois à la fin"
 }
 bilan() {   # bilan <groupe> <libellé> : résultat d'une étape d'après les sorties de robots() (mêmes contrôles qu'en série)
   local groupe="$1" lib="$2" x g r t rc d n=0 s=0 ko=0 ok=0 pourquoi="" f="$LOG/$1.txt"
@@ -233,7 +263,7 @@ bilan() {   # bilan <groupe> <libellé> : résultat d'une étape d'après les so
     n=$((n + 1))
     if [ -f "$LOG/rob/$r.rc" ]; then read -r rc d < "$LOG/rob/$r.rc"; else rc=99; d=0; echo "$r : pas lancé" >> "$f"; fi
     s=$((s + d)); cat "$LOG/rob/$r.txt" >> "$f" 2>/dev/null
-    ok=$((ok + $(grep -c '^OK' "$LOG/rob/$r.txt" 2>/dev/null)))
+    ok=$((ok + $(cat "$LOG/rob/$r.txt" 2>/dev/null | grep -c '^OK')))
     if [ "$rc" != 0 ] || grep -q "ÉCHEC" "$LOG/rob/$r.txt" 2>/dev/null; then ko=1; echo "$r : ÉCHEC (code $rc)" >> "$f"; fi
   done
   if [ $n = 0 ]; then RES+=("OK     $groupe (0 s) : $lib ${pourquoi:-sauté}"); return; fi

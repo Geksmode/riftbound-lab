@@ -1,7 +1,7 @@
 ---
 titre: Porte d'intégration
 resume: le contrôle unique à passer avant d'intégrer une branche (agent ou travail) et avant main
-maj: 2026-12-22
+maj: 2026-12-28
 sources: scripts/verifier.sh, scripts/robots_cibles.mjs, rust/Cargo.toml, riftbound/train/engine_id.sh, rust/tests/golden.rs, riftbound/train/verif_mobile.mjs, .github/workflows/ci.yml, .github/workflows/apprentissage.yml
 ---
 `scripts/verifier.sh [moteur|table|tout]` (défaut `tout`) imprime un résumé OK / ÉCHEC et sort avec le code 1 au moindre échec.
@@ -13,7 +13,11 @@ GitHub joue **tout** ; main n'est poussé que si la CI est verte sur ce commit e
   `anglais` si un texte affiché change, et les 12 robots (`RB_CIBLES`) qui nomment le plus les identifiants du diff.
 - Limite : c'est un tri, pas une preuve. Sur 78 commits passés (102 robots modifiés avec la page), les 12 premiers en
   retrouvaient 89 %, 16 : 92 %, 26 : 96 % ; mesure optimiste, car faite avec le texte actuel des robots. Le reste se voit dans la CI.
-- Une seule porte à la fois par PC (verrou `porte.verrou` dans le dossier git commun ; `RB_FILE=0` pour passer outre).
+- **Plusieurs portes à la fois** (2026-12-28) : une par worktree, `RB_PORTES` places par PC (défaut : une pour 4 cœurs, 3 sur le
+  Mac à 15 cœurs ; `RB_FILE=0` pour passer outre). Les places sont des verrous `porte.verrou`, `porte.verrou-2`… dans le dossier git
+  commun ; chacune a ses ports (8771, 9071, 9371). Les robots se partagent les cœurs (`nrob()`), les calculs du moteur passent
+  après eux (`nice`), et la porte vérifie que son port sert bien la table de son dossier (`sw.js`) avant de lancer les robots.
+  Une branche partie d'avant ce changement n'a que la place 1 : y fusionner main pour profiter des autres.
   Avant, sous Windows, deux serveurs acceptaient le port 8771 et les robots de la 2e porte lisaient la table de la 1re, sans
   erreur (reproduit le 2026-12-22). Port occupé : le suivant libre est pris.
 
@@ -47,5 +51,5 @@ GitHub joue **tout** ; main n'est poussé que si la CI est verte sur ce commit e
 - Parties des robots rééquilibrées le 2026-12-18 (durées mesurées avec 4 robots à la fois, moyenne de deux passes ; l'ancienne partie 1 ne durait que ≈ 490 s contre ≈ 760 pour les autres, la nouvelle répartition donne ≈ 695 s partout, voir le commentaire de `PARTIE`). Mesure faite sur une machine partagée très chargée : durées gonflées, proportions seules utilisables.
 - Mesures du 2026-12-18 : `scripts/verifier.sh table` en une fois, à chaud, 6 min 45, 43 robots, 897 + 7 + 88 + 16 contrôles verts ; `tout` à froid avant les changements 31 min (tests 1083 s à cause de la charge de la machine, pas de la porte) et un `verif_reactif` (limite 500 ms, 565 ms) puis un `verif_multi` ont échoué sous cette charge : verts à la reprise. À froid et sur machine calme, compter ≈ 9 min comme le 2026-11-24.
 - Testé : erreur injectée (fichier de mémoire orphelin) : code 1. Limite : dans le robot, les coups sont injectés (`T.act`), pas cliqués sur les cartes.
-- État noté à la fin (`scripts/porte_etat.mjs`, `.claude/state/porte.json`) : les hooks de push et de fin de session s'en servent ([harness.md](harness.md)).
+- État noté à la fin (`scripts/porte_etat.mjs`, `.claude/state/porte.json`) : les hooks de push et de démarrage s'en servent ([harness.md](harness.md)).
 - Règle d'équipe : les agents ne modifient rien ; la session principale lance la porte ([equipe.md](equipe.md)).
