@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 // Robot « tournoi » (2026-12-21) : recherche tolérante, import (aperçu, rien remplacé si rien reconnu, aller-retour),
 // Mes decks (dupliquer, tri, comparer, cartes bannies), plans de side (contrôle, liste changée, BO3), plans de jeu (menu
 // et mulligan), fiche imprimable. Ordinateur 1400×900 (souris) puis téléphone 393×851 (toucher simulé). Sur ordinateur le
@@ -19,7 +20,7 @@ async function run(phone) {
   const ev = s => pg.evaluate(s);
   // téléphone : la liste du deck est repliée en bandeau, on la déplie avant d'y toucher
   const sheet = async s => { if (/^#dk(Name|Save|Del|Side|Vers|Print|Play|Hand|Un)/.test(s)) await ev("(()=>{const x=document.getElementById('dkSheet'); if (x && x.getBoundingClientRect().width && !x.closest('.open')) x.click()})()"); };
-  const tap = async s => { await sheet(s); await pg.locator(s).first().scrollIntoViewIfNeeded(); return phone ? pg.tap(s) : pg.click(s); };
+  const tap = async s => { await sheet(s); await ouvrePlus(pg, s, phone); await pg.locator(s).first().scrollIntoViewIfNeeded(); return phone ? pg.tap(s) : pg.click(s); };
   const waitFor = async (s, ms = 45000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error("attente : " + s); };
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1 && (document.getElementById('modal').hidden || $('mbox').scrollWidth <= $('mbox').clientWidth + 1)");
   const shot = n => pg.screenshot({ path: `${OUT}/${n}-${tag}.png` });

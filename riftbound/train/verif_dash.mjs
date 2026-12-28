@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 // Robot du tableau de bord du menu (ordinateur et téléphone) : un nouveau joueur n'a aucun deck d'entraînement par défaut ;
-// « Choisir mon deck » → légende → liste ; le tableau de bord montre ce deck et son bilan ; « Jouer avec ce deck » ouvre la
+// « Choisir mon deck » → légende → liste ; le tableau de bord montre ce deck et son bilan ; « Jouer » ouvre la
 // sélection contre l'IA avec ce deck. Pas de défilement horizontal, aucune erreur JS.
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_dash.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
@@ -28,8 +28,8 @@ for (const [W, H, mob] of [[360, 740, true], [1280, 800, false]]) {
   ok(W + " : deck choisi " + k, await ev(`store.get('rbt-train') === ${JSON.stringify(k)}`));
   ok(W + " : bilan affiché", await ev("document.getElementById('dBil').textContent.length > 0"));
   await pg.screenshot({ path: `${OUT}/dash-deck-${W}.png`, fullPage: true });
-  await tap("[data-m=trainplay]"); await waitFor("!!document.getElementById('bStart')");
-  ok(W + " : « Jouer avec ce deck » ouvre la sélection avec ce deck", await ev(`document.getElementById('sMine').value === ${JSON.stringify(k)}`));
+  await tap(".accin [data-m=new]"); await waitFor("!!document.getElementById('bStart')");
+  ok(W + " : « Jouer » ouvre la sélection avec ce deck", await ev(`document.getElementById('sMine').value === ${JSON.stringify(k)}`));
   ok(W + " : aucune erreur JS", errs.length === 0); if (errs.length) console.log(errs);
   await ctx.close();
 }

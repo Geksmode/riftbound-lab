@@ -111,7 +111,7 @@ for (const [w, h] of [[393, 760], [360, 740]]) {
   const n0 = await rows();
   ok(`éditeur 360 : ${n0} rangées de cartes entières à l'ouverture`, n0 >= 2);
   let s = await small(); ok(`éditeur 360 : boutons et champs d'au moins 40 px (${s.join(", ") || "tous"})`, !s.length);
-  ok("éditeur 360 : « Fermer » touchable, sans défilement horizontal", await T.ev(reach("#dkClose")) && await T.ev("document.documentElement.scrollWidth <= innerWidth + 1"));
+  ok("éditeur 360 : « ← » touchable, sans défilement horizontal", await T.ev(reach("#dkMenu")) && await T.ev("document.documentElement.scrollWidth <= innerWidth + 1"));
   await T.pg.screenshot({ path: OUT + "/tel-editeur-360.png" });
   await T.press("#dkFT"); await T.pg.selectOption("#dkType", "Spell"); await T.press("[data-dom=Calm]");
   ok("éditeur 360 : filtres dépliés, compteur de filtres actifs (2)", await T.ev("$('dkFT').textContent.replace(/\\s+/g,' ').trim() === 'Filtres 2' && $('dkType').getBoundingClientRect().height >= 40"));

@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 // Robot des trois outils d'entraînement (demande de l'utilisateur, 2026-11-24) :
 // 1. menu « Bilan » : parties finies contre l'IA regroupées par légende adverse, niveau de l'IA et premier joueur,
 //    comptes justes, intervalle de Wilson à 95 % recalculé ici, « on ne sait pas » tant que l'intervalle contient 50 % ;
@@ -28,7 +29,7 @@ async function run(W, H, mobile) {
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 240000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(120); } throw new Error("attente : " + s); };
   const tapLoc = async loc => { await loc.evaluate(e => e.scrollIntoView({ block: "center", inline: "nearest" })); await pg.waitForTimeout(100); const r = await loc.boundingBox(); if (mobile) await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await pg.waitForTimeout(220); };
-  const tap = sel => tapLoc(pg.locator(sel).first());
+  const tap = async sel => { await ouvrePlus(pg, sel); return tapLoc(pg.locator(sel).first()); };
   const noHScroll = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const menuReady = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
 

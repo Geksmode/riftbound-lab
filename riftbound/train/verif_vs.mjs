@@ -45,7 +45,8 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   const art = await ev("getComputedStyle(document.querySelector('.vtile:not(.off) .vart')).backgroundImage");
   ok(`${w} px : les tuiles montrent l'image de la légende`, /atlas|img/.test(art));
   await pg.screenshot({ path: `${OUT}/vs_${w}.png` });
-  await tap('.vtile[data-leg="?"]');
+  ok(`${w} px : la grille des légendes s'est refermée au choix`, await ev("!document.querySelector('.vtile').offsetParent && !!$('bStart').offsetParent"));
+  await tap(".vpad.cpu .vtag"); await tap('.vtile[data-leg="?"]');
   ok(`${w} px : « ? » met l'IA au hasard`, await ev("document.querySelector('.vpad.cpu .vlg').textContent") === "Au hasard");
   if (mob) { await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="1"]'); await tap('[data-lvs="-1"]'); await tap('[data-lvs="1"]'); } else await tap('[data-lvl="8"]');
   ok(`${w} px : le bouton « Commencer » est à l'écran sans défiler`, await ev("(()=>{const r=$('bStart').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));

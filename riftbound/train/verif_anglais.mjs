@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 // Robot de la version anglaise (i18n.js, rust/src/lang.rs) : la table ouverte avec ?lang=en ne montre aucun texte
 // français. Il parcourt le menu (tableau de bord, choix du deck, aide, mes decks, mes parties, ami), l'éditeur de deck
 // (import, export), les sons, la nouvelle partie (BO1 et BO3), une partie BO3 jouée jusqu'au bout (mulligan, questions,
@@ -35,7 +36,7 @@ async function run1(W, H, mobile, found) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile });
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
-  const tap = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
+  const tap = async sel => { await ouvrePlus(pg, sel, mobile); await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
   let names = null;
   const MEMES = new Set(["Observatory", "Puzzles", "Navigation"]);   // même mot dans les deux langues (menu)

@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 // Robot des ajouts du 2026-11-25 (d'après le simulateur Rift Atlas et TCG Arena), sur la vraie page :
 // 1. plateau : total de Might par battlefield (recalculé à part), réglage pour le cacher, journal condensé (lignes
 //    identiques regroupées, points surlignés), taille des cartes en jeu (70 à 130 %) ;
@@ -30,7 +31,7 @@ async function open(ctxOpts, url = "train.html") {
   await pg.goto(`http://localhost:${PORT}/${url}`);
   await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
 }
-const tap = async sel => { const l = pg.locator(sel).first(); if (mob) { await l.scrollIntoViewIfNeeded(); const bb = await l.boundingBox(); await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); } else await l.click(); await pg.waitForTimeout(200); };
+const tap = async sel => { await ouvrePlus(pg, sel, mob); const l = pg.locator(sel).first(); if (mob) { await l.scrollIntoViewIfNeeded(); const bb = await l.boundingBox(); await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); } else await l.click(); await pg.waitForTimeout(200); };
 // Une partie par les vrais appels de la page : joue ou déplace quand c'est possible (pour avoir des unités aux
 // battlefields et des points), sinon passe. S'arrête quand stop() est vrai, à la fin de la partie ou après n décisions.
 async function game(seed, n, stop = "false") {

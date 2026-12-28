@@ -1173,7 +1173,6 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .dkbar { gap: 6px; padding: 6px 56px 6px 8px; }
   .dkbar h2, .dkbar > .small { display: none; }
   .dkbar select { max-width: 130px; }
-  .dkbar #dkClose { top: 6px; right: 6px; }
   .dkcat { padding: 8px 10px 16px; gap: 6px; }
   .dkft { display: inline-flex; align-items: center; gap: 6px; flex: none; }
   .dkft b { min-width: 18px; border-radius: 9px; background: var(--brass); color: #1a1408; font-size: 11px; line-height: 18px; text-align: center; }
@@ -1648,6 +1647,7 @@ const legendDecks = lg => [...Object.values(MYDECKS).filter(d => d.legend === lg
   ...(CAT ? CAT.presets.filter(p => p.deck.legend === lg && presetOK(p)).map(p => p.key) : [])];
 const legendDefault = lg => { const l = CAT && CAT.legends.find(x => x.n === lg); return (l && l.key) || legendDecks(lg).find(k => !k.startsWith("my:")) || legendDecks(lg)[0] || null; };
 
+let VUES = [];
 async function setupForm(msg) {
   await loadCatalog();
   const last = k => store.get("rbt-" + k) || "";
@@ -1659,43 +1659,43 @@ async function setupForm(msg) {
   const tiles = legs.map(l => { const on = legendDecks(l.n).length > 0;
     return `<button class="vtile${on ? "" : " off"}" data-leg="${esc(l.n)}"${on ? "" : ` aria-disabled="true"`} title="${esc(l.n)}${on ? "" : " : pas encore de deck jouable"}" aria-label="${esc(l.n)}${on ? "" : " (pas encore de deck)"}"><span class="vart" style="${tileArt(l.n)}"></span><span class="vnm">${esc(tname(l.n))}</span>${on ? "" : `<span class="vlock">bientôt</span>`}</button>`; }).join("")
     + `<button class="vtile rnd" data-leg="?" title="Au hasard" aria-label="Légende au hasard pour Sehuy"><span class="vart">?</span><span class="vnm">Hasard</span></button>`;
-  const pad = (who, lbl) => `<div class="vpad ${who}" data-side="${who}" role="button" tabindex="0" aria-label="Choisir pour ${who === "p1" ? "toi" : "Sehuy"}">
-      <div class="vpart"></div><div class="vpinfo"><div class="vtag">${lbl}</div><div class="vlg"></div>
+  const pad = (who, lbl) => `<div class="vpad ${who}" data-side="${who}" role="button" tabindex="0" aria-expanded="false" aria-label="Choisir pour ${who === "p1" ? "toi" : "Sehuy"}">
+      <div class="vpart"></div><div class="vqui"><div class="vtag">${lbl}</div><div class="vlg"></div><div class="vch">Changer de légende</div></div><div class="vpinfo">
       <select id="${who === "p1" ? "sMine" : "sOpp"}" aria-label="${who === "p1" ? "Ton deck (variantes de la légende)" : "Deck de Sehuy (variantes de la légende)"}">${legendOptions(deckLegend(who === "p1" ? mk : ok), who === "p1" ? mk : ok)}</select>
       ${who === "cpu" ? `<img class="sehuy" id="sTete" src="${tete(6, "scene")}" width="600" height="240" alt=""><div class="vlvl" role="radiogroup" aria-label="Niveau de Sehuy"><button data-lvs="-1" aria-label="Niveau plus faible">−</button><span>Niv. <b id="sLvlNo"></b> <b id="sLvlName"></b></span>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button role="radio" data-lvl="${n}" aria-label="Niveau ${n}">${n}</button>`).join("")}<button data-lvs="1" aria-label="Niveau plus fort">+</button></div>` : ""}<div class="small vdk"></div></div></div>`;
   openModal(`<h3>Affronter Sehuy</h3>${msg ? `<div class="small flash">${esc(msg)}</div>` : ""}<div class="setup vs">
-    <div class="small vhelp">Touche ton panneau ou celui de Sehuy, puis une légende. Chaque légende arrive avec son deck par défaut (meilleure liste de tournoi jouable, sideboard compris).</div>
-    <div class="roster" role="group" aria-label="Légendes">${tiles}</div>
-    <div class="vpads">${pad("p1", "Toi")}<div class="vsx">VS</div>${pad("cpu", "Sehuy")}</div>
+    <div class="vpads">${pad("p1", "Toi")}${pad("cpu", "Sehuy")}</div>
+    <div class="vchoix"><div class="vchh"><b id="vChT"></b><button id="vChX">Fermer</button></div><div class="roster" role="group" aria-label="Légendes">${tiles}</div></div>
+    <div class="vlance">
     <input type="hidden" id="sLvl" value="${+last("niv") > 8 ? "8" : LVL_NAMES[+last("niv")] ? last("niv") : ({ 3: "7", 6: "8" })[last("lvl")] || "6"}">
     <div class="seg s3" role="radiogroup" aria-label="Mode de match"><span class="segl">Mode</span>
       <button role="radio" id="sBo1" data-mode="bo1" aria-checked="${lm === "bo1"}">BO1<small>une manche</small></button>
-      <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes, sideboard</small></button>
-      <button role="radio" id="sTour" data-mode="tour" aria-checked="${lm === "tour"}">Tournoi<small>plusieurs BO3 à la suite</small></button></div>
+      <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes</small></button>
+      <button role="radio" id="sTour" data-mode="tour" aria-checked="${lm === "tour"}">Tournoi<small>BO3 à la suite</small></button></div>
     <div class="tourn" id="sTourN" hidden><span>Nombre de rondes</span><button data-trn="-1" aria-label="Une ronde de moins">−</button><b id="sTourNb"></b><button data-trn="1" aria-label="Une ronde de plus">+</button></div>
-    <div class="small rule" id="sModeHelp"></div>
     <div class="big"><button class="main" id="bStart">Commencer</button></div>
-    <details class="vopt"><summary>Plus d'options</summary>
+    <details class="vopt"><summary>Règles et options</summary>
+    <div class="small rule" id="sModeHelp"></div>
     <label for="sBf" class="bo1only">Ton battlefield<select id="sBf"></select></label>
     <label for="sFirst" class="bo1only">Qui commence<select id="sFirst"><option value="">Pile ou face</option><option value="0"${last("first") === "0" ? " selected" : ""}>Moi</option><option value="1"${last("first") === "1" ? " selected" : ""}>Sehuy</option></select></label>
     <label for="sSeed" class="notour">Donne (vide = au hasard, même numéro = même partie)<input id="sSeed" inputmode="numeric" placeholder="au hasard"></label>
-    <div class="small"><button class="linkb" id="bOpenDecks">Créer ou modifier mes decks</button></div></details>
-    <div class="small" id="sPlan"></div></div>`, true);
-  $("modal").dataset.page = "new"; railRender();   // écran du client (client.css) : fond peint et navigation visible
+    <div class="small"><button class="linkb" id="bOpenDecks">Créer ou modifier mes decks</button></div>
+    <div class="small" id="sPlan"></div></details></div></div>`, true);
+  $("modal").dataset.page = "new"; railRender(); entree($("mbox"), "new");   // écran du client (client.css) : fond peint et navigation visible
   $("mbox").classList.add("wide");
   let MODE = lm, SIDE = "cpu", RND = last("rnd") === "1";
   const setDeck = (id, k) => { $(id).innerHTML = legendOptions(deckLegend(k), k); $(id).value = k; };
   const setMode = m => {
     MODE = m; $("bStart").dataset.mode = m;
     const tr = m === "tour", run = tr && tourOn();
-    setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run;
+    $("mbox").querySelector(".vs").classList.toggle("tour", tr); setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run;
     for (const x of document.querySelectorAll(".notour")) x.hidden = tr;
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === m);
     for (const x of document.querySelectorAll(".bo1only")) x.hidden = m !== "bo1";
     $("sModeHelp").innerHTML = tr ? "À chaque ronde, Sehuy tire une légende selon sa part dans la méta d'après ban ; la même peut revenir. Pas de « Conseil », et « Reprendre » n'annule que ton dernier coup, tant que Sehuy n'a pas joué. Le guide s'ouvre avant la manche 1 et entre les manches. Ta liste est figée au départ, et tu peux t'arrêter puis reprendre plus tard."
       : m === "bo3"
       ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). Sehuy sideboarde aussi, contre la liste habituelle de ta légende."
-      : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et Sehuy (règle 485.5), sauf si tu imposes le tien (plus d'options).";
+      : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et Sehuy (règle 485.5), sauf si tu imposes le tien (plus bas).";
     $("bStart").textContent = run ? "Voir le tournoi en cours" : tr ? "Commencer le tournoi" : m === "bo3" ? "Commencer le match" : "Commencer";
     fill();
   };
@@ -1708,9 +1708,20 @@ async function setupForm(msg) {
   // téléphone : « − » et « + » à la place des dix boutons (ils ne tiennent pas sur une rangée)
   for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(8, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
   const setSide = s => { if (MODE === "tour") s = "p1"; SIDE = s; for (const x of document.querySelectorAll(".vpad")) x.classList.toggle("act", x.dataset.side === s); };
+  // la grille des légendes s'ouvre pour un camp (elle prend la place du mode et de « Commencer »), se ferme au choix
+  const V_ = $("mbox").querySelector(".vs");
+  const choix = s => {
+    const on = !!s && !(MODE === "tour" && s === "cpu");
+    if (on) setSide(s);
+    V_.classList.toggle("choix", on); $("vChT").textContent = on ? (s === "p1" ? "Ta légende" : "La légende de Sehuy") : "";
+    for (const x of document.querySelectorAll(".vpad")) x.setAttribute("aria-expanded", on && x.dataset.side === s);
+    if (on) { const t = V_.querySelector(".vtile." + s); if (t) t.scrollIntoView({ block: "nearest" }); }
+  };
+  $("vChX").onclick = () => choix(null);
+  const ouvre = s => choix(V_.classList.contains("choix") && SIDE === s ? null : s);
   for (const x of document.querySelectorAll(".vpad")) {
-    x.onclick = e => { if (!e.target.closest("select, button")) setSide(x.dataset.side); };
-    x.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === x) { e.preventDefault(); setSide(x.dataset.side); } };
+    x.onclick = e => { if (!e.target.closest("select, button")) ouvre(x.dataset.side); };
+    x.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === x) { e.preventDefault(); ouvre(x.dataset.side); } };
   }
   const fill = () => {
     const mine = $("sMine").value, opp = $("sOpp").value, lb = last("bf");
@@ -1720,7 +1731,7 @@ async function setupForm(msg) {
     for (const [who, lg, rnd] of [["p1", l1, false], ["cpu", l2, RND || MODE === "tour"]]) {
       const P = document.querySelector(".vpad." + who);
       P.classList.toggle("rnd", rnd);
-      P.querySelector(".vpart").setAttribute("style", rnd ? "" : tileArt(lg));
+      P.querySelector(".vpart").setAttribute("style", rnd ? "" : artHD(lg));
       P.querySelector(".vpart").textContent = rnd ? "?" : "";
       P.querySelector(".vlg").textContent = rnd ? "Au hasard" : tname(lg || "");
       P.querySelector("select").disabled = rnd; P.querySelector("select").hidden = who === "cpu" && MODE === "tour";
@@ -1737,10 +1748,10 @@ async function setupForm(msg) {
   for (const t of document.querySelectorAll(".vtile")) t.onclick = () => {
     if (t.classList.contains("off")) return;
     const lg = t.dataset.leg;
-    if (lg === "?") { if (MODE === "tour") return; RND = true; setSide("cpu"); fill(); return; }
+    if (lg === "?") { if (MODE === "tour") return; RND = true; setSide("cpu"); fill(); choix(null); return; }
     if (SIDE === "cpu") { RND = false; setDeck("sOpp", legendDefault(lg)); }
     else { const mineK = legendDecks(lg).filter(k => k.startsWith("my:")); setDeck("sMine", mineK.includes(last("mine")) ? last("mine") : (mineK[0] || legendDefault(lg))); }
-    fill();
+    fill(); choix(null);
   };
   $("sMine").onchange = fill; $("sOpp").onchange = () => { RND = false; fill(); };
   if (!$("sMine").value || ($("sMine").selectedOptions[0] && $("sMine").selectedOptions[0].disabled)) setDeck("sMine", "akali-g2");
@@ -1753,6 +1764,7 @@ async function setupForm(msg) {
     start();
   };
   setLvl($("sLvl").value); setTN(TN); setMode(lm);
+  VUES = legs.map(l => imgDe(l.n)).filter(Boolean).map(u => { const i = new Image(); i.src = u; return i; });   // grille fermée : ses images sont demandées d'avance
   if (!$("board").querySelector(".half")) $("board").innerHTML = `<div class="loading">Choisis ta légende, celle de Sehuy, puis Commencer.</div>`;
 }
 
@@ -2332,7 +2344,7 @@ function logPut(el, lines) {
 }
 function addLog(lines) {
   if (LOG.length < seenLog) seenLog = LOG.length;
-  for (const [ind, t] of lines) LOG.push([ind, t]);
+  for (const l of lines) LOG.push(l.length > 2 ? [l[0], l[1], l[2]] : [l[0], l[1]]);   // [2] : camp de l'unité morte (parties.js)
   const el = $("log");
   if (logDom !== LOG || logN > LOG.length || el.childElementCount !== logG) { el.innerHTML = ""; logG = 0; logLast = null; logPut(el, LOG); logDom = LOG; }
   else if (LOG.length > logN) logPut(el, LOG.slice(logN));
@@ -2361,7 +2373,7 @@ function lavisDomaines(v) {
 }
 function show(v) {
   if (bacOn() && typeof v.me === "number") MEP = v.me;   // bac à sable : plateau vu par la place qui décide
-  if (v !== V) { sfxView(V, v); addLog(v.log || []); if (v.ai) { toast(foe() + " " + v.ai, "opp"); lastAIlab = v.ai; } if (v.aii) lastAI = v.aii; recapAdd(v); }
+  if (v !== V) { sfxView(V, v); addLog(mortsCote(V, v, v.log || [])); if (v.ai) { toast(foe() + " " + v.ai, "opp"); lastAIlab = v.ai; } if (v.aii) lastAI = v.aii; recapAdd(v); }
   if (!v.dec && !v.ask) { mode = null; sel = null; }
   if (v.ask && !(mode && (mode.type === "ask" || mode.multi) && V && V.ask === v.ask)) {
     mode = v.ask.tg ? multiMode(v.ask) : { type: "ask", a: v.ask, pick: null, mull: new Set() }; sel = null;
@@ -2552,10 +2564,10 @@ function recStart(meta, bf, first, lvl, mine, opp) {
   lastAIlab = null;
   REC = { id: Date.now().toString(36) + "-" + meta.seed, ver: PAGE_VER, seed: meta.seed, bf: bf || null, first: first === "" ? null : +first,
     mine: mine || null, opp: opp || null, names: meta.names,
-    level: +lvl, lvs: 10, bfs: meta.bf, whoFirst: meta.first, started: new Date().toISOString(), moves: [], result: null,
+    level: +lvl, lvs: 10, bfs: meta.bf, whoFirst: meta.first, started: new Date().toISOString(), moves: [], result: null, du: 0,
     commit: BUILD.commit, engine: BUILD.engine };
   if (window.RB_PC) REC.tm = [];
-  chip("");
+  recDuree(true); chip("");
 }
 // Version PC (riftbound/pc/serveur.py, window.RB_PC) : « tm », un nombre par coup de « moves », millisecondes écoulées depuis
 // que la table t'a rendu la main (animations et coups de l'IA non comptés ; une pause loin du PC est comptée ; null : coup
@@ -2564,7 +2576,7 @@ let handT = 0;
 function recMove(m) {
   if (!REC) return;
   if (window.RB_PC && REC.tm) { while (REC.tm.length < REC.moves.length) REC.tm.push(null); REC.tm.push(Math.max(0, Date.now() - handT)); }
-  REC.moves.push(m);
+  REC.moves.push(m); recDuree();
   recLive(); recSave(false);
 }
 // Coups de l'IA (2026-10-28, champ « ai » : train.ai_script) : rejeu fidèle même après un changement de l'IA, et position
@@ -2756,7 +2768,7 @@ async function linkOpen() {
 addEventListener("hashchange", () => { if (READY) linkOpen(); });
 function recFinish(v) {
   if (!REC || REC.result) return;
-  REC.result = { winner: v.winner, pts: v.st.pts, turn: v.st.t }; recLive();
+  REC.result = { winner: v.winner, pts: v.st.pts, turn: v.st.t }; recDuree(); REC.st = recStats(); recLive();
   recSave(true);
 }
 addEventListener("pagehide", () => { if (REC && recT) recSave(true, false); });
@@ -2841,7 +2853,7 @@ async function resumeGame(g, msg) {
   } catch (err) { r = { why: errTxt(err) }; }
   if (!cards) { working = false; resumeFail(g, r); return; }
   const { log, updated, turn, pts, ...rec } = g;
-  REC = { ...rec, moves: g.moves.slice(), result: null };
+  REC = { ...rec, moves: g.moves.slice(), result: null }; recDuree(true);
   if (g.engine !== BUILD.engine) { REC.engine = BUILD.engine; REC.commit = BUILD.commit; }   // rejouée sans écart jusqu'ici par ce moteur
   TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PN = META.names; CARDS = cards;
   LOG = r.log; LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
@@ -3311,7 +3323,8 @@ function showZoom(el) {
 }
 const HOVER = matchMedia("(hover: hover)").matches;
 // survol : passer d'un enfant à l'autre de la même carte (coût, marqueurs) ne redessine pas l'agrandi
-document.addEventListener("mouseover", e => { if ((drag && drag.on) || !HOVER) return; const el = e.target.closest("[data-card]"); if (el && el.dataset.card && !el.closest(".mull:not(.mm)")) { if (Z.hidden || el !== zoomOf) showZoom(el); } else if (!e.target.closest("#zoom")) Z.hidden = true; });
+let clicXY = "";   // carte du mulligan touchée, bulle redessinée sous une souris immobile : pas d'agrandi tant qu'elle n'a pas bougé
+document.addEventListener("mouseover", e => { if ((drag && drag.on) || !HOVER || clicXY === e.clientX + "," + e.clientY) return; clicXY = ""; const el = e.target.closest("[data-card]"); if (el && el.dataset.card && !el.closest(".mull:not(.mm)")) { if (Z.hidden || el !== zoomOf) showZoom(el); } else if (!e.target.closest("#zoom")) Z.hidden = true; });
 // ------------------------------------------------------------ interactions : sélection, cibles, déplacements, flèches
 // Une carte touchée ouvre un petit menu (jouer, Empower, Cibler…, Déplacer…). Les cibles se choisissent une à une puis
 // « Valider la cible ». Un déplacement se prépare (unités + destination, par glisser ou toucher) puis se lance par bouton :
@@ -3535,7 +3548,8 @@ function askHTML() {
   if (a.kind === "mulligan") {
     const n = mode.mull.size;
     // « Lire » sous chaque carte : toucher la carte la met de côté, il faut donc un autre geste pour lire son texte
-    return `<span class="ft">Mulligan : touche jusqu'à 2 cartes à remettre.</span><div class="mull mm">${a.options.map((c, i) => `<div class="mc"><button data-m="${i}" aria-pressed="${mode.mull.has(i)}" title="${esc(c)}">${card(c, { raw: true, p: 0, cost: true })}</button><button class="rd" data-rd="${i}" title="Lire la carte">Lire</button></div>`).join("")}</div>
+    const moi = META && META.first === MEP;
+    return `<h2 class="mtitre">Ta main de départ</h2>${META ? `<div class="mq"><b>${moi ? "Tu commences." : esc(foe()) + " commence."}</b> <span>${esc(PN[MEP])} contre ${esc(PN[OPP()])}</span> <span>${esc(META.bf[0])} / ${esc(META.bf[1])}</span></div>` : ""}<span class="ft">Mulligan : touche jusqu'à 2 cartes à remettre.</span><div class="mull mm">${a.options.map((c, i) => `<div class="mc"><button data-m="${i}" aria-pressed="${mode.mull.has(i)}" title="${esc(c)}">${card(c, { raw: true, p: 0, cost: true })}</button><button class="rd" data-rd="${i}" title="Lire la carte">Lire</button></div>`).join("")}</div>
       <div class="prow"><button class="go" id="bKeep">${n ? `Remettre ${n} carte${n > 1 ? "s" : ""}` : "Garder ma main"}</button>${planBtn()}</div>`;
   }
   if (a.show && a.show.length && a.pick && !playPicks(a).length) {
@@ -3662,7 +3676,7 @@ async function concede() {
   if (!canConcede()) return;
   CONCEDED = { v: V, n: LOG.length };
   mode = null; sel = null; recapReset(); setHandOpen(false); setBaseOpen(null);
-  REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true };
+  REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true }; recDuree(); REC.st = recStats();
   addLog([[0, "Tu concèdes la partie."]]);
   recLive(); recSave(true);
   show({ ...V, winner: 1, conceded: true, dec: null, ask: null, ai: null, aii: null, seen: [], log: [], recapped: true, undo: 1, busy: false, wait: null });
@@ -3761,6 +3775,7 @@ $("fbar").addEventListener("click", e => {
   if (m && mode && mode.type === "ask") {
     const i = +m.dataset.m;
     if (mode.mull.has(i)) mode.mull.delete(i); else if (mode.mull.size < 2) mode.mull.add(i);
+    clicXY = e.clientX + "," + e.clientY;
     return decorate();
   }
   const b = e.target.closest("button"); if (!b) return;
@@ -3910,6 +3925,8 @@ function decorate() {
   if (sel !== null && !mode && active) { $("pop").innerHTML = popHTML(); kbTag(); placePop(); } else $("pop").hidden = true;
   pvAsk();
   const fb = fbarHTML(); $("fbar").innerHTML = fb; $("fbar").hidden = !fb; kbTag();
+  document.body.classList.toggle("mainde", !!(fb && mode && mode.type === "ask" && mode.a.kind === "mulligan"));
+  { const b = document.querySelector(".topbar").getBoundingClientRect(); $("fbar").style.setProperty("--tb", (b.width > innerWidth / 2 && b.bottom < innerHeight / 3 ? Math.round(b.bottom) : 0) + "px"); }   // la barre du haut (Menu, Journal) reste à portée
   placeFloat();
   drawArrows();
 }
@@ -4647,10 +4664,10 @@ async function openDecks() {
   dkResume();
   if (!DK) { const k = store.get("rbt-dk"); DK = k && MYDECKS[k] ? JSON.parse(JSON.stringify(MYDECKS[k])) : blankDeck(); dkMark(); }
   if (!DK.sideboard) DK.sideboard = {};   // decks enregistrés avant le sideboard
-  $("deckView").hidden = false; document.body.classList.add("dkopen"); railRender();
+  $("deckView").hidden = false; document.body.classList.add("dkopen"); railRender(); entree($("deckView"), "deck");
   dkRender();
 }
-function closeDecks(toMenu) { DKPOP = null; $("deckView").hidden = true; document.body.classList.remove("dkopen"); if (DK && DK.id) store.set("rbt-dk", DK.id); if (toMenu === true) showMenu(); }
+function closeDecks(toMenu) { DKPOP = null; $("deckView").hidden = true; document.body.classList.remove("dkopen"); if (DK && DK.id) store.set("rbt-dk", DK.id); if (toMenu === true) showMenu("mydecks"); }
 
 function ident() { const L = CAT.by[DK.legend]; return L ? L.d : []; }
 function ltags() { const L = CAT.by[DK.legend]; return L ? L.tg : []; }
@@ -4911,12 +4928,9 @@ function dkRender() {
   const res = dkFiltered(), shown = res.slice(0, DKF.lim);
   const nm = Object.values(MYDECKS).sort((a, b) => a.name.localeCompare(b.name));
   const ok = !DKERR.some(e => !e.startsWith("⚠"));
-  const modeled = CAT.cards.filter(c => c.m).length;
-  V_.innerHTML = `<div class="dkbar"><button id="dkMenu">← Menu</button><h2>Éditeur de deck</h2>
+  V_.innerHTML = `<div class="dkbar"><button id="dkMenu" aria-label="Retour à Mes decks">←<span> Decks</span></button><h2>Éditeur de deck</h2>
       <select id="dkLoad" aria-label="Ouvrir un deck"><option value="">Ouvrir…</option><optgroup label="Mes decks">${nm.map(d => `<option value="my:${esc(d.id)}">${esc(d.name)}</option>`).join("")}</optgroup><optgroup label="Copier un deck de référence">${CAT.presets.map(p => `<option value="${esc(p.key)}">${esc(p.name)}${p.ban && p.ban.length ? " ⚠ " + I18N.t("carte bannie") : ""}</option>`).join("")}</optgroup></select>
-      <button id="dkNew">Nouveau</button><button id="dkImp">Importer</button><button id="dkExp">Exporter</button><button id="dkShare">Partager</button>
-      <span class="small">${modeled} cartes jouables sur ${CAT.cards.length}</span>
-      <button class="mclose" id="dkClose" aria-label="Fermer">✕</button></div>
+      <button id="dkNew">Nouveau</button>${plus(`<button id="dkImp">Importer</button><button id="dkExp">Exporter</button><button id="dkShare">Partager</button>`)}</div>
     <div class="dkbody">
       <section class="dkcat">
         <div class="dkf${DKFOPEN ? " open" : ""}">
@@ -4941,7 +4955,7 @@ function dkRender() {
         <div class="dkst ${ok ? "ok" : "ko"}">${ok ? "Deck jouable ✓" : "Pas encore jouable"}</div>
         <ul class="dkerr"${DKERR.length ? "" : " hidden"}>${DKERR.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         ${dkNoteHTML()}${dkNeekoHTML()}
-        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button><button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
+        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button>${plus(`<button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}`)}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
         <div class="dkvw" role="group" aria-label="Affichage du deck"><button id="dkVList" aria-pressed="${DKV === "list"}">Liste</button><button id="dkVImg" aria-pressed="${DKV === "img"}">Images</button><button id="dkVStat" aria-pressed="${DKV === "stats"}">Stats</button>${DKV === "img" ? `<button id="dkCatT" aria-pressed="${!DKCAT}">${DKCAT ? "Masquer le catalogue" : "Afficher le catalogue"}</button>` : ""}${DKV === "list" ? `<select id="dkGrp" aria-label="Grouper le deck">${[["type", "Groupes : type"], ["e", "Groupes : énergie"], ["dom", "Groupes : domaine"]].map(([v, l]) => `<option value="${v}"${DKG === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
         <div class="dklist">${DKV === "img" ? dkVisual() : DKV === "stats" ? dkStats() : dkList()}</div>
       </aside>
@@ -4974,7 +4988,7 @@ function dkRender() {
   $("dkToMain").onclick = () => { DKF.to = "main"; dkRender(); };
   $("dkToSide").onclick = () => { DKF.to = "side"; dkRender(); };
   if ($("dkMore")) $("dkMore").onclick = () => { DKF.lim += 120; dkRender(); };
-  $("dkClose").onclick = () => closeDecks(true); $("dkMenu").onclick = () => closeDecks(true);
+  $("dkMenu").onclick = () => closeDecks(true);
   $("dkNew").onclick = () => { if (!dkLose()) return; DK = blankDeck(); dkMark(); dkRender(); };
   $("dkSave").onclick = saveDeck;
   if ($("dkDel")) $("dkDel").onclick = deleteDeck;
@@ -5214,9 +5228,13 @@ function splApply() {
 function mydecksHTML(back) {
   const by = store.get("rbt-decksort") === "name" ? "name" : "date";
   const ds = Object.values(MYDECKS).sort((a, b) => (by === "date" ? String(b.updated || "").localeCompare(String(a.updated || "")) : 0) || a.name.localeCompare(b.name));
-  return `<div class="menuin msub">${back}<h2>Mes decks</h2>` + (ds.length ? `<div class="mdbar"><label>Trier <select id="mdSort"><option value="date"${by === "date" ? " selected" : ""}>par date de modification</option><option value="name"${by === "name" ? " selected" : ""}>par nom</option></select></label></div>` + ds.map(d => { const ok = deckOK(d); return `<div class="mcard row" data-deck="${esc(d.id)}"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")} · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes${cnt(d.sideboard) ? " · sideboard " + cnt(d.sideboard) : ""} · ${ok ? "jouable ✓" : "pas encore jouable"}${d.updated ? " · " + esc(fmtDate(d.updated)) : ""}</div>${banTag(deckBans(d))}</div><div class="acts"><button data-edit="${esc(d.id)}">Modifier</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button><button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button></div></div>`; }).join("")
-    : `<div class="mcard">Aucun deck pour l'instant. Les decks de référence (Akali G2, LeBlanc IQ#5…) sont proposés dans « Jouer ».</div>`)
-    + `<div class="mcard row"><div class="grow small">Les decks sont gardés sur cet appareil.</div><div class="acts"><button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button><button class="mitem" data-m="deck"${dkDraft() ? ` title="Brouillon non enregistré.">Reprendre le brouillon` : ">Créer un deck"}</button></div></div></div>`;
+  const carte = d => { const ok = deckOK(d), lg = d.legend && CAT && CAT.by[d.legend];
+    return `<article class="dtuile" data-deck="${esc(d.id)}"><button class="dimg" data-edit="${esc(d.id)}" aria-label="Modifier ${esc(d.name)}"><span style="${lg ? artHD(d.legend) : ""}"></span></button>
+      <div class="dnom"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")}</div>${ok ? "" : `<div class="small dko">pas encore jouable · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes</div>`}${banTag(deckBans(d))}</div>
+      ${plus(`<button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button>`)}</div></article>`; };
+  return `<div class="menuin msub large">${back}<div class="ptete"><h2>Mes decks</h2><div class="ptr">${ds.length > 1 ? `<select id="mdSort" aria-label="Trier">${[["date", "Récents d'abord"], ["name", "Par nom"]].map(([v, l]) => `<option value="${v}"${by === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+      <button class="mitem go" data-m="deck"${dkDraft() ? ` title="Brouillon non enregistré.">Reprendre le brouillon` : ">Créer un deck"}</button>${plus(`<button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button>`)}</div></div>
+    ${ds.length ? `<div class="dgal">${ds.map(carte).join("")}</div>` : `<p class="vide">Aucun deck pour l'instant. Crée le tien, ou choisis une liste de tournoi.</p><div><button class="plat" data-m="pick">Voir les listes de tournoi</button></div>`}</div>`;
 }
 async function deckDup(id) {
   const src = MYDECKS[id]; if (!src) return;
@@ -6935,7 +6953,7 @@ function showMenu(view) {
   $("deckView").hidden = true;
   $("menu").hidden = false; document.body.classList.add("dkopen"); menuRender(view || "main"); nudge(V);
 }
-function hideMenu() { histGuard(); $("menu").hidden = true; if ($("deckView").hidden) document.body.classList.remove("dkopen"); nudge(V); }
+function hideMenu() { VUPREC = ""; histGuard(); $("menu").hidden = true; if ($("deckView").hidden) document.body.classList.remove("dkopen"); nudge(V); }
 // ---------- tableau de bord : deck d'entraînement (clé « rbt-train ») et dernière partie
 // Aucun deck par défaut : un nouveau joueur choisit sa légende et sa liste (« Choisir mon deck »). La clé suit la forme
 // des decks de la table : « my:<id> » pour un deck de l'éditeur, sinon la clé d'une liste de tournoi.
@@ -6963,16 +6981,15 @@ function gameWith(g, k) {
 }
 function dashDeckHTML(dis) {
   const k = trainKey();
-  if (!k) return `<section class="dcard deckc none"><div class="dart vpart" aria-hidden="true">?</div><div class="dinfo"><div class="dtag">Ton deck d'entraînement</div><h2>Aucun deck choisi</h2>
-    <div class="small">Choisis une légende et une liste. Elle te sera proposée à chaque partie, avec ton bilan.</div>
+  if (!k) return `<section class="dcard deckc none"><div class="dinfo"><h2>Aucun deck choisi</h2>
     <div class="acts"><button class="main" data-m="pick"${dis}>Choisir mon deck</button><button data-m="deck"${dis}>Créer mon deck</button></div></div></section>`;
   const lg = CAT ? deckLegend(k) : "", ok = trainOK(k);
-  return `<section class="dcard deckc"><div class="dart vpart" style="${lg ? tileArt(lg) : ""}" aria-hidden="true"></div><div class="dinfo"><div class="dtag">Ton deck d'entraînement</div>
-    <h2>${esc(lg ? lg.split(",")[0] : "…")}</h2><div class="small">${esc(CAT ? trainName(k) : "Chargement…")}${lg ? " · " + esc(lg) : ""}</div>
+  return `<section class="dcard deckc"><div class="dart vpart" style="${lg ? artHD(lg) : ""}" aria-hidden="true"></div><div class="dinfo">
+    <h2>${esc(CAT ? trainName(k) : "Chargement…")}</h2><div class="small">${esc(lg || "")}</div>
     <div class="dbil" id="dBil"></div>
     ${CAT && !ok ? `<div class="small" style="color:#f0a35b">Ce deck n'est pas jouable en l'état (cartes non modélisées ou deck incomplet).</div>` : ""}
     ${banTag(deckKeyBans(k))}
-    <div class="acts"><button class="main" data-m="trainplay"${ok ? dis : " disabled"}>Jouer avec ce deck</button><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
+    <div class="acts"><button data-m="pick"${dis}>Changer</button>${k.startsWith("my:") ? `<button data-edit="${esc(k.slice(3))}"${dis}>Modifier</button>` : ""}</div></div></section>`;
 }
 function dashLastHTML(inGame, dis, gs) {
   if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small astuce">Partie en pause sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>Reprendre</button>${canConcede() ? `<button data-m="concede"${dis}>Concéder</button>` : ""}</div>`;
@@ -6986,7 +7003,7 @@ function dashLastHTML(inGame, dis, gs) {
       <div class="acts"><button class="main" data-rm="${esc(m.id)}"${dis}>Continuer</button></div>`; }
   if (g) { const r = g.result, n = g.names || ["Toi", "IA"];
     return `<div class="dtag">Dernière partie</div><h3>${r.conceded ? "Concédée" : r.winner === 0 ? "Victoire" : r.winner === 1 ? "Défaite" : "Nulle"} ${esc((r.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])} · tour ${esc(r.turn || "?")} · ${esc(fmtDate(g.updated || g.started))}</div>
-      <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis}>Revoir coup par coup</button>` : `<button data-m="games"${dis}>Toutes mes parties</button>`}</div>`; }
+      <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis} title="Revoir coup par coup">Revoir</button>` : `<button data-m="games"${dis}>Toutes mes parties</button>`}</div>`; }
   return `<div class="dtag">Dernière partie</div><h3>Pas encore de partie</h3><div class="small astuce">${gs ? "Le tutoriel apprend les bases en une dizaine de minutes." : "Chargement de tes parties…"}</div><div class="acts"><button data-m="learn"${dis}>Apprendre à jouer</button></div>`;
 }
 async function dashGames() {
@@ -6997,7 +7014,7 @@ async function dashGames() {
   const k = trainKey(), bil = $("dBil");
   if (!k || !bil || !gs) return;
   const mine = withSummaries(gs).filter(g => g.result && !g.imp && !g.ex && gameWith(g, k)), w = mine.filter(g => g.result.winner === 0).length, l = mine.filter(g => g.result.winner === 1).length;
-  bil.textContent = mine.length ? `Bilan avec ce deck : ${w} victoire${w > 1 ? "s" : ""}, ${l} défaite${l > 1 ? "s" : ""} (${mine.length} partie${mine.length > 1 ? "s" : ""} finie${mine.length > 1 ? "s" : ""})` : "Pas encore de partie finie avec ce deck.";
+  bil.textContent = mine.length ? `${w} victoire${w > 1 ? "s" : ""}, ${l} défaite${l > 1 ? "s" : ""}` : "Pas encore de partie finie avec ce deck.";
 }
 // Choix du deck d'entraînement : la grille des légendes, puis les listes de la légende touchée (tes decks, puis les
 // listes de tournoi, la conseillée en tête). Une liste qui n'est pas jouable est affichée grisée.
@@ -7010,16 +7027,15 @@ function pickHTML(back) {
   let list = `<div class="mcard small">Touche une légende pour voir ses decks.</div>`;
   if (PICKLG) {
     const cur = trainKey(), dk = legendDefault(PICKLG);
-    const row = (k, t, d, ok) => `<div class="mcard row"><div class="grow"><div class="t">${esc(t)}</div><div class="small">${d}</div></div><div class="acts"><button class="go" data-pick="${esc(k)}"${ok ? "" : " disabled"}>${cur === k ? "Choisi ✓" : "Choisir"}</button></div></div>`;
+    const row = (k, t, d, ok) => `<button class="pligne${cur === k ? " on" : ""}" data-pick="${esc(k)}"${ok ? "" : " disabled"}><span class="t">${esc(t)}</span><span class="small">${d}</span>${cur === k ? `<span class="pon">Choisi ✓</span>` : ""}</button>`;
     const mine = Object.values(MYDECKS).filter(d => d.legend === PICKLG).sort((a, b) => a.name.localeCompare(b.name))
       .map(d => row("my:" + d.id, d.name, "mon deck · " + (deckOK(d) ? "jouable" : "pas encore jouable") + banTag(deckBans(d)), deckOK(d)));
     const pre = CAT.presets.filter(p => p.deck.legend === PICKLG).sort((a, b) => (b.key === dk) - (a.key === dk))
       .map(p => { const ok = presetOK(p); return row(p.key, presetLabel(p, false), (p.key === dk ? "★ liste conseillée · " : "") + "liste de tournoi" + ((p.deck.sideboard || []).length ? ", sideboard " + p.deck.sideboard.length : "") + (ok ? "" : " · pas encore jouable") + banTag(p.ban), ok); });
-    list = `<h3 style="margin:4px 0 0;font-family:var(--f-display);font-weight:400">${esc(PICKLG)}</h3>` + [...mine, ...pre].join("");
+    list = `<h3>${esc(PICKLG)}</h3>` + [...mine, ...pre].join("");
   }
-  return `<div class="menuin msub pick">${back}<h2>Choisir mon deck</h2><div class="small" style="color:var(--ink-2)">Il te sera proposé à chaque partie. Tu peux en changer à tout moment.</div>
-    <div class="roster" role="group" aria-label="Légendes">${tiles}</div>${list}
-    <div class="mcard row"><div class="grow small">Tu préfères ta propre liste ? Construis-la dans l'éditeur, elle apparaîtra ici sous sa légende.</div><div class="acts"><button data-m="deck">Créer un deck</button></div></div></div>`;
+  return `<div class="menuin msub pick">${back}<div class="ptete"><h2>Choisir mon deck</h2><button class="plat" data-m="deck">Créer un deck</button></div>
+    <div class="pcols"><div class="roster" role="group" aria-label="Légendes">${tiles}</div><div class="plistes">${list}</div></div></div>`;
 }
 function menuRender(view) {
   MENUV = view || "main";
@@ -7034,8 +7050,8 @@ function menuRender(view) {
     const b = (id, t, cls = "") => `<button class="mitem ${cls}" data-m="${id}"${dis}>${t}</button>`;
     h = `<div class="accin"><div class="accfond" aria-hidden="true" style="--sehuy:url(${tete(store.get("rbt-niv"), "menu")})"></div><h1>Riftbound <br>Observatory</h1>
       <div class="mstat${ENGERR ? " err" : ""}" id="mstat">${ENGERR ? "Le moteur n'a pas pu se charger : " + esc(ENGERR) + ". Recharge la page." : READY ? "" : "Chargement du moteur de jeu…"}</div>
-      <div class="accjouer">${b("new", "Jouer", "go").replace("</button>", `<img class="sehuy sgo" src="${tete(store.get("rbt-niv"), "tete")}" alt=""></button>`)}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
-      <div class="dash">${dashDeckHTML(dis)}<section class="dcard lastc" id="dLast">${dashLastHTML(inGame, dis)}</section></div>
+      ${dashDeckHTML(dis)}<div class="accjouer">${b("new", "Jouer", "go").replace("<button", CAT && trainOK(trainKey()) ? `<button data-train="1"` : "<button").replace("</button>", `<img class="sehuy sgo" src="${tete(store.get("rbt-niv"), "tete")}" alt=""></button>`)}${DU && DU.st ? b("duel", "Retour au duel", "ami hot").replace("<button", `<button title="Room ${esc(DU.code)} contre ${esc(DU.names[OPP()] || "ton ami")}."`) : b("friend", "Contre un ami", "ami")}</div>
+      <div class="dash"><section class="dcard lastc" id="dLast">${dashLastHTML(inGame, dis)}</section></div>
       <div class="foot"><button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button></div></div>`;
   } else if (MENUV === "pick") {
     h = pickHTML(back);
@@ -7074,7 +7090,7 @@ function menuRender(view) {
     h = `<div class="menuin msub">${back}<h2>Exercices</h2><div id="pzBox"><div class="mcard">Chargement…</div></div></div>`;
   }
   M.innerHTML = h; M.classList.toggle("accueil", MENUV === "main"); M.classList.toggle("cartes", MENUV === "cards"); railRender();
-  M.scrollTop = 0;
+  M.scrollTop = 0; entree(M.querySelector(".accin > .deckc") ? null : M.firstElementChild, MENUV);
   if ((MENUV === "main" || MENUV === "pick") && READY && !CAT) loadCatalog().then(() => { if (CAT && (MENUV === "main" || MENUV === "pick") && !$("menu").hidden) menuRender(MENUV); });
   if (MENUV === "main" && READY) dashGames();
   if (MENUV === "cards") cardsWire();
@@ -7108,7 +7124,7 @@ function gfHTML(gs, n) {
   if (GF.opp && !opps.includes(GF.opp)) opps.push(GF.opp);
   return `<div class="mcard gfil" id="gfBar"><select data-gf="opp" aria-label="Adversaire">${o("", "Tous les adversaires", GF.opp)}${opps.map(x => o(x, x, GF.opp, 1)).join("")}</select>
     <select data-gf="res" aria-label="Résultat">${[["", "Tous les résultats"], ["win", "Victoires"], ["loss", "Défaites"], ["draw", "Nulles"], ["run", "En cours"]].map(([v, t]) => o(v, t, GF.res)).join("")}</select>
-    <label><input type="checkbox" data-gf="mk"${GF.mk ? " checked" : ""}>Avec marques ou notes</label>${GF.opp || GF.res || GF.mk ? `<span class="small" id="gfN">${n} sur ${gs.length}</span>` : ""}</div>`;
+    <label><input type="checkbox" data-gf="mk"${GF.mk ? " checked" : ""}>Avec marques ou notes</label>${GF.opp || GF.res || GF.mk ? `<span class="small" id="gfN">${n} sur ${gs.length}</span>` : ""}<span class="gtot">${["win", "loss"].map(k => [k, gs.filter(gfKeep).filter(g => gfRes(g) === k).length]).map(([k, x]) => k === "win" ? `<b class="me">${x} V</b>` : `<b class="op">${x} D</b>`).join(" ")}</span></div>`;
 }
 function gameMarksHTML(g) {
   const f = gameFlags(g), n = gameNotes(g.id).length; if (!f && !n) return "";
@@ -7140,19 +7156,17 @@ async function loadGames() {
   const limit = local && (oldN || gs.length >= 50) ? `<div class="mcard small" id="gamesLimit"><span>Seules les ${LOCAL_MAX} parties les plus récentes gardent leur détail (Revoir). Télécharge celles que tu veux conserver.</span>${oldN ? ` <span>Parties plus anciennes, résultat seul (il compte dans le Bilan) : ${oldN}.</span>` : ""}</div>` : "";
   const btw = matchBetween(gs);   // BO3 arrêtés entre deux manches
   const shown = gs.filter(gfKeep);
-  const html = gs.length && !shown.length ? `<div class="mcard row" id="gfNone"><div class="grow">Aucune partie ne correspond à ces filtres.</div><button data-gfx="1">Effacer les filtres</button></div>` : gs.length ? shown.slice(0, 60).map(g => { const r = g.result, n = g.names || ["Toi", "IA"];
-    const me = g.duel ? g.duel.me : 0, pts = r && r.pts ? [r.pts[me], r.pts[1 - me]] : [];
-    const res = r ? (r.conceded ? "Concédée" : r.winner === me ? "Victoire" : r.winner === 1 - me ? "Défaite" : "Nulle") + " " + pts.join("-") : "en cours";
+  const html = gs.length && !shown.length ? `<div class="mcard row" id="gfNone"><div class="grow">Aucune partie ne correspond à ces filtres.</div><button data-gfx="1">Effacer les filtres</button></div>` : gs.length ? shown.slice(0, 60).map(g => { const r = g.result;
     const canRp = !g.duel && g.kind !== "duel" && Array.isArray(g.moves);
-    return `<div class="mcard row"><div class="grow"><div class="t">${esc(n[0])} contre ${esc(n[1])} · ${esc(res)}</div><div class="small">${esc(fmtDate(g.updated || g.started))} · donne ${esc(g.seed)}${g.match && g.match.mode === "bo3" ? " · BO3 manche " + esc(g.match.game) : ""} · tour ${esc(r ? r.turn : g.turn || "?")} · ${g.duel ? "duel, room " + esc(g.duel.room) : "IA " + lvlName(lvlOf(g))}${g.imp ? `<span class="imp"> · importée</span>` : ""}${g.ex ? `<span class="imp ex"> · exercice, hors Bilan</span>` : ""}</div>${gameMarksHTML(g)}</div><div class="acts">${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">Manche suivante</button>` : ""}${canRp ? `<button class="go" data-rp="${esc(g.id)}">Revoir</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button></div></div>`; }).join("")
+    return partieHTML(g, `${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">Manche suivante</button>` : ""}${canRp ? `<button class="grv" data-rp="${esc(g.id)}" title="Revoir coup par coup">Revoir</button>` : ""}${plus(`${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button>`)}`); }).join("")
     : `<div class="mcard row" id="gamesNone"><div class="grow"><div class="t">Aucune partie enregistrée pour l'instant</div><div class="small">Tes parties s'enregistrent ici. Tu peux les revoir coup par coup, y écrire des notes et en tirer des exercices.</div></div><button class="go" data-m="new">Nouvelle partie</button></div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
     <div class="small">${window.RB_PC ? "Rangées sur ce PC, dans le dossier « Riftbound PC », « parties » : rien à télécharger." : "Télécharge-les pour les garder, les rouvrir ailleurs ou les faire analyser."}</div></div>
-    <button class="go" id="bDlGames">Tout télécharger</button></div>` : "") +
+    <button id="bDlGames">Tout télécharger</button></div>` : "") +
     `<div class="mcard row" id="gamesDrop"><div class="grow"><div class="t">Rouvrir une partie téléchargée</div>
     <div class="small">Choisis un fichier de partie (.json) ou dépose-le ici. Elle s'ajoute à la liste, marquée « importée », et ne compte pas dans ton bilan.</div></div>
     <button id="bImpGames">Ouvrir un fichier</button><input type="file" id="fImpGames" accept=".json,application/json" hidden></div>`;
-  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${head + limit + (gs.length ? gfHTML(gs, shown.length) : "") + html}</div>`;
+  $("gamesBox").outerHTML = `<div id="gamesBox" class="gbox">${(gs.length ? gfHTML(gs, shown.length) + `<div class="glist2">${html}</div>` : html) + `<div class="gpied">${limit + head}</div>`}</div>`;
   if (GF.back) { const el = [...$("menu").querySelectorAll("[data-rp]")].find(x => x.dataset.rp === GF.back); GF.back = null; if (el) el.closest(".mcard").scrollIntoView({ block: "center" }); }
   const dl = $("bDlGames"); if (dl) dl.addEventListener("click", () => downloadGames((window.__GAMES || []).filter(g => !g.ex)));
   $("bImpGames").addEventListener("click", () => $("fImpGames").click());
@@ -7415,7 +7429,7 @@ $("menu").addEventListener("click", async e => {
   if (t.dataset.dl) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.dl);
     if (g) downloadGames([g], `partie-riftbound-${String(g.updated || g.started || "").slice(0, 16).replace(/[:T]/g, "-")}-donne-${g.seed}`.replace(/[^\w.-]+/g, "_")); return; }
   if (t.dataset.pleg) { if (t.classList.contains("off")) return; PICKLG = t.dataset.pleg; menuRender("pick"); const l = $("menu").querySelector(".pick h3"); if (l) l.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
-  if (t.dataset.pick) { store.set("rbt-train", t.dataset.pick); menuRender("main"); return; }
+  if (t.dataset.pick) { store.set("rbt-train", t.dataset.pick); store.set("rbt-mine", t.dataset.pick); menuRender("main"); return; }
   if (t.dataset.rp) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.rp); if (g) startReplay(g); return; }
   if (t.dataset.rs) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.rs); if (g) resumeGame(g); return; }
   if (t.dataset.rm) { matchResume(t.dataset.rm); return; }
@@ -7425,7 +7439,7 @@ $("menu").addEventListener("click", async e => {
       DK = JSON.parse(JSON.stringify(MYDECKS[t.dataset.edit])); if (!DK.sideboard) DK.sideboard = {}; dkMark(); }
     hideMenu(); await openDecks(); return; }
   if (t.dataset.play) { store.set("rbt-mine", "my:" + t.dataset.play); hideMenu(); setupForm(); return; }
-  menuGo(t.dataset.m);
+  menuGo(t.dataset.train ? "trainplay" : t.dataset.m);   // accueil : « Jouer » part avec le deck affiché au-dessus
 });
 // Une destination du menu ou de la navigation (client.js)
 async function menuGo(m) {

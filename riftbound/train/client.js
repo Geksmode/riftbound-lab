@@ -32,18 +32,43 @@ async function railGo(m) {
   if (["new", "duel"].includes(m)) return menuGo(m);
   showMenu(m);
 }
+// « ⋯ » : les actions rares d'une ligne ou d'un écran. Se ferme au choix, au clic ailleurs et avec Échap ; s'ouvre vers le haut
+// ou vers la droite quand la place manque.
+const plus = (h, lab = "Autres actions") => `<details class="plus"><summary aria-label="${lab}" title="${lab}">⋯</summary><div class="pmenu">${h}</div></details>`;
+const plusClose = sauf => { let n = 0; for (const d of document.querySelectorAll("details.plus[open]")) if (d !== sauf) { d.open = false; n++; } return n; };
+document.addEventListener("click", e => { const d = e.target.closest("details.plus"); plusClose(e.target.closest(".pmenu button") ? null : d); });
+window.addEventListener("keydown", e => { if (e.key === "Escape" && plusClose()) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.classList || !d.classList.contains("plus") || !d.open) return;
+  d.classList.remove("haut", "droite"); const r = d.querySelector(".pmenu").getBoundingClientRect(), bas = innerHeight - (parseFloat(getComputedStyle(document.body).getPropertyValue("--barre")) || 0);
+  if (r.bottom > bas - 8 && d.getBoundingClientRect().top > r.height + 8) d.classList.add("haut");
+  if (r.left < 8) d.classList.add("droite");
+}, true);
 const pageHead = (t, back = "", right = "") => `${back}<div class="ptete"><h2>${t}</h2>${right}</div>`;
 
-// ---------- S'entraîner : une ligne par façon d'apprendre
+// ---------- S'entraîner : une ligne par façon d'apprendre, cliquable en entier ; sur ordinateur, son illustration à droite
+const TRAIN = [["learn", "Tutoriel", "Une partie guidée en 6 défis, pour qui débute.", "The Grand Plaza"],
+  ["puz", "Exercices", "Les décisions difficiles de tes propres parties, à rejouer.", "Navori Fighting Pit"],
+  ["puzzles", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.", "Monastery of Hirana"],
+  ["bac", "Bac à sable", "Pose la position que tu veux et joue-la, seul ou contre Sehuy.", "Windswept Hillock"],
+  ["plans", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.", "Forgotten Library"],
+  ["help", "Aide", "Les règles de la table, les raccourcis et les boutons.", "The Academy"]];
 function trainHTML(dis) {
-  const row = (id, t, d, b) => `<div class="mcard row"><div class="grow"><div class="t">${t}</div><div class="small">${d}</div></div><div class="acts"><button class="mitem" data-m="${id}"${dis}>${b}</button></div></div>`;
-  return `<div class="menuin msub trainp">${pageHead("S'entraîner")}
-    ${row("learn", "Tutoriel", "Une partie guidée en 6 défis, pour qui débute.", "Commencer")}
-    ${row("puz", "Exercices", "Les décisions difficiles de tes propres parties, à rejouer.", "Ouvrir")}
-    ${row("puzzles", "Puzzles Akali – Yi", "Six positions à résoudre contre Master Yi, jouées sur le vrai moteur.", "Ouvrir")}
-    ${row("bac", "Bac à sable", "Pose la position que tu veux et joue-la, seul ou contre Sehuy.", "Ouvrir")}
-    ${row("plans", "Plans de jeu", "Fiches par matchup et par légende, avec leur date et leur source.", "Lire")}
-    ${row("help", "Aide", "Les règles de la table, les raccourcis et les boutons.", "Lire")}</div>`;
+  return `<div class="menuin msub trainp">${pageHead("S'entraîner")}<div class="tlist">${TRAIN.map(([id, t, d, bf], i) =>
+    `<button class="tligne mitem${i ? "" : " vu"}" data-m="${id}" data-bf="${bf}"${dis}><span class="t">${t}</span><span class="small">${d}</span></button>`).join("")}</div>
+    <div class="tvue" id="tVue" aria-hidden="true" style="background-image:url('${decor(TRAIN[0][3], 1)}')"></div></div>`;
+}
+for (const ev of ["pointerover", "focusin"]) $("menu").addEventListener(ev, e => {
+  const b = e.target.closest(".tligne"), v = $("tVue"); if (!b || !v || b.classList.contains("vu")) return;
+  for (const x of b.parentElement.children) x.classList.toggle("vu", x === b);
+  v.style.backgroundImage = `url('${decor(b.dataset.bf, 1)}')`; if (!sobre()) v.animate([{ opacity: .35 }, { opacity: 1 }], 220);
+});
+// Entrée d'un écran : le contenu arrive en 180 ms, seulement quand l'écran change (pas à chaque redessin)
+const sobre = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let VUPREC = null;
+function entree(el, vue) {
+  if (vue === VUPREC) return; const premier = VUPREC === null; VUPREC = vue;
+  if (el && !premier && !sobre()) el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 
 // ---------- Réglages : les mêmes que le menu « ♪ » de la table (setParts, src.html), plus la langue et les données
@@ -51,10 +76,10 @@ function reglagesHTML(dis) {
   const en = I18N.lang === "en", row = (t, d, b) => `<div class="mcard row"><div class="grow"><div class="t">${t}</div>${d ? `<div class="small">${d}</div>` : ""}</div><div class="acts">${b}</div></div>`;
   return `<div class="menuin msub regl">${pageHead("Réglages")}
     <div class="regcols">${setParts().map(([t, h]) => `<section class="mcard"><h3>${t}</h3>${h}</section>`).join("")}</div>
-    ${row("Langue", "", `<button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button>`)}
+    <div class="regbas">${row("Langue", "", `<button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button>`)}
     ${row("Sauvegarde", "Tout garder dans un fichier, ou le restaurer.", `<button class="mitem" data-m="save"${dis}>Ouvrir</button>`)}
     ${row("Raccourcis clavier", "", `<button data-m="keys">Voir la liste</button>`)}
-    ${row("Ce que vérifie le moteur", "Les cartes modélisées et les tests, chiffres à l'appui.", `<button class="mitem" data-m="preuve"${dis}>Ouvrir</button>`)}</div>`;
+    ${row("Ce que vérifie le moteur", "Les cartes modélisées et les tests, chiffres à l'appui.", `<button class="mitem" data-m="preuve"${dis}>Ouvrir</button>`)}</div></div>`;
 }
 
 // ---------- Cartes : tout le catalogue, posé sur une feuille inclinée ; la carte choisie en grand à droite

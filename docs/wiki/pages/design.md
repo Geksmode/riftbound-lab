@@ -1,7 +1,7 @@
 ---
 titre: Design de la table (« Observatory », aquarelle)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-26
+maj: 2026-12-28
 sources: riftbound/train/observatoire.css, riftbound/train/aquarelle.py, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
 ## Direction artistique : nuit marine et or, matière d'aquarelle (2026-12-25)
@@ -14,6 +14,15 @@ puis, devant une version claire sur papier : « plus subtil, un mélange [de] ce
   domaines de sa légende (`lavisDomaines`, `--moi-*`, `--lui-*`, masque `lavis-coin.webp`).
 - Tout est peint par `riftbound/train/aquarelle.py` (calculé ; aucune image générée ni reprise du jeu GRIS), puis relancer `sehuy/dessin.py`.
 - Bleu posé sur jaune fait du vert : lever le pigment d'abord (`Toile.lever`).
+
+## Épure des menus (2026-12-28)
+Demande de l'utilisateur, avec trois captures d'un simulateur (« Nexus Table ») : « peaufine le design et les enchaînements dans les menus,
+il y a trop d'encarts et c'est pas beau, ça fait IA slop ». Remplace le point 5 ci-dessous (« des bandes de lavis, les mêmes partout »). La DA reste.
+- **Un seul bouton peint par écran**, l'action principale (ocre). Les autres : aplat discret, sans texture ni cadre. Jamais du simple texte pour une action.
+- **L'image ou la ligne entière se clique** (deck, partie, façon de s'entraîner) ; les actions rares sont sous « ⋯ » (`plus`, `client.js`).
+- Pas de filet entre les lignes, pas de cadre autour d'un champ, d'une étiquette ou d'un filtre : l'espace sépare.
+- **Affronter Sehuy** : face-à-face, les deux légendes en grand ; la grille s'ouvre en touchant un camp, se ferme au choix.
+- **Main de départ** : une scène plein écran (qui commence, le matchup, les battlefields, quatre grandes cartes), le plateau éteint derrière.
 
 ## Décisions de l'utilisateur (2026-12-21, ne pas les re-discuter ; seule l'estampe est remplacée, voir ci-dessus)
 1. Identité « Observatory » gardée (nom, nuit marine, or). Conçu pour l'ordinateur d'abord, téléphone ensuite.
@@ -31,9 +40,9 @@ bande du battlefield (ordinateur), bouton principal en bas à droite. Toujours v
 ## Code des couleurs des boutons
 | Matière (`observatoire.css`) | Rôle |
 |---|---|
-| `--ocre` | l'action principale, une seule à la fois : Jouer, Terminer le tour, Garder ma main, Commencer, Enregistrer |
-| `--clair` (papier) | l'action conseillée ou « Passer » ; aussi l'état survolé et le choix retenu |
-| `--bloc` (bleu) | tout le reste |
+| `--ocre` (seul lavis peint) | l'action principale, une seule à la fois : Jouer, Terminer le tour, Garder ma main, Commencer, Enregistrer |
+| `--clair` (papier, aplat) | l'action conseillée ou « Passer » ; aussi l'état survolé et le choix retenu |
+| `--bloc` (blanc bleuté à 13 %, aplat) | tout le reste |
 Images `lavis-*.webp` étirées à la taille du bouton : leur bord est peu ondulé, sinon un bouton large ressemble à du papier déchiré. Un bouton qui **contient** une carte
 (mulligan) est exclu (`:has(.card)`), sinon le coût est rogné. Au clavier : liseré intérieur, un contour serait coupé.
 

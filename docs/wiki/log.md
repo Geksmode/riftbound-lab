@@ -635,3 +635,9 @@ Signalé par l'utilisateur : Irelia, Fervent ne gagnait pas +1. L'unité déplac
 
 ## [2026-12-27] resultat | Akali lovestorm contre la méta, et nouvelle liste jugée
 Nuit du 24 demandée par l'utilisateur : Ruined Monastery au lieu de Targon's Peak et plan Decree of Focus contre Rengar et Kai'Sa démontrés au niveau 8 ; changements de cartes non démontrés. Le 27, nouvelle liste (échange déduit) : -4,8 ± 1,1 points, deux lots de graines neuves, niveau 8 allégé. Outil `banc_deck` ajouté. Voir `pages/nuit-2026-12-24.md`. (Claude)
+
+## [2026-12-28] decision | Menus épurés
+Demande de l'utilisateur (« trop d'encarts, ça fait IA slop »), captures de Nexus Table à l'appui : un seul bouton peint par écran, actions rares sous « ⋯ », decks et parties en images, face-à-face avant la partie, main de départ en scène. Voir [design](pages/design.md) et [client](pages/client.md). (Claude)
+
+## [2026-12-28] decision | Mes parties, façon op.gg
+Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur ses statistiques, comptées dans le journal du moteur. Robot `verif_parties.mjs`. Voir [client](pages/client.md). (Claude)

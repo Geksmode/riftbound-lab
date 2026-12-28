@@ -3,6 +3,7 @@
 // complète et restauration par fusion. Joué à la souris (1400×900) puis au toucher simulé (393×851).
 // Usage : (cd build && python3 -m http.server 8821 &) ; node verif_donnees.mjs <dossier des captures> [port]
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8821";
@@ -19,7 +20,7 @@ async function run(tag, ctxOpts, touch) {
   const waitFor = async (s, ms = 120000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error(tag + " attente : " + s); };
   // téléphone : la liste du deck est repliée en bandeau, on la déplie avant d'y toucher
   const sheet = async s => { if (/^#dk(Name|Save|Del|Side|Vers|Print|Play|Hand|Un)/.test(s)) await ev("(()=>{const x=document.getElementById('dkSheet'); if (x && x.getBoundingClientRect().width && !x.closest('.open')) x.click()})()"); };
-  const tap = async s => { await sheet(s); return touch ? pg.tap(s) : pg.click(s); };
+  const tap = async s => { await sheet(s); await ouvrePlus(pg, s, touch); return touch ? pg.tap(s) : pg.click(s); };
   const open = async (q = "") => { await pg.goto(`http://localhost:${PORT}/train.html${q}`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
   const reload = async () => { await pg.reload(); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return !!b&&!b.disabled})()"); };
   const editor = async () => { await tap("#rail [data-rail=mydecks]"); await tap("#menu [data-m=deck]"); await waitFor("!$('deckView').hidden && !!$('dkName')"); };
@@ -95,7 +96,7 @@ async function run(tag, ctxOpts, touch) {
   await ev(`(() => { localSave.warned = false; const mine = JSON.stringify(toEngine(MYDECKS['akali-heron']));
     for (let i = 0; i < 65; i++) localSave({ id: 'g' + i, seed: i, moves: [['act', 0]], names: ['Akali', 'LeBlanc'], level: 6, lvs: 10, whoFirst: i % 2, mine, started: '2026-01-01T00:00:00Z', updated: '2026-01-01T00:' + String(i).padStart(2, '0') + ':00Z', result: { winner: i < 40 ? 0 : 1, pts: [8, 3], turn: 9, conceded: 1 }, log: ['x'] }); })()`);
   ok(`${tag} : 60 parties en détail, 5 résumés, avec un avertissement`, await ev("Object.keys(localGames()).length === 60 && Object.keys(localBilan()).length === 5 && localBilan().g0.result.conceded === 1 && localBilan().g0.mine.length < 200") && /résultat reste dans le Bilan/.test(await note()));
-  await tap("#dkClose"); await waitFor("!$('menu').hidden");
+  await tap("#dkMenu"); await waitFor("!$('menu').hidden");
   await tap("#rail [data-rail=games]"); await tap("#menu [data-m=bilan]"); await waitFor("!!document.querySelector('#bilTot .bilrow')");
   const tot = () => ev("(() => { const d = document.querySelector('#bilTot .bilrow').dataset; return d.w + '-' + d.l; })()");
   ok(`${tag} : le Bilan compte les 65 parties (${await tot()})`, (await tot()) === "40-25");

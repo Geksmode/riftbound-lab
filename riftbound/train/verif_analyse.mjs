@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { ouvrePlus } from "./robot_plus.mjs";
 // Robot de l'analyse des parties et de la prévision de combat (2026-12-21) :
 // 1. « Mes parties » vide : carte de résumé ; puis une vraie partie jouée par vrais coups, avec une marque « Erreur de l'IA » ;
 // 2. bouton « Exercices » de la ligne ; exercice réussi puis raté : « à revoir », essais datés ;
@@ -24,7 +25,7 @@ async function run(W, H, mobile) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e))); pg.on("dialog", d => d.accept());
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(80); } throw new Error("attente : " + s); };
-  const tap = async sel => { const loc = pg.locator(sel).first(); await loc.scrollIntoViewIfNeeded(); await pg.waitForTimeout(80); const r = await loc.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
+  const tap = async sel => { await ouvrePlus(pg, sel, mobile); const loc = pg.locator(sel).first(); await loc.scrollIntoViewIfNeeded(); await pg.waitForTimeout(80); const r = await loc.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
   const shot = n => pg.screenshot({ path: `${OUT}/analyse-${n}-${W}.png` });
   const noH = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");
   const menuReady = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
