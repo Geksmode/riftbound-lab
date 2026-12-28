@@ -42,6 +42,8 @@ async function run(mob) {
   const large = () => ev("(() => { const M = $('menu'); return M.scrollWidth <= innerWidth && [...M.querySelectorAll('.gligne *')].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= -1 && r.right <= innerWidth + 1); }); })()");
   await pg.waitForTimeout(300); ok(`${T} : ligne ouverte : frise de ${nue.result.turn} tours, rien ne déborde`, await ev(`document.querySelectorAll('[data-partie="${nue.id}"] .gn').length`) === nue.result.turn && await large());
   await ev(`document.querySelector('[data-partie="${nue.id}"]').scrollIntoView()`); await pg.screenshot({ path: `${OUT}/parties-${mob ? "tel" : "ordi"}.png` });
+  if (!mob) { await pg.hover(`[data-gd="${nue.id}"]`); await pg.waitForTimeout(200); const fd = await ev(`getComputedStyle(document.querySelector('[data-gd="${nue.id}"]')).backgroundColor`);
+    ok(`${T} : ligne survolée : le fond reste sombre, le texte lisible (${fd})`, /^rgba\(.*, 0(\.[01]\d*)?\)$/.test(fd)); }
   await tap(`[data-partie="${nue.id}"] [data-gcarte] >> nth=0`); await wait("!$('modal').hidden"); ok(`${T} : carte jouée touchée : sa fiche`, await ev("!!$('mbox').querySelector('.csheet')")); await ev("closeModal()");
   await tap(`[data-gd="${nue.id}"]`); ok(`${T} : la ligne se referme`, await ev(`document.querySelector('[data-partie="${nue.id}"] .gdet').hidden`));
   ok(`${T} : invité d'un duel : ses pioches comptées à sa place`, await ev("JSON.stringify(matchStats([[1, 'Tu pioches Defy'], [1, 'Akali pioche une carte'], [1, 'Tu pioches Defy']], ['Akali', 'LeBlanc'], typeDe, 1).pi)") === "[1,2]");
