@@ -2077,7 +2077,7 @@ async function launchGame(nx, bf, first) {
   const kept = recKeep();
   try { META = await J(T.new(nx.seed, bf || null, first === null || first === undefined ? null : +first, +lvl, MATCH.mine, MATCH.opp, nx.ai_bf)); }
   catch (err) { working = false; setupForm(String(err.message || err).split("\n").filter(Boolean).slice(-1)[0]); return; }
-  META.arts = artsPartie(MATCH.mk, MATCH.mine, MATCH.opp);
+  PARTIES.set(META, artsPartie(MATCH.mk, MATCH.mine, MATCH.opp));
   PN = META.names;
   try { CARDS = await J(T.cards()); } catch (err) { working = false; throw err; }
   LOG = []; LOGSTACK = []; V = null; lastAI = null; toast(""); recapReset();
@@ -2653,6 +2653,8 @@ function exCopie(from, to, ote) {
   if (ote) delete o[from];
   stSet("rbt-arts-ex", JSON.stringify(o));
 }
+// Suivi d'affichage, hors de META : META est l'état de la partie, comparé tel quel à la reprise (verif_reprise).
+const PARTIES = new WeakMap(), artsJeu = () => (META && PARTIES.get(META)) || null;
 // Exemplaires d'une partie : uid du moteur → joueur, nom, place. Les objets sont créés dans cet ordre (Game::new_player, rust/src/game.rs) :
 // légende, deck, champion, runes ; joueur 0 puis joueur 1. key : clé de ton deck ; a, b : decks des joueurs 0 et 1 (clé ou JSON).
 function artsPartie(key, a, b) {
@@ -2669,14 +2671,14 @@ function artsPartie(key, a, b) {
 }
 // repère d'une carte de la partie ; c : son contrôleur, qui sert pour un jeton ou une carte inconnue
 function exU(u, n, c) {
-  const X = META && META.arts, o = X && X.m.get(+u);
+  const X = artsJeu(), o = X && X.m.get(+u);
   if (!o) return c === MEP ? undefined : "x";
   return o.p !== MEP ? "x" : X.id === null || o.k === undefined || o.n !== n ? undefined : o.k + "|" + X.id;
 }
 // Carte à toi dont le moteur ne donne que le nom (mulligan, cartes regardées, dessus du deck) : l'art de ses exemplaires du deck s'ils ont tous le
 // même, sinon le choix pour toutes tes cartes. « = » : sert à l'affichage, sa fiche ne règle pas un exemplaire précis.
 function exSans(n) {
-  const X = META && META.arts; if (!X || X.id === null || !ALT[n]) return undefined;
+  const X = artsJeu(); if (!X || X.id === null || !ALT[n]) return undefined;
   const L = [...X.m].filter(([, o]) => o.p === MEP && o.n === n && o.k !== undefined), M = L.length > 1 ? L.filter(([, o]) => !(V && V.st.p[MEP].champ.includes(n) && o.k === 0)) : L;
   const R = M.map(([u]) => exU(u, n, MEP));
   return !R.length || R.some(x => artEx(n, x) !== artEx(n, R[0])) ? undefined : (R.length > 1 ? "=" : "") + R[0];
@@ -2684,7 +2686,7 @@ function exSans(n) {
 // Équipements attachés : le moteur n'en donne que le nom. On suit donc tes exemplaires : celui qui vient de disparaître de l'écran quand une
 // unité à toi reçoit ce nom, puis le même tant qu'elle le porte. Après un rechargement, le lien est perdu : un exemplaire caché du même nom.
 function exAttaches(st) {
-  const X = META && META.arts; if (!X) return;
+  const X = artsJeu(); if (!X) return;
   const p = st.p[MEP], vis = new Set(), voit = u => { if (X.m.has(+u)) vis.add(+u); };
   for (const l of [p.hand, p.trashu, p.banu]) (l || []).forEach(x => voit(x[0]));
   (p.champu || []).forEach(voit); st.bfs.forEach(b => (b.fdus || []).forEach(voit));
@@ -2697,7 +2699,7 @@ function exAttaches(st) {
   P.forEach(x => { const l = att.get(String(x.u)); x.g.forEach((n, i) => { if (l[i] === null) l[i] = prend(n); }); });
   X.att = att;
 }
-const exGear = u => u.g && u.g.map((n, i) => { const g = u.c === MEP && META && META.arts && META.arts.att.get(String(u.u)); return g && g[i] ? exU(g[i], n, u.c) : u.c === MEP ? undefined : "x"; });
+const exGear = u => u.g && u.g.map((n, i) => { const X = u.c === MEP && artsJeu(), g = X && X.att.get(String(u.u)); return g && g[i] ? exU(g[i], n, u.c) : u.c === MEP ? undefined : "x"; });
 // Au-delà de LOCAL_MAX parties, le détail (Revoir) des plus anciennes est effacé, mais leur résumé reste (clé rbt-bilan) :
 // le Bilan reste complet (2026-12-21).
 const LOCAL_BILAN = "rbt-bilan", localBilan = () => jsonObj(store.get(LOCAL_BILAN));
@@ -2934,7 +2936,7 @@ async function resumeGame(g, msg) {
   const { log, updated, turn, pts, ...rec } = g;
   REC = { ...rec, moves: g.moves.slice(), result: null }; recDuree(true);
   if (g.engine !== BUILD.engine) { REC.engine = BUILD.engine; REC.commit = BUILD.commit; }   // rejouée sans écart jusqu'ici par ce moteur
-  TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; META.arts = artsPartie(g.mk, g.mine, g.opp); PN = META.names; CARDS = cards;
+  TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PARTIES.set(META, artsPartie(g.mk, g.mine, g.opp)); PN = META.names; CARDS = cards;
   LOG = campsRendre(r.log, g.mc); LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
   chip(""); closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null);
   $("gmeta").textContent = `${REC.ex ? "Exercice (hors Bilan) · donne " : "Donne "}${g.match ? g.match.seed : g.ex && g.ex.d ? g.ex.d : g.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · Sehuy, ${lvlName(lvlOf(g))}`;
@@ -5915,7 +5917,7 @@ async function duelEngine(args, game) {
   if (DU.prep) DU.prep.started = true;   // avant toute attente : hostMaybeStart ne lance pas la manche deux fois
   DU.game = { no: game, args, inputs: [], done: false };
   META = await J(T.duel_new(args[0], args[1], args[2], args[3], args[4], args[5], MEP, DU.names.slice()));
-  META.arts = artsPartie(store.get("rbt-duel-deck"), args[4], args[5]);
+  PARTIES.set(META, artsPartie(store.get("rbt-duel-deck"), args[4], args[5]));
   if (REC && recT) recSave(true);
   PN = META.names; CARDS = await J(T.cards());
   LOG = []; LOGSTACK = []; V = null; lastAI = null; sel = null; mode = null; toast("");
@@ -6087,7 +6089,7 @@ async function startReplay(g, pz) {
   closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null); toast("");
   RP = { g, r, k: 0, timer: null, hint: {}, busy: false,
     keep: { V, LOG, LOGSTACK, META, PN, MEP, lastAI, CARDS, seenLog, gmeta: $("gmeta").textContent, gres: $("gres").hidden } };
-  MEP = 0; META = r.meta; META.arts = artsPartie(g.mk, g.mine, g.opp); PN = r.meta.names; CARDS = cards; LOGSTACK = [];
+  MEP = 0; META = r.meta; PARTIES.set(META, artsPartie(g.mk, g.mine, g.opp)); PN = r.meta.names; CARDS = cards; LOGSTACK = [];
   RP.warn = []; RP.pz = pz ? { ...pz, ans: null } : null; RP.pzmode = !!pz;
   // sauts du replay (comme Rift Atlas) : étapes où un tour commence et étapes où un point est marqué, lues dans le journal
   const stepsOf = re => [...new Set(r.log.filter(l => re.test(l[1])).map(l => l[2]))].sort((a, b) => a - b);
