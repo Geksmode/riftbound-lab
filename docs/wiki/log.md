@@ -644,3 +644,6 @@ Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur
 
 ## [2026-12-28] decision | Choix du battlefield sans cadres
 Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posées sur le plateau, qu'on voit derrière. Voir [design](pages/design.md). (Claude)
+
+## [2026-12-28] decision | Affiches des légendes recadrées
+Demande de l'utilisateur, capture à l'appui (« mal calibrée ») : les visages au centre, sans runes ni cadre, sur les 162 dessins de légende. Voir [design](pages/design.md). (Claude)
