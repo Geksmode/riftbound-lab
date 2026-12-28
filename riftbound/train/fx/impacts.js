@@ -24,7 +24,7 @@
 
   // --- mort : la carte est tranchée en deux, s'immobilise, puis ses deux moitiés vont à la défausse de son propriétaire
   let lot = 0;   // morts d'un même passage : léger décalage
-  FX.on("death", ({ n, at, to, from: b, combat }) => {
+  FX.on("death", ({ uid, pid, n, at, to, from: b, combat }) => {
     if (!FX.full() || !b) return;
     if (!lot) setTimeout(() => lot = 0, 0);
     const delai = Math.min(lot++, 4) * 70, sens = R() < .5;
@@ -33,7 +33,7 @@
     const nx = Math.sin(ang + rot), ny = -Math.cos(ang + rot), ecart = b.w * (combat ? .24 : .12);   // normale à la coupe, à l'écran
     const pile = to === "trash" && FX.box(FX.zone("trash", at));
     [[`polygon(0% 0%,100% 0%,100% ${c}%,0% ${a}%)`, 1], [`polygon(0% ${a}%,100% ${c}%,100% 100%,0% 100%)`, -1]].forEach(([forme, s]) => {
-      const g = FX.ghost(b, { name: n, cls: "fx-impacts-moitie" }); g.style.clipPath = forme;
+      const g = FX.ghost(b, { name: n, ex: exU(uid, n, pid), cls: "fx-impacts-moitie" }); g.style.clipPath = forme;
       const ouvert = { translate: `${s * nx * ecart}px ${s * ny * ecart}px`, rotate: (b.rot || 0) + s * (sens ? 1 : -1) * (combat ? 11 : 5) + "deg" };
       const fin = pile ? { translate: `${pile.x - b.x}px ${pile.y - b.y}px`, rotate: (pile.rot || 0) + "deg", scale: String(pile.w / b.w), opacity: .2 }
         : { ...ouvert, translate: `${s * nx * ecart}px ${s * ny * ecart + b.h * .3}px`, scale: "1", opacity: 0 };

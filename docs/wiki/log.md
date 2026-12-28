@@ -644,3 +644,6 @@ Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur
 
 ## [2026-12-28] decision | Choix du battlefield sans cadres
 Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posées sur le plateau, qu'on voit derrière. Voir [design](pages/design.md). (Claude)
+
+## [2026-12-28] decision | Un art par exemplaire, jamais chez l'adversaire
+Retour de l'utilisateur : « pas pour toutes les cartes mais pour LA carte, là le skin change pour tout le monde ». L'art choisi dans l'éditeur ou en partie ne vaut que pour cet exemplaire ; la page Cartes règle toutes les siennes. Voir [arts](pages/arts.md). (Claude)

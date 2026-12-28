@@ -13,7 +13,7 @@
   const ronde = d => d.ronde > 0 && !d.duel ? `Ronde ${d.ronde | 0} sur ${d.n | 0}` : "";
   // illustration : la carte entière agrandie dans un cadre qui coupe le texte. cw : largeur de la carte ; (fx, fy) : point
   // de la carte (en fraction) amené au centre du cadre de w × h
-  const illus = (nom, w, h, cw, fx, fy) => `<div class="fx-ta-art" style="width:${cw}px;height:${cw * 1.397}px;left:${w / 2 - cw * fx}px;top:${h / 2 - cw * 1.397 * fy}px"><div style="${artHD(nom)}"></div></div>`;
+  const illus = (nom, w, h, cw, fx, fy, a) => `<div class="fx-ta-art" style="width:${cw}px;height:${cw * 1.397}px;left:${w / 2 - cw * fx}px;top:${h / 2 - cw * 1.397 * fy}px"><div style="${artHD(nom, a)}"></div></div>`;
   FX.SC.vs = (racine, d) => {
     const W = innerWidth, H = innerHeight, haut = H > W * 1.1, { nb } = noms(d), SORTIE = 2150, TOTAL = 2620, CHOC = 330;
     // l'illustration, sans cadre : en haut à gauche et en bas à droite ; au téléphone, en haut et en bas sur toute la largeur
@@ -28,7 +28,7 @@
       // le trait de coupe (4 px à la couleur du joueur), en SVG : [x1, y1, x2, y2] en fractions de l'écran, puis son épaisseur
       const e = premier ? -5 : 5, trait = haut ? `x1="0" y1="${H * .54 + e}" x2="${W}" y2="${H * .46 + e}"` : `x1="${W * .56 + e}" y1="0" x2="${W * .44 + e}" y2="${H}"`;
       const m = el("fx-ta-moitie " + (moi ? "moi" : "lui"), "", `clip-path:${clip}`, racine);
-      el("fx-ta-fen", illus(nom, aw, ah, cw, .5, haut ? .02 + ah / 2 / (cw * 1.397) : .325), `left:${premier ? 0 : W - aw}px;top:${premier ? 0 : H - ah}px;width:${aw}px;height:${ah}px`, m);
+      el("fx-ta-fen", illus(nom, aw, ah, cw, .5, haut ? .02 + ah / 2 / (cw * 1.397) : .325, moi ? undefined : ""), `left:${premier ? 0 : W - aw}px;top:${premier ? 0 : H - ah}px;width:${aw}px;height:${ah}px`, m);
       el("fx-ta-bord", `<svg viewBox="0 0 ${W} ${H}"><line ${trait} stroke-width="4"/></svg>`, "", m);
       const marge = Math.round(haut ? 18 : W * .04), tw = Math.round(haut ? W * .8 : W * .4);
       const taille = corps(perso, Math.round(haut ? Math.min(W * .16, H * .072) : Math.min(132, H * .135)), tw);

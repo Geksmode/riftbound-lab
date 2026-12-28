@@ -74,7 +74,7 @@ const FX = (() => {
   // carte qui n'est plus (ou pas encore) sur le plateau ; b : box() ; o.back : dos ; o.name ; rendue centrée sur (0,0) de b
   function ghost(b, o = {}) {
     const e = document.createElement("div"); e.className = "fxg card" + (o.back ? " back" : "") + (o.cls ? " " + o.cls : "");
-    e.style.cssText = `left:${b.x - b.w / 2}px;top:${b.y - b.h / 2}px;width:${b.w}px;height:${b.h}px;rotate:${b.rot || 0}deg;` + (o.back ? "" : artHD(o.name || ""));
+    e.style.cssText = `left:${b.x - b.w / 2}px;top:${b.y - b.h / 2}px;width:${b.w}px;height:${b.h}px;rotate:${b.rot || 0}deg;` + (o.back ? "" : artHD(o.name || "", artEx(o.name, o.ex)));
     L().appendChild(e); return e;
   }
   function node(html, c = "", style = "") { const e = document.createElement("div"); e.className = "fxn " + c; e.style.cssText = style; e.innerHTML = html; L().appendChild(e); return e; }
@@ -140,7 +140,7 @@ const FX = (() => {
   addEventListener("pointerup", () => {   // même évènement, après lui : aucune image entre les deux
     const l = tenue; tenue = null;
     if (!l || !working) return;   // rien n'est joué (cible à choisir, coup refusé) : la carte est revenue dans la main
-    poser(); l.g = ghost(l.b, { name: l.n }); lache = l; anim(() => hand(l.uid), [{ opacity: 0 }, { opacity: 0 }], 600);
+    poser(); l.g = ghost(l.b, { name: l.n, ex: exU(l.uid, l.n, MEP) }); lache = l; anim(() => hand(l.uid), [{ opacity: 0 }, { opacity: 0 }], 600);
     setTimeout(() => { if (lache === l) poser(); }, 600);
   });
 
@@ -187,7 +187,7 @@ const FX = (() => {
     const ca = A.chain || [], cb = B.chain || [], same = (x, y) => x && y && x.n === y.n && x.c === y.c && x.k === y.k;
     let k = 0; while (k < ca.length && k < cb.length && same(ca[k], cb[k])) k++;
     let s = 0; while (s < ca.length - k && s < cb.length - k && same(ca[ca.length - 1 - s], cb[cb.length - 1 - s])) s++;
-    for (let i = ca.length - 1 - s; i >= k; i--) { const n = cardFor(ca[i].n) || ca[i].n; emit("resolve", { n, pid: ca[i].c, kind: ca[i].k, to: [0, 1].some(p => count(B.p[p].ban || [], n) > count(A.p[p].ban || [], n)) ? "ban" : "trash", tg: (ca[i].tg || []).map(String), from: P.ch[i] || null, boxes: P.u }); }
+    for (let i = ca.length - 1 - s; i >= k; i--) { const n = cardFor(ca[i].n) || ca[i].n; emit("resolve", { n, src: ca[i].src, pid: ca[i].c, kind: ca[i].k, to: [0, 1].some(p => count(B.p[p].ban || [], n) > count(A.p[p].ban || [], n)) ? "ban" : "trash", tg: (ca[i].tg || []).map(String), from: P.ch[i] || null, boxes: P.u }); }
     const gone = [...P.hand].filter(([u]) => !B.p[MEP].hand.some(h => String(h[0]) === u));   // cartes parties de ta main
     // le moteur peut retirer la carte de la main une étape avant de la poser : on garde sa place jusqu'au tour suivant
     if (B.t !== A.t) { late = []; lateOpp = []; }
@@ -195,14 +195,14 @@ const FX = (() => {
     for (let i = A.p[OPP()].hand.length - B.p[OPP()].hand.length; i > 0 && P.opp.length; i--) lateOpp.push({ ...P.opp[P.opp.length >> 1], back: true });
     const pris = n => { const h = leave(n); return h && lache && lache.n === n ? { ...h, ...lache.b, lache: true } : h; };
     const fromHand = (n, pid) => pid === MEP ? pris(n) : lateOpp.shift() || null;
-    for (let i = k; i < cb.length - s; i++) { const n = cardFor(cb[i].n) || cb[i].n; emit("cast", { i, n, pid: cb[i].c, kind: cb[i].k, tg: (cb[i].tg || []).map(String), from: cb[i].k === "spell" ? fromHand(n, cb[i].c) : null }); }
+    for (let i = k; i < cb.length - s; i++) { const n = cardFor(cb[i].n) || cb[i].n; emit("cast", { i, n, src: cb[i].src, pid: cb[i].c, kind: cb[i].k, tg: (cb[i].tg || []).map(String), from: cb[i].k === "spell" ? fromHand(n, cb[i].c) : null }); }
     // cartes du plateau
     const news = [...b].filter(([u]) => !a.has(u)), outs = [...a].filter(([u]) => !b.has(u));
     const att = u => [...b].find(([w, o]) => a.has(w) && (o.x.g || []).length > (a.get(w).x.g || []).length && (o.x.g || []).includes(u));
     for (const [u, o] of news.slice(0, 10)) { const from = o.x.t ? null : fromHand(o.x.n, o.pid); emit("play", { uid: u, n: o.x.n, pid: o.pid, z: o.z, gear: !!o.g, token: !!o.x.t, from, many: news.length }); }
     for (const [u, o] of outs.slice(0, 12)) {
       const w = o.g ? att(o.x.n) : null, bx = P.u.get(u) || null;
-      if (w) { emit("attach", { uid: w[0], n: o.x.n, pid: o.pid, from: bx }); continue; }
+      if (w) { emit("attach", { uid: w[0], gu: u, n: o.x.n, pid: o.pid, from: bx }); continue; }
       const d = o.x.t ? { to: null, at: o.pid } : whither(A, B, o.x.n, o.pid);
       emit(d.to === "trash" || d.to === null ? "death" : "leave", { uid: u, n: o.x.n, pid: o.pid, z: o.z, gear: !!o.g, token: !!o.x.t, from: bx, combat: !!(sa && sa.combat && o.z === "b" + sa.bf), ...d });
     }
