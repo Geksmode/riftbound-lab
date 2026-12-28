@@ -1132,6 +1132,61 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .pmk { display: inline-block; font-size: 11px; border: 1px solid rgba(255,221,115,.6); color: #ffdd73; border-radius: 6px; padding: 0 5px; }
 .pmk.old, .pmk.ban { border-color: rgba(255,120,100,.7); color: #ff9d8a; }
 .pold { border-left: 3px solid #ff9d8a; padding: 4px 8px; font-size: 13px; color: #ff9d8a; }
+/* plans de jeu en images (2026-12-28) : les cartes d'abord, le texte dessous ; toi en menthe, l'adversaire en corail */
+.mbox.gpbox { width: min(1240px, 100%); --gw: 92px; }
+.mbox.gpbox > * { flex-shrink: 0; }
+.gptop { display: flex; flex-wrap: wrap; gap: 8px 16px; } .gptop .splsel { flex: 1 1 260px; } .gpsel { display: none; }
+.gpmain { display: grid; grid-template-columns: 204px minmax(0, 1fr); gap: 28px; align-items: start; } .gpmain.solo { grid-template-columns: minmax(0, 1fr); }
+.gpnav { position: sticky; top: 0; max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--trait-2) transparent; }
+.gpnav button { display: flex; align-items: center; gap: 9px; flex: none; min-height: 40px; padding: 5px 7px; border: 0; background: none; text-align: left; line-height: 1.2; }
+.gpnav button:hover { background: var(--relief); } .gpnav button b { display: block; font-weight: 500; } .gpnav small { display: block; font-size: 11.5px; color: var(--moon-2); }
+.gpnav button[aria-current] { background: var(--papier); color: var(--encre); } .gpnav button[aria-current] small { color: var(--encre); }
+.gpgrp { font-size: 12px; color: var(--moon-2); padding: 14px 7px 5px; }
+.pdoc .gpv h4, .pdoc .gpv h5 { margin: 0; padding: 0; } .gpv { display: grid; gap: 22px; margin-bottom: 10px; } .gpv + .gpv { margin-top: 30px; }
+.gpv h4 { font: 400 34px/1.05 var(--f-display); color: var(--moon); } .gpv h5 { font: 600 15px/1.3 var(--f-body); color: var(--moon); }
+.gphero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; } .gphero > div { display: grid; gap: 10px; }
+.gphero > div:first-child:last-child { grid-column: 1 / -1; }
+.pdoc .gplead { margin: 0; font-size: 17px; line-height: 1.5; max-width: 66ch; white-space: pre-line; } .pdoc .gptx { margin: 0; line-height: 1.5; max-width: 68ch; color: #cfd2ec; white-space: pre-line; }
+.gpcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; } .gpcols > div { display: grid; gap: 20px; align-content: start; }
+.pdoc .gpv .gph { font: 400 24px/1.1 var(--f-display); padding-bottom: 7px; border-bottom: 2px solid; } .gph.opp { color: var(--leblanc) !important; } .gph.me { color: var(--akali) !important; }
+.gpk { display: grid; gap: 9px; } .gpsw { border-top: 1px solid var(--trait-2); padding-top: 16px; }
+.gptiles { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; } .gptiles.sm { --gw: 74px; gap: 10px; } .gptiles.xs { --gw: 52px; gap: 5px; flex-wrap: nowrap; }
+.gpt { position: relative; margin: 0; width: var(--gw); flex: none; } .gpt.gpbf { width: calc(var(--gw) * 1.4); }
+.gpi { display: block; position: relative; width: 100%; aspect-ratio: 200 / 279; padding: 0; border: 1px solid var(--trait-2); border-radius: 4px !important; background-color: var(--relief); background-size: cover; background-repeat: no-repeat; overflow: hidden; }
+.gpt.gpbf .gpi, .gpi.gpbf { aspect-ratio: 279 / 200; container-type: size; }
+.gpi:focus-visible, .gpadd:focus-visible, .gpx:focus-visible, .gpnav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.gpleg { width: 128px; }
+.gpt figcaption { font-size: 12px; line-height: 1.3; margin-top: 5px; overflow-wrap: break-word; } .gpt figcaption b { font-weight: 600; } .gpnote { display: block; margin-top: 2px; color: var(--moon-2); }
+.gptiles.xs figcaption { display: none; }
+.gpc { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--gold); }
+.gpq { position: absolute; top: -5px; left: -5px; min-width: 22px; padding: 2px 5px; text-align: center; font: 700 12.5px/18px var(--f-body); color: var(--encre); background: var(--moon); border-radius: 2px; pointer-events: none; }
+.gpt.add .gpq { background: var(--akali); } .gpt.cut .gpq { background: var(--leblanc); } .gpt.cut .gpi { filter: grayscale(.85) brightness(.62); }
+.gpt.vs .gpi { border-color: var(--leblanc); }
+.gppair { display: flex; align-items: flex-start; gap: 12px; } .gppair > .gptiles { flex: 0 1 auto; } .gparr { width: 24px; height: 24px; flex: none; margin-top: 52px; color: var(--moon-2); }
+.gpn { font-weight: 600; cursor: help; }
+.gps { font-size: 12px; color: var(--moon-2); white-space: normal; } .gps::before { content: "("; } .gps::after { content: ")"; } .gps.vu { color: var(--akali); } .gps.moi { color: var(--halo); } .gps a { color: inherit; text-underline-offset: 2px; }
+.gpline { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 20px 18px; } .gpst { display: grid; gap: 9px; align-content: start; border-top: 3px solid var(--trait-2); padding-top: 10px; }
+.pdoc .gpv .gpst > h5 { font: 400 22px/1.1 var(--f-display); }
+.gprules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 32px; } .gprule { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; border-top: 1px solid var(--trait-2); padding: 13px 0; } .gprule:has(> .gptiles:empty) { grid-template-columns: minmax(0, 1fr); } .gprule > .gptiles:empty { display: none; }
+.gprule > div:last-child { display: grid; gap: 3px; align-content: start; }
+.gpfoot { color: var(--moon-2); } .pdoc section > .gpfoot { border: 0; border-top: 1px solid var(--trait-2); border-radius: 0; padding: 12px 0 0; margin-top: 18px; }
+.gpacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mbox .gpacts button, .mbox .gpacts button.main { flex: 0 0 auto; width: auto; min-height: 44px; padding: 8px 18px; font-size: 15px !important; } .mbox .gpacts button.main { font-size: 20px !important; }
+section[data-plan] > .gpacts { margin-bottom: 20px; }
+/* modification sur place */
+.gpadd { width: var(--gw); aspect-ratio: 200 / 279; align-self: flex-start; border: 1px dashed var(--dim); background: none; color: var(--moon-2); font-size: 12px; line-height: 1.3; padding: 6px; } .gpadd:hover, .gpadd[aria-pressed="true"] { border: 2px solid var(--gold); color: var(--moon); }
+.gpx { position: absolute; top: 0; right: 0; width: 30px; height: 30px; padding: 0; border: 0; background: rgba(14,18,48,.88); color: var(--moon); font-size: 13px; } .gpx:hover { background: var(--papier); color: var(--encre); }
+.gpt input { width: 100%; margin-top: 3px; padding: 5px 6px; font: inherit; color: var(--moon); background: var(--night); border: 1px solid var(--trait-2); }
+.gpv textarea { width: 100%; min-height: 64px; padding: 9px 10px; font: inherit; line-height: 1.45; resize: vertical; field-sizing: content; } .gpv textarea::placeholder, .gpt input::placeholder { color: var(--moon-3); opacity: 1; }
+.gpsub { font-size: 13px; color: var(--moon-2); }
+.gptray { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px; padding: 10px 16px 14px; background: var(--night); border-top: 2px solid var(--gold); }
+.gptrh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 9px; } .gptrh input { flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 6px 10px; font: inherit; color: var(--moon); background: var(--deep); border: 1px solid var(--trait-2); } .gptrh button { min-height: 40px; }
+.gppool { display: flex; flex-wrap: wrap; gap: 7px; max-height: min(232px, 32vh); overflow-y: auto; overscroll-behavior: contain; padding: 3px; } .gppool .gpi { width: 72px; } .gppool .gpi.gpbf { width: 101px; align-self: flex-start; }
+.gppool .gpi[aria-pressed="true"] { outline: 3px solid var(--akali); outline-offset: 0; }
+@media (max-width: 820px) {
+  .mbox.gpbox { --gw: 82px; } .gpsel { display: flex; } .gpnav { display: none; } .gpmain { grid-template-columns: minmax(0, 1fr); }
+  .gpcols { grid-template-columns: minmax(0, 1fr); } .gphero { gap: 13px; align-items: start; } .gpleg { width: 84px; } .gpv h4 { font-size: 27px; } .pdoc .gplead { font-size: 16px; }
+  .gpt input { font-size: 16px; } .gpv textarea, .gptrh input { font-size: 16px; } .gptray { bottom: -10px; margin: 0 -10px -10px; padding: 9px 10px 11px; } .gptrh b { flex: 1; } .gptrh input { order: 3; flex: 1 0 100%; } .gppool { max-height: 26vh; } .gppool .gpi { width: 62px; }
+}
 .fform { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } .fform label { display: flex; flex-direction: column; gap: 2px; } .fform input { min-height: 40px; min-width: 0; }
 .fiche { background: #fff; color: #000; border-radius: 6px; padding: 14px; font-size: 13px; line-height: 1.35; flex-shrink: 0; }
 .fiche h3, .fiche h4 { color: #000 !important; margin: 0 0 4px; padding: 0; } .fiche h4 { display: flex; justify-content: space-between; border-bottom: 1px solid #000; font-size: 13px; }
@@ -1569,7 +1624,7 @@ async function boot() {
 
 // ------------------------------------------------------------ fenêtres : nouvelle partie, défausse
 function openModal(html, closable = true) {
-  $("mbox").classList.remove("wide", "sbbox", "bfpick");
+  $("mbox").classList.remove("wide", "sbbox", "bfpick", "gpbox");
   $("mbox").innerHTML = (closable ? `<button class="mclose" id="mClose" aria-label="Fermer">✕</button>` : "") + html;
   $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : ""; delete $("modal").dataset.page;
   const c = $("mClose"); if (c) c.onclick = () => closeModal(true);
@@ -4559,7 +4614,7 @@ const DKH_MAX = 30, dkhAll = () => { try { return JSON.parse(store.get("rbt-dkhi
 const dkhBody = d => ({ legend: d.legend || "", champion: d.champion || "", main: { ...d.main }, sideboard: { ...(d.sideboard || {}) }, runes: { ...d.runes }, battlefields: [...(d.battlefields || [])], xlegends: [...(d.xlegends || [])] });
 const dkhSig = b => JSON.stringify([b.legend, b.champion, ...[b.main, b.sideboard, b.runes].map(o => Object.keys(o).filter(k => o[k] > 0).sort().map(k => [k, o[k]])), [...b.battlefields].sort(), [...(b.xlegends || [])].sort()]);
 function dkhPush(id, d, oldId) {
-  splMove(oldId, id);
+  splMove(oldId, id); gpMove(oldId, id);
   const all = dkhAll();
   if (oldId && oldId !== id && all[oldId]) { all[id] = [...all[oldId], ...(all[id] || [])].slice(0, DKH_MAX); delete all[oldId]; }   // deck renommé : son historique le suit
   const h = all[id] || [], b = dkhBody(d);
@@ -4996,7 +5051,7 @@ function dkRender() {
         <div class="dkst ${ok ? "ok" : "ko"}">${ok ? "Deck jouable ✓" : "Pas encore jouable"}</div>
         <ul class="dkerr"${DKERR.length ? "" : " hidden"}>${DKERR.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
         ${dkNoteHTML()}${dkNeekoHTML()}
-        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button>${plus(`<button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}`)}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
+        <div class="dkact"><button class="main" id="dkSave">Enregistrer</button><button id="dkPlay"${ok ? "" : " disabled"}>Jouer ce deck</button>${plus(`<button id="dkHand">Tester la main</button><button id="dkPrint">Fiche à imprimer</button>${DK.id && MYDECKS[DK.id] ? `<button id="dkPlanJ">Plan de jeu</button><button id="dkSide">Plans de side</button><button id="dkVers">Versions</button>` : ""}${DK.id && MYDECKS[DK.id] ? `<button id="dkDel">Supprimer</button>` : ""}`)}<span class="dkunsaved" id="dkUns"${dkDirty() ? "" : " hidden"}>● non enregistré</span></div>
         <div class="dkvw" role="group" aria-label="Affichage du deck"><button id="dkVList" aria-pressed="${DKV === "list"}">Liste</button><button id="dkVImg" aria-pressed="${DKV === "img"}">Images</button><button id="dkVStat" aria-pressed="${DKV === "stats"}">Stats</button>${DKV === "img" ? `<button id="dkCatT" aria-pressed="${!DKCAT}">${DKCAT ? "Masquer le catalogue" : "Afficher le catalogue"}</button>` : ""}${DKV === "list" ? `<select id="dkGrp" aria-label="Grouper le deck">${[["type", "Groupes : type"], ["e", "Groupes : énergie"], ["dom", "Groupes : domaine"]].map(([v, l]) => `<option value="${v}"${DKG === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}</div>
         <div class="dklist">${DKV === "img" ? dkVisual() : DKV === "stats" ? dkStats() : dkList()}</div>
       </aside>
@@ -5048,6 +5103,7 @@ function dkRender() {
   };
   $("dkShare").onclick = () => shareOpen(`Partager « ${DK.name || "deck"} »`, "deck", deckLinkObj(DK));
   $("dkImp").onclick = () => { if (dkLose()) impOpen(); };
+  if ($("dkPlanJ")) $("dkPlanJ").onclick = () => plansOpen("my:" + DK.id);
   if ($("dkSide")) $("dkSide").onclick = () => splOpen();
   $("dkPrint").onclick = () => ficheOpen();
 }
@@ -5180,12 +5236,12 @@ function splMove(oldId, id) {   // deck renommé : ses plans le suivent (copiés
 const splList = o => Object.entries(o || {}).flatMap(([n, q]) => Array(q).fill(n));
 const splFits = (pl, d) => Object.entries(pl.out).every(([n, q]) => (d.main[n] || 0) >= q) && Object.entries(pl.in).every(([n, q]) => ((d.sideboard || {})[n] || 0) >= q);
 let SPL = null;
-function splOpen(lg) {
-  const d = MYDECKS[DK.id]; if (!d) return;
+function splOpen(lg, id = DK && DK.id, back) {   // back : revenir au plan de jeu d'où on vient
+  const d = MYDECKS[id]; if (!d) return;
   const plans = splAll()[d.id] || {};
   lg = lg || Object.keys(plans).sort()[0] || (CAT.legends.find(l => l.n !== d.legend) || CAT.legends[0]).n;
   const cur = plans[lg] || { out: {}, in: {}, note: "" };
-  SPL = { id: d.id, lg, out: { ...cur.out }, in: { ...cur.in }, note: cur.note || "", err: null, seq: 0, msg: "" };
+  SPL = { id: d.id, lg, out: { ...cur.out }, in: { ...cur.in }, note: cur.note || "", err: null, seq: 0, msg: "", back };
   splRender();
 }
 function splRender() {
@@ -5196,20 +5252,21 @@ function splRender() {
   openModal(`<h3>Plans de side de « ${esc(d.name)} »</h3>
     <label class="splsel">Contre <select id="splLg">${CAT.legends.map(l => l.n).sort().map(n => `<option value="${esc(n)}"${n === SPL.lg ? " selected" : ""}>${esc(n)}${plans[n] ? " ●" : ""}${plans[n] && plans[n].sig !== splSig(d) ? " à revoir" : ""}</option>`).join("")}</select></label>
     ${stale ? `<div class="mcard warn" id="splStale">La liste a changé depuis ce plan : à revoir. Vérifie les cartes, puis enregistre-le à nouveau.</div>` : ""}
-    ${dkDirty() ? `<div class="small">Le plan porte sur la liste enregistrée : tes modifications non enregistrées ne comptent pas.</div>` : ""}
+    ${DK && DK.id === d.id && dkDirty() ? `<div class="small">Le plan porte sur la liste enregistrée : tes modifications non enregistrées ne comptent pas.</div>` : ""}
     <div class="splcols"><div id="splOut"><div class="grp">À sortir <b>${no}</b></div>${rows("out", d.main)}</div><div id="splIn"><div class="grp">À entrer <b>${ni}</b></div>${rows("in", d.sideboard || {})}</div></div>
     <textarea id="splNote" class="dktxt splnote" placeholder="Note : ce qu'il faut garder en tête contre cette légende" maxlength="1000">${esc(SPL.note)}</textarea>
     <div class="mstat" id="splStat"></div>
-    <div class="big">${saved ? `<button id="splDel">Supprimer ce plan</button>` : ""}<button class="main" id="splSave" disabled>Enregistrer le plan</button></div>`);
+    <div class="big">${SPL.back ? `<button id="splBack">Retour au plan de jeu</button>` : ""}${saved ? `<button id="splDel">Supprimer ce plan</button>` : ""}<button class="main" id="splSave" disabled>Enregistrer le plan</button></div>`);
   $("mbox").classList.add("wide");
-  $("splLg").onchange = e => splOpen(e.target.value);
+  $("splLg").onchange = e => splOpen(e.target.value, SPL.id, SPL.back);
+  if ($("splBack")) $("splBack").onclick = $("mClose").onclick = SPL.back;
   $("splNote").oninput = e => { SPL.note = e.target.value; splVerify(); };
   $("mbox").querySelectorAll("[data-spp],[data-spm]").forEach(b => b.onclick = () => {
     const k = b.dataset.spp || b.dataset.spm, n = b.dataset.n;
     SPL[k][n] = (SPL[k][n] || 0) + (b.dataset.spp ? 1 : -1); if (SPL[k][n] <= 0) delete SPL[k][n];
     SPL.msg = ""; const y = $("mbox").scrollTop; splRender(); $("mbox").scrollTop = y;
   });
-  if ($("splDel")) $("splDel").onclick = () => { if (!confirm("Supprimer ce plan de side ?")) return; const all = splAll(); delete all[SPL.id][SPL.lg]; if (splWrite(all)) { splOpen(SPL.lg); toast("Plan supprimé."); } else toast("Écriture impossible : rien n'est supprimé.", "flash"); };
+  if ($("splDel")) $("splDel").onclick = () => { if (!confirm("Supprimer ce plan de side ?")) return; const all = splAll(); delete all[SPL.id][SPL.lg]; if (splWrite(all)) { splOpen(SPL.lg, SPL.id, SPL.back); toast("Plan supprimé."); } else toast("Écriture impossible : rien n'est supprimé.", "flash"); };
   $("splSave").onclick = () => {
     const all = splAll(); (all[SPL.id] = all[SPL.id] || {})[SPL.lg] = { out: SPL.out, in: SPL.in, note: SPL.note.trim(), sig: splSig(d), t: new Date().toISOString() };
     if (!splWrite(all)) return toast("Plan NON enregistré : le stockage du navigateur refuse l'écriture.", "flash");
@@ -5272,7 +5329,7 @@ function mydecksHTML(back) {
   const carte = d => { const ok = deckOK(d), lg = d.legend && CAT && CAT.by[d.legend];
     return `<article class="dtuile" data-deck="${esc(d.id)}"><button class="dimg" data-edit="${esc(d.id)}" aria-label="Modifier ${esc(d.name)}"><span style="${lg ? artHD(d.legend) : ""}"></span></button>
       <div class="dnom"><div class="grow"><div class="t">${esc(d.name)}</div><div class="small">${esc(d.legend || "sans légende")}</div>${ok ? "" : `<div class="small dko">pas encore jouable · ${cnt(d.main) + (d.champion ? 1 : 0)}/40 cartes</div>`}${banTag(deckBans(d))}</div>
-      ${plus(`<button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button>`)}</div></article>`; };
+      ${plus(`<button data-play="${esc(d.id)}"${ok ? "" : " disabled"}>Jouer</button><button data-gpdeck="${esc(d.id)}">Plan de jeu</button><button data-dup="${esc(d.id)}">Dupliquer</button><button data-cmp="my:${esc(d.id)}">Comparer avec…</button>`)}</div></article>`; };
   return `<div class="menuin msub large">${back}<div class="ptete"><h2>Mes decks</h2><div class="ptr">${ds.length > 1 ? `<select id="mdSort" aria-label="Trier">${[["date", "Récents d'abord"], ["name", "Par nom"]].map(([v, l]) => `<option value="${v}"${by === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}
       <button class="mitem go" data-m="deck"${dkDraft() ? ` title="Brouillon non enregistré.">Reprendre le brouillon` : ">Créer un deck"}</button>${plus(`<button data-cmp="">Comparer deux listes</button><button data-m="save">Sauvegarde</button>`)}</div></div>
     ${ds.length ? `<div class="dgal">${ds.map(carte).join("")}</div>` : `<p class="vide">Aucun deck pour l'instant. Crée le tien, ou choisis une liste de tournoi.</p><div><button class="plat" data-m="pick">Voir les listes de tournoi</button></div>`}</div>`;
@@ -5376,7 +5433,7 @@ const mdInline = s => esc(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a,
   .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, `<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>`).replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
   .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/~~([^~]+)~~/g, "<s>$1</s>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, "$1<i>$2</i>");
 // Rendu markdown minimal : titres, paragraphes, listes, tableaux. Tout le texte est échappé.
-function planMD(txt, stale) {
+function planMD(txt, stale, strip) {
   const out = [], lines = txt.split("\n");
   let old = 0;   // niveau du titre qui ouvre une section périmée
   const marks = raw => { const b = planBans(raw);
@@ -5392,6 +5449,7 @@ function planMD(txt, stale) {
       if (flag) old = lv;
       out.push(`<h${lv + 2}>${mdInline(m[2])}</h${lv + 2}>`);
       if (flag) out.push(`<div class="pold">Section tirée de simulations de l'ancien moteur : ses conseils chiffrés et ses chiffres sont périmés, à remesurer.</div>`);
+      if (strip && lv > 1) { const j = lines.findIndex((x, k) => k > i && /^#{1,4}\s/.test(x)); out.push(gpStrip(lines.slice(i + 1, j < 0 ? lines.length : j).join("\n"))); }
     } else if (/^\|/.test(l)) {
       const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); i--;
       const cells = r => r.replace(/^\||\|\s*$/g, "").split("|").map(c => c.trim());
@@ -5404,9 +5462,9 @@ function planMD(txt, stale) {
   }
   return out.join("");
 }
-function planHead(p, txt) {
+function planHead(p, txt, foot) {
   const b = planBans(txt);
-  return `<div class="phead"><div class="t">${esc(p.t)}</div><div class="small">Fiche du ${esc(p.date)} · Source : ${esc(p.src)}</div>${b.length ? `<div class="small banx">⚠ Cette fiche parle de cartes bannies depuis : ${b.map(esc).join(", ")}.</div>` : ""}</div>`;
+  return `<div class="phead${foot ? " gpfoot" : ""}">${foot ? "" : `<div class="t">${esc(p.t)}</div>`}<div class="small">Fiche du ${esc(p.date)} · Source : ${esc(p.src)}</div>${b.length ? `<div class="small banx">⚠ Cette fiche parle de cartes bannies depuis : ${b.map(esc).join(", ")}.</div>` : ""}</div>`;
 }
 const planSections = txt => txt.split(/\n(?=## )/).filter(s => s.startsWith("## ")).map(s => [s.slice(3, s.indexOf("\n")).trim(), s]);
 let PLANSEQ = 0;
@@ -5415,29 +5473,27 @@ function planModal(title, extra = "") {
   $("mbox").classList.add("wide");
   return ++PLANSEQ;
 }
-async function planShow(seq, parts) {   // parts : [[fiche, filtre du texte ou null]]
+async function planShow(seq, parts, mine) {   // parts : [[fiche, filtre du texte ou null]] ; mine : { lg }, mon plan en premier
   let h = "";
   try {
     try { await loadCatalog(); } catch (e) {}
-    for (const [p, cut] of parts) { let t = await planText(p); if (cut) t = cut(t); if (t) h += `<section data-plan="${p.id}">${planHead(p, t)}${planMD(t, p.stale)}</section>`; }
-  } catch (e) { h = `<div class="mcard warn">Impossible de charger la fiche : vérifie ta connexion et réessaie.</div>`; }
+    if (mine && CAT) h = gpMineRead(gpMyId(), mine.lg);
+    for (const [p, cut] of parts) { let t = await planText(p); if (cut) t = cut(t); if (!t) continue; const g = planImg(p, t); h += `<section data-plan="${p.id}">${g ? "" : planHead(p, t)}${planBody(p, t)}${g ? planHead(p, t, true) : ""}</section>`; }
+  } catch (e) { h += `<div class="mcard warn">Impossible de charger la fiche : vérifie ta connexion et réessaie.</div>`; }
   if (seq === PLANSEQ && $("planDoc")) { $("planDoc").innerHTML = h || `<div class="small">Aucune fiche pour cette légende.</div>`; $("mbox").scrollTop = 0; }
 }
 const planP = id => PLANS.find(p => p.id === id);
 async function plansOpen(id, lg) {
   if (tourLive()) { toast("En tournoi, le guide s'ouvre avant et entre les manches.", "flash"); return; }
-  id = id || "akali-guide";
-  const p = planP(id);
-  let legs = "";
-  const byLeg = id === "legendes" || p.legs;
-  if (byLeg) {
-    let names = []; try { names = planSections(await planText(p)).map(x => x[0]); } catch (e) {}
-    lg = lg || names[0] || "";
-    legs = `<label class="splsel">Légende <select id="planLg">${names.map(n => `<option${n === lg ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
-  }
-  const seq = planModal("Plans de jeu", `<label class="splsel">Fiche <select id="planSel">${PLANS.map(x => `<option value="${x.id}"${x.id === id ? " selected" : ""}>${esc(x.t)}</option>`).join("")}</select></label>${legs}`);
-  $("planSel").onchange = e => plansOpen(e.target.value);
-  if ($("planLg")) $("planLg").onchange = e => plansOpen(id, e.target.value);
+  try { await loadCatalog(); } catch (e) {}
+  id = id || store.get("rbt-planf") || "akali-guide";
+  if (id.startsWith("my:") && CAT && MYDECKS[id.slice(3)]) { store.set("rbt-planf", id); return gpMineOpen(id.slice(3), lg || ""); }
+  if (!planP(id)) id = "akali-guide";
+  store.set("rbt-planf", id);
+  const p = planP(id), byLeg = id === "legendes" || p.legs;
+  let names = []; if (byLeg) { try { names = planSections(await planText(p)).map(x => x[0]); } catch (e) {} lg = lg || names[0] || ""; }
+  const seq = ++PLANSEQ;
+  gpShell(id, [["", names]], lg, `<div class="small">Chargement…</div>`);
   planShow(seq, [[p, byLeg ? t => (planSections(t).find(x => x[0] === lg) || [])[1] : null]]);
 }
 const planOpp = () => V && V.st.p[OPP()] && V.st.p[OPP()].leg ? V.st.p[OPP()].leg.n : "";
@@ -5453,7 +5509,326 @@ function planVsOpen(lg = planOpp(), me = V && V.st.p[MEP].leg.n, back) {
   parts.push([planP("legendes"), t => (planSections(t).find(x => x[0].toLowerCase() === lg.toLowerCase()) || [])[1]]);
   const seq = planModal(`Plan contre ${esc(lg)}`, back ? `<div class="big planback"><button class="main" id="planBack">Retour à la préparation</button></div>` : "");
   if (back) $("planBack").onclick = $("mClose").onclick = back;
-  planShow(seq, parts);
+  $("mbox").classList.add("gpbox");
+  planShow(seq, parts, { lg });
+}
+
+// ------------------------------------------------------------ plans de jeu en images, et tes propres plans
+// Une fiche = des blocs (cartes et texte). Le même rendu sert au guide d'Akali (gpGuideVs, gpGuideGen : le texte du dépôt
+// est découpé à l'affichage, jamais réécrit) et aux plans du joueur, gardés dans ce navigateur :
+// rbt-plans = { id du deck: { gen: fiche, vs: { légende: fiche } } }, fiche = { bloc: { c: [[carte, note]], n: texte } }.
+// Les échanges de sideboard restent dans rbt-sideplans (splOpen) : la fiche les montre, elle ne les recopie pas.
+const GP_MAX = 8, GP_ARROW = `<svg class="gparr" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`;
+const gpUniq = l => [...new Set(l)];
+let GPNAMES = null; const GPRE = new Map();
+// Cartes citées dans un texte, dans l'ordre : le nom entier d'abord (« Vex, Apathetic »), puis les noms courts de « alias ».
+// Rend le texte où chaque nom est remplacé par une marque \u0001n\u0001, et la liste des cartes.
+function gpScan(txt, alias = {}) {
+  if (!CAT) return { t: txt, c: [], raw: [] };
+  if (!GPNAMES) GPNAMES = CAT.cards.filter(c => !["Legend", "Rune"].includes(c.t)).map(c => c.n);
+  const k = Object.keys(alias).sort().join("|");
+  if (!GPRE.has(k)) GPRE.set(k, new RegExp("(^|[^A-Za-zÀ-ÿ])(" + [...GPNAMES, ...Object.keys(alias)].sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-zÀ-ÿ])", "g"));
+  const c = [], raw = [];
+  const t = txt.replace(GPRE.get(k), (_, a, n) => { c.push(alias[n] || n); raw.push(n); return `${a}\u0001${c.length - 1}\u0001`; });
+  return { t, c, raw };
+}
+const gpIdx = s => [...s.matchAll(/\u0001(\d+)\u0001/g)].map(m => +m[1]);
+const GP_MK = /\[(vu|déduit|ses parties|guide)(?![A-Za-zÀ-ÿ])([^\]]*)\]/g, gpNoMk = s => s.replace(GP_MK, "").trim();
+// Marque de preuve d'un conseil : [vu ID, …], [déduit], [ses parties]. Un identifiant de vidéo devient un lien.
+function gpMark(k, rest) {
+  let n = 0;
+  const r = esc(rest.replace(/^[\s,]+/, "")).replace(/(^|[^\w-])([\w-]{11})(?![\w-])/g, (m, a, id) => /[A-Z0-9]/.test(id) && /[a-z]/.test(id) ? `${a}<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">vidéo ${++n}</a>` : m);
+  return `<span class="gps ${k === "vu" ? "vu" : k === "ses parties" ? "moi" : ""}">${k === "ses parties" ? "tes parties" : k}${r ? (k === "vu" ? " " : ", ") + r : ""}</span>`;
+}
+// Texte d'un conseil : cartes citées lisibles au survol, coûts et marques de preuve mis en forme. Tout est échappé.
+function gpText(txt, alias) {
+  const mk = [], s = gpScan(txt.replace(GP_MK, (_, k, r) => `\u0002${mk.push(gpMark(k, r)) - 1}\u0002`), alias);
+  return mdInline(s.t).replace(/(^|[^\w])(\d+E(?:\/\d+P)?)(?!\w)/g, `$1<span class="gpc">$2</span>`)
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => `<b class="gpn" data-card="${esc(s.c[i])}">${esc(s.raw[i])}</b>`).replace(/\u0002(\d+)\u0002/g, (_, i) => mk[i]);
+}
+const gpUp = s => s.replace(/^\s*[a-zà-ÿ]/, x => x.toUpperCase());
+const gpP = (txt, alias) => txt ? `<p class="gptx">${gpText(gpUp(txt), alias)}</p>` : "";
+// nom d'une légende tel que le catalogue l'écrit (« Rek'Sai » dans les notes, « Rek'sai » sur la carte)
+const gpCanon = n => { const x = n && CAT && CAT.legends.find(l => l.n.toLowerCase() === n.toLowerCase()); return x ? x.n : ""; };
+// Une carte : l'image (touche ou survol : la carte en grand), son nom, son coût et une note courte (HTML déjà échappé).
+function gpTile(n, o = {}) {
+  const c = cardInfo(n) || {}, bf = c.t === "Battlefield", cost = bf || c.e === "" || c.e == null ? "" : c.e + "E" + (+c.p ? "/" + c.p + "P" : "");
+  return `<figure class="gpt${bf ? " gpbf" : ""}${o.cls ? " " + o.cls : ""}"><button type="button" class="gpi" data-card="${esc(n)}" aria-label="${esc(n)}" style="${bf && !imgDe(n) ? "" : art(n)}">${bf && !imgDe(n) && ATL[n] ? `<span class="bfrot" style="${art(n)}"></span>` : ""}</button>${o.q ? `<span class="gpq">${o.q}</span>` : ""}${o.btn || ""}
+    <figcaption><b>${esc(n)}</b>${cost ? ` <span class="gpc">${cost}</span>` : ""}${c.ban ? ` <i class="banx">bannie</i>` : ""}${o.note ? `<span class="gpnote">${o.note}</span>` : ""}</figcaption></figure>`;
+}
+const gpTiles = (l, cls = "") => l.length ? `<div class="gptiles ${cls}">${l.join("")}</div>` : "";
+const gpK = (title, body, cls = "") => body ? `<section class="gpk ${cls}"><h5>${title}</h5>${body}</section>` : "";
+const gpLeg = lg => CAT && CAT.by[lg] ? `<button type="button" class="gpi gpleg" data-card="${esc(lg)}" aria-label="${esc(lg)}" style="${artHD(lg)}"></button>` : "";
+const gpHero = (lg, title, body) => `<div class="gphero">${gpLeg(lg)}<div><h4>${title}</h4>${body}</div></div>`;
+// Fiche contre une légende : son jeu, ton jeu, le side. b : { plan, respecte, tue, gagne, garde, mull, piege, side } en HTML.
+const gpVsHTML = (lg, b, extra = "") => {
+  const col = (cls, t, h) => h ? `<div><h5 class="gph ${cls}">${t}</h5>${h}</div>` : "";
+  const cols = col("opp", "Son jeu", gpK("À respecter", b.respecte) + gpK("À tuer d'abord", b.tue) + gpK("Comment ce deck gagne", b.gagne)) + col("me", "Ton jeu", gpK("Mulligan", b.mull) + gpK("À garder en main", b.garde) + gpK("Piège à éviter", b.piege));
+  return `<div class="gpv">${gpHero(lg, esc(lg), (b.plan || "") + extra)}${cols ? `<div class="gpcols">${cols}</div>` : ""}${gpK("Sideboard", b.side, "gpsw")}</div>`;
+};
+const gpSwap = (out, inn) => `<div class="gppair">${gpTiles(out, "sm")}${GP_ARROW}${gpTiles(inn, "sm")}</div>`;
+
+// ---- guide d'Akali : « - **Titre** : texte » → blocs
+function gpItems(t) {
+  const it = [], more = [];
+  for (const l of t.split("\n").slice(1)) { const m = /^(?:- |\d+\. )\*\*(.+?)\*\*\s*:\s*(.*)$/.exec(l); if (m) it.push([m[1], m[2]]); else if (l.trim()) more.push(l.trim()); }
+  return { it, more, o: Object.fromEntries(it) };
+}
+// « Carte (note), carte (note) » → [[carte, note]], ou null si le texte dit autre chose
+function gpSegs(txt, alias) {
+  const s = gpScan(gpNoMk(txt).replace(/\.$/, ""), alias), out = []; let d = 0, cur = "";
+  for (const ch of s.t + ",") { if (ch === "," && !d) { out.push(cur); cur = ""; } else { d += ch === "(" ? 1 : ch === ")" ? -1 : 0; cur += ch; } }
+  const un = x => x.replace(/\u0001(\d+)\u0001/g, (_, i) => s.raw[i]);
+  const l = out.map(x => /^\s*\u0001(\d+)\u0001\s*(?:\(([\s\S]*)\))?\s*$/.exec(x));
+  return l.length && l.every(Boolean) ? l.map(m => [s.c[m[1]], un(m[2] || "").replace(/^\d+E(?:\/\d+P)?\s*[:,]?\s*/, "")]) : null;
+}
+// « Defy pour X ou Y. » → { me: [Defy], vs: [X, Y] } ; rest : les phrases qui disent plus que la paire, gardées en texte
+function gpPairs(txt, alias) {
+  const s = gpScan(txt, alias), T_ = "\u0001\\d+\u0001", un = x => x.replace(/\u0001(\d+)\u0001/g, (_, i) => s.raw[i]);
+  const ph = s.t.match(/[^.]+(?:\.|$)(?:\s*\[[^\]]*\])*\s*/g) || [];
+  if (ph.join("") !== s.t) return { pairs: [], rest: txt };
+  const pairs = [], rest = [], names = l => gpUniq(l.map(i => s.c[i]));
+  for (const p of ph) {
+    const q = gpNoMk(p).replace(/\.$/, ""); let m, x = null;
+    if ((m = new RegExp(`^(${T_}(?: ou ${T_})*) (?:pour|répond à|n'a que) ([\\s\\S]+)$`).exec(q))) x = { me: names(gpIdx(m[1])), vs: names(gpIdx(m[2])), clean: !m[2].replace(new RegExp(T_, "g"), "").replace(/\(\d+E(?:\/\d+P)?\)/g, "").replace(/ou|et|,|\s/g, "") };
+    else if ((m = new RegExp(`^(${T_}(?: et ${T_})*)[^:]* : [^\\u0001]*(?:il faut|seulement) (${T_})$`).exec(q))) x = { me: names(gpIdx(m[2])), vs: names(gpIdx(m[1])), clean: false };
+    if (x && x.vs.length) pairs.push({ ...x, mk: x.clean ? (p.match(GP_MK) || []).join(" ") : "" });
+    if (!x || !x.vs.length || !x.clean) rest.push(un(p).trim());
+  }
+  return { pairs, rest: rest.join(" ") };
+}
+const GP_AL = { Akali: "Akali, Deadly Weapon", Jhin: "Jhin, Murderous Artist", Cull: "Cull the Weak" };   // noms courts du guide d'Akali
+// noms courts d'une fiche : « Karthus » après « Karthus, Eternal ». Le nom de la légende adverse désigne la légende, sauf dans « Garde » et « Tue d'abord ».
+function gpAlias(t, lg) {
+  const all = { ...GP_AL }; for (const n of gpScan(gpNoMk(t)).c) { const s = n.split(", ")[0]; if (s !== n && !all[s]) all[s] = n; }
+  const al = { ...all }; delete al[lg.split(",")[0]];
+  return { al, all };
+}
+// cartes de « Tue d'abord », sans celles qui servent à les tuer
+const gpKill = (x, all) => { const s = gpScan(gpNoMk(x).replace(/;[\s\S]*| : une [\s\S]*| : le tir[\s\S]*/, "").replace(/\. [\s\S]*/, ""), all); return gpUniq(gpIdx(s.t.replace(/avec \u0001\d+\u0001/g, "")).map(i => s.c[i])); };
+function gpSideGuide(x, al) {
+  const s = gpScan(x, al), out = [], inn = [], src = [], un = y => y.replace(/\u0001(\d+)\u0001/g, (_, i) => s.raw[i]);
+  const left = s.t.replace(/([+-])(\d+) \u0001(\d+)\u0001(?:\s*\(([^)]*)\))?(?:\s*(\[[^\]]*\]))?(?=\s*[,/.])/g, (_, sg, q, i, note, mk) => {
+    (sg === "+" ? inn : out).push(gpTile(s.c[i], { q: (sg === "+" ? "+" : "−") + q, cls: sg === "+" ? "add" : "cut", note: note && gpText(un(note), al) })); if (mk) src.push(`${s.raw[i]} ${mk}`); return ""; });
+  const rest = un(left).replace(/^[\s,/.]+|[,/](?=[\s,/.]*(?:\[|$))/g, "").replace(/^[\s.]+/, "").trim();
+  return !out.length && !inn.length ? gpP(x, al) : gpSwap(out, inn) + gpP([...src, rest].filter(Boolean).join(" · "), al);
+}
+function gpGuideVs(lg, t) {
+  const { o, more } = gpItems(t), { al, all } = gpAlias(t, lg), b = {};
+  const cite = (x, a) => gpTiles(gpUniq(gpScan(gpNoMk(x), a).c).slice(0, 4).map(n => gpTile(n)), "sm");
+  if (o.Plan) b.plan = `<p class="gplead">${gpText(gpUp(o.Plan), al)}</p>${cite(o.Plan, al)}`;
+  if (o.Respecte) { const s = gpSegs(o.Respecte, al); b.respecte = s ? gpTiles(s.map(([n, x]) => gpTile(n, { note: x && gpText(x, al) }))) + gpP((o.Respecte.match(GP_MK) || []).join(" ")) : cite(o.Respecte, al) + gpP(o.Respecte, al); }
+  if (o["Tue d'abord"]) { const l = gpKill(o["Tue d'abord"], all), nb = / puis /.test(o["Tue d'abord"]) && l.length > 1; b.tue = gpTiles(l.map((n, i) => gpTile(n, { q: nb ? i + 1 : "" }))) + gpP(o["Tue d'abord"], all); }
+  if (o.Gagne) b.gagne = cite(o.Gagne, al) + gpP(o.Gagne, al);
+  if (o.Garde) { const g = gpPairs(o.Garde, all); b.garde = g.pairs.map(p => `<div class="gppair">${gpTiles(p.me.map(n => gpTile(n)))}${GP_ARROW}${gpTiles(p.vs.map(n => gpTile(n, { cls: "vs" })))}</div>${gpP(p.mk)}`).join("") + gpP(g.rest, all); }
+  if (o["Piège"]) b.piege = cite(o["Piège"], al) + gpP(o["Piège"], al);
+  if (o.Side) b.side = gpSideGuide(o.Side, al);
+  return gpVsHTML(lg, b, more.map(x => gpP(x, al)).join(""));
+}
+// « Usage général » : les tours en frise, puis les règles, chacune avec ses cartes
+function gpGuideGen(t) {
+  const { it, more } = gpItems(t), al = { ...GP_AL, "Kai'Sa": "Kai'Sa, Survivor" }, step = x => /^(Mulligan|Tour \d)/.test(x);
+  const line = it.filter(x => step(x[0])).map(([k, x]) => { const no = k === "Mulligan" ? new Set(gpScan((gpNoMk(x).match(/Renvoie[^.]*/) || [""])[0], al).c) : new Set();
+    return `<section class="gpst"><h5>${esc(k)}</h5>${gpTiles(gpUniq(gpScan(gpNoMk(x), al).c).map(n => gpTile(n, no.has(n) ? { cls: "cut", note: "à renvoyer" } : {})), "sm")}${gpP(x, al)}</section>`; });
+  const rules = it.filter(x => !step(x[0])).map(([k, x]) => { const own = gpScan(k, al).c, l = gpUniq(own.length ? own : gpScan(gpNoMk(x), al).c).slice(0, 3);
+    return `<section class="gprule"><div class="gptiles xs">${l.map(n => gpTile(n)).join("")}</div><div><h5>${gpText(k, al)}</h5>${gpP(x, al)}</div></section>`; });
+  return `<div class="gpv"><h4>Usage général</h4>${more.map(x => gpP(x, al)).join("")}<div class="gpline">${line.join("")}</div><div class="gprules">${rules.join("")}</div></div>`;
+}
+// « Plans par légende » : la légende, ses cartes à garder et ses cartes clés en images, puis le texte entier
+function gpLegend(lg, t) {
+  const get = re => gpUniq(gpScan((re.exec(t) || ["", ""])[1]).c), im = l => l.map(n => gpTile(n));
+  const RK = /\*\*Mulligan, à garder\*\* : (.*)/, RC = /\*\*Cartes clés\*\* : (.*)/, keep = get(RK), key = get(RC);
+  // une ligne qui n'est qu'une liste de cartes est déjà en images : elle ne se répète pas dans le texte
+  const dup = l => { const on = RK.test(l) ? keep : RC.test(l) ? key : null, x = on && gpScan(l.replace(/.*?\*\* : /, "")); return !!x && x.c.every(n => on.includes(n)) && !x.t.replace(/\u0001\d+\u0001|[\s,.]/g, ""); };
+  return `<div class="gpv">${gpHero(lg, esc(lg), gpK("À garder au mulligan", gpTiles(im(keep.length ? keep : get(/garde : ([^;\n]*)/)), "sm")))}${gpK("Cartes clés", gpTiles(im(key.length ? key : get(/clés : ([^\n]*)/))))}</div>${planMD(t.split("\n").slice(1).filter(l => !dup(l)).join("\n"))}`;
+}
+const gpStrip = t => { const l = gpUniq(gpScan(t).c); return l.length > 1 ? gpTiles(l.slice(0, 8).map(n => gpTile(n)), "sm") : ""; };
+const planImg = (p, t) => !!CAT && /^## /.test(t) && (p.id === "akali-guide" || p.id === "legendes");   // fiche rendue en images : sa source passe en bas
+function planBody(p, t) {
+  const nm = (/^## (.*)/.exec(t) || ["", ""])[1].trim(), leg = gpCanon(nm);
+  if (planImg(p, t)) {
+    if (nm === "Usage général") return gpGuideGen(t);
+    if (leg) return p.id === "legendes" ? gpLegend(leg, t) : gpGuideVs(leg, t);
+  }
+  return planMD(t, p.stale, true);
+}
+
+// ---- tes plans
+const gpAll = () => { const o = jsonObj(store.get("rbt-plans")); return isObj(o) ? o : {}; };
+const GP_GEN = ["mull", "back", "t1", "t2", "t3", "t4", "win", "regle"], GP_VS = ["plan", "respecte", "tue", "gagne", "mull", "garde", "contre", "piege"];
+const GP_OPP = ["respecte", "tue", "gagne", "contre"];   // blocs qui parlent des cartes adverses
+const gpBlk = x => ({ c: (isObj(x) && Array.isArray(x.c) ? x.c : []).filter(y => Array.isArray(y) && typeof y[0] === "string").map(y => [y[0], typeof y[1] === "string" ? y[1] : ""]).slice(0, GP_MAX), n: isObj(x) && typeof x.n === "string" ? x.n : "" });
+function gpGet(id, lg) { const d = isObj(gpAll()[id]) ? gpAll()[id] : {}, s = lg ? (isObj(d.vs) ? d.vs : {})[lg] : d.gen; return Object.fromEntries((lg ? GP_VS : GP_GEN).map(k => [k, gpBlk((s || {})[k])])); }
+const gpEmpty = s => !Object.values(s).some(b => b.c.length || b.n.trim());
+const gpDone = id => { const d = gpAll()[id]; return isObj(d) && isObj(d.vs) ? Object.keys(d.vs).filter(l => !gpEmpty(gpGet(id, l))) : []; };
+function gpPut(id, lg, s) {
+  const all = gpAll(), d = isObj(all[id]) ? all[id] : {}, keep = gpEmpty(s) ? undefined : Object.fromEntries(Object.entries(s).filter(([, b]) => b.c.length || b.n.trim()));
+  if (lg) { d.vs = isObj(d.vs) ? d.vs : {}; if (keep) d.vs[lg] = keep; else delete d.vs[lg]; } else if (keep) d.gen = keep; else delete d.gen;
+  if (d.gen || (d.vs && Object.keys(d.vs).length)) all[id] = d; else delete all[id];
+  return stSet("rbt-plans", JSON.stringify(all));
+}
+function gpMove(oldId, id) {   // deck renommé : ses plans le suivent, comme les plans de side
+  if (!oldId || oldId === id) return;
+  const all = gpAll(), a = all[oldId], b = all[id] || {}; if (!isObj(a)) return;
+  const c = JSON.parse(JSON.stringify(a));
+  all[id] = { ...c, ...b, vs: { ...(c.vs || {}), ...(b.vs || {}) } };
+  if (!MYDECKS[oldId]) delete all[oldId];
+  stSet("rbt-plans", JSON.stringify(all));
+}
+const gpHas = (d, n) => n === d.champion || (d.main || {})[n] > 0 || (d.sideboard || {})[n] > 0 || (d.battlefields || []).includes(n);
+let GP = null;   // plan ouvert : { id, lg, s (fiche), edit, pick (bloc qui reçoit les cartes), q, ok }
+const gpView = (d, k, b, cls) => gpTiles(b.c.map(([n, t], i) => gpTile(n, { cls: k === "back" ? "cut" : k === "contre" ? "vs" : "", q: k === "tue" && b.c.length > 1 ? i + 1 : "",
+  note: (t ? `<span data-raw>${esc(t)}</span>` : k === "back" ? "à renvoyer" : "") + (!GP_OPP.includes(k) && !gpHas(d, n) ? ` <i class="banx">plus dans ce deck</i>` : "") })), cls);
+function gpEditB(d, k, b, ph) {
+  const t = b.c.map(([n, x], i) => gpTile(n, { q: k === "tue" ? i + 1 : "", btn: `<button type="button" class="gpx" data-gpdel="${k}|${i}" aria-label="Retirer ${esc(n)}">✕</button>`,
+    note: `<input data-gpt="${k}|${i}" value="${esc(x)}" maxlength="80" placeholder="note" aria-label="Note sur ${esc(n)}">` + (!GP_OPP.includes(k) && !gpHas(d, n) ? ` <i class="banx">plus dans ce deck</i>` : "") }));
+  const add = b.c.length < GP_MAX ? `<button type="button" class="gpadd" data-gpslot="${k}" aria-pressed="${GP.pick === k}">${GP.pick === k ? "Choisis en bas" : "Ajouter une carte"}</button>` : "";
+  return `<div class="gptiles sm">${t.join("")}${add}</div>${ph ? `<textarea data-gpn="${k}" maxlength="1200" placeholder="${esc(I18N.t(ph))}" aria-label="${esc(I18N.t(ph))}">${esc(b.n)}</textarea>` : ""}`;
+}
+function gpSideMine(id, lg, edit) {
+  const pl = (splAll()[id] || {})[lg], l = (o, sg) => Object.entries(o || {}).map(([n, q]) => gpTile(n, { q: sg + q, cls: sg === "+" ? "add" : "cut" }));
+  return (pl ? (cnt(pl.out) ? gpSwap(l(pl.out, "−"), l(pl.in, "+")) : "") + (pl.note ? `<p class="gptx" data-raw>${esc(pl.note)}</p>` : "") + (pl.sig !== splSig(MYDECKS[id]) ? `<div class="small banx">La liste a changé depuis ce plan : à revoir.</div>` : "") : "")
+    + (edit ? `<div class="big gpacts"><button type="button" id="gpSide">${pl ? "Modifier le plan de side" : "Préparer le plan de side"}</button></div>` : "");
+}
+// Une fiche du joueur, lue (mulligan, « Voir ») ou modifiée sur place : mêmes blocs, mêmes places.
+function gpMineHTML(id, lg, s, edit) {
+  const d = MYDECKS[id], tx = b => gpP(b.n), v = (k, ph, cls = "") => edit ? gpEditB(d, k, s[k], ph) : gpView(d, k, s[k], cls) + tx(s[k]);
+  if (lg) {
+    const pair = edit ? `${v("garde", "Quand la jouer, quand la garder")}<div class="gpsub">Contre quelles cartes ?</div>${v("contre", "")}`
+      : (s.garde.c.length && s.contre.c.length ? `<div class="gppair">${gpView(d, "garde", s.garde)}${GP_ARROW}${gpView(d, "contre", s.contre)}</div>` : gpView(d, "garde", s.garde) + gpView(d, "contre", s.contre)) + tx(s.garde);
+    return gpVsHTML(lg, { plan: edit ? v("plan", "Ton plan en une ou deux phrases") : (s.plan.n ? `<p class="gplead">${gpText(s.plan.n)}</p>` : "") + gpView(d, "plan", s.plan, "sm"),
+      respecte: v("respecte", "Ce qui peut te faire perdre"), tue: v("tue", "Dans quel ordre, et avec quoi"), gagne: v("gagne", "Son plan, tour par tour"),
+      mull: v("mull", "Ce que tu cherches dans ce matchup", "sm"), garde: pair, piege: v("piege", "L'erreur à ne pas refaire", "sm"), side: gpSideMine(id, lg, edit) });
+  }
+  const st = (t, h) => h ? `<section class="gpst"><h5>${t}</h5>${h}</section>` : "";
+  const mull = edit ? `<div class="gpsub">À garder</div>${v("mull", "Ce que tu cherches")}<div class="gpsub">À renvoyer</div>${v("back", "")}` : gpView(d, "mull", s.mull, "sm") + gpView(d, "back", s.back, "sm") + tx(s.mull);
+  return `<div class="gpv">${gpHero(d.legend, "Usage général", edit ? gpK("Comment je gagne", v("win", "Ton plan en une ou deux phrases")) : (s.win.n ? `<p class="gplead">${gpText(s.win.n)}</p>` : "") + gpView(d, "win", s.win, "sm"))}
+    <div class="gpline">${st("Mulligan", mull)}${st("Tour 1", v("t1", "Premier choix, puis repli", "sm"))}${st("Tour 2", v("t2", "Premier choix, puis repli", "sm"))}${st("Tour 3", v("t3", "Premier choix, puis repli", "sm"))}${st("Tour 4 et après", v("t4", "Comment finir", "sm"))}</div>
+    ${gpK("À ne pas oublier", v("regle", "Tes règles, tes erreurs habituelles", "sm"))}</div>`;
+}
+// Cartes proposées : ton deck, ou les listes connues de la légende adverse (les plus jouées d'abord). La recherche ouvre tout.
+function gpPool() {
+  if (GP.q.trim()) { const q = sNorm(GP.q); return CAT.cards.filter(c => c.t !== "Rune" && c.t !== "Legend").map(c => [sRank(c, q), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n)).slice(0, 40).map(x => x[1].n); }
+  const en = n => +(CAT.by[n] || {}).e || 0;
+  if (GP.lg && GP_OPP.includes(GP.pick)) {
+    const m = new Map(); for (const p of CAT.presets) if (p.deck.legend === GP.lg) for (const n of new Set([p.deck.champion, ...p.deck.main, ...(p.deck.sideboard || []), ...p.deck.battlefields])) if (n) m.set(n, (m.get(n) || 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1] || en(a[0]) - en(b[0]) || a[0].localeCompare(b[0])).map(x => x[0]);
+  }
+  const d = MYDECKS[GP.id];
+  return gpUniq([d.champion, ...Object.keys(d.main || {}), ...Object.keys(d.sideboard || {})]).filter(n => n && gpHas(d, n)).sort((a, b) => en(a) - en(b) || a.localeCompare(b)).concat(d.battlefields || []);
+}
+const gpPoolHTML = () => { const on = new Set(GP.s[GP.pick].c.map(x => x[0])); return gpPool().map(n => { const bf = (CAT.by[n] || {}).t === "Battlefield";
+  return `<button type="button" class="gpi${bf ? " gpbf" : ""}" data-gpadd="${esc(n)}" data-card="${esc(n)}" aria-pressed="${on.has(n)}" aria-label="${esc(n)}" style="${bf && !imgDe(n) ? "" : art(n)}">${bf && !imgDe(n) && ATL[n] ? `<span class="bfrot" style="${art(n)}"></span>` : ""}</button>`; }).join("") || `<div class="small">${GP.q.trim() ? "Aucune carte ne correspond." : "Aucune liste connue pour cette légende : cherche la carte par son nom."}</div>`; };
+const GP_NM = { mull: "Mulligan, à garder", back: "Mulligan, à renvoyer", t1: "Tour 1", t2: "Tour 2", t3: "Tour 3", t4: "Tour 4 et après", win: "Comment je gagne", regle: "À ne pas oublier", plan: "Ton plan", respecte: "À respecter", tue: "À tuer d'abord", gagne: "Comment ce deck gagne", garde: "À garder en main", contre: "Contre quelles cartes ?", piege: "Piège à éviter" };
+const gpTray = () => GP.edit && GP.pick ? `<div class="gptray"><div class="gptrh"><b>${GP_NM[GP.pick]}</b><input id="gpQ" type="search" value="${esc(GP.q)}" placeholder="Chercher dans toutes les cartes" aria-label="Chercher dans toutes les cartes" autocomplete="off"><button type="button" id="gpPickOff">Terminé</button></div><div class="gppool" id="gpPool">${gpPoolHTML()}</div></div>` : "";
+// Point de départ tiré des fiches du dépôt : le guide pour Akali, sinon les fiches par légende. null : rien d'utile.
+async function gpSeed(d, lg) {
+  const s = {}, put = (k, c, n = "") => { s[k] = { c: c.map(x => Array.isArray(x) ? x : [x, ""]).filter(x => GP_OPP.includes(k) || gpHas(d, x[0])).slice(0, GP_MAX), n: gpUp(n).slice(0, 1200) }; };
+  const sect = async (id, n) => (planSections(await planText(planP(id))).find(x => x[0].toLowerCase() === n.toLowerCase()) || [])[1];
+  const g = /^Akali,/.test(d.legend) && await sect("akali-guide", lg || "Usage général");
+  if (g && lg) {
+    const { o } = gpItems(g), { al, all } = gpAlias(g, lg), pr = gpPairs(o.Garde || "", all), seg = gpSegs(o.Respecte || "", al);
+    put("plan", [], o.Plan); put("respecte", seg || gpUniq(gpScan(gpNoMk(o.Respecte || ""), al).c), seg ? "" : o.Respecte); put("tue", gpKill(o["Tue d'abord"] || "", all), o["Tue d'abord"]); put("gagne", [], o.Gagne);
+    put("garde", gpUniq(pr.pairs.flatMap(p => p.me)), o.Garde); put("contre", gpUniq(pr.pairs.flatMap(p => p.vs))); put("piege", [], o["Piège"]);
+  } else if (g) {
+    const { it, o } = gpItems(g), al = { ...GP_AL, "Kai'Sa": "Kai'Sa, Survivor" }, cs = x => gpUniq(gpScan(gpNoMk(x || ""), al).c), back = cs((/Renvoie[^.]*/.exec(o.Mulligan) || [""])[0]);
+    put("mull", cs(o.Mulligan).filter(n => !back.includes(n)), o.Mulligan); put("back", back); for (const i of [1, 2, 3]) put("t" + i, cs(o["Tour " + i]), o["Tour " + i]);
+    put("regle", [], it.filter(x => /^(À 7 points|Avant d'entrer|Rentrer|Ne pas rentrer)/.test(x[0])).map(x => x[0] + " : " + x[1]).join("\n"));
+  } else {
+    const t = await sect("legendes", lg || d.legend); if (!t) return null;
+    const get = re => gpUniq(gpScan((re.exec(t) || ["", ""])[1]).c), key = get(/\*\*Cartes clés\*\* : (.*)/), cles = key.length ? key : get(/clés : ([^\n]*)/), keep = get(/\*\*Mulligan, à garder\*\* : (.*)/);
+    const txt = ((/\*\*Plan\*\* : (.*)/.exec(t) || /Résumé : (.*)/.exec(t) || ["", ""])[1]).slice(0, 1100); const n = txt && txt + " [guide]";
+    if (lg) { put("respecte", cles); put("gagne", [], n); } else { put("win", cles, n); put("mull", keep.length ? keep : get(/garde : ([^;\n]*)/)); }
+  }
+  return gpEmpty({ ...s }) ? null : Object.fromEntries((lg ? GP_VS : GP_GEN).map(k => [k, gpBlk(s[k])]));
+}
+const gpDecks = () => Object.values(MYDECKS).filter(d => d.legend).sort((a, b) => a.name.localeCompare(b.name));
+// Fenêtre commune : choix de la fiche en haut, légendes à gauche (une liste déroulante sur téléphone), la fiche à droite.
+function gpShell(id, groups, lg, doc, tray = "") {
+  const nav = $("gpNav"), y = nav ? nav.scrollTop : 0, my = $("mbox").scrollTop, same = !!nav && nav.dataset.id === id, all = groups.flatMap(g => g[1]);
+  const mine = gpDecks(), nm = n => n || "Usage général";
+  openModal(`<h3>Plans de jeu</h3><div class="gptop"><label class="splsel">Fiche <select id="planSel">${mine.length ? `<optgroup label="Mes plans">${mine.map(d => `<option value="my:${esc(d.id)}"${id === "my:" + d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="Guides et notes">${PLANS.map(x => `<option value="${x.id}"${x.id === id ? " selected" : ""}>${esc(x.t)}</option>`).join("")}</optgroup></select></label>
+    ${all.length ? `<label class="splsel gpsel">Légende <select id="planLg">${groups.map(([t, l]) => (t ? `<optgroup label="${t}">` : "") + l.map(n => `<option value="${esc(n)}"${n === lg ? " selected" : ""}>${esc(nm(n))}</option>`).join("") + (t ? "</optgroup>" : "")).join("")}</select></label>` : ""}${id.startsWith("my:") ? "" : `<div class="big gpacts"><button type="button" id="gpMine">Écrire mon plan</button></div>`}</div>
+    <div class="gpmain${all.length ? "" : " solo"}">${all.length ? `<nav class="gpnav" id="gpNav" data-id="${esc(id)}" aria-label="Légendes">${groups.map(([t, l]) => (t && l.length ? `<div class="gpgrp">${t}</div>` : "") + l.map(n => { const [a, b] = nm(n).split(", "); return `<button type="button" data-gplg="${esc(n)}"${n === lg ? ` aria-current="true"` : ""}>${gpCanon(n) ? thumb(gpCanon(n)) : ""}<span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</span></button>`; }).join("")).join("")}</nav>` : ""}
+    <div class="pdoc" id="planDoc">${doc}</div></div>${tray}`);
+  $("mbox").classList.add("wide", "gpbox");
+  $("planSel").onchange = e => plansOpen(e.target.value);
+  if ($("planLg")) $("planLg").onchange = e => plansOpen(id, e.target.value);
+  if ($("gpMine")) $("gpMine").onclick = () => {   // depuis un guide : le deck choisi pour jouer, sinon le premier enregistré, contre la même légende
+    const k = String(store.get("rbt-mine") || "").slice(3), d = mine.find(x => x.id === k) || mine[0];
+    if (!d) return toast("Aucun deck enregistré : crée d'abord ton deck dans « Decks ».", "flash");
+    plansOpen("my:" + d.id, gpCanon(lg || ""));
+  };
+  const nv = $("gpNav");
+  if (nv) { if (same) nv.scrollTop = y; nv.onclick = e => { const b = e.target.closest("[data-gplg]"); if (b) plansOpen(id, b.dataset.gplg); };
+    const c = nv.querySelector("[aria-current]"); if (c && (c.offsetTop < nv.scrollTop || c.offsetTop + c.offsetHeight > nv.scrollTop + nv.clientHeight)) nv.scrollTop = c.offsetTop - 60; }
+  return my;
+}
+function gpMineOpen(id, lg = "", edit) {
+  const d = MYDECKS[id]; if (!d) return;
+  if (lg && !CAT.by[lg]) lg = "";
+  const s = gpGet(id, lg);
+  GP = { id, lg, s, edit: edit === undefined ? false : edit, pick: null, q: "", ok: true };
+  ++PLANSEQ; gpRender(true);
+}
+function gpRender(top) {
+  const d = MYDECKS[GP.id], done = gpDone(GP.id), empty = gpEmpty(GP.s), side = GP.lg && (splAll()[GP.id] || {})[GP.lg];
+  const meta = META_PARTS.parts.map(x => x[0]).filter(n => CAT.by[n]), rest = CAT.legends.map(l => l.n).sort(), other = gpUniq([...meta, ...rest]).filter(n => !done.includes(n));
+  const act = document.activeElement, key = act && ["gpslot", "gpadd", "gpdel"].map(k => act.dataset && act.dataset[k] !== undefined ? `[data-${k}="${CSS.escape(act.dataset[k])}"]` : "").find(Boolean);
+  const py = $("gpPool") ? $("gpPool").scrollTop : 0;
+  const bar = `<div class="big gpacts">${empty && !GP.edit ? `<button type="button" class="main" id="gpEdit">Écrire ce plan</button>` : GP.edit ? `<button type="button" class="main" id="gpEdit">Voir le résultat</button>` : `<button type="button" id="gpEdit">Modifier</button>`}${empty ? `<button type="button" id="gpSeed">Partir du guide</button>` : `<button type="button" id="gpWipe">Effacer cette fiche</button>`}<span class="small" id="gpSt" role="status"></span></div>`;
+  const doc = `<section data-plan="mine">${empty && !GP.edit ? `<div class="gpv">${gpHero(GP.lg || d.legend, esc(GP.lg || "Usage général"), `<p class="gplead">${GP.lg ? "Pas encore de plan contre cette légende." : "Pas encore de plan pour ce deck."}</p><p class="gptx">Choisis tes cartes en images et ajoute une phrase par bloc. Tu retrouveras ce plan au mulligan.</p>${bar}`)}${side ? gpK("Sideboard", gpSideMine(GP.id, GP.lg, false), "gpsw") : ""}</div>` : bar + gpMineHTML(GP.id, GP.lg, GP.s, GP.edit)}</section>`;
+  const my = gpShell("my:" + GP.id, [["", [""]], ["Avec un plan", done.sort()], ["Autres légendes", other]], GP.lg, doc, gpTray());
+  $("mbox").scrollTop = top ? 0 : my;
+  if ($("gpPool")) {   // l'emplacement qui reçoit les cartes reste visible au-dessus du sélecteur
+    $("gpPool").scrollTop = py;
+    const e = $("mbox").querySelector(`[data-gpslot="${GP.pick}"]`), over = e ? e.getBoundingClientRect().bottom + 12 - $("mbox").querySelector(".gptray").getBoundingClientRect().top : 0;
+    if (over > 0) $("mbox").scrollTop += over;
+  }
+  const f = key && $("mbox").querySelector(key); if (f) f.focus({ preventScroll: true });
+  gpWire();
+}
+function gpSaved() {
+  GP.ok = gpPut(GP.id, GP.lg, GP.s);
+  if ($("gpSt")) { $("gpSt").textContent = GP.ok ? "Enregistré sur cet appareil." : "NON enregistré : le stockage du navigateur refuse l'écriture."; $("gpSt").classList.toggle("banx", !GP.ok); }
+}
+function gpWire() {
+  const M = $("mbox"), S_ = GP;
+  $("gpEdit").onclick = () => { GP.edit = !GP.edit; GP.pick = null; gpRender(true); };
+  if ($("gpWipe")) $("gpWipe").onclick = () => { if (!confirm("Effacer cette fiche ?")) return; const old = GP.s, { id, lg } = GP; GP.s = Object.fromEntries(Object.keys(old).map(k => [k, gpBlk()]));
+    if (!gpPut(id, lg, GP.s)) { GP.s = old; return toast("Écriture impossible : rien n'est supprimé.", "flash"); } GP.edit = false; GP.pick = null; gpRender(true); };
+  if ($("gpSeed")) $("gpSeed").onclick = async () => {
+    let s; try { s = await gpSeed(MYDECKS[S_.id], S_.lg); } catch (e) { return toast("Impossible de charger la fiche : vérifie ta connexion et réessaie.", "flash"); }
+    if (GP !== S_ || !$("gpSeed")) return;
+    if (!s) return toast("Aucun guide pour cette légende : écris ton plan à partir de zéro.", "flash");
+    GP.s = s; GP.edit = true; gpRender(true); gpSaved();
+  };
+  if ($("gpSide")) $("gpSide").onclick = () => { const { id, lg } = GP; splOpen(lg, id, () => gpMineOpen(id, lg, true)); };
+  if ($("gpPickOff")) $("gpPickOff").onclick = () => { GP.pick = null; GP.q = ""; gpRender(); };
+  if ($("gpQ")) $("gpQ").oninput = e => { GP.q = e.target.value; $("gpPool").innerHTML = gpPoolHTML(); $("gpPool").scrollTop = 0; };
+  $("planDoc").oninput = e => {
+    const t = e.target.dataset; if (t.gpn) GP.s[t.gpn].n = e.target.value; else if (t.gpt) { const [k, i] = t.gpt.split("|"); GP.s[k].c[+i][1] = e.target.value; } else return;
+    gpSaved();
+  };
+  for (const root of [$("planDoc"), M.querySelector(".gptray")]) if (root) root.onclick = e => {
+    const b = e.target.closest("[data-gpslot],[data-gpdel],[data-gpadd]"); if (!b) return;
+    if (b.dataset.gpslot) { GP.pick = GP.pick === b.dataset.gpslot ? null : b.dataset.gpslot; GP.q = ""; return gpRender(); }
+    if (b.dataset.gpdel) { const [k, i] = b.dataset.gpdel.split("|"); GP.s[k].c.splice(+i, 1); }
+    else { const l = GP.s[GP.pick].c, i = l.findIndex(x => x[0] === b.dataset.gpadd); if (i >= 0) l.splice(i, 1); else if (l.length < GP_MAX) l.push([b.dataset.gpadd, ""]); else return toast(`${GP_MAX} cartes au plus par bloc.`, "flash"); }
+    e.stopPropagation(); Z.hidden = true; gpRender(); gpSaved();
+  };
+}
+// Mon deck dans la partie, le match ou le duel en cours, s'il est enregistré ici.
+function gpMyId() {
+  let id = "";
+  if (DU && DU.decks) id = slug((DU.decks[DU.place] || {}).name || ""); else if (MATCH && String(MATCH.mk).startsWith("my:")) id = MATCH.mk.slice(3);
+  return MYDECKS[id] ? id : "";
+}
+function gpMineRead(id, lg) {
+  if (!id) return "";
+  const v = gpGet(id, lg), g = gpGet(id, ""), side = (splAll()[id] || {})[lg];
+  const h = (gpEmpty(v) && !side ? "" : gpMineHTML(id, lg, v, false)) + (gpEmpty(g) ? "" : gpMineHTML(id, "", g, false));
+  return h ? `<section data-plan="mine"><div class="phead"><div class="t">Mon plan : ${esc(MYDECKS[id].name)}</div></div>${h}</section>` : "";
 }
 
 // ------------------------------------------------------------ duel entre amis (PeerJS ; moteur : train.duel_new, match_duel_next)
@@ -7456,7 +7831,7 @@ for (const ev of ["dragover", "drop"]) $("menu").addEventListener(ev, e => {
   if (ev === "drop" && e.dataTransfer.files[0]) importGames(e.dataTransfer.files[0]);
 });
 $("menu").addEventListener("click", async e => {
-  const t = e.target.closest("[data-m],[data-edit],[data-play],[data-rp],[data-rs],[data-rm],[data-dl],[data-sh],[data-pleg],[data-pick],[data-bil],[data-pzscan],[data-pzgo],[data-pzdel],[data-pzsh],[data-dup],[data-cmp]"); if (!t || t.disabled) return;
+  const t = e.target.closest("[data-m],[data-edit],[data-play],[data-rp],[data-rs],[data-rm],[data-dl],[data-sh],[data-pleg],[data-pick],[data-bil],[data-pzscan],[data-pzgo],[data-pzdel],[data-pzsh],[data-dup],[data-gpdeck],[data-cmp]"); if (!t || t.disabled) return;
   if (t.dataset.dup) return deckDup(t.dataset.dup);
   if (t.dataset.cmp !== undefined) return cmpOpen(t.dataset.cmp);
   if (t.dataset.bil) { BILALL = t.dataset.bil === "all"; bilanLoad(); return; }
@@ -7479,6 +7854,7 @@ $("menu").addEventListener("click", async e => {
       if (!dkLose()) return;
       DK = JSON.parse(JSON.stringify(MYDECKS[t.dataset.edit])); if (!DK.sideboard) DK.sideboard = {}; dkMark(); }
     hideMenu(); await openDecks(); return; }
+  if (t.dataset.gpdeck) return plansOpen("my:" + t.dataset.gpdeck);
   if (t.dataset.play) { store.set("rbt-mine", "my:" + t.dataset.play); hideMenu(); setupForm(); return; }
   menuGo(t.dataset.train ? "trainplay" : t.dataset.m);   // accueil : « Jouer » part avec le deck affiché au-dessus
 });

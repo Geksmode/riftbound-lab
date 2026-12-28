@@ -647,3 +647,6 @@ Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posé
 
 ## [2026-12-28] decision | Affiches des légendes recadrées
 Demande de l'utilisateur, capture à l'appui (« mal calibrée ») : les visages au centre, sans runes ni cadre, sur les 162 dessins de légende. Voir [design](pages/design.md). (Claude)
+
+## [2026-12-28] ingest | Plans de jeu en images et créateur de plan par deck
+Demandé par l'utilisateur. Fiches rendues en cartes, plans du joueur dans `rbt-plans`, relus au mulligan. Voir `docs/memoire/riftbound-training-table.md`. (Claude)

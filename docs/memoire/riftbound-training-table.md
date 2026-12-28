@@ -271,3 +271,18 @@ en parallèle ». Cinq éclaireurs (partie, téléphone, decks, progression, par
 - Robots : `verif_partie`, `verif_reprise`, `verif_donnees`, `verif_tournoi`, `verif_analyse`, `verif_telephone`. Un robot qui
   compte sur un clic « Passer » seul doit couper `rbt-autopass`.
 - Vérifié par robot (souris, toucher simulé), **pas sur le PC ni le téléphone de l'utilisateur** ; base claude.ai non essayée.
+
+## Plans de jeu en images et créateur (2026-12-28)
+Demande de l'utilisateur : la liste numérotée était « horrible », il veut du graphique et un créateur de plan pour ses decks.
+- **Un seul rendu, deux sources** (`src.html`, fonctions `gp…`) : `gpGuideVs` / `gpGuideGen` découpent `guide_akali_chateauroux.md`
+  à l'affichage (le fichier n'est jamais réécrit), `gpMineHTML` affiche les plans du joueur, tous deux par `gpVsHTML`.
+  Le guide doit garder la forme « - **Titre** : texte » ; les titres reconnus sont Gagne, Respecte, Plan, Garde, Tue d'abord, Side, Piège.
+- **Rien n'est caché** : une phrase n'est remplacée par des images que si elles disent tout (`gpPairs`, `clean`) ; sinon elle reste en
+  texte. Les marques [vu], [déduit], [ses parties] restent, un identifiant de vidéo devient un lien YouTube.
+- **Noms courts** : `GP_AL` et `gpAlias` (« Karthus » après « Karthus, Eternal »). Piège : « Cull » est aussi une carte, d'où `Cull` dans `GP_AL`.
+- **Plans du joueur** : clé `rbt-plans` = { id du deck: { gen, vs: { légende } } }, une fiche = { bloc: { c: [[carte, note]], n: texte } },
+  8 cartes par bloc, enregistrés à chaque frappe, suivis au renommage (`gpMove`), pris par la sauvegarde. Le side reste dans
+  `rbt-sideplans` : la fiche le montre et ouvre son éditeur. « Partir du guide » remplit une fiche vide (`gpSeed`).
+- **Accès** : « S'entraîner » puis « Plans », « Plan de jeu » dans le menu ⋯ d'un deck (« Mes decks », éditeur), « Plan contre X » au mulligan (mon plan en premier).
+- Ne pas donner la classe `bf` à une carte battlefield hors du plateau : c'est la zone du plateau, elle en prend tout le style.
+- Robot : `verif_tournoi.mjs`. Pas essayé sur un vrai téléphone.

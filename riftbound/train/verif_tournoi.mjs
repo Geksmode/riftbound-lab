@@ -124,8 +124,12 @@ async function run(phone) {
   const loaded = () => ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/')).length");
   ok("aucune fiche chargée avant d'ouvrir « Plans de jeu »", await loaded() === 0);
   await tap("#rail [data-rail=train]"); await tap("#menu [data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
-  await pg.selectOption("#planLg", "Nasus, Curator of the Sands"); await waitFor("/Nasus/.test((document.querySelector('[data-plan=akali-guide] h4') || {}).textContent || '')");
+  const legend = n => phone ? pg.selectOption("#planLg", n) : tap(`[data-gplg="${n}"]`);   // liste déroulante au téléphone, colonne d'images sur ordinateur
+  await legend("Nasus, Curator of the Sands"); await waitFor("/Nasus/.test((document.querySelector('[data-plan=akali-guide] h4') || {}).textContent || '')");
   ok("guide Akali d'après ban ouvert en premier, un adversaire à la fois", await ev("document.querySelectorAll('[data-plan=akali-guide] h4').length === 1 && document.querySelectorAll('#planLg option').length === 20"));
+  ok("guide en images : Defy → Bellows Breath, side −/+, source en bas", await ev("(() => { const g = document.querySelector('.gppair'), n = x => [...x.querySelectorAll('.gpi')].map(y => y.dataset.card).join(); const t = g.querySelectorAll('.gptiles'); return n(t[0]) === 'Defy' && /Bellows Breath/.test(n(t[1])) && !!document.querySelector('.gpt.add') && !!document.querySelector('.gpt.cut') && /2026-12-22/.test(document.querySelector('.gpfoot').textContent); })()"));
+  ok("guide : toutes les cartes ont une image", await ev("[...document.querySelectorAll('#planDoc .gpi')].every(x => x.getAttribute('style') || x.firstElementChild)"));
+  ok("guide : pas de défilement horizontal", await noHScroll()); await shot("plans-guide");
   await pg.selectOption("#planSel", "akali-yi"); await waitFor("!!document.querySelector('[data-plan=akali-yi]')");
   ok("fiche Master Yi : date, source, plan de jeu", await ev("/2026-10-04/.test(document.querySelector('.phead').textContent) && /Source/.test(document.querySelector('.phead').textContent) && /Plan de jeu/.test($('planDoc').textContent)"));
   await pg.selectOption("#planSel", "akali-leblanc"); await waitFor("!!document.querySelector('[data-plan=akali-leblanc]')");
@@ -133,9 +137,27 @@ async function run(phone) {
   ok("fiche : pas de défilement horizontal de la page", await noHScroll());
   await shot("plans-leblanc");
   await pg.selectOption("#planSel", "legendes"); await waitFor("!!document.getElementById('planLg') && !!document.querySelector('[data-plan=legendes]')");
-  await pg.selectOption("#planLg", "Irelia, Blade Dancer"); await waitFor("/Irelia/.test((document.querySelector('[data-plan=legendes] h4') || {}).textContent || '')");
+  await legend("Irelia, Blade Dancer"); await waitFor("/Irelia/.test((document.querySelector('[data-plan=legendes] h4') || {}).textContent || '')");
   ok("plans par légende : la fiche choisie seulement", await ev("document.querySelectorAll('[data-plan=legendes] h4').length === 1"));
   await close();
+
+  // ---------- mes plans de jeu : créer, partir du guide, garder, renommer (relus au mulligan plus bas)
+  await ev("Promise.all(Object.values(MYDECKS).map(d => checkAsync(toEngine(d))))"); await ev("menuRender('mydecks')");   // decks vérifiés d'avance : le menu ne se redessine pas sous le toucher
+  await tap("[data-gpdeck=akali-test]"); await waitFor("!!document.getElementById('gpSeed')");
+  await tap("#gpSeed"); await waitFor("!!document.querySelector('[data-gpslot=t1]')");
+  const plan = lg => ev(`(() => { const p = (JSON.parse(localStorage.getItem('rbt-plans') || '{}')['akali-test'] || {}); return ${lg ? `(p.vs || {})[${JSON.stringify(lg)}]` : "p.gen"} || null; })()`);
+  ok("partir du guide : mulligan et tour 2 remplis avec des cartes du deck", await ev("(() => { const g = gpGet('akali-test', ''), d = MYDECKS['akali-test']; return g.mull.c.length > 0 && g.t2.n.length > 0 && [...g.mull.c, ...g.back.c, ...g.t1.c].every(x => gpHas(d, x[0])); })()"));
+  await legend("LeBlanc, Deceiver"); await waitFor("/LeBlanc/.test(document.querySelector('#planDoc h4').textContent)"); await tap("#gpEdit");
+  await tap("[data-gpslot=garde]"); await tap("#gpPool [data-gpadd=Defy]"); await tap("[data-gpslot=contre]");
+  ok("cartes adverses proposées : celles des listes de LeBlanc", await ev("(() => { const l = [...document.querySelectorAll('#gpPool [data-gpadd]')].map(x => x.dataset.gpadd); return l.length > 10 && l.includes('Karthus, Eternal') && l.every(n => CAT.presets.some(p => p.deck.legend === 'LeBlanc, Deceiver' && [p.deck.champion, ...p.deck.main, ...(p.deck.sideboard || []), ...p.deck.battlefields].includes(n))); })()"));
+  await pg.fill("#gpQ", "deathgr"); await tap("#gpPool [data-gpadd=Deathgrip]"); await tap("#gpPickOff");
+  await pg.fill('[data-gpt="contre|0"]', "à vue"); await pg.fill("[data-gpn=plan]", "Marquer vite <b>et tenir</b>");
+  ok("plan enregistré à chaque frappe (rbt-plans)", JSON.stringify(await plan("LeBlanc, Deceiver")) === JSON.stringify({ plan: { c: [], n: "Marquer vite <b>et tenir</b>" }, garde: { c: [["Defy", ""]], n: "" }, contre: { c: [["Deathgrip", "à vue"]], n: "" } }));
+  ok("mon plan : pas de défilement horizontal", await noHScroll()); await shot("mon-plan-edit");
+  await tap("#gpEdit"); ok("mon plan lu : texte échappé, note sous la carte, side repris du plan de side", await ev("document.querySelector('.gplead').textContent === 'Marquer vite <b>et tenir</b>' && /à vue/.test(document.querySelector('.gpt.vs').textContent) && !!document.querySelector('.gpsw .gpt.add')"));
+  await tap("#gpEdit"); await tap("#gpSide"); await waitFor("!!document.getElementById('splBack')"); await tap("#splBack");
+  ok("plan de side et retour au plan de jeu", await ev("!!document.querySelector('[data-gpslot=garde]')")); await tap("#gpEdit"); await shot("mon-plan"); await close();
+  ok("deck renommé : ses plans de jeu suivent", await ev("(() => { MYDECKS['akali-bis'] = MYDECKS['akali-test']; const a = MYDECKS['akali-test']; delete MYDECKS['akali-test']; gpMove('akali-test', 'akali-bis'); const o = gpAll(), good = !!o['akali-bis'] && !o['akali-test']; MYDECKS['akali-test'] = a; delete MYDECKS['akali-bis']; gpMove('akali-bis', 'akali-test'); return good && !!gpAll()['akali-test']; })()"));
 
   // ---------- BO3 : mulligan « Plan contre », puis sideboard « Appliquer mon plan »
   await ev("menuRender('main')"); await tap("[data-m=new]"); await waitFor("!!document.getElementById('bStart')");
@@ -150,6 +172,7 @@ async function run(phone) {
   await shot("mulligan");
   await tap("#bPlan"); await waitFor("!!document.querySelector('#planDoc [data-plan=legendes]')");
   ok("plan au mulligan : matchup Akali contre LeBlanc puis plan de la légende adverse", await ev("!!document.querySelector('[data-plan=akali-guide]') && !!document.querySelector('[data-plan=akali-leblanc]') && /LeBlanc, Deceiver/.test(document.querySelector('[data-plan=legendes]').textContent)"));
+  ok("mon plan au mulligan, avant les guides", await ev("(() => { const s = document.querySelector('#planDoc section'); return s.dataset.plan === 'mine' && /Marquer vite/.test(s.textContent) && !s.querySelector('textarea'); })()"));
   await shot("mulligan-plan"); await close();
   ok("fiche fermée : le mulligan est toujours là", await ev("!!document.getElementById('bKeep')"));
   await tap("#bKeep"); await waitFor("!!(V && !working && !(V.ask && V.ask.kind === 'mulligan'))");
