@@ -668,3 +668,6 @@ Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété.
 
 ## [2026-12-28] ingest | Deux mesures du 27 décembre versées au wiki
 Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) et [nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md). (Claude)
+
+## [2026-12-28] decision | Image Docker distroless de la table, Renovate
+Demandé par l'utilisateur : `Dockerfile`, CI `docker.yml` (Trivy, publication ghcr.io depuis main), `renovate.json`. Voir `pages/depot.md`. (Claude)
