@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.1.0] - 2026-12-29
+
 ### Ajouté
 
 - Moteur de règles 1 contre 1 en Rust, 1037 cartes modélisées, extension Radiance comprise
@@ -27,4 +29,5 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/commits/main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...main
+[0.1.0]: https://github.com/Geksmode/riftbound-lab/releases/tag/v0.1.0
