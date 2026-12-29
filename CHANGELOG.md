@@ -9,7 +9,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Ajouté
 
-- Niveau 9 « Expert » de l'IA : joueur appris par auto-jeu
+- Niveau 9 « Expert » : une IA qui a appris en jouant contre elle-même et bat le niveau 8 entre IA
+- `scripts/entrainer.sh` : continuer l'entraînement de cette IA sur son ordinateur
 
 ### Supprimé
 
