@@ -74,7 +74,7 @@ impl Chercheur {
 
     /// Joue `a` dans le monde `w` puis la suite ; valeur finale pour `moi`, de -1 à 1. Une fin de partie dans la copie ne remonte
     /// jamais à la vraie partie (pas de `?` ici).
-    fn simule(&self, g: &Game, moi: usize, a: &Value, w: u64) -> f32 {
+    pub(crate) fn simule(&self, g: &Game, moi: usize, a: &Value, w: u64) -> f32 {
         let mut c = g.clone_game();
         // compteurs à part : les jetons créés ici ne décalent pas les numéros de la vraie partie
         c.counters = Arc::new(Counters::default());

@@ -41,7 +41,7 @@ async function rvDecide(rp, k, solo) {
   const f = await J(T.replay_frame(k)), opts = (f.v.dec || {}).options || []; if (opts.length < 2 || !opts[mv[1]]) return null;
   // le premier : ce que jouerait l'IA la plus haute de la table ; les suivants : ses autres préférés
   const mi = mv[1], L = ((await J(T.replay_ia(k, RV_K + 1))) || {}).i || [], autres = L.filter(i => i !== mi && opts[i]).slice(0, RV_K);
-  if (!autres.length) return null;
+  if (!L.length) return null;
   const gr = (rp.graine = (rp.graine || 0) + 2), A = await J(T.replay_judge(k, [mi, ...autres], RV_N1, gr)); if (!A) return null;
   const coup = c => { const o = opts[c.i], l = rvLab(o, opts); return { i: c.i, l, p: c.p, s: [l, ...c.suite.slice(1)], a: c.adv, r: c.rien, g: c.gagne, x: c.perdu, f: c.fin, q: c.rep }; };
   const tri = A.c.slice().sort((a, b) => b.p[0] - a.p[0]), base = { mi, eng: BUILD.engine, t: f.v.st.t, main: A.main, tour: A.tour, solo: solo ? 1 : 0 };

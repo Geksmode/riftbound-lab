@@ -17,7 +17,7 @@ nombre de cartes dans la main ; il faut trouver le play qui a le plus de chances
 ## Calcul (`ai::parade`, 6 mondes)
 1. **Pendant ton tour** : la suite est jouée sans réaction. À chaque fenêtre adverse, le moteur donne les coups légaux et payables de chaque carte non vue ; chacun (10 au plus par carte)
    est joué, le tour fini, et le pire est gardé puis noté comme dans `juger`, réponse adverse comprise.
-2. **À son prochain tour** : la carte est mise dans sa main, il cherche son tour ; comparé au même monde sans elle. Citée si elle est jouée et si la baisse dépasse 2 erreurs types.
+2. **À son prochain tour** : la carte est mise dans sa main, le réseau joue son tour ; comparé au même monde sans elle. Citée si elle est jouée et si la baisse dépasse 2 erreurs types.
 3. **Probabilité** exacte : tirage sans remise de sa main (plus une pioche pour son tour) parmi les cartes que tu n'as pas vues ; sa liste de deck est connue. Main montrée ce tour-ci : 0 ou 1.
 
 ## Mesuré (2026-12-29)

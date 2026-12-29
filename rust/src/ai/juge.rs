@@ -13,11 +13,11 @@ use crate::autojeu::agent::Joueur;
 use crate::autojeu::chercheur::{Chercheur, Recherche};
 use crate::autojeu::reseau::{plus_fort, Reseau};
 
-/// Pente d'étalonnage de la chance affichée (`etalonner`) : la chance brute est trop tranchée. Commune à deux lots de 120 parties (graines
-/// 462000000 : 0,55 ; 463000000 : 0,70), écart entre lots compris dans le bruit ; contrôle sur un troisième lot : `docs/wiki/pages/revue.md`.
-pub const PENTE_JUGE: f64 = 0.62;
+/// Pente d'étalonnage de la chance affichée (`etalonner`) : la chance brute du réseau du niveau 10 n'est pas assez tranchée. À remesurer si le
+/// réseau change (`valeur calib`) ; mesures : `docs/wiki/pages/revue.md`. L'ancien juge (recherche du niveau 8) avait 0,62.
+pub const PENTE_JUGE: f64 = 1.2;
 
-/// Chance brute `p` d'un monde ramenée vers 50 % : logit multiplié par `pente`. Une partie gagnée ou perdue le reste.
+/// Chance brute `p` d'un monde étalonnée : logit multiplié par `pente` (au-dessus de 1, elle s'éloigne de 50 %). Une partie gagnée ou perdue le reste.
 pub fn etalonner(p: f64, pente: f64) -> f64 {
     if p <= 1e-9 || p >= 1.0 - 1e-9 {
         return p.round();
@@ -51,6 +51,8 @@ pub struct Regles<'a> {
 const PART_REPONSE: f64 = 0.5;
 /// Décisions jouées au plus d'affilée, et même déplacement refait au plus dans un tour simulé (combos sans fin, voir `rollout_suite`).
 const PAS_MAX: usize = 600;
+/// Coups notés par un conseil, les préférés du réseau d'abord.
+const CONSEIL_MAX: usize = 40;
 const MEME_COUP: usize = 3;
 
 /// Le juge : le réseau de l'IA la plus haute de la table.
@@ -145,8 +147,9 @@ impl Juge {
         }
     }
 
-    /// Mon tour entier joué par l'IA la plus haute, coup par coup comme sur la table (réseau et simulations), depuis ma décision « main » de
-    /// `g`. Elle ne connaît une pioche qu'une fois faite. Rend ses coups « main », « finir le tour » compris.
+    /// Mon tour entier joué par l'IA la plus haute, ses coups « main » choisis comme sur la table (réseau et simulations), depuis ma décision
+    /// « main » de `g`. Les fenêtres de réaction, les siennes comprises, sont jouées par le réseau seul, dans un seul monde. Elle ne connaît une
+    /// pioche qu'une fois faite. Rend ses coups « main », « finir le tour » compris.
     pub fn tour_ia(&self, g: &Game, me: usize, pioches: &[O], w: i128) -> Res<Vec<Value>> {
         let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::table());
         self.derouler_tour(g, me, pioches, w, &mut |c, d| ia.decide(c, d))
@@ -161,7 +164,7 @@ impl Juge {
         set_counters(g, n0);
         let o = d.options.unwrap();
         let mut out = vec![];
-        for a in ordre.into_iter().map(|i| &o[i]).filter(|a| !sauf.contains(a)).take(n) {
+        for a in ordre.into_iter().map(|(i, _)| &o[i]).filter(|a| !sauf.contains(a)).take(n) {
             let (mut premier, mut j) = (Some(a.clone()), self.joueur());
             out.push(self.derouler_tour(g, me, pioches, w, &mut |c, d| premier.take().map_or_else(|| j.decide(c, d), Ok))?);
         }
@@ -191,26 +194,84 @@ impl Juge {
         r
     }
 
+    /// La décision `d` avec la liste de l'IA, plus courte que celle d'un humain : ce que le niveau le plus haut regarde vraiment. Seulement des
+    /// coups de `d` ; toute la liste si aucun n'y est. `c` est tenue par le réseau (`agents`).
+    fn siennes(&self, c: &mut Game, d: &Decision) -> Res<Decision> {
+        let toutes = d.options.as_ref().expect("décision sans options");
+        let l = match d.kind {
+            "main" => c.options_main(d.player)?,
+            "focus" => c.options_focus(d.player)?,
+            "priority" => c.options_priority(d.player)?,
+            _ => toutes.clone(),
+        };
+        let l: Vec<Value> = l.into_iter().filter(|a| toutes.contains(a)).collect();
+        Ok(Decision { kind: d.kind, player: d.player, options: Some(if l.is_empty() { toutes.clone() } else { l }) })
+    }
+
     /// Les coups de ma décision en cours, de la préférée de l'IA la plus haute à la moins bonne, `n` au plus : le premier est celui qu'elle
     /// jouerait sur la table, les suivants les préférés du réseau. Indices dans `d.options`.
     pub fn choix_ia(&self, g: &Game, d: &Decision, w: i128, n: usize) -> Res<Vec<usize>> {
         let n0 = counters(g);
         let r = (|| {
-            let toutes = d.options.as_ref().expect("décision sans options");
             let mut c = self.monde(g, d.player, &[], w);
-            // les listes de l'IA, plus courtes que celles de l'humain
-            let siennes = match d.kind {
-                "main" => c.options_main(d.player)?,
-                "focus" => c.options_focus(d.player)?,
-                "priority" => c.options_priority(d.player)?,
-                _ => toutes.clone(),
-            };
-            let siennes: Vec<Value> = siennes.into_iter().filter(|a| toutes.contains(a)).collect();
-            let d = Decision { kind: d.kind, player: d.player, options: Some(if siennes.is_empty() { toutes.clone() } else { siennes }) };
+            let toutes = d.options.as_ref().expect("décision sans options");
+            let d = self.siennes(&mut c, d)?;
             let o = d.options.as_ref().unwrap();
             let mut l = vec![Chercheur::new(self.reseau.clone(), w as u64, Recherche::table()).decide(&mut c, &d)?];
-            l.extend(self.joueur().preferes(&mut c, &d)?.into_iter().map(|i| o[i].clone()).filter(|a| *a != l[0]).collect::<Vec<_>>());
+            l.extend(self.joueur().preferes(&mut c, &d)?.into_iter().map(|(i, _)| o[i].clone()).filter(|a| *a != l[0]).collect::<Vec<_>>());
             Ok(l.iter().filter_map(|a| toutes.iter().position(|x| x == a)).take(n).collect())
+        })();
+        set_counters(g, n0);
+        r
+    }
+
+    /// Conseil : la note de chaque coup de ma décision en cours dans les `n` mêmes mondes, simulé comme le fait l'IA la plus haute avant de jouer
+    /// (`Chercheur::simule`). Rend, le meilleur d'abord, puis par écart : (indice dans `d.options`, écart avec le meilleur en points de chances
+    /// étalonnées, regardé, perdu dans tous les mondes). Le meilleur est l'un des coups qu'elle regarderait elle-même (`regardé` :
+    /// `Recherche::options`, `seuil`) : parmi des dizaines d'autres, le hasard des mondes en ferait toujours passer un devant, avec un écart
+    /// positif ici. `CONSEIL_MAX` coups au plus, les siens d'abord, et toujours le coup d'indice `aussi` (celui que l'humain a joué).
+    pub fn conseil(&self, g: &Game, d: &Decision, w: i128, n: usize, aussi: Option<usize>) -> Res<Vec<(usize, f64, bool, bool)>> {
+        let n0 = counters(g);
+        let r = (|| {
+            let o = d.options.as_ref().expect("décision sans options");
+            let ia = Chercheur::new(self.reseau.clone(), 0, Recherche::table());
+            let mut c = g.clone_game();
+            c.agents = self.agents();
+            let s = self.siennes(&mut c, d)?;
+            let siens = s.options.as_ref().unwrap();
+            let mut ordre: Vec<(usize, bool)> = vec![];
+            for (rang, (i, p)) in self.joueur().preferes(&mut c, &s)?.into_iter().enumerate() {
+                let k = o.iter().position(|a| *a == siens[i]).expect("coup de l'IA hors de la liste");
+                ordre.push((k, rang == 0 || rang < ia.r.options && p >= ia.r.seuil));
+            }
+            for (i, _) in self.joueur().preferes(&mut c, d)? {
+                if !ordre.iter().any(|x| x.0 == i) {
+                    ordre.push((i, false));
+                }
+            }
+            ordre.truncate(CONSEIL_MAX);
+            if let Some(i) = aussi.filter(|&i| i < o.len() && !ordre.iter().any(|x| x.0 == i)) {
+                ordre.push((i, false));
+            }
+            let graine = PyRandom::new(w).getrandbits(30);
+            let notes: Vec<(usize, f64, bool)> = ordre
+                .into_iter()
+                .map(|(i, sien)| {
+                    let v = (0..n as u64).map(|m| ia.simule(&c, d.player, &o[i], graine + m) as f64).sum::<f64>() / n as f64;
+                    (i, etalonner((1.0 + v) / 2.0, PENTE_JUGE), sien)
+                })
+                .collect();
+            let mut b = 0; // à égalité, le préféré du réseau
+            for (i, x) in notes.iter().enumerate() {
+                if x.2 && x.1 > notes[b].1 {
+                    b = i;
+                }
+            }
+            let mut l: Vec<(usize, f64, bool, bool)> = notes.iter().map(|&(i, p, sien)| (i, p - notes[b].1, sien, p <= 0.0)).collect();
+            let premier = l.remove(b);
+            l.sort_by(|a, b| b.1.total_cmp(&a.1));
+            l.insert(0, premier);
+            Ok(l)
         })();
         set_counters(g, n0);
         r

@@ -78,9 +78,8 @@ pub(super) fn rendre(a: Box<Avant>) -> bool {
 #[derive(Default)]
 pub(super) struct St {
     pub(super) g: Option<Box<Game>>,
-    pub(super) coach: Option<SearchAgent>,
-    /// bac à sable : conseil de la place 1 (ses plans), `coach` servant la place 0
-    pub(super) coach1: Option<SearchAgent>,
+    /// conseils demandés depuis le début : chacun tire d'autres mondes
+    pub(super) conseils: i64,
     pub(super) d: Option<Decision>,
     pub(super) retry: Option<(Op, Box<Need>)>,
     pub(super) seed: Option<i64>,
@@ -256,19 +255,12 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
         ai_meta = Some(agent_meta(&sa));
         Box::new(sa)
     };
-    let coach = if stub_ai() { None } else { Some(plans::plan_agent(
-        (seed + 900000) as i128,
-        Some(plan_for(&md)),
-        Some(plan_for(&od)),
-        crate::ai::coach_opts(),
-    )) };
     let g = tgame([&a, &b], vec![hu, ai], seed, f);
     W.with(|w| {
         let mut w = w.borrow_mut();
         *w = St::default();
         AILOG.with(|l| l.borrow_mut().clear());
         w.g = Some(g);
-        w.coach = coach;
         w.seed = Some(seed);
         w.level = Some(level);
         w.ai_meta = ai_meta;

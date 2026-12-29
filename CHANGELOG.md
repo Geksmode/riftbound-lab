@@ -17,6 +17,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 - Ruin Runner (et toute unité « can't be chosen ») n'est plus proposé comme cible à l'adversaire par Mordekaiser, Dominating, Riven, Deserter, Encore, Dockside Lock-Up, Tornado Warrior, Ocean Drake, Salvage et la légende LeBlanc
 
+### Modifié
+
+- « Analyser » : la revue est faite par l'IA la plus haute de la table (niveau 10) ; elle écrit ce qu'elle aurait joué à chacun de tes tours. Les anciennes analyses sont à relancer
+- « Conseil », « Trouver mes erreurs » et exercices : calculés par la même IA de niveau 10
+
 ### Supprimé
 
 - Ancien lecteur de replays (`replays.html`), que le menu n'ouvrait plus

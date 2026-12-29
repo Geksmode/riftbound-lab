@@ -303,52 +303,31 @@ pub(super) fn opp_info(_g: &mut Game, a: &Value) -> Json {
     out
 }
 
-/// `hint(n)` : ce que l'IA (plan de ta légende) jouerait ici : les meilleures options et l'écart de score.
-pub(super) fn hint_w(w: &mut St, n: usize) -> Result<String, String> {
+/// Mondes tirés par conseil : la page fait la moyenne de 8 conseils (`PZ_REP`), soit 32 mondes comme l'IA de la table, et en tire l'erreur type.
+const MONDES_CONSEIL: usize = 4;
+
+/// `hint(n, i)` : ce que l'IA la plus haute de la table jouerait ici (`ai::Juge::conseil`) : les meilleures options et l'écart avec la première,
+/// en note (10 valent 9 points de chances de gagner) ; `ia` : coup qu'elle regarderait elle-même, le meilleur en est un. Le coup d'indice `i` (null : aucun) est toujours
+/// noté. Chaque appel tire d'autres mondes. La partie en cours n'est pas touchée.
+pub(super) fn hint_w(w: &mut St, n: usize, aussi: Option<usize>) -> Result<String, String> {
     let me = ME();
     let Some(d) = w.d.clone() else { return Ok("[]".into()) };
-    let opts0 = d.options.clone().unwrap();
-    if d.player != me || opts0.len() < 2 {
+    let opts = d.options.clone().unwrap();
+    if d.player != me || opts.len() < 2 {
         return Ok("[]".into());
     }
-    // Calcul sur une COPIE : la partie en cours n'est jamais remplacée.
-    let (n0, i0) = get_counters();
-    let mut g2 = deep(w.g());
-    let d2 = d.clone();
-    let c = if me == 1 && w.coach1.is_some() { w.coach1.as_mut().unwrap() } else { w.coach.as_mut().ok_or("conseil indisponible")? };
-    let mut opts = opts0.clone();
-    if opts.len() > c.max_cands {
-        let mut o = vec![opts[0].clone()];
-        o.extend(c.rng.sample(&opts[1..], c.max_cands - 1));
-        opts = o;
+    if stub_ai() {
+        return Err("conseil indisponible".into());
     }
-    PENDING.with(|p| *p.borrow_mut() = None);
-    c.tplan = None; // la suite du conseil précédent n'est pas forcément celle que le joueur suit
-    c.prepare_reaction(&g2, &d2);
-    let r = c.pick(&mut g2, &d2, &opts);
-    set_counters(n0, i0);
-    if let Some(i) = PENDING.with(|p| p.borrow_mut().take()) {
-        // la copie garde l'agent humain : une question pendant le calcul lève NeedChoice en Python (hint échoue)
-        return Err(match i {
-            Interrupt::Need(_) => "NeedChoice: ".into(),
-            Interrupt::Err(e) => e,
-        });
-    }
-    let (_best, best_v, mut scored) = r.map_err(|_| "GameOver".to_string())?;
-    scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    w.conseils += 1;
+    let graine = w.seed.unwrap_or(0) as i128 * 1_000_003 + w.conseils as i128;
     let g = w.g();
-    let mut idx: BTreeMap<String, usize> = BTreeMap::new();
-    for (i, a) in opts0.iter().enumerate() {
-        idx.insert(crate::actions::py_repr(g, a), i);
-    }
+    let l = crate::ai::Juge::default().conseil(g, &d, graine, MONDES_CONSEIL, aussi).map_err(|_| "GameOver".to_string())?;
     let mut out = vec![];
-    for (v, a) in scored.iter().take(n) {
-        let gap = v - best_v;
-        let i = idx.get(&crate::actions::py_repr(g, a)).copied();
+    for (i, ecart, ia, perdu) in l.into_iter().take(n) {
         out.push(jo! {
-            "i" => i, "label" => describe(g, a, me, None),
-            // perdu dans tous les mondes : `PERDU` (± 0,25) pour une suite de tour, -10 000 par monde ailleurs
-            "gap" => if *v < -5000.0 || (d.kind == "main" && *v <= crate::ai::replique::PERDU + 1.0) { Json::from(tr("perd la partie", "loses the game")) } else { Json::Float(round1(gap)) },
+            "i" => i, "ia" => ia, "label" => describe(g, &opts[i], me, None),
+            "gap" => if perdu { Json::from(tr("perd la partie", "loses the game")) } else { Json::Float(round1(ecart * 1000.0 / 9.0) + 0.0) },
         });
     }
     Ok(Json::Arr(out).dumps(false))
@@ -359,9 +338,10 @@ pub fn round1(x: f64) -> f64 {
     format!("{x:.1}").parse().unwrap()
 }
 
-pub(super) fn hint(n: &Json) -> Result<String, String> {
+pub(super) fn hint(n: &Json, i: &Json) -> Result<String, String> {
     let n = if n.is_null() { 4 } else { jint(n)? as usize };
-    with_w(|w| hint_w(w, n))
+    let i = i.int().map(|i| i as usize);
+    with_w(|w| hint_w(w, n, i))
 }
 
 pub(super) fn cards() -> Result<String, String> {

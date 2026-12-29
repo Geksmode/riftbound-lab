@@ -221,20 +221,21 @@ pub(super) fn replay_frame(k: &Json) -> Result<String, String> {
     })
 }
 
-/// `replay_hint(k, n)` : conseil de l'IA à ta décision de l'image k (état gardé au rejeu) ; la partie rejouée n'est
+/// `replay_hint(k, n, i)` : conseil de l'IA à ta décision de l'image k (état gardé au rejeu) ; la partie rejouée n'est
 /// pas touchée.
-pub(super) fn replay_hint(k: &Json, n: &Json) -> Result<String, String> {
+pub(super) fn replay_hint(k: &Json, n: &Json, i: &Json) -> Result<String, String> {
     let k = jint(k)? as usize;
     let n = if n.is_null() { 5 } else { jint(n)? as usize };
-    with_w(|w| replay_hint_w(w, k, n))
+    let i = i.int().map(|i| i as usize);
+    with_w(|w| replay_hint_w(w, k, n, i))
 }
 
-pub(super) fn replay_hint_w(w: &mut St, k: usize, n: usize) -> Result<String, String> {
+pub(super) fn replay_hint_w(w: &mut St, k: usize, n: usize, i: Option<usize>) -> Result<String, String> {
     let sv = w.rp.as_ref().ok_or("KeyError: 'rp'")?.svs.get(&k).cloned().flatten();
     let Some(sv) = sv else { return Ok("[]".into()) };
     let cur = save(w);
     restore(w, &sv);
-    let r = hint_w(w, n);
+    let r = hint_w(w, n, i);
     restore(w, &cur);
     r
 }

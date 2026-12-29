@@ -279,13 +279,6 @@ pub(super) fn bac_new(spec: &Json) -> Result<String, String> {
     if let Some(t) = g.tg.as_mut() {
         t.buf.clear();
     }
-    let coach = |p: usize| {
-        if stub_ai() {
-            None
-        } else {
-            Some(plans::plan_agent((seed + 900000 + p as i64) as i128, Some(plan_for(ab[p])), Some(plan_for(ab[1 - p])), crate::ai::coach_opts()))
-        }
-    };
     let seats = [lv[0].is_some(), lv[1].is_some()];
     let me = if !seats[first] { first } else if !seats[1 - first] { 1 - first } else { 0 };
     MODE.with(|m| m.set((me, 1 - me, false)));
@@ -300,8 +293,6 @@ pub(super) fn bac_new(spec: &Json) -> Result<String, String> {
         *w = St::default();
         AILOG.with(|l| l.borrow_mut().clear());
         w.g = Some(g);
-        w.coach = coach(0);
-        w.coach1 = coach(1);
         w.seed = Some(seed);
         w.decks = vec![decks[0].clone(), decks[1].clone()];
         w.set_main();

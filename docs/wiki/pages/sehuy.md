@@ -29,7 +29,7 @@ contre l'horizon clair. Portraits, estampe et vignette sont des cadrages du mêm
 Humeurs (`humeur`) : calme, **pense** quand l'IA joue, **clos** quand il a perdu. Seulement ce qui se voit déjà : jamais un indice sur sa main.
 
 ## Règles
-- **L'adversaire est Sehuy, l'analyste reste « l'IA »** : « Conseil », analyse des replays, exercices. Sinon il te conseillerait contre lui-même.
+- **L'adversaire est Sehuy, l'analyste reste « l'IA »** : « Conseil », analyse des replays, exercices. Sinon il te conseillerait contre lui-même (même si c'est le niveau 10 qui calcule).
 - Pas de Sehuy en duel, au tutoriel (Darius) ni au bac à sable : `rival()`. Nom à afficher : `foe()`, jamais `PN[OPP()]` en dur.
 - `PN` et les parties enregistrées gardent la **légende** (Bilan, filtres). Le journal du moteur la cite aussi : `dire()` ne remplace que les
   formules où `rust/src/replay.rs` écrit un joueur. Une nouvelle formule y est à ajouter. La carte « Vi » reste « Vi ».

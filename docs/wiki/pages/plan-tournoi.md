@@ -24,7 +24,7 @@ cours.**
 ## Étapes
 ### 1. Deck et plan Akali
 - Lovestorm est déjà le deck Akali par défaut, mais la table lui applique encore le plan « Gorica », et « Hook tempo » à LeBlanc : deux plans d'avant ban, quelle que soit la liste
-  (`plans_legendes::plan_mesure`). Jusqu'à l'étape 1, les boutons « Conseil » raisonnent donc avec un mauvais plan. Brancher pour ces deux légendes la fiche des guides d'après ban, avec le test de
+  (`plans_legendes::plan_mesure`). « Conseil » n'est plus concerné : le niveau 10 (2026-12-29) n'utilise aucun plan. Brancher pour ces deux légendes la fiche des guides d'après ban, avec le test de
   liste déjà écrit dans `plans_legendes::plan_for` (pas `LEG_LISTES`, qui date d'avant ban).
 - **Gain déjà démontré mais absent de la table** : sans simulation (`niv8@h=0`), le niveau 8 bat l'actuel, 54,4 % ± 1,5 (sprt sur graines neuves, qui surestime un peu), et joue 2,8 fois plus vite. Il
   n'avait été mis que sur les niveaux 9 et 10, supprimés depuis. Le remesurer sur le moteur actuel à taille fixe, puis décision de l'utilisateur.

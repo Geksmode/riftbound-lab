@@ -8,7 +8,7 @@ sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux 1 à 8 ne sont pas touchés.
 
 **Résultat (2026-12-29) : niveau 8 battu**, deux tests séquentiels gardés (règle 9), en réfléchissant moins : 88 ms par décision contre 206 (10 paires). IA contre IA seulement :
-rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la table** (décision de l'utilisateur, même jour) ; la version 5282, qui le bat, est le niveau 10 « Maître » ; le Conseil et la revue restent au niveau 8.
+rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la table** (décision de l'utilisateur, même jour) ; la version 5282, qui le bat, est le niveau 10 « Maître » ; le Conseil, les exercices et la [revue](revue.md) sont faits par lui.
 
 ## Pièces (`rust/src/autojeu/`)
 - `vue.rs` : ce que le joueur voit, en nombres. **Jamais la main adverse, une carte cachée adverse, ni l'ordre d'un deck.** Un jeton par carte visible, des sacs (deck restant, défausses,

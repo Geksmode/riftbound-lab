@@ -728,3 +728,6 @@ Version 5282 (4 082 itérations de plus sur le Mac de l'utilisateur) avec simula
 
 ## [2026-12-29] decision | Niveau 10 de la table : la version 5282
 Décision de l'utilisateur (« Brancher le niveau 10 »). Bouton 10 « Maître », Sehuy avec Kochab, « niv10 » dans les outils. Le niveau 9 ne change pas ; le moteur de la page pèse 4 Mo de plus. Voir [auto-jeu](pages/autojeu.md). (Claude)
+
+## [2026-12-29] decision | La revue et « Conseil » sont faits par l'IA la plus haute
+Demandes de l'utilisateur (« le reviewer doit tout le temps être l'IA la plus haute », « mets conseil niveau 10 »). `ai::Juge` remplace la recherche du niveau 8 ; la revue écrit ce que le niveau 10 aurait joué à chacun de tes tours. Voir [revue](pages/revue.md). (Claude)

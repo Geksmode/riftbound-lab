@@ -77,20 +77,12 @@ pub(super) fn duel_new(seed: &Json, bf0: &Json, bf1: &Json, first: &Json, deck0:
         nm[1] = format!("{} (2)", nm[1]);
     }
     rp::set_names([nm[0].clone(), nm[1].clone()]);
-    let ab = [&a, &b];
-    let coach = if stub_ai() { None } else { Some(plans::plan_agent(
-        (seed + 900000) as i128,
-        Some(plan_for(&ab[me])),
-        Some(plan_for(&ab[1 - me])),
-        crate::ai::coach_opts(),
-    )) };
     let g = tgame([&a, &b], vec![Box::new(Human::default()), Box::new(Human::default())], seed, first);
     W.with(|w| {
         let mut w = w.borrow_mut();
         *w = St::default();
         AILOG.with(|l| l.borrow_mut().clear());
         w.g = Some(g);
-        w.coach = coach;
         w.seed = Some(seed);
         w.decks = vec![a.clone(), b.clone()];
         w.set_main();

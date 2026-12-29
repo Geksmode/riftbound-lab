@@ -73,13 +73,15 @@ impl Joueur {
         Joueur { reseau, alea: Alea::new(graine), meilleur, trace: None, tous: false }
     }
 
-    /// Indices des options de `d`, de la préférée du réseau à la moins bonne.
-    pub fn preferes(&self, g: &mut Game, d: &Decision) -> Res<Vec<usize>> {
+    /// Indices des options de `d` et leur probabilité, de la préférée du réseau à la moins bonne.
+    pub fn preferes(&self, g: &mut Game, d: &Decision) -> Res<Vec<(usize, f32)>> {
         let o = d.options.as_ref().expect("décision sans options");
         let mut t = Passe::default();
         self.reseau.calcul(&vue(g, d.player, d.kind, o, None)?, &mut t);
-        let mut l: Vec<usize> = (0..o.len()).collect();
-        l.sort_by(|&a, &b| t.notes[b].total_cmp(&t.notes[a]).then(a.cmp(&b)));
+        let mut p = vec![];
+        probas(&t.notes, &mut p);
+        let mut l: Vec<(usize, f32)> = p.into_iter().enumerate().collect();
+        l.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
         Ok(l)
     }
 

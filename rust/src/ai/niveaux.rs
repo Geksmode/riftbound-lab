@@ -7,7 +7,8 @@ pub const LEVELS: i64 = 8;
 
 /// Niveau le plus haut de la table : 9 et 10 = joueurs appris par auto-jeu avec simulations (`autojeu::chercheur`, 2026-12-29, décisions
 /// de l'utilisateur) ; 9 bat le niveau 8 et 10 bat le 9 (deux tests séquentiels chacun, `docs/wiki/pages/autojeu.md`). Ils n'ont pas de
-/// réglages `SearchOpts` : `level_opts(9)` rend ceux du niveau 8, qui reste le coach et le juge des analyses.
+/// réglages `SearchOpts` : `level_opts(9)` rend ceux du niveau 8. « Conseil », exercices et revue
+/// de partie sont faits par le niveau le plus haut (`juge`) : un niveau de plus se branche dans `reseau::plus_fort`.
 pub const LEVEL_MAX: i64 = 10;
 
 /// Niveau 1 à 8 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash » ; 9 et 10
@@ -82,16 +83,6 @@ pub fn level_opts(level: i64) -> SearchOpts {
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
     // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » et « niv10 » dans les outils sont les joueurs appris.
     SearchOpts { samples: n, search: Some("turn".into()), horizon, cfg: c, ..SearchOpts::default() }
-}
-
-/// Réglages du coach (« Conseil », « Trouver mes erreurs », exercices) : le niveau le plus fort de la table, qui note en plus
-/// tous les premiers coups à fond (`note_tous`), pour que l'écart affiché d'un mauvais coup soit le sien. Deux mondes par calcul au
-/// lieu de 8 : la page fait la moyenne de 8 calculs (`PZ_REP`), soit 16 mondes, et en tire l'erreur type.
-pub fn coach_opts() -> SearchOpts {
-    let mut o = level_opts(LEVELS);
-    o.samples = 2;
-    o.cfg.set("note_tous", CfgV::Num(1.0));
-    o
 }
 
 /// Niveau d'une partie enregistrée, sur l'échelle 1 à 10 : les parties d'avant le 2026-11-24 (sans `lvs`) portent le
