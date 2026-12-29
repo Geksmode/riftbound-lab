@@ -12,7 +12,7 @@
 .rvbf { position: relative; height: 14px; background: rgba(196,208,255,.1); } .rvbf i { position: absolute; inset: 0 auto 0 0; background: var(--c); border-radius: 0 4px 4px 0; } .rvbf u { position: absolute; top: 6px; height: 2px; background: var(--moon); box-shadow: 0 0 0 1px var(--night); }
 .rvt { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; } .rvt th, .rvt td { padding: 4px 0; text-align: right; font-weight: 400; } .rvt th:first-child { width: 38%; text-align: left; } .rvt th:first-child small { display: block; color: var(--moon-2); font-size: 11.5px; }
 .rvt th:nth-child(n+3), .rvt td:nth-child(n+3) { width: 38px; } .rvt thead th { padding: 0; font-size: 11.5px; color: var(--moon-2); } .rvt td i { display: block; height: 5px; min-width: 2px; border-radius: 0 3px 3px 0; } .rvt td i + i { margin-top: 2px; } .rvm { background: var(--rvme); } .rvi { background: var(--rvia); }
-.rvx summary, .rvtout summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--moon); } .rvx summary::before, .rvtout summary::before { content: "▸"; margin-right: 8px; } .rvx[open] summary::before, .rvtout[open] summary::before { content: "▾"; } .rvx summary:focus-visible, .rvtout summary:focus-visible { outline: 2px solid var(--gold); }
+.rvx summary, .rvtout > summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--moon); } .rvx summary::before, .rvtout > summary::before { content: "▸"; margin-right: 8px; } .rvx[open] summary::before, .rvtout[open] > summary::before { content: "▾"; } .rvx summary:focus-visible, .rvtout > summary:focus-visible { outline: 2px solid var(--gold); }
 .rvsu { margin: 4px 0 12px; } .rvsu > b { font-weight: 600; } .rvsu ol, .rvsu ul { margin: 4px 0; padding-left: 20px; } .rvsu ol { list-style: decimal; } .rvsu li::marker { color: var(--c); } .rvd .small { font-size: 12px; color: var(--moon-2); }
 .rvmini { flex: none; cursor: pointer; height: 54px; } #rvVue, .rpbar #rvGo { min-height: 40px; border: 0; border-radius: 2px; box-shadow: none; color: #EDEBFA; background: var(--bloc); } .rpbar #rvGo { color: #2A1C04; background: var(--ocre); font: 400 20px/1 var(--f-display); min-height: 50px; } #rvVue:hover { color: var(--encre); background: var(--clair); }
 #rvVue:focus-visible, #rvGo:focus-visible, .rvkey:focus-visible, .rvtab button:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--gold) !important; }
@@ -41,7 +41,7 @@
   .rpbar.fold .rvmini, .rpbar.fold #rvVue, .rpbar.fold #rvGo { display: none; } .rvmini { height: 54px; }
   .gligne .ganal { display: none !important; } .ganal2 { display: block !important; }
   .rvkey { grid-template-columns: 20px minmax(0, 1fr) !important; gap: 8px !important; padding: 10px !important; } .rvkd { grid-column: 2; display: flex; gap: 8px; align-items: baseline; text-align: left; } .rvkd b { font-size: 24px; }
-  .mbox .rvtab button, .rvx summary, .rvtout summary { min-height: 44px; }
+  .mbox .rvtab button, .rvx summary, .rvtout > summary { min-height: 44px; }
 }
 /* l'histoire de la partie (histoire.js, 2026-12-28) */
 .rvbref p { margin: 0; } .rvbref { display: grid; gap: 6px; font-size: 17px; line-height: 1.45; } .rvc .ph { fill: rgba(196,208,255,.05); } .rvc .ph.b { fill: var(--rvop); opacity: .13; } .rvc .ph.h { fill: var(--rvme); opacity: .1; }

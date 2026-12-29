@@ -215,17 +215,17 @@ async function rvOne(k) {   // « Analyser ce coup »
   rp.busy = false; if (RP === rp) { rpCtrl(V); drawArrows(); }
 }
 function rvSave(rp) {
-  const all = keyRead(REV_KEY); all[rp.g.id] = { v: 4, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
+  const all = keyRead(REV_KEY); all[rp.g.id] = { v: 5, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
   const ids = Object.keys(all).sort((x, y) => String(all[y].at || "").localeCompare(String(all[x].at || "")));
   for (const id of ids.slice(REV_MAX)) delete all[id];
   if (!keyPut(REV_KEY, all)) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
 }
-// Un coup ou un tour qui a changé (partie reprise) n'est pas affiché. Les revues sans film (avant la version 3) sont à refaire :
+// Un coup ou un tour qui a changé (partie reprise) n'est pas affiché. Les revues sans film (avant la version 3), aux pioches inventées (3) ou sans « jouer autour » (4) sont à refaire :
 // seuls leurs coups analysés à la demande et leurs réponses au tour adverse restent.
 function rvLoad() {
   const s = keyRead(REV_KEY)[RP.g.id] || {}, d = isObj(s.d) ? s.d : {}, tt = isObj(s.tt) ? s.tt : {}; RP.rv = {}; RP.rt = {}; RP.rvvu = new Set();
   for (const [j, r] of Object.entries(d)) { const m = RP.mv[j]; if (RP.r.mine[j] && m && m[0] === "act" && rvOk(r) && r.mi === m[1] && (s.v >= 2 || r.solo || r.main === false)) { RP.rv[j] = r; if (r.main === false) RP.rvvu.add(+j); } }
-  if (s.v !== 4) return;   // avant : pas de film ou pas de « jouer autour », l'analyse est à relancer
+  if (s.v !== 5) return;   // avant : pas de film, des pioches inventées, ou pas de « jouer autour » ; l'analyse est à relancer
   for (const [j, r] of Object.entries(tt)) if (RP.r.mine[j] && rvOkT(r)) RP.rt[j] = r;
   for (const j of Array.isArray(s.vu) ? s.vu : []) if (Number.isInteger(j) && !d[j] && !tt[j]) RP.rvvu.add(j);
   const rp = RP; if (Object.keys(rp.rt).length) rvFaits(rp).then(() => { if (RP === rp && V && rp.f && !rp.scan) { rpCtrl(V); drawArrows(); } }).catch(e => console.error(e));

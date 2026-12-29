@@ -2,7 +2,8 @@
 //! - mêmes arguments, mêmes chiffres ; un coup comparé à lui-même a un écart nul partout ;
 //! - la partie rejouée n'est pas touchée : mêmes images avant et après ;
 //! - une partie perdue finit jugée perdue ; une demande impossible rend `null` ;
-//! - un tour entier (`replay_turn`) garde ta suite coup pour coup et la suit sur quatre étapes.
+//! - un tour entier (`replay_turn`) garde ta suite coup pour coup et la suit sur quatre étapes ;
+//! - les tours suivants se jouent avec tes vraies pioches, jamais avec une carte que tu n'as pas eue.
 use riftbound::json::{parse, Json};
 use riftbound::pyrandom::PyRandom;
 use riftbound::train::call;
@@ -199,6 +200,37 @@ fn un_tour_entier() {
     assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
     assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
     j("replay_exit", &[]);
+}
+
+/// « Il me propose Tryndamere mais je ne l'ai pas pioché » (2026-12-29) : à ton tour suivant, des deux côtés, une carte jouée depuis la main
+/// est une carte que tu as eue dans la vraie partie, ou l'une des suivantes de ton deck (une suite peut piocher plus que la partie finie).
+#[test]
+fn les_tours_suivants_gardent_tes_vraies_pioches() {
+    let _l = seul();
+    let (mut vus, mut inventees) = (0, vec![]);
+    for graine in [5102, 5104] {
+        let game = partie(graine, 400);
+        let suivantes = j("dbg", &[parse(r#"[{"as": "d", "op": ["deck_top", "me", 4]}]"#).unwrap()]).g("d").dumps(false);
+        let r = j("replay_load", &[Json::Str(game.dump())]);
+        // ce que tu as eu (main, plateau, défausse, champion) à partir de chaque image
+        let eu: Vec<String> = (0..r.g("n").int().unwrap()).map(|k| j("replay_frame", &[Json::Int(k)]).g("v").g("st").g("p").arr()[0].dumps(false)).collect();
+        for (k, coups) in tours(&r, &game).iter().take(5) {
+            let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(1), Json::Int(4), Json::Int(2)]);
+            for l in [x.g("moi"), x.g("ia")] {
+                for c in l.g("film").arr()[2].g("coups").arr() {
+                    let Some(nom) = c.str().unwrap().strip_prefix("Joue ").or(c.str().unwrap().strip_prefix("joue ")) else { continue };
+                    let nom = nom.split(" (").next().unwrap();
+                    vus += 1;
+                    if !suivantes.contains(nom) && !eu[*k as usize..].iter().any(|e| e.contains(nom)) {
+                        inventees.push(format!("graine {graine}, image {k} : {nom}"));
+                    }
+                }
+            }
+        }
+        j("replay_exit", &[]);
+    }
+    assert!(vus > 5, "{vus} cartes jouées : le test ne vérifie plus rien");
+    assert!(inventees.is_empty(), "{} cartes sur {vus} jamais piochées : {inventees:?}", inventees.len());
 }
 
 /// Baron Nashor ajoute un battlefield pendant le tour : les coups suivants y vont, alors qu'il n'existe pas dans la position du début du tour.
