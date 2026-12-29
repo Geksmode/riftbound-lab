@@ -15,7 +15,6 @@ use super::commun::stats::wilson;
 use super::exp_search::version;
 use super::train_games::{load_games, replay};
 use crate::ai::{set_counters, Cfg, SearchOpts};
-use crate::game::Agent;
 use crate::jo;
 use crate::json::Json;
 use crate::plans::plan_agent;
