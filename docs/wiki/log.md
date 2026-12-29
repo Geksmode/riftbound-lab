@@ -699,3 +699,6 @@ Demande de l'utilisateur, après comparaison sur page. 520 px de large, légende
 
 ## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
 Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)
+
+## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
+Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)
