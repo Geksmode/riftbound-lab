@@ -26,6 +26,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Numéro de version et commit affichés dans Réglages
 - Mode Tournoi : bilan de fin, historique des tournois et temps de réflexion par ronde #112
 
+### Modifié
+
+- Image Docker allégée : sans l'ancien lecteur de replays, que le menu n'ouvre plus
+
 ### Sécurité
 
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
