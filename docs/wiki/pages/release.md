@@ -20,6 +20,9 @@ Supprimé, Corrigé, Sécurité), avec le numéro de PR s'il est connu. Pas de l
 **Ce que le tag déclenche** : `docker.yml` publie l'image `X.Y.Z` et `X.Y` ; `latest` reste le dernier build de main. La CI
 complète ne repart pas (déjà jouée sur ce commit de main). GitHub Pages ne dépend pas des versions : il suit main.
 
+**Version affichée** : page Réglages, ligne « Version » (`0.1.0 · <commit>`). `build.sh` lit le dernier titre daté de
+`CHANGELOG.md` (`release.derniere`) et le pose dans `BUILD.version` ; entre deux versions, le commit fait la différence.
+
 **Écarts avec le dépôt suivi**
 - La version vit seulement dans `CHANGELOG.md`. `rust/Cargo.toml` entre dans l'empreinte du moteur
   (`riftbound/train/engine_id.sh`) : y monter la version ferait croire à un nouveau moteur (parties enregistrées signalées

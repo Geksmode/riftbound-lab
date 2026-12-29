@@ -21,6 +21,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Version PC : parties, decks et temps de réflexion rangés dans un dossier
 - Image Docker de la table sur `ghcr.io/geksmode/riftbound-lab` #109
 - Système de versions : ce changelog, `scripts/release.py`, tags `vX.Y.Z` et images Docker numérotées
+- Numéro de version et commit affichés dans Réglages
 
 ### Sécurité
 

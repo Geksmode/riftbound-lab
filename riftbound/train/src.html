@@ -2647,7 +2647,7 @@ document.addEventListener("visibilitychange", () => nudge(V));
 const PAGE_VER = "v11";
 // Construction de la page (build.sh) : commit du dépôt et version du moteur. train_games.py rejoue chaque partie avec
 // exactement ce moteur (git archive de ce commit), même après des changements du moteur.
-const BUILD = /*BUILD*/{ commit: null, engine: null };
+const BUILD = /*BUILD*/{ version: null, commit: null, engine: null };
 let REC = null, recT = 0, DBP = null;
 function dbh() { if (!DBP) DBP = (window.claude && claude.use ? claude.use("db") : Promise.resolve(null)).catch(() => null); return DBP; }
 function chip(txt, cls) { const c = $("saveChip"); c.hidden = !txt; c.textContent = txt || ""; c.title = txt || ""; c.className = "savechip " + (cls || ""); }

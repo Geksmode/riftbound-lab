@@ -17,7 +17,9 @@ COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
 ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
-import os, re, json
+import os, re, json, sys
+sys.path.append('../../scripts')
+from release import derniere   # version publiée : dernier titre daté de CHANGELOG.md
 def min_css(css):
     """Minification légère du CSS : commentaires et espaces superflus, rien d'autre (chaînes et url() intactes)."""
     out, i, n = [], 0, len(css)
@@ -64,7 +66,7 @@ mp = json.load(open('../decks/meta_parts.json')); legs = {r['name'] for r in csv
 bad = [n for n, q in mp['parts'] if n not in legs or q <= 0]
 if bad or '/*META*/{ parts: [] }' not in s: raise SystemExit(f'meta_parts.json : légendes inconnues {bad}, ou repère /*META*/ absent de src.html')
 s = s.replace('/*META*/{ parts: [] }', json.dumps(dict(date=mp['date'], parts=mp['parts']), ensure_ascii=False).replace('</', '<\\/'))
-s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=commit, engine=os.environ["ENGINE"])))
+s = s.replace("/*BUILD*/{ version: null, commit: null, engine: null }", json.dumps(dict(version=derniere(rd("../../CHANGELOG.md")), commit=commit, engine=os.environ["ENGINE"])))
 open('build/train.html', 'w').write(s)
 # page des puzzles (../puzzles) : la liste, chaque puzzle ouvre sa position du bac à sable dans la table (#pos=)
 pz = json.dumps(json.load(open('../puzzles/puzzles.json')), ensure_ascii=False).replace('</', '<\\/')

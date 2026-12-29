@@ -78,7 +78,8 @@ function reglagesHTML(dis) {
     <div class="regbas">${row("Langue", "", `<button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button>`)}
     ${row("Sauvegarde", "Tout garder dans un fichier, ou le restaurer.", `<button class="mitem" data-m="save"${dis}>Ouvrir</button>`)}
     ${row("Raccourcis clavier", "", `<button data-m="keys">Voir la liste</button>`)}
-    ${row("Ce que vérifie le moteur", "Les cartes modélisées et les tests, chiffres à l'appui.", `<button class="mitem" data-m="preuve"${dis}>Ouvrir</button>`)}</div></div>`;
+    ${row("Ce que vérifie le moteur", "Les cartes modélisées et les tests, chiffres à l'appui.", `<button class="mitem" data-m="preuve"${dis}>Ouvrir</button>`)}
+    ${row("Version", [BUILD.version, BUILD.commit].filter(Boolean).join(" · "), "")}</div></div>`;
 }
 
 // ---------- Cartes : tout le catalogue, posé sur une feuille inclinée ; la carte choisie en grand à droite
