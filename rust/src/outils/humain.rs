@@ -82,7 +82,7 @@ fn agent(game: &Json, ver: &str) -> Box<dyn crate::game::Agent> {
         // niveau de la partie (0, tutoriel : niveau 1) ; les coups au hasard des niveaux 1 à 5 ne sont pas rejoués
         let lvl = train::saved_level(game).int().unwrap().max(1);
         if lvl > crate::ai::LEVELS {
-            return train::appris(seed as u64).0;
+            return train::appris(lvl, seed as u64).0;
         }
         let lo = crate::ai::level_opts(lvl);
         let mut cfg: Cfg = lo.cfg;
@@ -95,8 +95,8 @@ fn agent(game: &Json, ver: &str) -> Box<dyn crate::game::Agent> {
         let o = SearchOpts { samples: lo.samples, search: Some("turn".into()), horizon: lo.horizon, cfg, ..Default::default() };
         return Box::new(plan_agent(seed, Some(pl), Some(op), o));
     }
-    if nm == "niv9" {
-        return train::appris(seed as u64).0;
+    if matches!(nm, "niv9" | "niv10") {
+        return train::appris(if nm == "niv10" { 10 } else { 9 }, seed as u64).0;
     }
     let (sm, n, ex, h, cfg) = version(ver);
     Box::new(plan_agent(seed, Some(pl), Some(op), SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() }))

@@ -184,13 +184,14 @@ fn poids_suivent_les_noms() {
     }
 }
 
-/// Le niveau 9 finit une partie contre lui-même, et la même graine redonne la même partie.
+/// Le niveau 9 finit une partie contre le niveau 10, et la même graine redonne la même partie.
 #[test]
-fn niveau_9_joue() {
+fn niveaux_9_et_10_jouent() {
     let joue = || {
         let s = setup(77, "meta");
-        let nets = ["niv9", "niv9"].map(riftbound::autojeu::reseau::charge);
-        let ag = riftbound::autojeu::ppo::joueurs(["niv9", "niv9"], 77, &s, &nets);
+        let nets = ["niv9", "niv10"].map(riftbound::autojeu::reseau::charge);
+        assert!(nets[0].as_ref().unwrap().w != nets[1].as_ref().unwrap().w, "mêmes poids aux niveaux 9 et 10");
+        let ag = riftbound::autojeu::ppo::joueurs(["niv9", "niv10"], 77, &s, &nets);
         let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 77, Some(s.first), true, 3000);
         (g.winner, g.lines)
     };
@@ -199,13 +200,34 @@ fn niveau_9_joue() {
     assert_eq!(a, joue());
 }
 
-/// Sur la table, le niveau 9 garde sa recherche d'un bout à l'autre. Le 2026-12-29, la première copie de la partie le changeait en réseau
+/// La table donne à chaque niveau appris ses propres poids (les réglages lus par le robot `verif_vs` sont les mêmes pour les deux).
+#[test]
+fn poids_du_niveau_sur_la_table() {
+    use riftbound::autojeu::chercheur::Chercheur;
+    use riftbound::autojeu::reseau::{niveau10, niveau9};
+    for (niveau, net) in [(9, niveau9()), (10, niveau10())] {
+        let mut a = riftbound::train::appris(niveau, 1).0;
+        let c = a.as_any().unwrap().downcast_mut::<Chercheur>().unwrap();
+        assert!(Arc::ptr_eq(&c.base.reseau, &net), "niveau {niveau}");
+    }
+}
+
+/// Sur la table, les niveaux 9 et 10 gardent leur recherche d'un bout à l'autre. Le 2026-12-29, la première copie de la partie le changeait en réseau
 /// seul : aucune erreur, juste un joueur plus faible. Chaque coup du journal doit porter l'état de ses tirages, et cet état doit avancer.
 #[test]
 fn niveau_9_cherche_sur_la_table() {
+    cherche_sur_la_table(9);
+}
+
+#[test]
+fn niveau_10_cherche_sur_la_table() {
+    cherche_sur_la_table(10);
+}
+
+fn cherche_sur_la_table(niveau: i64) {
     use riftbound::json::{parse, Json};
     let c = |f: &str, a: &str| parse(&riftbound::train::call(f, parse(a).unwrap().arr()).unwrap()).unwrap();
-    c("new", "[7,null,1,9,null,null,null]");
+    c("new", &format!("[7,null,1,{niveau},null,null,null]"));
     let mut v = c("step", "[]");
     for _ in 0..70 {
         if !v.g("winner").is_null() {

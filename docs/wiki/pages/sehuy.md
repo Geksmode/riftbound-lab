@@ -9,8 +9,8 @@ sources: riftbound/train/sehuy/dessin.py, riftbound/train/src.html, riftbound/tr
 ## Qui il est
 Un ours peint d'un lavis de nuit (`decors/encre-ours.webp`, depuis l'aquarelle du 2026-12-25), au trait fin. **Une étoile allumée par niveau** : les 7 de la casserole, puis Alcor au
 niveau 8, puis la Polaire au niveau 9 « Expert » (dans le prolongement de Merak-Dubhe, distance raccourcie pour tenir dans le cadre ; sur
-l'estampe, placée dans le ciel sans pointillé). Trois âges : ourson (1-2), ours (3-5), grand ours (6-9). Il est muet. Dessins tracés à la main (`sehuy/dessin.py`, qui refait
-`decors/sehuy-*.webp`, 63 images, 1,2 Mo, une seule du menu chargée à la fois) ; aucune image générée ; relancer `sehuy/dessin.py` après `aquarelle.py` (`sehuy/dessin.py 9` : un seul niveau).
+l'estampe, placée dans le ciel sans pointillé), puis Kochab, reliée à la Polaire, au niveau 10 « Maître ». Trois âges : ourson (1-2), ours (3-5), grand ours (6-10). Il est muet. Dessins tracés à la main (`sehuy/dessin.py`, qui refait
+`decors/sehuy-*.webp`, 70 images, 1,4 Mo, une seule du menu chargée à la fois) ; aucune image générée ; relancer `sehuy/dessin.py` après `aquarelle.py` (`sehuy/dessin.py 9` : un seul niveau).
 
 ## Toujours dans le paysage (retour de l'utilisateur, 2026-12-24 : « on dirait qu'il flotte dans le ciel »)
 La première version le posait en plein ciel et son portrait sur un carré de papier : refusés. Règle : **il est quelque part**. Pattes enfoncées dans

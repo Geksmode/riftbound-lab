@@ -357,16 +357,16 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
     }
 }
 
-/// Un joueur par son nom : fichier de poids (« x.bin », ou « x.bin@m=16,k=5,t=2 » avec simulations), « niv9 », « glouton », « hasard », sinon une version d'`exp_search` (« niv8 »).
+/// Un joueur par son nom : fichier de poids (« x.bin », ou « x.bin@m=16,k=5,t=2 » avec simulations), « niv9 », « niv10 », « glouton », « hasard », sinon une version d'`exp_search` (« niv8 »).
 pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setup, nets: &[Option<Arc<Reseau>>; 2]) -> Vec<Box<dyn Agent>> {
     (0..2usize)
         .map(|i| -> Box<dyn Agent> {
             let g = graine as i128 * 2 + i as i128;
             match (&nets[i], noms[i]) {
                 (Some(n), x) => match x.split_once('@') {
-                    Some(("niv9", r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r, Recherche::niveau9()))),
+                    Some(("niv9" | "niv10", r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r, Recherche::table()))),
                     Some((_, r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r, Recherche::default()))),
-                    None if x == "niv9" => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::niveau9())),
+                    None if matches!(x, "niv9" | "niv10") => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::table())),
                     None => Box::new(Joueur::new(n.clone(), g as u64, true)),
                 },
                 (_, "glouton") => Box::new(crate::outils::valeur::Glouton::new(g, "1", 0.0)),

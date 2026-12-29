@@ -265,7 +265,7 @@ pub(super) fn bac_new(spec: &Json) -> Result<String, String> {
     let ab = [&decks[0], &decks[1]];
     for p in 0..2 {
         g.agents.0[p] = match lv[p] {
-            Some(l) if !stub_ai() && l > crate::ai::LEVELS => appris((seed + 500000 + p as i64) as u64).0,
+            Some(l) if !stub_ai() && l > crate::ai::LEVELS => appris(l, (seed + 500000 + p as i64) as u64).0,
             Some(l) if !stub_ai() => Box::new(plans::plan_agent(
                 (seed + 500000 + p as i64) as i128,
                 Some(plan_for(ab[p])),

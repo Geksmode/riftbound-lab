@@ -96,23 +96,34 @@ fn relu(x: &mut [f32]) {
 /// moteur (`engine_md5` ne lit que les sources Rust).
 static NIVEAU9: &[u8] = include_bytes!("../../../riftbound/engine/autojeu/v1200.bin");
 
+/// Poids du niveau 10 : la version 5282, 4 082 itérations de plus sur le Mac de l'utilisateur (2026-12-29).
+static NIVEAU10: &[u8] = include_bytes!("../../../riftbound/engine/autojeu/v5282.bin");
+
 /// Le réseau du niveau 9.
 pub fn niveau9() -> Arc<Reseau> {
     static R: OnceLock<Arc<Reseau>> = OnceLock::new();
     R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU9).expect("poids du niveau 9"))).clone()
 }
 
-/// Joueur appris nommé « x.bin », « x.bin@réglages » ou « niv9 » : le fichier de poids.
+/// Le réseau du niveau 10.
+pub fn niveau10() -> Arc<Reseau> {
+    static R: OnceLock<Arc<Reseau>> = OnceLock::new();
+    R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU10).expect("poids du niveau 10"))).clone()
+}
+
+/// Joueur appris nommé « x.bin », « x.bin@réglages », « niv9 » ou « niv10 » : le fichier de poids.
 pub fn fichier(nom: &str) -> Option<&str> {
-    nom.split('@').next().filter(|f| f.ends_with(".bin") || *f == "niv9")
+    nom.split('@').next().filter(|f| f.ends_with(".bin") || matches!(*f, "niv9" | "niv10"))
 }
 
 /// Poids d'un joueur nommé ainsi, lus une seule fois ; None pour une autre IA.
 pub fn charge(nom: &str) -> Option<Arc<Reseau>> {
     static LUS: Mutex<BTreeMap<String, Arc<Reseau>>> = Mutex::new(BTreeMap::new());
     let f = fichier(nom)?;
-    if f == "niv9" {
-        return Some(niveau9());
+    match f {
+        "niv9" => return Some(niveau9()),
+        "niv10" => return Some(niveau10()),
+        _ => {}
     }
     Some(LUS.lock().unwrap().entry(f.to_string()).or_insert_with(|| Arc::new(Reseau::lire(f))).clone())
 }

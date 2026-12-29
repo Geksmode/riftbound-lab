@@ -724,4 +724,7 @@ CI de la v0.1.0 rouge une fois sur deux. Le robot cherchait la question des cibl
 Signalé par l'utilisateur. Le contrôle existait, mais 7 cartes et la légende LeBlanc l'oubliaient (Mordekaiser, Dominating ; Riven, Deserter ; Encore ; Dockside Lock-Up ; Tornado Warrior ; Ocean Drake ; Salvage) ; il est maintenant commun (`sans_inciblables`, `trig_target`). Ocean Drake choisit sa cible à la finalisation et paie Deflect (355.10). Test `rust/tests/inciblable.rs` : chaque carte du registre jouée au hasard contre Ruin Runner. (Claude)
 
 ## [2026-12-29] mesure | L'auto-jeu bat le niveau 9
-Version 5282 (4 082 itérations de plus sur le Mac de l'utilisateur) avec simulations : deux `sprt` gardés contre `niv9` (104 paires `defaut`, graines 720000000 ; 112 paires `meta`, 721000000), 60,5 % ± 1,9 à taille fixe (200 paires, 722000000). Poids dans `v5282.bin`, pas branchés sur la table. IA contre IA seulement. Voir [auto-jeu](pages/autojeu.md). (Claude)
+Version 5282 (4 082 itérations de plus sur le Mac de l'utilisateur) avec simulations : deux `sprt` gardés contre `niv9` (104 paires `defaut`, graines 720000000 ; 112 paires `meta`, 721000000), 60,5 % ± 1,9 à taille fixe (200 paires, 722000000). Poids dans `v5282.bin`. IA contre IA seulement. Voir [auto-jeu](pages/autojeu.md). (Claude)
+
+## [2026-12-29] decision | Niveau 10 de la table : la version 5282
+Décision de l'utilisateur (« Brancher le niveau 10 »). Bouton 10 « Maître », Sehuy avec Kochab, « niv10 » dans les outils. Le niveau 9 ne change pas ; le moteur de la page pèse 4 Mo de plus. Voir [auto-jeu](pages/autojeu.md). (Claude)

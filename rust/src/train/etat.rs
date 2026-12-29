@@ -232,7 +232,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
     rp::set_names(names.clone());
     let hu: Box<dyn Agent> = Box::new(Human::default());
     // level 0 : IA débutante du tutoriel (Gentle) ; sinon niveau 1 à 8 (`ai::level_opts` ; 6, 7, 8 = anciens Normal,
-    // Fort, Très fort) ou 9 (`autojeu`). L'IA de la table cherche le tour entier (search="turn").
+    // Fort, Très fort), 9 ou 10 (`autojeu`). L'IA de la table cherche le tour entier (search="turn").
     let mut ai_meta: Option<Json> = None;
     let ai: Box<dyn Agent> = if stub_ai() {
         Box::new(crate::agents::RandomAgent::new((seed + 500000) as i128))
@@ -245,7 +245,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
         );
         Box::new(Gentle { inner, wild: PyRandom::new((seed + 500000) as i128 * 31 + 7) })
     } else if level > crate::ai::LEVELS {
-        let (a, meta) = appris((seed + 500000) as u64);
+        let (a, meta) = appris(level, (seed + 500000) as u64);
         ai_meta = Some(meta);
         a
     } else {

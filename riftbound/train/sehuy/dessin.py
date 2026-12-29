@@ -6,8 +6,8 @@
 
 Un ours découpé dans la nuit : formes tracées à la main (points ci-dessous, courbe lisse), remplies d'un lavis de nuit
 (decors/encre-ours.webp, peint par ../aquarelle.py), bords un peu mordus. Pas d'image générée. Étoiles allumées = niveau de l'IA :
-les 7 de la casserole, puis Alcor, la petite, au niveau 8, puis la Polaire au niveau 9 (Expert). Trois âges : ourson (1-2), ours (3-5),
-grand ours (6-9).
+les 7 de la casserole, puis Alcor, la petite, au niveau 8, puis la Polaire au niveau 9 (Expert) et Kochab, l'autre bout de
+la Petite Ourse, au niveau 10 (Maître). Trois âges : ourson (1-2), ours (3-5), grand ours (6-10).
 Toujours DANS l'estampe (2026-12-24, « on dirait qu'il flotte ») : pattes enfoncées dans la neige, ombre au sol, traces depuis la coupole,
 sombre contre l'horizon clair ; jamais posé en plein ciel ni sur un fond uni.
 Produit, par niveau : sehuy-<n>-menu.webp (calque transparent, mêmes dimensions que menu.webp, à superposer exactement),
@@ -35,7 +35,7 @@ def plein(P, c, o=""): return f'<path d="{B(P)}" fill="{c}" {o}/>'
 def trait(P, w=2.6, c=NUIT): return f'<path d="{B(P, False)}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
 
 
-def etoiles(L, al, n, k=1.0, f=5.0, pol=None):
+def etoiles(L, al, n, k=1.0, f=5.0, pol=None, ko=(-14, -48)):
     r = (4.2, 3.6, 4, 3.4, 3.4, 4.2, 4.6); m = min(n, 7)
     s = f'<polyline points="{" ".join(f"{x},{y}" for x, y in L[:m])}" fill="none" stroke="{PAP}" stroke-opacity=".5" stroke-width="{1.2 * k}"/>' if m > 1 else ""
     s += "".join(f'<circle cx="{x}" cy="{y}" r="{r[i] * k if i < m else 1.7 * k:.1f}" fill="{PAP if i < m else PALE}"/>' for i, (x, y) in enumerate(L))
@@ -47,6 +47,9 @@ def etoiles(L, al, n, k=1.0, f=5.0, pol=None):
         (mx, my), (dx, dy) = L[5], L[6]; x, y = pol or (dx + f * (dx - mx), dy + f * (dy - my))
         if not pol: s += f'<path d="M{dx} {dy}L{x} {y}" stroke="{PAP}" stroke-opacity=".45" stroke-width="{1.2 * k}" stroke-dasharray="{2 * k} {6 * k}"/>'
         s += f'<circle cx="{x}" cy="{y}" r="{5 * k:.1f}" fill="{PAP}" stroke="{NUIT}" stroke-width="{1.4 * k}"/>'
+        if n >= 10:   # Kochab, reliée à la Polaire (ko = écart entre les deux ; à l'horizontale là où le cadre la couperait)
+            u, v = x + ko[0] * k, y + ko[1] * k
+            s += f'<path d="M{x} {y}L{u} {v}" stroke="{PAP}" stroke-opacity=".5" stroke-width="{1.2 * k}"/><circle cx="{u}" cy="{v}" r="{4.4 * k:.1f}" fill="{PAP}" stroke="{NUIT}" stroke-width="{1.4 * k}"/>'
     return s
 
 
@@ -140,7 +143,7 @@ def marche(n, tx=0, ty=0, k=1.0, rot=-2.2):
     d = (plein([(112,190),(118,186),(125,189),(118,192)], PAP) + plein([(43,218),(46,207),(58,203),(66,207),(62,216),(52,222)], SOMBRE) + trait([(58,232),(76,233),(96,230)], 2.2, SOMBRE) + trait([(150,152),(153,143),(161,142),(165,150)], 3, SOMBRE)
          + trait([(262,264),(236,250),(222,224)], 2, SOMBRE) + trait([(414,254),(436,238),(446,210)], 2, SOMBRE)
          + neige([(228,120),(246,108),(264,102),(284,102)], 2.6) + neige([(398,108),(422,106),(448,106),(470,114)], 2.4) + neige([(100,181),(112,170)], 1.6) + neige([(148,136),(158,134)], 1.8))
-    ciel_etoiles["m"] = etoiles(DIP, ALCOR, n, f=1.1)
+    ciel_etoiles["m"] = etoiles(DIP, ALCOR, n, f=1.1, ko=(50, 8))
     return pose("m", MARCHE, FOND, d, "nuit", tx, ty, k, 344, [[(112,342),(150,338),(200,341),(262,340),(330,349),(250,356),(150,353)], [(334,342),(380,338),(440,341),(520,340),(604,350),(520,357),(400,354)], [(262,349),(380,344),(520,350),(420,356),(300,355)]], rot)
 
 
@@ -172,8 +175,8 @@ def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUs
 def bruit(i, f, o, g, e): return f'<filter id="{i}" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="{f}" numOctaves="{o}" seed="{g}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="{e}"/></filter>'
 DEFS = "<defs>" + motif("nuit", -40, -40, 1000, 800) + motif("ciel2", -60, -100, 800, 640) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
 # vues : largeur et hauteur du repère, taille de l'image, dessin, fond transparent
-VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 10) for h in ("calme", "pense", "clos")}
-for _n in range(1, 10):
+VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 11) for h in ("calme", "pense", "clos")}
+for _n in range(1, 11):
     VUES[f"sehuy-{_n}-menu"] = (1200, 770, 2100, 1348, dans_estampe(_n), True)
     # tête seule, pour l'imprimer dans le bouton « Jouer » du téléphone
     VUES[f"sehuy-{_n}-tete"] = (300, 300, 260, 260, portrait(_n, "calme", False), True)

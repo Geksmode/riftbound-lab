@@ -94,3 +94,6 @@ tests de non-infériorité gardés. Détail et mesures : `docs/wiki/pages/nuit-2
 
 **2026-12-29 : niveau 9 « Expert »** (décision de l'utilisateur) : réseau appris par auto-jeu, avec simulations (`autojeu`, « niv9 » dans les outils). Deux `sprt` gardés
 contre le niveau 8, 58,0 % ± 3,3 à taille fixe (100 paires). `LEVELS` reste 8 (IA de recherche, coach, analyses), `LEVEL_MAX` = 9. Détail : `docs/wiki/pages/autojeu.md`.
+
+**2026-12-29 : niveau 10 « Maître »** (décision de l'utilisateur) : la version 5282 du même réseau, « niv10 » dans les outils. Deux `sprt` gardés contre « niv9 », 60,5 % ± 1,9 à taille
+fixe (200 paires). `LEVEL_MAX` = 10. Une partie enregistrée au niveau 9 ou 10 avant ce jour reste comptée et rejouée au niveau 8.

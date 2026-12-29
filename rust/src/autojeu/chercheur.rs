@@ -30,8 +30,8 @@ impl Default for Recherche {
 }
 
 impl Recherche {
-    /// Réglages du niveau 9 de la table, ceux des deux tests séquentiels du 2026-12-29.
-    pub fn niveau9() -> Recherche {
+    /// Réglages des niveaux 9 et 10 de la table, ceux de leurs tests séquentiels du 2026-12-29.
+    pub fn table() -> Recherche {
         Recherche { mondes: 32, ..Recherche::default() }
     }
 

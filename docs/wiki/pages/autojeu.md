@@ -8,14 +8,14 @@ sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux 1 à 8 ne sont pas touchés.
 
 **Résultat (2026-12-29) : niveau 8 battu**, deux tests séquentiels gardés (règle 9), en réfléchissant moins : 88 ms par décision contre 206 (10 paires). IA contre IA seulement :
-rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la table** (décision de l'utilisateur, même jour) ; le Conseil et la revue restent au niveau 8.
+rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la table** (décision de l'utilisateur, même jour) ; la version 5282, qui le bat, est le niveau 10 « Maître » ; le Conseil et la revue restent au niveau 8.
 
 ## Pièces (`rust/src/autojeu/`)
 - `vue.rs` : ce que le joueur voit, en nombres. **Jamais la main adverse, une carte cachée adverse, ni l'ordre d'un deck.** Un jeton par carte visible, des sacs (deck restant, défausses,
   bannies), 120 critères généraux, et chaque option décrite par des traits et par les cartes qu'elle cite. Général : aucune carte n'a de code à elle.
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
-- Sur la table : `train::appris`, poids inclus dans le moteur (`reseau::niveau9`, + 4 Mo). Dans les outils : « niv9 ».
+- Sur la table : `train::appris`, poids inclus dans le moteur (`reseau::niveau9`, `niveau10`, + 4 Mo chacun). Dans les outils : « niv9 », « niv10 ».
 - `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
 
 ## Commandes
@@ -54,7 +54,7 @@ Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itér
 Réglages des simulations essayés avec la version 500 (50 paires, m=8, coup d'œil) : t=1, 3 ou 4 tours, k=8 options, a=0.1 : aucun ne fait mieux que t=2, k=5, a=0.02.
 
 **Suite sur le Mac de l'utilisateur (même jour)** : `scripts/entrainer.sh`, 14 cœurs, 4 082 itérations de 2 048 parties en 4 h environ ; version = 1200 + itération locale. **La version 5282 bat
-le niveau 9** (cinq dernières lignes du tableau, poids figés avant les tests officiels). Contre le glouton (150 paires, 700600000) : 68,7 à 74,0 % de la version 2800 à la 5200, sans hausse nette sur la fin. Pas branchée sur la table : elle attend l'accord de l'utilisateur.
+le niveau 9** (cinq dernières lignes du tableau, poids figés avant les tests officiels). Contre le glouton (150 paires, 700600000) : 68,7 à 74,0 % de la version 2800 à la 5200, sans hausse nette sur la fin. Niveau 10 « Maître » de la table depuis le même jour (accord de l'utilisateur).
 
 Un `sprt` arrêté tôt surestime un peu : pour citer un gain, prendre la ligne à taille fixe. Outils : `sprt` et `exp_search` acceptent un joueur « x.bin@m=32 ».
 
@@ -76,5 +76,5 @@ Akali, à remesurer.**
 ## Reste
 - Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
   nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs`.
-- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282, candidate au niveau 10, lus par aucun code pour l'instant. Suite possible : la brancher sur la table, continuer l'entraînement, remesurer Akali contre LeBlanc.
-- Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8. Pas mesuré sur un téléphone.
+- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
+- Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8 ; niveau 10 pas chronométré (même taille de réseau, mêmes simulations). Pas mesuré sur un téléphone.
