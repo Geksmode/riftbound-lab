@@ -368,6 +368,23 @@ pub(super) fn info(a: &Value, g: Option<&mut Game>) -> Json {
     }
 }
 
+/// Un coup possible tel que la page le reçoit : indice, sorte, source, texte, cibles et destination (`info`).
+pub(super) fn option_json(g: &mut Game, a: &Value, i: usize, me: usize) -> Json {
+    let l = a.list();
+    let k = l[0].str();
+    let label = if k == "act" { act_label(g, a) } else { describe(g, a, me, None) };
+    let mut o = jo! {
+        "i" => i, "k" => k, "src" => src(a),
+        "us" => if k == "move" { val_json(&l[1]) } else { Json::Null }, "label" => label,
+    };
+    if let Json::Obj(kv) = info(a, Some(g)) {
+        for (kk, vv) in kv {
+            o.set(&kk, vv);
+        }
+    }
+    o
+}
+
 /// `_cost_txt(e, reqs)`
 pub(super) fn cost_txt(e: i64, reqs: &[crate::game_costs::Req]) -> String {
     let mut parts = if e != 0 { vec![tr(format!("{e} énergie"), format!("{e} energy"))] } else { vec![] };
@@ -911,19 +928,7 @@ pub(super) fn view(w: &mut St, ask: Option<&Need>) -> String {
         out.set("alias", alias);
         let mut dopts = vec![];
         for (i, a) in opts.iter().enumerate() {
-            let l = a.list();
-            let k = l[0].str();
-            let label = if k == "act" { act_label(g, a) } else { describe(g, a, me, None) };
-            let mut o = jo! {
-                "i" => i, "k" => k, "src" => src(a),
-                "us" => if k == "move" { val_json(&l[1]) } else { Json::Null }, "label" => label,
-            };
-            if let Json::Obj(kv) = info(a, Some(g)) {
-                for (kk, vv) in kv {
-                    o.set(&kk, vv);
-                }
-            }
-            dopts.push(o);
+            dopts.push(option_json(g, a, i, me));
         }
         out.set("dec", jo! { "kind" => d.kind, "options" => Json::Arr(dopts) });
     } else if duel && d.as_ref().is_some_and(|d| d.player != me) {

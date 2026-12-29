@@ -645,6 +645,9 @@ Demande de l'utilisateur (capture d'op.gg) : une ligne par match qui s'ouvre sur
 ## [2026-12-28] decision | Choix du battlefield sans cadres
 Demande de l'utilisateur, capture à l'appui : trois grandes illustrations posées sur le plateau, qu'on voit derrière. Voir [design](pages/design.md). (Claude)
 
+## [2026-12-28] decision | Revue de partie graphique et explicative
+Demande de l'utilisateur : « Analyser » (courbe des chances, moments clés, flèches, pourquoi). Juge séparé de la recherche, sur des graines neuves ; il remplace l'ancien panneau d'« Analyser ce coup ». Outil `valeur calib`. Voir [revue](pages/revue.md). (Claude)
+
 ## [2026-12-28] decision | Un art par exemplaire, jamais chez l'adversaire
 Retour de l'utilisateur : « pas pour toutes les cartes mais pour LA carte, là le skin change pour tout le monde ». L'art choisi dans l'éditeur ou en partie ne vaut que pour cet exemplaire ; la page Cartes règle toutes les siennes. Voir [arts](pages/arts.md). (Claude)
 
@@ -671,3 +674,16 @@ Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-
 
 ## [2026-12-28] decision | Audit de sécurité : messages du duel et entrées forgées
 Un coup de l'ami hors de son tour est refusé ; `first`, l'état de match et le JSON tronqué rendent une erreur au lieu de paniquer ; `?peer=` limité à localhost ; repli `/tmp` de `verifier.sh` retiré. Voir [duel](pages/duel.md). (Claude)
+## [2026-12-28] decision | Image Docker distroless de la table, Renovate
+Demandé par l'utilisateur : `Dockerfile`, CI `docker.yml` (Trivy, publication ghcr.io depuis main), `renovate.json`. Voir `pages/depot.md`. (Claude)
+## [2026-12-28] lint | Robots verif_parties et verif_scenes sensibles à la charge
+CI de main rouge puis verte à la relance (`6e535c3`), sans lien avec le code poussé : même échec reproduit sur le main d'avant. `verif_parties` lisait une sauvegarde automatique au lieu de la partie finie ; `verif_scenes` avait des attentes fixes (4 réussites sur 8 sous charge, 12 sur 12 après). (Claude)
+
+## [2026-12-28] decision | La revue raconte des enchaînements, pas des instants
+Demande de l'utilisateur. Tour entier contre tour entier, suivi trois tours plus loin (`replay_turn`) ; phases, battlefields tenus, habitudes (`histoire.js`). Remplace la liste de coups isolés. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-28] decision | La revue se regarde : film, « Et si ? », bilan en images
+Demande de l'utilisateur (« plus approfondie, visuel, mais quand même intuitif »). Mini-plateaux pilotés par la courbe, deux futurs côte à côte dans un tirage qui ne contredit jamais la moyenne, origine des écarts, rapport de force, cartes qui attendent. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-29] mesure | La revue de partie dit vrai en moyenne
+Question de l'utilisateur (« les analyses sont fiables ? »). `banc_revue`, deux lots de 48 parties finies par des IA de niveau 8 : tours signalés annoncés 18,0, réels 18,7 ± 2,3 points sur les graines neuves. Correction des chances essayée et rejetée. Trois pannes de rejeu ou d'analyse trouvées et corrigées. Voir [revue](pages/revue.md). (Claude)

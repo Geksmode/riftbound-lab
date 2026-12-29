@@ -11,11 +11,13 @@ B=build
 [ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || { echo "Lance d'abord : bash fetch_vendor.sh"; exit 1; }
 # version du moteur : empreinte des sources du crate (engine_id.sh)
 ENGINE=$(bash engine_id.sh)
+# commit de la page : RB_COMMIT quand il n'y a pas de dépôt git (image Docker), sinon le HEAD
+COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 (cd "$R" && RB_ENGINE="$ENGINE" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
-ENGINE="$ENGINE" python3 - <<'P'
-import os, re, json, subprocess
+ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
+import os, re, json
 def min_css(css):
     """Minification légère du CSS : commentaires et espaces superflus, rien d'autre (chaînes et url() intactes)."""
     out, i, n = [], 0, len(css)
@@ -43,8 +45,8 @@ def min_css(css):
     return ''.join(parts).strip()
 S = '../web/shared/'
 rd = lambda f: open(f).read()
-s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css'))).replace('/*CLIENT_CSS*/', min_css(rd('client.css') + rd('parties.css')))
-s = s.replace('/*CLIENT_JS*/', rd('client.js') + rd('parties.js'))   # navigation, page Cartes, S'entraîner, Réglages
+s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css'))).replace('/*CLIENT_CSS*/', min_css(rd('client.css') + rd('parties.css') + rd('revue.css')))
+s = s.replace('/*CLIENT_JS*/', rd('client.js') + rd('parties.js') + rd('revue.js') + rd('histoire.js') + rd('film.js'))   # navigation, page Cartes, S'entraîner, Réglages, parties, revue
 # effets de match : socle (fx.js, fx.css) puis un module par famille (fx/<nom>.js et fx/<nom>.css), dans l'ordre alphabétique
 import glob
 fx = lambda ext: '\n'.join(rd(f) for f in ['fx.' + ext] + sorted(glob.glob('fx/*.' + ext)))
@@ -55,7 +57,7 @@ s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*
 # lecteur de replays : ses balises <script src="../web/shared/…"> sont remplacées par le code (page autonome)
 v = re.sub(r'<script src="\.\./web/shared/([\w.-]+)"></script>', lambda m: '<script>' + rd(S + m.group(1)) + '</script>', rd('../replays/viewer.html'))
 open('build/replays.html', 'w').write(v)
-commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip() or None
+commit = os.environ["COMMIT"] or None
 # parts de la méta (tirage des adversaires du mode Tournoi) : chaque nom doit être une légende de la base de cartes
 import csv
 mp = json.load(open('../decks/meta_parts.json')); legs = {r['name'] for r in csv.DictReader(open('../cards/cards_unique.csv')) if r['type'] == 'Legend'}
@@ -71,7 +73,7 @@ P
 cp engine.worker.js i18n.js $B/
 # page « preuve » : chiffres lus dans le dépôt (scripts/preuve.py) ; les cartes, la page les demande au moteur
 cp preuve.html $B/
-python3 ../../scripts/preuve.py $B/preuve.json "$(git rev-parse --short=12 HEAD 2>/dev/null)" "$ENGINE" >/dev/null
+python3 ../../scripts/preuve.py $B/preuve.json "$COMMIT" "$ENGINE" >/dev/null
 cp $E/replays/img/* $B/img/
 cp atlas/* $B/atlas/
 # illustrations des battlefields et estampe du menu (decors.py)
@@ -95,14 +97,14 @@ mkdir -p $B/games && cp $E/replays/games/* $B/games/
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/
-ENGINE="$ENGINE" python3 - <<'P'
-import os, hashlib, subprocess
+ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
+import os, hashlib
 h = hashlib.sha256(open('sw.js', 'rb').read())
 for d, dirs, files in os.walk('build'):
     dirs.sort()
     for f in sorted(files):
         h.update(os.path.join(d, f).encode()); h.update(open(os.path.join(d, f), 'rb').read())
-commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip()
+commit = os.environ["COMMIT"]
 ver = "-".join(x for x in (commit, os.environ["ENGINE"]) if x)   # comme « ver » dans src.html
 open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver))
 P

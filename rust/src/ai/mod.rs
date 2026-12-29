@@ -15,6 +15,7 @@
 pub mod choix;
 mod eval;
 pub mod humain;
+mod juge;
 mod heur;
 mod recherche;
 mod niveaux;
@@ -23,6 +24,7 @@ pub mod replique;
 pub mod valeur;
 pub use eval::*;
 pub use heur::*;
+pub use juge::*;
 pub use recherche::*;
 pub use niveaux::*;
 pub use politique::*;

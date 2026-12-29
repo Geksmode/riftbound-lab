@@ -27,6 +27,10 @@ pub(super) struct Rp {
     /// la partie rejouée et tes décisions : (image, coups joués avant, longueur du journal de l'IA) (« Jouer d'ici »)
     pub(super) game: Json,
     pub(super) points: Vec<(usize, usize, usize)>,
+    /// suites trouvées par les conseils, par image : (note, coups) (`revue`)
+    pub(super) suites: BTreeMap<usize, Vec<(f64, Vec<Value>)>>,
+    /// dernier tour jugé (`replay_turn`) : image, ma suite, celle de l'IA, mes pioches du tour (`outils::banc_revue`)
+    pub(super) lignes: Option<(usize, Vec<Value>, Vec<Value>, Vec<O>)>,
 }
 
 /// Tout l'état de la table, mis de côté pendant un replay ou un essai de reprise : la partie en cours (« Reprendre »,

@@ -126,7 +126,12 @@ impl Replique<'_> {
 
     /// Joue tout le tour de `pid` (à sa phase principale) ; renvoie la partie au début de la phase principale suivante. `hasard` :
     /// `pid` choisit sans voir la main de l'autre joueur (tirée à nouveau à chaque coup avec ce générateur) ; None : il voit tout.
-    pub fn tour(&self, g: Game, pid: usize, mut hasard: Option<&mut PyRandom>) -> Res<Game> {
+    pub fn tour(&self, g: Game, pid: usize, hasard: Option<&mut PyRandom>) -> Res<Game> {
+        self.tour_vu(g, pid, hasard, &mut |_, _| Ok(()))
+    }
+
+    /// `tour`, en montrant à `vu` chaque coup avant qu'il soit joué (juge de la revue de partie, `juge`).
+    pub fn tour_vu(&self, g: Game, pid: usize, mut hasard: Option<&mut PyRandom>, vu: &mut dyn FnMut(&mut Game, &Value) -> Res<()>) -> Res<Game> {
         let mut cur = g;
         for _ in 0..COUPS_MAX {
             if cur.winner.is_some() || cur.tp != pid {
@@ -142,6 +147,7 @@ impl Replique<'_> {
             if kind_of(&a) == "end" {
                 break;
             }
+            vu(&mut cur, &a)?;
             cur.apply(&a);
             self.regler(&mut cur)?;
         }
