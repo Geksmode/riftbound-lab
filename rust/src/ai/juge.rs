@@ -52,7 +52,9 @@ impl SearchAgent {
         r
     }
 
-    fn juger_monde(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
+    /// Le monde de graine `w`, ma suite jouée et mon tour fini : ce que juge `juger`, et d'où `banc_revue` joue la partie jusqu'au bout. Les
+    /// compteurs d'objets ne sont pas rendus.
+    pub fn apres_suite(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<Game> {
         let principale = r.principale;
         let ags = self.policies(me);
         let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
@@ -84,6 +86,15 @@ impl SearchAgent {
         // tour déjà fini en route : s'arrêter à la prochaine décision « main », sans jouer le tour suivant
         let horizon = if c.turn_no == tour { 0 } else { -1 };
         rollout_suite(&mut c, horizon, 600, Some(&self.cfg), me, suite);
+        Ok(c)
+    }
+
+    fn juger_monde(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
+        let principale = r.principale;
+        let ags = self.policies(me);
+        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        let rep = replique::Replique { pol: &pol, ev: self.ev.as_ref(), agents: &ags };
+        let mut c = self.apres_suite(g, me, r, seq, w, vu)?;
         vu(&mut c, Moment::FinTour)?;
         let p0 = replique::chance(self.value(&mut c, me)?);
         let mut alea = PyRandom::new(w * 7 + 3);

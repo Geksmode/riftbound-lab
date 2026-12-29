@@ -680,3 +680,6 @@ Demande de l'utilisateur. Tour entier contre tour entier, suivi trois tours plus
 
 ## [2026-12-28] decision | La revue se regarde : film, « Et si ? », bilan en images
 Demande de l'utilisateur (« plus approfondie, visuel, mais quand même intuitif »). Mini-plateaux pilotés par la courbe, deux futurs côte à côte dans un tirage qui ne contredit jamais la moyenne, origine des écarts, rapport de force, cartes qui attendent. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-29] mesure | La revue de partie dit vrai en moyenne
+Question de l'utilisateur (« les analyses sont fiables ? »). `banc_revue`, deux lots de 48 parties finies par des IA de niveau 8 : tours signalés annoncés 18,0, réels 18,7 ± 2,3 points sur les graines neuves. Correction des chances essayée et rejetée. Trois pannes de rejeu ou d'analyse trouvées et corrigées. Voir [revue](pages/revue.md). (Claude)

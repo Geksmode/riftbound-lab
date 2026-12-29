@@ -200,3 +200,21 @@ fn un_tour_entier() {
     assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
     j("replay_exit", &[]);
 }
+
+/// Baron Nashor ajoute un battlefield pendant le tour : les coups suivants y vont, alors qu'il n'existe pas dans la position du début du tour.
+/// L'analyse plantait (trouvé par `banc_revue`, graine 471000043).
+#[test]
+fn battlefield_ajoute_pendant_le_tour() {
+    let _l = seul();
+    let game = parse(include_str!("data/battlefield_ajoute.json")).unwrap();
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    assert!(r.g("desync").is_null());
+    let mut neuf = 0;
+    for (k, coups) in tours(&r, &game) {
+        let bfs = j("replay_frame", &[Json::Int(k)]).g("v").g("st").g("bfs").arr().len() as i64;
+        let x = j("replay_turn", &[Json::Int(k), coups.clone(), Json::Int(1), Json::Int(4), Json::Int(1)]);
+        assert_eq!(x.g("moi").g("pas").arr().len(), coups.arr().len());
+        neuf += [x.g("moi"), x.g("ia")].iter().flat_map(|c| c.g("pas").arr()).filter(|p| p.g("loc").int().is_some_and(|l| l >= bfs)).count();
+    }
+    assert!(neuf > 0, "aucun coup vers un battlefield ajouté : la partie ne teste plus rien");
+}

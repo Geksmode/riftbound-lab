@@ -33,6 +33,15 @@ fn recreer(game: &Json) -> Result<Json, String> {
     Ok(meta)
 }
 
+/// Réponse enregistrée sans question au rejeu : question née de la réflexion de l'IA (parties d'avant le 2026-12-28, voir `tick`), si le
+/// coup suivant de l'enregistrement est bien proposé ici, avec le même texte. Sinon, le rejeu s'est écarté.
+fn question_fantome(v: &Json, suite: &[Json]) -> bool {
+    let Some(m) = suite.iter().map(|m| m.arr()).find(|m| m.first().and_then(|x| x.str()) == Some("act")) else { return false };
+    let o = v.g("dec").g("options").arr();
+    let Some(o) = m.get(1).and_then(|x| x.int()).and_then(|i| o.get(i as usize)) else { return false };
+    m.get(2).and_then(|x| x.str()).is_none_or(|l| l.is_empty() || o.g("label").str() == Some(l))
+}
+
 fn ailog_len() -> usize {
     AILOG.with(|l| l.borrow().len())
 }
@@ -151,6 +160,12 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
                     break;
                 }
             }
+        } else if k == "ans" && question_fantome(&v, &moves[mi + 1..]) {
+            // réponse à une question née de la réflexion de l'IA (parties d'avant le 2026-12-28, voir `tick`) : elle n'a rien changé à la
+            // partie. Gardée dans la liste, pour que les numéros de décision restent ceux de l'enregistrement, à l'image de la précédente.
+            let k = mine.last().map_or(j as i64, |m| m.arr()[0].int().unwrap_or(j as i64));
+            let l = ma.get(2).and_then(|x| x.str()).unwrap_or("?");
+            mine.push(Json::Arr(vec![k.into(), tr(format!("Tu réponds : {l}"), format!("You answer: {l}")).into()]));
         } else {
             desync = Some(mine.len());
             if v.g("dec").truthy() || v.g("ask").truthy() {
@@ -173,7 +188,7 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
             Json::Arr(vec![k.into(), f(1), f(4), f(5)])
         })
         .collect();
-    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev: None, game: game.clone(), points, suites: BTreeMap::new() }));
+    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev: None, game: game.clone(), points, suites: BTreeMap::new(), lignes: None }));
     let res = game.g("result");
     let same = !res.truthy() || (res.g("winner") == v.g("winner") && res.g("pts") == v.g("st").g("pts"));
     Ok(jo! {
@@ -361,6 +376,9 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
                     Json::Arr(l) => l.iter().map(|i| i.int().unwrap_or(-1)).collect(),
                     i => vec![i.int().unwrap_or(-1)],
                 };
+                if !ask.truthy() && question_fantome(&v, &moves[mi + 1..].iter().map(|m| (*m).clone()).collect::<Vec<_>>()) {
+                    continue;
+                }
                 if !ask.truthy() || ids.iter().any(|i| !(0..no).contains(i)) {
                     return ecart(n, "réponse impossible".into());
                 }

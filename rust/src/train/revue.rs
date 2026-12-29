@@ -190,7 +190,12 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             let mut autres: Vec<usize> = (1..seqs.len()).filter(|&i| i != mieux).collect();
             autres.sort_by(|&a, &b| m(&choix[b]).total_cmp(&m(&choix[a])).then(a.cmp(&b)));
             let autres: Vec<Json> = autres.iter().take(3).map(|&i| Json::Arr(vec![Json::Arr(choix[i].suite.iter().map(|s| s.as_str().into()).collect()), arr(m(&choix[i]))])).collect();
-            let mut pas = |s: &[Value]| Json::Arr(s.iter().enumerate().map(|(i, a)| option_json(w.g(), a, i, me)).collect());
+            if let Some(rp) = w.rp.as_mut() {
+                rp.lignes = Some((k, mienne.clone(), ia.clone(), pioches.clone()));
+            }
+            // De quoi dessiner les flèches, sans texte : la position est celle du début du tour, où une carte ou un battlefield venus en route
+            // (Baron Nashor) n'existent pas encore. Le texte de chaque coup, écrit au moment où il est joué, est dans `s`.
+            let pas = |s: &[Value]| Json::Arr(s.iter().map(fleches).collect());
             let (pm, pi) = (pas(&mienne), pas(&ia));
             let (mut jm, mut ji) = (bilan_json(&bil[1], &bil[0], n), bilan_json(&bil[0], &bil[0], n));
             jm.set("pas", pm);
@@ -200,6 +205,19 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "autres" => Json::Arr(autres), "moi" => jm, "ia" => ji }.dumps(false))
         })
     })
+}
+
+/// Un coup sans son texte : sorte, carte, unités déplacées, destination et cibles.
+fn fleches(a: &Value) -> Json {
+    let l = a.list();
+    let k = l[0].str();
+    let mut o = jo! { "k" => k, "src" => src(a), "us" => if k == "move" { val_json(&l[1]) } else { Json::Null } };
+    if let Json::Obj(kv) = info(a, None) {
+        for (kk, vv) in kv {
+            o.set(&kk, vv);
+        }
+    }
+    o
 }
 
 /// La suite jugée pour un premier coup : la plus souvent trouvée par les conseils, puis la mieux notée. Les mondes du juge sont
@@ -407,4 +425,57 @@ fn bilan_json(b: &Bilan, r: &Bilan, n: usize) -> Json {
         o.set("dloin", diff(&b.loin, &r.loin));
     }
     o
+}
+
+// ------------------------------------------------------------------ banc d'essai de la revue (`outils::banc_revue`)
+/// Le coup que `ag` jouerait à la décision en cours, comme indice d'option : un joueur simulé tient la place de l'humain.
+pub fn coup_de(ag: &mut SearchAgent) -> Option<usize> {
+    W.with(|w| {
+        let w = &mut *w.borrow_mut();
+        let d = w.d.clone()?;
+        let (n0, i0) = get_counters();
+        let mut g2 = deep(w.g());
+        PENDING.with(|p| *p.borrow_mut() = None);
+        let a = ag.decide(&mut g2, &d);
+        set_counters(n0, i0);
+        PENDING.with(|p| *p.borrow_mut() = None);
+        let a = a.ok()?;
+        d.options.as_ref()?.iter().position(|x| *x == a)
+    })
+}
+
+/// La vérité sur le dernier tour jugé : depuis son début, ma suite et celle de l'IA sont jouées dans `n` mondes neufs (les mêmes pour les
+/// deux, mêmes règles que le jugement), puis deux joueurs `agent` finissent la partie. Rend, par monde, [victoire avec ma suite, avec
+/// celle de l'IA] (0,5 : partie sans fin).
+pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Option<Vec<[f64; 2]>> {
+    W.with(|w| {
+        let w = &mut *w.borrow_mut();
+        let rp = w.rp.as_ref()?;
+        let (k, moi, ia, pioches) = rp.lignes.clone()?;
+        let sv = rp.svs.get(&k).cloned().flatten()?;
+        let cur = save(w);
+        restore(w, &sv);
+        let g = deep(w.g());
+        let me = ME();
+        let c = w.coach.as_mut()?;
+        c.tplan = None;
+        c.prepare_reaction(&g, sv.d.as_ref()?);
+        let (n0, i0) = get_counters();
+        let mut out = vec![];
+        for (i, m) in mondes(base(k, 500_000 + graine), n).into_iter().enumerate() {
+            let mut v = [0.5; 2];
+            for (s, seq) in [&moi, &ia].into_iter().enumerate() {
+                set_counters(n0, i0);
+                let r = Regles { principale: true, tours: 0, pioches: &pioches };
+                let Ok(mut c) = c.apres_suite(&g, me, r, seq, m, &mut |_, _| Ok(())) else { continue };
+                c.agents.0 = (0..2).map(|p| Box::new(agent(m * 4 + 2 * i as i128 + p)) as Box<dyn Agent>).collect();
+                crate::outils::commun::partie::jouer(&mut c, 3000, |_, _| true, |_, _, _| {});
+                v[s] = c.winner.map_or(0.5, |x| if x == me as i64 { 1.0 } else if x < 0 { 0.5 } else { 0.0 });
+            }
+            out.push(v);
+        }
+        set_counters(n0, i0);
+        restore(w, &cur);
+        Some(out)
+    })
 }

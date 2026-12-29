@@ -1,8 +1,8 @@
 ---
 titre: Revue de partie (« Analyser »)
 resume: l'histoire d'une partie par phases et par tours entiers, comment un tour est jugé, ce qui est mesuré, limites
-maj: 2026-12-28
-sources: riftbound/train/film.js, riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/ai/juge.rs, rust/tests/revue.rs
+maj: 2026-12-29
+sources: riftbound/train/film.js, riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/ai/juge.rs, rust/tests/revue.rs, rust/tests/rejeu_question.rs, rust/src/outils/banc_revue.rs
 ---
 Demande de l'utilisateur (2026-12-28) : « un mode review de game et de décision, mais graphique et explicatif ». Il s'ajoute au replay (« Revoir »), dont il se sert.
 
@@ -29,9 +29,8 @@ devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js
 3. Un tour n'est **signalé** que si l'écart est net (au moins 4 points et 2 erreurs types) **et tient encore trois tours plus loin**. Sinon la page dit qu'il ne se voit plus.
 - Tes réponses pendant le tour de Sehuy sont jugées une par une (`replay_judge`, 12 puis 24 mondes neufs), sans la suite.
 - Les faits (points, prises, pertes, cartes) sont lus dans le journal et les images du rejeu ; le « pourquoi » est compté dans les rejeux, jamais déduit.
-- Le tirage montré (« Et si ? ») est le plus proche de la moyenne sur tous les critères et toutes les étapes ; un tirage qui contredit un écart net est écarté (`typique`).
+- Le tirage montré (« Et si ? ») est le plus proche de la moyenne sur tous les critères et toutes les étapes ; un tirage qui contredit un écart net est écarté (`typique`). L'IA qui joue n'appelle jamais le juge.
   Avant ce choix, une image disait 6-2 contre 6-5 quand la moyenne disait l'inverse. 15 tours de 4 parties vérifiés, aucun contraire.
-- L'IA qui joue n'appelle jamais le juge : ses coups ne changent pas (`empreinte`).
 
 ## Mesuré
 `cd riftbound/engine && ../../rust/target/release/valeur calib 120 <graine0> 8 4` (≈ 6 min) : niveau 8 (2 mondes par coup) contre lui-même, decks méta, chance jugée à chaque fin de tour, puis
@@ -47,8 +46,32 @@ L'étalonnage porte sur « finir le tour » ; la note trois tours plus loin suit
 Stabilité (2026-12-28, 24 mondes, 4 parties d'essai, 27 tours, 4 analyses chacune avec d'autres graines) : chances à 1 à 4 points près, même verdict 4 fois sur 4 pour 23 tours ; les
 4 autres sont à la limite (48 mondes depuis). Durée : 41 s dans Chromium pour 14 tours, une seule mesure.
 
+### Un tour signalé coûte-t-il vraiment des victoires ? (2026-12-29)
+`cd riftbound/engine && ../../rust/target/release/banc_revue 48 <graine0> 8 <sortie.tsv>` (≈ 50 à 70 min) : parties entières sur decks méta et par défaut contre l'IA de niveau 6, un joueur
+imparfait (niveau 6 ou 4) à la place de l'humain ; ses tours analysés avec les réglages de la page ; puis, depuis chaque tour, ta suite et celle de l'IA jouées dans 8 mondes neufs communs et
+**la partie finie** par deux IA de niveau 8. Deux lots, de deux versions du moteur : à lire séparément. Points de victoire perdus, ± erreur type par grappes de parties :
+
+| Tours | Lot A (471000000, 41 parties) annoncé / réel | Lot B neuf (472000000, 45 parties) annoncé / réel |
+|---|---|---|
+| **Signalés** (98 / 113) | 19,3 / **18,4 ± 2,7** | 18,0 / **18,7 ± 2,3** |
+| dont 20 points et plus | 35,8 / 24,6 ± 4,5 | 33,8 / 34,5 ± 2,9 |
+| dont 4 à 10 points | 6,8 / 17,5 ± 3,9 | 6,7 / 7,7 ± 2,9 |
+| Écart net mais passager | 7,5 / 6,0 ± 3,2 | 8,8 / 6,4 ± 1,9 |
+| Petit écart (un par partie) | 1,6 / 1,4 ± 3,1 | 2,2 / 8,1 ± 3,4 |
+
+- **Le coût annoncé est juste en moyenne.** Tour par tour, 8 mondes ne suffisent pas pour juger : lot B, 72 tours du bon côté, 30 à égalité, 11 du mauvais.
+- Un écart passager coûte aussi, autour de 6 points : la page le dit maintenant (« Petit doute »), sans le signaler.
+- **Chances un peu optimistes** pour toi : + 6,5 ± 2,0 points (A), + 3,5 ± 1,7 (B). Correction calée sur A (logit × 0,904 − 0,362) : sur B l'erreur monte (0,0454 → 0,0466) et le biais
+  s'inverse (− 3,2 ± 1,8). Rejetée.
+- Exclues faute de rejeu : 7 parties sur 48 (A), 3 (B). Causes trouvées et corrigées, ci-dessous.
+
+### Pannes trouvées par ce banc, corrigées le 2026-12-29
+- L'IA, en réfléchissant, interrogeait l'humain pour un coup imaginé (« Utiliser cet effet ? ») ; la question manquait au rejeu, qui s'arrêtait. Les vieilles parties se rejouent aussi.
+- Une IA avec Star-Crossed voyait moins de coups au rejeu (`wide_choice`) : « Revoir » et « Analyser » s'arrêtaient.
+- Baron Nashor, qui ajoute un battlefield pendant le tour, faisait planter l'analyse.
+
 ## Limites
-- Une estimation d'IA contre IA, pas contre toi : elle suppose que les deux joueurs jouent ensuite comme elle. L'IA peut se tromper.
+- Une estimation d'IA contre IA, pas contre toi, vérifiée elle aussi entre IA : une erreur commune à toutes les versions de l'IA ne se verrait pas. Elle suppose que les deux joueurs jouent ensuite comme elle. L'IA peut se tromper.
 - Une suite fixée d'avance ne s'adapte pas à une carte révélée en route. La tienne profite de tes vraies pioches, celle de l'IA non : la revue accuse plutôt trop peu.
 - La part « due à tes choix » additionne des écarts mesurés tour par tour : un ordre de grandeur.
 - **Une partie d'un ancien moteur ne se rejoue souvent que quelques tours** (7 parties d'octobre essayées, toutes arrêtées avant la fin) : la page dit où le rejeu s'arrête.

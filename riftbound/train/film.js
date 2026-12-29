@@ -53,7 +53,7 @@ function flTour(S, L) {
   $("flD").innerHTML = `<p class="flf">${rvDit(t).map(x => `<span>${x}</span>`).join(" ")}</p>${rvPtsHTML(t)}
     ${cher ? `<div class="flq"><p><b>Ce tour te coûte ${flPerte(q)} points de chances.</b></p>${rvBarre({ ...q.me, l: "" }, "me", "Ton tour")}${rvBarre({ ...q.ia, l: "" }, "ia", "Le tour de l'IA")}<button class="main" id="flEt">Et si tu avais joué comme l'IA ?</button></div>`
       : re ? `<div class="flq"><p><b>Pendant ce tour, un choix te coûte ${flPerte(re.r)} points de chances.</b></p><p><span>Toi : ${esc(rvFin(re.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(re.r.ia.l))}.</span></p><p>${esc(rvPhrases(re.r)[0])}</p></div>`
-      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : l'IA ne trouve pas mieux." : rvCle(q) ? `L'IA préférait une autre suite, mais l'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
+      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : l'IA ne trouve pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
     <button class="flv" data-rvk="${cher ? t.coups[0][0] : re ? re.k : t.k0}">Ouvrir sur le vrai plateau</button>`;
 }
 // Ce qui sépare les deux suites à cette étape : moyennes de tous les tirages, seulement ce qui est net

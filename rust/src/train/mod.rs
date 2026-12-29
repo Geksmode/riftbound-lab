@@ -303,7 +303,7 @@ mod modes;
 mod editeur;
 mod partie;
 mod revoir;
-mod revue;
+pub mod revue;
 mod libelles;
 mod cibles;
 mod bac;
