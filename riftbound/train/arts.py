@@ -2,16 +2,16 @@
 """Arts alternatifs des cartes (alternatives, overnumbered, signées, promos à illustration propre) et images des jetons.
 
     python3 riftbound/train/arts.py --liste bulk.json  # refait cards/variantes.json (curl -o bulk.json https://api.rifthunt.com/bulk/cards)
-    python3 riftbound/train/arts.py                    # télécharge ce qui manque : alt/<id>.avif, alt/index.json, planche des jetons
+    python3 riftbound/train/arts.py                    # télécharge ce qui manque : alt/<id>.webp (tailles de hd.py), alt/index.json, planche des jetons
     python3 riftbound/train/arts.py --verifier         # dit seulement ce qui manque (code 1 s'il en manque) ; sans réseau
 
-Hôtes : cmsassets.rgpub.io (Riot), rifthunt.com, tcgplayer-cdn.tcgplayer.com, wiki.leagueoflegends.com (jetons). Demande Pillow avec AVIF.
+Hôtes : cmsassets.rgpub.io (Riot), rifthunt.com, tcgplayer-cdn.tcgplayer.com, wiki.leagueoflegends.com (jetons). Demande Pillow.
 alt/index.json : {nom de carte : [[fichier, genre, code imprimé], …]}, lu par la table (`ALT` dans src.html). Même texte de règle que la carte de
 base : seul le dessin change, le moteur n'en sait rien. Jetons absents de cards_unique.csv : cards/jetons.json, planche atlas/a19.jpg."""
 import csv, json, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from hd import ouvre
+from hd import TAILLES, ouvre
 
 ICI = Path(__file__).resolve().parent; ALT = ICI / "alt"; CARTES = ICI.parent / "cards"; VAR = CARTES / "variantes.json"; PLANCHE = 19
 SETS = ("OGN", "OGS", "SFD", "UNL", "VEN", "RAD"); GENRES = {"alternate": "alt", "overnumbered": "ovn", "signature": "sig", "showcase": "show"}
@@ -51,7 +51,7 @@ def liste(bulk):
     VAR.write_text("[\n" + ",\n".join(" " + json.dumps(v, ensure_ascii=False) for v in V) + "\n]\n", encoding="utf-8"); return V
 
 
-def fichiers(v): return [ALT / (v["id"] + ".avif")] + ([ALT / (v["id"] + "-d.webp")] if v["type"] == "Battlefield" else [])
+def fichiers(v): return [ALT / (v["id"] + ".webp")] + ([ALT / (v["id"] + "-d.webp")] if v["type"] == "Battlefield" else [])
 
 
 def une(v):
@@ -60,9 +60,9 @@ def une(v):
         im = ouvre(v["url"]); lieu = v["type"] == "Battlefield"
         if lieu and im.height > im.width: im = im.rotate(-90, expand=True)
         if not lieu and im.width > im.height: im = im.rotate(90, expand=True)
-        w = min(im.width, 744 if lieu or v["type"] == "Legend" else 520); h = round(w * 744 / 1039) if lieu else round(w * 1039 / 744)
+        w = min(im.width, TAILLES.get(v["type"], (520,))[0]); h = round(w * 744 / 1039) if lieu else round(w * 1039 / 744)
         if lieu: g, t, d, b = FENETRE; im.crop((round(g * im.width), round(t * im.height), round(d * im.width), round(b * im.height))).save(fichiers(v)[1], quality=80, method=6)
-        im.resize((w, h), Image.LANCZOS).save(fichiers(v)[0], quality=62 if w > 520 else 55, speed=4)
+        im.resize((w, h), Image.LANCZOS).save(fichiers(v)[0], quality=80, method=6)
     except Exception as e: return f"{v['nom']} {v['id']} : {e}"
 
 

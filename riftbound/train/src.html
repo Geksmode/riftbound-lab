@@ -502,6 +502,10 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .dkunsaved { color: var(--brass); font-size: 12px; align-self: center; }
 .dkvw select { background: var(--chrome); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); font: inherit; margin-left: auto; }
 .zspr { width: 100%; aspect-ratio: 200 / 279; border-radius: 10px; background-color: #151a26; }
+.zspr.lieu { aspect-ratio: 726 / 520; position: relative; overflow: hidden; } .zspr.lieu > * { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; background-size: cover; }
+/* un battlefield prend la place d'une carte couchée : plus large, sinon son texte serait plus petit que celui des autres cartes */
+@media (min-width: 821px) { .zoom:has(> .lieu) { width: 380px; } .csheet:has(.lieu) { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+@media (max-width: 820px) { .zoom > .lieu, .zoom > .lieu ~ .zhd { grid-column: 1 / -1; } .csheet:has(.lieu) .csimg { max-width: none; } }
 @media (max-width: 760px) {
   .dkbody { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 38vh); }
   .dkf select { flex: 1 1 40%; }
@@ -2718,7 +2722,7 @@ function artEx(n, ex) {
   const i = ex.indexOf("|"), l = (artsEx()[ex.slice(i + 1)] || {})[n], v = Array.isArray(l) ? l[+ex.slice(0, i)] : null;
   return typeof v === "string" ? v : undefined;
 }
-const altDe = (n, a = Object.hasOwn(ARTS, n) ? ARTS[n] : "") => (ALT[n] || []).some(v => v[0] === a) ? `alt/${a}.avif` : null;
+const altDe = (n, a = Object.hasOwn(ARTS, n) ? ARTS[n] : "") => (ALT[n] || []).some(v => v[0] === a) ? `alt/${a}.webp` : null;
 const imgDe = (n, a) => altDe(n, a) || IMG[n] || null;
 // Choix d'un deck copiés vers un autre identifiant (enregistré sous un nouveau nom) ; sans source, ceux de `to` sont effacés.
 function exCopie(from, to, ote) {
@@ -3347,7 +3351,7 @@ function rowHTML(st, pid, srcs) {
 }
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(foe())}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
 // illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
-const decor = (n, a) => { const h = altDe(n, a); return h ? h.replace(".avif", "-d.webp") : "decors/" + nomFichier(n) + ".webp"; };
+const decor = (n, a) => { const h = altDe(n, a); return h ? h.replace(".webp", "-d.webp") : "decors/" + nomFichier(n) + ".webp"; };
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i, bex = i === MEP ? undefined : "x", ba = artEx(b.n, bex);   // battlefields : celui du joueur 0, puis du joueur 1
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -3478,7 +3482,7 @@ function showZoom(el) {
   const c = CARDS[n] || {};
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${IMG[n] || ATL[n] ? (hdDe(n, a) || !imgDe(n, a) ? `<div class="zspr" style="${artHD(n, a)}"></div>` : `<img src="${imgDe(n, a)}" alt="">`) : ""}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}${zoomGear(el)}`;
+  Z.innerHTML = `${agrandi(n, a)}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}${zoomGear(el)}`;
   Z.classList.toggle("wg", heldGear(el).length > 0);
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = Z.offsetWidth, h = Z.offsetHeight;
@@ -4446,7 +4450,7 @@ function sheetHTML(n, ex) {
   const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d.length ? " · " + c.d.join("/") : "");
   const cost = c.t === "Battlefield" || c.t === "Legend" || !has(c.e) ? "" : ` · coût ${c.e}${+c.p ? " + " + c.p + " power" : ""}${has(c.mi) ? " · might " + c.mi : ""}`;
   const ks = glossFor(c.tx);
-  return `<div class="csheet" data-sheet="${esc(n)}"${exAttr(ex)}><div class="csimg">${IMG[n] || ATL[n] ? (hdDe(n, a) || !imgDe(n, a) ? `<div class="zspr" style="${artHD(n, a)}"></div>` : `<img src="${imgDe(n, a)}" alt="">`) : ""}</div>
+  return `<div class="csheet" data-sheet="${esc(n)}"${exAttr(ex)}><div class="csimg">${agrandi(n, a)}</div>
     <div><h3>${esc(n)}</h3><div class="small">${esc(typ)}${esc(cost)}</div>${c.todo ? `<div class="small">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>` : ""}${c.ban ? `<div class="small">Bannie en Standard.</div>` : ""}
     <div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>${artsHTML(n, ex)}</div>`;
 }
@@ -4548,10 +4552,10 @@ const ARTG = { alt: "Alternative", ovn: "Overnumbered", sig: "Signée", show: "S
 // Choix de l'illustration sous une carte (fiche, page Cartes) ; rien si la carte n'a qu'un dessin ou si elle est à l'adversaire.
 function artsHTML(n, ex) {
   const L = ALT[n] || []; if (!L.length || ex === "x") return "";
-  const cur = (/^alt\/(.*)\.avif$/.exec(altDe(n, artEx(n, ex)) || "") || [])[1] || "", t = (cardInfo(n) || {}).t, lieu = t === "Battlefield";
+  const cur = (/^alt\/(.*)\.webp$/.exec(altDe(n, artEx(n, ex)) || "") || [])[1] || "", t = (cardInfo(n) || {}).t, lieu = t === "Battlefield";
   const tit = ex ? "Illustration de cet exemplaire" : ["Unit", "Spell", "Gear", "Rune"].includes(t) ? "Illustration de tous tes exemplaires" : "Illustration";
   const b = (id, lab, code, st) => `<button data-artn="${esc(n)}" data-artv="${id}"${exAttr(ex)} aria-pressed="${cur === id}" title="${lab}${code ? " · " + code : ""}"><span class="ai" style="${st}"></span><span class="al">${lab}</span></button>`;
-  return `<div class="arts${lieu ? " lieu" : ""}" role="group" aria-label="${tit}"><div class="arth">${tit}</div><div class="artl">${b("", "D'origine", "", lieu ? `background-image:url('${decor(n, "")}');` : art(n, ""))}${L.map(v => b(v[0], ARTG[v[1]] || "Autre dessin", v[2], `background-image:url('alt/${v[0]}.avif');`)).join("")}</div></div>`;
+  return `<div class="arts${lieu ? " lieu" : ""}" role="group" aria-label="${tit}"><div class="arth">${tit}</div><div class="artl">${b("", "D'origine", "", lieu ? `background-image:url('${decor(n, "")}');` : art(n, ""))}${L.map(v => b(v[0], ARTG[v[1]] || "Autre dessin", v[2], `background-image:url('alt/${v[0]}.webp');`)).join("")}</div></div>`;
 }
 function artChoisir(n, id, ex) {
   const o = JSON.parse(JSON.stringify(artsEx()));
@@ -4583,11 +4587,15 @@ function art(n, v) {   // v : art de cet exemplaire (artEx), "" = le dessin d'or
   return `background-image:url('atlas/a${a[0]}.jpg');background-size:1000% 600%;background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 5 * 100}%;`;
 }
 
-// Même image en HD (hd/<nom>.avif, hd.py : 520 px, 744 pour les légendes) pour tout ce qui s'affiche en grand : scènes, sorts, fin de
-// partie, agrandi. Posée PAR-DESSUS l'image du plateau, qui se voit tant que la HD n'est pas arrivée (ou hors ligne). Pas de HD pour les
-// battlefields (decors/) ni pour une carte sans image.
+// Même image en HD (hd/<nom>.webp, hd.py : 520 px, 744 pour les légendes) pour tout ce qui s'affiche en grand : scènes, sorts, fin de
+// partie, agrandi. Posée PAR-DESSUS l'image du plateau, qui se voit tant que la HD n'est pas arrivée (ou hors ligne). Rien pour une carte
+// sans image. Les battlefields, en paysage (726 px), ont leur propre adresse, `lieuHD` : ailleurs que dans l'agrandi, c'est decors/.
 const nomFichier = n => n.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const hdDe = (n, v) => (IMG[n] || ATL[n]) && (CARDS[n] || (CAT && CAT.by && CAT.by[n]) || {}).t !== "Battlefield" ? altDe(n, v) || `hd/${nomFichier(n)}.avif` : null;
+const hdDe = (n, v) => (IMG[n] || ATL[n]) && (CARDS[n] || (CAT && CAT.by && CAT.by[n]) || {}).t !== "Battlefield" ? altDe(n, v) || `hd/${nomFichier(n)}.webp` : null;
+const lieuHD = (n, v) => altDe(n, v) || `hd/${nomFichier(n)}.webp`;
+// Image d'une carte dans l'agrandi et la fiche ; un battlefield y est à l'endroit, en paysage.
+const agrandi = (n, v) => !(IMG[n] || ATL[n]) ? "" : hdDe(n, v) ? `<div class="zspr" style="${artHD(n, v)}"></div>`
+  : `<div class="zspr lieu">${bfThumb(n, v)}<span style="background-image:url('${lieuHD(n, v)}')"></span></div>`;
 function artHD(n, v) {
   const a = art(n, v), h = hdDe(n, v); if (!a || !h) return a;
   const im = /background-image:([^;]+);/.exec(a)[1], sz = /background-size:([^;]+);/.exec(a), po = /background-position:([^;]+);/.exec(a);
@@ -4623,14 +4631,14 @@ const VISAGES = {
   "ven-190": [50, 39], "ven-191": [50, 15], "ven-192": [50, 26], "ven-193": [55, 27], "ven-194": [47, 25], "ven-195": [50, 15], "ven-196": [45, 20],
   "ven-197": [50, 27], "rad-168": [42, 23], "rad-169": [50, 34], "rad-170": [50, 20], "rad-171": [37, 15], "rad-172": [50, 24], "rad-173": [60, 28],
   "rad-174": [40, 39], "rad-175": [50, 15], "kda-002-sig-005": [50, 20], "rad-176": [47, 15] };
-const visage = (n, v) => { const [x, y] = VISAGES[(hdDe(n, v) || "").replace(/^.*\/|(-sig)?\.avif$/g, "")] || [50, 20]; return `--fx:${x / 100};--fy:${y / 100};`; };
+const visage = (n, v) => { const [x, y] = VISAGES[(hdDe(n, v) || "").replace(/^.*\/|(-sig)?\.webp$/g, "")] || [50, 20]; return `--fx:${x / 100};--fy:${y / 100};`; };
 // Cartes du plateau en HD seulement sur un écran d'ordinateur à haute densité : ailleurs, la vignette (200 px) suffit à leur taille.
 const PLATHD = devicePixelRatio >= 1.5 && !MOBILE.matches;
 // Les cartes de la partie sont demandées d'avance, quatre à la fois, pour que la première animation soit déjà nette.
 const HDVU = new Set(); let HDP = null;
 async function hdPrecharge(noms) {
   if (navigator.connection && navigator.connection.saveData) return;
-  const L = [...new Set(noms.map(n => hdDe(n)))].filter(u => u && !HDVU.has(u)); L.forEach(u => HDVU.add(u));
+  const L = [...new Set(noms.map(n => hdDe(n) || (IMG[n] || ATL[n] ? lieuHD(n) : null)))].filter(u => u && !HDVU.has(u)); L.forEach(u => HDVU.add(u));
   const un = async () => { for (let u; (u = L.shift());) await new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = u; }); };
   await Promise.all([un(), un(), un(), un()]);
 }
