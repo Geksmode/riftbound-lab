@@ -59,8 +59,9 @@ for (const phone of [true, false]) {
   const tag = phone ? "téléphone" : "ordinateur";
   await tapSel(`#board [data-uid="${tr}"]`);
   await tapText("#pop button[data-i]", /base/i);
-  for (let i = 0; i < 30 && !(await ev("!!(V.ask && V.ask.kind === 'tracker_targets')")); i++) {
+  for (let i = 0; i < 30; i++) {   // attendre le moteur AVANT de lire la question : arrivée entre les deux, le robot y répondait lui-même
     await waitFor("!!(V && !working)");
+    if (await ev("!!(V.ask && V.ask.kind === 'tracker_targets')")) break;
     if (await ev("!!V.ask")) await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()");
     else if (await ev("!!(V.dec && V.dec.options.some(o => o.k === 'pass'))")) await ev("(async()=>{ await pump(J(T.act(V.dec.options.findIndex(o => o.k === 'pass')))) })()");
     await pg.waitForTimeout(200);

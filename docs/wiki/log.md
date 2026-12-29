@@ -698,9 +698,12 @@ Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au 
 Demande de l'utilisateur, après comparaison sur page. 520 px de large, légendes 744, battlefields 726 (ajoutés à `hd/`, affichés à l'endroit dans l'agrandi). 80 Mo pour `hd/` et `alt/`, contre 50 en AVIF. Voir [effets](pages/effets.md). (Claude)
 
 ## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
-Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)
+Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). v0.1.0 publiée le jour même. Voir [release](pages/release.md). (Claude)
 
 ## [2026-12-29] decision | Image Docker allégée sans toucher au jeu
 Demande de l'utilisateur : une image plus petite, sans altérer la qualité pendant la partie. Le `Dockerfile` retire du build l'ancien lecteur de replays (`games/`, `replays.html`) ; les images HD (`hd/`) et les illustrations alternatives (`alt/`) restent. GitHub Pages inchangé. Voir [dépôt](pages/depot.md). (Claude)
 ## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
 Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)
+
+## [2026-12-29] fix | Robot verif_multi : ne répond plus à la question qu'il attend
+CI de la v0.1.0 rouge une fois sur deux. Le robot cherchait la question des cibles, puis attendait le moteur, puis répondait 0 à toute question : au-delà de 250 ms de calcul, il répondait lui-même. Il attend d'abord le moteur. Moteur retardé de 300 à 600 ms : 4 échecs sur 4 avant, 0 sur 4 après. (Claude)
