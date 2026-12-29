@@ -186,6 +186,15 @@ pub(super) fn jint(j: &Json) -> Result<i64, String> {
     }
 }
 
+/// Place d'un joueur (0 ou 1) venue de la page, d'un lien ou de l'ami en duel : hors de ces deux valeurs, le moteur
+/// indexerait hors du tableau des joueurs (panic, puis module inutilisable jusqu'au rechargement).
+pub(super) fn jplace(j: &Json) -> Result<usize, String> {
+    match jint(j)? {
+        n @ (0 | 1) => Ok(n as usize),
+        n => Err(format!("ValueError: joueur {n} (0 ou 1 attendu)")),
+    }
+}
+
 pub(super) fn arg(a: &[Json], i: usize) -> Json {
     a.get(i).cloned().unwrap_or(Json::Null)
 }
@@ -196,7 +205,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
     let seed = if seed.is_null() { system_seed() } else { jint(seed)? };
     set_counters(0, 0);
     let mut r = PyRandom::new(seed as i128 * 7919);
-    let f = if first.is_null() { r.randrange(2) as usize } else { jint(first)? as usize };
+    let f = if first.is_null() { r.randrange(2) as usize } else { jplace(first)? };
     let level = if level.is_null() { 6 } else { jint(level)?.clamp(0, crate::ai::LEVELS) };
     let md = deck_arg(mine, g2)?;
     let od = deck_arg(opp, leblanc)?;

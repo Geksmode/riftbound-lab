@@ -37,6 +37,40 @@ pub fn new(mode: &str, seed: i64, bfs: [Vec<String>; 2]) -> Json {
     }
 }
 
+/// Forme de l'état avant usage : il vient de la page, et en duel de l'hôte ; les fonctions ci-dessous indexent sans
+/// contrôle (un état forgé ferait paniquer le module).
+pub fn check(st: &Json) -> Result<(), String> {
+    let bad = |what: &str| Err(format!("ValueError: état de match invalide ({what})"));
+    let strs_ok = |j: &Json| matches!(j, Json::Arr(v) if v.iter().all(|x| x.str().is_some()));
+    let pair = |k: &str| matches!(st.g(k), Json::Arr(v) if v.len() == 2);
+    if !matches!(st.g("mode").str(), Some("bo1" | "bo3")) {
+        return bad("mode");
+    }
+    if st.g("seed").int().is_none() {
+        return bad("seed");
+    }
+    if !st.g("roll").is_null() && !matches!(st.g("roll").int(), Some(0 | 1)) {
+        return bad("roll");
+    }
+    if !pair("bfs") || !st.g("bfs").arr().iter().all(|b| strs_ok(b) && !b.arr().is_empty()) {
+        return bad("bfs");
+    }
+    if !pair("used") || !st.g("used").arr().iter().all(strs_ok) {
+        return bad("used");
+    }
+    if !pair("wins") || !st.g("wins").arr().iter().all(|w| w.int().is_some_and(|n| n >= 0)) {
+        return bad("wins");
+    }
+    let Json::Arr(h) = st.g("history") else { return bad("history") };
+    if !h.iter().all(|g| matches!(g.g("winner").int(), Some(-1..=1)) && matches!(g.g("first").int(), Some(0 | 1))) {
+        return bad("history");
+    }
+    if st.g("mode").str() == Some("bo3") && !over(st) && (0..2).any(|p| allowed_bfs(st, p).is_empty()) {
+        return bad("battlefields épuisés");
+    }
+    Ok(())
+}
+
 pub fn game_no(st: &Json) -> i64 {
     st.g("history").arr().len() as i64 + 1
 }
