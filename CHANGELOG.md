@@ -23,6 +23,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Système de versions : ce changelog, `scripts/release.py`, tags `vX.Y.Z` et images Docker numérotées
 - Numéro de version et commit affichés dans Réglages
 
+### Modifié
+
+- Image Docker allégée : sans l'ancien lecteur de replays, que le menu n'ouvre plus
+
 ### Sécurité
 
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110

@@ -37,6 +37,7 @@ static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, po
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
 et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
+L'image ne contient pas l'ancien lecteur de replays (`games/`, `replays.html`), que le menu n'ouvre plus ; `hd/` et `alt/` y restent (qualité en jeu, demande de l'utilisateur, 2026-12-29).
 ```bash
 docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .
 docker run --rm -p 8090:8080 riftbound-table   # http://localhost:8090/

@@ -699,3 +699,6 @@ Demande de l'utilisateur, après comparaison sur page. 520 px de large, légende
 
 ## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
 Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)
+
+## [2026-12-29] decision | Image Docker allégée sans toucher au jeu
+Demande de l'utilisateur : une image plus petite, sans altérer la qualité pendant la partie. Le `Dockerfile` retire du build l'ancien lecteur de replays (`games/`, `replays.html`) ; les images HD (`hd/`) et les illustrations alternatives (`alt/`) restent. GitHub Pages inchangé. Voir [dépôt](pages/depot.md). (Claude)
