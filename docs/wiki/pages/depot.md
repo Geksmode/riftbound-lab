@@ -13,8 +13,8 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/engine/` | données du moteur (`results*.json`, `empreinte.json`, `pool.txt`, `banc/`, `texel/`) et guides de modélisation `cardsets/GUIDE.md` ; lire `engine/README.md` (le moteur Python est supprimé, dernier état : étiquette git `moteur-python-final`) |
 | `riftbound/gameplans/` | plans de jeu (Akali Gorica, LeBlanc Hook tempo) et notes de vidéos |
 | `riftbound/manager/` | agent manager : sessions de simulation toutes les 6 h (`PROTOCOLE.md`, `learnings.md`, `sessions/`) |
-| `riftbound/replays/` | lecteur de replays (`viewer.html`) et parties enregistrées |
-| `riftbound/web/shared/` | modules JS partagés par la table et le lecteur de replays (inlinés par `train/build.sh`) |
+| `riftbound/replays/` | images de la table (`img/`) et mesures de replays humains (`riftatlas/`) ; lecteur et parties supprimés le 2026-12-29 |
+| `riftbound/web/shared/` | modules JS de la table (inlinés par `train/build.sh`) |
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
 | `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (sans entrée de menu depuis le 2026-12-28) |
 | `riftbound/retex/` | retex écrits |
@@ -37,7 +37,7 @@ static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, po
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
 et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
-L'image ne contient pas l'ancien lecteur de replays (`games/`, `replays.html`), que le menu n'ouvre plus ; `hd/` et `alt/` y restent (qualité en jeu, demande de l'utilisateur, 2026-12-29).
+`hd/` et `alt/` restent dans l'image (qualité en jeu, demande de l'utilisateur, 2026-12-29).
 ```bash
 docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .
 docker run --rm -p 8090:8080 riftbound-table   # http://localhost:8090/

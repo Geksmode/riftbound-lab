@@ -13,7 +13,7 @@ flowchart TB
   MOT --> IA[ai/ : mod réglages, eval, heur, recherche, niveaux, politique, juge ; plans, vod]
   IA --> OUTILS[outils/commun : partie, stats, decks, resultats, args] --> BINS[outils/*, bin/*]
   MOT --> TABLE[train/ : agents, paquets, etat, modes, editeur, partie, revoir, revue, libelles, cibles, bac] --> WASM[wasm.rs]
-  WASM --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, replays/viewer.html, puzzles.html]
+  WASM --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, puzzles.html]
 ```
 **Règle** : une couche n'appelle que celles au-dessus d'elle. Le moteur n'importe ni `train`, ni `ai`, ni `replay_rec`,
 ni `probe` (contrôle : `grep -n "crate::\(train\|ai\|replay_rec\|probe\)" rust/src/game*.rs rust/src/actions.rs` ne

@@ -18,8 +18,6 @@ COPY --from=vendor /src/riftbound/train/vendor-cache riftbound/train/vendor-cach
 ARG RB_COMMIT=""
 RUN RB_COMMIT="${RB_COMMIT}" bash riftbound/train/build.sh \
  && cp riftbound/train/build/train.html riftbound/train/build/index.html
-# The menu no longer opens the replay viewer (27 MB): leave it out. Everything the game shows stays, large images included.
-RUN cd riftbound/train/build && rm -r games replays.html
 
 FROM ghcr.io/static-web-server/static-web-server:2.44.4@sha256:9816c7236b4ff2b591f0866870943efd56887803bf6fd4e7d7195790933b58d9 AS sws
 
