@@ -24,8 +24,7 @@ devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js
 
 ## Comment un tour est jugé (règle 2 : graines neuves)
 1. Depuis le début du tour, l'IA cherche 3 fois ses suites (`replay_turn`) ; les 6 meilleures et la tienne passent dans 12 mondes communs.
-2. La première devient « le tour de l'IA » ; les deux sont rejouées dans **48 autres mondes** (tes vraies pioches du tour, cartes de Sehuy mélangées) : fin du
-   tour, réponse adverse cherchée, puis deux tours de plus.
+2. La première devient « le tour de l'IA » ; les deux sont rejouées dans **48 autres mondes** (tes vraies pioches, cartes de Sehuy mélangées) : fin du tour, réponse adverse cherchée, puis deux tours de plus. Tes vraies pioches valent pour toute la suite et des deux côtés depuis le 2026-12-29 (demande de l'utilisateur : l'IA lui montrait un Tryndamere jamais pioché) ; avant, seulement pour le tour jugé. L'IA choisit toujours sa ligne sans connaître les pioches des tours suivants.
 3. Un tour n'est **signalé** que si l'écart est net (au moins 4 points et 2 erreurs types) **et tient encore trois tours plus loin**. Sinon la page dit qu'il ne se voit plus.
 - Tes réponses pendant le tour de Sehuy sont jugées une par une (`replay_judge`, 12 puis 24 mondes neufs), sans la suite.
 - Les faits (points, prises, pertes, cartes) sont lus dans le journal et les images du rejeu ; le « pourquoi » est compté dans les rejeux, jamais déduit.
@@ -72,9 +71,10 @@ imparfait (niveau 6 ou 4) à la place de l'humain ; ses tours analysés avec les
 
 ## Limites
 - Une estimation d'IA contre IA, pas contre toi, vérifiée elle aussi entre IA : une erreur commune à toutes les versions de l'IA ne se verrait pas. Elle suppose que les deux joueurs jouent ensuite comme elle. L'IA peut se tromper.
-- Une suite fixée d'avance ne s'adapte pas à une carte révélée en route. La tienne profite de tes vraies pioches, celle de l'IA non : la revue accuse plutôt trop peu.
+- Une suite fixée d'avance ne s'adapte pas à une carte révélée en route. La tienne a été choisie au fil de tes vraies pioches, celle de l'IA non : la revue accuse plutôt trop peu.
+- « L'écart tient trois tours plus loin » se lit avec tes vraies pioches : un bon choix peut passer pour passager, ou l'inverse, parce que la carte suivante tombait bien. Les chances affichées s'arrêtent à la réponse de Sehuy, avant ta pioche suivante : elles bougent peu. Les deux lots de `banc_revue` datent d'avant ce changement, **pas remesurés**.
 - La part « due à tes choix » additionne des écarts mesurés tour par tour : un ordre de grandeur.
 - **Une partie d'un ancien moteur ne se rejoue souvent que quelques tours** (7 parties d'octobre essayées, toutes arrêtées avant la fin) : la page dit où le rejeu s'arrête.
 - Les réponses à une question (cible, mulligan…) ne sont pas jugées. Les textes des coups gardent la langue de l'analyse.
-- Gardé dans le navigateur (`rbt-rev`, 12 parties, ≈ 50 Ko chacune), compris dans la sauvegarde. Une revue d'avant le film est à relancer.
+- Gardé dans le navigateur (`rbt-rev`, 12 parties, ≈ 50 Ko chacune), compris dans la sauvegarde. Une revue d'avant le 2026-12-29 (sans film, ou aux pioches inventées) est à relancer.
 - Vérifié par robot (`verif_revue.mjs`, ordinateur et téléphone simulé). **Pas essayé sur un vrai téléphone.**

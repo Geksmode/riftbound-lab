@@ -141,7 +141,8 @@ const SUIVI: usize = 2;
 /// `replay_turn(k, [[image, i], …], conseils, n, graine)` : ton tour entier. `k` : image de ta première décision du tour ; la liste : tes
 /// coups « main » du tour, dans l'ordre (coups repris exclus). L'IA cherche `conseils` fois ses suites depuis le début du tour ; les
 /// meilleures et la tienne sont jouées dans `N_CHOIX` mondes communs, la première devient sa ligne ; puis les deux sont rejouées
-/// dans `n` mondes NEUFS et suivies `SUIVI` tours après la réponse adverse. Rend `{n, meme, moi, ia}` (`meme` : rien ne bat ta suite).
+/// dans `n` mondes NEUFS et suivies `SUIVI` tours après la réponse adverse, avec mes vraies pioches des deux côtés : l'IA choisit sa ligne
+/// sans connaître celles des tours suivants, mais la suite ne se joue jamais avec une carte que je n'ai pas eue. Rend `{n, meme, moi, ia}` (`meme` : rien ne bat ta suite).
 pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, graine: &Json) -> Result<String, String> {
     let k = jint(k)? as usize;
     let (conseils, n) = (jint(conseils)?.clamp(1, 20), jint(n)?.clamp(2, 200) as usize);
@@ -182,10 +183,10 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
                 }
             }
             let ia = seqs[mieux].clone();
-            let bil = bilans(w, &d, &[ia.clone(), mienne.clone()], n, base(k, graine * 2 + 1), SUIVI, &pioches)?;
+            let bil = bilans(w, &d, &[ia.clone(), mienne.clone()], n, base(k, graine * 2 + 1), SUIVI, &deck)?;
             let montre = typique(&bil[1], &bil[0], n);
             let monde = mondes(base(k, graine * 2 + 1), n)[montre];
-            let (fm, fi) = (film(w, &d, &mienne, monde, SUIVI, &pioches)?, film(w, &d, &ia, monde, SUIVI, &pioches)?);
+            let (fm, fi) = (film(w, &d, &mienne, monde, SUIVI, &deck)?, film(w, &d, &ia, monde, SUIVI, &deck)?);
             // les autres suites essayées, de la meilleure à la moins bonne (première passe : `N_CHOIX` mondes)
             let mut autres: Vec<usize> = (1..seqs.len()).filter(|&i| i != mieux).collect();
             autres.sort_by(|&a, &b| m(&choix[b]).total_cmp(&m(&choix[a])).then(a.cmp(&b)));

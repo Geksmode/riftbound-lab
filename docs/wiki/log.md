@@ -687,3 +687,6 @@ Demande de l'utilisateur (« plus approfondie, visuel, mais quand même intuitif
 
 ## [2026-12-29] mesure | La revue de partie dit vrai en moyenne
 Question de l'utilisateur (« les analyses sont fiables ? »). `banc_revue`, deux lots de 48 parties finies par des IA de niveau 8 : tours signalés annoncés 18,0, réels 18,7 ± 2,3 points sur les graines neuves. Correction des chances essayée et rejetée. Trois pannes de rejeu ou d'analyse trouvées et corrigées. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-29] decision | « Et si ? » se joue avec tes vraies pioches
+Demande de l'utilisateur (« j'ai même pas pioché Tryndamere »). Les tours d'après suivent l'ordre réel de son deck, des deux côtés ; les cartes de Sehuy restent tirées au hasard. Analyses gardées à relancer, `banc_revue` pas remesuré. Voir [revue](pages/revue.md). (Claude)

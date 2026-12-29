@@ -36,7 +36,7 @@ pub struct Regles<'a> {
     pub principale: bool,
     /// tours cherchés après la réponse adverse (0 : on s'arrête à la réponse)
     pub tours: usize,
-    /// dessus de mon deck, première carte piochée d'abord : mes vraies pioches du tour. Sans elles, une carte piochée puis jouée dans
+    /// dessus de mon deck, première carte piochée d'abord : mes vraies pioches (du tour, ou tout le deck pour suivre les tours d'après). Sans elles, une carte piochée puis jouée dans
     /// la vraie partie manquerait dans les mondes tirés, et mon tour serait noté sans elle.
     pub pioches: &'a [O],
 }
