@@ -7,6 +7,9 @@ sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 **Demande (2026-12-29)** : « l'IA de Turnseer est super performante, cherche comment et pourquoi, et surtout je veux l'implémenter ici », puis « continue jusqu'à battre
 le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux de la table ne sont pas touchés.
 
+**Résultat (2026-12-29) : niveau 8 battu**, deux tests séquentiels gardés (règle 9), en réfléchissant moins : 88 ms par décision contre 206 (10 paires). IA contre IA seulement :
+rien n'est mesuré contre un humain. Pas encore sur la table : à décider par l'utilisateur.
+
 ## Pièces (`rust/src/autojeu/`)
 - `vue.rs` : ce que le joueur voit, en nombres. **Jamais la main adverse, une carte cachée adverse, ni l'ordre d'un deck.** Un jeton par carte visible, des sacs (deck restant, défausses,
   bannies), 120 critères généraux, et chaque option décrite par des traits et par les cartes qu'elle cite. Général : aucune carte n'a de code à elle.
@@ -31,13 +34,21 @@ Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itér
 | version 500 / 600 / 700 | glouton | 150, 700600000 (les mêmes) | 53,0 / 56,0 / 56,0 % ± 2,3 à 2,7 |
 | **version 779, sans recherche** | glouton | 600, 701000000 | **56,0 % ± 1,2** : critère de l'étape 1 atteint |
 | version 779 | version 500 | 300, 701100000 | 57,8 % ± 1,6 |
+| version 1200 | glouton / version 779 | 150, 700600000 / 300, 701300000 | 62,7 % ± 2,5 / 55,0 % ± 1,6 |
 | version 100 + simulations (m=16) | `niv8` | 30, 700700000 | 41,7 % ± 6,8 |
 | version 500 + simulations (m=32) | `niv8` | 60, 700900000 | 50,8 % ± 3,5 : on ne sait pas |
-| version 779 + simulations (m=32) | `niv8@plan=leg1` (celui de la table) | 60, 701200000 | 52,5 % ± 3,8 : **on ne sait pas** |
+| version 779 + simulations (m=32) | `niv8@plan=leg1` (celui de la table) | 60, 701200000 | 52,5 % ± 3,8 : on ne sait pas |
+| version 1200 + simulations (m=32) | `niv8@plan=leg1` | 100, 701400000 (taille fixe) | **58,0 % ± 3,3** |
+| **la même**, `sprt` n° 1, 58 légendes | `niv8@plan=leg1` | 256, 702000000 | **gardé** (56,2 % ± 1,8 affichés) |
+| **la même**, `sprt` n° 2, decks `meta` | `niv8@plan=leg1` | 160, 703000000 | **gardé** (60,9 % ± 2,5 affichés) |
 
 Réglages des simulations essayés avec la version 500 (50 paires, m=8, coup d'œil) : t=1, 3 ou 4 tours, k=8 options, a=0.1 : aucun ne fait mieux que t=2, k=5, a=0.02.
 
-**Niveau 8 pas encore battu.** Règle : deux `sprt` gardés (règle 9). L'outil `sprt` ne sait pas encore faire jouer ce joueur : à brancher avant de conclure.
+Un `sprt` arrêté tôt surestime un peu : pour citer un gain, prendre la ligne à taille fixe. Outils : `sprt` et `exp_search` acceptent un joueur « x.bin@m=32 ».
+
+**LeBlanc** : la version 1200 seule des deux côtés, contre les 57 autres légendes (228 parties, graines 996000000) lui donne 61,0 % ± 3,2, contre 43,9 % ± 4,6 avec le niveau 8, mêmes
+listes ; Turnseer annonce 63,1 %. Akali : 55,7 % ± 3,3 contre 57,0 % ± 4,6. **Le niveau 8 joue mal LeBlanc : les chiffres Akali contre LeBlanc mesurés avec lui flattent sans doute
+Akali, à remesurer.**
 
 ## Pièges trouvés
 - **Options confondues** : la première vue écrivait les numéros de cartes comme des quantités bornées à 40. « Quelle unité sacrifier », « quel sort contrer » étaient identiques pour le
@@ -48,4 +59,6 @@ Réglages des simulations essayés avec la version 500 (50 paires, m=8, coup d'�
 - Le glouton et le niveau 8 simulent les réactions avec une copie du vrai adversaire, donc avec sa vraie main : léger avantage pour eux.
 
 ## Reste
-Poids : hors du dépôt (3,7 Mo) tant que le niveau 8 n'est pas battu. Rien n'est mesuré contre un humain.
+- Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). **Liés à la base de cartes** : une carte ajoutée décale les numéros et la lecture
+  refuse le fichier. Avant la prochaine extension, ranger les poids par nom de carte.
+- L'entraînement progressait encore à l'arrêt. Suite possible : continuer, brancher sur la table comme nouveau niveau, remesurer Akali contre LeBlanc.

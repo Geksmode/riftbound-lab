@@ -274,12 +274,14 @@ pub struct Played {
 pub fn play(seed: i64, mode: &str, v0: &str, v1: &str) -> Played {
     let s = setup(seed, mode); // plans neufs à chaque partie (ils gardent un état)
     let tm = [Arc::new(Mutex::new(vec![])), Arc::new(Mutex::new(vec![]))];
-    let ag = agents(seed, &s, v0, v1);
-    let wr: Vec<Box<dyn Agent>> = ag
-        .into_iter()
-        .enumerate()
-        .map(|(i, a)| Box::new(Timed { inner: Box::new(a), acc: tm[i].clone() }) as Box<dyn Agent>)
-        .collect();
+    // « x.bin » ou « x.bin@m=32 » : joueur appris par auto-jeu (`autojeu`)
+    let ag: Vec<Box<dyn Agent>> = if [v0, v1].iter().any(|v| crate::autojeu::reseau::fichier(v).is_some()) {
+        crate::autojeu::ppo::joueurs([v0, v1], seed, &s, &[v0, v1].map(crate::autojeu::reseau::charge))
+    } else {
+        agents(seed, &s, v0, v1).into_iter().map(|a| Box::new(a) as Box<dyn Agent>).collect()
+    };
+    let wr: Vec<Box<dyn Agent>> =
+        ag.into_iter().enumerate().map(|(i, inner)| Box::new(Timed { inner, acc: tm[i].clone() }) as Box<dyn Agent>).collect();
     let g = play_out([s.decks[0].list(), s.decks[1].list()], wr, seed, s.first);
     let t = |i: usize| tm[i].lock().unwrap().clone();
     Played {

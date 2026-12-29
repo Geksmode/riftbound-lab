@@ -2,7 +2,7 @@
 //! victoire, -1 sinon (défaite, partie nulle ou arrêtée : faire durer ne paie pas). Aucun point de règle ni de stratégie n'est donné au réseau.
 use super::agent::{Alea, Coup, Joueur, Trace};
 use super::chercheur::{Chercheur, Recherche};
-use super::reseau::{probas, Passe, Reseau};
+use super::reseau::{charge, probas, Passe, Reseau};
 use super::vue::Vue;
 use crate::game::Agent;
 use crate::outils::{exp_search::setup, pool};
@@ -366,8 +366,7 @@ pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setu
 /// `autojeu duel <paires> <graine0> <A> <B> [mode] [procs]` : même donne jouée deux fois, places échangées.
 pub fn duel(n: i64, s0: i64, a: &str, b: &str, mode: &str, procs: usize) -> (f64, f64, usize) {
     assert!(s0 + n < 1_000_000_000, "graines à partir de 1 000 000 000 : réservées à l'apprentissage");
-    let lire = |x: &str| x.split('@').next().filter(|f| f.ends_with(".bin")).map(|f| Arc::new(Reseau::lire(f)));
-    let (ra, rb) = (lire(a), lire(b));
+    let (ra, rb) = (charge(a), charge(b));
     let graines: Vec<i64> = (0..n).map(|i| s0 + i).collect();
     let tours = Mutex::new((0i64, 0i64));
     let res = pool::map(procs, &graines, |&s| {

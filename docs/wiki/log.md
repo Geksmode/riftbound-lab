@@ -693,3 +693,6 @@ Demande de l'utilisateur (« j'ai même pas pioché Tryndamere »). Les tours d'
 
 ## [2026-12-29] ingest | Turnseer analysé, auto-jeu lancé
 Demandes de l'utilisateur (« je veux l'implémenter ici », « continue jusqu'à battre le niveau 8 »). `rust/src/autojeu/`, outil `autojeu`. Réseau seul : 56,0 % ± 1,2 contre le glouton ; avec simulations, niveau 8 pas encore départagé. Voir [auto-jeu](pages/autojeu.md) et [Turnseer](pages/turnseer.md). (Claude)
+
+## [2026-12-29] mesure | L'auto-jeu bat le niveau 8
+Version 1200 avec simulations : deux `sprt` gardés (256 paires `defaut`, 160 paires `meta`), 58,0 % ± 3,3 à taille fixe. Le niveau 8 joue mal LeBlanc (43,9 % contre 61,0 % pour le réseau, mêmes listes). Voir [auto-jeu](pages/autojeu.md). (Claude)

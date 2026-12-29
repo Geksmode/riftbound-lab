@@ -44,7 +44,8 @@ Les repères humains (« débutant », « moyen », « meilleur expert ») sont 
   (3,6 σ) : accord d'ensemble. À l'intérieur de sa moitié haute, l'accord n'est pas démontré : corrélation 0,24, intervalle à 95 % de -0,04 à 0,51.
 - **LeBlanc et Akali contre toutes les autres légendes** (graines 995000000) : au niveau 8, LeBlanc 43,9 % ± 4,6 et Akali 57,0 % ± 4,6 (114 parties chacune) ; gloutons,
   51,2 % ± 2,7 et 65,2 % ± 2,6 (342 parties). Turnseer donne 63,1 % à LeBlanc et ne cite pas Akali dans sa moitié haute (seuil 49,7 %). Notre IA joue donc peut-être mal LeBlanc,
-  et nos chiffres Akali contre LeBlanc flatteraient Akali. **Indice, pas une preuve** : les listes de Turnseer sont inconnues.
+  et nos chiffres Akali contre LeBlanc flatteraient Akali. Les listes de Turnseer sont inconnues, mais l'[auto-jeu](autojeu.md) confirme avec
+  **nos** listes : 61,0 % ± 3,2 pour LeBlanc.
 
 ## Plan (étape 1 lancée le 2026-12-29 : [auto-jeu](autojeu.md))
 Garder le moteur ; apprendre la **politique et la valeur ensemble**, de zéro, contre soi-même. Chaque étape a un critère d'arrêt.
@@ -57,6 +58,8 @@ Garder le moteur ; apprendre la **politique et la valeur ensemble**, de zéro, c
 **Obstacles connus** : (a) `Agent::choose` est appelé au milieu du moteur : grouper les calculs du réseau demande un fil par partie ou un moteur qui rend la main ;
 (b) l'IA ne voit pas toutes les cibles légales (`every_choice` est réservé à l'humain) : gardé ainsi, à égalité avec le niveau 8 ; (c) une carte mal modélisée est exploitée à fond par
 l'auto-jeu ; (d) à grande échelle, un entraînement sur GPU (PyTorch) serait hors moteur ; l'étape 1 est tout en Rust, sans dépendance.
+
+**Avancement** : étape 1 atteinte (56,0 % ± 1,2 contre le glouton, sans recherche) et étape 3 aussi, sans GPU : politique + simulations bat le niveau 8 (deux `sprt`).
 
 ## Ce qu'on ne sait pas
 Coût réel de l'étape 2 (débit du réseau non mesuré), taille du modèle de Turnseer, ses decks, son niveau face à un humain hors de ses propres tests, le nôtre face à un bon joueur.

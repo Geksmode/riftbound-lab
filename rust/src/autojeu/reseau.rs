@@ -1,6 +1,8 @@
 //! Le réseau : une valeur (chance de gagner, de -1 à 1) et une note par option. Calcul et gradient écrits à la main, `f32`, sans
 //! dépendance. Toutes les matrices sont rangées par entrée (`w[entrée][sortie]`), pour sauter les entrées nulles.
 use super::vue::{nb_cartes, Vue, NC, NF, NG, NR, NS, NV, NX, NZ};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 
 /// Tailles : jeton, sac, première couche, deuxième couche.
 pub const DT: usize = 64;
@@ -88,6 +90,18 @@ fn relu(x: &mut [f32]) {
     for v in x {
         *v = v.max(0.0);
     }
+}
+
+/// Fichier de poids nommé par « x.bin » ou « x.bin@réglages ».
+pub fn fichier(nom: &str) -> Option<&str> {
+    nom.split('@').next().filter(|f| f.ends_with(".bin"))
+}
+
+/// Poids d'un joueur nommé ainsi, lus une seule fois ; None pour une autre IA.
+pub fn charge(nom: &str) -> Option<Arc<Reseau>> {
+    static LUS: Mutex<BTreeMap<String, Arc<Reseau>>> = Mutex::new(BTreeMap::new());
+    let f = fichier(nom)?;
+    Some(LUS.lock().unwrap().entry(f.to_string()).or_insert_with(|| Arc::new(Reseau::lire(f))).clone())
 }
 
 /// Valeurs intermédiaires d'un calcul, gardées pour le gradient.
