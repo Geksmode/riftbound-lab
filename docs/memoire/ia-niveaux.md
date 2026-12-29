@@ -79,7 +79,7 @@ battait plus niv8 (48,1 % ± 2,4). Après le changement (9 sans simulation, 8 av
 rapport au 8 supprime-les », sans nouveau test). Base : niv9 contre niv8 51,9 % ± 3,1 sur 80 paires (on ne sait pas) ;
 niv10 jamais mesuré dans la configuration sans simulation. `LEVELS` = 8, `LEVEL_TABLE` à 8 lignes, plus d'horizon 0 dans
 `level_opts` ; table : huit boutons, un niveau enregistré 9 ou 10 (`rbt-niv`) repasse à 8 ; « niv9 » / « niv10 » des outils
-donnent niv8 (borné) ; `niv8@h=0` garde l'essai sans simulation. Les anciennes parties de niveau 9 ou 10 gardent leur
+donnaient niv8 (jusqu'au 2026-12-29) ; `niv8@h=0` garde l'essai sans simulation. Les anciennes parties de niveau 9 ou 10 gardent leur
 étiquette dans « Mes parties » ; le banc des erreurs (`humain.rs`) les rejoue au niveau 8. Les sections ci-dessus
 décrivent l'état d'avant.
 
@@ -91,3 +91,6 @@ réglage reste accessible dans les outils : « niv8@h=2 ». Les chiffres « niv8
 
 **2026-12-22 : niveau 8 + règles de la nuit** (`h_mix`, `lutte`, `h_menace`, `h_cle`, `h_garde`, `h_ordre`, `h_offre`), gardées par la règle 10 : deux
 tests de non-infériorité gardés. Détail et mesures : `docs/wiki/pages/nuit-2026-12-22.md`. Le niveau 8 de la veille : tous ces réglages à 0.
+
+**2026-12-29 : niveau 9 « Expert »** (décision de l'utilisateur) : réseau appris par auto-jeu, avec simulations (`autojeu`, « niv9 » dans les outils). Deux `sprt` gardés
+contre le niveau 8, 58,0 % ± 3,3 à taille fixe (100 paires). `LEVELS` reste 8 (IA de recherche, coach, analyses), `LEVEL_MAX` = 9. Détail : `docs/wiki/pages/autojeu.md`.

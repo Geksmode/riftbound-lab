@@ -1,8 +1,8 @@
 //! Le réseau : une valeur (chance de gagner, de -1 à 1) et une note par option. Calcul et gradient écrits à la main, `f32`, sans
 //! dépendance. Toutes les matrices sont rangées par entrée (`w[entrée][sortie]`), pour sauter les entrées nulles.
-use super::vue::{nb_cartes, Vue, NC, NF, NG, NR, NS, NV, NX, NZ};
+use super::vue::{nb_cartes, noms_cartes, Vue, NC, NF, NG, NR, NS, NV, NX, NZ, RESTE};
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 /// Tailles : jeton, sac, première couche, deuxième couche.
 pub const DT: usize = 64;
@@ -92,15 +92,28 @@ fn relu(x: &mut [f32]) {
     }
 }
 
-/// Fichier de poids nommé par « x.bin » ou « x.bin@réglages ».
+/// Poids du niveau 9 de la table (version 1200 du 2026-12-29). De nouveaux poids = un nouveau nom de fichier, donc une nouvelle version du
+/// moteur (`engine_md5` ne lit que les sources Rust).
+static NIVEAU9: &[u8] = include_bytes!("../../../riftbound/engine/autojeu/v1200.bin");
+
+/// Le réseau du niveau 9.
+pub fn niveau9() -> Arc<Reseau> {
+    static R: OnceLock<Arc<Reseau>> = OnceLock::new();
+    R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU9).expect("poids du niveau 9"))).clone()
+}
+
+/// Joueur appris nommé « x.bin », « x.bin@réglages » ou « niv9 » : le fichier de poids.
 pub fn fichier(nom: &str) -> Option<&str> {
-    nom.split('@').next().filter(|f| f.ends_with(".bin"))
+    nom.split('@').next().filter(|f| f.ends_with(".bin") || *f == "niv9")
 }
 
 /// Poids d'un joueur nommé ainsi, lus une seule fois ; None pour une autre IA.
 pub fn charge(nom: &str) -> Option<Arc<Reseau>> {
     static LUS: Mutex<BTreeMap<String, Arc<Reseau>>> = Mutex::new(BTreeMap::new());
     let f = fichier(nom)?;
+    if f == "niv9" {
+        return Some(niveau9());
+    }
     Some(LUS.lock().unwrap().entry(f.to_string()).or_insert_with(|| Arc::new(Reseau::lire(f))).clone())
 }
 
@@ -161,9 +174,13 @@ impl Reseau {
         Reseau { w }
     }
 
+    /// Fichier : « RBAJ0002 », longueur et texte des noms de cartes (un par ligne), puis les poids.
     pub fn ecrire(&self, f: &str) -> std::io::Result<()> {
-        let mut b = Vec::with_capacity(8 + 4 * self.w.len());
-        b.extend(b"RBAJ0001");
+        let noms = noms_cartes().join("\n");
+        let mut b = Vec::with_capacity(12 + noms.len() + 4 * self.w.len());
+        b.extend(b"RBAJ0002");
+        b.extend((noms.len() as u32).to_le_bytes());
+        b.extend(noms.as_bytes());
         for x in &self.w {
             b.extend(x.to_le_bytes());
         }
@@ -173,10 +190,56 @@ impl Reseau {
 
     pub fn lire(f: &str) -> Reseau {
         let b = std::fs::read(f).unwrap_or_else(|e| panic!("{f} : {e}"));
-        assert_eq!(&b[..8], b"RBAJ0001", "{f} : format inconnu");
-        let w: Vec<f32> = b[8..].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect();
-        assert_eq!(w.len(), plan().n, "{f} : écrit par une autre version du réseau ou de la base de cartes");
-        Reseau { w }
+        Self::octets(&b).unwrap_or_else(|e| panic!("{f} : {e}"))
+    }
+
+    /// Lit un fichier de poids. Base de cartes différente : les poids suivent le nom de la carte ; une carte nouvelle part de zéro
+    /// (ses attributs, coût, Might, type et mots-clés, sont lus quand même).
+    pub fn octets(b: &[u8]) -> Result<Reseau, String> {
+        let nombres = |b: &[u8]| -> Vec<f32> { b.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect() };
+        match b.get(..8) {
+            Some(b"RBAJ0001") => {
+                let w = nombres(&b[8..]);
+                if w.len() == plan().n { Ok(Reseau { w }) } else { Err("écrit avec une autre base de cartes (ancien format)".into()) }
+            }
+            Some(b"RBAJ0002") => {
+                let l = u32::from_le_bytes(b.get(8..12).ok_or("fichier coupé")?.try_into().unwrap()) as usize;
+                let noms = std::str::from_utf8(b.get(12..12 + l).ok_or("fichier coupé")?).map_err(|e| e.to_string())?;
+                Self::range(&noms.split('\n').collect::<Vec<_>>(), nombres(&b[12 + l..]))
+            }
+            _ => Err("format inconnu".into()),
+        }
+    }
+
+    fn range(avant: &[&str], w: Vec<f32>) -> Result<Reseau, String> {
+        let (p, ici) = (plan(), noms_cartes());
+        let (na, n) = (avant.len() + 1 + RESTE, nb_cartes());
+        if w.len() != p.n + na * (DT + NS * DB) - n * (DT + NS * DB) {
+            return Err("écrit par une autre version du réseau".into());
+        }
+        if avant == ici {
+            return Ok(Reseau { w });
+        }
+        let place: BTreeMap<&str, usize> = avant.iter().enumerate().map(|(i, x)| (*x, i + 1)).collect();
+        // numéro d'avant de chaque carte d'aujourd'hui ; 0 = inconnue, les dernières cases = jetons hors base
+        let de: Vec<Option<usize>> =
+            (0..n).map(|i| if i == 0 { Some(0) } else if i > ici.len() { Some(na - n + i) } else { place.get(ici[i - 1]).copied() }).collect();
+        let mut out = vec![0.0; p.n];
+        let mut table = |debut_a: usize, debut: usize, d: usize| {
+            for (i, x) in de.iter().enumerate() {
+                if let Some(k) = x {
+                    out[debut + i * d..][..d].copy_from_slice(&w[debut_a + k * d..][..d]);
+                }
+            }
+        };
+        table(0, p.carte, DT);
+        let sac_a = na * DT + (p.sac - p.zone);
+        for s in 0..NS {
+            table(sac_a + s * na * DB, p.sac + s * n * DB, DB);
+        }
+        out[p.zone..p.sac].copy_from_slice(&w[na * DT..sac_a]);
+        out[p.w1..].copy_from_slice(&w[sac_a + NS * na * DB..]);
+        Ok(Reseau { w: out })
     }
 
     /// Notes des options et valeur de la position, dans `t`.

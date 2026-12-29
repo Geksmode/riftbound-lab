@@ -275,8 +275,11 @@ fn one(g: &mut Game, d: &mut Option<crate::game::Decision>, ex: &mut BTreeMap<St
         "facedowns" =>Json::Arr(g.bfs.iter().map(|b| Json::Arr(b.facedowns.iter().map(|&c| g.o(c).uid.into()).collect())).collect()),
         "legends" => Json::Arr(g.p.iter().map(|p| p.legend_name.clone().into()).collect()),
         "ai_cfg" => {
-            // [samples, cfg.get("turn_w"), cfg.get("react_n")] de l'IA, lus sur l'agent construit par new()
-            meta.clone().unwrap_or(Json::Null)
+            // [samples, cfg.get("turn_w"), cfg.get("react_n")] de l'IA, lus sur l'agent en jeu
+            match crate::train::reglages_en_jeu(g) {
+                Json::Null => meta.clone().unwrap_or(Json::Null),
+                j => j,
+            }
         }
         "list" => {
             // ["list", op1, op2...] : la liste des résultats

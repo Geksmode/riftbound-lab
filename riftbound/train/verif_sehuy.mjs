@@ -16,7 +16,7 @@ async function run(mob) {
   const wait = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(40); } throw new Error("attente : " + s); };
   const pret = () => wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
   await pg.goto(`http://localhost:${PORT}/train.html`); await pret();
-  ok(`${T} : les 56 dessins se chargent`, await ev(`Promise.all([1,2,3,4,5,6,7,8].flatMap(n => ["calme", "pense", "clos", "estampe", "menu", "scene", "tete"].map(h => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 100); i.onerror = () => r(false); i.src = tete(n, h); })))).then(l => l.length === 56 && l.every(Boolean))`));
+  ok(`${T} : les 63 dessins se chargent`, await ev(`Promise.all([1,2,3,4,5,6,7,8,9].flatMap(n => ["calme", "pense", "clos", "estampe", "menu", "scene", "tete"].map(h => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 100); i.onerror = () => r(false); i.src = tete(n, h); })))).then(l => l.length === 63 && l.every(Boolean))`));
   // menu : sur la crête (calque aux dimensions de l'estampe, même cadrage) s'il y a la place, sinon dans « Jouer » ; jamais sous un texte ou un bouton
   for (const [w, h] of mob ? [[393, 851], [329, 685], [851, 393]] : [[1920, 1080], [1400, 900], [1366, 768], [1200, 850], [1000, 900], [2560, 1080]]) {
     await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(120);
@@ -31,8 +31,8 @@ async function run(mob) {
   await pg.setViewportSize(mob ? { width: 393, height: 851 } : { width: 1400, height: 900 });
   await tap("[data-m=new]"); await wait("!!document.getElementById('bStart')");
   const src = () => ev("$('sTete').getAttribute('src')");
-  for (let k = 0; k < 2; k++) await ev("document.querySelector('[data-lvs=\"1\"]').click()"); ok(`${T} : niveau 8 : la scène suit (${await src()})`, /sehuy-8-scene/.test(await src()));
-  for (let k = 0; k < 7; k++) await ev("document.querySelector('[data-lvs=\"-1\"]').click()"); ok(`${T} : niveau 1 : l'ourson (${await src()})`, /sehuy-1-scene/.test(await src()));
+  for (let k = 0; k < 3; k++) await ev("document.querySelector('[data-lvs=\"1\"]').click()"); ok(`${T} : niveau 9 : la scène suit (${await src()})`, /sehuy-9-scene/.test(await src()));
+  for (let k = 0; k < 8; k++) await ev("document.querySelector('[data-lvs=\"-1\"]').click()"); ok(`${T} : niveau 1 : l'ourson (${await src()})`, /sehuy-1-scene/.test(await src()));
   const r = await ev("(() => { const a = $('sTete').getBoundingClientRect(), s = $('sOpp').getBoundingClientRect(), v = document.querySelector('.vlvl').getBoundingClientRect(), x = q => !(a.right <= q.left || a.left >= q.right || a.bottom <= q.top || a.top >= q.bottom); return a.width > 40 && !x(s) && !x(v); })()"); ok(`${T} : le portrait ne couvre ni le deck ni le niveau`, r);
   // partie contre Vi, niveau 1
   await ev("(() => { const o = [...$('sOpp').options]; })(); document.querySelector('.vpad.cpu').click()"); await ev("[...document.querySelectorAll('.vtile')].find(x => /^Vi,/.test(x.dataset.leg)).click()");

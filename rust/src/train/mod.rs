@@ -281,6 +281,11 @@ pub(crate) fn dbg_ask_may(key: &str) -> Result<String, String> {
 /// Niveau d'une partie enregistrée sur l'échelle 1 à 10 (`ai::level_from_saved` ; `lvs` = 10 : déjà sur cette échelle).
 pub fn saved_level(game: &Json) -> Json {
     let l = game.get("level").and_then(|l| l.int()).unwrap_or(1);
+    // niveaux 9 et 10 d'avant le 2026-12-10 : l'IA de recherche, pas le joueur appris ; leur journal ne note pas le mulligan
+    let journal = game.g("ai").arr();
+    if l > crate::ai::LEVELS && !journal.is_empty() && !journal.iter().any(|e| e.arr().first().and_then(|x| x.str()) == Some("m")) {
+        return Json::Int(crate::ai::LEVELS);
+    }
     Json::Int(crate::ai::level_from_saved(l, game.get("lvs").and_then(|x| x.int()) == Some(10)))
 }
 

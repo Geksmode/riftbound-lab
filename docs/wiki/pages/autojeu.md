@@ -5,16 +5,17 @@ maj: 2026-12-29
 sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 ---
 **Demande (2026-12-29)** : « l'IA de Turnseer est super performante, cherche comment et pourquoi, et surtout je veux l'implémenter ici », puis « continue jusqu'à battre
-le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux de la table ne sont pas touchés.
+le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux 1 à 8 ne sont pas touchés.
 
 **Résultat (2026-12-29) : niveau 8 battu**, deux tests séquentiels gardés (règle 9), en réfléchissant moins : 88 ms par décision contre 206 (10 paires). IA contre IA seulement :
-rien n'est mesuré contre un humain. Pas encore sur la table : à décider par l'utilisateur.
+rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la table** (décision de l'utilisateur, même jour) ; le Conseil et la revue restent au niveau 8.
 
 ## Pièces (`rust/src/autojeu/`)
 - `vue.rs` : ce que le joueur voit, en nombres. **Jamais la main adverse, une carte cachée adverse, ni l'ordre d'un deck.** Un jeton par carte visible, des sacs (deck restant, défausses,
   bannies), 120 critères généraux, et chaque option décrite par des traits et par les cartes qu'elle cite. Général : aucune carte n'a de code à elle.
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
+- Sur la table : `train::appris`, poids inclus dans le moteur (`reseau::niveau9`, + 4 Mo). Dans les outils : « niv9 ».
 - `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
 
 ## Commandes
@@ -22,6 +23,9 @@ Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTF
 1. `autojeu imite <dossier> glouton 8 600 <graine> passes=3 paquet=1024 pas=0.001` ;
 2. `autojeu apprend <dossier> <minutes> <graine> depart=<poids> parties=512 paquet=1024 pas=0.0004 entropie=0.01 garde=20` (relancer la même commande reprend) ;
 3. `autojeu duel <paires> <graine0> <A> <B>` ; joueurs : `x.bin`, `x.bin@m=16,k=5,t=2` (avec simulations), `glouton`, `hasard`, `niv8`. Graines sous 1 000 000 000.
+
+**Continuer l'entraînement sur son ordinateur** : `scripts/entrainer.sh 8` (heures) part de la version 1200, prend tous les cœurs sauf un, reprend si on le relance ;
+`scripts/entrainer.sh juge` compare au niveau 9. Un coup d'œil, pas un `sprt` : garder la meilleure de plusieurs versions jugées surestime. Essayé sous Linux, pas sur le Mac.
 
 ## Mesures du 2026-12-29 (decks `defaut`, paires appariées, graines neuves à chaque ligne sauf mention)
 Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itérations de 512 parties, puis des itérations de 1 024 parties (≈ 12 000 décisions/s, 4 cœurs).
@@ -51,6 +55,9 @@ listes ; Turnseer annonce 63,1 %. Akali : 55,7 % ± 3,3 contre 57,0 % ± 4,6. **
 Akali, à remesurer.**
 
 ## Pièges trouvés
+- **Copie de la partie sur la table** : la première version du niveau 9 perdait ses simulations dès la première copie (réseau seul, sans erreur visible). Vu parce qu'il répondait trop
+  vite. Tests `niveau_9_cherche_sur_la_table` et `reprise` ; les `sprt` n'étaient pas touchés, ils ne passent pas par la table.
+- **Parties d'avant le 2026-12-10 marquées 9 ou 10** : rejouées et comptées avec le niveau 8 (`saved_level`, `lvlOf` pour les 9).
 - **Options confondues** : la première vue écrivait les numéros de cartes comme des quantités bornées à 40. « Quelle unité sacrifier », « quel sort contrer » étaient identiques pour le
   réseau. Le test `options_distinctes` le contrôle (0,7 % restants avant la dernière correction, surtout des runes interchangeables).
 - **Listes d'options** : le réseau joue avec les listes du niveau 8 (`tous = false`). Avec celles de l'humain, un tiers des options restent confondues (groupes de cibles) et le jeu est plus lent.
@@ -59,6 +66,7 @@ Akali, à remesurer.**
 - Le glouton et le niveau 8 simulent les réactions avec une copie du vrai adversaire, donc avec sa vraie main : léger avantage pour eux.
 
 ## Reste
-- Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). **Liés à la base de cartes** : une carte ajoutée décale les numéros et la lecture
-  refuse le fichier. Avant la prochaine extension, ranger les poids par nom de carte.
-- L'entraînement progressait encore à l'arrêt. Suite possible : continuer, brancher sur la table comme nouveau niveau, remesurer Akali contre LeBlanc.
+- Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
+  nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs`.
+- L'entraînement progressait encore à l'arrêt. Suite possible : continuer, remesurer Akali contre LeBlanc.
+- Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8. Pas mesuré sur un téléphone.

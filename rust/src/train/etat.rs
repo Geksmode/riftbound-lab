@@ -206,7 +206,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
     set_counters(0, 0);
     let mut r = PyRandom::new(seed as i128 * 7919);
     let f = if first.is_null() { r.randrange(2) as usize } else { jplace(first)? };
-    let level = if level.is_null() { 6 } else { jint(level)?.clamp(0, crate::ai::LEVELS) };
+    let level = if level.is_null() { 6 } else { jint(level)?.clamp(0, crate::ai::LEVEL_MAX) };
     let md = deck_arg(mine, g2)?;
     let od = deck_arg(opp, leblanc)?;
     let (pa, pl) = (plan_for(&md), plan_for(&od));
@@ -232,7 +232,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
     rp::set_names(names.clone());
     let hu: Box<dyn Agent> = Box::new(Human::default());
     // level 0 : IA débutante du tutoriel (Gentle) ; sinon niveau 1 à 8 (`ai::level_opts` ; 6, 7, 8 = anciens Normal,
-    // Fort, Très fort). L'IA de la table cherche le tour entier (search="turn").
+    // Fort, Très fort) ou 9 (`autojeu`). L'IA de la table cherche le tour entier (search="turn").
     let mut ai_meta: Option<Json> = None;
     let ai: Box<dyn Agent> = if stub_ai() {
         Box::new(crate::agents::RandomAgent::new((seed + 500000) as i128))
@@ -244,6 +244,10 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
             SearchOpts { samples: 1, search: Some("sh".into()), ..SearchOpts::default() },
         );
         Box::new(Gentle { inner, wild: PyRandom::new((seed + 500000) as i128 * 31 + 7) })
+    } else if level > crate::ai::LEVELS {
+        let (a, meta) = appris((seed + 500000) as u64);
+        ai_meta = Some(meta);
+        a
     } else {
         let sa = plans::plan_agent(
             (seed + 500000) as i128,

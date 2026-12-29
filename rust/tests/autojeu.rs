@@ -159,3 +159,75 @@ fn options_distinctes() {
     }
     assert!(conf * 100 < opts, "{conf} options confondues sur {opts}");
 }
+
+/// Une carte ajoutée à la base ne perd pas l'entraînement : les poids suivent les noms, la nouvelle carte part de zéro.
+#[test]
+fn poids_suivent_les_noms() {
+    use riftbound::autojeu::reseau::{DB, DT};
+    use riftbound::autojeu::vue::{nb_cartes, noms_cartes, NS, NX, NZ};
+    let net = Reseau::neuf(8);
+    let (noms, n, k) = (noms_cartes(), nb_cartes(), 40usize); // carte n° k, inconnue du vieux fichier
+    let sac = n * DT + (NZ + NX) * DT;
+    let absent = |i: usize| {
+        i / DT == k && i < n * DT || (0..NS).any(|s| i >= sac + (s * n + k) * DB && i < sac + (s * n + k + 1) * DB)
+    };
+    let vieux: Vec<&str> = noms.iter().enumerate().filter(|(i, _)| i + 1 != k).map(|(_, x)| *x).collect();
+    let texte = vieux.join("\n");
+    let mut b = b"RBAJ0002".to_vec();
+    b.extend((texte.len() as u32).to_le_bytes());
+    b.extend(texte.as_bytes());
+    net.w.iter().enumerate().filter(|(i, _)| !absent(*i)).for_each(|(_, x)| b.extend(x.to_le_bytes()));
+    let lu = Reseau::octets(&b).unwrap();
+    assert_eq!(lu.w.len(), net.w.len());
+    for (i, (x, y)) in lu.w.iter().zip(&net.w).enumerate() {
+        assert_eq!(*x, if absent(i) { 0.0 } else { *y }, "poids {i}");
+    }
+}
+
+/// Le niveau 9 finit une partie contre lui-même, et la même graine redonne la même partie.
+#[test]
+fn niveau_9_joue() {
+    let joue = || {
+        let s = setup(77, "meta");
+        let nets = ["niv9", "niv9"].map(riftbound::autojeu::reseau::charge);
+        let ag = riftbound::autojeu::ppo::joueurs(["niv9", "niv9"], 77, &s, &nets);
+        let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 77, Some(s.first), true, 3000);
+        (g.winner, g.lines)
+    };
+    let a = joue();
+    assert!(a.0.is_some_and(|w| w >= 0));
+    assert_eq!(a, joue());
+}
+
+/// Sur la table, le niveau 9 garde sa recherche d'un bout à l'autre. Le 2026-12-29, la première copie de la partie le changeait en réseau
+/// seul : aucune erreur, juste un joueur plus faible. Chaque coup du journal doit porter l'état de ses tirages, et cet état doit avancer.
+#[test]
+fn niveau_9_cherche_sur_la_table() {
+    use riftbound::json::{parse, Json};
+    let c = |f: &str, a: &str| parse(&riftbound::train::call(f, parse(a).unwrap().arr()).unwrap()).unwrap();
+    c("new", "[7,null,1,9,null,null,null]");
+    let mut v = c("step", "[]");
+    for _ in 0..70 {
+        if !v.g("winner").is_null() {
+            break;
+        }
+        v = if v.g("busy").truthy() {
+            c("step", "[]")
+        } else if !v.g("ask").is_null() {
+            c("answer", "[\"0\"]")
+        } else {
+            let o = v.g("dec").g("options");
+            let k = o.arr().iter().position(|x| matches!(x.g("k").str(), Some("end") | Some("pass"))).unwrap_or(0);
+            c("act", &format!("[{k}]"))
+        };
+    }
+    let journal = c("ai_script", "[]");
+    let j = journal.g("ai");
+    let coups: Vec<&[Json]> = j.arr().iter().map(|e| e.arr()).filter(|e| e[0].str() == Some("d")).collect();
+    let etat = |e: &[Json]| e.get(4).and_then(|m| m.arr().first()).and_then(|x| x.str()).map(str::to_string);
+    assert!(coups.iter().all(|e| etat(e).is_some()), "un coup sans mémoire : ce n'est plus lui qui joue");
+    // à chaque vrai choix (deux options ou plus), il tire une graine pour ses mondes
+    let choix = coups.windows(2).filter(|w| w[1][3].int() > Some(1)).collect::<Vec<_>>();
+    assert!(choix.len() >= 5, "{} vrais choix", choix.len());
+    assert!(choix.iter().all(|w| etat(w[0]) != etat(w[1])), "un choix sans tirage : il ne cherche pas");
+}

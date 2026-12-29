@@ -25,7 +25,7 @@ pub const NC: usize = 1024;
 /// Rôles d'un objet cité par une option.
 pub const NR: usize = 16;
 /// Cartes inconnues de la base (jetons) : cases partagées.
-const RESTE: usize = 32;
+pub(super) const RESTE: usize = 32;
 
 const MOTS: [&str; 14] = [
     "Accelerate", "Action", "Reaction", "Ambush", "Assault", "Shield", "Tank", "Ganking", "Hidden", "Deathknell", "Temporary", "Legion", "Vision", "Deflect",
@@ -80,6 +80,11 @@ fn cartes() -> &'static Cartes {
 /// Nombre de cartes du vocabulaire (0 = inconnue).
 pub fn nb_cartes() -> usize {
     cartes().attrs.len()
+}
+
+/// Noms des cartes du vocabulaire, dans l'ordre de leurs numéros (à partir de 1).
+pub fn noms_cartes() -> Vec<&'static str> {
+    specs().keys().map(|k| k.as_str()).collect()
 }
 
 fn hache(sel: u32, s: &str) -> u32 {

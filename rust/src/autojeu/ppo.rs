@@ -6,6 +6,7 @@ use super::reseau::{charge, probas, Passe, Reseau};
 use super::vue::Vue;
 use crate::game::Agent;
 use crate::outils::{exp_search::setup, pool};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -22,6 +23,8 @@ pub struct Reglages {
     /// part des parties jouées contre une ancienne version, une version gardée toutes les `garde` itérations
     pub anciens: f32,
     pub garde: usize,
+    /// tous les combien mesurer contre le glouton (150 paires, toujours les mêmes) ; 0 : jamais
+    pub mesure: usize,
     pub decks: String,
     pub procs: usize,
     /// poids de départ (une imitation, par exemple) au lieu du hasard
@@ -40,6 +43,7 @@ impl Default for Reglages {
             coupe: 0.2,
             anciens: 0.2,
             garde: 25,
+            mesure: 0,
             decks: "defaut".into(),
             procs: 4,
             depart: String::new(),
@@ -63,6 +67,7 @@ impl Reglages {
                 "coupe" => r.coupe = f(),
                 "anciens" => r.anciens = f(),
                 "garde" => r.garde = f() as usize,
+                "mesure" => r.mesure = f() as usize,
                 "decks" => r.decks = v.into(),
                 "depart" => r.depart = v.into(),
                 "procs" => r.procs = f() as usize,
@@ -218,7 +223,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
     std::fs::create_dir_all(dossier).expect("dossier");
     let f = |n: &str| format!("{dossier}/{n}");
     let mut it: usize = std::fs::read_to_string(f("iteration.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-    assert!(it > 0 || !std::path::Path::new(&f("dernier.bin")).exists(), "{dossier} : poids sans numéro d'itération, rien n'est écrasé");
+    assert!(it > 0 || !std::path::Path::new(&f("dernier.bin")).exists() || std::path::Path::new(&f("iteration.txt")).exists(), "{dossier} : poids sans numéro d'itération, rien n'est écrasé");
     assert!(graine > 0, "graine 0 : ses parties recouvriraient celles des duels");
     let mut net = match (it, r.depart.as_str()) {
         (0, "") => Reseau::neuf(graine),
@@ -228,6 +233,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
     let mut anciens: Vec<Arc<Reseau>> = (0..=it).filter(|i| i % r.garde == 0).map(|i| f(&format!("v{i}.bin"))).filter(|x| std::path::Path::new(x).exists()).map(|x| Arc::new(Reseau::lire(&x))).collect();
     if it == 0 {
         net.ecrire(&f("v0.bin")).unwrap();
+        std::fs::write(f("iteration.txt"), "0").unwrap();
     }
     let mut adam = Adam::new(net.w.len());
     let mut gs: Vec<Vec<f32>> = (0..r.procs).map(|_| vec![0.0; net.w.len()]).collect();
@@ -284,18 +290,22 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
             }
             let mut mp = 0.0;
             for lot in ordre.chunks(r.paquet) {
+                // par petits morceaux, pris par le premier fil libre : un Mac mêle des cœurs rapides et lents. L'ordre des sommes change
+                // donc d'une fois à l'autre : deux entraînements de même graine diffèrent à l'arrondi (les parties, elles, non).
+                let suite = AtomicUsize::new(0);
                 let ms = std::thread::scope(|s| {
                     let hs: Vec<_> = gs
                         .iter_mut()
-                        .zip(lot.chunks(lot.len().div_ceil(r.procs)))
-                        .map(|(g, part)| {
-                            let (net, ex) = (&net, &ex);
+                        .map(|g| {
+                            let (net, ex, suite) = (&net, &ex, &suite);
                             s.spawn(move || {
                                 let (mut t, mut p, mut dn, mut m) = (Passe::default(), vec![], vec![], [0.0f64; 4]);
-                                for &i in part {
-                                    net.calcul(&ex[i].vue, &mut t);
-                                    let dv = derivees(&t, &ex[i], r, &mut p, &mut dn, &mut m);
-                                    net.gradient(&ex[i].vue, &t, &dn, dv, g);
+                                while let Some(part) = lot.get(suite.fetch_add(32, Relaxed)..).filter(|x| !x.is_empty()) {
+                                    for &i in &part[..part.len().min(32)] {
+                                        net.calcul(&ex[i].vue, &mut t);
+                                        let dv = derivees(&t, &ex[i], r, &mut p, &mut dn, &mut m);
+                                        net.gradient(&ex[i].vue, &t, &dn, dv, g);
+                                    }
                                 }
                                 m
                             })
@@ -339,17 +349,24 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         net.ecrire(&f("dernier.bin")).unwrap();
         std::fs::write(f("iteration.tmp"), it.to_string()).unwrap();
         std::fs::rename(f("iteration.tmp"), f("iteration.txt")).unwrap();
+        if r.mesure > 0 && it % r.mesure == 0 {
+            let x = f(&format!("v{it}.bin"));
+            net.ecrire(&x).unwrap();
+            duel(150, 700_600_000, &x, "glouton", "defaut", r.procs);
+        }
     }
 }
 
-/// Un joueur par son nom : fichier de poids (« x.bin », ou « x.bin@m=16,k=5,t=2 » avec simulations), « glouton », « hasard », sinon une version d'`exp_search` (« niv8 »).
+/// Un joueur par son nom : fichier de poids (« x.bin », ou « x.bin@m=16,k=5,t=2 » avec simulations), « niv9 », « glouton », « hasard », sinon une version d'`exp_search` (« niv8 »).
 pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setup, nets: &[Option<Arc<Reseau>>; 2]) -> Vec<Box<dyn Agent>> {
     (0..2usize)
         .map(|i| -> Box<dyn Agent> {
             let g = graine as i128 * 2 + i as i128;
             match (&nets[i], noms[i]) {
                 (Some(n), x) => match x.split_once('@') {
-                    Some((_, r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r))),
+                    Some(("niv9", r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r, Recherche::niveau9()))),
+                    Some((_, r)) => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::lire(r, Recherche::default()))),
+                    None if x == "niv9" => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::niveau9())),
                     None => Box::new(Joueur::new(n.clone(), g as u64, true)),
                 },
                 (_, "glouton") => Box::new(crate::outils::valeur::Glouton::new(g, "1", 0.0)),

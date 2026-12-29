@@ -2,8 +2,13 @@
 #[allow(unused_imports)]
 use super::*;
 
-/// Nombre de niveaux de l'IA de la table (1 = le plus faible, `LEVELS` = le plus fort).
+/// Nombre de niveaux de l'IA de recherche (1 = le plus faible, `LEVELS` = le plus fort).
 pub const LEVELS: i64 = 8;
+
+/// Niveau le plus haut de la table : 9 = joueur appris par auto-jeu avec simulations (`autojeu::chercheur`, 2026-12-29, décision de
+/// l'utilisateur), qui bat le niveau 8 (deux tests séquentiels, `docs/wiki/pages/autojeu.md`). Il n'a pas de réglages `SearchOpts` :
+/// `level_opts(9)` rend ceux du niveau 8, qui reste le coach et le juge des analyses.
+pub const LEVEL_MAX: i64 = 9;
 
 /// Niveau 1 à 8 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash » ; 9 et 10
 /// supprimés le 2026-12-10 à sa demande, sans test de plus : niv9 sans simulation contre niv8, 51,9 % ± 3,1 sur 80
@@ -75,7 +80,7 @@ pub fn level_opts(level: i64) -> SearchOpts {
     }
     let horizon = if level >= LEVELS { 0 } else { SearchOpts::default().horizon };
     // Anciens niveaux 9 et 10 (horizon 0, sans simulation de la suite, 2026-12-03) supprimés le 2026-12-10 (demande de
-    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » / « niv10 » dans les outils donnent donc niv8.
+    // l'utilisateur, `docs/memoire/ia-niveaux.md`). « niv9 » dans les outils est le joueur appris.
     SearchOpts { samples: n, search: Some("turn".into()), horizon, cfg: c, ..SearchOpts::default() }
 }
 

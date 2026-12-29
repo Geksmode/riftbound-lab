@@ -21,6 +21,13 @@ impl Alea {
         }
         a
     }
+    /// État du générateur (partie enregistrée puis reprise).
+    pub fn etat(&self) -> u64 {
+        self.0
+    }
+    pub fn reprend(etat: u64) -> Alea {
+        Alea(etat.max(1))
+    }
     pub fn u(&mut self) -> u64 {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;

@@ -116,11 +116,12 @@ impl Table {
     }
 }
 
-const CAS: [(i64, i64, &str, &str); 4] = [
+const CAS: [(i64, i64, &str, &str); 5] = [
     (31, 6, "akali-g2", "leblanc-iq5"),
     (32, 3, "leblanc-iq5", "akali-g2"),
     (33, 1, "yi-bladesman_swagalisk_rq-la_6th", "darius_mice-diamondhat_rq-utrecht_6th"),
     (34, 6, "darius_mice-diamondhat_rq-utrecht_6th", "akali-g2"),
+    (35, 9, "akali-g2", "yi-bladesman_swagalisk_rq-la_6th"), // joueur appris : l'état de ses tirages est dans le journal
 ];
 
 #[test]

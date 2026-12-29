@@ -696,3 +696,6 @@ Demandes de l'utilisateur (« je veux l'implémenter ici », « continue jusqu'�
 
 ## [2026-12-29] mesure | L'auto-jeu bat le niveau 8
 Version 1200 avec simulations : deux `sprt` gardés (256 paires `defaut`, 160 paires `meta`), 58,0 % ± 3,3 à taille fixe. Le niveau 8 joue mal LeBlanc (43,9 % contre 61,0 % pour le réseau, mêmes listes). Voir [auto-jeu](pages/autojeu.md). (Claude)
+
+## [2026-12-29] decision | Niveau 9 de la table : le joueur appris par auto-jeu
+Décision de l'utilisateur (« la version 1200 est le niveau 9 »). Bouton 9 « Expert », Sehuy avec la Polaire, script `scripts/entrainer.sh` pour continuer sur son Mac. Panne trouvée avant livraison : la table perdait ses simulations. Voir [auto-jeu](pages/autojeu.md). (Claude)

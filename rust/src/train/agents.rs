@@ -1,5 +1,7 @@
 //! Agents de la table : humain, IA douce, IA scriptée.
 #[allow(unused_imports)]
+use crate::autojeu::agent::Alea;
+use crate::autojeu::chercheur::{Chercheur, Recherche};
 use super::*;
 
 // ------------------------------------------------------------------ agents
@@ -187,8 +189,40 @@ fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
     x.downcast_mut::<SearchAgent>()
 }
 
+/// L'IA de niveau 9 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
+pub fn appris(graine: u64) -> (Box<dyn Agent>, Json) {
+    let r = Recherche::niveau9();
+    let meta = Json::Arr(vec![Json::Int(r.mondes as i64), Json::Null, Json::Null]);
+    (Box::new(Chercheur::new(crate::autojeu::reseau::niveau9(), graine, r)), meta)
+}
+
+/// Réglages lus sur l'IA réellement en jeu (robot `verif_vs`) : le niveau 9 remplacé en route par un autre joueur se verrait.
+pub fn reglages_en_jeu(g: &mut Game) -> Json {
+    for a in g.agents.0.iter_mut() {
+        if let Some(c) = joueur_appris(a) {
+            return Json::Arr(vec![Json::Int(c.r.mondes as i64), Json::Null, Json::Null]);
+        }
+        if let Some(s) = chercheur(a) {
+            return super::agent_meta(s);
+        }
+    }
+    Json::Null
+}
+
+/// Joueur appris (niveau 9), lui-même ou derrière `ScriptAI`.
+fn joueur_appris(a: &mut Box<dyn Agent>) -> Option<&mut Chercheur> {
+    let x = a.as_any()?;
+    if x.is::<ScriptAI>() {
+        return joueur_appris(&mut x.downcast_mut::<ScriptAI>().unwrap().ag);
+    }
+    x.downcast_mut::<Chercheur>()
+}
+
 /// Mémoire de l'agent `a`, à la décision de (tour, joueur) `qui` (Null : agent sans mémoire de recherche).
 pub(super) fn memoire(a: &mut Box<dyn Agent>, qui: (i64, usize)) -> Json {
+    if let Some(c) = joueur_appris(a) {
+        return Json::Arr(vec![Json::Str(c.base.alea.etat().to_string())]); // texte : un entier de 64 bits se perdrait dans la page
+    }
     let Some(s) = chercheur(a) else { return Json::Null };
     let mut m = vec![Json::Int(s.rng.tires() as i64), Json::Int(s.wrng.tires() as i64)];
     if let Some((_, suite)) = s.tplan.as_ref().filter(|t| t.0 == qui && !t.1.is_empty()) {
@@ -258,6 +292,12 @@ impl ScriptAI {
     /// L'IA vient de suivre le coup enregistré `a` : sa mémoire devient celle qu'elle avait dans la partie d'origine
     /// (`m` ; absente des parties enregistrées avant le 2026-12-21 : ses générateurs restent où ils sont).
     fn souvenir(&mut self, g: &mut Game, d: &Decision, a: &Value, m: Option<&Json>) {
+        if let Some(c) = joueur_appris(&mut self.ag) {
+            if let Some(e) = m.and_then(|m| m.arr().first()).and_then(|x| x.str()).and_then(|x| x.parse().ok()) {
+                c.base.alea = Alea::reprend(e);
+            }
+            return;
+        }
         let Some(s) = chercheur(&mut self.ag) else { return };
         s.suivre(g, d, a);
         let Some(Json::Arr(m)) = m else { return };

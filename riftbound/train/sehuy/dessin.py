@@ -2,15 +2,17 @@
 """Dessins de Sehuy, l'ours de la table (l'adversaire joué par l'IA, 2026-12-24).
 
     python3 sehuy/dessin.py      # refait decors/sehuy-*.webp (demande Playwright et Pillow)
+    python3 sehuy/dessin.py 9    # seulement le niveau 9
 
 Un ours découpé dans la nuit : formes tracées à la main (points ci-dessous, courbe lisse), remplies d'un lavis de nuit
 (decors/encre-ours.webp, peint par ../aquarelle.py), bords un peu mordus. Pas d'image générée. Étoiles allumées = niveau de l'IA :
-les 7 de la casserole, puis Alcor, la petite, au niveau 8. Trois âges : ourson (1-2), ours (3-5), grand ours (6-8).
+les 7 de la casserole, puis Alcor, la petite, au niveau 8, puis la Polaire au niveau 9 (Expert). Trois âges : ourson (1-2), ours (3-5),
+grand ours (6-9).
 Toujours DANS l'estampe (2026-12-24, « on dirait qu'il flotte ») : pattes enfoncées dans la neige, ombre au sol, traces depuis la coupole,
 sombre contre l'horizon clair ; jamais posé en plein ciel ni sur un fond uni.
 Produit, par niveau : sehuy-<n>-menu.webp (calque transparent, mêmes dimensions que menu.webp, à superposer exactement),
 -<calme|pense|clos> (portrait devant l'horizon), -estampe (fin de partie, 5:7), -scene (choix du niveau, 5:2), -tete (sans fond)."""
-import os, random, subprocess, tempfile
+import os, random, subprocess, sys, tempfile
 ICI = os.path.dirname(os.path.abspath(__file__)); DECORS = os.path.join(ICI, "..", "decors")
 PAP, PALE, NUIT = "#e9e3d0", "#4a7f9c", "#071529"
 
@@ -33,11 +35,19 @@ def plein(P, c, o=""): return f'<path d="{B(P)}" fill="{c}" {o}/>'
 def trait(P, w=2.6, c=NUIT): return f'<path d="{B(P, False)}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
 
 
-def etoiles(L, al, n, k=1.0):
+def etoiles(L, al, n, k=1.0, f=5.0, pol=None):
     r = (4.2, 3.6, 4, 3.4, 3.4, 4.2, 4.6); m = min(n, 7)
     s = f'<polyline points="{" ".join(f"{x},{y}" for x, y in L[:m])}" fill="none" stroke="{PAP}" stroke-opacity=".5" stroke-width="{1.2 * k}"/>' if m > 1 else ""
     s += "".join(f'<circle cx="{x}" cy="{y}" r="{r[i] * k if i < m else 1.7 * k:.1f}" fill="{PAP if i < m else PALE}"/>' for i, (x, y) in enumerate(L))
-    return s + f'<circle cx="{al[0]}" cy="{al[1]}" r="{(2.7 if n >= 8 else 1.4) * k:.1f}" fill="{PAP if n >= 8 else PALE}"/>'
+    s += f'<circle cx="{al[0]}" cy="{al[1]}" r="{(2.7 if n >= 8 else 1.4) * k:.1f}" fill="{PAP if n >= 8 else PALE}"/>'
+    if n >= 9:
+        # la Polaire, dans le prolongement Merak -> Dubhe (les deux dernières de la casserole) ; f = distance en écarts Merak-Dubhe
+        # (5 dans le ciel réel, raccourcie là où le cadre la couperait)
+        # pol = place imposée dans le ciel, sans pointillé (ours dressé : le prolongement tomberait sur la coupole blanche)
+        (mx, my), (dx, dy) = L[5], L[6]; x, y = pol or (dx + f * (dx - mx), dy + f * (dy - my))
+        if not pol: s += f'<path d="M{dx} {dy}L{x} {y}" stroke="{PAP}" stroke-opacity=".45" stroke-width="{1.2 * k}" stroke-dasharray="{2 * k} {6 * k}"/>'
+        s += f'<circle cx="{x}" cy="{y}" r="{5 * k:.1f}" fill="{PAP}" stroke="{NUIT}" stroke-width="{1.4 * k}"/>'
+    return s
 
 
 # --- marche, profil gauche, repère 640 x 420 : corps et pattes proches, pattes du fond, casserole
@@ -130,13 +140,13 @@ def marche(n, tx=0, ty=0, k=1.0, rot=-2.2):
     d = (plein([(112,190),(118,186),(125,189),(118,192)], PAP) + plein([(43,218),(46,207),(58,203),(66,207),(62,216),(52,222)], SOMBRE) + trait([(58,232),(76,233),(96,230)], 2.2, SOMBRE) + trait([(150,152),(153,143),(161,142),(165,150)], 3, SOMBRE)
          + trait([(262,264),(236,250),(222,224)], 2, SOMBRE) + trait([(414,254),(436,238),(446,210)], 2, SOMBRE)
          + neige([(228,120),(246,108),(264,102),(284,102)], 2.6) + neige([(398,108),(422,106),(448,106),(470,114)], 2.4) + neige([(100,181),(112,170)], 1.6) + neige([(148,136),(158,134)], 1.8))
-    ciel_etoiles["m"] = etoiles(DIP, ALCOR, n)
+    ciel_etoiles["m"] = etoiles(DIP, ALCOR, n, f=1.1)
     return pose("m", MARCHE, FOND, d, "nuit", tx, ty, k, 344, [[(112,342),(150,338),(200,341),(262,340),(330,349),(250,356),(150,353)], [(334,342),(380,338),(440,341),(520,340),(604,350),(520,357),(400,354)], [(262,349),(380,344),(520,350),(420,356),(300,355)]], rot)
 
 
 def debout(n, tx=0, ty=0, k=1.0):
     d = plein([(113,100),(119,95),(128,99),(120,103)], PAP) + plein([(65,108),(68,97),(81,93),(90,97),(86,106),(75,112)], SOMBRE) + trait([(82,126),(98,130),(116,126)], 2.4, SOMBRE) + trait([(168,64),(169,53),(177,51),(183,59)], 3, SOMBRE) + neige([(204,63),(226,74),(250,91)], 2.6) + neige([(166,38),(176,36),(186,40)], 2)
-    ciel_etoiles["d"] = etoiles(DD, DA, n)
+    ciel_etoiles["d"] = etoiles(DD, DA, n, pol=(296, 66))
     return pose("d", DEBOUT, FDEB, d, "nuit", tx, ty, k, 550, [[(118,548),(200,542),(330,546),(470,556),(360,564),(180,562)]])
 
 
@@ -162,8 +172,8 @@ def motif(i, x, y, w, h): return f'<pattern id="{i}" patternUnits="userSpaceOnUs
 def bruit(i, f, o, g, e): return f'<filter id="{i}" x="-6%" y="-20%" width="112%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="{f}" numOctaves="{o}" seed="{g}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="{e}"/></filter>'
 DEFS = "<defs>" + motif("nuit", -40, -40, 1000, 800) + motif("ciel2", -60, -100, 800, 640) + bruit("bois", ".035 .05", 3, 4, 4.5) + bruit("fin", ".07", 2, 7, 3) + "</defs>"
 # vues : largeur et hauteur du repère, taille de l'image, dessin, fond transparent
-VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 9) for h in ("calme", "pense", "clos")}
-for _n in range(1, 9):
+VUES = {f"sehuy-{n}-{h}": (300, 300, 420, 420, portrait(n, h), False) for n in range(1, 10) for h in ("calme", "pense", "clos")}
+for _n in range(1, 10):
     VUES[f"sehuy-{_n}-menu"] = (1200, 770, 2100, 1348, dans_estampe(_n), True)
     # tête seule, pour l'imprimer dans le bouton « Jouer » du téléphone
     VUES[f"sehuy-{_n}-tete"] = (300, 300, 260, 260, portrait(_n, "calme", False), True)
@@ -179,20 +189,22 @@ for (const v of JSON.parse(readFileSync(d + "/v.json"))) { const p = await b.new
 await b.close();"""
 
 
-def rendre():
+def rendre(niveaux=()):
+    """Refait les images des niveaux demandés (tous par défaut)."""
+    vues = {n: v for n, v in VUES.items() if not niveaux or n.split("-")[1] in niveaux}
     import json, shutil
     from PIL import Image
     with tempfile.TemporaryDirectory() as t:
         for f in ("menu.webp", "encre-ours.webp"): shutil.copy(os.path.join(DECORS, f), t)
-        for n, (vw, vh, w, h, s, _) in VUES.items():
+        for n, (vw, vh, w, h, s, _) in vues.items():
             open(f"{t}/{n}.html", "w").write(f'<body style="margin:0"><svg width="{w}" height="{h}" viewBox="0 0 {vw} {vh}" style="display:block">{DEFS}{s}</svg>')
-        json.dump([dict(n=n, w=v[2], h=v[3], t=v[5]) for n, v in VUES.items()], open(f"{t}/v.json", "w"))
+        json.dump([dict(n=n, w=v[2], h=v[3], t=v[5]) for n, v in vues.items()], open(f"{t}/v.json", "w"))
         open(f"{t}/r.mjs", "w").write(RENDU); subprocess.run(["node", f"{t}/r.mjs", t], check=True)
         k = 0
-        for n in VUES:
+        for n in vues:
             f = os.path.join(DECORS, n + ".webp"); Image.open(f"{t}/{n}.png").convert("RGBA" if VUES[n][5] else "RGB").save(f, quality=82, method=6); k += os.path.getsize(f)
-        print(f"{len(VUES)} images, {k // 1024} Ko")
+        print(f"{len(vues)} images, {k // 1024} Ko")
 
 
 if __name__ == "__main__":
-    rendre()
+    rendre(sys.argv[1:])

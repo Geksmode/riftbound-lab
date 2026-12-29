@@ -83,6 +83,7 @@ pub fn version(v: &str) -> Ver {
     if let Some(l) = nm.strip_prefix("niv").and_then(|x| x.parse::<i64>().ok()) {
         // « niv7 » : l'IA de la table au niveau 7 (`ai::level_opts`), sans plan de légende
         // « niv8@voit=1 » : réglages de cfg ajoutés au niveau (nombres entiers seulement, pas de poids d'évaluation)
+        assert!(l <= crate::ai::LEVELS, "{nm} : pas une IA de recherche (le niveau 9 est le joueur appris, `autojeu`)");
         let mut o = crate::ai::level_opts(l);
         for kv in opts.split(',').filter(|s| !s.is_empty()) {
             let (k, x) = kv.split_once('=').unwrap_or((kv, ""));

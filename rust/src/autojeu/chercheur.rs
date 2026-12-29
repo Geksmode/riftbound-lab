@@ -30,9 +30,13 @@ impl Default for Recherche {
 }
 
 impl Recherche {
-    /// « m=16,k=5,t=2,s=0.02,a=0.02 »
-    pub fn lire(t: &str) -> Recherche {
-        let mut r = Recherche::default();
+    /// Réglages du niveau 9 de la table, ceux des deux tests séquentiels du 2026-12-29.
+    pub fn niveau9() -> Recherche {
+        Recherche { mondes: 32, ..Recherche::default() }
+    }
+
+    /// « m=16,k=5,t=2,s=0.02,a=0.02 », le reste comme `r`
+    pub fn lire(t: &str, mut r: Recherche) -> Recherche {
         for x in t.split(',').filter(|x| !x.is_empty()) {
             let (k, v) = x.split_once('=').unwrap_or_else(|| panic!("réglage attendu « nom=valeur » : {x}"));
             let v: f32 = v.parse().unwrap_or_else(|_| panic!("nombre attendu : {x}"));
@@ -154,10 +158,12 @@ impl Agent for Chercheur {
     fn every_choice(&self) -> bool {
         self.base.tous
     }
-    /// Une copie sert aux calculs de l'adversaire (le niveau 8 simule mes réactions) : la politique seule, sinon il chercherait
-    /// avec mes simulations dans les siennes.
+    fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+    /// Copie entière : la table recopie la partie à chaque coup (« Reprendre »), le joueur doit y garder sa recherche.
     fn clone_box(&self) -> Box<dyn Agent> {
-        Box::new(self.base.clone())
+        Box::new(self.clone())
     }
 }
 

@@ -73,7 +73,7 @@ pub fn positions(game: &Json, n_ctrl: usize, seed: i64) -> Result<(Vec<Pos>, usi
 
 /// `agent(game, ver)` : « table » (ou « table@réglages ») : l'IA de la table au niveau de la partie ; sinon une version
 /// d'`exp_search`.
-fn agent(game: &Json, ver: &str) -> crate::ai::SearchAgent {
+fn agent(game: &Json, ver: &str) -> Box<dyn crate::game::Agent> {
     let decks = train::current_decks();
     let (a, b) = (&decks[0], &decks[1]);
     let (nm, opts) = ver.split_once('@').map(|(n, o)| (n, Some(o))).unwrap_or((ver, None));
@@ -82,6 +82,9 @@ fn agent(game: &Json, ver: &str) -> crate::ai::SearchAgent {
     if nm == "table" {
         // niveau de la partie (0, tutoriel : niveau 1) ; les coups au hasard des niveaux 1 à 5 ne sont pas rejoués
         let lvl = train::saved_level(game).int().unwrap().max(1);
+        if lvl > crate::ai::LEVELS {
+            return train::appris(seed as u64).0;
+        }
         let lo = crate::ai::level_opts(lvl);
         let mut cfg: Cfg = lo.cfg;
         cfg.set("wild", crate::ai::CfgV::Num(0.0));
@@ -91,10 +94,13 @@ fn agent(game: &Json, ver: &str) -> crate::ai::SearchAgent {
             }
         }
         let o = SearchOpts { samples: lo.samples, search: Some("turn".into()), horizon: lo.horizon, cfg, ..Default::default() };
-        return plan_agent(seed, Some(pl), Some(op), o);
+        return Box::new(plan_agent(seed, Some(pl), Some(op), o));
+    }
+    if nm == "niv9" {
+        return train::appris(seed as u64).0;
     }
     let (sm, n, ex, h, cfg) = version(ver);
-    plan_agent(seed, Some(pl), Some(op), SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() })
+    Box::new(plan_agent(seed, Some(pl), Some(op), SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() }))
 }
 
 /// `main(args)`
