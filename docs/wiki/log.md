@@ -719,3 +719,6 @@ Demandé par l'utilisateur (accord T-01). Supprimés : captures d'octobre (`trai
 
 ## [2026-12-29] fix | Robot verif_multi : ne répond plus à la question qu'il attend
 CI de la v0.1.0 rouge une fois sur deux. Le robot cherchait la question des cibles, puis attendait le moteur, puis répondait 0 à toute question : au-delà de 250 ms de calcul, il répondait lui-même. Il attend d'abord le moteur. Moteur retardé de 300 à 600 ms : 4 échecs sur 4 avant, 0 sur 4 après. (Claude)
+
+## [2026-12-29] fix | Ruin Runner adverse proposé comme cible
+Signalé par l'utilisateur. Le contrôle existait, mais 7 cartes et la légende LeBlanc l'oubliaient (Mordekaiser, Dominating ; Riven, Deserter ; Encore ; Dockside Lock-Up ; Tornado Warrior ; Ocean Drake ; Salvage) ; il est maintenant commun (`sans_inciblables`, `trig_target`). Ocean Drake choisit sa cible à la finalisation et paie Deflect (355.10). Test `rust/tests/inciblable.rs` : chaque carte du registre jouée au hasard contre Ruin Runner. (Claude)

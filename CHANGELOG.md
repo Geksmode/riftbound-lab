@@ -12,6 +12,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Niveau 9 « Expert » : une IA qui a appris en jouant contre elle-même et bat le niveau 8 entre IA
 - `scripts/entrainer.sh` : continuer l'entraînement de cette IA sur son ordinateur
 
+### Corrigé
+
+- Ruin Runner (et toute unité « can't be chosen ») n'est plus proposé comme cible à l'adversaire par Mordekaiser, Dominating, Riven, Deserter, Encore, Dockside Lock-Up, Tornado Warrior, Ocean Drake, Salvage et la légende LeBlanc
+
 ### Supprimé
 
 - Ancien lecteur de replays (`replays.html`), que le menu n'ouvrait plus

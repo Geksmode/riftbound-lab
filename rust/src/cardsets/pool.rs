@@ -258,12 +258,17 @@ fn leblanc_legend() -> Value {
         });
         let choose = Value::func("choose", move |g_, a| {
             let it = a[0].item();
-            let us = g_.units(None, Some(Loc::Bf(bf)));
+            let c = ctrl(g_, it);
+            let mut us = vec![];
+            for u in g_.units(None, Some(Loc::Bf(bf))) {
+                if g_.targetable(u, Some(c))? {
+                    us.push(u);
+                }
+            }
             if us.is_empty() {
                 return Ok(false.into());
             }
             let us = by_value_desc(g_, us)?;
-            let c = ctrl(g_, it);
             let o = g_.ask(c, "copy_target", us.into_iter().map(Value::Obj).collect(), map! { item = it })?.obj();
             g_.add_target(it, o, Value::func("pred", move |g2, a2| Ok((g2.o(a2[1].obj()).loc == Some(Loc::Bf(bf))).into())));
             Ok(true.into())

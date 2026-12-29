@@ -3858,37 +3858,34 @@ fn c_miss_fortune_buccaneer() -> Impl {
 
 // Ocean Drake — "You may play me to an open battlefield. When you play me, you may return a non-Dragon unit to its
 // owner's hand."
-fn drake_res(g: &mut Game, a: &[Value]) -> Res<Value> {
-    let it = a[0].item();
-    let c = ctrl(g, it);
-    let mut us = vec![];
-    for u in g.units(None, None) {
-        if !g.tags(u)?.contains("Dragon") {
-            us.push(u);
+// L'unité est une cible, choisie à la finalisation (355.10) : Deflect et « can't be chosen » s'appliquent.
+fn drake_play(g: &mut Game, a: &[Value]) -> Res<Value> {
+    let opts = f("_drake_opts", |g, a| {
+        let c = ctrl(g, a[0].item());
+        let mut us = vec![];
+        for u in en(g, c)? {
+            if !g.tags(u)?.contains("Dragon") {
+                us.push(u);
+            }
         }
-    }
-    let mut ks = vec![];
-    for &u in &us {
-        ks.push((g.o(u).ctrl == c, -value(g, u)?, g.o(u).uid));
-    }
-    let us = sort_keys(us, ks);
-    if !us.is_empty() {
-        let mut ov = objv(&us);
-        ov.push(Value::None);
-        let u = g.ask(c, "ocean_drake", ov, map! { item = it })?;
-        if let Some(u) = u.opt_obj() {
-            to_hand(g, Some(u))?;
-        }
-    }
+        Ok(us.into())
+    });
+    let pred = f("_drake_pred", |g, a| {
+        let u = a[1].obj();
+        Ok((stype(g, u) == "Unit" && !g.tags(u)?.contains("Dragon")).into())
+    });
+    let res = f("_drake_res", |g, a| {
+        let u = g.legal(a[0].item(), 0)?;
+        to_hand(g, u)?;
+        Ok(Value::None)
+    });
+    q(g, a[0].obj(), "Ocean Drake", res, Map::new(), true, trig_target(opts, pred, "ocean_drake", true, true), Value::None);
     Ok(Value::None)
 }
 
 fn c_ocean_drake() -> Impl {
     let im = Impl {
-        on_play: f("_drake_play", |g, a| {
-            q(g, a[0].obj(), "Ocean Drake", f("_drake_res", drake_res), Map::new(), true, Value::None, Value::None);
-            Ok(Value::None)
-        }),
+        on_play: f("_drake_play", drake_play),
         ..new_impl("Ocean Drake")
     };
     with_hook(im, "extra_locs", extra_locs_open())

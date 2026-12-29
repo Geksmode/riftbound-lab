@@ -149,6 +149,41 @@ pub fn item_by_id(g: &Game, iid: i64) -> Option<ItemId> {
     g.chain.iter().copied().find(|&it| g.it(it).id as i64 == iid)
 }
 
+/// Retire les choix qui visent un objet que `pid` ne peut pas choisir (Ruin Runner, règles 355.9.b et 758), répétitions
+/// comprises. Seules les clés de cible comptent : un coût (`kill`, `exh`...) ne cible pas (355.10.c).
+pub fn sans_inciblables(g: &mut Game, pid: usize, choix: Vec<Map>) -> Res<Vec<Map>> {
+    fn vise(ch: &Map, non: &[i64]) -> bool {
+        ch.0.iter().any(|(k, v)| match &**k {
+            "tg" | "tg2" => v.list().iter().any(|u| u.opt_int().is_some_and(|u| non.contains(&u))),
+            "mover" => v.opt_int().is_some_and(|u| non.contains(&u)),
+            "reps" => v.list().iter().any(|r| vise(r.map(), non)),
+            _ => false,
+        })
+    }
+    if choix.iter().all(|ch| ch.0.iter().all(|(k, _)| !matches!(&**k, "tg" | "tg2" | "mover" | "reps"))) {
+        return Ok(choix);
+    }
+    let mut non = vec![];
+    for o in g.board.clone() {
+        if g.o(o).ctrl != pid && !g.targetable(o, Some(pid))? {
+            non.push(g.o(o).uid as i64);
+        }
+    }
+    if non.is_empty() {
+        return Ok(choix);
+    }
+    Ok(choix.into_iter().filter(|ch| !vise(ch, &non)).collect())
+}
+
+/// `choices` d'une carte passé par `sans_inciblables` (posé sur toutes les cartes par `cardsets::register_all`).
+pub fn choix_ciblables(choices: Value) -> Value {
+    Value::func("choix_ciblables", move |g, a| {
+        let choix = choices.call(g, a)?.list().iter().map(|c| c.map().clone()).collect();
+        let choix = sans_inciblables(g, a[0].int() as usize, choix)?;
+        Ok(Value::List(choix.into_iter().map(Value::Map).collect()))
+    })
+}
+
 /// `trig_target(options_fn, pred, kind, optional, deflect)` : choix de la cible d'une capacité déclenchée, à la
 /// finalisation. options_fn(g, it) -> [obj], pred(g, it, o) ou None. Les cibles ennemies avec [Deflect] se paient
 /// (809.1.c), les impayables ne sont pas proposées. Renvoie choose(g, it) -> bool, avec l'attribut `options`
@@ -170,6 +205,14 @@ pub fn trig_target(options_fn: Value, pred: Value, kind: &'static str, _optional
             more.sort_by_key(|&o| (g.o(o).ctrl == ctrl, g.o(o).uid));
             opts.extend(more);
         }
+        let mut permis = vec![];
+        for o in opts {
+            // la carte peut donner toutes les unités : celles qu'on ne peut pas choisir sont retirées ici (355.9.b)
+            if g.targetable(o, Some(ctrl))? {
+                permis.push(o);
+            }
+        }
+        opts = permis;
         if deflect {
             let mut keep = vec![];
             for o in opts {

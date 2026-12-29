@@ -15,6 +15,7 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::cards::{registry, Impl};
+use crate::cards_helpers::sans_inciblables;
 use crate::game::{Game, ItemId, Res, Zone, O};
 use crate::game_board::loc_str;
 use crate::game_costs::{any_req, reqs_of, reqs_to_value, Req};
@@ -1188,10 +1189,12 @@ fn ability_options_srcs(
                 continue;
             }
             let chs: Vec<Map> = if every && ab.g("all_choices").truthy() {
-                maps(&ab.g("all_choices").call(g, &[pid.into(), obj.into()])?)
+                let c = maps(&ab.g("all_choices").call(g, &[pid.into(), obj.into()])?);
+                sans_inciblables(g, pid, c)?
             } else {
                 let c: Vec<Map> =
                     if ab.g("choices").truthy() { maps(&ab.g("choices").call(g, &[pid.into(), obj.into()])?) } else { vec![Map::new()] };
+                let c = sans_inciblables(g, pid, c)?;
                 if every {
                     c
                 } else {

@@ -39,6 +39,15 @@ pub fn register_all(r: &mut Registry) {
         // « Deal 3 to a unit. Deal 3 to a unit. » : deux fois la même unité est permis
         im.all_choices = crate::cards_helpers::toutes_les_cibles(im, *nom == "Falling Star");
     }
+    // « I can't be chosen by enemy spells and abilities » (Ruin Runner, 758) : contrôlé ici pour toutes les cartes, pour
+    // qu'aucune ne puisse l'oublier. Vérifié par `tests/inciblable.rs`.
+    for im in r.impls.values_mut() {
+        for c in [&mut im.choices, &mut im.all_choices] {
+            if !c.is_none() {
+                *c = crate::cards_helpers::choix_ciblables(std::mem::take(c));
+            }
+        }
+    }
 }
 
 const TOUTES_LES_CIBLES: &[&str] = &[
