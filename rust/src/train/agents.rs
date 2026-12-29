@@ -358,6 +358,10 @@ impl Agent for ScriptAI {
     fn every_choice(&self) -> bool {
         self.ag.every_choice()
     }
+    /// Sans cela, une IA qui tient Star-Crossed voyait moins de coups au rejeu que dans la partie : « Revoir » s'arrêtait là (2026-12-29).
+    fn wide_choice(&self, card: &str) -> bool {
+        self.ag.wide_choice(card)
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }

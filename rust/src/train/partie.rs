@@ -108,7 +108,22 @@ pub(super) fn tick(w: &mut St) {
         // tient sa place, comme agents::play_game
         let ph = g.agents.0[ai].clone_box();
         let mut agent = std::mem::replace(&mut g.agents.0[ai], ph);
+        // L'IA réfléchit sur des copies de la partie, agents compris : l'humain y était interrogé pour un coup imaginé (« Utiliser cet
+        // effet ? »), et le rejeu, où l'IA ne réfléchit plus, ne retrouvait pas la question (2026-12-28, `tests/rejeu_question.rs`). Le temps
+        // de la réflexion, une politique répond à sa place.
+        let humains: Vec<(usize, Box<dyn Agent>)> = (0..g.agents.0.len())
+            .filter(|&i| i != ai && human_of(&mut g.agents.0[i]).is_some())
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|i| {
+                let p = crate::ai::PolicyAgent { cfg: Default::default(), plan: None };
+                (i, std::mem::replace(&mut g.agents.0[i], Box::new(p) as Box<dyn Agent>))
+            })
+            .collect();
         let r = agent.decide(g, &d);
+        for (i, h) in humains {
+            g.agents.0[i] = h;
+        }
         g.agents.0[ai] = agent;
         let a = match r {
             Ok(a) => a,

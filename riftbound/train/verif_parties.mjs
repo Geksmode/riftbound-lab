@@ -27,7 +27,8 @@ async function run(mob) {
     else await ev("(() => { const o = V.dec.options, f = k => o.find(x => x.k === k); return choose((f('move') || f('play') || f('pass') || f('end') || o[0]).i); })()"); }
   await wait("!!(V && !working)"); const direct = await ev("({ pts: V.st.pts, t: V.st.t, morts: LOG.filter(l => / meurt$/.test(l[1])).length, sans: LOG.filter(l => / meurt$/.test(l[1]) && l.length < 3).length })");
   await ev("(async () => { REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true }; recDuree(); REC.st = recStats(); recSave(true); })()");
-  await wait("Object.keys(localGames()).length === 1"); const g1 = await ev("Object.values(localGames())[0]"), P = (s, i) => s.pt.filter(p => p[1] === i).length;
+  await wait("Object.values(localGames()).some(g => g.result)");   // la partie finie : une sauvegarde automatique en cours de partie a pu passer avant (CI du 2026-12-28)
+  const g1 = await ev("Object.values(localGames())[0]"), P = (s, i) => s.pt.filter(p => p[1] === i).length;
   ok(`${T} : partie jouée : statistiques gardées, sans le journal, points égaux au score ${JSON.stringify(direct)}`, !g1.log && !!g1.st && P(g1.st, 0) === direct.pts[0] && P(g1.st, 1) === direct.pts[1] && g1.st.to.length === direct.t && g1.st.j[0].length > 0 && g1.st.d > 0);
   // 2. la même sans ses statistiques, puis une vraie partie d'un ancien moteur
   const { log, ...old } = VRAIE, nue = JSON.parse(JSON.stringify({ ...g1, id: "sans-stats", du: 0 })); delete nue.st; await ev("showMenu('games')"); await wait("!!$('fImpGames')");

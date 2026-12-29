@@ -1354,7 +1354,7 @@ section[data-plan] > .gpacts { margin-bottom: 20px; }
 <nav class="crail" id="rail" aria-label="Navigation"></nav>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
-<svg id="arrows" aria-hidden="true"><defs><marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#72E2BC"/></marker><marker id="ahL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF8F7E"/></marker></defs><g id="arrowsG"></g></svg>
+<svg id="arrows" aria-hidden="true"><defs><marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#72E2BC"/></marker><marker id="ahL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF8F7E"/></marker><marker id="ahR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A98BFF"/></marker></defs><g id="arrowsG"></g></svg>
 
 <script>/*I18N_JS*/</script>
 <script src="vendor/peerjs.min.js"></script>
@@ -1641,7 +1641,7 @@ async function boot() {
 
 // ------------------------------------------------------------ fenêtres : nouvelle partie, défausse
 function openModal(html, closable = true) {
-  $("mbox").classList.remove("wide", "sbbox", "bfpick", "gpbox");
+  $("mbox").classList.remove("wide", "sbbox", "bfpick", "gpbox", "rvbox");
   $("mbox").innerHTML = (closable ? `<button class="mclose" id="mClose" aria-label="Fermer">✕</button>` : "") + html;
   $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : ""; delete $("modal").dataset.page;
   const c = $("mClose"); if (c) c.onclick = () => closeModal(true);
@@ -3880,7 +3880,7 @@ async function recGame() {
   try { const r = await J(T.ai_script()); if (r && r.seed === rec.seed && Array.isArray(r.ai)) ai = r.ai; } catch (e) {}
   return { ...rec, ai, updated: new Date().toISOString(), turn: V.st.t, pts: V.st.pts };
 }
-const endMore = () => REC && REC.result && REC.moves ? `<button id="bReview">Revoir la partie</button>${REC.ex ? "" : `<button id="bMistakes">Trouver mes erreurs</button>`}` : "";
+const endMore = () => REC && REC.result && REC.moves ? `<button id="bAnalyse">Analyser la partie</button><button id="bReview">Revoir la partie</button>${REC.ex ? "" : `<button id="bMistakes">Trouver mes erreurs</button>`}` : "";
 function fbarHTML() {
   if (V && V.winner !== null && V.winner !== undefined && !working) {
     if (DU) return duelEndHTML();
@@ -3967,6 +3967,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "bAgain") return setupForm();
   if (b.id === "bRematch") return rematch();
   if (b.id === "bTour") return tourOpen();
+  if (b.id === "bAnalyse") return working ? null : recGame().then(g => rvPartie(g));
   if (b.id === "bReview") return working ? null : recGame().then(g => startReplay(g));
   if (b.id === "bMistakes") return working ? null : recGame().then(g => { showMenu("puz"); pzScan(g); });
   if (b.id === "fRead" && mode && mode.type === "move") { const el = srcEl(mode.units[mode.units.length - 1]); if (el) showZoom(el); return; }
@@ -4350,7 +4351,7 @@ function drawArrows(px, py) {
     const fromEl = document.querySelector("#stack .sitem.c1 .card") || document.querySelector("#board .hand.top");
     if (fromEl) tg.forEach(u => { const t = unitEl(u); if (t && !seen.has("1:" + u)) h += arrow(centre(fromEl), centre(t), 1, false); });
   }
-  $("arrowsG").innerHTML = h;
+  $("arrowsG").innerHTML = h + rvArrows();   // revue de partie : ton coup et celui de l'IA (revue.js)
 }
 let rafA = 0;
 // survol d'un élément de la chaîne (souris) ou toucher (téléphone) : ses flèches remplacent celles du haut de la chaîne ;
@@ -6545,7 +6546,7 @@ async function startReplay(g, pz) {
   // sauts du replay (comme Rift Atlas) : étapes où un tour commence et étapes où un point est marqué, lues dans le journal
   const stepsOf = re => [...new Set(r.log.filter(l => re.test(l[1])).map(l => l[2]))].sort((a, b) => a - b);
   RP.turns = stepsOf(LOG_TURN); RP.pts = stepsOf(LOG_PT);
-  RP.from = from; rpKeepLoad();
+  RP.from = from; rpKeepLoad(); rvLoad();
   if (g.engine && BUILD.engine && g.engine !== BUILD.engine) RP.warn.push("moteur différent de celui de la partie : le rejeu peut s'écarter");
   if (r.desync !== null && r.desync !== undefined) RP.warn.push(`le rejeu s'arrête à ta décision n° ${r.desync + 1} (moteur changé depuis)`);
   else if (!r.same && !(g.result && g.result.conceded && String(r.end.pts) === String(g.result.pts))) RP.warn.push("fin différente de la partie enregistrée (moteur changé depuis)");
@@ -6562,14 +6563,14 @@ async function rpGo(k) {
   let f;
   try { f = await J(T.replay_frame(k)); } catch (err) { console.error(err); return; }
   if (RP !== rp || RP.tok !== tok) return;
-  RP.f = f;
+  RP.f = f; RP.fk = k;
   LOG = RP.r.log.filter(l => l[2] <= k).map(l => [l[0], l[1]]); seenLog = LOG.length;
   lastAI = f.v.aii || null; mode = null; sel = null;
   const live = pzLive();   // exercice : ta décision de cette étape est jouable (le coup choisi est noté, pas envoyé au moteur)
   const v = { ...f.v, dec: live ? f.v.dec : null, ask: null, ai: null, aii: null, alias: live ? f.v.alias || {} : {}, undo: 0, busy: false, wait: null };
   V = v; show(v); addLog([]); RP.shown = k;   // étape affichée (les robots l'attendent)
 }
-function rpStop() { if (RP && RP.timer) { clearInterval(RP.timer); RP.timer = null; } }
+function rpStop() { flStop(); if (RP && RP.timer) { clearInterval(RP.timer); RP.timer = null; } }
 function rpPlay() {
   if (!RP) return;
   if (RP.timer) { rpStop(); rpCtrl(V); return; }
@@ -6602,15 +6603,16 @@ function rpCtrl(v) {
     <div class="rpnav rpjump" role="group" aria-label="Sauts du replay">${[["turns", -1, "◀ Tour", "Tour précédent"], ["turns", 1, "Tour ▶", "Tour suivant"], ["pts", -1, "◀ Point", "Point marqué précédent"], ["pts", 1, "Point ▶", "Point marqué suivant"]].map(([w, d, lab, tt]) => {
       const to = d < 0 ? [...RP[w]].reverse().find(x => x < k) : RP[w].find(x => x > k);
       return `<button data-rpg="${to === undefined ? k : to}" data-rpj="${w}${d < 0 ? "-" : "+"}" title="${tt}" aria-label="${tt}"${to === undefined ? " disabled" : ""}>${lab}</button>`; }).join("")}</div>
-    ${rpMarksHTML(k, n)}<input type="range" id="rpRange" min="0" max="${n - 1}" value="${k}" aria-label="Étape du replay">
+    ${rvTete()}${rpMarksHTML(k, n)}<input type="range" id="rpRange" min="0" max="${n - 1}" value="${k}" aria-label="Étape du replay">
     ${RP.warn.length ? `<div class="small rpwarn">${esc(RP.warn.join(" · "))}</div>` : ""}
     ${end || gave}
     ${f.lab ? `<div class="rplab ${f.who}">${esc(dire(f.lab))}</div>` : ""}
     ${rpHereHTML(k)}
-    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? (hs ? rows : `<button class="go" id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>${rpNoteHTML(k)}` : ""}
+    ${mine ? `<div class="rpmine"><div class="rpq">Ici, ${esc(mine[1].replace(/^(Tu|You) /, m => m.toLowerCase()))}</div>${/^(Tu joues|You play)/.test(mine[1]) ? rvPanelTour(k) + (rvRec(k) ? rvPanel(k) : RP.rvnul && RP.rvnul.has(k) ? `<div class="small">Rien à conseiller ici (un seul coup possible).</div>` : hs ? rows : `<button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : rvJugTour(rvTourDe(k)) ? "Analyser ce coup seul" : "Analyser ce coup"}</button>`) : `<div class="small">Réponse à une question : pas de conseil.</div>`}</div>${rpNoteHTML(k)}` : ""}
     <button id="rpFrom" class="rpfrom">Jouer d'ici</button><div class="small rpfrom" style="color:var(--ink-3)">Exercice contre Sehuy, hors Bilan.</div>
     <button id="rpQuit">Quitter le replay</button>`;
-  rpPlace();
+  document.body.classList.toggle("revue", Object.keys(RP.rv).length + Object.keys(RP.rt).length > 0);
+  rvMini(); rpPlace(); redraw();   // la colonne a pu s'élargir : flèches refaites après la mise en page
 }
 // Téléphone : le panneau du replay se pose juste au-dessus de la barre de commande (#ctrl), sans la recouvrir.
 function rpPlace() {
@@ -6629,10 +6631,7 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#rpFrom")) return playFrom();
   if (e.target.closest("#rpFold")) { RP.fold = !RP.fold; rpCtrl(V); return; }
   if (e.target.closest("#rpAn") && !RP.busy) {
-    const k = RP.k, rp = RP; RP.busy = true; rpCtrl(V);
-    try { const all = await hintEval(() => T.replay_hint(k, 99)), me = rpMe(all, k, rp), hs = all.slice(0, 5); if (me && !hs.includes(me)) hs.push(me); rp.hint[k] = hs; if (hs.length) rpKeepHint(rp, k, hs); }
-    catch (err) { if (RP === rp) toast("Analyse impossible : " + errTxt(err), "flash"); }
-    rp.busy = false; if (RP === rp && RP.k === k) rpCtrl(V);
+    rvOne(RP.k);
   }
 });
 document.addEventListener("input", e => { if (RP && e.target.id === "rpRange") { rpStop(); rpGo(+e.target.value); } });
@@ -6659,7 +6658,7 @@ async function playFrom() {
 // résultat gardé dans rbt-ana), ⚑ coup de l'IA marqué « Erreur de l'IA » pendant la partie, ✎ ta note (rbt-notes).
 // Notes et analyses sont rangées par numéro de décision (ta n-ième décision, pas l'étape) : ce numéro ne bouge pas quand
 // l'IA ou le moteur changent. Un écart sous 2 erreurs types s'affiche « on ne sait pas », jamais comme une erreur.
-const NOTES_KEY = "rbt-notes", ANA_KEY = "rbt-ana", ANA_MAX = 60, NOTE_MAX = 500;
+const NOTES_KEY = "rbt-notes", ANA_KEY = "rbt-ana", NOTE_MAX = 500;
 const keyRead = k => { try { const x = JSON.parse(store.get(k) || "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
 const keyPut = (k, x) => { const t = JSON.stringify(x); store.set(k, t); return store.get(k) === t; };   // faux : rien n'a été gardé
 const gameNotes = gid => Object.entries(keyRead(NOTES_KEY)[gid] || {}).filter(([, x]) => x && x.t);
@@ -6682,21 +6681,13 @@ function rpKeepLoad() {
   const a = (keyRead(ANA_KEY)[RP.g.id] || {}).d || {};
   for (const [j, x] of Object.entries(a)) { const m = RP.r.mine[j], mv = RP.mv[j]; if (m && mv && x && Array.isArray(x.hs) && x.mi === mv[1]) { RP.hint[m[0]] = x.hs; if (x.eng !== BUILD.engine) (RP.old = RP.old || new Set()).add(m[0]); } }
 }
-function rpKeepHint(rp, k, hs) {
-  const j = rpJ(k, rp), all = keyRead(ANA_KEY); if (j < 0 || !rp.mv[j]) return;
-  const s = all[rp.g.id] = all[rp.g.id] || { d: {} };
-  s.at = new Date().toISOString(); s.d[j] = { mi: rp.mv[j][1], eng: BUILD.engine, hs: hs.map(x => ({ ...x, gap: +x.gap.toFixed(2), se: typeof x.se === "number" ? +x.se.toFixed(2) : null })) };
-  if (rp.old) rp.old.delete(k);
-  const ids = Object.keys(all).sort((x, y) => String(all[y].at || "").localeCompare(String(all[x].at || "")));
-  for (const id of ids.slice(ANA_MAX)) delete all[id];
-  if (!keyPut(ANA_KEY, all)) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
-}
 const MKI = { ex: "◎", an: "◇", ia: "⚑", no: "✎" };
 function rpMarks() {   // [{ k, c: sorte, t: titre, x: texte du joueur }], dans l'ordre de la partie
   const out = [], mine = new Set(RP.r.mine.map(x => x[0]));
   for (const it of (pzStore()[RP.g.id] || {}).items || []) { const m = RP.mv[rpJ(it.k)];
     if (mine.has(it.k) && m && (it.mi === null || it.mi === undefined || it.mi === m[1])) out.push({ k: it.k, c: "ex", t: it.lose ? "Exercice : dans la simulation, ton coup perd la partie" : `Exercice : écart ${gapTxt(it)} avec le coup préféré de l'IA`, x: "" }); }
-  for (const [k, hs] of Object.entries(RP.hint)) if (hs.length && mine.has(+k)) out.push({ k: +k, c: "an", t: rpVerdict(hs, rpMe(hs, +k)), x: "" });
+  for (const x of rvReperes()) out.push({ k: x.k, c: "an", t: x.t, x: "" });
+  for (const [k, hs] of Object.entries(RP.hint)) if (!rvRec(+k) && hs.length && mine.has(+k)) out.push({ k: +k, c: "an", t: rpVerdict(hs, rpMe(hs, +k)), x: "" });
   for (const [k, why, lab, note] of RP.r.flags || []) out.push({ k, c: "ia", t: `Erreur de Sehuy : ${(FLAGS.find(f => f[0] === why) || ["", "Autre erreur"])[1]}`, l: lab || "", x: note || "" });
   for (const [j, x] of gameNotes(RP.g.id)) if (RP.r.mine[j]) out.push({ k: RP.r.mine[j][0], c: "no", t: "Ta note", x: x.t });
   return out.sort((a, b) => a.k - b.k);
@@ -6745,7 +6736,7 @@ async function exitReplay() {
   rpStop();
   const K = RP.keep, wasPz = !!RP.pzmode, back = RP.from === "games" ? RP.g.id : null; RP = null;
   const bar = $("rpbar"); if (bar) bar.remove();
-  document.body.classList.remove("replay"); $("mTurn").hidden = true;
+  document.body.classList.remove("replay", "revue"); $("mTurn").hidden = true;
   let r = { prev: false };
   try { r = await J(T.replay_exit()); } catch (e) {}
   LOG = K.LOG; LOGSTACK = K.LOGSTACK; META = K.META; PN = K.PN; MEP = K.MEP; lastAI = K.lastAI; CARDS = K.CARDS; seenLog = K.seenLog;
@@ -7728,7 +7719,7 @@ async function loadGames() {
   const shown = gs.filter(gfKeep);
   const html = gs.length && !shown.length ? `<div class="mcard row" id="gfNone"><div class="grow">Aucune partie ne correspond à ces filtres.</div><button data-gfx="1">Effacer les filtres</button></div>` : gs.length ? shown.slice(0, 60).map(g => { const r = g.result;
     const canRp = !g.duel && g.kind !== "duel" && Array.isArray(g.moves);
-    return partieHTML(g, `${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">Manche suivante</button>` : ""}${canRp ? `<button class="grv" data-rp="${esc(g.id)}" title="Revoir coup par coup">Revoir</button>` : ""}${plus(`${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button>`)}`); }).join("")
+    return partieHTML(g, `${canResume(g) ? `<button class="go" data-rs="${esc(g.id)}">Continuer</button>` : r && g.match && btw.some(m => m.id === g.match.id && m.cur.game === g.match.game) ? `<button class="go" data-rm="${esc(g.match.id)}">Manche suivante</button>` : ""}${canRp && r ? `<button class="ganal" data-rv="${esc(g.id)}">Analyser</button>` : ""}${canRp ? `<button class="grv" data-rp="${esc(g.id)}" title="Revoir coup par coup">Revoir</button>` : ""}${plus(`${canRp && r ? `<button class="ganal2" data-rv="${esc(g.id)}">Analyser la partie</button>` : ""}${canRp ? `<button data-sh="${esc(g.id)}" title="Partager par un lien" aria-label="Partager par un lien">Partager</button>` : ""}${canRp && !g.ex ? gameExHTML(g) : ""}<button data-dl="${esc(g.id)}" title="Télécharger cette partie" aria-label="Télécharger cette partie">Télécharger</button>`)}`); }).join("")
     : `<div class="mcard row" id="gamesNone"><div class="grow"><div class="t">Aucune partie enregistrée pour l'instant</div><div class="small">Tes parties s'enregistrent ici. Tu peux les revoir coup par coup, y écrire des notes et en tirer des exercices.</div></div><button class="go" data-m="new">Nouvelle partie</button></div>`;
   const head = (gs.length ? `<div class="mcard row"><div class="grow"><div class="t">${gs.length} partie${gs.length > 1 ? "s" : ""}${local ? " gardée" + (gs.length > 1 ? "s" : "") + " dans ce navigateur" : ""}</div>
     <div class="small">${window.RB_PC ? "Rangées sur ce PC, dans le dossier « Riftbound PC », « parties » : rien à télécharger." : "Télécharge-les pour les garder, les rouvrir ailleurs ou les faire analyser."}</div></div>

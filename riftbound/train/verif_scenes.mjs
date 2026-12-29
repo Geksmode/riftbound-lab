@@ -49,18 +49,26 @@ async function run(mob) {
   await ev(`openModal('<button id="zz" style="position:fixed;inset:0">dessous</button>'); window.NB = 0; $('zz').onclick = () => NB++; 0`);
   // le voile de fin de scène dure 350 ms : un troisième toucher arrivé après (machine chargée, CI du 2026-12-26) ne mesure rien, on recommence
   await ev("window.TOU = []; window.VOI = 0; addEventListener('pointerdown', () => TOU.push(performance.now()), true); new MutationObserver(() => { if (document.querySelector('.fxvoile') && !VOI) VOI = performance.now(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); 0");
-  for (let essai = 1; essai <= 4; essai++) {
+  for (let essai = 1; essai <= 10; essai++) {
     await ev(`NB = 0; TOU.length = 0; VOI = 0; FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(80); await ici();
-    if (!(await ev("VOI && TOU[TOU.length - 1] - VOI > 330")) || essai === 4) break;
+    if (!(await ev("VOI && TOU[TOU.length - 1] - VOI > 330")) || essai === 10) break;
     await wait(vide);
   }
   ok(`${T} : trois touchers pour passer une scène : le bouton dessous n'est pas touché`, await ev("NB") === 0);
   await wait(vide); await ici(); ok(`${T} : ensuite il répond`, await ev("NB") === 1);
-  await ev(`FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(120); ok(`${T} : un double appui ne passe qu'une scène`, await ev("!!document.querySelector('.fx-sc-piece')"));
+  // un second toucher à plus de 250 ms du premier n'est plus un double appui (machine chargée, CI du 2026-12-28) : on recommence
+  for (let essai = 1; essai <= 10; essai++) {
+    await ev(`TOU.length = 0; FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(400); await ici(); await ici(); await pg.waitForTimeout(120);
+    if (await ev("TOU[1] - TOU[0] < 200") || essai === 10) break;
+    await wait(vide);
+  }
+  ok(`${T} : un double appui ne passe qu'une scène`, await ev("!!document.querySelector('.fx-sc-piece')"));
   await pg.waitForTimeout(250); await pg.keyboard.press("Space"); await pg.waitForTimeout(60); ok(`${T} : la barre d'espace passe la scène sans toucher la page`, await ev("FX.scenes === 0 && NB === 1"));
   await ev(`FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(60); await ev("sonPop(true); $('setFx').click(); 0"); await pg.waitForTimeout(500); ok(`${T} : réglage coupé pendant une scène : tout s'arrête`, await ev(`${vide} && !SET.fx`));
   await ev(`FX.scene('vs', ${D}); 0`); await pg.waitForTimeout(60); ok(`${T} : réglage coupé : aucune scène`, await ev("!document.querySelector('.fxscene')")); await ev("$('setFx').click(); sonPop(false); 0");
-  await ev(`FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(100); await pg.emulateMedia({ reducedMotion: "reduce" }); await pg.waitForTimeout(500); ok(`${T} : mode sobre activé en route : tout s'arrête`, await ev(vide)); await pg.emulateMedia({ reducedMotion: "no-preference" });
+  await ev(`FX.scene('vs', ${D}); FX.scene('piece', ${D}); 0`); await pg.waitForTimeout(100); await pg.emulateMedia({ reducedMotion: "reduce" });
+  // les deux scènes durent plus de 4 s : vides avant 2,5 s, elles ont bien été arrêtées
+  ok(`${T} : mode sobre activé en route : tout s'arrête`, await pg.waitForFunction(vide, null, { timeout: 2500 }).then(() => true, () => false)); await pg.emulateMedia({ reducedMotion: "no-preference" });
   ok(`${T} : pseudo piégé affiché comme du texte`, !(await ev("window.PIEGE")));
   ok(`${T} : une scène en erreur ne fait pas attendre la table`, await ev("(async () => { FX.SC.essai = r => { r.getAnimations = () => { throw new Error('essai'); }; return 50; }; const t = performance.now(), f = e => e.preventDefault(); addEventListener('error', f); FX.scene('essai'); await FX.idle(); await sleep(30); removeEventListener('error', f); return performance.now() - t < 800; })()"));
   ok(`${T} : bouton de fin d'un duel déjà quitté : menu`, await ev("(() => { try { closeModal(); duelOut(); return !$('menu').hidden; } catch (e) { return false; } })()"));
