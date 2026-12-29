@@ -36,7 +36,27 @@ la recherche du niveau 8. Un niveau de plus se branche à cet endroit, puis `PEN
 - Le tirage montré (« Et si ? ») est le plus proche de la moyenne sur tous les critères et toutes les étapes ; un tirage qui contredit un écart net est écarté (`typique`). L'IA qui joue n'appelle jamais le juge.
   Avant ce choix, une image disait 6-2 contre 6-5 quand la moyenne disait l'inverse. 15 tours de 4 parties vérifiés, aucun contraire.
 
-@@MESURES@@
+## Mesuré (juge = réseau du niveau 10, 2026-12-29 ; graines neuves à chaque lot, ± erreur type par grappes de parties)
+**Chances affichées** : `valeur calib <parties> <graine0> 10` (niveau 10 contre lui-même, decks méta, chance jugée à chaque fin de tour, puis victoires réelles). Brute, elle n'est pas assez tranchée
+dans les extrêmes : logit multiplié par `PENTE_JUGE` = 1,2. Meilleure pente : 1,30, 1,30 et 1,00 sur trois lots de 120 parties (473, 474, 475000000), 1,20 sur 600 parties (477000000, celle retenue),
+1,15 sur le lot de contrôle (478000000, 600 parties : perte 0,4584 avec 1,2, 0,4596 brute). Deux lots de 120 parties ne suffisaient pas.
+
+**Un tour signalé coûte-t-il vraiment des victoires ?** `banc_revue 48 <graine0> 8 <sortie.tsv>` (≈ 6 min sur le Mac) : un joueur imparfait (niveau 6 ou 4) à la place de l'humain ; depuis chaque tour,
+ta suite et celle de l'IA jouées dans 8 mondes communs, et **la partie finie** par deux IA de niveau 10 (8 simulations par coup). Aucune partie exclue. Points de victoire perdus :
+
+| Tours | Lot 476000000 (pente 1,3) annoncé / réel | Lot 479000000 (pente 1,2, celle de la page) annoncé / réel |
+|---|---|---|
+| **Signalés** (109 / 104) | 22,6 / **24,5 ± 2,9** | 22,8 / **24,5 ± 2,3** |
+| dont 20 points et plus | 36,1 / 36,5 ± 3,9 | 38,6 / 33,5 ± 4,5 |
+| dont 10 à 20 points | 15,0 / 20,2 ± 4,3 | 14,5 / 20,2 ± 2,9 |
+| dont 4 à 10 points | 6,8 / 8,0 ± 3,6 | 7,0 / 14,1 ± 5,1 |
+| Écart net mais passager | 10,5 / 7,0 ± 3,4 | 10,5 / 2,0 ± 2,9 |
+| Petit écart (un par partie) | 0,1 / 2,3 ± 2,5 | − 0,2 / 3,3 ± 1,9 |
+
+- **Le coût annoncé est juste en moyenne**, sur les deux lots. Un écart passager : on ne sait pas s'il coûte.
+- Chances affichées, second lot : annoncé 8 / 30 / 50 / 70 / 91 %, gagné 7 ± 1 / 24 ± 2 / 46 ± 4 / 65 ± 4 / 87 ± 2 : 1 à 6 points trop optimistes (premier lot : justes à 6 points près).
+- Durée : 2 à 3 s dans Chromium pour la partie du robot (17 étapes, 4 tours jugés).
+- Avant ce jour (juge de niveau 8, pente 0,62) : 18,0 annoncés, 18,7 ± 2,3 réels. Autre IA pour finir les parties : à ne pas comparer aux chiffres ci-dessus.
 
 ### Pannes trouvées par ce banc, corrigées le 2026-12-29
 - L'IA, en réfléchissant, interrogeait l'humain pour un coup imaginé (« Utiliser cet effet ? ») ; la question manquait au rejeu, qui s'arrêtait. Les vieilles parties se rejouent aussi.

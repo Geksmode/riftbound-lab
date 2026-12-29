@@ -20,20 +20,22 @@ nombre de cartes dans la main ; il faut trouver le play qui a le plus de chances
 2. **À son prochain tour** : la carte est mise dans sa main, le réseau joue son tour ; comparé au même monde sans elle. Citée si elle est jouée et si la baisse dépasse 2 erreurs types.
 3. **Probabilité** exacte : tirage sans remise de sa main (plus une pioche pour son tour) parmi les cartes que tu n'as pas vues ; sa liste de deck est connue. Main montrée ce tour-ci : 0 ou 1.
 
-## Mesuré (2026-12-29)
-`cd riftbound/engine && ../../rust/target/release/banc_revue autour 28 481000000 4 <sortie.tsv>` (≈ 50 min) : la carte est vraiment donnée puis retirée à l'adversaire, la partie finie par deux IA de
-niveau 8 qui décident de leurs réactions. 28 parties, 266 cartes, points de victoire perdus ± erreur type par grappes de parties. Aucun réglage choisi sur ce lot.
+## Mesuré (2026-12-29, juge = réseau du niveau 10)
+`cd riftbound/engine && ../../rust/target/release/banc_revue autour 28 481500000 4 <sortie.tsv>` : la carte est vraiment donnée puis retirée à l'adversaire, la partie finie par deux IA de niveau 10
+(8 simulations par coup) qui décident de leurs réactions. 293 cartes, points de victoire perdus ± erreur type par grappes de parties. Aucun réglage choisi sur ce lot.
 
 | Cartes | Annoncé | Réel |
 |---|---|---|
-| Pendant ton tour (49) | 23,0 | **15,3 ± 4,2** |
-| À son prochain tour (69) | 7,9 | 5,1 ± 3,5 : on ne sait pas |
-| 10 points et plus (49) | 25,4 | 15,8 ± 4,0 |
-| 4 à 10 points (69) | 6,2 | 4,7 ± 3,4 : on ne sait pas |
-| Témoins, jamais citées (148) | 0 | − 0,7 ± 1,8 |
+| Pendant ton tour (43) | 30,2 | **11,0 ± 3,8** |
+| À son prochain tour (119) | 11,3 | 7,1 ± 3,0 |
+| 10 points et plus (84) | 25,2 | **17,0 ± 2,9** |
+| 4 à 10 points (78) | 6,8 | − 1,3 ± 2,9 : rien de visible |
+| Témoins, jamais citées (131) | 0 | − 0,2 ± 1,9 |
 
-- L'annonce suppose la carte jouée au pire moment ; une IA de niveau 8 fait moins bien. La page le dit.
-- Probabilité annoncée 25 % en moyenne, carte tenue 25 % du temps (118 cartes). Par tranche : 6 → 0 % (12 cartes), 15 → 10 ± 6, 28 → 42 ± 9, 41 → 22 ± 10 : trop peu de cartes pour juger chaque tranche.
+- **L'annonce exagère**, surtout pendant ton tour (près de trois fois) : elle suppose la carte jouée au pire moment. Une carte à 10 points ou plus coûte vraiment ; entre 4 et 10, on ne voit aucun coût.
+  Seuil d'affichage (4 points) pas changé : à revoir sur un autre lot.
+- Probabilité annoncée et réelle : 15 → 11 ± 6 %, 29 → 30 ± 8, 43 → 37 ± 7.
+- Avec l'ancien juge (niveau 8, autre lot, autres IA pour finir) : 23,0 annoncés pendant ton tour, 15,3 ± 4,2 réels.
 - « Le plus sûr » n'a pas été mesuré à part.
 
 ## Limites
