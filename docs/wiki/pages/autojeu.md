@@ -65,7 +65,7 @@ Akali, à remesurer.**
 ## Pièges trouvés
 - **Copie de la partie sur la table** : la première version du niveau 9 perdait ses simulations dès la première copie (réseau seul, sans erreur visible). Vu parce qu'il répondait trop
   vite. Tests `niveau_9_cherche_sur_la_table` et `reprise` ; les `sprt` n'étaient pas touchés, ils ne passent pas par la table.
-- **Parties d'avant le 2026-12-10 marquées 9 ou 10** : rejouées et comptées avec le niveau 8 (`saved_level`, `lvlOf` pour les 9).
+- **Parties d'avant le 2026-12-10 marquées 9 ou 10** : rejouées et comptées avec le niveau 8 (`saved_level`, `lvlOf` pour les 9 et les 10).
 - **Options confondues** : la première vue écrivait les numéros de cartes comme des quantités bornées à 40. « Quelle unité sacrifier », « quel sort contrer » étaient identiques pour le
   réseau. Le test `options_distinctes` le contrôle (0,7 % restants avant la dernière correction, surtout des runes interchangeables).
 - **Listes d'options** : le réseau joue avec les listes du niveau 8 (`tous = false`). Avec celles de l'humain, un tiers des options restent confondues (groupes de cibles) et le jeu est plus lent.

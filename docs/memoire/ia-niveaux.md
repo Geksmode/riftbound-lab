@@ -1,6 +1,6 @@
 ---
 name: ia-niveaux
-description: Table, niveaux de l'IA (2026-11-24, demande de l'utilisateur « comme sur Smash » : 10 niveaux ; 9 et 10 supprimés le 2026-12-10, il en reste 8) : réglages (`ai::LEVEL_TABLE`), marches mesurées avec intervalles, temps par décision, compatibilité des anciennes parties
+description: Table, niveaux de l'IA (2026-11-24, demande de l'utilisateur « comme sur Smash » : 10 niveaux ; 9 et 10 supprimés le 2026-12-10, revenus le 2026-12-29 appris par auto-jeu) : réglages (`ai::LEVEL_TABLE`), marches mesurées avec intervalles, temps par décision, compatibilité des anciennes parties
 metadata:
   type: project
 ---
