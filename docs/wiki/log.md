@@ -705,5 +705,8 @@ Demande de l'utilisateur : une image plus petite, sans altérer la qualité pend
 ## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
 Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)
 
+## [2026-12-29] ingest | Nettoyage du dépôt
+Demandé par l'utilisateur (accord T-01). Supprimés : captures d'octobre (`train/captures-menu`, `train/captures-match`), copies en double des Core Rules (`core_rules.txt`, `core_rules_flat.txt`, `riftjudge_core.html`), lecteur de replays (`replays/viewer.html`, `replays/games/`) avec son étape de build et son contrôle dans `verif_telephone`. README réécrit pour le moteur Rust. Dernier état avant : commit `5c0ff2c`. (Claude)
+
 ## [2026-12-29] fix | Robot verif_multi : ne répond plus à la question qu'il attend
 CI de la v0.1.0 rouge une fois sur deux. Le robot cherchait la question des cibles, puis attendait le moteur, puis répondait 0 à toute question : au-delà de 250 ms de calcul, il répondait lui-même. Il attend d'abord le moteur. Moteur retardé de 300 à 600 ms : 4 échecs sur 4 avant, 0 sur 4 après. (Claude)

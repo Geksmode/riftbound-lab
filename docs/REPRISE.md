@@ -27,7 +27,7 @@ les modifier. Il faut les republier (nouvelle URL) depuis les sources du dépôt
 | Page | Ancienne URL | Sources |
 |---|---|---|
 | Riftbound Observatory (table + éditeur de deck) | https://claude.ai/artifact/HTmfbgtzcPP7jN7UsCfcHC (republiée le 2026-10-28 : https://claude.ai/artifact/5FfNwvwKnVbFY4dbQbxjwR) | `riftbound/train/` |
-| Riftbound Replays | https://claude.ai/artifact/ThZartFw9uTqb6jcjvpgFV | `riftbound/replays/` |
+| Riftbound Replays | https://claude.ai/artifact/ThZartFw9uTqb6jcjvpgFV | supprimées le 2026-12-29 (dernier état : commit `5c0ff2c`) |
 | Puzzles Akali vs Yi | table, menu « Puzzles Akali – Yi » (`puzzles.html`) ; l'ancien artifact Ds4TSVoR6tcNRbQKBKYpcP tourne sur l'ancien moteur JS supprimé (2026-12-18) | `riftbound/puzzles/` |
 
 La table enregistrait les parties et les decks dans la base de l'artefact (capacité `db`, collections `games` et

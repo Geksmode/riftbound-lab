@@ -7,25 +7,22 @@ dans le navigateur avec n'importe quel deck.
 > Agents (Claude ou autres) : commencez par [`CLAUDE.md`](CLAUDE.md), puis [`docs/REPRISE.md`](docs/REPRISE.md).
 
 ## Ce qu'il y a dedans
-- **Moteur** (`riftbound/engine/`) : règles complètes d'après les Core Rules du 16/07/2026. 917 cartes jouables sur
-  919 (Baron Nashor et Baron Pit manquent : ils demandent un troisième battlefield). 968 tests.
-- **Table d'entraînement** (`riftbound/train/`) : page web autonome (le moteur Python tourne dans le navigateur via
-  Pyodide). Éditeur de deck avec les 938 cartes et les règles de construction, partie contre l'IA, conseil, retour en
-  arrière, journal, enregistrement des parties.
-- **Simulations** : `riftbound/engine/exp*.py`, `riftbound/manager/` (sessions automatiques et leurs retex).
-- **Replays** (`riftbound/replays/viewer.html`) : parties marquantes des simulations, rejouables coup par coup.
+- **Moteur** (`rust/`) : règles complètes d'après les Core Rules, en Rust, sans dépendance. Données et guides de
+  modélisation : `riftbound/engine/`.
+- **Table d'entraînement** (`riftbound/train/`) : page web autonome (le moteur tourne dans le navigateur, compilé en
+  WebAssembly). Éditeur de deck, partie contre l'IA, conseil, retour en arrière, journal, enregistrement des parties.
+- **Simulations** : outils de `rust/src/bin/`, `riftbound/manager/` (sessions automatiques et leurs retex).
 - **Connaissances** : `docs/vault/` (notes Obsidian en français), `docs/memoire/` (mémoire des agents),
   `riftbound/retex/`, `riftbound/gameplans/`, `riftbound/decks/`.
 
 ## Démarrage rapide
+Il faut cargo et la cible `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`).
 ```bash
-cd riftbound/engine
-python3 test_all.py          # toute la suite de tests (Python 3.11+, aucune dépendance)
-python3 train.py 3           # une partie de test en mode texte
-cd ../train
-bash fetch_pyodide.sh        # une fois : Pyodide 0.26.4 depuis npm
-bash build.sh                # construit build/train.html
-python3 serve_csp.py         # http://localhost:8767/train.html (même politique de sécurité que claude.ai)
+(cd rust && cargo test --release)   # tests du moteur
+cd riftbound/train
+bash fetch_vendor.sh                # une fois : PeerJS
+bash build.sh                       # construit build/train.html
+python3 serve_csp.py                # http://localhost:8767/train.html (même politique de sécurité que claude.ai)
 ```
 
 ## Données
