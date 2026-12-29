@@ -702,3 +702,5 @@ Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, i
 
 ## [2026-12-29] decision | Image Docker allégée sans toucher au jeu
 Demande de l'utilisateur : une image plus petite, sans altérer la qualité pendant la partie. Le `Dockerfile` retire du build l'ancien lecteur de replays (`games/`, `replays.html`) ; les images HD (`hd/`) et les illustrations alternatives (`alt/`) restent. GitHub Pages inchangé. Voir [dépôt](pages/depot.md). (Claude)
+## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
+Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)

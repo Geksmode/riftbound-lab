@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.1.0] - 2026-12-29
+
 ### Ajouté
 
 - Moteur de règles 1 contre 1 en Rust, 1037 cartes modélisées, extension Radiance comprise
@@ -22,6 +24,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Image Docker de la table sur `ghcr.io/geksmode/riftbound-lab` #109
 - Système de versions : ce changelog, `scripts/release.py`, tags `vX.Y.Z` et images Docker numérotées
 - Numéro de version et commit affichés dans Réglages
+- Mode Tournoi : bilan de fin, historique des tournois et temps de réflexion par ronde #112
 
 ### Modifié
 
@@ -30,5 +33,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 ### Sécurité
 
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
+- Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/commits/main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...main
+[0.1.0]: https://github.com/Geksmode/riftbound-lab/releases/tag/v0.1.0
