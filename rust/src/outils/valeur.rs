@@ -15,7 +15,7 @@
 //! la probabilité `hasard` (0,08). Une ligne binaire par début de phase principale : graine u32, tour u16, victoire du joueur actif u8, 0 u8,
 //! `D` critères f32, 64 cartes i32 (numéro de carte × 4 + zone, -1 = vide). Les noms des cartes sont dans `<sortie>.cartes.txt`.
 //! `duel` : paires appariées, places échangées.
-//! `calib` : la chance de gagner affichée par la revue de partie (`SearchAgent::juger`, 12 mondes) est-elle la bonne ? Parties de l'IA
+//! `calib` : la chance de gagner affichée par la revue de partie (`Juge::juger`, 12 mondes) est-elle la bonne ? Parties de l'IA
 //! de niveau `niveau` (8, ramené à 2 mondes par coup) contre elle-même, decks méta ; chance jugée à chaque fin de tour, puis victoires
 //! réelles par tranche de 10 points, erreur type par grappes de parties ; meilleure pente (`ai::PENTE_JUGE`) sur ces parties.
 //! `bf` : pour chaque deck par défaut, victoires du glouton avec chacun de ses 3 battlefields, contre le deck d'une légende ou
@@ -298,10 +298,12 @@ fn calib(a: &[String]) -> i32 {
         let s = setup(graine, "meta");
         let mut o = level_opts(niveau);
         o.samples = o.samples.min(2);
-        let ag: Vec<Box<dyn Agent>> = (0..2).map(|i| Box::new(ai::SearchAgent::new(graine as i128 * 2 + i, o.clone())) as Box<dyn Agent>).collect();
+        let ag: Vec<Box<dyn Agent>> = (0..2)
+            .map(|i| if niveau > ai::LEVELS { crate::train::appris(niveau, graine as u64 * 2 + i).0 } else { Box::new(ai::SearchAgent::new(graine as i128 * 2 + i as i128, o.clone())) })
+            .collect();
         let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), graine as i128, Arc::new(Counters::default()));
         demarrer_agents(&mut g);
-        let juge = ai::SearchAgent::new(1, ai::coach_opts());
+        let juge = ai::Juge::default();
         let mut pos: Vec<(usize, Vec<f64>)> = vec![];
         jouer(
             &mut g,

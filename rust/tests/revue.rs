@@ -155,8 +155,39 @@ fn tours(r: &Json, game: &Json) -> Vec<(i64, Json)> {
     out
 }
 
-/// Un tour entier : mêmes arguments, mêmes chiffres après un conseil déjà fait ; quatre étapes ; ta suite est la tienne, coup pour
-/// coup ; quand rien ne la bat, les écarts sont nuls ; la partie rejouée n'est pas touchée.
+/// L'IA de la revue est la plus haute de la table : à une décision « main », `replay_ia` donne d'abord le coup que le joueur du niveau
+/// `LEVEL_MAX` choisit lui-même, et le tour de l'IA de `replay_turn` finit toujours par « finir le tour ». Mêmes arguments, mêmes coups.
+#[test]
+fn la_revue_est_faite_par_l_ia_la_plus_haute() {
+    use riftbound::autojeu::reseau::{niveau10, plus_fort};
+    assert_eq!(riftbound::ai::LEVEL_MAX, 10);
+    assert!(std::sync::Arc::ptr_eq(&plus_fort(), &niveau10()));
+    let _l = seul();
+    let game = partie(5104, 60);
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let mut vus = 0;
+    for &(k, n) in decisions(&r).iter().step_by(3) {
+        let a = j("replay_ia", &[Json::Int(k), Json::Int(6)]);
+        assert_eq!(a.dumps(false), j("replay_ia", &[Json::Int(k), Json::Int(6)]).dumps(false), "image {k}");
+        let l: Vec<i64> = a.g("i").arr().iter().map(|x| x.int().unwrap()).collect();
+        let mut u = l.clone();
+        u.sort();
+        u.dedup();
+        assert!(!l.is_empty() && l.len() <= 6 && u.len() == l.len() && l.iter().all(|i| (0..n).contains(i)), "image {k} : {l:?} sur {n}");
+        vus += 1;
+    }
+    assert!(vus > 3, "{vus} décisions");
+    for (k, coups) in tours(&r, &game).iter().take(3) {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(4), Json::Int(1)]);
+        assert_eq!(x.g("ia").g("pas").arr().last().unwrap().g("k").str(), Some("end"));
+        assert!(x.g("autres").arr().iter().all(|a| a.arr()[0].dumps(false) != x.g("ia").g("suite").dumps(false)));
+    }
+    assert!(j("replay_ia", &[Json::Int(100_000), Json::Int(6)]).is_null());
+    j("replay_exit", &[]);
+}
+
+/// Un tour entier : mêmes arguments, mêmes chiffres ; quatre étapes ; ta suite est la tienne, coup pour
+/// coup ; quand l'IA joue la même, les écarts sont nuls ; la partie rejouée n'est pas touchée.
 #[test]
 fn un_tour_entier() {
     let _l = seul();
@@ -167,7 +198,7 @@ fn un_tour_entier() {
     let avant = call("replay_frame", &[Json::Int(ts[1].0)]).unwrap();
     let mut memes = 0;
     for (k, coups) in ts.iter().take(5) {
-        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(1), Json::Int(6), Json::Int(2)]);
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(6), Json::Int(2)]);
         let (moi, ia) = (x.g("moi"), x.g("ia"));
         assert_eq!(moi.g("pas").arr().len(), coups.arr().len());
         for (p, c) in moi.g("pas").arr().iter().zip(coups.arr()) {
@@ -194,11 +225,11 @@ fn un_tour_entier() {
             assert_eq!(moi.g("traj").dumps(false), ia.g("traj").dumps(false));
         }
     }
-    println!("{memes} tours sur 5 où rien ne bat la suite jouée");
+    println!("{memes} tours sur 5 où l'IA joue la même suite");
     assert_eq!(avant, call("replay_frame", &[Json::Int(ts[1].0)]).unwrap());
     // une réaction ou un coup d'une autre image : `null`
-    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
-    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(1), Json::Int(4), Json::Int(0)]).is_null());
+    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[]").unwrap(), Json::Int(4), Json::Int(0)]).is_null());
+    assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(4), Json::Int(0)]).is_null());
     j("replay_exit", &[]);
 }
 
@@ -215,7 +246,7 @@ fn les_tours_suivants_gardent_tes_vraies_pioches() {
         // ce que tu as eu (main, plateau, défausse, champion) à partir de chaque image
         let eu: Vec<String> = (0..r.g("n").int().unwrap()).map(|k| j("replay_frame", &[Json::Int(k)]).g("v").g("st").g("p").arr()[0].dumps(false)).collect();
         for (k, coups) in tours(&r, &game).iter().take(5) {
-            let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(1), Json::Int(4), Json::Int(2)]);
+            let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(4), Json::Int(2)]);
             for l in [x.g("moi"), x.g("ia")] {
                 for c in l.g("film").arr()[2].g("coups").arr() {
                     let Some(nom) = c.str().unwrap().strip_prefix("Joue ").or(c.str().unwrap().strip_prefix("joue ")) else { continue };
@@ -244,7 +275,7 @@ fn battlefield_ajoute_pendant_le_tour() {
     let mut neuf = 0;
     for (k, coups) in tours(&r, &game) {
         let bfs = j("replay_frame", &[Json::Int(k)]).g("v").g("st").g("bfs").arr().len() as i64;
-        let x = j("replay_turn", &[Json::Int(k), coups.clone(), Json::Int(1), Json::Int(4), Json::Int(1)]);
+        let x = j("replay_turn", &[Json::Int(k), coups.clone(), Json::Int(4), Json::Int(1)]);
         assert_eq!(x.g("moi").g("pas").arr().len(), coups.arr().len());
         neuf += [x.g("moi"), x.g("ia")].iter().flat_map(|c| c.g("pas").arr()).filter(|p| p.g("loc").int().is_some_and(|l| l >= bfs)).count();
     }
@@ -283,17 +314,22 @@ fn jouer_autour_des_cartes_payables() {
         let f = call("replay_frame", &[Json::Int(k)]).unwrap();
         let v = parse(&f).unwrap().g("v").clone();
         let pretes = v.g("st").g("p").arr()[1].g("runes").arr().iter().filter(|x| !x.str().unwrap().ends_with('x')).count();
-        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(1), Json::Int(2), Json::Int(1)]);
+        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(2), Json::Int(1)]);
         assert_eq!(call("replay_frame", &[Json::Int(k)]).unwrap(), f, "la partie rejouée a changé");
         let mut l: Vec<Json> = x.g("autres").arr().iter().map(|a| a.arr()[2].clone()).collect();
         l.extend([x.g("moi").g("autour").clone(), x.g("ia").g("autour").clone()]);
+        // `e` : ma chance en comptant ses réactions ; sous `p` seulement s'il a de quoi en payer une
+        for a in l.iter().filter(|a| !a.is_null()) {
+            let (p, e) = (a.g("p").num().unwrap(), a.g("e").num().unwrap());
+            assert!(pretes > 0 || p == e, "réaction sans rune prête : {}", a.dumps(false));
+            vus += (e < p) as usize;
+        }
         for c in l.iter().filter(|a| !a.is_null()).flat_map(|a| a.g("c").arr()) {
             let c = c.arr();
             if c[6].int() != Some(0) {
                 continue;
             }
             assert!(pretes > 0, "{} sans rune prête", c[0].dumps(false));
-            vus += 1;
             if c[0].str() == Some("Punch First") {
                 // 3 copies parmi 31 cartes non vues, 3 en main
                 assert!((c[1].num().unwrap() - (1.0 - 28.0 * 27.0 * 26.0 / (31.0 * 30.0 * 29.0))).abs() < 0.001);

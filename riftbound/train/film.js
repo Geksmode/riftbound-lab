@@ -36,6 +36,8 @@ function flPose(el, N) {
   el.querySelectorAll(".vgs").forEach((x, i) => { if (x.textContent !== pts[i]) x.animate([{ scale: "1.7" }, { scale: "1" }], { duration: 600, easing: "ease-out" }); });
 }
 
+// Les actions que l'IA la plus haute prévoyait à ta place, à chacun de tes tours (demande de l'utilisateur, 2026-12-29)
+const rvIaDit = q => q.ia ? `<p class="rvpq flia"><b>L'IA de niveau ${LVL_MAX} aurait joué :</b> ${q.ia.s.map(x => `<span>${esc(rvFin(x))}</span>`).join(" → ")}</p>` : `<p class="rvpq flia"><b>L'IA de niveau ${LVL_MAX} aurait joué le même tour.</b></p>`;
 const flPerte = r => Math.round(r.ia.p[0] * 100) - Math.round(r.me.p[0] * 100);   // comme les deux pourcentages affichés à côté
 // ---------- la scène : un tour de la partie, ou un « Et si ? »
 const flI = () => { const T = RP.ft.T; if (RP.fl === undefined || !T[RP.fl.i]) { const c = T.findIndex(t => { const q = rvJugTour(t); return q && rvPese(q); }); RP.fl = { i: Math.max(0, c), si: null }; } return RP.fl; };
@@ -53,7 +55,8 @@ function flTour(S, L) {
   $("flD").innerHTML = `<p class="flf">${rvDit(t).map(x => `<span>${x}</span>`).join(" ")}</p>${rvPtsHTML(t)}
     ${cher ? `<div class="flq"><p><b>Ce tour te coûte ${flPerte(q)} points de chances.</b></p>${rvBarre({ ...q.me, l: "" }, "me", "Ton tour")}${rvBarre({ ...q.ia, l: "" }, "ia", "Le tour de l'IA")}<button class="main" id="flEt">Et si tu avais joué comme l'IA ?</button></div>`
       : re ? `<div class="flq"><p><b>Pendant ce tour, un choix te coûte ${flPerte(re.r)} points de chances.</b></p><p><span>Toi : ${esc(rvFin(re.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(re.r.ia.l))}.</span></p><p>${esc(rvPhrases(re.r)[0])}</p></div>`
-      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : l'IA ne trouve pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
+      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : celui de l'IA ne fait pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
+    ${q ? rvIaDit(q) : ""}
     <button class="flv" data-rvk="${cher ? t.coups[0][0] : re ? re.k : t.k0}">Ouvrir sur le vrai plateau</button>`;
   $("flA").innerHTML = q ? flAutour(t, q) : "";
 }

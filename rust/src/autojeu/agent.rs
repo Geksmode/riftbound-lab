@@ -73,6 +73,23 @@ impl Joueur {
         Joueur { reseau, alea: Alea::new(graine), meilleur, trace: None, tous: false }
     }
 
+    /// Indices des options de `d`, de la préférée du réseau à la moins bonne.
+    pub fn preferes(&self, g: &mut Game, d: &Decision) -> Res<Vec<usize>> {
+        let o = d.options.as_ref().expect("décision sans options");
+        let mut t = Passe::default();
+        self.reseau.calcul(&vue(g, d.player, d.kind, o, None)?, &mut t);
+        let mut l: Vec<usize> = (0..o.len()).collect();
+        l.sort_by(|&a, &b| t.notes[b].total_cmp(&t.notes[a]).then(a.cmp(&b)));
+        Ok(l)
+    }
+
+    /// Chance de gagner de `moi` selon le réseau (0 à 1, non étalonnée), vue du joueur qui doit décider.
+    pub fn chance(&self, g: &mut Game, d: &Decision, moi: usize) -> Res<f64> {
+        let mut t = Passe::default();
+        self.reseau.calcul(&vue(g, d.player, d.kind, d.options.as_ref().expect("décision sans options"), None)?, &mut t);
+        Ok((1.0 + if d.player == moi { t.valeur } else { -t.valeur } as f64) / 2.0)
+    }
+
     fn joue(&mut self, g: &mut Game, pid: usize, sorte: &str, options: &[Value], ctx: Option<&Map>) -> Res<usize> {
         if options.len() < 2 {
             return Ok(0);

@@ -9,14 +9,14 @@
 //! ```
 //! 1. Une partie par graine, par l'interface de la page (`train::call`) : deux decks méta ou par défaut tirés au hasard, un joueur imparfait à la
 //!    place de l'humain (IA de niveau 6, ou 4 : un coup sur cinq au hasard) contre l'IA de niveau 6.
-//! 2. La partie est rejouée et chacun de ses tours est jugé par `replay_turn`, avec les réglages de la page (3 conseils, 48 mondes).
+//! 2. La partie est rejouée et chacun de ses tours est jugé par `replay_turn`, avec les réglages de la page (48 mondes).
 //! 3. Pour les tours signalés, ceux dont l'écart est jugé passager, et un tour à petit écart par partie : ma suite et celle de l'IA sont jouées
-//!    dans `mondes` mondes neufs, puis la partie est FINIE par deux IA de niveau 8 (2 mondes par coup). La différence de victoires est la vérité ;
+//!    dans `mondes` mondes neufs, puis la partie est FINIE par deux IA du niveau le plus haut (8 mondes par coup). La différence de victoires est la vérité ;
 //!    l'écart annoncé est comparé à elle. Une ligne par tour dans le fichier de sortie.
 //!
 //! `autour` (2026-12-29) : les cartes « à craindre » (`ai::parade`) coûtent-elles ce qui est annoncé ? Pour la première carte de chaque
-//! suite, et une carte jamais citée comme témoin, la carte est mise dans la main adverse, puis retirée, et la partie finie par deux IA de
-//! niveau 8. Le fichier dit aussi si l'adversaire la tenait vraiment : la probabilité annoncée est comparée à la fréquence.
+//! suite, et une carte jamais citée comme témoin, la carte est mise dans la main adverse, puis retirée, et la partie finie par deux IA
+//! du niveau le plus haut. Le fichier dit aussi si l'adversaire la tenait vraiment : la probabilité annoncée est comparée à la fréquence.
 //!
 //! Limite : la vérité reste celle de deux IA qui jouent la suite, pas de deux humains.
 use std::io::Write;
@@ -26,12 +26,14 @@ use super::commun::stats::{cluster, ratio_se};
 use super::exp_search::{defaults, meta_defaults};
 use super::pool;
 use crate::ai::{level_opts, SearchAgent};
+use crate::autojeu::chercheur::{Chercheur, Recherche};
+use crate::autojeu::reseau::plus_fort;
+use crate::game::Agent;
 use crate::json::{parse, Json};
 use crate::pyrandom::PyRandom;
 use crate::train::{call, revue};
 
 // réglages de la page (revue.js)
-const CONSEILS: i64 = 3;
 const MONDES: i64 = 48;
 const CLE: f64 = 0.04;
 const MIN: f64 = 0.02;
@@ -126,7 +128,7 @@ fn une(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
     let mut lignes = vec![];
     let mut petits = vec![];
     for (t, k, coups) in tours(&l, &game)? {
-        let x = j("replay_turn", &[Json::Int(k), coups.clone(), Json::Int(CONSEILS), Json::Int(MONDES), Json::Int(1)])?;
+        let x = j("replay_turn", &[Json::Int(k), coups.clone(), Json::Int(MONDES), Json::Int(1)])?;
         if x.is_null() || x.g("meme").truthy() {
             continue;
         }
@@ -143,17 +145,16 @@ fn une(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
     }
     if !petits.is_empty() {
         let (k, coups, ligne) = r.choice(&petits).clone();
-        j("replay_turn", &[Json::Int(k), coups, Json::Int(CONSEILS), Json::Int(MONDES), Json::Int(1)])?;
+        j("replay_turn", &[Json::Int(k), coups, Json::Int(MONDES), Json::Int(1)])?;
         lignes.push(ligne + "\t" + &vrai(mondes, graine)?);
     }
     j("replay_exit", &[])?;
     Ok(lignes)
 }
 
-fn fort(s: i128) -> SearchAgent {
-    let mut o = level_opts(8);
-    o.samples = 2;
-    SearchAgent::new(s, o)
+/// L'IA la plus haute de la table, avec 8 mondes par coup au lieu de 32 (temps de calcul).
+fn fort(s: i128) -> Box<dyn Agent> {
+    Box::new(Chercheur::new(plus_fort(), s as u64, Recherche { mondes: 8, ..Recherche::table() }))
 }
 
 /// Une ligne par carte : graine, tour, suite, carte, moment, baisse annoncée, probabilité, tenue, victoires avec, victoires sans.
@@ -166,7 +167,7 @@ fn autour(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
     }
     let mut out = vec![];
     for (t, k, coups) in tours(&l, &game)? {
-        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(CONSEILS), Json::Int(6), Json::Int(1)])?;
+        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(6), Json::Int(1)])?;
         if x.is_null() {
             continue;
         }

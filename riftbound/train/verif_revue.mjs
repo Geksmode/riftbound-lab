@@ -80,6 +80,8 @@ async function run(W, H, mobile) {
   ok(`${T} le film s'ouvre sur le premier tour coûteux`, await ev("(t => rvPese(rvJugTour(t)) && RP.fl.i === RP.ft.T.findIndex(x => rvJugTour(x) && rvPese(rvJugTour(x))))(RP.ft.T[RP.fl.i])"));
   let tous = true; for (let i = 0; i < h.tours; i++) { await ev(`flVa(${i})`); tous = await film(i) && tous; }
   ok(`${T} les ${h.tours} mini-plateaux montrent les unités et le score du moteur`, tous);
+  const act = await ev("RP.ft.T.map((t, i) => { const q = rvJugTour(t); if (!q) return null; flVa(i); const x = document.querySelector('#flD .flia'); return !!x && x.textContent.includes('niveau ' + LVL_MAX) && (!q.ia || q.ia.s.every(s => x.textContent.includes(rvFin(s)))); }).filter(x => x !== null)");
+  ok(`${T} les actions de l'IA la plus haute sont écrites à chacun de tes tours (${act.length})`, act.length === h.S && act.every(Boolean));
   const col = async i => { const r = await pg.locator("#rvPlot").boundingBox(), x = r.x + await ev(`RP.rvg.X(${i})`), y = r.y + 60; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
   await ev("$('rvPlot').scrollIntoView({ block: 'center' })"); await col(3); await pg.waitForTimeout(100); ok(`${T} toucher la courbe choisit le tour`, await ev("RP.fl.i === 3"));
   await tap('#rvScene [data-fl="1"]'); ok(`${T} ▶ passe au tour suivant`, await ev("RP.fl.i === 4"));
@@ -123,7 +125,7 @@ async function run(W, H, mobile) {
   if (mobile) { await shot("plateau"); await tap("#rpFold"); }
   const pq = await ev(`(()=>{ const r = rvJugTour(rvTourDe(RP.k)), D = rvDiffs(r); return { t: rvPhrases(r), ok: D.length > 0 && D.every(([c, camp, m, bon, st]) => { const x = r.dt[st][c * 2 + camp]; return x[0] === m && Math.abs(m) >= 2 * x[1] && bon === (camp ? m < 0 : m > 0); }), quand: rvQuand(r), vu: document.querySelector('#rvTour .rvp').textContent, tr: document.querySelectorAll('#rvTour .rvtj svg').length } })()`);
   ok(`${T} où ça mène (${pq.quand}) : « ${pq.t.join(" ")} »`, pq.ok && pq.t.every(x => pq.vu.includes(x)) && pq.tr === 3);
-  const re = await ev("(async()=>{ const t = rvTourDe(RP.k), r = rvJugTour(t), q = await J(T.replay_turn(t.coups[0][0], t.coups, 1, 24, 777)); return [r.d, q.moi.d.p] })()");
+  const re = await ev("(async()=>{ const t = rvTourDe(RP.k), r = rvJugTour(t), q = await J(T.replay_turn(t.coups[0][0], t.coups, 24, 777)); return [r.d, q.moi.d.p] })()");
   ok(`${T} tour rejugé sur d'autres tirages : ${re.map(x => (x[0] * 100).toFixed(1) + " ± " + (x[1] * 100).toFixed(1)).join(" puis ")} points, même sens`, re[1][0] < 0 && -re[1][0] >= 2 * re[1][1]);
   ok(`${T} rien ne déborde`, await noH()); if (!mobile) await shot("tour");
   await tap("#rpAn"); await waitFor("!!(RP && !RP.busy && $('rvPanel'))"); ok(`${T} « Analyser ce coup seul » s'ajoute sous le tour`, await ev("!!$('rvTour') && $('rpVerdict').textContent.length > 20"));

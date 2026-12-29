@@ -2440,7 +2440,7 @@ document.addEventListener("click", e => { if (!$("recapPop").hidden && !e.target
 // et 10 « Maître » ajoutés le 2026-12-29, politiques apprises par auto-jeu ; les parties d'avant marquées 9 ou 10 sont comptées avec le 8, `lvlOf`) :
 // réglages dans le moteur (ai::level_opts). « lvs: 10 » reste le nom du format (échelle d'avant 2026-12-10). Les parties
 // enregistrées avant le 2026-11-24 (sans lvs) portent 1, 3 ou 6 (Normal, Fort, Très fort) = niveaux 6, 7, 8.
-const LVL_NAMES = [, "Débutant", "Novice", "Facile", "Apprenti", "Moyen", "Normal", "Fort", "Très fort", "Expert", "Maître"];
+const LVL_NAMES = [, "Débutant", "Novice", "Facile", "Apprenti", "Moyen", "Normal", "Fort", "Très fort", "Expert", "Maître"], LVL_MAX = LVL_NAMES.length - 1;   // la revue de partie est faite par le plus haut
 // Un 9 ou un 10 d'avant le 2026-12-29 est l'ancienne IA de recherche, pas le joueur appris : compté avec le 8.
 const lvlOf = g => g.lvs === 10 ? (+g.level >= 9 && String(g.started || "") < "2026-12-29" ? 8 : +g.level) : +g.level === 0 ? 0 : ({ 3: 7, 6: 8 })[+g.level] || 6;
 // ---------- Sehuy, l'ours de l'observatoire : l'adversaire quand l'IA joue contre toi (2026-12-24, docs/wiki/pages/sehuy.md). La légende

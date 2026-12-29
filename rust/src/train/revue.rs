@@ -1,13 +1,14 @@
 //! Revue de partie : `replay_judge`, ce que donnent deux coups d'une de tes décisions, et pourquoi (2026-12-28).
 //!
-//! Le conseil (`replay_hint`) classe les coups ; ici, les coups demandés sont rejoués dans les MÊMES mondes neufs (cartes non vues
-//! mélangées, `SearchAgent::juger`) : fin du tour, puis réponse cherchée de l'adversaire. Ce qui est rendu est compté sur ces
+//! Tout est fait par l'IA la plus haute de la table (`ai::Juge`, décision de l'utilisateur, 2026-12-29) : elle propose les coups
+//! (`replay_ia`), puis les coups demandés sont rejoués dans les MÊMES mondes neufs (cartes non vues mélangées, `Juge::juger`) : fin du tour,
+//! puis réponse de l'adversaire. Ce qui est rendu est compté sur ces
 //! rejeux, rien n'est déduit : chance de gagner, points, battlefields, unités, Might, mains, coups de l'adversaire. Les écarts sont
 //! appariés monde par monde, avec leur erreur type. La partie rejouée n'est pas touchée, la vraie main adverse n'est jamais lue.
 //! `replay_turn` : la même chose pour un TOUR ENTIER, ta suite de coups contre celle de l'IA, suivies deux tours plus loin.
 #[allow(unused_imports)]
 use super::*;
-use crate::ai::{etalonner, Inconnues, Moment, Regles, PENTE_JUGE};
+use crate::ai::{etalonner, Inconnues, Juge, Moment, Regles, PENTE_JUGE};
 
 /// Critères comptés, dans l'ordre des listes `fin` et `rep` : chacun pour toi puis pour l'adversaire.
 /// points, battlefields contrôlés, unités, Might totale des unités, cartes en main
@@ -68,17 +69,12 @@ fn mondes(base: i128, n: usize) -> Vec<i128> {
 }
 
 /// Exécute `f` sur la partie remise à l'image k, puis rend la partie telle qu'elle était.
-fn a_l_image(w: &mut St, k: usize, f: impl FnOnce(&mut St, &[(f64, Vec<Value>)]) -> Result<String, String>) -> Result<String, String> {
+fn a_l_image(w: &mut St, k: usize, f: impl FnOnce(&mut St) -> Result<String, String>) -> Result<String, String> {
     let Some(sv) = w.rp.as_ref().ok_or("KeyError: 'rp'")?.svs.get(&k).cloned().flatten() else { return Ok("null".into()) };
-    // suites du conseil déjà demandé ; sans lui, on le demande une fois
-    if sv.d.as_ref().is_some_and(|d| d.kind == "main") && !w.rp.as_ref().unwrap().suites.contains_key(&k) {
-        drop(replay_hint_w(w, k, 1)?);
-    }
-    let suites = w.rp.as_ref().unwrap().suites.get(&k).cloned().unwrap_or_default();
     let cur = save(w);
     restore(w, &sv);
     PENDING.with(|p| *p.borrow_mut() = None);
-    let r = f(w, &suites);
+    let r = f(w);
     let pend = PENDING.with(|p| p.borrow_mut().take());
     restore(w, &cur);
     match pend {
@@ -86,6 +82,19 @@ fn a_l_image(w: &mut St, k: usize, f: impl FnOnce(&mut St, &[(f64, Vec<Value>)])
         Some(Interrupt::Need(_)) => Err("NeedChoice: ".into()),
         None => r,
     }
+}
+
+/// `replay_ia(k, n)` : `{i: [coup de l'IA la plus haute, puis ses autres préférés]}`, `n` au plus, indices des options de ta décision de
+/// l'image k. `null` : pas une décision à toi.
+pub(super) fn replay_ia(k: &Json, n: &Json) -> Result<String, String> {
+    let (k, n) = (jint(k)? as usize, jint(n)?.clamp(1, 20) as usize);
+    with_w(|w| {
+        a_l_image(w, k, |w| {
+            let Some(d) = w.d.clone().filter(|d| d.player == ME() && d.options.as_ref().is_some_and(|o| !o.is_empty())) else { return Ok("null".into()) };
+            let l = Juge::default().choix_ia(&deep(w.g()), &d, mondes(base(k, 0), 1)[0], n).map_err(|_| "GameOver".to_string())?;
+            Ok(jo! { "i" => Json::Arr(l.into_iter().map(Json::from).collect()) }.dumps(false))
+        })
+    })
 }
 
 /// `replay_judge(k, [i, …], n, graine)` : les coups d'indices donnés (options de ta décision de l'image k), jugés dans `n` mondes
@@ -96,14 +105,14 @@ pub(super) fn replay_judge(k: &Json, is: &Json, n: &Json, graine: &Json) -> Resu
     let graine = if graine.is_null() { 0 } else { jint(graine)? };
     let is: Vec<usize> = is.arr().iter().map(|i| jint(i).map(|i| i as usize)).collect::<Result<_, _>>()?;
     with_w(|w| {
-        a_l_image(w, k, |w, suites| {
+        a_l_image(w, k, |w| {
             let Some(d) = w.d.clone() else { return Ok("null".into()) };
             let opts = d.options.clone().unwrap_or_default();
             if d.player != ME() || is.is_empty() || is.iter().any(|&i| i >= opts.len()) {
                 return Ok("null".into());
             }
             let principale = d.kind == "main";
-            let seqs: Vec<Vec<Value>> = is.iter().map(|&i| if principale { suite_de(&opts[i], suites) } else { vec![opts[i].clone()] }).collect();
+            let seqs: Vec<Vec<Value>> = is.iter().map(|&i| vec![opts[i].clone()]).collect();
             let bil = bilans(w, &d, &seqs, n, base(k, graine), 0, &[])?;
             let c = is.iter().zip(&bil).map(|(&i, b)| {
                 let mut o = bilan_json(b, &bil[0], n);
@@ -125,11 +134,10 @@ const CASSE: f64 = 0.10;
 /// joue la pire de celles qu'il a) ; `passe` : probabilité qu'il ne tienne aucune carte qui casse la suite, pendant mon tour ou à son prochain
 /// tour ; `c` : les cartes qui coûtent, la plus coûteuse en moyenne d'abord : [nom, probabilité qu'il l'ait, copies non vues, copies du deck,
 /// baisse de mes chances, son coup, 0 pendant mon tour / 1 à son tour, casse].
-fn parer(w: &mut St, d: &Decision, seq: &[Value], base: i128, pioches: &[O], inc: &Inconnues) -> Result<Json, String> {
+fn parer(w: &mut St, seq: &[Value], base: i128, pioches: &[O], inc: &Inconnues) -> Result<Json, String> {
     let me = ME();
     let g = deep(w.g());
-    let c = w.coach.as_mut().ok_or("conseil indisponible")?;
-    c.prepare_reaction(&g, d);
+    let c = Juge::default();
     let err = |_| "GameOver".to_string();
     let et = |x: f64| etalonner(x, PENTE_JUGE);
     let mut p0 = 0.0;
@@ -144,20 +152,20 @@ fn parer(w: &mut St, d: &Decision, seq: &[Value], base: i128, pioches: &[O], inc
                 (e.1, e.2) = (t, b);
             }
         };
-        for (nom, x) in c.apres_avec(&fin, me, m).map_err(err)? {
+        for (nom, x) in c.apres_avec(&fin, me).map_err(err)? {
             if !x.coups.is_empty() {
                 let t = x.coups.iter().find(|t| t.contains(&nom)).cloned().unwrap_or_default();
                 note((nom, true), et(x.sans) - et(x.avec), t);
             }
         }
-        let p = et(c.chance_apres(fin, me, m).map_err(err)?);
+        let p = et(c.chance_apres(fin, me).map_err(err)?);
         p0 += p / N_PARADE as f64;
         for (nom, x) in coups {
-            let b = p - et(c.chance_apres(x.fin, me, m).map_err(err)?);
+            let b = p - et(c.chance_apres(x.fin, me).map_err(err)?);
             note((nom, false), b, x.texte);
         }
     }
-    // baisse moyenne ; à son tour, il faut aussi qu'elle dépasse 2 erreurs types (deux tours cherchés diffèrent par plus que cette carte)
+    // baisse moyenne ; à son tour, il faut aussi qu'elle dépasse 2 erreurs types (deux tours joués diffèrent par plus que cette carte)
     let mut l: Vec<(String, bool, f64, String)> = vec![];
     for ((nom, apres), (v, t, _)) in avec {
         let (m, s) = moy(&v);
@@ -185,36 +193,19 @@ fn parer(w: &mut St, d: &Decision, seq: &[Value], base: i128, pioches: &[O], inc
 /// Baisse minimale pour qu'une carte soit citée (comme `RV_CLE` dans la page).
 const CLE: f64 = 0.04;
 
-/// Suites complètes proposées par l'IA pour le tour qui commence, les plus souvent trouvées puis les mieux notées.
-fn lignes_ia(suites: &[(f64, Vec<Value>)], max: usize) -> Vec<Vec<Value>> {
-    let mut par: Vec<(&Vec<Value>, usize, f64)> = vec![];
-    for (v, s) in suites {
-        match par.iter_mut().find(|x| x.0 == s) {
-            Some(x) => {
-                x.1 += 1;
-                x.2 = x.2.max(*v);
-            }
-            None => par.push((s, 1, *v)),
-        }
-    }
-    par.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal).then(b.1.cmp(&a.1)));
-    par.truncate(max);
-    par.into_iter().map(|x| x.0.clone()).collect()
-}
-
-/// Mondes de la première passe (choix de la ligne de l'IA), lignes comparées, tours suivis après la réponse.
+/// Mondes de la première passe (classement des autres lignes), autres lignes essayées, tours suivis après la réponse.
 const N_CHOIX: usize = 12;
-const LIGNES: usize = 6;
+const LIGNES: usize = 4;
 const SUIVI: usize = 2;
 
-/// `replay_turn(k, [[image, i], …], conseils, n, graine)` : ton tour entier. `k` : image de ta première décision du tour ; la liste : tes
-/// coups « main » du tour, dans l'ordre (coups repris exclus). L'IA cherche `conseils` fois ses suites depuis le début du tour ; les
-/// meilleures et la tienne sont jouées dans `N_CHOIX` mondes communs, la première devient sa ligne ; puis les deux sont rejouées
-/// dans `n` mondes NEUFS et suivies `SUIVI` tours après la réponse adverse, avec mes vraies pioches des deux côtés : l'IA choisit sa ligne
-/// sans connaître celles des tours suivants, mais la suite ne se joue jamais avec une carte que je n'ai pas eue. Rend `{n, meme, moi, ia}` (`meme` : rien ne bat ta suite).
-pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, graine: &Json) -> Result<String, String> {
+/// `replay_turn(k, [[image, i], …], n, graine)` : ton tour entier. `k` : image de ta première décision du tour ; la liste : tes
+/// coups « main » du tour, dans l'ordre (coups repris exclus). La ligne de l'IA est le tour que l'IA la plus haute jouerait depuis son début
+/// (`Juge::tour_ia`), qu'elle batte la tienne ou non ; les deux sont jouées dans `n` mondes NEUFS et suivies `SUIVI` tours après la réponse
+/// adverse, avec mes vraies pioches des deux côtés : l'IA choisit sa ligne sans connaître celles des tours suivants, mais la suite ne se
+/// joue jamais avec une carte que je n'ai pas eue. Rend `{n, meme, moi, ia, autres}` (`meme` : elle joue la même suite que toi).
+pub(super) fn replay_turn(k: &Json, coups: &Json, n: &Json, graine: &Json) -> Result<String, String> {
     let k = jint(k)? as usize;
-    let (conseils, n) = (jint(conseils)?.clamp(1, 20), jint(n)?.clamp(2, 200) as usize);
+    let n = jint(n)?.clamp(2, 200) as usize;
     let graine = if graine.is_null() { 0 } else { jint(graine)? };
     let coups: Vec<(usize, usize)> = coups.arr().iter().map(|c| Ok((jint(&c.arr()[0])? as usize, jint(&c.arr()[1])? as usize))).collect::<Result<_, String>>()?;
     with_w(|w| {
@@ -234,40 +225,35 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
         if mienne.is_empty() {
             return Ok("null".into());
         }
-        for _ in 0..conseils {
-            drop(replay_hint_w(w, k, 1)?);
-        }
-        a_l_image(w, k, |w, suites| {
+        a_l_image(w, k, |w| {
             let Some(d) = w.d.clone().filter(|d| d.kind == "main" && d.player == me) else { return Ok("null".into()) };
             let deck = w.g().p[me].deck.clone();
             let pioches: Vec<O> = deck.iter().copied().take(deck.len().saturating_sub(fin.unwrap_or(deck.len()))).collect();
-            let mut seqs = vec![mienne.clone()];
-            seqs.extend(lignes_ia(suites, LIGNES).into_iter().filter(|s| *s != mienne));
+            let (juge, g) = (Juge::default(), deep(w.g()));
+            let w0 = mondes(base(k, graine * 2), 1)[0];
+            let fini = |_| "GameOver".to_string();
+            let ia = juge.tour_ia(&g, me, &pioches, w0).map_err(fini)?;
+            let meme = ia == mienne;
+            let mut seqs = juge.tours_proches(&g, me, &pioches, w0, &[&ia[0], &mienne[0]], LIGNES).map_err(fini)?;
+            seqs.dedup();
             let choix = bilans(w, &d, &seqs, N_CHOIX, base(k, graine * 2), 0, &pioches)?;
             let m = |b: &Bilan| moy(&b.p).0;
-            let mut mieux = 0;
-            for (i, b) in choix.iter().enumerate() {
-                if m(b) > m(&choix[mieux]) + 1e-9 {
-                    mieux = i;
-                }
-            }
-            let ia = seqs[mieux].clone();
             let bil = bilans(w, &d, &[ia.clone(), mienne.clone()], n, base(k, graine * 2 + 1), SUIVI, &deck)?;
             let montre = typique(&bil[1], &bil[0], n);
             let monde = mondes(base(k, graine * 2 + 1), n)[montre];
-            let (fm, fi) = (film(w, &d, &mienne, monde, SUIVI, &deck)?, film(w, &d, &ia, monde, SUIVI, &deck)?);
+            let (fm, fi) = (film(w, &mienne, monde, SUIVI, &deck)?, film(w, &ia, monde, SUIVI, &deck)?);
             // les autres suites essayées, de la meilleure à la moins bonne (première passe : `N_CHOIX` mondes)
-            let mut autres: Vec<usize> = (1..seqs.len()).filter(|&i| i != mieux).collect();
+            let mut autres: Vec<usize> = (0..seqs.len()).collect();
             autres.sort_by(|&a, &b| m(&choix[b]).total_cmp(&m(&choix[a])).then(a.cmp(&b)));
             autres.truncate(3);
             // jouer autour : les mêmes mondes pour toutes les suites
             let inc = Inconnues::de(w.g(), me);
             let bp = base(k, graine * 2 + 1) + 5;
-            let (am, ai) = (parer(w, &d, &mienne, bp, &pioches, &inc)?, if mieux == 0 { Json::Null } else { parer(w, &d, &ia, bp, &pioches, &inc)? });
+            let (am, ai) = (parer(w, &mienne, bp, &pioches, &inc)?, if meme { Json::Null } else { parer(w, &ia, bp, &pioches, &inc)? });
             let mut l = vec![];
             for i in autres {
                 let suite = Json::Arr(choix[i].suite.iter().map(|s| s.as_str().into()).collect());
-                l.push(Json::Arr(vec![suite, arr(m(&choix[i])), parer(w, &d, &seqs[i], bp, &pioches, &inc)?]));
+                l.push(Json::Arr(vec![suite, arr(m(&choix[i])), parer(w, &seqs[i], bp, &pioches, &inc)?]));
             }
             let autres = l;
             let adv = jo! { "main" => inc.main, "vues" => inc.montree.is_some(), "cachees" => inc.cachees, "reste" => inc.total };
@@ -285,7 +271,7 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             ji.set("film", fi);
             jm.set("autour", am);
             ji.set("autour", ai);
-            Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "autres" => Json::Arr(autres), "adv" => adv, "moi" => jm, "ia" => ji }.dumps(false))
+            Ok(jo! { "n" => n, "meme" => meme, "essais" => seqs.len() + 2, "autres" => Json::Arr(autres), "adv" => adv, "moi" => jm, "ia" => ji }.dumps(false))
         })
     })
 }
@@ -301,28 +287,6 @@ fn fleches(a: &Value) -> Json {
         }
     }
     o
-}
-
-/// La suite jugée pour un premier coup : la plus souvent trouvée par les conseils, puis la mieux notée. Les mondes du juge sont
-/// neufs : ce choix ne gonfle pas sa note.
-fn suite_de(a: &Value, suites: &[(f64, Vec<Value>)]) -> Vec<Value> {
-    let mut par: Vec<(&Vec<Value>, usize, f64)> = vec![];
-    for (v, s) in suites.iter().filter(|(_, s)| s.first() == Some(a)) {
-        match par.iter_mut().find(|x| x.0 == s) {
-            Some(x) => {
-                x.1 += 1;
-                x.2 = x.2.max(*v);
-            }
-            None => par.push((s, 1, *v)),
-        }
-    }
-    let mut best: Option<(&Vec<Value>, usize, f64)> = None;
-    for x in par {
-        if best.is_none_or(|b| (x.1, x.2) > (b.1, b.2)) {
-            best = Some(x);
-        }
-    }
-    best.map(|b| b.0.clone()).unwrap_or_else(|| vec![a.clone()])
 }
 
 /// La position en petit, pour le mini-plateau de la page : points, battlefields (contrôle, unités), bases, nombre de cartes en main.
@@ -405,11 +369,10 @@ fn typique(moi: &Bilan, ia: &Bilan, n: usize) -> usize {
 
 /// Le monde `m` rejoué pour être montré : à chaque étape (fin du tour, réponse, tours suivis), les coups joués depuis la précédente et la
 /// position. Mêmes tirages que dans le jugement.
-fn film(w: &mut St, d: &Decision, seq: &[Value], m: i128, tours: usize, pioches: &[O]) -> Result<Json, String> {
+fn film(w: &mut St, seq: &[Value], m: i128, tours: usize, pioches: &[O]) -> Result<Json, String> {
     let me = ME();
     let g = deep(w.g());
-    let c = w.coach.as_mut().ok_or("conseil indisponible")?;
-    c.prepare_reaction(&g, d);
+    let c = Juge::default();
     let (mut out, mut coups): (Vec<Json>, Vec<Json>) = (vec![], vec![]);
     c.juger(&g, me, Regles { principale: true, tours, pioches }, seq, m, &mut |g, quoi| {
         match quoi {
@@ -430,9 +393,7 @@ fn film(w: &mut St, d: &Decision, seq: &[Value], m: i128, tours: usize, pioches:
 fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, tours: usize, pioches: &[O]) -> Result<Vec<Bilan>, String> {
     let me = ME();
     let g = deep(w.g());
-    let c = w.coach.as_mut().ok_or("conseil indisponible")?;
-    c.tplan = None;
-    c.prepare_reaction(&g, d);
+    let c = Juge::default();
     let regles = Regles { principale: d.kind == "main", tours, pioches };
     let mondes = mondes(base, n);
     let mut bil: Vec<Bilan> = vec![];
@@ -530,7 +491,7 @@ pub fn coup_de(ag: &mut SearchAgent) -> Option<usize> {
 /// La vérité sur le dernier tour jugé : depuis son début, ma suite et celle de l'IA sont jouées dans `n` mondes neufs (les mêmes pour les
 /// deux, mêmes règles que le jugement), puis deux joueurs `agent` finissent la partie. Rend, par monde, [victoire avec ma suite, avec
 /// celle de l'IA] (0,5 : partie sans fin).
-pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Option<Vec<[f64; 2]>> {
+pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> Box<dyn Agent>) -> Option<Vec<[f64; 2]>> {
     W.with(|w| {
         let w = &mut *w.borrow_mut();
         let rp = w.rp.as_ref()?;
@@ -540,9 +501,7 @@ pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Opt
         restore(w, &sv);
         let g = deep(w.g());
         let me = ME();
-        let c = w.coach.as_mut()?;
-        c.tplan = None;
-        c.prepare_reaction(&g, sv.d.as_ref()?);
+        let j = Juge::default();
         let (n0, i0) = get_counters();
         let mut out = vec![];
         for (i, m) in mondes(base(k, 500_000 + graine), n).into_iter().enumerate() {
@@ -550,8 +509,8 @@ pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Opt
             for (s, seq) in [&moi, &ia].into_iter().enumerate() {
                 set_counters(n0, i0);
                 let r = Regles { principale: true, tours: 0, pioches: &pioches };
-                let Ok(mut c) = c.apres_suite(&g, me, r, seq, m, &mut |_, _| Ok(())) else { continue };
-                c.agents.0 = (0..2).map(|p| Box::new(agent(m * 4 + 2 * i as i128 + p)) as Box<dyn Agent>).collect();
+                let Ok(mut c) = j.apres_suite(&g, me, r, seq, m, &mut |_, _| Ok(())) else { continue };
+                c.agents.0 = (0..2).map(|p| agent(m * 4 + 2 * i as i128 + p)).collect();
                 crate::outils::commun::partie::jouer(&mut c, 3000, |_, _| true, |_, _, _| {});
                 v[s] = c.winner.map_or(0.5, |x| if x == me as i64 { 1.0 } else if x < 0 { 0.5 } else { 0.0 });
             }
@@ -586,7 +545,7 @@ pub fn tenait(nom: &str, apres: bool) -> Option<bool> {
 /// La vérité sur une carte à craindre : au dernier tour jugé, ma suite (0) ou celle de l'IA (1) est jouée dans `n` mondes neufs où
 /// l'adversaire tient `nom`, puis dans les mêmes mondes où il ne la tient pas ; deux joueurs `agent` décident de tout le reste, réactions
 /// comprises, jusqu'à la fin de la partie. Rend, par monde, [victoire avec la carte en face, sans].
-pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Option<Vec<[f64; 2]>> {
+pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn Fn(i128) -> Box<dyn Agent>) -> Option<Vec<[f64; 2]>> {
     use crate::outils::commun::partie::{decider, jouer};
     W.with(|w| {
         let w = &mut *w.borrow_mut();
@@ -602,7 +561,7 @@ pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn 
             for (s, x) in v.iter_mut().enumerate() {
                 set_counters(n0, i0);
                 let mut c = crate::ai::monde_avec(&g, me, &pioches, m, nom, s == 0)?;
-                c.agents.0 = (0..2).map(|p| Box::new(agent(m * 4 + 2 * i as i128 + p)) as Box<dyn Agent>).collect();
+                c.agents.0 = (0..2).map(|p| agent(m * 4 + 2 * i as i128 + p)).collect();
                 let mut suite = seq.iter();
                 c.apply(suite.next()?);
                 while let Some(d) = c.advance(false) {

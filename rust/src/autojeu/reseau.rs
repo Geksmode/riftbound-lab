@@ -111,6 +111,14 @@ pub fn niveau10() -> Arc<Reseau> {
     R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU10).expect("poids du niveau 10"))).clone()
 }
 
+/// Le réseau de l'IA la plus haute de la table (`ai::LEVEL_MAX`) : celle qui fait la revue de partie, décision de l'utilisateur (2026-12-29).
+pub fn plus_fort() -> Arc<Reseau> {
+    match crate::ai::LEVEL_MAX {
+        10 => niveau10(),
+        n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `ai::PENTE_JUGE`"),
+    }
+}
+
 /// Joueur appris nommé « x.bin », « x.bin@réglages », « niv9 » ou « niv10 » : le fichier de poids.
 pub fn fichier(nom: &str) -> Option<&str> {
     nom.split('@').next().filter(|f| f.ends_with(".bin") || matches!(*f, "niv9" | "niv10"))

@@ -97,7 +97,7 @@ async function run(W, H, mobile) {
   const goTo = async k => { await ev(`(()=>{const r=$('rpRange');r.value=${k};r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))})()`); await waitFor(`RP.k === ${k} && RP.shown === ${k}`); };
   await goTo(ka); await tap("#rpAn"); await waitFor("!!$('rpVerdict') && !RP.busy", 120000);
   const an = await ev("({ v: $('rpVerdict').textContent, r: (x => ({ s: rvV(x), d: x.d }))(rvRec(RP.k)) })");
-  const want = { best: /coup préféré/, eq: /^On ne sait pas/, gap: /^Écart net/, petit: /^Écart trop faible/, mieux: /^Ton coup fait mieux/ }[an.r.s];
+  const want = { best: /aurait joué le même coup/, eq: /^On ne sait pas/, gap: /^Écart net/, petit: /^Écart trop faible/, mieux: /^Ton coup fait mieux/ }[an.r.s];
   ok(`analyse : « ${an.v} » (écart ${an.r.d ? an.r.d.map(x => (x * 100).toFixed(1)).join(" ± ") : "aucun"}), jamais le mot « erreur » pour un écart non départagé`, want.test(an.v) && (an.r.s !== "gap" || -an.r.d[0] >= 2 * an.r.d[1]) && !/ton erreur|mauvais coup/i.test(an.v) && await ev("RP.mk.some(m => m.c === 'an' && m.k === RP.k)"));
   const vd = await ev("[[-3,2],[-9,2],[-1,.1]].map(([gap,se]) => { const x = { i: 1, label: 'b', gap, se }; return rpVerdict([{ i: 0, label: 'a', gap: 0, se: 0 }, x], x); })");
   ok(`verdicts : 3 ± 2 « ${vd[0].slice(0, 15)}… », 9 ± 2 « ${vd[1].slice(0, 9)}… », 1 ± 0,1 « ${vd[2].slice(0, 17)}… »`, /^On ne sait pas/.test(vd[0]) && /^Écart net/.test(vd[1]) && /^Écart trop faible/.test(vd[2]));

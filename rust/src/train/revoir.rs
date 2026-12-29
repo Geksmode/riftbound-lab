@@ -188,7 +188,7 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
             Json::Arr(vec![k.into(), f(1), f(4), f(5)])
         })
         .collect();
-    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev: None, game: game.clone(), points, suites: BTreeMap::new(), lignes: None }));
+    W.with(|w| w.borrow_mut().rp = Some(Rp { frames, svs, prev: None, game: game.clone(), points, lignes: None }));
     let res = game.g("result");
     let same = !res.truthy() || (res.g("winner") == v.g("winner") && res.g("pts") == v.g("st").g("pts"));
     Ok(jo! {
@@ -222,7 +222,7 @@ pub(super) fn replay_frame(k: &Json) -> Result<String, String> {
 }
 
 /// `replay_hint(k, n)` : conseil de l'IA à ta décision de l'image k (état gardé au rejeu) ; la partie rejouée n'est
-/// pas touchée. Les suites trouvées restent dans `Rp::suites` pour le juge (`revue`).
+/// pas touchée.
 pub(super) fn replay_hint(k: &Json, n: &Json) -> Result<String, String> {
     let k = jint(k)? as usize;
     let n = if n.is_null() { 5 } else { jint(n)? as usize };
@@ -234,14 +234,8 @@ pub(super) fn replay_hint_w(w: &mut St, k: usize, n: usize) -> Result<String, St
     let Some(sv) = sv else { return Ok("[]".into()) };
     let cur = save(w);
     restore(w, &sv);
-    if let Some(c) = w.coach.as_mut() {
-        c.suites.clear();
-    }
     let r = hint_w(w, n);
     restore(w, &cur);
-    if let (Some(c), Some(rp)) = (w.coach.as_mut(), w.rp.as_mut()) {
-        rp.suites.entry(k).or_default().append(&mut c.suites);
-    }
     r
 }
 

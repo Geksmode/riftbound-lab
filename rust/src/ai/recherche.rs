@@ -86,8 +86,6 @@ pub struct SearchAgent {
     pub suite_react: Vec<Value>,
     /// décision hors « main » en cours, cfg `react_mix` : part de la note prise plus loin (`one`)
     pub mix_react: f64,
-    /// cfg `note_tous` (coach) : meilleure suite trouvée pour chaque premier coup, avec sa note (revue de partie, `juge`)
-    pub suites: Vec<(f64, Vec<Value>)>,
 }
 
 /// Résultat de `pick` : (meilleur coup, sa valeur, [(valeur, coup)]).
@@ -187,7 +185,6 @@ impl SearchAgent {
             note: None,
             suite_react: vec![],
             mix_react: 0.0,
-            suites: vec![],
         }
     }
 
@@ -927,16 +924,6 @@ impl SearchAgent {
                 best = Some(seq.clone());
             }
             upd(&mut first, py_repr(g, &seq[0]), *v, &seq[0]);
-        }
-        if note_tous {
-            self.suites.clear();
-            for (v, seq, _) in done.iter().filter(|x| !full || x.2) {
-                match self.suites.iter_mut().find(|x| x.1[0] == seq[0]) {
-                    Some(x) if *v > x.0 => *x = (*v, seq.clone()),
-                    Some(_) => {}
-                    None => self.suites.push((*v, seq.clone())),
-                }
-            }
         }
         let mut scored = vec![];
         for a in opts {

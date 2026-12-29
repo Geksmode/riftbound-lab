@@ -11,13 +11,15 @@
 use std::collections::BTreeMap;
 
 #[allow(unused_imports)]
+use super::juge::permis;
 use super::*;
+use crate::autojeu::agent::Joueur;
 use crate::game::Zone;
 
 /// Essais au plus par carte et par fenêtre (une carte peut viser beaucoup de choses).
 const ESSAIS: usize = 10;
 
-/// Ce qu'une carte ferait à ma suite : note brute de mon point de vue après son pire usage.
+/// Ce qu'une carte ferait à ma suite : chance brute de mon point de vue après son pire usage.
 pub struct Coup {
     pub avec: f64,
     /// coup adverse, et partie au moment où il est joué (pour l'écrire)
@@ -131,29 +133,29 @@ pub struct Apres {
     pub coups: Vec<String>,
 }
 
-impl SearchAgent {
+impl Juge {
     /// Depuis `fin` (mon tour fini, sans réaction), son prochain tour avec chaque carte non vue dans sa main, puis avec sa main sans elle : même
-    /// monde, mêmes tirages. Il cherche son tour comme dans `juger`.
-    pub fn apres_avec(&self, fin: &Game, me: usize, w: i128) -> Res<BTreeMap<String, Apres>> {
+    /// monde, mêmes tirages. Il joue son tour comme dans `juger`.
+    pub fn apres_avec(&self, fin: &Game, me: usize) -> Res<BTreeMap<String, Apres>> {
         let n0 = counters(fin);
-        let r = self.apres_monde(fin, me, w);
+        let r = self.apres_monde(fin, me);
         set_counters(fin, n0);
         r
     }
 
-    fn apres_monde(&self, fin: &Game, me: usize, w: i128) -> Res<BTreeMap<String, Apres>> {
+    fn apres_monde(&self, fin: &Game, me: usize) -> Res<BTreeMap<String, Apres>> {
         let opp = 1 - me;
         let mut out = BTreeMap::new();
         if fin.winner.is_some() || fin.tp != opp || fin.p[opp].hand.is_empty() {
             return Ok(out);
         }
-        let (ags, regles) = (self.policies(me), Regles { principale: true, tours: 0, pioches: &[] });
+        let regles = Regles { principale: true, tours: 0, pioches: &[] };
         let mut noms: BTreeMap<String, O> = BTreeMap::new();
         for &o in fin.p[opp].hand.iter().chain(&fin.p[opp].deck) {
             noms.entry(fin.cname(o).to_string()).or_insert(o);
         }
         let essai = |c: Game, lui: &mut Vec<String>| -> Res<f64> {
-            let r = self.noter(c, me, regles, w, &mut |g, m| {
+            let r = self.noter(c, me, regles, &mut |g, m| {
                 if let Moment::Coup(p, a) = m {
                     if p == opp {
                         lui.push(crate::replay::describe(g, a, opp, None));
@@ -165,7 +167,7 @@ impl SearchAgent {
         };
         let pose = || {
             let mut c = fin.clone_game();
-            c.agents = Agents(ags.iter().map(|a| a.clone_box()).collect());
+            c.agents = self.agents();
             c
         };
         let mut lui = vec![];
@@ -207,20 +209,13 @@ impl SearchAgent {
     }
 
     fn parades_monde(&self, g: &Game, me: usize, pioches: &[O], seq: &[Value], w: i128) -> Res<(Game, BTreeMap<String, Coup>)> {
-        let ags = self.policies(me);
         let pose = |g: &Game| {
             let mut c = g.clone_game();
-            c.agents = Agents(ags.iter().map(|a| a.clone_box()).collect());
+            c.agents = self.agents();
             c
         };
         let opp = 1 - me;
-        let mut c = pose(g);
-        determinize(&mut c, me, &mut PyRandom::new(w));
-        c.rng = PyRandom::new(w * 2 + 1);
-        if !pioches.is_empty() {
-            c.p[me].deck.retain(|x| !pioches.contains(x));
-            c.p[me].deck.splice(0..0, pioches.iter().copied());
-        }
+        let mut c = self.monde(g, me, pioches, w);
         let tour = c.turn_no;
         let mut fenetres: Vec<(Game, usize, bool)> = vec![];
         c.apply(&seq[0]);
@@ -263,7 +258,7 @@ impl SearchAgent {
                 let texte = crate::replay::describe(&mut b, &a, opp, None);
                 b.apply(&a);
                 self.derouler(&mut b, me, tour, &seq[1..], i, None)?;
-                let avec = self.value(&mut b, me)?;
+                let avec = self.chance(&mut b, me)?;
                 if pires.get(&nom).is_none_or(|p| avec < p.avec) {
                     pires.insert(nom, Coup { avec, texte, fin: b });
                 }
@@ -272,12 +267,12 @@ impl SearchAgent {
         Ok((c, pires))
     }
 
-    /// Joue la suite à partir de son coup `i` : l'adversaire passe toujours, mes propres réactions suivent la politique. S'arrête à la phase
+    /// Joue la suite à partir de son coup `i` : l'adversaire passe toujours, mes propres réactions sont celles du réseau. S'arrête à la phase
     /// principale du tour suivant. `fen` reçoit chaque fenêtre adverse : (partie, prochain coup de la suite, priorité ou focus).
     fn derouler(&self, c: &mut Game, me: usize, tour: i64, seq: &[Value], mut i: usize, mut fen: Option<&mut Vec<(Game, usize, bool)>>) -> Res<()> {
-        let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
+        let mut j = Joueur::new(self.reseau.clone(), 0, true);
         for _ in 0..600 {
-            let Some(d) = c.advance(true) else { return Ok(()) };
+            let Some(d) = c.advance(false) else { return Ok(()) };
             if d.kind == "main" {
                 if d.player != me || c.turn_no != tour {
                     return Ok(());
@@ -285,19 +280,19 @@ impl SearchAgent {
                 let mut a = tup(&["end"]);
                 while i < seq.len() {
                     i += 1;
-                    if c.options_main(me)?.contains(&seq[i - 1]) {
+                    if permis(c, me, &seq[i - 1])? {
                         a = seq[i - 1].clone();
                         break;
                     }
                 }
                 c.apply(&a);
             } else if d.player == me {
-                let a = pol.decide_pol(c, &d)?;
+                let a = j.decide(c, &d)?;
                 c.apply(&a);
             } else {
                 if let Some(f) = fen.as_deref_mut().filter(|_| c.turn_no == tour) {
                     let mut x = c.clone_game();
-                    x.agents = Agents(self.policies(me));
+                    x.agents = self.agents();
                     f.push((x, i, d.kind == "priority"));
                 }
                 c.apply(&tup(&["pass"]));
@@ -307,15 +302,15 @@ impl SearchAgent {
     }
 
     /// Chance (0 à 1, non étalonnée) d'une position où mon tour vient de finir, réponse adverse comprise : même barème que `juger`.
-    pub fn chance_apres(&self, c: Game, me: usize, w: i128) -> Res<f64> {
+    pub fn chance_apres(&self, c: Game, me: usize) -> Res<f64> {
         let n0 = counters(&c);
         let r = Regles { principale: true, tours: 0, pioches: &[] };
         let copie = {
             let mut x = c.clone_game();
-            x.agents = Agents(self.policies(me));
+            x.agents = self.agents();
             x
         };
-        let v = self.noter(copie, me, r, w, &mut |_, _| Ok(()));
+        let v = self.noter(copie, me, r, &mut |_, _| Ok(()));
         set_counters(&c, n0);
         v.map(|x| x.0)
     }
