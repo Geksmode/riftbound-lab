@@ -19,7 +19,9 @@ const rvCoup = c => !!c && typeof c.l === "string" && rvDuo(c.p) && Array.isArra
 // une revue restaurée depuis un fichier est une donnée non sûre : la forme est vérifiée avant l'affichage
 const rvOk = r => !!r && Number.isInteger(r.mi) && Number.isInteger(r.n) && Number.isInteger(r.t) && rvCoup(r.me) && (r.ia === null || (rvCoup(r.ia) && rvDuo(r.d) && rvDix(r.df, rvDuo) && rvDix(r.dq, rvDuo))) && Array.isArray(r.alt) && r.alt.every(x => typeof x[0] === "string" && rvDuo(x[1]));
 const rvPasOk = p => isObj(p) && (p.us === null || p.us === undefined || (Array.isArray(p.us) && p.us.every(Number.isInteger))) && ["t1", "t2"].every(x => !p[x] || (Array.isArray(p[x]) && p[x].length < 40)), rvTr = (a, f) => Array.isArray(a) && a.length === 4 && a.every(x => rvDix(x, f));
-const rvOkT = r => !!r && r.tt === 1 && Array.isArray(r.autres) && r.autres.every(x => Array.isArray(x) && Array.isArray(x[0]) && x[0].every(y => typeof y === "string") && Number.isFinite(x[1])) && typeof r.sig === "string" && Number.isInteger(r.n) && Number.isInteger(r.t) && [r.me, r.ia].every((c, i) => (i && c === null) || (rvCoup(c) && Array.isArray(c.pas) && c.pas.every(rvPasOk) && rvTr(c.tr, Number.isFinite) && flOk(c.film))) && (r.ia === null || (rvDuo(r.d) && rvDuo(r.dl) && rvTr(r.dt, rvDuo)));
+// « jouer autour » : {p, e, passe, c: [[carte, probabilité, copies non vues, copies du deck, baisse, coup, 0 pendant ton tour | 1 à son tour, casse]]}
+const rvAuOk = a => isObj(a) && [a.p, a.e, a.passe].every(Number.isFinite) && Array.isArray(a.c) && a.c.length < 9 && a.c.every(x => Array.isArray(x) && x.length === 8 && typeof x[0] === "string" && typeof x[5] === "string" && [1, 2, 3, 4, 6, 7].every(i => Number.isFinite(x[i])));
+const rvOkT = r => !!r && r.tt === 1 && isObj(r.adv) && [r.adv.main, r.adv.cachees].every(Number.isInteger) && rvAuOk((r.me || {}).au) && (r.ia === null || rvAuOk((r.ia || {}).au)) && Array.isArray(r.autres) && r.autres.every(x => Array.isArray(x) && Array.isArray(x[0]) && x[0].every(y => typeof y === "string") && Number.isFinite(x[1]) && rvAuOk(x[2])) && typeof r.sig === "string" && Number.isInteger(r.n) && Number.isInteger(r.t) && [r.me, r.ia].every((c, i) => (i && c === null) || (rvCoup(c) && Array.isArray(c.pas) && c.pas.every(rvPasOk) && rvTr(c.tr, Number.isFinite) && flOk(c.film))) && (r.ia === null || (rvDuo(r.d) && rvDuo(r.dl) && rvTr(r.dt, rvDuo)));
 
 // Deux coups peuvent avoir le même texte (Accelerate payé ou non) : on ajoute ce qui les distingue.
 function rvLab(o, opts) {
@@ -52,9 +54,9 @@ async function rvDecide(rp, k, solo) {
 // Le jugement d'un tour entier ; null : rien à juger.
 async function rvJuge(rp, t) {
   const gr = (rp.graine = (rp.graine || 0) + 1), x = await J(T.replay_turn(t.coups[0][0], t.coups, RV_CONS, RV_NT, gr)); if (!x) return null;
-  const c = q => ({ i: 0, l: q.suite.join(", "), p: q.p, s: q.suite, a: q.adv, r: q.rien, g: q.gagne, x: q.perdu, f: q.fin, q: q.rep, tr: q.traj, film: q.film,
+  const c = q => ({ i: 0, l: q.suite.join(", "), p: q.p, s: q.suite, a: q.adv, r: q.rien, g: q.gagne, x: q.perdu, f: q.fin, q: q.rep, tr: q.traj, film: q.film, au: q.autour,
     pas: q.pas.map(({ k, src, us, loc, t1, t2, dst }) => ({ k, src, us, loc, t1, t2, dst })) });
-  return { tt: 1, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, autres: x.autres, alt: [] };
+  return { tt: 1, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, autres: x.autres, adv: x.adv, alt: [] };
 }
 const rvSig = t => t.coups.map(c => c[1]).join();
 // best : ton coup est le préféré ; gap : écart net ; petit : net mais sous 2 points ; mieux : le tien passe devant ; eq : on ne sait pas
@@ -213,7 +215,7 @@ async function rvOne(k) {   // « Analyser ce coup »
   rp.busy = false; if (RP === rp) { rpCtrl(V); drawArrows(); }
 }
 function rvSave(rp) {
-  const all = keyRead(REV_KEY); all[rp.g.id] = { v: 3, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
+  const all = keyRead(REV_KEY); all[rp.g.id] = { v: 4, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
   const ids = Object.keys(all).sort((x, y) => String(all[y].at || "").localeCompare(String(all[x].at || "")));
   for (const id of ids.slice(REV_MAX)) delete all[id];
   if (!keyPut(REV_KEY, all)) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
@@ -223,7 +225,7 @@ function rvSave(rp) {
 function rvLoad() {
   const s = keyRead(REV_KEY)[RP.g.id] || {}, d = isObj(s.d) ? s.d : {}, tt = isObj(s.tt) ? s.tt : {}; RP.rv = {}; RP.rt = {}; RP.rvvu = new Set();
   for (const [j, r] of Object.entries(d)) { const m = RP.mv[j]; if (RP.r.mine[j] && m && m[0] === "act" && rvOk(r) && r.mi === m[1] && (s.v >= 2 || r.solo || r.main === false)) { RP.rv[j] = r; if (r.main === false) RP.rvvu.add(+j); } }
-  if (s.v !== 3) return;   // avant : pas de film, l'analyse est à relancer
+  if (s.v !== 4) return;   // avant : pas de film ou pas de « jouer autour », l'analyse est à relancer
   for (const [j, r] of Object.entries(tt)) if (RP.r.mine[j] && rvOkT(r)) RP.rt[j] = r;
   for (const j of Array.isArray(s.vu) ? s.vu : []) if (Number.isInteger(j) && !d[j] && !tt[j]) RP.rvvu.add(j);
   const rp = RP; if (Object.keys(rp.rt).length) rvFaits(rp).then(() => { if (RP === rp && V && rp.f && !rp.scan) { rpCtrl(V); drawArrows(); } }).catch(e => console.error(e));

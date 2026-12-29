@@ -683,3 +683,6 @@ Demande de l'utilisateur (« plus approfondie, visuel, mais quand même intuitif
 
 ## [2026-12-29] mesure | La revue de partie dit vrai en moyenne
 Question de l'utilisateur (« les analyses sont fiables ? »). `banc_revue`, deux lots de 48 parties finies par des IA de niveau 8 : tours signalés annoncés 18,0, réels 18,7 ± 2,3 points sur les graines neuves. Correction des chances essayée et rejetée. Trois pannes de rejeu ou d'analyse trouvées et corrigées. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-29] decision | L'analyse dit à quelles cartes jouer autour
+Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au pire moment, probabilité exacte, tour le plus sûr. Mesuré sur 28 parties : pendant ton tour, 15,3 ± 4,2 points réels pour 23,0 annoncés ; à son prochain tour, pas confirmé. Voir [jouer autour](pages/jouer-autour.md). (Claude)

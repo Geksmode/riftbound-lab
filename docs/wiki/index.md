@@ -37,6 +37,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius
 - [Boucle des parties](pages/parties.md) : garder, déposer, rejouer fidèlement, analyser tes parties
+- [Jouer autour](pages/jouer-autour.md) : cartes adverses à craindre à chaque tour, probabilité qu'il les ait, tour le plus sûr ; mesure et limites
 - [Revue de partie](pages/revue.md) : « Analyser », l'histoire d'une partie par phases, tes tours entiers contre ceux de l'IA, où chacun mène ; comment un tour est jugé
 - [Entraînement pour le tournoi](pages/entrainement-tournoi.md) : BO3 de l'utilisateur contre l'IA, leçons pour lui et pour l'IA
 - [Version PC de la table](pages/version-pc.md) : serveur local, icône du bureau, parties et temps de réflexion rangés dans un dossier

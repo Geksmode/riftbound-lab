@@ -90,15 +90,19 @@ impl SearchAgent {
     }
 
     fn juger_monde(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
-        let principale = r.principale;
+        let mut c = self.apres_suite(g, me, r, seq, w, vu)?;
+        vu(&mut c, Moment::FinTour)?;
+        self.noter(c, me, r, w, vu)
+    }
+
+    /// La note d'une position où mon tour vient de finir : barème, puis réponse adverse cherchée et tours suivis (`Regles::tours`).
+    pub(super) fn noter(&self, mut c: Game, me: usize, r: Regles, w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<(f64, f64)> {
         let ags = self.policies(me);
         let pol = PolicyAgent { cfg: self.cfg.clone(), plan: None };
         let rep = replique::Replique { pol: &pol, ev: self.ev.as_ref(), agents: &ags };
-        let mut c = self.apres_suite(g, me, r, seq, w, vu)?;
-        vu(&mut c, Moment::FinTour)?;
         let p0 = replique::chance(self.value(&mut c, me)?);
         let mut alea = PyRandom::new(w * 7 + 3);
-        if c.winner.is_none() && principale && c.tp == me {
+        if c.winner.is_none() && r.principale && c.tp == me {
             c = rep.tour(c, me, Some(&mut alea))?; // tour supplémentaire (Time Warp)
         }
         if c.winner.is_none() {
