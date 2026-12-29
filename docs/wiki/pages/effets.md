@@ -1,7 +1,7 @@
 ---
 titre: Effets et scènes de match
 resume: animations du plateau, scènes de tournoi, BO3 et duel, sons des scènes ; règle « pas slopesque », socle FX, comment en ajouter un, ce qui est vérifié
-maj: 2026-12-24
+maj: 2026-12-29
 sources: riftbound/train/fx.js, riftbound/train/fx/, riftbound/train/sfx/scene/, riftbound/train/verif_effets.mjs, riftbound/train/verif_scenes.mjs
 ---
 Demandes de l'utilisateur (2026-12-24) : des effets et des animations pendant les matchs ; des scènes pour le tournoi (« Légende A vs
@@ -46,9 +46,11 @@ fiche de fin. Jamais à une reprise.
 mesure, **pas à l'oreille**.
 
 ## Images nettes (2026-12-25, « les images sont pas en HD […] ils sont flou »)
-Tout ce qui s'affiche en grand passe par `artHD(nom)` : `hd/<nom>.avif` (1 035 cartes et jetons, 31 Mo ; 520 px de large, 744 pour les légendes, la taille
-officielle), posée par-dessus la vignette de `atlas/` tant qu'elle n'est pas arrivée ou hors ligne. Les cartes de la partie (~50, 1 à 2 Mo) sont demandées
+Tout ce qui s'affiche en grand passe par `artHD(nom)` : `hd/<nom>.webp` (1 111 cartes et jetons, 55 Mo ; WebP qualité 80, choix de
+l'utilisateur du 2026-12-29 à la place de l'AVIF, pourtant plus léger ; 520 px de large, 744 pour les légendes, 726 x 520 pour les battlefields), posée par-dessus la vignette de `atlas/` tant qu'elle n'est pas arrivée ou hors ligne. Les cartes de la partie (~60, environ 3 Mo) sont demandées
 d'avance (`hdPrecharge`). Nouvelle extension : `python3 riftbound/train/hd.py` (réseau vers `cmsassets.rgpub.io`), `--verifier` dit ce qui manque.
+Un battlefield agrandi (`agrandi`, `lieuHD`) s'affiche à l'endroit, en paysage ; avant, c'était la vignette de 200 px couchée sur le côté. En 520 px
+partout, `verif_hd` échouait (légendes ×2,06 et battlefields ×1,78 au téléphone).
 Reste agrandi 1,4 fois : la scène `vs` au téléphone (densité 2,6), l'image officielle n'est pas plus grande. Contrôle : `verif_hd.mjs`.
 
 ## Réglages

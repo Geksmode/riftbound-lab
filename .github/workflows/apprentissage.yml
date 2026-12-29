@@ -6,6 +6,7 @@ name: Apprentissage (parties de l'utilisateur)
 # du run et en artefact.
 on:
   push:
+    branches: ["**"]          # sans cela, un tag de version le lancerait aussi (`paths` ignoré pour les tags)
     paths:
       - "riftbound/train/games/games/**"
   workflow_dispatch:

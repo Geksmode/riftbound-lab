@@ -694,5 +694,11 @@ Demande de l'utilisateur (« j'ai même pas pioché Tryndamere »). Les tours d'
 ## [2026-12-29] decision | L'analyse dit à quelles cartes jouer autour
 Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au pire moment, probabilité exacte, tour le plus sûr. Mesuré sur 28 parties : pendant ton tour, 15,3 ± 4,2 points réels pour 23,0 annoncés ; à son prochain tour, pas confirmé. Voir [jouer autour](pages/jouer-autour.md). (Claude)
 
+## [2026-12-29] decision | Images de cartes en WebP qualité 80
+Demande de l'utilisateur, après comparaison sur page. 520 px de large, légendes 744, battlefields 726 (ajoutés à `hd/`, affichés à l'endroit dans l'agrandi). 80 Mo pour `hd/` et `alt/`, contre 50 en AVIF. Voir [effets](pages/effets.md). (Claude)
+
+## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
+Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)
+
 ## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
 Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)

@@ -1,7 +1,7 @@
 ---
 titre: Carte du dépôt et commandes
 resume: où se trouve quoi dans le dépôt, et les commandes de test, de simulation et de construction
-maj: 2026-12-28
+maj: 2026-12-29
 sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 ---
 | Dossier | Contenu |
@@ -35,7 +35,7 @@ cd ../train && bash fetch_vendor.sh && bash build.sh   # table dans train/build/
 Image Docker de la table (2026-12-28) : `Dockerfile` à la racine (WebAssembly et page construits par `build.sh`, servis par
 static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, port 8080, en-têtes dans `docker/sws.toml`).
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
-et la publie depuis `main` sur `ghcr.io/geksmode/riftbound-lab` (`latest`, `sha-<commit>`). Dépendances suivies par
+et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
 ```bash
 docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .
