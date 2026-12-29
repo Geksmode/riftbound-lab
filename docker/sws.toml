@@ -1,0 +1,26 @@
+[general]
+host = "0.0.0.0"
+port = 8080
+root = "/public"
+log-level = "warn"
+compression = true
+directory-listing = false
+# The [[advanced.headers]] entries below give all the security headers, with the CSP of the table.
+security-headers = false
+
+[advanced]
+
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+# Same policy as serve_csp.py, plus the public PeerJS broker for the duels between friends.
+Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "no-referrer"
+Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# The browser must check these files at each visit: the service worker gives the version of the table.
+[[advanced.headers]]
+source = "**/{sw.js,*.html,manifest.webmanifest}"
+[advanced.headers.headers]
+Cache-Control = "no-cache"

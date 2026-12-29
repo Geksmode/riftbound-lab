@@ -207,7 +207,7 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900 cache:verif_revue:900"
 SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
-peerjs() { local c; for c in "$TR/node_modules/.bin/peerjs" /tmp/claude-0/peersrv/node_modules/.bin/peerjs; do [ -x "$c" ] && echo "$c" && return 0; done; return 1; }
+peerjs() { [ -x "$TR/node_modules/.bin/peerjs" ] && echo "$TR/node_modules/.bin/peerjs"; }
 saute() {   # saute <groupe> <robot> : pourquoi ce robot ne tourne pas ici (rien = il tourne)
   [ "${RB_NAV:-1}" = 0 ] && { echo "sauté (RB_NAV=0)"; return; }
   [ "$1" = match ] && [ "${RB_MATCH:-1}" = 0 ] && { echo "sauté (RB_MATCH=0)"; return; }

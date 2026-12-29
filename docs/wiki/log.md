@@ -672,6 +672,10 @@ Demandé par l'utilisateur (Brittle Steel). Robot `verif_cibles.mjs` complété.
 ## [2026-12-28] ingest | Deux mesures du 27 décembre versées au wiki
 Restées dans un dossier local : [Akali contre les grosses unités](pages/akali-gros-monstres-2026-12-27.md) et [nouvelle liste lovestorm](pages/lovestorm-2026-12-27.md). (Claude)
 
+## [2026-12-28] decision | Audit de sécurité : messages du duel et entrées forgées
+Un coup de l'ami hors de son tour est refusé ; `first`, l'état de match et le JSON tronqué rendent une erreur au lieu de paniquer ; `?peer=` limité à localhost ; repli `/tmp` de `verifier.sh` retiré. Voir [duel](pages/duel.md). (Claude)
+## [2026-12-28] decision | Image Docker distroless de la table, Renovate
+Demandé par l'utilisateur : `Dockerfile`, CI `docker.yml` (Trivy, publication ghcr.io depuis main), `renovate.json`. Voir `pages/depot.md`. (Claude)
 ## [2026-12-28] lint | Robots verif_parties et verif_scenes sensibles à la charge
 CI de main rouge puis verte à la relance (`6e535c3`), sans lien avec le code poussé : même échec reproduit sur le main d'avant. `verif_parties` lisait une sauvegarde automatique au lieu de la partie finie ; `verif_scenes` avait des attentes fixes (4 réussites sur 8 sous charge, 12 sur 12 après). (Claude)
 

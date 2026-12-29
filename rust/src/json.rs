@@ -357,7 +357,7 @@ impl Parser<'_> {
             match c {
                 b'"' => break,
                 b'\\' => {
-                    let e = self.s[self.i];
+                    let Some(&e) = self.s.get(self.i) else { return Err("JSON : texte non fermé".into()) };
                     self.i += 1;
                     match e {
                         b'"' => out.push(b'"'),
@@ -371,9 +371,12 @@ impl Parser<'_> {
                         b'u' => {
                             let mut cp = self.hex4()?;
                             if (0xd800..0xdc00).contains(&cp) && self.s[self.i..].starts_with(b"\\u") {
+                                let at = self.i;
                                 self.i += 2;
-                                let lo = self.hex4()?;
-                                cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00);
+                                match self.hex4() {
+                                    Ok(lo) if (0xdc00..0xe000).contains(&lo) => cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00),
+                                    _ => self.i = at, // pas une paire : U+FFFD, puis l'échappement suivant est lu seul
+                                }
                             }
                             let ch = char::from_u32(cp).unwrap_or('\u{fffd}');
                             let mut b = [0u8; 4];
@@ -388,7 +391,8 @@ impl Parser<'_> {
         String::from_utf8(out).map_err(|e| e.to_string())
     }
     fn hex4(&mut self) -> Result<u32, String> {
-        let t = std::str::from_utf8(&self.s[self.i..self.i + 4]).map_err(|e| e.to_string())?;
+        let b = self.s.get(self.i..self.i + 4).ok_or("JSON : échappement \\u incomplet")?;
+        let t = std::str::from_utf8(b).map_err(|e| e.to_string())?;
         self.i += 4;
         u32::from_str_radix(t, 16).map_err(|e| e.to_string())
     }
@@ -526,5 +530,13 @@ mod tests {
         let bs = char::from(92u8); // barre oblique inverse
         assert_eq!(j.dumps(true), format!("{{\"a\": [1, 2.5, \"{bs}u00e9\"], \"b\": null}}"));
         assert_eq!(j.dumps(false), r#"{"a": [1, 2.5, "é"], "b": null}"#);
+    }
+
+    #[test]
+    fn texte_tronque_erreur_sans_panic() {
+        for t in [r#""\"#, r#"["\"#, r#""\u12"#, r#""\u"#, r#""\ud800\u12"#] {
+            assert!(parse(t).is_err(), "{t:?}");
+        }
+        assert_eq!(parse(r#""\ud800\u0041""#).unwrap().str(), Some("\u{fffd}A"));
     }
 }

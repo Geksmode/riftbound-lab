@@ -5997,6 +5997,8 @@ function peerOpts() {
   const m = /[?&]peer=([^&#]+)/.exec(location.search);
   if (!m) return { debug: 0 };   // serveur public de mise en relation 0.peerjs.com
   const [host, port] = decodeURIComponent(m[1]).split(":");
+  // serveur local des robots seulement : un lien piégé enverrait sinon la mise en relation (sans TLS) chez un inconnu
+  if (!["localhost", "127.0.0.1"].includes(host)) return { debug: 0 };
   return { host, port: +port || 9000, path: "/myapp", secure: false, debug: 0 };
 }
 const newCode = () => Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join("");
@@ -6238,15 +6240,17 @@ async function duelHandle(m, c) {
     case "resume": if (DU.role === "guest") await duelResume(m); return;
     case "sync": if (DU.role === "host") duelSend(duelResumeMsg()); return;
     case "bye": toast(`${oppName()} a quitté le duel.`, "flash"); if (DU.conn) try { DU.conn.close(); } catch (e) {} DU.conn = null; netChip(); return;
-    case "first": if (here && P.chooser === other && P.first === null) { P.first = +m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
+    case "first": if (here && P.chooser === other && P.first === null && (m.v === 0 || m.v === 1)) { P.first = +m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "bf": if (here && !P.bf[other]) { P.bf[other] = m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "deck": if (here && !P.sb[other]) { P.deck[other] = m.deck; P.sb[other] = true; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "start": if (DU.role === "guest" && P && m.game === P.game && !P.started) await duelStartGame(m.args, m.game); return;
     case "in": {
       while (working) await sleep(25);
       const g = DU.game;
-      if (!g || g.no !== m.g || g.done) return;
+      if (!g || g.no !== m.g || g.done || !Number.isInteger(m.n) || (m.op !== "act" && m.op !== "ans")) return;
       if (m.n < g.inputs.length) return;                 // déjà appliquée (renvoi après reconnexion)
+      // le moteur applique un coup à la décision en cours, quel que soit son joueur : sans ce contrôle, une page modifiée jouerait nos coups
+      if (m.n === g.inputs.length && !(V && V.wait === "adversaire")) { diag("coup de l'ami refusé : ce n'est pas à lui de jouer"); return; }
       if (m.n > g.inputs.length) {                       // une entrée manque : on redemande tout à l'hôte
         if (DU.role === "guest") duelSend({ t: "sync" }); else toast("Désynchronisation détectée : l'invité doit recharger sa page.", "flash");
         return;
