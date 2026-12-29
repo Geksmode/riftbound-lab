@@ -696,3 +696,6 @@ Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au 
 
 ## [2026-12-29] decision | Images de cartes en WebP qualité 80
 Demande de l'utilisateur, après comparaison sur page. 520 px de large, légendes 744, battlefields 726 (ajoutés à `hd/`, affichés à l'endroit dans l'agrandi). 80 Mo pour `hd/` et `alt/`, contre 50 en AVIF. Voir [effets](pages/effets.md). (Claude)
+
+## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
+Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)

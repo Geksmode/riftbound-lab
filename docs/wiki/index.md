@@ -9,6 +9,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | trouver un fichier, lancer tests ou build | [pages/depot.md](pages/depot.md) |
 | comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
+| publier une version, tenir le changelog | [pages/release.md](pages/release.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
 | analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md), [revue graphique](pages/revue.md) |
@@ -31,6 +32,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Effets et scènes de match](pages/effets.md) : animations du plateau, scènes de tournoi, BO3 et duel, sons, règle « pas slopesque »
 - [Sehuy, l'adversaire](pages/sehuy.md) : l'ours qui incarne l'IA adverse, ses dessins, ses niveaux, où le mot « IA » reste
 - [Arts alternatifs et jetons](pages/arts.md) : choisir l'illustration d'une carte (OVN, alt, signées, K/DA), images des jetons, ajouter une extension
+- [Versions](pages/release.md) : `CHANGELOG.md`, `scripts/release.py`, tag `vX.Y.Z`, image Docker numérotée
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
 - [Duel entre amis](pages/duel.md) : room avec code (PeerJS), BO1 / BO3, ce qui est testé et ce qui ne l'est pas
