@@ -250,3 +250,55 @@ fn battlefield_ajoute_pendant_le_tour() {
     }
     assert!(neuf > 0, "aucun coup vers un battlefield ajouté : la partie ne teste plus rien");
 }
+
+/// « Jouer autour » (`ai::parade`) : la probabilité est celle d'un tirage sans remise, comptée ici main par main.
+#[test]
+fn probabilite_qu_il_ait_la_carte() {
+    use riftbound::ai::Inconnues;
+    let cartes = [("A", 2), ("B", 1), ("C", 4)].map(|(n, k)| (n.to_string(), (k, k))).into_iter().collect();
+    let inc = Inconnues { cartes, main: 3, total: 7, cachees: 0, montree: None };
+    let deck = ["A", "A", "B", "C", "C", "C", "C"];
+    let compte = |noms: &[&str], taille: u32| {
+        let mains: Vec<u32> = (0..1u32 << 7).filter(|m| m.count_ones() == taille).collect();
+        mains.iter().filter(|&&m| (0..7).all(|i| m >> i & 1 == 0 || !noms.contains(&deck[i]))).count() as f64 / mains.len() as f64
+    };
+    for noms in [&["A"][..], &["B"], &["A", "B"], &["C"], &["A", "B", "C"], &[]] {
+        assert!((inc.sans(noms) - compte(noms, 3)).abs() < 1e-12, "{noms:?}");
+        // à son prochain tour, il a pioché une carte
+        assert!((inc.sans_tout(&[], noms) - compte(noms, 4)).abs() < 1e-12, "{noms:?} après");
+    }
+    assert!((inc.sans_tout(&["B"], &["A"]) - compte(&["A", "B"], 3) * 0.5).abs() < 1e-12);
+    let vue = Inconnues { montree: Some(vec!["B".into()]), ..inc };
+    assert_eq!((vue.sans(&["B"]), vue.sans(&["A"])), (0.0, 1.0));
+}
+
+/// Tour 10 de cette partie : l'adversaire a 5 runes prêtes et 3 cartes en main ; aux tours 2, 4 et 8, aucune rune. Les réactions citées suivent.
+#[test]
+fn jouer_autour_des_cartes_payables() {
+    let _l = seul();
+    let game = parse(include_str!("data/ia_star_crossed.json")).unwrap();
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let mut vus = 0;
+    for (k, coups) in tours(&r, &game) {
+        let f = call("replay_frame", &[Json::Int(k)]).unwrap();
+        let v = parse(&f).unwrap().g("v").clone();
+        let pretes = v.g("st").g("p").arr()[1].g("runes").arr().iter().filter(|x| !x.str().unwrap().ends_with('x')).count();
+        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(1), Json::Int(2), Json::Int(1)]);
+        assert_eq!(call("replay_frame", &[Json::Int(k)]).unwrap(), f, "la partie rejouée a changé");
+        let mut l: Vec<Json> = x.g("autres").arr().iter().map(|a| a.arr()[2].clone()).collect();
+        l.extend([x.g("moi").g("autour").clone(), x.g("ia").g("autour").clone()]);
+        for c in l.iter().filter(|a| !a.is_null()).flat_map(|a| a.g("c").arr()) {
+            let c = c.arr();
+            if c[6].int() != Some(0) {
+                continue;
+            }
+            assert!(pretes > 0, "{} sans rune prête", c[0].dumps(false));
+            vus += 1;
+            if c[0].str() == Some("Punch First") {
+                // 3 copies parmi 31 cartes non vues, 3 en main
+                assert!((c[1].num().unwrap() - (1.0 - 28.0 * 27.0 * 26.0 / (31.0 * 30.0 * 29.0))).abs() < 0.001);
+            }
+        }
+    }
+    assert!(vus > 0, "aucune réaction trouvée");
+}

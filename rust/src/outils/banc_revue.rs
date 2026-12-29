@@ -3,6 +3,8 @@
 //! ```text
 //!   banc_revue <parties> <graine0> <mondes> <sortie.tsv> [processus]
 //!   banc_revue bilan <sortie.tsv> [autres.tsv]
+//!   banc_revue autour <parties> <graine0> <mondes> <sortie.tsv> [processus]
+//!   banc_revue bilan_autour <sortie.tsv>
 //!   banc_revue partie <graine> <sortie.json>      la partie de cette graine, au format de la page
 //! ```
 //! 1. Une partie par graine, par l'interface de la page (`train::call`) : deux decks méta ou par défaut tirés au hasard, un joueur imparfait à la
@@ -11,6 +13,10 @@
 //! 3. Pour les tours signalés, ceux dont l'écart est jugé passager, et un tour à petit écart par partie : ma suite et celle de l'IA sont jouées
 //!    dans `mondes` mondes neufs, puis la partie est FINIE par deux IA de niveau 8 (2 mondes par coup). La différence de victoires est la vérité ;
 //!    l'écart annoncé est comparé à elle. Une ligne par tour dans le fichier de sortie.
+//!
+//! `autour` (2026-12-29) : les cartes « à craindre » (`ai::parade`) coûtent-elles ce qui est annoncé ? Pour la première carte de chaque
+//! suite, et une carte jamais citée comme témoin, la carte est mise dans la main adverse, puis retirée, et la partie finie par deux IA de
+//! niveau 8. Le fichier dit aussi si l'adversaire la tenait vraiment : la probabilité annoncée est comparée à la fréquence.
 //!
 //! Limite : la vérité reste celle de deux IA qui jouent la suite, pas de deux humains.
 use std::io::Write;
@@ -144,13 +150,96 @@ fn une(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
     Ok(lignes)
 }
 
+fn fort(s: i128) -> SearchAgent {
+    let mut o = level_opts(8);
+    o.samples = 2;
+    SearchAgent::new(s, o)
+}
+
+/// Une ligne par carte : graine, tour, suite, carte, moment, baisse annoncée, probabilité, tenue, victoires avec, victoires sans.
+fn autour(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
+    let mut r = PyRandom::new(graine as i128 * 7919);
+    let (_, game) = donne(graine, &mut r)?;
+    let l = j("replay_load", &[Json::Str(game.dump())])?;
+    if !l.g("desync").is_null() {
+        return Err("rejeu infidèle".into());
+    }
+    let mut out = vec![];
+    for (t, k, coups) in tours(&l, &game)? {
+        let x = j("replay_turn", &[Json::Int(k), coups, Json::Int(CONSEILS), Json::Int(6), Json::Int(1)])?;
+        if x.is_null() {
+            continue;
+        }
+        let mut cartes: Vec<(usize, String, i64, f64, f64)> = vec![];
+        let mut citees: Vec<String> = vec![];
+        for (s, q) in ["moi", "ia"].iter().enumerate() {
+            let c = x.g(q).g("autour").g("c").arr();
+            citees.extend(c.iter().map(|c| c.arr()[0].str().unwrap().to_string()));
+            for c in c.iter().take(1) {
+                let c = c.arr();
+                cartes.push((s, c[0].str().unwrap().into(), c[6].int().unwrap(), c[4].num().unwrap(), c[1].num().unwrap()));
+            }
+        }
+        // les parties déjà jouées ne disent plus rien sur une carte
+        let p = x.g("moi").g("autour").g("p").num().unwrap_or(0.0);
+        let mut temoins = revue::noms_inconnus();
+        temoins.retain(|n| !citees.contains(n));
+        if !temoins.is_empty() && p > 0.05 && p < 0.95 {
+            cartes.push((0, r.choice(&temoins).clone(), 2, 0.0, 0.0));
+        }
+        for (s, nom, quand, baisse, proba) in cartes {
+            let Some(v) = revue::verite_carte(&nom, s, mondes, graine + t, &fort) else { continue };
+            let col = |i: usize| v.iter().map(|x| x[i].to_string()).collect::<Vec<_>>().join(",");
+            let tenue = revue::tenait(&nom, quand == 1).unwrap_or(false) as i32;
+            out.push(format!("{graine}\t{t}\t{s}\t{nom}\t{quand}\t{baisse}\t{proba}\t{tenue}\t{}\t{}", col(0), col(1)));
+        }
+    }
+    j("replay_exit", &[])?;
+    Ok(out)
+}
+
+fn bilan_autour(f: &str) -> i32 {
+    // (graine, moment, baisse annoncée, probabilité, tenue, écart réel par monde)
+    let l: Vec<(i64, i64, f64, f64, f64, Vec<f64>)> = std::fs::read_to_string(f)
+        .expect("fichier")
+        .lines()
+        .map(|x| {
+            let c: Vec<&str> = x.split('\t').collect();
+            let v = |i: usize| c[i].split(',').map(|x| x.parse::<f64>().unwrap()).collect::<Vec<f64>>();
+            let n = |i: usize| c[i].parse::<f64>().expect("nombre");
+            (c[0].parse().unwrap(), c[4].parse().unwrap(), n(5), n(6), n(7), v(8).iter().zip(&v(9)).map(|(a, s)| s - a).collect())
+        })
+        .collect();
+    let grappes = |s: &[&(i64, i64, f64, f64, f64, Vec<f64>)], f: &dyn Fn(&(i64, i64, f64, f64, f64, Vec<f64>)) -> Vec<f64>| {
+        let mut m: std::collections::BTreeMap<i64, Vec<f64>> = Default::default();
+        for x in s {
+            m.entry(x.0).or_default().extend(f(x));
+        }
+        cluster(&m.into_values().collect::<Vec<_>>())
+    };
+    println!("{} cartes essayées ; points perdus quand l'adversaire la tient", l.len());
+    for (nom, q, a, b) in [("pendant mon tour", 0, 0.0, 9.0), ("à son tour", 1, 0.0, 9.0), ("  4 à 10 points", 9, 0.0, 0.10), ("  10 points et plus", 9, 0.10, 9.0), ("témoins (jamais citées)", 2, -1.0, 9.0)] {
+        let s: Vec<_> = l.iter().filter(|x| (x.1 == q || (q == 9 && x.1 < 2)) && x.2 >= a && x.2 < b).collect();
+        if s.len() < 3 {
+            continue;
+        }
+        let dit = s.iter().map(|x| x.2).sum::<f64>() / s.len() as f64;
+        let (m, e) = grappes(&s, &|x| x.5.clone());
+        println!("{nom:<26} {:3} cartes | annoncé {:5.1} | réel {:5.1} ± {:4.1}", s.len(), dit * 100.0, m * 100.0, e * 100.0);
+    }
+    println!("probabilité qu'il l'ait, annoncée et réelle :");
+    for (a, b) in [(0.0, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 1.1)] {
+        let s: Vec<_> = l.iter().filter(|x| x.1 < 2 && x.3 >= a && x.3 < b).collect();
+        if s.len() >= 3 {
+            let (m, e) = grappes(&s, &|x| vec![x.4]);
+            println!("  annoncé {:5.1} % | tenue {:5.1} % ± {:4.1} | {} cartes", s.iter().map(|x| x.3).sum::<f64>() / s.len() as f64 * 100.0, m * 100.0, e * 100.0, s.len());
+        }
+    }
+    0
+}
+
 /// Victoires avec ma suite, avec celle de l'IA, et l'écart monde par monde : « ma,ma,… <tab> ia,ia,… ».
 fn vrai(mondes: usize, graine: i64) -> Result<String, String> {
-    let fort = |s: i128| {
-        let mut o = level_opts(8);
-        o.samples = 2;
-        SearchAgent::new(s, o)
-    };
     let v = revue::verite(mondes, graine, &fort).ok_or("pas de tour jugé")?;
     let col = |i: usize| v.iter().map(|x| x[i].to_string()).collect::<Vec<_>>().join(",");
     Ok(format!("{}\t{}", col(0), col(1)))
@@ -221,6 +310,11 @@ pub fn main(a: &[String]) -> i32 {
     if a.first().is_some_and(|x| x == "bilan") {
         return bilan(&a[1..]);
     }
+    if a.len() == 2 && a[0] == "bilan_autour" {
+        return bilan_autour(&a[1]);
+    }
+    let cartes = a.first().is_some_and(|x| x == "autour");
+    let a = if cartes { &a[1..] } else { a };
     if a.len() == 3 && a[0] == "partie" {
         let g: i64 = arg(a, 1, "graine");
         let (_, p) = donne(g, &mut PyRandom::new(g as i128 * 7919)).expect("partie");
@@ -236,13 +330,13 @@ pub fn main(a: &[String]) -> i32 {
     let t0 = std::time::Instant::now();
     let graines: Vec<i64> = (0..n).map(|i| s0 + i).collect();
     let mut errs = 0;
-    pool::imap(procs(a, 4, 4), &graines, |&g| pool::attempt(|| une(g, mondes)).and_then(|x| x), |i, r| {
+    pool::imap(procs(a, 4, 4), &graines, |&g| pool::attempt(|| if cartes { autour(g, mondes) } else { une(g, mondes) }).and_then(|x| x), |i, r| {
         match r {
             Ok(l) => {
                 for x in &l {
                     writeln!(f, "{x}").expect("écriture");
                 }
-                println!("partie {} : {} tours, {:.0} s", graines[i], l.len(), t0.elapsed().as_secs_f64());
+                println!("partie {} : {} lignes, {:.0} s", graines[i], l.len(), t0.elapsed().as_secs_f64());
             }
             Err(e) => {
                 errs += 1;
@@ -252,5 +346,5 @@ pub fn main(a: &[String]) -> i32 {
         true
     });
     println!("{errs} erreurs, {:.0} s", t0.elapsed().as_secs_f64());
-    bilan(&a[3..4])
+    if cartes { bilan_autour(&a[3]) } else { bilan(&a[3..4]) }
 }

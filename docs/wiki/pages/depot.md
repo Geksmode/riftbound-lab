@@ -1,7 +1,7 @@
 ---
 titre: Carte du dépôt et commandes
 resume: où se trouve quoi dans le dépôt, et les commandes de test, de simulation et de construction
-maj: 2026-12-28
+maj: 2026-12-29
 sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 ---
 | Dossier | Contenu |
@@ -13,8 +13,8 @@ sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 | `riftbound/engine/` | données du moteur (`results*.json`, `empreinte.json`, `pool.txt`, `banc/`, `texel/`) et guides de modélisation `cardsets/GUIDE.md` ; lire `engine/README.md` (le moteur Python est supprimé, dernier état : étiquette git `moteur-python-final`) |
 | `riftbound/gameplans/` | plans de jeu (Akali Gorica, LeBlanc Hook tempo) et notes de vidéos |
 | `riftbound/manager/` | agent manager : sessions de simulation toutes les 6 h (`PROTOCOLE.md`, `learnings.md`, `sessions/`) |
-| `riftbound/replays/` | lecteur de replays (`viewer.html`) et parties enregistrées |
-| `riftbound/web/shared/` | modules JS partagés par la table et le lecteur de replays (inlinés par `train/build.sh`) |
+| `riftbound/replays/` | images de la table (`img/`) et mesures de replays humains (`riftatlas/`) ; lecteur et parties supprimés le 2026-12-29 |
+| `riftbound/web/shared/` | modules JS de la table (inlinés par `train/build.sh`) |
 | `riftbound/train/` | table d'entraînement (navigateur, moteur Rust en WebAssembly), éditeur de deck, parties de l'utilisateur, analyses |
 | `riftbound/puzzles/` | puzzles Akali vs Yi : `puzzles.json` (positions du bac à sable, solutions et pièges rejoués par `rust/tests/puzzles.rs`), page `puzzles.html` (sans entrée de menu depuis le 2026-12-28) |
 | `riftbound/retex/` | retex écrits |
@@ -35,8 +35,9 @@ cd ../train && bash fetch_vendor.sh && bash build.sh   # table dans train/build/
 Image Docker de la table (2026-12-28) : `Dockerfile` à la racine (WebAssembly et page construits par `build.sh`, servis par
 static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, port 8080, en-têtes dans `docker/sws.toml`).
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
-et la publie depuis `main` sur `ghcr.io/geksmode/riftbound-lab` (`latest`, `sha-<commit>`). Dépendances suivies par
+et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
+`hd/` et `alt/` restent dans l'image (qualité en jeu, demande de l'utilisateur, 2026-12-29).
 ```bash
 docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .
 docker run --rm -p 8090:8080 riftbound-table   # http://localhost:8090/

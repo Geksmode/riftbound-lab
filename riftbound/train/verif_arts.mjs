@@ -44,9 +44,9 @@ async function run(mob) {
   await clic("#dkVImg"); await wait("!!document.querySelector('.dkv[data-vz=leg]')");
   ok("éditeur : la légende a l'art choisi", (await fond(".dkv[data-vz=leg] .dkimg")).includes(KDA));
   await clic(".dkv[data-vz=leg]"); await wait("!!document.querySelector('#dkPop [data-part]')"); await clic("#dkPop [data-part]"); await wait(`!!document.querySelector('.csheet [data-artv="${OVN}"]')`);
-  await clic(`.csheet [data-artv="${OVN}"]`); await pg.waitForTimeout(400); ok("éditeur : « Changer l'illustration » pose l'overnumbered", (await fond(".dkv[data-vz=leg] .dkimg")).includes(OVN + ".avif")); await shot("editeur"); await ev("closeModal()");
+  await clic(`.csheet [data-artv="${OVN}"]`); await pg.waitForTimeout(400); ok("éditeur : « Changer l'illustration » pose l'overnumbered", (await fond(".dkv[data-vz=leg] .dkimg")).includes(OVN + ".webp")); await shot("editeur"); await ev("closeModal()");
   // rechargement, puis vraie partie : la légende du plateau
-  await pg.reload(); await pret(); ok("choix gardé après rechargement", await ev(`altDe(${JSON.stringify(AK)}) === "alt/${OVN}.avif" && altDe("Packed Amphitheater") === "alt/rad-184.avif"`));
+  await pg.reload(); await pret(); ok("choix gardé après rechargement", await ev(`altDe(${JSON.stringify(AK)}) === "alt/${OVN}.webp" && altDe("Packed Amphitheater") === "alt/rad-184.webp"`));
   await ev(`artChoisir("Calm Rune", "rad-r02a"); artChoisir("Recruit", "ogn-272"); store.set("rbt-mine", "akali-g2"); 0`);
   await ev("showMenu('main')"); await clic("[data-m=new]"); await wait("!!document.getElementById('bStart')"); await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await clic("#bStart");
   for (let i = 0; i < 200; i++) {
@@ -56,7 +56,7 @@ async function run(mob) {
     if (await ev("!!(V.dec && V.dec.kind === 'main')")) break;
     await ev("(async()=>{ await pump(J(T.act(0))) })()");
   }
-  ok("en partie : la légende a l'overnumbered", (await fond(`#board [data-card="${AK}"]`)).includes(OVN + ".avif"));
+  ok("en partie : la légende a l'overnumbered", (await fond(`#board [data-card="${AK}"]`)).includes(OVN + ".webp"));
   ok("en partie : la rune Calm a l'art choisi", (await fond('#board .rune[data-card="Calm Rune"]')).includes("rad-r02a"));
   const pose = async l => { await ev(`pyExec(${JSON.stringify(JSON.stringify([...l.map((n, i) => ({ as: "J" + i, op: ["token", "me", n, "base", true] })), ["d_none"]]))})`); await ev("(async()=>{ await pump(J(T.step())) })()"); await wait("!!(V && !working)"); await pg.waitForTimeout(600); };
   await pose([...JETONS, ...OBJETS]);
@@ -76,7 +76,7 @@ async function exemplaire(mob) {
   const pret = () => wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()");
   await pg.goto(`http://localhost:${PORT}/train.html`); await pret();
   const A = await ev(`ALT[${JSON.stringify(K)}][0][0]`);
-  const tuiles = z => ev(`[...document.querySelectorAll('.dkv[data-vz=${z}]')].filter(e => e.dataset.vn === ${JSON.stringify(K)}).map(e => +getComputedStyle(e.querySelector('.dkimg')).backgroundImage.includes("alt/${A}.avif")).join("")`);
+  const tuiles = z => ev(`[...document.querySelectorAll('.dkv[data-vz=${z}]')].filter(e => e.dataset.vn === ${JSON.stringify(K)}).map(e => +getComputedStyle(e.querySelector('.dkimg')).backgroundImage.includes("alt/${A}.webp")).join("")`);
   const menu = async (z, i, bouton) => { await ev(`(() => { const e = [...document.querySelectorAll('.dkv[data-vz=${z}]')].filter(e => e.dataset.vn === ${JSON.stringify(K)})[${i}]; e.scrollIntoView({ block: "center" }); e.click(); })()`); await wait(`!!document.querySelector('#dkPop:not([hidden]) [${bouton}]')`); await clic(`#dkPop [${bouton}]`); await pg.waitForTimeout(120); };
   await clic("#rail [data-rail=mydecks]"); await clic("#menu [data-m=deck]"); await wait("!!document.getElementById('dkSave')"); await pg.selectOption("#dkLoad", "akali-g2"); await wait("!!document.getElementById('dkSideH')");
   if (await ev("(()=>{const s=document.getElementById('dkSheet');return !!s&&!!s.getBoundingClientRect().width&&!s.closest('.open')})()")) await clic("#dkSheet");
@@ -96,7 +96,7 @@ async function exemplaire(mob) {
   await ev(`store.set("rbt-mine", "my:essai-arts"); store.set("rbt-opp", "my:essai-arts"); showMenu("main")`); await clic("[data-m=new]"); await wait("!!document.getElementById('bStart')"); await ev(`$('sSeed').value = '${seed}'; $('sFirst').value = '0'`); await clic("#bStart");
   await wait("!!(V && !working) && !!document.getElementById('bKeep')"); await pg.waitForTimeout(300); await ev("document.getElementById('bKeep').click()"); await wait("!!(V && !working && V.dec && V.dec.kind === 'main')");
   // art de chaque Kai'Sa d'un camp, par exemplaire : { place: 1 si alternative }
-  const vues = q => ev(`JSON.stringify([...document.querySelectorAll('${q}')].filter(e => e.dataset.card === ${JSON.stringify(K)}).map(e => [e.dataset.ex, +getComputedStyle(e).backgroundImage.includes("alt/${A}.avif")]).sort())`).then(JSON.parse);
+  const vues = q => ev(`JSON.stringify([...document.querySelectorAll('${q}')].filter(e => e.dataset.card === ${JSON.stringify(K)}).map(e => [e.dataset.ex, +getComputedStyle(e).backgroundImage.includes("alt/${A}.webp")]).sort())`).then(JSON.parse);
   const juste = l => l.length > 0 && l.every(([ex, a]) => a === (ex === "1|essai-arts" ? 1 : 0));
   const main = await vues("#board .half.p0 .hand [data-card]"); ok(`en main : une seule des Kai'Sa a l'art choisi (${JSON.stringify(main)})`, main.length > 1 && juste(main) && main.filter(x => x[1]).length === 1); await pg.screenshot({ path: `${OUT}/arts-exemplaire-main-${mob ? "tel" : "ordi"}.png` });
   // les deux Kai'Sa jouées pour de vrai, et une chez l'adversaire

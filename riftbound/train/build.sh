@@ -17,7 +17,9 @@ COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
 ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
-import os, re, json
+import os, re, json, sys
+sys.path.append('../../scripts')
+from release import derniere   # version publiée : dernier titre daté de CHANGELOG.md
 def min_css(css):
     """Minification légère du CSS : commentaires et espaces superflus, rien d'autre (chaînes et url() intactes)."""
     out, i, n = [], 0, len(css)
@@ -54,9 +56,6 @@ s = s.replace('/*FX_CSS*/', min_css(fx('css'))).replace('/*FX_JS*/', fx('js'))
 # français : amorce minimale (i18n-boot.js) ; en anglais elle charge i18n.js, copié à côté de la page (dictionnaire de 116 Ko)
 s = s.replace('/*I18N_JS*/', rd('i18n-boot.js'))
 s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*/', rd(S + 'cards.js'))
-# lecteur de replays : ses balises <script src="../web/shared/…"> sont remplacées par le code (page autonome)
-v = re.sub(r'<script src="\.\./web/shared/([\w.-]+)"></script>', lambda m: '<script>' + rd(S + m.group(1)) + '</script>', rd('../replays/viewer.html'))
-open('build/replays.html', 'w').write(v)
 commit = os.environ["COMMIT"] or None
 # parts de la méta (tirage des adversaires du mode Tournoi) : chaque nom doit être une légende de la base de cartes
 import csv
@@ -64,7 +63,7 @@ mp = json.load(open('../decks/meta_parts.json')); legs = {r['name'] for r in csv
 bad = [n for n, q in mp['parts'] if n not in legs or q <= 0]
 if bad or '/*META*/{ parts: [] }' not in s: raise SystemExit(f'meta_parts.json : légendes inconnues {bad}, ou repère /*META*/ absent de src.html')
 s = s.replace('/*META*/{ parts: [] }', json.dumps(dict(date=mp['date'], parts=mp['parts']), ensure_ascii=False).replace('</', '<\\/'))
-s = s.replace("/*BUILD*/{ commit: null, engine: null }", json.dumps(dict(commit=commit, engine=os.environ["ENGINE"])))
+s = s.replace("/*BUILD*/{ version: null, commit: null, engine: null }", json.dumps(dict(version=derniere(rd("../../CHANGELOG.md")), commit=commit, engine=os.environ["ENGINE"])))
 open('build/train.html', 'w').write(s)
 # page des puzzles (../puzzles) : la liste, chaque puzzle ouvre sa position du bac à sable dans la table (#pos=)
 pz = json.dumps(json.load(open('../puzzles/puzzles.json')), ensure_ascii=False).replace('</', '<\\/')
@@ -91,9 +90,6 @@ mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
 cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
 cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
-# lecteur de replays servi à côté de la table (il lit img/index.json, déjà copié ci-dessus, et games/)
-# (build/replays.html est écrit par l'étape Python ci-dessus : modules partagés inlinés)
-mkdir -p $B/games && cp $E/replays/games/* $B/games/
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/
