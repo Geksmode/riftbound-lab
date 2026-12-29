@@ -1,7 +1,7 @@
 ---
 titre: Carte du dépôt et commandes
 resume: où se trouve quoi dans le dépôt, et les commandes de test, de simulation et de construction
-maj: 2026-12-18
+maj: 2026-12-28
 sources: CLAUDE.md (ancienne version), riftbound/engine/README.md
 ---
 | Dossier | Contenu |
@@ -32,7 +32,16 @@ python3 ../decks/check_raw.py ../decks/raw/<fichier>.txt   # valide un deck brut
 ../../rust/target/release/sprt <graine0> <A> <B>   # test séquentiel (en-tête de rust/src/bin/*.rs pour les options)
 cd ../train && bash fetch_vendor.sh && bash build.sh   # table dans train/build/ (moteur Rust en WebAssembly : cargo + cible wasm32-unknown-unknown)
 ```
-Binaires disponibles : `rust/src/bin/` (`exp`, `exp_search`, `sprt`, `compare`, `banc`, `banc_cout`, `banc_deck`, `banc_humain`, `banc_revue`, `texel_gen`, `texel_fit`, `run_session`, `train_games`, `add_replays`...) ; options en tête de chaque `rust/src/bin/*.rs` et `rust/src/outils/*.rs`.
+Image Docker de la table (2026-12-28) : `Dockerfile` à la racine (WebAssembly et page construits par `build.sh`, servis par
+static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, port 8080, en-têtes dans `docker/sws.toml`).
+La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
+et la publie depuis `main` sur `ghcr.io/geksmode/riftbound-lab` (`latest`, `sha-<commit>`). Dépendances suivies par
+Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
+```bash
+docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .
+docker run --rm -p 8090:8080 riftbound-table   # http://localhost:8090/
+```
+Binaires disponibles : `rust/src/bin/` (`exp`, `exp_search`, `sprt`, `compare`, `banc`, `banc_cout`, `banc_deck`, `banc_humain`, `texel_gen`, `texel_fit`, `run_session`, `train_games`, `add_replays`...) ; options en tête de chaque `rust/src/bin/*.rs` et `rust/src/outils/*.rs`.
 
 Après une modification du moteur : `cargo test --release`, `fuzz_cards` sur les paquets touchés, 30 parties `t_rand`, puis la
 table dans un navigateur (robot Playwright `train/dk2.py`) avant de publier. Jamais d'ordre de `set`/`HashMap` qui compte
