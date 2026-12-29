@@ -70,7 +70,7 @@ function flSi(S, L) {
       <div class="fl2">${["me", "ia"].map((c, i) => `<section class="${c}"><h4><i class="rvk"></i><span>${i ? "Le tour de l'IA" : "Ton tour"}</span> <b>${rvPc(F[i].p[0])}</b></h4><div class="flp" id="flP${i}"></div><ol class="flo" id="flO${i}"></ol></section>`).join("")}</div>
       <div class="flm"><p>Avec ton tour plutôt que celui de l'IA, en moyenne :</p><div class="flxs" id="flX"></div></div>
       ${q.autres.length ? `<details class="rvx"><summary>Autres suites essayées par l'IA</summary>${q.autres.map(([s, p]) => `<div class="hintrow"><span>${s.map(x => esc(rvFin(x))).join(" → ")}</span><span class="v">${rvPc(p)}</span></div>`).join("")}<div class="small">Premier tri sur ${RV_N1} tirages : à prendre comme un ordre de grandeur.</div></details>` : ""}
-      <div class="small">Plateaux : un tirage typique parmi ${q.n}, le même des deux côtés ; après ton tour, l'IA joue les deux camps. Chiffres : moyenne des ${q.n} tirages.</div>
+      <div class="small">Plateaux : tes vraies pioches des deux côtés, et un tirage typique des cartes de ${A} parmi ${q.n} ; après ton tour, l'IA joue les deux camps. Chiffres : moyenne des ${q.n} tirages.</div>
       <button class="flv" data-rvk="${t.coups[0][0]}">Ouvrir sur le vrai plateau</button>`; }
   $("flPlay").textContent = RP.flt ? "Pause" : "Lecture";
   for (const b of S.querySelectorAll("[data-fle]")) b.setAttribute("aria-pressed", +b.dataset.fle === e);
