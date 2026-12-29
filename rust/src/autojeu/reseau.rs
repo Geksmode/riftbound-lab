@@ -1,0 +1,364 @@
+//! Le réseau : une valeur (chance de gagner, de -1 à 1) et une note par option. Calcul et gradient écrits à la main, `f32`, sans
+//! dépendance. Toutes les matrices sont rangées par entrée (`w[entrée][sortie]`), pour sauter les entrées nulles.
+use super::vue::{nb_cartes, Vue, NC, NF, NG, NR, NS, NV, NX, NZ};
+
+/// Tailles : jeton, sac, première couche, deuxième couche.
+pub const DT: usize = 64;
+pub const DB: usize = 24;
+pub const D1: usize = 256;
+pub const D2: usize = 128;
+const E1: usize = NG * DT + NS * DB + NV;
+/// Échelle des sommes de jetons et de sacs.
+const EJ: f32 = 0.4;
+const EB: f32 = 0.2;
+const CROIX: f32 = 0.125;
+
+/// Débuts des blocs dans le vecteur des poids.
+#[derive(Clone, Copy)]
+struct P {
+    carte: usize,
+    zone: usize,
+    x: usize,
+    sac: usize,
+    w1: usize,
+    b1: usize,
+    ctx: usize,
+    w2: usize,
+    b2: usize,
+    v: usize,
+    q1: usize,
+    q2: usize,
+    opt: usize,
+    role: usize,
+    wa: usize,
+    bz: usize,
+    u: usize,
+    n: usize,
+}
+
+fn plan() -> P {
+    let n = nb_cartes();
+    let mut k = 0;
+    let mut a = |t: usize| {
+        k += t;
+        k - t
+    };
+    P {
+        carte: a(n * DT),
+        zone: a(NZ * DT),
+        x: a(NX * DT),
+        sac: a(NS * n * DB),
+        w1: a(E1 * D1),
+        b1: a(D1),
+        ctx: a(NC * D1),
+        w2: a(D1 * D2),
+        b2: a(D2),
+        v: a(D2 + 1),
+        q1: a(D2 * DT),
+        q2: a(D2 * DT),
+        opt: a(NF * DT),
+        role: a(NR * DT),
+        wa: a(DT * DT),
+        bz: a(DT),
+        u: a(DT),
+        n: a(0),
+    }
+}
+
+#[inline(always)]
+fn axpy(a: f32, x: &[f32], y: &mut [f32]) {
+    for (y, x) in y.iter_mut().zip(x) {
+        *y += a * x;
+    }
+}
+#[inline(always)]
+fn dot(a: &[f32], b: &[f32]) -> f32 {
+    let mut s = [0.0f32; 16];
+    let (ca, cb) = (a.chunks_exact(16), b.chunks_exact(16));
+    let (ra, rb) = (ca.remainder(), cb.remainder());
+    for (x, y) in ca.zip(cb) {
+        for i in 0..16 {
+            s[i] += x[i] * y[i];
+        }
+    }
+    s.iter().sum::<f32>() + ra.iter().zip(rb).map(|(x, y)| x * y).sum::<f32>()
+}
+#[inline(always)]
+fn relu(x: &mut [f32]) {
+    for v in x {
+        *v = v.max(0.0);
+    }
+}
+
+/// Valeurs intermédiaires d'un calcul, gardées pour le gradient.
+#[derive(Default)]
+pub struct Passe {
+    h: Vec<f32>,
+    e1: Vec<f32>,
+    h1: Vec<f32>,
+    h2: Vec<f32>,
+    q1: Vec<f32>,
+    q2: Vec<f32>,
+    a: Vec<f32>,
+    z: Vec<f32>,
+    pub notes: Vec<f32>,
+    pub valeur: f32,
+}
+
+#[derive(Clone)]
+pub struct Reseau {
+    pub w: Vec<f32>,
+}
+
+impl Reseau {
+    pub fn taille() -> usize {
+        plan().n
+    }
+
+    /// Poids de départ tirés au hasard.
+    pub fn neuf(graine: u64) -> Reseau {
+        let p = plan();
+        let mut r = super::agent::Alea::new(graine);
+        let mut w = vec![0.0; p.n];
+        let mut bloc = |a: usize, b: usize, e: f32| {
+            for x in &mut w[a..b] {
+                *x = e * r.normale();
+            }
+        };
+        bloc(p.carte, p.zone, 0.1);
+        bloc(p.zone, p.x, 0.2);
+        bloc(p.x, p.sac, 0.2);
+        bloc(p.sac, p.w1, 0.1);
+        bloc(p.w1, p.b1, 0.08);
+        bloc(p.ctx, p.w2, 0.05);
+        bloc(p.w2, p.b2, 0.1);
+        bloc(p.q1, p.opt, 0.08);
+        bloc(p.opt, p.role, 0.15);
+        for x in &mut w[p.role..p.wa] {
+            *x = 1.0 + 0.3 * r.normale();
+        }
+        let mut bloc = |a: usize, b: usize, e: f32| {
+            for x in &mut w[a..b] {
+                *x = e * r.normale();
+            }
+        };
+        bloc(p.wa, p.bz, 0.12);
+        bloc(p.u, p.n, 0.02);
+        Reseau { w }
+    }
+
+    pub fn ecrire(&self, f: &str) -> std::io::Result<()> {
+        let mut b = Vec::with_capacity(8 + 4 * self.w.len());
+        b.extend(b"RBAJ0001");
+        for x in &self.w {
+            b.extend(x.to_le_bytes());
+        }
+        std::fs::write(format!("{f}.tmp"), b)?;
+        std::fs::rename(format!("{f}.tmp"), f)
+    }
+
+    pub fn lire(f: &str) -> Reseau {
+        let b = std::fs::read(f).unwrap_or_else(|e| panic!("{f} : {e}"));
+        assert_eq!(&b[..8], b"RBAJ0001", "{f} : format inconnu");
+        let w: Vec<f32> = b[8..].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect();
+        assert_eq!(w.len(), plan().n, "{f} : écrit par une autre version du réseau ou de la base de cartes");
+        Reseau { w }
+    }
+
+    /// Notes des options et valeur de la position, dans `t`.
+    pub fn calcul(&self, v: &Vue, t: &mut Passe) {
+        let (p, w) = (plan(), &self.w[..]);
+        let nj = v.jetons.len();
+        t.h.clear();
+        t.h.resize(nj * DT, 0.0);
+        t.e1.clear();
+        t.e1.resize(E1, 0.0);
+        for (j, k) in v.jetons.iter().enumerate() {
+            let h = &mut t.h[j * DT..(j + 1) * DT];
+            let c = p.carte + k.carte as usize * DT;
+            h.copy_from_slice(&w[c..c + DT]);
+            axpy(1.0, &w[p.zone + k.zone as usize * DT..][..DT], h);
+            for (i, &x) in k.x.iter().enumerate() {
+                if x != 0.0 {
+                    axpy(x, &w[p.x + i * DT..][..DT], h);
+                }
+            }
+            relu(h);
+            axpy(EJ, h, &mut t.e1[k.groupe as usize * DT..][..DT]);
+        }
+        let n = nb_cartes();
+        for &(s, c) in &v.sacs {
+            let i = p.sac + (s as usize * n + c as usize) * DB;
+            axpy(EB, &w[i..i + DB], &mut t.e1[NG * DT + s as usize * DB..][..DB]);
+        }
+        t.e1[NG * DT + NS * DB..].copy_from_slice(&v.g);
+        t.h1.clear();
+        t.h1.extend_from_slice(&w[p.b1..p.b1 + D1]);
+        for (i, &x) in t.e1.iter().enumerate() {
+            if x != 0.0 {
+                axpy(x, &w[p.w1 + i * D1..][..D1], &mut t.h1);
+            }
+        }
+        for &c in &v.ctx {
+            axpy(1.0, &w[p.ctx + c as usize * D1..][..D1], &mut t.h1);
+        }
+        relu(&mut t.h1);
+        t.h2.clear();
+        t.h2.extend_from_slice(&w[p.b2..p.b2 + D2]);
+        for (i, &x) in t.h1.iter().enumerate() {
+            if x != 0.0 {
+                axpy(x, &w[p.w2 + i * D2..][..D2], &mut t.h2);
+            }
+        }
+        relu(&mut t.h2);
+        t.valeur = (dot(&w[p.v..p.v + D2], &t.h2) + w[p.v + D2]).tanh();
+        t.q1.clear();
+        t.q1.extend_from_slice(&w[p.bz..p.bz + DT]);
+        t.q2.clear();
+        t.q2.resize(DT, 0.0);
+        for (i, &x) in t.h2.iter().enumerate() {
+            if x != 0.0 {
+                axpy(x, &w[p.q1 + i * DT..][..DT], &mut t.q1);
+                axpy(x, &w[p.q2 + i * DT..][..DT], &mut t.q2);
+            }
+        }
+        let no = v.fins.len();
+        t.a.clear();
+        t.a.resize(no * DT, 0.0);
+        t.z.clear();
+        t.z.resize(no * DT, 0.0);
+        t.notes.clear();
+        let (mut d, mut r) = (0, 0);
+        for (o, &(fd, fr)) in v.fins.iter().enumerate() {
+            let a = &mut t.a[o * DT..(o + 1) * DT];
+            for &c in &v.traits[d..fd as usize] {
+                axpy(1.0, &w[p.opt + c as usize * DT..][..DT], a);
+            }
+            for &(role, j) in &v.refs[r..fr as usize] {
+                let (g, h) = (&w[p.role + role as usize * DT..][..DT], &t.h[j as usize * DT..][..DT]);
+                for i in 0..DT {
+                    a[i] += g[i] * h[i];
+                }
+            }
+            (d, r) = (fd as usize, fr as usize);
+            let z = &mut t.z[o * DT..(o + 1) * DT];
+            z.copy_from_slice(&t.q1);
+            for (i, &x) in a.iter().enumerate() {
+                axpy(x, &w[p.wa + i * DT..][..DT], z);
+            }
+            relu(z);
+            t.notes.push(dot(z, &w[p.u..p.u + DT]) + CROIX * dot(a, &t.q2));
+        }
+    }
+
+    /// Ajoute à `g` le gradient d'une perte dont on donne la dérivée par rapport à chaque note (`dn`) et à la valeur (`dv`).
+    pub fn gradient(&self, v: &Vue, t: &Passe, dn: &[f32], dv: f32, g: &mut [f32]) {
+        let (p, w) = (plan(), &self.w[..]);
+        let mut dh = vec![0.0f32; t.h.len()];
+        let mut dh2 = [0.0f32; D2];
+        let (mut dq1, mut dq2) = ([0.0f32; DT], [0.0f32; DT]);
+        let (mut d, mut r) = (0, 0);
+        for (o, &(fd, fr)) in v.fins.iter().enumerate() {
+            let y = dn[o];
+            if y != 0.0 {
+                let (a, z) = (&t.a[o * DT..][..DT], &t.z[o * DT..][..DT]);
+                axpy(y, z, &mut g[p.u..p.u + DT]);
+                let mut dz = [0.0f32; DT];
+                for i in 0..DT {
+                    dz[i] = if z[i] > 0.0 { y * w[p.u + i] } else { 0.0 };
+                }
+                axpy(1.0, &dz, &mut dq1);
+                axpy(y * CROIX, a, &mut dq2);
+                let mut da = [0.0f32; DT];
+                axpy(y * CROIX, &t.q2, &mut da);
+                for i in 0..DT {
+                    let k = p.wa + i * DT;
+                    da[i] += dot(&w[k..k + DT], &dz);
+                    axpy(a[i], &dz, &mut g[k..k + DT]);
+                }
+                for &c in &v.traits[d..fd as usize] {
+                    axpy(1.0, &da, &mut g[p.opt + c as usize * DT..][..DT]);
+                }
+                for &(role, j) in &v.refs[r..fr as usize] {
+                    let k = p.role + role as usize * DT;
+                    for i in 0..DT {
+                        g[k + i] += da[i] * t.h[j as usize * DT + i];
+                        dh[j as usize * DT + i] += da[i] * w[k + i];
+                    }
+                }
+            }
+            (d, r) = (fd as usize, fr as usize);
+        }
+        axpy(1.0, &dq1, &mut g[p.bz..p.bz + DT]);
+        let dl = dv * (1.0 - t.valeur * t.valeur);
+        axpy(dl, &t.h2, &mut g[p.v..p.v + D2]);
+        g[p.v + D2] += dl;
+        for i in 0..D2 {
+            let x = t.h2[i];
+            if x > 0.0 {
+                let (a, b) = (p.q1 + i * DT, p.q2 + i * DT);
+                dh2[i] = dl * w[p.v + i] + dot(&w[a..a + DT], &dq1) + dot(&w[b..b + DT], &dq2);
+                axpy(x, &dq1, &mut g[a..a + DT]);
+                axpy(x, &dq2, &mut g[b..b + DT]);
+            }
+        }
+        axpy(1.0, &dh2, &mut g[p.b2..p.b2 + D2]);
+        let mut dh1 = [0.0f32; D1];
+        for i in 0..D1 {
+            let x = t.h1[i];
+            if x > 0.0 {
+                let k = p.w2 + i * D2;
+                dh1[i] = dot(&w[k..k + D2], &dh2);
+                axpy(x, &dh2, &mut g[k..k + D2]);
+            }
+        }
+        axpy(1.0, &dh1, &mut g[p.b1..p.b1 + D1]);
+        for &c in &v.ctx {
+            axpy(1.0, &dh1, &mut g[p.ctx + c as usize * D1..][..D1]);
+        }
+        let mut de = vec![0.0f32; NG * DT + NS * DB];
+        let mut plein = [false; NG];
+        for k in &v.jetons {
+            plein[k.groupe as usize] = true;
+        }
+        for i in 0..E1 {
+            let k = p.w1 + i * D1;
+            if i < NG * DT && plein[i / DT] || i >= NG * DT && i < de.len() {
+                de[i] = dot(&w[k..k + D1], &dh1);
+            }
+            if t.e1[i] != 0.0 {
+                axpy(t.e1[i], &dh1, &mut g[k..k + D1]);
+            }
+        }
+        let n = nb_cartes();
+        for &(s, c) in &v.sacs {
+            let i = p.sac + (s as usize * n + c as usize) * DB;
+            axpy(EB, &de[NG * DT + s as usize * DB..][..DB], &mut g[i..i + DB]);
+        }
+        for (j, k) in v.jetons.iter().enumerate() {
+            let dj = &mut dh[j * DT..(j + 1) * DT];
+            axpy(EJ, &de[k.groupe as usize * DT..][..DT], dj);
+            for i in 0..DT {
+                if t.h[j * DT + i] <= 0.0 {
+                    dj[i] = 0.0;
+                }
+            }
+            axpy(1.0, dj, &mut g[p.carte + k.carte as usize * DT..][..DT]);
+            axpy(1.0, dj, &mut g[p.zone + k.zone as usize * DT..][..DT]);
+            for (i, &x) in k.x.iter().enumerate() {
+                if x != 0.0 {
+                    axpy(x, dj, &mut g[p.x + i * DT..][..DT]);
+                }
+            }
+        }
+    }
+}
+
+/// Probabilités des options (softmax) dans `p`.
+pub fn probas(notes: &[f32], p: &mut Vec<f32>) {
+    let m = notes.iter().cloned().fold(f32::MIN, f32::max);
+    p.clear();
+    p.extend(notes.iter().map(|x| (x - m).exp()));
+    let s: f32 = p.iter().sum();
+    p.iter_mut().for_each(|x| *x /= s);
+}

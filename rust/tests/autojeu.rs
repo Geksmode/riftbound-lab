@@ -1,0 +1,161 @@
+//! Auto-jeu : gradient exact, information cachée respectée, même graine = même partie.
+use riftbound::agents::play_game;
+use riftbound::autojeu::agent::{Alea, Joueur, Trace};
+use riftbound::autojeu::reseau::{Passe, Reseau};
+use riftbound::autojeu::vue::vue;
+use riftbound::game::{Agent, Decision, Game, Res, O};
+use riftbound::outils::exp_search::setup;
+use riftbound::value::{Map, Value};
+use std::sync::{Arc, Mutex};
+
+fn joue(graine: i64, net: &Arc<Reseau>) -> (Game, [Trace; 2]) {
+    let s = setup(graine, "defaut");
+    let tr: [Trace; 2] = Default::default();
+    let ag = (0..2)
+        .map(|i| {
+            let mut j = Joueur::new(net.clone(), graine as u64 * 2 + i as u64, false);
+            j.trace = Some(tr[i].clone());
+            Box::new(j) as Box<dyn Agent>
+        })
+        .collect();
+    (play_game(&[s.decks[0].list(), s.decks[1].list()], ag, graine as i128, Some(s.first), false, 3000), tr)
+}
+
+/// Le gradient écrit à la main vaut la pente mesurée, dans des directions tirées au hasard.
+#[test]
+fn gradient_exact() {
+    let net = Arc::new(Reseau::neuf(3));
+    let (_, tr) = joue(41, &net);
+    let tr = tr[0].lock().unwrap();
+    let mut al = Alea::new(9);
+    let mut vus = 0;
+    for c in tr.iter().step_by(7) {
+        let mut t = Passe::default();
+        net.calcul(&c.vue, &mut t);
+        let dn: Vec<f32> = t.notes.iter().map(|_| al.normale()).collect();
+        let dv = 1.3;
+        let mut g = vec![0.0; net.w.len()];
+        net.gradient(&c.vue, &t, &dn, dv, &mut g);
+        // direction = gradient bruité (pente grande devant l'arrondi), plus un bruit partout : un terme oublié se verrait
+        let n = g.iter().map(|x| x * x).sum::<f32>().sqrt();
+        let d: Vec<f32> = g.iter().map(|x| x / n * (1.0 + 0.5 * al.normale()) + 2e-4 * al.normale()).collect();
+        let exact: f64 = g.iter().zip(&d).map(|(a, b)| (*a * *b) as f64).sum();
+        let f = |e: f32| {
+            let r = Reseau { w: net.w.iter().zip(&d).map(|(w, d)| w + e * d).collect() };
+            let mut t = Passe::default();
+            r.calcul(&c.vue, &mut t);
+            t.notes.iter().zip(&dn).map(|(a, b)| (*a * *b) as f64).sum::<f64>() + (dv * t.valeur) as f64
+        };
+        let e = 2e-3;
+        let mesure = (f(e) - f(-e)) / (2.0 * e as f64);
+        assert!((mesure - exact).abs() < 0.03 * exact.abs() + 1e-3, "pente {mesure}, gradient {exact}");
+        vus += 1;
+    }
+    assert!(vus > 2);
+}
+
+/// À chaque décision, change la main adverse, ses cartes cachées et l'ordre des decks : la vue doit rester la même.
+#[derive(Clone)]
+struct Espion(Joueur, Arc<Mutex<usize>>);
+
+impl Espion {
+    fn verifie(&self, g: &mut Game, pid: usize, sorte: &str, o: &[Value], ctx: Option<&Map>) -> Res<()> {
+        if o.len() < 2 || g.p[1 - pid].hand.is_empty() || g.p[1 - pid].deck.len() < 2 {
+            return Ok(());
+        }
+        if g.p[1 - pid].revealed_turn == g.turn_no {
+            return Ok(()); // ses cartes cachées sont montrées ce tour
+        }
+        let avant = format!("{:?}", vue(g, pid, sorte, o, ctx)?);
+        let mut h = g.clone_game();
+        let a = 1 - pid;
+        for x in h.p[a].hand.clone() {
+            h.o_mut(x).name = "Defy".into();
+        }
+        h.p[a].deck.reverse();
+        h.p[pid].deck.reverse();
+        h.p[a].rune_deck.reverse();
+        h.p[pid].rune_deck.reverse();
+        for b in 0..h.bfs.len() {
+            for c in h.bfs[b].facedowns.clone() {
+                if h.o(c).owner == a {
+                    h.o_mut(c).name = "Defy".into();
+                }
+            }
+        }
+        let apres = format!("{:?}", vue(&mut h, pid, sorte, o, ctx)?);
+        assert_eq!(avant, apres, "{sorte} : la vue dépend d'une carte cachée");
+        *self.1.lock().unwrap() += 1;
+        Ok(())
+    }
+}
+
+impl Agent for Espion {
+    fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        // les cartes révélées par l'effet en cours sont légitimement montrées
+        if !options.iter().any(|v| matches!(v, Value::Obj(o) if g.p[1 - pid].hand.contains(o))) {
+            self.verifie(g, pid, kind, options, Some(ctx))?;
+        }
+        self.0.choose(g, pid, kind, options, ctx)
+    }
+    fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
+        self.0.mulligan(g, pid)
+    }
+    fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
+        self.verifie(g, d.player, d.kind, d.options.as_ref().unwrap(), None)?;
+        self.0.decide(g, d)
+    }
+    fn every_choice(&self) -> bool {
+        self.0.tous
+    }
+    fn clone_box(&self) -> Box<dyn Agent> {
+        Box::new(self.clone())
+    }
+}
+
+#[test]
+fn ne_voit_pas_la_main_adverse() {
+    let net = Arc::new(Reseau::neuf(5));
+    let n = Arc::new(Mutex::new(0));
+    for graine in 0..12 {
+        let s = setup(graine, "defaut");
+        let ag = (0..2)
+            .map(|i| {
+                let mut j = Joueur::new(net.clone(), i, false);
+                j.tous = graine % 2 == 0;
+                Box::new(Espion(j, n.clone())) as Box<dyn Agent>
+            })
+            .collect();
+        play_game(&[s.decks[0].list(), s.decks[1].list()], ag, graine as i128, Some(s.first), false, 3000);
+    }
+    assert!(*n.lock().unwrap() > 200);
+}
+
+#[test]
+fn meme_graine_meme_partie() {
+    let net = Arc::new(Reseau::neuf(1));
+    let f = |g: i64| {
+        let (p, tr) = joue(g, &net);
+        let c: Vec<(u16, u32)> = tr.iter().flat_map(|t| t.lock().unwrap().iter().map(|c| (c.pris, c.lp.to_bits())).collect::<Vec<_>>()).collect();
+        (p.winner, p.turn_no, c)
+    };
+    for g in 100..104 {
+        assert_eq!(f(g), f(g));
+    }
+}
+
+/// Deux options différentes ne doivent presque jamais être confondues par le réseau (runes et cartes identiques mises à part).
+#[test]
+fn options_distinctes() {
+    let net = Arc::new(Reseau::neuf(2));
+    let (mut opts, mut conf) = (0, 0);
+    for g in 200..230 {
+        for t in &joue(g, &net).1 {
+            for c in t.lock().unwrap().iter() {
+                opts += c.vue.fins.len();
+                conf += c.vue.confondues().len();
+            }
+        }
+    }
+    assert!(conf * 100 < opts, "{conf} options confondues sur {opts}");
+}

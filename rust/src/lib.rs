@@ -4,6 +4,7 @@
 pub mod actions;
 pub mod agents;
 pub mod ai;
+pub mod autojeu;
 pub mod cards;
 pub mod cards_helpers;
 pub mod cardsets;
