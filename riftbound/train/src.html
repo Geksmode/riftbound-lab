@@ -640,10 +640,22 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .tourh { justify-content: space-between; font-size: 13.5px; }
 .tourh button { min-height: 44px; padding: 8px 16px; }
 .tourl { list-style: none; margin: 0; padding: 0; }
-.tourl li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto 34px; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.tourl li { border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.tourl .tr { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto 34px; gap: 10px; align-items: baseline; padding: 9px 0; }
+.tourl summary { cursor: pointer; padding: 13px 0; } .tourl summary::-webkit-details-marker { display: none; }
+.tourl summary > span:first-child::before { content: "▸ "; } .tourl [open] > summary > span:first-child::before { content: "▾ "; }
+.tourg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0 6px 14px; font-size: 12.5px; }
+.tourg .tga { margin-left: auto; display: flex; gap: 6px; } .tourg .tga:empty { display: none; }
+.tourg button, .tourh2 button { min-height: 44px; padding: 6px 12px; font-size: 13px; }
+.tourg.gwon > span:nth-child(2) { color: var(--akali); } .tourg.glost > span:nth-child(2) { color: var(--leblanc); }
+.toursum { display: grid; gap: 4px; margin: 8px 0; }
+.tourh2 { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.tourh2 .grow { flex: 1; min-width: 0; } .tourh2 .tw { font-family: var(--f-mono); white-space: nowrap; }
+.tourn #sTourH { width: auto; margin-left: auto; font-size: 13px; }
+#gtime.over { border-color: var(--leblanc); color: var(--leblanc); }
 .tourl b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .tourl .tw { font-family: var(--f-mono); text-align: right; }
-.tourl .w span:nth-child(3) { color: var(--akali); }
+.tourl .w .tr > span:nth-child(3) { color: var(--akali); }
 .setup label { grid-template-columns: minmax(0, 1fr); }
 .setup select, .setup input { min-width: 0; width: 100%; }
 .seg button[aria-checked="false"] { border-color: var(--line); }
@@ -1314,6 +1326,7 @@ section[data-plan] > .gpacts { margin-bottom: 20px; }
       <span class="res" id="gres" hidden></span>
       <span class="small" id="gmeta">Choisis ton deck et celui de Sehuy, puis joue.</span>
       <span class="res mchip" id="gmatch" hidden></span>
+      <span class="res mchip" id="gtime" hidden title="Ton temps de réflexion dans cette ronde. Repère : 30 min, la moitié d'une ronde de 60 min (règle 604.1)."></span>
       <button class="rchip" id="recapChip" hidden aria-haspopup="true" aria-expanded="false" title="Depuis ton dernier coup"></button>
       <button class="res tchip" id="gtuto" hidden aria-label="Afficher le défi du tutoriel"></button>
       <button class="res exchip" id="gex" hidden title="Partie d'exercice, hors Bilan. Touche pour revenir au replay d'où elle part.">↩ Replay</button>
@@ -1742,7 +1755,7 @@ async function setupForm(msg) {
       <button role="radio" id="sBo1" data-mode="bo1" aria-checked="${lm === "bo1"}">BO1<small>une manche</small></button>
       <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes</small></button>
       <button role="radio" id="sTour" data-mode="tour" aria-checked="${lm === "tour"}">Tournoi<small>BO3 à la suite</small></button></div>
-    <div class="tourn" id="sTourN" hidden><span>Nombre de rondes</span><button data-trn="-1" aria-label="Une ronde de moins">−</button><b id="sTourNb"></b><button data-trn="1" aria-label="Une ronde de plus">+</button></div>
+    <div class="tourn" id="sTourN" hidden><span>Nombre de rondes</span><button data-trn="-1" aria-label="Une ronde de moins">−</button><b id="sTourNb"></b><button data-trn="1" aria-label="Une ronde de plus">+</button><button class="linkb" id="sTourH" hidden>Mes tournois</button></div>
     <div class="big"><button class="main" id="bStart">Commencer</button></div>
     <details class="vopt"><summary>Règles et options</summary>
     <div class="small rule" id="sModeHelp"></div>
@@ -1758,11 +1771,11 @@ async function setupForm(msg) {
   const setMode = m => {
     MODE = m; $("bStart").dataset.mode = m;
     const tr = m === "tour", run = tr && tourOn();
-    $("mbox").querySelector(".vs").classList.toggle("tour", tr); setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run;
+    $("mbox").querySelector(".vs").classList.toggle("tour", tr); setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run; $("sTourH").hidden = !tourHistAll().length;
     for (const x of document.querySelectorAll(".notour")) x.hidden = tr;
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === m);
     for (const x of document.querySelectorAll(".bo1only")) x.hidden = m !== "bo1";
-    $("sModeHelp").innerHTML = tr ? "À chaque ronde, Sehuy tire une légende selon sa part dans la méta d'après ban ; la même peut revenir. Pas de « Conseil », et « Reprendre » n'annule que ton dernier coup, tant que Sehuy n'a pas joué. Le guide s'ouvre avant la manche 1 et entre les manches. Ta liste est figée au départ, et tu peux t'arrêter puis reprendre plus tard."
+    $("sModeHelp").innerHTML = tr ? "À chaque ronde, Sehuy tire une légende selon sa part dans la méta d'après ban ; la même peut revenir. Pas de « Conseil », et « Reprendre » n'annule que ton dernier coup, tant que Sehuy n'a pas joué. Le guide s'ouvre avant la manche 1 et entre les manches. Ta liste est figée au départ, et tu peux t'arrêter puis reprendre plus tard. Ton temps de réflexion est mesuré, avec un repère de 30 min par ronde."
       : m === "bo3"
       ? "Tirage au sort, puis le perdant de chaque manche choisit qui commence (règles 407.1, 407.4). Tu choisis ton battlefield à chaque manche ; ceux d'une manche gagnée sont retirés (486.5). Sideboard entre les manches, 1 pour 1 (403.4). Sehuy sideboarde aussi, contre la liste habituelle de ta légende."
       : "Une manche, avec le même deck qu'en BO3. Battlefields tirés au hasard pour toi et Sehuy (règle 485.5), sauf si tu imposes le tien (plus bas).";
@@ -1771,6 +1784,7 @@ async function setupForm(msg) {
   };
   let TN = Math.min(TOUR_MAX, Math.max(TOUR_MIN, +last("tourn") || 5));
   const setTN = n => { TN = Math.min(TOUR_MAX, Math.max(TOUR_MIN, n)); $("sTourNb").textContent = TN; for (const b of document.querySelectorAll("[data-trn]")) b.disabled = +b.dataset.trn < 0 ? TN <= TOUR_MIN : TN >= TOUR_MAX; };
+  $("sTourH").onclick = () => tourHist();
   for (const b of document.querySelectorAll("[data-trn]")) b.onclick = () => setTN(TN + +b.dataset.trn);
   for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => setMode(b.dataset.mode);
   const setLvl = v => { $("sLvl").value = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v, "scene"); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
@@ -1853,9 +1867,9 @@ const bo3 = () => MATCH && MATCH.mode === "bo3";
 // rbt-match : { id: match }, les 5 derniers), dès le lancement d'une manche : score, decks après sideboard, manche en cours.
 const MATCH_KEY = "rbt-match", MATCH_MAX = 5;
 function matchAll() { try { return JSON.parse(store.get(MATCH_KEY) || "{}") || {}; } catch (e) { return {}; } }
-function matchSave() {
+function matchSave(g) {   // g : manche finie relue dans « Mes parties » (page fermée avant son enregistrement)
   if (!bo3() || !MATCH.cur) return;
-  tourSync();
+  tourSync(g);
   const all = matchAll();
   if (MATCH.st.over) delete all[MATCH.id];
   else {
@@ -1880,7 +1894,10 @@ const scoreTxt = w => `toi ${w[0]} – ${w[1]} ${RIVAL}`;
 // sont écrits dès le tirage : fermer la page ne les change pas. Méta : riftbound/decks/meta_parts.json (build.sh).
 const META_PARTS = /*META*/{ parts: [] };
 const TOUR_KEY = "rbt-tour", TOUR_MIN = 3, TOUR_MAX = 9;
-const tourGet = () => { const t = jsonObj(store.get(TOUR_KEY)); return t.id && Array.isArray(t.r) ? t : null; };
+// Forme vérifiée à la lecture : une sauvegarde restaurée peut contenir n'importe quoi.
+const tourOK = t => isObj(t) && !!t.id && Number.isInteger(t.n) && t.n <= TOUR_MAX && Array.isArray(t.r) && t.r.length <= TOUR_MAX
+  && t.r.every(r => isObj(r) && Array.isArray(r.w) && (!r.res || ["w", "l", "d"].includes(r.res)) && (!r.g || Array.isArray(r.g) && r.g.every(isObj)));
+const tourGet = () => { const t = jsonObj(store.get(TOUR_KEY)); return tourOK(t) ? t : null; };
 const tourLeft = t => t.r.length < t.n || t.r.some(r => !r.res);
 const tourOn = () => { const t = tourGet(); return t && tourLeft(t) ? t : null; };
 const tourMid = () => { const t = tourOn(), r = t && t.r.find(x => !x.res); return r ? r.mid : null; };
@@ -1901,6 +1918,7 @@ function tourDraw(rnd = Math.random) {   // tirage avec remise, au poids de la l
 }
 function tourStart(mk, lvl, n) {
   if (tourOn()) return tourOpen();
+  if (!tourFile()) return;   // le tournoi fini d'avant entre dans l'historique avant d'être remplacé
   store.set("rbt-mine", mk); store.set("rbt-niv", lvl); store.set("rbt-mode", "tour"); store.set("rbt-tourn", n);
   if (tourSet({ id: Date.now().toString(36) + "-t", mk, mine: deckArg(mk), deck: engineDeck(mk), lvl, n, r: [], at: new Date().toISOString() })) tourPlay();
 }
@@ -1929,12 +1947,114 @@ async function tourPlay() {   // lance ou continue la ronde en cours ; un double
     await start({ bf: "", first: "", lvl: t.lvl, seed: String(r.seed), mk: t.mk, ok: r.ok, mode: "bo3", tour: { mine: t.mine, deck: t.deck, ref: { id: t.id, k, n: t.n } } });
   } finally { TOURBUSY = false; }
 }
-function tourSync() {   // appelé par matchSave : score de la ronde, puis son résultat
+function tourSync(src = REC) {   // appelé par matchSave : score de la ronde, détail de ses manches, puis son résultat
   const x = MATCH.tour, t = x && tourGet(), r = t && t.id === x.id && t.r[x.k];
   if (!r || r.res) return;
   r.mid = MATCH.id; r.w = MATCH.st.wins.slice();
+  // g : manches finies { f : premier joueur, w : gagnant, id : partie, e : moteur, ms : réflexion (null : pas mesurée), pts }
+  const had = r.g || [], of = h => src && src.match && src.match.id === MATCH.id && src.match.game === h.game;
+  r.g = (MATCH.st.history || []).map((h, i) => ({ ...had[i], f: h.first, w: h.winner, ...(!(had[i] && had[i].id) && of(h) ? { id: src.id, e: src.engine || null,
+    ms: typeof src.think === "number" ? Math.round(src.think) : null, pts: src.result ? src.result.pts : V ? V.st.pts : null } : {}) }));
   if (MATCH.st.over) r.res = MATCH.st.winner === 0 ? "w" : MATCH.st.winner === 1 ? "l" : "d";
-  tourSet(t);
+  if (tourSet(t)) tourFile();   // dernier résultat : le tournoi entre dans l'historique
+}
+// ---- temps de réflexion (2026-12-29) : compté chaque seconde quand c'est à toi, page et table visibles, sans fenêtre ouverte
+// (REC.think, ms). Copié à mesure dans rbt-tourms ([manche, ms]) : une manche rechargée ou relancée ne repart pas de zéro. Une
+// manche commencée avant ce suivi n'a pas de REC.think : elle reste sans temps, jamais avec un temps partiel. Repère : la moitié d'une ronde de 60 min (604.1). Il avertit, il ne coupe rien : la fin du temps (408) n'est pas jouée.
+const TOUR_MS = 30 * 60000, clockTxt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const minTxt = ms => ms < 59500 ? Math.round(ms / 1000) + " s" : Math.round(ms / 60000) + " min";
+function tourMs() {   // ronde de la partie sur la table : manches finies, plus celle en cours
+  const x = REC && REC.match && REC.match.tour, t = x && tourGet(), r = t && t.id === x.id && t.r[x.k], g = r && r.g || [];
+  return g.reduce((a, m) => a + (typeof m.ms === "number" ? m.ms : 0), 0) + (g.some(m => m.id === REC.id) ? 0 : REC.think);
+}
+const TMS_KEY = "rbt-tourms", tmsKey = () => `${REC.match.id}/${REC.match.game}`;
+function tmsGet() { let x = null; try { x = JSON.parse(store.get(TMS_KEY)); } catch (e) {} return Array.isArray(x) && x[0] === tmsKey() && typeof x[1] === "number" ? x[1] : 0; }
+let TICK = Date.now();
+function tourTick() {
+  const now = Date.now(), d = Math.min(now - TICK, 2000), c = $("gtime"); TICK = now;   // 2 s au plus : la veille du PC ne compte pas
+  const on = strict() && !!REC && !!V && typeof REC.think === "number"; c.hidden = !on; if (!on) return;
+  const mine = tourLive() && !working && !V.busy && (V.dec || V.ask) && !document.hidden && $("menu").hidden && $("deckView").hidden && $("modal").hidden;
+  if (mine) { REC.think += d; stSet(TMS_KEY, JSON.stringify([tmsKey(), REC.think])); }
+  const ms = tourMs(); c.textContent = `${clockTxt(ms)} / 30:00`; c.classList.toggle("over", ms >= TOUR_MS);
+  if (mine && ms >= TOUR_MS && ms - d < TOUR_MS) toast("30 min de réflexion dans cette ronde : la moitié d'une vraie ronde de 60 min.", "flash");
+}
+setInterval(tourTick, 1000);
+// ---- historique (2026-12-29), clé rbt-tours : { id: tournoi fini ou abandonné, sans la liste du deck }. Rendu du plus récent au plus ancien.
+const TOURS_KEY = "rbt-tours";
+function tourArchive(t, stop) {
+  const all = jsonObj(store.get(TOURS_KEY)), { deck, mine, ...x } = t;
+  all[t.id] = { ...x, name: (deck && deck.name) || "", lg: (deck && deck.legend) || "", ...(stop ? { stop: 1 } : {}) };
+  if (stSet(TOURS_KEY, JSON.stringify(all))) return true;
+  toast("Tournoi NON enregistré : le stockage du navigateur refuse l'écriture.", "flash"); return false;
+}
+// Tournoi fini mais pas encore dans l'historique (ou seulement comme abandonné, après une restauration) : l'y mettre.
+function tourFile() {
+  const t = tourGet(), h = t && !tourLeft(t) && jsonObj(store.get(TOURS_KEY))[t.id];
+  return !t || tourLeft(t) || (!!h && !h.stop) || tourArchive(t);
+}
+function tourHistAll() {
+  tourFile();
+  return Object.values(jsonObj(store.get(TOURS_KEY))).filter(tourOK)
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const tourN = (t, k) => t.r.filter(r => r.res === k).length;
+const tourScore = t => `Gagnées ${tourN(t, "w")} · Perdues ${tourN(t, "l")} · Nulles ${tourN(t, "d")}`;
+// Bilan d'un tournoi : des comptes, pas de pourcentage (trop peu de manches).
+function tourSumHTML(t) {
+  const G = t.r.flatMap(r => r.g || []), q = (xs, w) => xs.filter(m => m.w === w).length, wl = xs => `${q(xs, 0)}-${q(xs, 1)}${q(xs, -1) ? "-" + q(xs, -1) : ""}`;
+  if (!G.length) return "";
+  const T = t.r.filter(r => r.res && (r.g || []).length && r.g.every(m => typeof m.ms === "number")).map(r => r.g.reduce((a, m) => a + m.ms, 0));
+  return `<div class="toursum small" id="tSum"><span>Manches : ${wl(G)} · quand tu commences : ${wl(G.filter(m => m.f === 0))} · quand Sehuy commence : ${wl(G.filter(m => m.f === 1))}</span>${
+    T.length ? `<span>Réflexion par ronde : ${minTxt(T.reduce((a, b) => a + b, 0) / T.length)} en moyenne, ${minTxt(Math.max(...T))} au plus (repère : 30 min)</span>` : ""}</div>`;
+}
+function tourRow(t, i) {
+  const r = t.r[i], st = !r ? "à jouer" : r.res === "w" ? "Gagnée" : r.res === "l" ? "Perdue" : r.res === "d" ? "Nulle" : t.stop ? "arrêtée" : "en cours";
+  const line = `<span>Ronde ${i + 1}</span><b>${r ? esc(r.lg) : "?"}</b><span>${st}</span><span class="tw">${r ? esc(r.w[0] + "-" + r.w[1]) : ""}</span>`, G = r && r.g || [];
+  const game = (m, j) => `<div class="tourg ${m.w === 0 ? "gwon" : m.w === 1 ? "glost" : ""}"><span>Manche ${j + 1}</span><span>${m.w === 0 ? "Gagnée" : m.w === 1 ? "Perdue" : "Nulle"}</span>${Array.isArray(m.pts) ? `<span class="tw">${esc(m.pts.join("-"))}</span>` : ""}<span>${m.f === 0 ? "tu commences" : "Sehuy commence"}</span>${
+    typeof m.ms === "number" ? `<span>réflexion ${minTxt(m.ms)}</span>` : ""}${r.res || t.stop ? `<span class="tga" data-tg="${esc(m.id || "")}"${m.w === 1 ? " data-lost" : ""}></span>` : ""}</div>`;
+  return `<li class="${r && r.res || (r ? "on" : "")}">${G.length ? `<details${r.res === "l" ? " open" : ""}><summary class="tr">${line}</summary>${G.map(game).join("")}</details>` : `<div class="tr">${line}</div>`}</li>`;
+}
+// « Revoir » (et « Trouver mes erreurs » sur une manche perdue), seulement si la partie est encore gardée en détail.
+async function tourGames(t) {
+  const gs = (await fetchGames()) || [];
+  for (const x of $("mbox").querySelectorAll("[data-tg]")) {
+    const g = gs.find(y => y.id === x.dataset.tg && Array.isArray(y.moves)); if (!g || x.innerHTML) continue;
+    x.innerHTML = `<button data-tgo="rp">Revoir</button>${x.hasAttribute("data-lost") ? `<button data-tgo="pz">Trouver mes erreurs</button>` : ""}`;
+    x.onclick = async e => {
+      const b = e.target.closest("[data-tgo]"); if (!b) return;
+      if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+      if (b.dataset.tgo === "pz") { closeModal(); showMenu("puz"); return pzScan(g); }
+      await startReplay(g); if (RP && RP.g === g) RP.tour = t.id;   // « Quitter » ramène à ce tournoi
+    };
+  }
+}
+function tourView(id) {   // tournoi de l'historique, ou celui en cours
+  const cur = tourGet(); if (cur && cur.id === id) return tourOpen();
+  const t = tourHistAll().find(x => x.id === id); if (!t) return tourHist();
+  openModal(`<h3>Tournoi</h3><div class="small"><span>${esc(t.name)}</span> · <span>Sehuy, ${lvlName(+t.lvl)}</span> · ${esc(fmtDate(t.at))}</div>
+    <div class="mscore" id="tScore">${tourScore(t)}</div>${tourSumHTML(t)}
+    <ol class="tourl">${t.r.map((_, i) => tourRow(t, i)).join("")}</ol>
+    <div class="big"><button class="main" id="tHist">Mes tournois</button></div>`, true);
+  $("tHist").onclick = () => tourHist(); tourGames(t);
+}
+// Cumul des rondes par légende adverse. Jamais regroupés : deux légendes jouées, deux niveaux ou deux versions de l'IA.
+function tourCumulHTML(H) {
+  const M = new Map();
+  for (const t of H) for (const r of t.r) { if (!r.res) continue;
+    const es = [...new Set((r.g || []).map(m => m.e))], e = es.length === 1 && es[0] ? es[0] : "?", k = JSON.stringify([t.lg, e, +t.lvl]);
+    M.set(k, (M.get(k) || []).concat({ names: ["", String(r.lg)], result: { winner: { w: 0, l: 1 }[r.res] } })); }
+  return [...M].map(([k, gs]) => { const [lg, e, l] = JSON.parse(k), by = r => r.w + r.l + r.d;
+    // versions inconnues ou mélangées : des comptes seulement, ni taux ni intervalle
+    const row = e !== "?" ? bilanRow : (r, t) => `<div class="bilrow" data-k="${esc(r.k)}" data-w="${r.w}"><span class="bn">${esc(t)}</span><span class="bs">${r.w} V · ${r.l} D${r.d ? ` · ${r.d} N` : ""}</span></div>`;
+    return `<div class="mcard tourc"><div class="t"><span>${esc(lg)}</span> · <span>${esc(engName(`${e}|${l}`))}</span></div>${[row(bilanGroups(gs, () => "tot")[0], "Toutes les rondes"),
+      ...bilanGroups(gs, g => g.names[1]).sort((a, b) => by(b) - by(a) || a.k.localeCompare(b.k)).map(r => row(r, r.k))].join("")}</div>`; }).join("");
+}
+function tourHist() {
+  const H = tourHistAll();
+  openModal(`<h3>Mes tournois</h3>${H.length ? H.map(t => `<div class="tourh2"><div class="grow"><b>${esc(t.name)}</b><div class="small"><span>${esc(fmtDate(t.at))}</span> · <span>Sehuy, ${lvlName(+t.lvl)}</span>${t.stop ? ` · <span>abandonné</span>` : ""}</div></div><span class="tw">${tourN(t, "w")}-${tourN(t, "l")}${tourN(t, "d") ? "-" + tourN(t, "d") : ""}</span><button data-tv="${esc(t.id)}">Voir</button></div>`).join("")
+    + `<h3>Par légende adverse</h3><div class="small">Une ronde (BO3) compte pour une. Une ronde arrêtée en cours ne compte pas : abandonner quand tu perds embellit ces chiffres. « Version inconnue » : rondes jouées avant ce suivi ou sur deux versions de Sehuy, sans taux.</div>${tourCumulHTML(H)}`
+    : `<div class="small">Aucun tournoi fini pour l'instant.</div>`}`, true);
+  for (const b of $("mbox").querySelectorAll("[data-tv]")) b.onclick = () => tourView(b.dataset.tv);
 }
 function tourOpen() {
   const t = tourGet(); if (!t) return setupForm();
@@ -1945,21 +2065,21 @@ function tourOpen() {
     FX.scene("ronde", { ...base, b: r.lg, ronde: k + 1, res: r.res, wins: r.w.slice() });
     if (!tourLeft(t)) FX.scene("bilan", { ...base, rondes: t.r.map(q => ({ lg: q.lg, res: q.res, w: q.w.slice() })) });
   }
-  const cur = t.r.find(r => !r.res), n = k => t.r.filter(r => r.res === k).length, left = tourLeft(t);
-  const row = i => { const r = t.r[i], st = !r ? "à jouer" : r.res === "w" ? "Gagnée" : r.res === "l" ? "Perdue" : r.res === "d" ? "Nulle" : "en cours";
-    return `<li class="${r && r.res || (r ? "on" : "")}"><span>Ronde ${i + 1}</span><b>${r ? esc(r.lg) : "?"}</b><span>${st}</span><span class="tw">${r ? r.w[0] + "-" + r.w[1] : ""}</span></li>`; };
+  const cur = t.r.find(r => !r.res), left = tourLeft(t);
   openModal(`<h3>Tournoi</h3><div class="small">${esc((t.deck && t.deck.name) || "")} · Sehuy, ${lvlName(t.lvl)}</div>
-    <div class="mscore" id="tScore">Gagnées ${n("w")} · Perdues ${n("l")} · Nulles ${n("d")}</div>
-    <ol class="tourl">${Array.from({ length: t.n }, (_, i) => row(i)).join("")}</ol>
+    <div class="mscore" id="tScore">${tourScore(t)}</div>${tourSumHTML(t)}
+    <ol class="tourl">${Array.from({ length: t.n }, (_, i) => tourRow(t, i)).join("")}</ol>
     ${left ? `<div class="big"><button id="tStop">Abandonner le tournoi</button><button class="main" id="tGo">${cur ? "Continuer la ronde" : "Jouer la ronde"} ${(cur ? t.r.indexOf(cur) : t.r.length) + 1}</button></div>`
-      : `<div class="big"><button class="main" id="tNew">Nouveau tournoi</button></div>`}`, true);
+      : `<div class="big"><button id="tHist">Mes tournois</button><button class="main" id="tNew">Nouveau tournoi</button></div>`}`, true);
+  tourGames(t);
+  if ($("tHist")) $("tHist").onclick = () => tourHist();
   if ($("tGo")) $("tGo").onclick = () => tourPlay();
   if ($("tNew")) $("tNew").onclick = () => { store.set("rbt-mode", "tour"); setupForm(); };
   if ($("tStop")) $("tStop").onclick = () => {
-    openModal(`<h3>Abandonner le tournoi ?</h3><div class="small">Les rondes restantes ne seront pas jouées. Les parties finies restent dans « Mes parties » et dans le Bilan.</div>
+    openModal(`<h3>Abandonner le tournoi ?</h3><div class="small">Les rondes restantes ne seront pas jouées. Les parties finies restent dans « Mes parties » et dans le Bilan, et le tournoi dans « Mes tournois ».</div>
       <div class="prow"><button class="go" id="tNo">Garder le tournoi</button><button id="tYes">Abandonner</button></div>`, true);
     $("tNo").onclick = () => tourOpen();
-    $("tYes").onclick = () => { const all = matchAll(), id = tourMid(); if (id) { delete all[id]; store.set(MATCH_KEY, JSON.stringify(all)); } try { localStorage.removeItem(TOUR_KEY); } catch (e) {} setupForm(); };
+    $("tYes").onclick = () => { if (t.r.some(r => r.res || (r.g || []).length) && !tourArchive(t, true)) return; const all = matchAll(), id = tourMid(); if (id) { delete all[id]; store.set(MATCH_KEY, JSON.stringify(all)); } try { localStorage.removeItem(TOUR_KEY); } catch (e) {} setupForm(); };
   };
 }
 // Préparation d'une manche de tournoi : ronde, adversaire et bouton « Guide » (back : l'écran à retrouver).
@@ -2160,6 +2280,7 @@ async function launchGame(nx, bf, first) {
   FX.debut = !bo3();   // ouverture (fx/moments.js) au premier rendu ; en BO3, la scène « vs » a déjà présenté les légendes
   REC.mk = MATCH.mk;   // ton deck : retrouve l'art de chaque exemplaire à la reprise et au replay
   REC.obf = nx.ai_bf; REC.match = { id: MATCH.id, mode: MATCH.mode, game: nx.game, seed: MATCH.st.seed, ...(MATCH.tour ? { tour: MATCH.tour } : {}) };
+  if (MATCH.tour) REC.think = tmsGet();
   $("gmeta").textContent = `Donne ${MATCH.st.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · Sehuy, ${lvlName(lvl)}`;
   $("gres").hidden = true;
   matchChip();
@@ -3009,6 +3130,7 @@ async function resumeGame(g, msg) {
   if (!cards) { working = false; resumeFail(g, r); return; }
   const { log, updated, turn, pts, ...rec } = g;
   REC = { ...rec, moves: g.moves.slice(), result: null }; recDuree(true);
+  if (typeof REC.think === "number" && REC.match) REC.think = Math.max(REC.think, tmsGet());
   if (g.engine !== BUILD.engine) { REC.engine = BUILD.engine; REC.commit = BUILD.commit; }   // rejouée sans écart jusqu'ici par ce moteur
   TUNDO = false; TBASE = null; MATCH = M; BAC = null; TUTO = null; MEP = 0; META = r.meta; PARTIES.set(META, artsPartie(g.mk, g.mine, g.opp)); PN = META.names; CARDS = cards;
   LOG = campsRendre(r.log, g.mc); LOGSTACK = r.stack; seenLog = LOG.length; V = null; lastAI = r.aii; lastAIlab = r.lastai; SEENX = null; sel = null; mode = null; recapReset();
@@ -3027,8 +3149,9 @@ async function matchResume(id, again) {   // again : manche de tournoi relancée
   if (RP) await exitReplay();
   if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
   if (MATCH && MATCH.id === id && V) { hideMenu(); if (MATCH.cur && MATCH.cur.done) matchPrep(); return; }
+  let g = null;
   if (!m.cur.done) {   // page fermée avant que la fin de la manche entre dans le score : son résultat est dans la partie
-    const g = again ? null : ((await fetchGames()) || []).find(x => x.match && x.match.id === id && x.match.game === m.cur.game);
+    g = again ? null : ((await fetchGames()) || []).find(x => x.match && x.match.id === id && x.match.game === m.cur.game);
     if (!g && !m.tour) return;
     if (g && !g.result) return resumeGame(g);
     const w = g && g.result.winner;
@@ -3037,7 +3160,7 @@ async function matchResume(id, again) {   // again : manche de tournoi relancée
     catch (err) { toast("Erreur du moteur : " + errTxt(err), "flash"); return; }
   }
   recKeep();
-  GEN++; REC = null; BAC = null; TUTO = null; V = null; LOG = []; LOGSTACK = []; lastAI = null; MATCH = m; matchSave();
+  GEN++; REC = null; BAC = null; TUTO = null; V = null; LOG = []; LOGSTACK = []; lastAI = null; MATCH = m; matchSave(g || undefined);
   $("board").innerHTML = `<div class="loading">Prépare la manche suivante.</div>`; $("stack").innerHTML = ""; $("gres").hidden = true; exChip();
   for (const b of ["bMain", "bHint", "bUndo", "bFlag"]) $(b).disabled = true;   // rallumés au premier rendu de la manche
   matchChip(); hideMenu();
@@ -6631,7 +6754,7 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#rpbar [data-pz]")) return pzClick(e.target.closest("[data-pz]").dataset.pz);
   const b = e.target.closest("#rpbar [data-rpg]");
   if (b) { rpStop(); rpGo(+b.dataset.rpg); return; }
-  if (e.target.closest("#rpQuit")) { await exitReplay(); return; }
+  if (e.target.closest("#rpQuit")) { const tour = RP && RP.tour; await exitReplay(); if (tour) tourView(tour); return; }
   if (e.target.closest("#rpFrom")) return playFrom();
   if (e.target.closest("#rpFold")) { RP.fold = !RP.fold; rpCtrl(V); return; }
   if (e.target.closest("#rpAn") && !RP.busy) {
@@ -6777,6 +6900,7 @@ function bilanRow(r, label) {
     <span class="bilbar" aria-hidden="true">${ci ? `<i style="left:${pc(ci[0])}%;right:${100 - pc(ci[1])}%"></i><b style="left:${pc(r.w / n)}%"></b>` : ""}</span><span class="bilv ${v[0]}">${v[1]}</span>
     <span class="bilsub">${ci ? `<span>${pc(r.w / n)} % de victoires, entre ${pc(ci[0])} % et ${pc(ci[1])} %</span>` : `<span>pas de partie décidée</span>`}${avg !== null ? `<span> · écart de points moyen ${(avg > 0 ? "+" : "") + avg.toFixed(1)}</span>` : ""}</span></div>`;
 }
+const engName = k => { const [e, l] = k.split("|"); return `Sehuy, ${lvlName(+l)} · ${e === "?" ? "version inconnue" : "version " + e.slice(0, 6) + (e === BUILD.engine ? " (actuelle)" : "")}`; };
 async function bilanLoad() {
   const box = $("bilBox"); if (!box) return;
   let gs0 = await fetchGames(); if (gs0) gs0 = withSummaries(gs0);
@@ -6786,7 +6910,8 @@ async function bilanLoad() {
   const k = trainKey(), fin = gs0.filter(g => g.result && !g.duel && g.kind !== "duel" && !g.imp && !g.ex && String(g.started || g.updated || "") >= since);
   const mine = k ? fin.filter(g => gameWith(g, k)) : [];
   const useAll = BILALL || !k, gs = useAll ? fin : mine;
-  const sw = (k ? `<div class="htrow" role="group" aria-label="Parties comptées"><button data-bil="deck" aria-pressed="${!useAll}">Mon deck d'entraînement (${mine.length})</button><button data-bil="all" aria-pressed="${useAll}">Tous les decks (${fin.length})</button></div>` : "") + `<div class="htrow" role="group" aria-label="Période">${[[7, "7 jours"], [30, "30 jours"], [0, "Tout"]].map(([d, t]) => `<button data-bilp="${d}" aria-pressed="${BILPER === d}">${t}</button>`).join("")}</div>`;
+  const nt = tourHistAll().length;
+  const sw = (nt ? `<div class="mcard row" id="bilTour"><div class="grow"><div class="t">Mes tournois</div><div class="small">Tournois finis ou abandonnés : ${nt}</div></div><button data-bil="tour">Voir</button></div>` : "") + (k ? `<div class="htrow" role="group" aria-label="Parties comptées"><button data-bil="deck" aria-pressed="${!useAll}">Mon deck d'entraînement (${mine.length})</button><button data-bil="all" aria-pressed="${useAll}">Tous les decks (${fin.length})</button></div>` : "") + `<div class="htrow" role="group" aria-label="Période">${[[7, "7 jours"], [30, "30 jours"], [0, "Tout"]].map(([d, t]) => `<button data-bilp="${d}" aria-pressed="${BILPER === d}">${t}</button>`).join("")}</div>`;
   if (!gs.length) { box.innerHTML = sw + `<div class="mcard" id="bilNone">${BILPER ? "Aucune partie finie sur cette période." : useAll ? "Pas encore de partie finie." : "Pas encore de partie finie avec ce deck."} Le bilan se remplit dès ta première partie terminée contre Sehuy.</div>`; return; }
   const sec = (t, id, rows) => `<div class="mcard" id="${id}"><div class="t">${t}</div>${rows.join("")}</div>`;
   const by = r => r.w + r.l + r.d;
@@ -6797,7 +6922,6 @@ async function bilanLoad() {
   const eng = bilanGroups(gs, g => `${g.engine || "?"}|${lvlOf(g)}`), last = {};
   for (const g of gs) { const e = `${g.engine || "?"}|${lvlOf(g)}`, d = String(g.started || g.updated || ""); if (!last[e] || d > last[e]) last[e] = d; }
   eng.sort((a, b) => last[b.k].localeCompare(last[a.k]));
-  const engName = k => { const [e, l] = k.split("|"); return `Sehuy, ${lvlName(+l)} · ${e === "?" ? "version inconnue" : "version " + e.slice(0, 6) + (e === BUILD.engine ? " (actuelle)" : "")}`; };
   const fst = bilanGroups(gs, g => g.whoFirst === 0 || g.whoFirst === 1 ? g.whoFirst : null).sort((a, b) => a.k - b.k);
   box.innerHTML = sw + sec("Ensemble", "bilTot", [bilanRow(tot, useAll ? "Toutes les parties" : trainName(k))])
     + sec("Par légende adverse", "bilOpp", opp.map(r => bilanRow(r, r.k)))
@@ -7743,7 +7867,7 @@ async function loadGames() {
 // cartes, son, écran allumé, affichage) sont gardés dans le fichier mais ne remplacent jamais un réglage déjà choisi ici.
 // Restaurer = fusion : rien de ce qui est sur l'appareil n'est écrasé ni effacé. Le fichier est une donnée non sûre :
 // sa forme est vérifiée et « < » est neutralisé dans tous ses textes (aucun HTML ne peut entrer dans la page).
-const BK_SKIP = ["rbt-duel", "rbt-duel-mid", "rbt-live"], BK_OWN = ["rbt-decks", "rbt-dkhist", "rbt-games", "rbt-bilan", "rbt-puz", "rbt-draft"];
+const BK_SKIP = ["rbt-duel", "rbt-duel-mid", "rbt-live", "rbt-tourms"], BK_OWN = ["rbt-decks", "rbt-dkhist", "rbt-games", "rbt-bilan", "rbt-puz", "rbt-draft"];
 const bkClean = x => typeof x === "string" ? x.replace(/</g, "‹") : Array.isArray(x) ? x.map(bkClean)
   : isObj(x) ? Object.fromEntries(Object.entries(x).filter(([k]) => !["__proto__", "constructor", "prototype"].includes(k)).map(([k, v]) => [bkClean(k), bkClean(v)])) : x;
 function bkHTML(back) {
@@ -7983,6 +8107,7 @@ $("menu").addEventListener("click", async e => {
   const t = e.target.closest("[data-m],[data-edit],[data-play],[data-rp],[data-rs],[data-rm],[data-dl],[data-sh],[data-pleg],[data-pick],[data-bil],[data-pzscan],[data-pzgo],[data-pzdel],[data-pzsh],[data-dup],[data-gpdeck],[data-cmp]"); if (!t || t.disabled) return;
   if (t.dataset.dup) return deckDup(t.dataset.dup);
   if (t.dataset.cmp !== undefined) return cmpOpen(t.dataset.cmp);
+  if (t.dataset.bil === "tour") return tourHist();
   if (t.dataset.bil) { BILALL = t.dataset.bil === "all"; bilanLoad(); return; }
   if (t.dataset.pzscan) { const g = (window.__GAMES || []).find(x => x.id === t.dataset.pzscan); if (g) pzScan(g); return; }
   if (t.dataset.pzgo) { const [gid, k] = t.dataset.pzgo.split("|"); pzStart(gid, +k); return; }

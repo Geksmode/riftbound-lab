@@ -693,3 +693,6 @@ Demande de l'utilisateur (« j'ai même pas pioché Tryndamere »). Les tours d'
 
 ## [2026-12-29] decision | L'analyse dit à quelles cartes jouer autour
 Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au pire moment, probabilité exacte, tour le plus sûr. Mesuré sur 28 parties : pendant ton tour, 15,3 ± 4,2 points réels pour 23,0 annoncés ; à son prochain tour, pas confirmé. Voir [jouer autour](pages/jouer-autour.md). (Claude)
+
+## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
+Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)
