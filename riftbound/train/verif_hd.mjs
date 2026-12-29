@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 // Robot « images nettes » (2026-12-25, signalé par l'utilisateur : « pendant les animations ils sont flou ») : chaque carte a son image HD
 // (hd/, hd.py) ; rien de ce qui s'affiche en grand n'est agrandi au-delà de sa taille : scènes de tournoi, ouverture, sort montré, fin
-// de partie, agrandi d'une carte. Mesuré sur les vraies images chargées, à densité 1 (ordinateur) et 2,6 (téléphone).
+// de partie, agrandi d'une carte ou d'un battlefield (en paysage). Mesuré sur les vraies images chargées, à densité 1 (ordinateur) et 2,6 (téléphone).
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_hd.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
@@ -15,7 +15,7 @@ async function run(mob) {
   pg.on("pageerror", e => errs.push(String(e))); pg.on("response", r => { if (/\/hd\//.test(r.url())) { hd.add(r.url()); if (r.status() >= 400) errs.push(r.status() + " " + r.url()); } });
   const ev = s => pg.evaluate(s), wait = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(40); } throw new Error("attente : " + s); };
   await pg.goto(`http://localhost:${PORT}/train.html`); await wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()", 90000);
-  const cat = await ev("Object.values(CAT.by).filter(c => c.t !== 'Battlefield' && (IMG[c.n] || ATL[c.n])).map(c => [c.n, hdDe(c.n)])");
+  const cat = await ev("Object.values(CAT.by).filter(c => IMG[c.n] || ATL[c.n]).map(c => [c.n, hdDe(c.n) || lieuHD(c.n)])");
   const manque = cat.filter(([, u]) => !u || !existsSync(new URL("./" + u, import.meta.url))).map(x => x[0]);
   ok(`${T} : une image HD par carte du catalogue (${cat.length} cartes, ${fichiers} fichiers) ${manque.slice(0, 5).join(", ")}`, cat.length > 900 && !manque.length);
   // agrandissement : pixels affichés (densité comprise) / pixels de la première image du fond, une fois chargée
@@ -40,6 +40,9 @@ async function run(mob) {
   await pg.waitForTimeout(1500);
   await ev(`(() => { const v = structuredClone(V); v.log = []; v.st.chain = [{ n: "Falling Star", c: MEP, k: "spell", tg: [] }]; show(v); })()`); await pg.waitForTimeout(330); juge("sort montré en grand", await ev(`nette("#fxLayer .fx-sorts-c")`));
   await pg.waitForTimeout(900); await ev(`showZoom(document.querySelector("#board .half.p0 .hand .card")); 0`); juge("agrandi d'une carte", await ev(`nette("#zoom .zspr")`), mob ? 1.35 : 1.15); await ev("$('zoom').hidden = true");
+  await ev(`showZoom(document.querySelector("#board .bfcard")); 0`); await pg.waitForTimeout(300); juge("agrandi d'un battlefield", await ev(`nette("#zoom .lieu > span:last-child")`), mob ? 1.35 : 1.15);
+  ok(`${T} : battlefield agrandi en paysage`, await ev(`(() => { const r = document.querySelector("#zoom .lieu").getBoundingClientRect(); return r.width > 300 && r.width > r.height; })()`));
+  await pg.screenshot({ path: `${OUT}/hd-battlefield-${mob ? "tel" : "ordi"}.png` }); await ev("$('zoom').hidden = true");
   await ev("concede(); 0"); await wait("[...document.querySelectorAll('#fxLayer .fxg')].some(e => e.getBoundingClientRect().height > 150)"); await pg.waitForTimeout(500); juge("fin de partie", await ev(`nette("#fxLayer .fxg")`));
   await pg.screenshot({ path: `${OUT}/hd-fin-${mob ? "tel" : "ordi"}.png` });
   ok(`${T} : aucune erreur (${errs.slice(0, 2).join(" ; ")})`, !errs.length); await pg.context().close();

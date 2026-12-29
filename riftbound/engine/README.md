@@ -21,7 +21,7 @@ l'étiquette git `moteur-python-final`. Dans ce dossier restent les données (`r
 | `rust/src/ai.rs`, `agents.rs` | agents : `SearchAgent` (recherche à 1 coup sur copies de la partie + déroulement par politique), `PolicyAgent`, agent aléatoire, évaluation, déterminisation de l'information cachée |
 | `rust/src/decks.rs` | charge les 12 decklists de tournoi depuis `../decks/decks.json` |
 | `rust/src/outils/` et `rust/src/bin/` | un binaire par outil : `exp`, `exp_search`, `sprt`, `compare`, `empreinte`, `t_rand`, `run_session`, `banc`, `banc_cout`, `banc_humain`, `texel_gen`, `texel_fit`, `quick` (partie unique avec journal), `train_games`... |
-| `rust/src/replay.rs`, `replay_rec.rs`, `bin/batch_replays.rs`, `bin/curate_replays.rs` | enregistreur de replays (états + scores des options de l'IA) pour le lecteur `../replays/viewer.html` |
+| `rust/src/replay.rs`, `replay_rec.rs`, `bin/batch_replays.rs`, `bin/curate_replays.rs` | enregistreur de replays (états + scores des options de l'IA) ; le lecteur `viewer.html` a été supprimé le 2026-12-29 |
 | `rust/src/plans.rs`, `plans_general.rs`, `plans_legendes.rs`, `bin/exp_plans.rs` | plans de jeu des joueurs (Akali Gorica moteur/agressif, LeBlanc Deathknell/Hook tempo) et leurs simulations (`results_plans.json`) ; sources dans `../gameplans/` |
 | `rust/src/train.rs`, `match_.rs`, `lang.rs`, `wasm.rs` | table d'entraînement : API appelée par la page (humain, BO3, textes français et anglais), compilée en WebAssembly (`riftbound.wasm`, `../train/engine.worker.js`) |
 | `exemple_partie.txt` | deux parties complètes tour par tour |

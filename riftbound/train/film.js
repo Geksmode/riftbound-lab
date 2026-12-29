@@ -9,7 +9,7 @@ const RV_PAS = 1700;   // ms entre deux tours en lecture
 const flSt = st => ({ pts: st.pts, main: st.p.map(p => p.hand.length), base: st.p.map((p, i) => p.base.map(u => [u.u, u.n, i, u.m, u.x ? 1 : 0])), bfs: st.bfs.map(b => ({ c: b.c, u: b.u.map(u => [u.u, u.n, u.c, u.m, u.x ? 1 : 0]) })) });
 const flUOk = u => Array.isArray(u) && Number.isInteger(u[0]) && typeof u[1] === "string" && (u[2] === 0 || u[2] === 1) && Number.isInteger(u[3]);
 const flOk = f => Array.isArray(f) && f.length === 4 && f.every(e => isObj(e) && [e.pts, e.main].every(x => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger)) && Array.isArray(e.base) && e.base.length === 2 && e.base.every(l => Array.isArray(l) && l.every(flUOk))
-  && Array.isArray(e.bfs) && e.bfs.length === 2 && e.bfs.every(b => isObj(b) && Array.isArray(b.u) && b.u.every(flUOk)) && Array.isArray(e.coups) && e.coups.every(x => typeof x === "string"));
+  && Array.isArray(e.bfs) && e.bfs.length >= 2 && e.bfs.length < 6 && e.bfs.every(b => isObj(b) && Array.isArray(b.u) && b.u.every(flUOk)) && Array.isArray(e.coups) && e.coups.every(x => typeof x === "string"));
 
 // ---------- mini-plateau
 function flU(u) {
@@ -46,7 +46,7 @@ function flScene() {
 }
 function flTour(S, L) {
   const T = RP.ft.T, t = T[L.i], q = rvJugTour(t), cher = q && rvPese(q), A = esc(foe()), re = rvReacs(t)[0];
-  if (S.dataset.m !== "tour") { S.dataset.m = "tour"; S.innerHTML = `<div class="flh"><button data-fl="-1" aria-label="Tour précédent">◀</button><div class="flt" id="flT" aria-live="polite"></div><button data-fl="1" aria-label="Tour suivant">▶</button><button id="flPlay" class="flpl"></button></div><div class="flc"><div class="flp" id="flP"></div><div class="fld" id="flD"></div></div>`; }
+  if (S.dataset.m !== "tour") { S.dataset.m = "tour"; S.innerHTML = `<div class="flh"><button data-fl="-1" aria-label="Tour précédent">◀</button><div class="flt" id="flT" aria-live="polite"></div><button data-fl="1" aria-label="Tour suivant">▶</button><button id="flPlay" class="flpl"></button></div><div class="flc"><div class="flp" id="flP"></div><div class="fld" id="flD"></div></div><div id="flA"></div>`; }
   $("flT").innerHTML = `<b>Tour ${t.t}</b> <span class="${t.qui ? "op" : "me"}">${t.qui ? A : "toi"}</span>`; $("flPlay").textContent = RP.flt ? "Pause" : "Lecture";
   S.querySelector('[data-fl="-1"]').disabled = !L.i; S.querySelector('[data-fl="1"]').disabled = L.i === T.length - 1;
   flPose($("flP"), t.pos);
@@ -55,6 +55,29 @@ function flTour(S, L) {
       : re ? `<div class="flq"><p><b>Pendant ce tour, un choix te coûte ${flPerte(re.r)} points de chances.</b></p><p><span>Toi : ${esc(rvFin(re.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(re.r.ia.l))}.</span></p><p>${esc(rvPhrases(re.r)[0])}</p></div>`
       : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : l'IA ne trouve pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
     <button class="flv" data-rvk="${cher ? t.coups[0][0] : re ? re.k : t.k0}">Ouvrir sur le vrai plateau</button>`;
+  $("flA").innerHTML = q ? flAutour(t, q) : "";
+}
+// « Jouer autour » (2026-12-29, demande de l'utilisateur : « c'est pas des échecs […] trouver le play qui a le plus de chances de passer »). Calcul
+// du moteur (`ai::parade`) : chaque carte que l'adversaire peut encore avoir et payer, au pire moment ; probabilité exacte selon sa main.
+function flAutour(t, q) {
+  const A = esc(foe()), M = q.me.au, I = q.ia && q.ia.au, C = new Map();
+  [M, I].forEach((a, i) => { if (a) for (const c of a.c) { const x = C.get(c[0]) || { c, d: [0, 0] }; if (c[4] > x.d[i]) x.d[i] = c[4]; if (c[1] > x.c[1]) x.c = c; C.set(c[0], x); } });
+  const L = [...C.values()].sort((a, b) => b.c[1] * Math.max(...b.d) - a.c[1] * Math.max(...a.d)).slice(0, 4);
+  const lui = `<p><span>${q.adv.main > 1 ? `${A} a ${q.adv.main} cartes en main` : q.adv.main ? `${A} a 1 carte en main` : `${A} n'a plus de carte en main`}</span> <span>${t.adv > 1 ? `et ${t.adv} runes prêtes pour réagir pendant ton tour.` : t.adv ? "et 1 rune prête pour réagir pendant ton tour." : "et aucune rune prête : il ne peut presque rien faire pendant ton tour."}</span></p>`;
+  if (!L.length) return `<section class="fla"><h4>Jouer autour</h4>${lui}<p>Aucune carte de son deck ne te coûte 4 points ou plus à elle seule, ni maintenant, ni à son prochain tour.</p></section>`;
+  // Un tour qui ne tente rien « passe » toujours : on montre donc aussi ce qui reste si l'adversaire a la carte la plus coûteuse.
+  const P = (nom, a, p, cls, s) => { const w = a.c.reduce((m, c) => c[4] > m[4] ? c : m, ["", 0, 0, 0, 0]); return { nom, a, p, cls, s, w: w[0], pire: Math.max(0, p - w[4]) }; };
+  const X = [P("Ton tour", M, q.me.p[0], "me")]; if (I) X.push(P("Le tour de l'IA", I, q.ia.p[0], "ia"));
+  const [m, n] = X, fort = n && n.a.e > m.a.e ? n : m;
+  // le plus sûr des tours essayés, s'il passe nettement plus souvent que le meilleur sans coûter de chances
+  const R = q.autres.map(([s, p, a]) => P("Le plus sûr", a, p, "sur", s)).filter(x => x.a.passe >= fort.a.passe + .05 && x.a.e >= fort.a.e - .03).sort((x, y) => y.a.passe - x.a.passe || y.a.e - x.a.e)[0]; if (R) X.push(R);
+  const court = c => esc(c.split(",")[0]), dit = !n || !n.w && !m.w ? "" : !n.w ? `${court(m.w)} ne gêne que ton tour : celui de l'IA y résiste.` : n.pire >= m.p ? `Même s'il a ${court(n.w)}, le tour de l'IA reste meilleur : ${rvPc(n.pire)} contre ${rvPc(m.p)}.` : n.p > m.p ? `Le tour de l'IA rapporte plus, sauf s'il a ${court(n.w)} : il tombe alors à ${rvPc(n.pire)}.` : `Ton tour craint moins ${court(n.w)} que celui de l'IA.`;
+  const bar = x => `<div class="flab ${x.cls}"><span>${x.nom}</span><i><b style="width:${(x.p * 100).toFixed(1)}%"></b><u style="width:${(x.pire * 100).toFixed(1)}%"></u></i><strong>${rvPc(x.p)}</strong></div><p class="flap">${x.w ? `<span>${rvPc(x.pire)} s'il a ${court(x.w)}.</span> ` : ""}<span>${x.a.passe >= .995 ? "Aucune carte seule ne le casse." : `Passe dans ${rvPc(x.a.passe)} des cas.`}</span></p>`;
+  const d = x => x >= .005 ? `<b class="${x >= .1 ? "fort" : ""}">−${Math.round(x * 100)}</b>` : `<b class="nul">0</b>`;
+  return `<section class="fla"><h4>Jouer autour</h4>${dit ? `<p class="flad"><b>${dit}</b></p>` : ""}${lui}
+    <div class="flag"><div><h5>Tes chances, et s'il a la pire carte</h5>${X.map(bar).join("")}${R ? `<p class="rvpq"><span>Le plus sûr</span> : ${R.s.map(x => `<span>${esc(cap(rvFin(x)))}</span>`).join(" → ")}</p>` : ""}</div>
+    <div><table class="flat"><thead><tr><th colspan="2">Carte à craindre</th><th>Il l'a</th><th>Ton tour</th>${I ? "<th>L'IA</th>" : ""}</tr></thead><tbody>${L.map(({ c, d: x }) => `<tr title="${esc(cap(rvFin(c[5])))}"><td>${ATL[c[0]] ? mini(c[0]) : ""}</td><td><b>${esc(c[0].split(",")[0])}</b><small><span>${c[6] ? "à son prochain tour" : "pendant ton tour"}</span> · <span>${`${c[2]} sur ${c[3]} pas encore vue${c[2] > 1 ? "s" : ""}`}</span></small></td><td>${rvPc(c[1])}</td><td>${d(x[0])}</td>${I ? `<td>${d(x[1])}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>
+    <div class="small">Un tour passe si ${A} n'a aucune carte qui te coûte 10 points de chances ou plus : ne rien tenter passe toujours, sans rien rapporter. Calcul : la taille de sa main, ses runes, les cartes déjà vues et la liste de son deck ; une seule carte à la fois, jouée au pire moment : en vrai, elle coûte souvent moins. Pour son prochain tour, c'est une estimation, pas encore confirmée.</div></section>`;
 }
 // Ce qui sépare les deux suites à cette étape : moyennes de tous les tirages, seulement ce qui est net
 function flEcarts(q, e) {

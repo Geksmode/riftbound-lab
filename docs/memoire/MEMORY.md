@@ -6,7 +6,7 @@
 - [akali-gorica-heron](akali-gorica-heron.md) — user plays Gorica's Akali Heron; best build G2 52.9% vs LeBlanc
 - [retex-method](retex-method.md) — 'retex' = self-critical review; fresh-seed and anti-pooling rules for sims
 - [riftbound-vault](riftbound-vault.md) — "le vault" = Obsidian markdown vault /mnt/project-files/vault/, keep it updated
-- [riftbound-replays](riftbound-replays.md) — graphical replay viewer artifact, recorder rust/src/replay.rs, curated games
+- [riftbound-replays](riftbound-replays.md) — graphical replay viewer artifact (viewer and games removed from the repo 2026-12-29), recorder rust/src/replay.rs
 - [riftbound-manager](riftbound-manager.md) — 6h routine running matchup sim sessions + retex, riftbound/manager/
 - [riftbound-gameplans](riftbound-gameplans.md) — player gameplans in rust/src/plans.rs; Gorica engine plan ~53% vs LeBlanc Hook tempo
 - [riftbound-search-ai](riftbound-search-ai.md) — IA générale 2026-10-09 : tirages communs + élimination en passes (défaut « sh »), +15 points contre l'ancienne sur 49 decks, essais d'évaluation non retenus, temps par coup ; sorts de combat gardés en main et runes ouvertes (2026-10-10)

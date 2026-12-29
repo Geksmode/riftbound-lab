@@ -54,7 +54,7 @@ Demande de l'utilisateur (2026-10-17) : « fait une version anglaise de l'app »
 
 ## Pas traduit
 - Le journal technique du duel (diagnostic à copier pour signaler un bug : « hôte : reçu… »).
-- Le lecteur de replays à part (`replays.html`, parties enregistrées avec un journal en français), les noms d'événements
+- Les noms d'événements
   des listes de tournoi (données), le texte des cartes (déjà en anglais), le format d'export d'un deck (« Légende : »).
 - Le duel n'est vérifié en anglais que sur son écran d'accueil (le robot du duel joue en français) ; deux joueurs
   peuvent avoir chacun leur langue (seuls les libellés changent).

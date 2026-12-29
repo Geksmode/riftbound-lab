@@ -6,7 +6,7 @@ import { join, normalize } from "node:path";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 // Robot de la mission « telephone » : paysage, chaîne et score adverse, tour visible, « Commencer », éditeur de deck,
-// replays, ordinateur inchangé (souris 1400×900), puis installation, hors ligne et nouvelle version (service worker).
+// ordinateur inchangé (souris 1400×900), puis installation, hors ligne et nouvelle version (service worker).
 // Toucher simulé : ce n'est pas un essai sur un vrai téléphone.
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_telephone.mjs <dossier des captures> [port]
 // La partie « hors ligne » sert une copie de build/ avec son propre serveur (port choisi par le système) : elle peut
@@ -126,18 +126,6 @@ for (const [w, h] of [[393, 760], [360, 740]]) {
   await T.press("#dkVImg"); await T.pg.waitForTimeout(300); await T.press("#dkCatT"); await T.pg.waitForTimeout(200);
   await T.press("#dkCatT"); await T.press("#dkSheet"); await T.pg.waitForTimeout(200);
   ok("éditeur 360 : vue Images, puis repli", await T.ev("!$('dkVImg').getBoundingClientRect().height && document.querySelector('.dkc').getBoundingClientRect().height > 0"));
-  await T.ctx.close();
-}
-
-// ---------- 5. lecteur de replays
-for (const [w, h] of [[851, 393], [740, 360], [360, 740]]) {
-  const T = await open(w, h, true, URL0 + "/replays.html");
-  await T.waitFor("+document.getElementById('slider').max > 0", 60000); await T.pg.waitForTimeout(500);
-  const g = await T.ev("({ b: Math.min(...[...document.querySelectorAll('.rail button')].map(x => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))), s: $('slider').getBoundingClientRect().height, top: Math.round($('board').getBoundingClientRect().top), x: document.documentElement.scrollWidth <= innerWidth + 1 })");
-  const all = await T.ev("[...document.querySelectorAll('.rail button')].every(x => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth })");
-  ok(`replays ${w}×${h} : boutons ≥ 40 px (${g.b}) tous à l'écran, curseur ${g.s} px`, g.b >= 40 && g.s >= 44 && all && g.x);
-  if (w > h) ok(`replays ${w}×${h} : en-tête compact (plateau à ${g.top} px du haut)`, g.top <= 150);
-  await T.pg.screenshot({ path: `${OUT}/tel-replays-${w}.png` });
   await T.ctx.close();
 }
 

@@ -1,7 +1,7 @@
 ---
 titre: Match BO1 / BO3 et sideboard
 resume: déroulé d'un match fidèle aux règles (tirage, premier joueur, battlefields, sideboard) et où c'est codé
-maj: 2026-12-22
+maj: 2026-12-29
 sources: rust/src/match_.rs, rust/src/train.rs (match_*), Core Rules 485-486, règles de tournoi 403, 407, 601.1.c
 ---
 **Règles appliquées** (texte officiel du dépôt, `riftbound/rules/source/`)
@@ -55,5 +55,14 @@ Demande de l'utilisateur, pour s'entraîner dans les conditions de Châteauroux.
 - **Méta** : `riftbound/decks/meta_parts.json` (45 légendes, 1 177 listes), seul fichier à remplacer quand la méta est refaite ; `build.sh` refuse un nom inconnu.
 - **Guide** : `riftbound/gameplans/guide_akali_chateauroux.md`, fiche « Akali : guide d'après ban » de « Plans ». Le robot vérifie que chaque échange de
   sideboard est possible avec la liste lovestorm et 1 pour 1 ; aucun échange n'est testé en parties.
+- **Temps de réflexion (2026-12-29)** : `tourTick`, chaque seconde quand c'est au joueur, page et table visibles, sans fenêtre ouverte ; `REC.think`, copié
+  dans `rbt-tourms` (manche relancée ou page rechargée : le temps reste). Repère de 30 min : la moitié des 60 min recommandées (604.1). Il avertit, il ne coupe
+  rien ; la préparation et le sideboard ne sont pas comptés ; sur téléphone, le compteur est caché, l'avertissement reste. La fin du temps (408) n'est pas jouée :
+  il faudrait le moteur, choix de l'utilisateur du 2026-12-29.
+- **Bilan et historique (2026-12-29)** : chaque ronde garde ses manches (`r.g` : partie, premier joueur, gagnant, points, moteur, temps). Un tournoi fini ou
+  abandonné va dans `rbt-tours` (`tourArchive`, `tourFile`) avant d'être remplacé ; si l'écriture échoue, rien n'est effacé. « Mes tournois » : écran de départ,
+  fin de tournoi et Bilan. Cumul par légende adverse, en rondes, séparé par légende jouée, niveau et version de l'IA ; versions inconnues ou mélangées : des
+  comptes sans taux. Une ronde arrêtée en cours ne compte pas : abandonner en perdant embellit le cumul (écrit sur la page).
+- **Forme vérifiée** (`tourOK`) à chaque lecture : une sauvegarde restaurée n'est pas sûre, et `bkClean` ne neutralise que « < », pas les guillemets.
 - **Vérifié** par `verif_rondes.mjs` (1400×900, 393×851 et 375×667 au toucher simulé, anglais) : reprise après rechargement, manches perdues par
   « Concéder », rondes gagnées par résultat injecté. **Pas testé** : un tournoi joué en entier à la main, une ronde nulle, le stockage plein.

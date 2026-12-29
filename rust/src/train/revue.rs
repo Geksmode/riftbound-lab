@@ -7,7 +7,7 @@
 //! `replay_turn` : la même chose pour un TOUR ENTIER, ta suite de coups contre celle de l'IA, suivies deux tours plus loin.
 #[allow(unused_imports)]
 use super::*;
-use crate::ai::{etalonner, Moment, Regles, PENTE_JUGE};
+use crate::ai::{etalonner, Inconnues, Moment, Regles, PENTE_JUGE};
 
 /// Critères comptés, dans l'ordre des listes `fin` et `rep` : chacun pour toi puis pour l'adversaire.
 /// points, battlefields contrôlés, unités, Might totale des unités, cartes en main
@@ -116,6 +116,75 @@ pub(super) fn replay_judge(k: &Json, is: &Json, n: &Json, graine: &Json) -> Resu
     })
 }
 
+/// Mondes tirés pour « jouer autour ».
+const N_PARADE: usize = 6;
+/// Baisse de mes chances à partir de laquelle une carte « casse » ma suite.
+const CASSE: f64 = 0.10;
+
+/// « Jouer autour » d'une suite (`ai::parade`). `p` : chance s'il ne réagit pas pendant mon tour ; `e` : en comptant ses réactions possibles (il
+/// joue la pire de celles qu'il a) ; `passe` : probabilité qu'il ne tienne aucune carte qui casse la suite, pendant mon tour ou à son prochain
+/// tour ; `c` : les cartes qui coûtent, la plus coûteuse en moyenne d'abord : [nom, probabilité qu'il l'ait, copies non vues, copies du deck,
+/// baisse de mes chances, son coup, 0 pendant mon tour / 1 à son tour, casse].
+fn parer(w: &mut St, d: &Decision, seq: &[Value], base: i128, pioches: &[O], inc: &Inconnues) -> Result<Json, String> {
+    let me = ME();
+    let g = deep(w.g());
+    let c = w.coach.as_mut().ok_or("conseil indisponible")?;
+    c.prepare_reaction(&g, d);
+    let err = |_| "GameOver".to_string();
+    let et = |x: f64| etalonner(x, PENTE_JUGE);
+    let mut p0 = 0.0;
+    // (nom, moment) → baisse par monde ; coup le plus coûteux et sa baisse
+    let mut avec: BTreeMap<(String, bool), (Vec<f64>, String, f64)> = BTreeMap::new();
+    for (i, m) in mondes(base, N_PARADE).into_iter().enumerate() {
+        let (fin, coups) = c.parades(&g, me, pioches, seq, m).map_err(err)?;
+        let mut note = |k: (String, bool), b: f64, t: String| {
+            let e = avec.entry(k).or_insert((vec![0.0; N_PARADE], String::new(), f64::NEG_INFINITY));
+            e.0[i] = b;
+            if b > e.2 && !t.is_empty() {
+                (e.1, e.2) = (t, b);
+            }
+        };
+        for (nom, x) in c.apres_avec(&fin, me, m).map_err(err)? {
+            if !x.coups.is_empty() {
+                let t = x.coups.iter().find(|t| t.contains(&nom)).cloned().unwrap_or_default();
+                note((nom, true), et(x.sans) - et(x.avec), t);
+            }
+        }
+        let p = et(c.chance_apres(fin, me, m).map_err(err)?);
+        p0 += p / N_PARADE as f64;
+        for (nom, x) in coups {
+            let b = p - et(c.chance_apres(x.fin, me, m).map_err(err)?);
+            note((nom, false), b, x.texte);
+        }
+    }
+    // baisse moyenne ; à son tour, il faut aussi qu'elle dépasse 2 erreurs types (deux tours cherchés diffèrent par plus que cette carte)
+    let mut l: Vec<(String, bool, f64, String)> = vec![];
+    for ((nom, apres), (v, t, _)) in avec {
+        let (m, s) = moy(&v);
+        if m > 0.0 && (!apres || m >= 2.0 * s) {
+            l.push((nom, apres, m, t));
+        }
+    }
+    l.sort_by(|a, b| b.2.total_cmp(&a.2).then((&a.0, a.1).cmp(&(&b.0, b.1))));
+    // pendant mon tour, il joue la pire qu'il a : probabilité que ce soit la i-ième
+    let pend: Vec<(&str, f64)> = l.iter().filter(|x| !x.1).map(|x| (x.0.as_str(), x.2)).collect();
+    let noms: Vec<&str> = pend.iter().map(|x| x.0).collect();
+    let e = p0 - (0..pend.len()).map(|i| (inc.sans(&noms[..i]) - inc.sans(&noms[..=i])) * pend[i].1).sum::<f64>();
+    let cassent = |ap: bool| l.iter().filter(|x| x.1 == ap && x.2 >= CASSE).map(|x| x.0.as_str()).collect::<Vec<&str>>();
+    let passe = inc.sans_tout(&cassent(false), &cassent(true));
+    let proba = |n: &str, ap: bool| 1.0 - if ap { inc.sans_tout(&[], &[n]) } else { inc.sans(&[n]) };
+    let mut cher: Vec<&(String, bool, f64, String)> = l.iter().filter(|x| x.2 >= CLE).collect();
+    cher.sort_by(|a, b| (b.2 * proba(&b.0, b.1)).total_cmp(&(a.2 * proba(&a.0, a.1))).then(a.0.cmp(&b.0)));
+    let cartes = cher.iter().take(6).map(|(n, ap, b, t)| {
+        let (r, tot) = inc.cartes.get(n).copied().unwrap_or((0, 0));
+        Json::Arr(vec![n.as_str().into(), arr(proba(n, *ap)), r.into(), tot.into(), arr(*b), t.as_str().into(), (*ap as usize).into(), ((*b >= CASSE) as usize).into()])
+    });
+    Ok(jo! { "p" => arr(p0), "e" => arr(e), "passe" => arr(passe), "c" => Json::Arr(cartes.collect()) })
+}
+
+/// Baisse minimale pour qu'une carte soit citée (comme `RV_CLE` dans la page).
+const CLE: f64 = 0.04;
+
 /// Suites complètes proposées par l'IA pour le tour qui commence, les plus souvent trouvées puis les mieux notées.
 fn lignes_ia(suites: &[(f64, Vec<Value>)], max: usize) -> Vec<Vec<Value>> {
     let mut par: Vec<(&Vec<Value>, usize, f64)> = vec![];
@@ -190,7 +259,18 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             // les autres suites essayées, de la meilleure à la moins bonne (première passe : `N_CHOIX` mondes)
             let mut autres: Vec<usize> = (1..seqs.len()).filter(|&i| i != mieux).collect();
             autres.sort_by(|&a, &b| m(&choix[b]).total_cmp(&m(&choix[a])).then(a.cmp(&b)));
-            let autres: Vec<Json> = autres.iter().take(3).map(|&i| Json::Arr(vec![Json::Arr(choix[i].suite.iter().map(|s| s.as_str().into()).collect()), arr(m(&choix[i]))])).collect();
+            autres.truncate(3);
+            // jouer autour : les mêmes mondes pour toutes les suites
+            let inc = Inconnues::de(w.g(), me);
+            let bp = base(k, graine * 2 + 1) + 5;
+            let (am, ai) = (parer(w, &d, &mienne, bp, &pioches, &inc)?, if mieux == 0 { Json::Null } else { parer(w, &d, &ia, bp, &pioches, &inc)? });
+            let mut l = vec![];
+            for i in autres {
+                let suite = Json::Arr(choix[i].suite.iter().map(|s| s.as_str().into()).collect());
+                l.push(Json::Arr(vec![suite, arr(m(&choix[i])), parer(w, &d, &seqs[i], bp, &pioches, &inc)?]));
+            }
+            let autres = l;
+            let adv = jo! { "main" => inc.main, "vues" => inc.montree.is_some(), "cachees" => inc.cachees, "reste" => inc.total };
             if let Some(rp) = w.rp.as_mut() {
                 rp.lignes = Some((k, mienne.clone(), ia.clone(), pioches.clone()));
             }
@@ -203,7 +283,9 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, conseils: &Json, n: &Json, gra
             ji.set("pas", pi);
             jm.set("film", fm);
             ji.set("film", fi);
-            Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "autres" => Json::Arr(autres), "moi" => jm, "ia" => ji }.dumps(false))
+            jm.set("autour", am);
+            ji.set("autour", ai);
+            Ok(jo! { "n" => n, "meme" => mieux == 0, "essais" => seqs.len(), "autres" => Json::Arr(autres), "adv" => adv, "moi" => jm, "ia" => ji }.dumps(false))
         })
     })
 }
@@ -477,6 +559,70 @@ pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Opt
         }
         set_counters(n0, i0);
         restore(w, &cur);
+        Some(out)
+    })
+}
+
+/// Cartes adverses non vues à l'image du dernier tour jugé.
+pub fn noms_inconnus() -> Vec<String> {
+    W.with(|w| {
+        let w = w.borrow();
+        let f = || w.rp.as_ref()?.svs.get(&w.rp.as_ref()?.lignes.as_ref()?.0)?.as_ref();
+        f().map(|sv| Inconnues::de(&sv.g, ME()).cartes.into_keys().collect()).unwrap_or_default()
+    })
+}
+
+/// Au dernier tour jugé, l'adversaire tenait-il vraiment `nom` (`apres` : en main, ou piochée au début de son tour) ?
+pub fn tenait(nom: &str, apres: bool) -> Option<bool> {
+    W.with(|w| {
+        let w = w.borrow();
+        let rp = w.rp.as_ref()?;
+        let g = &rp.svs.get(&rp.lignes.as_ref()?.0)?.as_ref()?.g;
+        let p = &g.p[1 - ME()];
+        Some(p.hand.iter().chain(p.deck.first().filter(|_| apres)).any(|&o| g.cname(o) == nom))
+    })
+}
+
+/// La vérité sur une carte à craindre : au dernier tour jugé, ma suite (0) ou celle de l'IA (1) est jouée dans `n` mondes neufs où
+/// l'adversaire tient `nom`, puis dans les mêmes mondes où il ne la tient pas ; deux joueurs `agent` décident de tout le reste, réactions
+/// comprises, jusqu'à la fin de la partie. Rend, par monde, [victoire avec la carte en face, sans].
+pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn Fn(i128) -> SearchAgent) -> Option<Vec<[f64; 2]>> {
+    use crate::outils::commun::partie::{decider, jouer};
+    W.with(|w| {
+        let w = &mut *w.borrow_mut();
+        let rp = w.rp.as_ref()?;
+        let (k, moi, ia, pioches) = rp.lignes.clone()?;
+        let seq = if suite == 0 { moi } else { ia };
+        let g = deep(&rp.svs.get(&k)?.as_ref()?.g);
+        let (me, tour) = (ME(), g.turn_no);
+        let (n0, i0) = get_counters();
+        let mut out = vec![];
+        for (i, m) in mondes(base(k, 700_000 + graine), n).into_iter().enumerate() {
+            let mut v = [0.5; 2];
+            for (s, x) in v.iter_mut().enumerate() {
+                set_counters(n0, i0);
+                let mut c = crate::ai::monde_avec(&g, me, &pioches, m, nom, s == 0)?;
+                c.agents.0 = (0..2).map(|p| Box::new(agent(m * 4 + 2 * i as i128 + p)) as Box<dyn Agent>).collect();
+                let mut suite = seq.iter();
+                c.apply(suite.next()?);
+                while let Some(d) = c.advance(false) {
+                    if d.kind == "main" && c.turn_no != tour {
+                        break;
+                    }
+                    let a = if d.kind == "main" && d.player == me {
+                        let o = d.options.as_ref()?;
+                        suite.by_ref().find(|a| o.contains(a)).cloned().unwrap_or_else(|| Value::Tuple(vec!["end".into()]))
+                    } else {
+                        decider(&mut c, &d).ok()?
+                    };
+                    c.apply(&a);
+                }
+                jouer(&mut c, 3000, |_, _| true, |_, _, _| {});
+                *x = c.winner.map_or(0.5, |z| if z == me as i64 { 1.0 } else if z < 0 { 0.5 } else { 0.0 });
+            }
+            out.push(v);
+        }
+        set_counters(n0, i0);
         Some(out)
     })
 }

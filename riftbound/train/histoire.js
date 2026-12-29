@@ -44,7 +44,7 @@ async function rvLire(rp) {
     else if (q.o.length > 1) t.reac.push([k, d]);
   }
   // runes en tout au début de ton tour, avant de payer (une rune recyclée quitte la table)
-  for (const t of Tt) if (t.qui === 0) t.nr = st[t.coups.length ? t.coups[0][0] : t.k0].st.p[0].runes.length;
+  for (const t of Tt) if (t.qui === 0) { const k = t.coups.length ? t.coups[0][0] : t.k0; t.nr = st[k].st.p[0].runes.length; t.adv = pr(k, 1); }   // t.adv : runes adverses prêtes, de quoi réagir
   const bfs = st[n - 1].st.bfs.map(b => b.n);
   rp.ft = { T: Tt, bfs0: bfs, bfs: bfs[0] === bfs[1] ? bfs.map((b, i) => b + (I18N.lang === "en" ? [" (left)", " (right)"][i] : [" (à gauche)", " (à droite)"][i])) : bfs, fin: st[n - 1].st.pts };
   rvTri(rp); return rp.ft;

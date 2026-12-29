@@ -4,9 +4,10 @@ name: Tests et table d'entraînement
 # `construction`) est passée en artefact aux 4 machines de robots (RB_PART, RB_PREBUILT=1, scripts/verifier.sh) qui n'ont plus
 # rien à compiler. La publication sur GitHub Pages n'a lieu (branche main uniquement) que si tout a réussi.
 # Une seule CI par commit : elle part au push, sur toutes les branches, et une PR affiche les résultats de son dernier
-# commit (plus de seconde CI identique sur l'événement pull_request).
+# commit (plus de seconde CI identique sur l'événement pull_request, ni sur un tag de version : `branches` écarte les tags).
 on:
   push:
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:

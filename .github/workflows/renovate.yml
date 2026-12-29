@@ -3,6 +3,7 @@ name: Renovate configuration
 # The official validator checks renovate.json in strict mode. The Renovate GitHub app runs Renovate itself.
 on:
   push:
+    branches: ["**"] # otherwise a version tag also starts it (GitHub ignores `paths` for tags)
     paths:
       - renovate.json
       - .github/workflows/renovate.yml

@@ -48,7 +48,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   // rempli, et le point du visage visible, pour chaque légende et chaque variante ; chaque dessin a sa ligne dans VISAGES.
   const aff = await ev(`(() => { const d = document.querySelector(".vs .vpart"), av = d.getAttribute("style"), arts = { ...ARTS }, r = d.getBoundingClientRect(), sans = [], mal = []; let nb = 0;
     for (const l of CAT.legends) for (const v of ["", ...(ALT[l.n] || []).map(x => x[0])]) { nb++; if (v) ARTS[l.n] = v; else delete ARTS[l.n];
-      const k = hdDe(l.n).replace(/^.*\\/|(-sig)?\\.avif$/g, ""), f = VISAGES[k]; if (!f) { sans.push(k); continue; }
+      const k = hdDe(l.n).replace(/^.*\\/|(-sig)?\\.webp$/g, ""), f = VISAGES[k]; if (!f) { sans.push(k); continue; }
       d.setAttribute("style", artHD(l.n) + visage(l.n)); const c = getComputedStyle(d, "::before");
       const [W, H] = c.backgroundSize.split(",")[0].split(" ").map(parseFloat), [x, y] = c.backgroundPosition.split(",")[0].split(" ").map(parseFloat), px = x + f[0] / 100 * W, py = y + f[1] / 100 * H;
       if (!(-x / W > .199 && -y / H > .054 && x + W >= r.width && y + H * .653 >= r.height - 1 && px > 0 && px < r.width && py > 0 && py < r.height * .75)) mal.push(k); }

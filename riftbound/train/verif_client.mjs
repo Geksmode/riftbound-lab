@@ -1,10 +1,10 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 // Robot du client (2026-12-26) : navigation commune, page Cartes, S'entraîner, Réglages.
 // 1. Navigation (ordinateur, écran étroit, téléphone debout et couché ; français et anglais) : chaque entrée se clique pour de vrai, ouvre
 //    son écran et s'allume ; rien ne déborde ni ne coupe ; cachée sur la table. Échap et « ← » remontent à l'écran parent.
 // 2. Cartes : compte, recherche, domaines, type, coût, extension comparés au catalogue ; carte choisie à droite, flèches du clavier,
 //    défilement jusqu'à la dernière ; au téléphone, la fiche s'ouvre.
-// 3. Réglages : mêmes clés que le menu « ♪ » de la table, gardées après un rechargement.
+// 3. Réglages : mêmes clés que le menu « ♪ » de la table, gardées après un rechargement ; version (CHANGELOG.md) et commit affichés.
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_client.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
@@ -75,7 +75,9 @@ await A.pg.selectOption("#cType", ""); ok("tout le catalogue : aucune rangée ne
 const sans = await A.ev("CAT.cards.filter(c => !art(c.n)).map(c => c.n)"); ok(`chaque carte a son image ${sans.join(", ")}`, !sans.length);
 
 // réglages
-await A.pg.click("#rail [data-rail=reglages]"); await A.pg.click("#menu #setMight"); await A.pg.click("#menu #setMus"); await A.pg.click("#menu [data-pk]:nth-child(2)");
+const ver = (readFileSync(new URL("../../CHANGELOG.md", import.meta.url), "utf8").match(/^## \[(\d+\.\d+\.\d+)\]/m) || [])[1];   // absente avant la première version
+await A.pg.click("#rail [data-rail=reglages]"); ok(`réglages : version affichée (${ver || "aucune"}) et commit`, await A.ev(`!!BUILD.commit && $('menu').querySelector('.regbas').textContent.includes(${JSON.stringify("Version" + (ver ? ver + " · " : ""))} + BUILD.commit)`));
+await A.pg.click("#menu #setMight"); await A.pg.click("#menu #setMus"); await A.pg.click("#menu [data-pk]:nth-child(2)");
 await A.ev("(() => { const r = $('menu').querySelector('#sonVol'); r.value = 35; r.dispatchEvent(new Event('input', { bubbles: true })); })()");
 const pk = await A.ev("SFX.pack"); ok("réglages : ambiance choisie, volume affiché", await A.ev("$('menu').querySelector('[data-pk][aria-pressed=true]').dataset.pk") === pk && await A.ev("$('menu').querySelector('#sonVolN').textContent === '35'"));
 await A.pg.reload(); await A.attends(PRET);

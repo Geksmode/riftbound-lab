@@ -699,3 +699,20 @@ Version 1200 avec simulations : deux `sprt` gardés (256 paires `defaut`, 160 pa
 
 ## [2026-12-29] decision | Niveau 9 de la table : le joueur appris par auto-jeu
 Décision de l'utilisateur (« la version 1200 est le niveau 9 »). Bouton 9 « Expert », Sehuy avec la Polaire, script `scripts/entrainer.sh` pour continuer sur son Mac. Panne trouvée avant livraison : la table perdait ses simulations. Voir [auto-jeu](pages/autojeu.md). (Claude)
+
+## [2026-12-29] decision | L'analyse dit à quelles cartes jouer autour
+Demande de l'utilisateur (« c'est pas des échecs »). Réactions essayées au pire moment, probabilité exacte, tour le plus sûr. Mesuré sur 28 parties : pendant ton tour, 15,3 ± 4,2 points réels pour 23,0 annoncés ; à son prochain tour, pas confirmé. Voir [jouer autour](pages/jouer-autour.md). (Claude)
+
+## [2026-12-29] decision | Images de cartes en WebP qualité 80
+Demande de l'utilisateur, après comparaison sur page. 520 px de large, légendes 744, battlefields 726 (ajoutés à `hd/`, affichés à l'endroit dans l'agrandi). 80 Mo pour `hd/` et `alt/`, contre 50 en AVIF. Voir [effets](pages/effets.md). (Claude)
+
+## [2026-12-29] decision | Versions numérotées, comme suiteterritoriale/messages
+Demande de l'utilisateur. `CHANGELOG.md`, `scripts/release.py`, tags `vX.Y.Z`, image Docker `X.Y.Z` ; la version reste hors de `rust/Cargo.toml` (empreinte du moteur). Aucune version publiée à ce jour. Voir [release](pages/release.md). (Claude)
+
+## [2026-12-29] decision | Image Docker allégée sans toucher au jeu
+Demande de l'utilisateur : une image plus petite, sans altérer la qualité pendant la partie. Le `Dockerfile` retire du build l'ancien lecteur de replays (`games/`, `replays.html`) ; les images HD (`hd/`) et les illustrations alternatives (`alt/`) restent. GitHub Pages inchangé. Voir [dépôt](pages/depot.md). (Claude)
+## [2026-12-29] ingest | Mode Tournoi : bilan, historique, temps de réflexion
+Demandé par l'utilisateur. Clés `rbt-tours` et `rbt-tourms`, relecture par `retex` (9 défauts corrigés, dont une injection par sauvegarde restaurée). Voir `pages/match.md`. (Claude)
+
+## [2026-12-29] ingest | Nettoyage du dépôt
+Demandé par l'utilisateur (accord T-01). Supprimés : captures d'octobre (`train/captures-menu`, `train/captures-match`), copies en double des Core Rules (`core_rules.txt`, `core_rules_flat.txt`, `riftjudge_core.html`), lecteur de replays (`replays/viewer.html`, `replays/games/`) avec son étape de build et son contrôle dans `verif_telephone`. README réécrit pour le moteur Rust. Dernier état avant : commit `5c0ff2c`. (Claude)
