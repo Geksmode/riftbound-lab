@@ -241,7 +241,14 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
             .map(|i| {
                 let vieux = !anciens.is_empty() && alea.reel() < r.anciens;
                 let g = graine * 1_000_000_000 + (it * r.parties + i) as u64;
-                (g, vieux.then(|| (alea.sous(anciens.len()), alea.sous(2))))
+                (
+                    g,
+                    vieux.then(|| {
+                    // surtout des versions récentes, parfois une très ancienne
+                    let u = alea.reel();
+                    let n = anciens.len();
+                    (n - 1 - ((u * u * n as f32) as usize).min(n - 1), alea.sous(2))
+                }))
             })
             .collect();
         let res = pool::map(r.procs, &taches, |&(g, v)| pool::attempt(|| partie(g, &actuel, v.map(|(a, p)| (&anciens[a], p)), r)));

@@ -1,7 +1,7 @@
 ---
 titre: Plan : IA par apprentissage (valeur puis politique)
 resume: pourquoi et comment remplacer l'évaluation et la politique de simulation écrites à la main par des modèles appris, en gardant la recherche ; étapes, critères d'arrêt, coûts
-maj: 2026-12-23
+maj: 2026-12-29
 sources: docs/memoire/ia-niveaux.md, docs/memoire/ia-texel.md, rust/src/ai.rs, rust/src/outils/texel.rs
 ---
 **Demande (2026-12-01)** : « prends du recul sur le système et l'IA : apprentissage, heuristiques, aller plus loin
@@ -17,7 +17,7 @@ prenables), des parties (8 000 au lieu de 92 000) et un moyen rapide de mesurer 
 - Plus de calcul ne rapporte presque plus : niv10 contre niv9 52,5 % ± 2,9 (seul niv9 contre niv8 gardé, 55,6 %).
 - Seul gain net de connaissance : Texel (poids appris, log-loss 0,604 → 0,548, gardé par deux tests à 53,5 %).
 - Réglages copiés des humains (`open`, `react_utile`, `renfort`) : 1 à 3 h de test chacun, peu de gain.
-- Écartés : apprendre de zéro contre soi-même (trop de parties) ; imiter les replays humains (trop peu de tours).
+- Écartés : apprendre de zéro contre soi-même (trop de parties ; **repris le 2026-12-29**, le moteur Rust suffit : [auto-jeu](autojeu.md)) ; imiter les replays humains (trop peu de tours).
 
 ## Principe
 Garder la recherche et le moteur de règles ; remplacer une pièce écrite à la main à la fois par une pièce apprise ;

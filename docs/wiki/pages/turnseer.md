@@ -55,8 +55,8 @@ Garder le moteur ; apprendre la **politique et la valeur ensemble**, de zéro, c
 4. **Humains** : seul test qui autorise « surhumain ». Une série de BO3 fixée d'avance contre de bons joueurs, avec intervalle. Prévoir aussi un agent entraîné à le battre.
 
 **Obstacles connus** : (a) `Agent::choose` est appelé au milieu du moteur : grouper les calculs du réseau demande un fil par partie ou un moteur qui rend la main ;
-(b) l'IA ne voit pas toutes les cibles légales (`every_choice` est réservé à l'humain) : à ouvrir pour l'apprentissage ; (c) une carte mal modélisée est exploitée à fond par
-l'auto-jeu ; (d) entraînement avec PyTorch, hors moteur ; le calcul du réseau en jeu reste en Rust sans dépendance.
+(b) l'IA ne voit pas toutes les cibles légales (`every_choice` est réservé à l'humain) : gardé ainsi, à égalité avec le niveau 8 ; (c) une carte mal modélisée est exploitée à fond par
+l'auto-jeu ; (d) à grande échelle, un entraînement sur GPU (PyTorch) serait hors moteur ; l'étape 1 est tout en Rust, sans dépendance.
 
 ## Ce qu'on ne sait pas
 Coût réel de l'étape 2 (débit du réseau non mesuré), taille du modèle de Turnseer, ses decks, son niveau face à un humain hors de ses propres tests, le nôtre face à un bon joueur.

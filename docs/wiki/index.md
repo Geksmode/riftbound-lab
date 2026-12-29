@@ -10,7 +10,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
-| travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
+| travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [auto-jeu](pages/autojeu.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
 | analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md), [revue graphique](pages/revue.md) |
 | comparer ou regrouper des résultats, garder un réglage de l'IA | [pages/resultats.md](pages/resultats.md), [test séquentiel](../memoire/ia-sprt.md), [réalisme](../memoire/ia-realisme.md) |
 | lancer une simulation ou un retex | [méthode retex](../memoire/retex-method.md), [manager](../memoire/riftbound-manager.md) |
@@ -54,6 +54,8 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Swarm du 22 décembre](pages/swarm-ia-2026-12-22.md) : bugs `h_menace` et jetons, réglages mulligan, réactions, évaluation (éteints), tests de force
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
+- [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), commandes, mesures contre le glouton et le niveau 8, pièges
+- [Turnseer](pages/turnseer.md) : ce que montre l'IA annoncée surhumaine de Subversion, méthode déduite, écart avec la nôtre, plan
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 167/167 cartes modélisées (Neeko et ses légendes ajoutées depuis le 2026-12-04), Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source
 

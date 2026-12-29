@@ -15,9 +15,37 @@ le niveau 8 ». Pourquoi cette méthode : [Turnseer](turnseer.md). Les niveaux d
 - `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
 
 ## Commandes
-Compiler à part avec les instructions du processeur (deux fois plus rapide, non mesuré finement) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.
+Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.
 1. `autojeu imite <dossier> glouton 8 600 <graine> passes=3 paquet=1024 pas=0.001` ;
 2. `autojeu apprend <dossier> <minutes> <graine> depart=<poids> parties=512 paquet=1024 pas=0.0004 entropie=0.01 garde=20` (relancer la même commande reprend) ;
 3. `autojeu duel <paires> <graine0> <A> <B>` ; joueurs : `x.bin`, `x.bin@m=16,k=5,t=2` (avec simulations), `glouton`, `hasard`, `niv8`. Graines sous 1 000 000 000.
 
-@MESURES@
+## Mesures du 2026-12-29 (decks `defaut`, paires appariées, graines neuves à chaque ligne sauf mention)
+Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itérations de 512 parties, puis des itérations de 1 024 parties (≈ 12 000 décisions/s, 4 cœurs).
+
+| Joueur A | Contre | Paires, graines | Score de A |
+|---|---|---|---|
+| imitation seule | glouton | 200, 700400000 | 27,3 % ± 1,8 |
+| imitation + simulations (m=16) | glouton | 40, 700500000 | 56,2 % ± 5,4 |
+| version 100 / 200 / 300 / 400 | glouton | 150, 700600000 (les mêmes) | 41,0 / 47,0 / 52,0 / 49,7 % ± 2,2 à 2,5 |
+| version 500 / 600 / 700 | glouton | 150, 700600000 (les mêmes) | 53,0 / 56,0 / 56,0 % ± 2,3 à 2,7 |
+| **version 779, sans recherche** | glouton | 600, 701000000 | **56,0 % ± 1,2** : critère de l'étape 1 atteint |
+| version 779 | version 500 | 300, 701100000 | 57,8 % ± 1,6 |
+| version 100 + simulations (m=16) | `niv8` | 30, 700700000 | 41,7 % ± 6,8 |
+| version 500 + simulations (m=32) | `niv8` | 60, 700900000 | 50,8 % ± 3,5 : on ne sait pas |
+| version 779 + simulations (m=32) | `niv8@plan=leg1` (celui de la table) | 60, 701200000 | 52,5 % ± 3,8 : **on ne sait pas** |
+
+Réglages des simulations essayés avec la version 500 (50 paires, m=8, coup d'œil) : t=1, 3 ou 4 tours, k=8 options, a=0.1 : aucun ne fait mieux que t=2, k=5, a=0.02.
+
+**Niveau 8 pas encore battu.** Règle : deux `sprt` gardés (règle 9). L'outil `sprt` ne sait pas encore faire jouer ce joueur : à brancher avant de conclure.
+
+## Pièges trouvés
+- **Options confondues** : la première vue écrivait les numéros de cartes comme des quantités bornées à 40. « Quelle unité sacrifier », « quel sort contrer » étaient identiques pour le
+  réseau. Le test `options_distinctes` le contrôle (0,7 % restants avant la dernière correction, surtout des runes interchangeables).
+- **Listes d'options** : le réseau joue avec les listes du niveau 8 (`tous = false`). Avec celles de l'humain, un tiers des options restent confondues (groupes de cibles) et le jeu est plus lent.
+- **Copies de partie** : mélanger aussi le deck de runes, donner des compteurs neufs, ne jamais laisser remonter une fin de partie de la copie.
+- **« Valeur expliquée » (≈ 0,77)** : surestimée, la cible contient l'avis du réseau. Ne pas la citer comme une qualité de jugement.
+- Le glouton et le niveau 8 simulent les réactions avec une copie du vrai adversaire, donc avec sa vraie main : léger avantage pour eux.
+
+## Reste
+Poids : hors du dépôt (3,7 Mo) tant que le niveau 8 n'est pas battu. Rien n'est mesuré contre un humain.

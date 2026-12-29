@@ -690,3 +690,6 @@ Question de l'utilisateur (« les analyses sont fiables ? »). `banc_revue`, deu
 
 ## [2026-12-29] decision | « Et si ? » se joue avec tes vraies pioches
 Demande de l'utilisateur (« j'ai même pas pioché Tryndamere »). Les tours d'après suivent l'ordre réel de son deck, des deux côtés ; les cartes de Sehuy restent tirées au hasard. Analyses gardées à relancer, `banc_revue` pas remesuré. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-29] ingest | Turnseer analysé, auto-jeu lancé
+Demandes de l'utilisateur (« je veux l'implémenter ici », « continue jusqu'à battre le niveau 8 »). `rust/src/autojeu/`, outil `autojeu`. Réseau seul : 56,0 % ± 1,2 contre le glouton ; avec simulations, niveau 8 pas encore départagé. Voir [auto-jeu](pages/autojeu.md) et [Turnseer](pages/turnseer.md). (Claude)
