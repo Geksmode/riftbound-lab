@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Supprimé
+
+- Ancien lecteur de replays (`replays.html`), que le menu n'ouvrait plus
+
 ## [0.1.0] - 2026-12-29
 
 ### Ajouté

@@ -65,7 +65,7 @@ vertical sur les écrans plus petits (320 × 640 en français) et en paysage.
 ## Vérifié, et pas
 Robot `verif_accueil.mjs` : menu en français et en anglais sur huit tailles d'écran (329 × 685 et 320 × 640 compris), avec et sans deck, chaque lien ; les 76 décors ;
 trois battlefields ; conquête et point animés, rien en mode sobre. Chaîne de 8 éléments : vue à l'écran, elle défile.
-**Pas essayé sur un vrai téléphone.** Le lecteur de replays (`replays/viewer.html`), que le menu n'ouvre plus, garde son ancien style.
+**Pas essayé sur un vrai téléphone.**
 
 ## Audit « rendu IA » (2026-12-21)
 Demande de l'utilisateur : repérer tout ce qui ressemble à de l'IA dans la table et le corriger. Règles à garder pour tout nouvel écran :

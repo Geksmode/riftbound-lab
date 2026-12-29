@@ -1,4 +1,4 @@
-// Utilitaires DOM partagés (table d'entraînement et lecteur de replays). Inclus dans les pages par build.sh :
+// Utilitaires DOM partagés de la table d'entraînement. Inclus dans la page par build.sh :
 // pas de module ES, ce sont des const de portée globale d'un <script> classique.
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

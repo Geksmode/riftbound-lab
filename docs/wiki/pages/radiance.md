@@ -24,7 +24,7 @@ d'après celles du 2026-07-16 ; seules les règles nouvelles utiles à Radiance 
 - [Deploy] (830) : équipement joué seulement sur un champ de bataille (n'importe lequel), pas rappelé au cleanup,
   détruit quand un adversaire y tient ; peut être déplacé.
   Affichage (2026-10-19) : l'instantané `replay.snap` met ces équipements dans `bfs[i].g` (`u`, `n`, `c`, `x`) au
-  lieu de la base ; la table (`train/src.html`, `bfHTML`) et le lecteur de replays les dessinent sur leur battlefield,
+  lieu de la base ; la table (`train/src.html`, `bfHTML`) les dessine sur leur battlefield,
   du côté de leur contrôleur, après les unités (touchables comme cibles). Avant, ils apparaissaient dans la base.
 - [Disarm X] (831) : déclencheur d'attaque, -X sur une unité ennemie ici ; valeurs additionnées.
 - [Show Off] (832) : montrer une carte de la main ou un objet allié en jouant ; l'information est prise au moment

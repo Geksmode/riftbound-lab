@@ -37,7 +37,7 @@ session toutes les 6 heures (elle remplace la détection du renouvellement des t
 5. **Mettre à jour** `learnings.md` : déplacer les lignes entre Acquis / Pistes / Réfuté, réécrire les
    questions ouvertes, ajouter la ligne d'historique. Puis préparer `agenda.json` pour la session suivante
    (`session_prevue` = N+1).
-5b. **Replays** (demande de l'utilisateur, 2026-10-03) : `python3 pick_games.py NNN` écrit
+5b. **Replays** (seulement sur demande depuis le 2026-10-10 ; lecteur supprimé du dépôt le 2026-12-29, étape gardée pour l'historique) : `python3 pick_games.py NNN` écrit
    `results/session_NNN_picks.json` (2 à 4 parties marquantes, rejouables à l'identique). Remplacer les
    titres et notes génériques par une phrase sur ce qui se passe (`python3 ../engine/add_replays.py digest …`
    pour une partie sans battlefield forcé). Puis `cd ../engine && python3 add_replays.py picks

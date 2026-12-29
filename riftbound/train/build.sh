@@ -56,9 +56,6 @@ s = s.replace('/*FX_CSS*/', min_css(fx('css'))).replace('/*FX_JS*/', fx('js'))
 # français : amorce minimale (i18n-boot.js) ; en anglais elle charge i18n.js, copié à côté de la page (dictionnaire de 116 Ko)
 s = s.replace('/*I18N_JS*/', rd('i18n-boot.js'))
 s = s.replace('/*SHARED_DOM_JS*/', rd(S + 'dom.js')).replace('/*SHARED_CARDS_JS*/', rd(S + 'cards.js'))
-# lecteur de replays : ses balises <script src="../web/shared/…"> sont remplacées par le code (page autonome)
-v = re.sub(r'<script src="\.\./web/shared/([\w.-]+)"></script>', lambda m: '<script>' + rd(S + m.group(1)) + '</script>', rd('../replays/viewer.html'))
-open('build/replays.html', 'w').write(v)
 commit = os.environ["COMMIT"] or None
 # parts de la méta (tirage des adversaires du mode Tournoi) : chaque nom doit être une légende de la base de cartes
 import csv
@@ -93,9 +90,6 @@ mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
 cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
 cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
-# lecteur de replays servi à côté de la table (il lit img/index.json, déjà copié ci-dessus, et games/)
-# (build/replays.html est écrit par l'étape Python ci-dessus : modules partagés inlinés)
-mkdir -p $B/games && cp $E/replays/games/* $B/games/
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/
