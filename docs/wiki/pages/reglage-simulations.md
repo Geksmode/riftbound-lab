@@ -39,4 +39,15 @@ Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermetu
 **Niveau 11 : décision de l'utilisateur (2026-12-30)** : seulement une IA qui bat le niveau 10 à **65 %** (nombre de paires fixé d'avance, graines neuves). À 58,6 %, la combinaison n'est donc pas mise sur la table.
 Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simulations, chaque joueur prend son coup préféré au lieu de le tirer au hasard ; éteint par défaut).
 
-**Pas fait** : autres valeurs (t=6, k=12, a=0), combinaison sur les poids du niveau 10, decks `meta`, téléphone.
+**Second tri** : la combinaison avec un réglage changé contre elle-même, m=16, 300 paires chacun (746000000, puis +10000 par ligne). **Aucun gain : ces réglages plafonnent.**
+
+| Réglage | Score |
+|---|---|
+| net=1 | 50,0 % ± 1,4 |
+| t=6 | 49,0 % ± 1,4 |
+| a=0.001 | 49,2 % ± 0,7 |
+| k=12, s=0.002 | 50,5 % ± 1,3 |
+| t=8 | 44,7 % ± 1,5 : recul net |
+| net=1, t=6 | 47,0 % ± 1,4 : recul |
+
+**Pas fait** : combinaison sur les poids du niveau 10, decks `meta`, téléphone.
