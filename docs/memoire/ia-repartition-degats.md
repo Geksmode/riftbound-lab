@@ -1,6 +1,6 @@
 ---
 name: ia-repartition-degats
-description: 2026-12-30 : en combat, l'IA (niveaux 1 à 10) choisit qui reçoit ses dégâts (réglage `degats`) au lieu de suivre l'ordre d'arrivée en jeu ; anciennes parties rejouées comme avant ; poussé sur main avant la fin des tests de non-infériorité, décision de l'utilisateur
+description: 2026-12-30 : en combat, l'IA (niveaux 1 à 10) choisit qui reçoit ses dégâts (réglage `degats`) au lieu de suivre l'ordre d'arrivée en jeu ; anciennes parties rejouées comme avant ; niveau 10 gardé par deux tests de non-infériorité, niveau 8 par un seul, sans confirmation (décision de l'utilisateur)
 metadata:
   type: project
 ---
@@ -23,10 +23,10 @@ d'arrivée en jeu des unités (Tank d'abord, Backline à la fin) : 4 dégâts co
 **Trouvé au passage :** la suite de tour prévue par l'IA n'était pas enregistrée quand un coup avait une cible (`Value::Map` absent de
 `coup_json`). Après un rechargement, 29 reprises sur 480 divergeaient (niveau 6) ; 0 sur 480 maintenant.
 
-**Force : mesure en cours.** Règle 10 ([[ia-realisme]]) : deux tests de non-infériorité par niveau, decks `defaut`. Poussé sur main avant
-leur fin, décision de l'utilisateur (« Pousser dès le vert »). Si l'un dit « rejette » : éteindre `degats` à ce niveau.
-- Niveau 10, test n° 1 : **garde** (120 paires, graines 832000000) ; test n° 2 à faire, graines 834000000.
-- Niveau 8, test n° 1 : en cours, graines 831000000.
+**Force** (règle 10, [[ia-realisme]] : deux tests de non-infériorité par niveau, decks `defaut`) :
+- Niveau 10 : **garde** deux fois (120 paires, graines 832000000 ; 104 paires, graines 834000000). Ne fait pas perdre ; gain non démontré.
+- Niveau 8 : **garde** une fois (456 paires, graines 831000000) ; second test, sur graines neuves, pas fait.
+- **Décision de l'utilisateur** (2026-12-30, « on garde tout ») : `degats` reste allumé à tous les niveaux, sans attendre le second test du niveau 8.
 
 Tests : `rust/tests/repartition.rs`, `rejeu_question.rs` (`partie_d_avant_la_repartition_des_degats`), `reprise.rs`.
 
