@@ -36,6 +36,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Versions](pages/release.md) : `CHANGELOG.md`, `scripts/release.py`, tag `vX.Y.Z`, image Docker numérotée
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
+- [Comptes](pages/comptes.md) : login et mot de passe sans email, serveur Docker à part, ce qui suit d'un appareil à l'autre, sécurité
 - [Duel entre amis](pages/duel.md) : room avec code (PeerJS), BO1 / BO3, ce qui est testé et ce qui ne l'est pas
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA, mode Tournoi (bilan, historique, temps de réflexion)
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius

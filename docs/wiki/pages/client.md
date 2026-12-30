@@ -40,7 +40,7 @@ d'un client de jeu. Seule la capture (page des cartes) a été vue, pas le simul
 - `plus(html)` : menu « ⋯ ». Dans un robot, `ouvrePlus` (`robot_plus.mjs`) l'ouvre par un vrai clic avant de toucher une action rangée dedans.
 - `incline()` (`page/plateau.js`, après `fitBoard`) : la même perspective autour d'un même point pour chaque zone (`.incl`), donc un seul plan. Une
   position se lit avec `getBoundingClientRect` ; une taille tirée d'`offsetWidth` se corrige avec `inclEch`. Robot `verif_incline.mjs`.
-- **Où est quoi** (2026-12-31) : `src.html` ne garde que le squelette et l'ordre des morceaux ; un sujet = un fichier de `riftbound/train/page/` (`editeur.js`,
+- **Où est quoi** (2026-12-30) : `src.html` ne garde que le squelette et l'ordre des morceaux ; un sujet = un fichier de `riftbound/train/page/` (`editeur.js`,
   `duel.js`, `tournoi.js`, `plateau.js`…), repère `/*PAGE:nom*/`. Un seul script au final : l'ordre compte. `python3 page.py` contrôle. Dans les pages du wiki plus
   anciennes, « `src.html` » veut dire l'un de ces morceaux.
 - `client.js` et `client.css`, inlinés par `build.sh` (marqueurs `CLIENT_JS`, `CLIENT_CSS`). `#rail` est hors de `#menu`.
@@ -55,4 +55,4 @@ Robot `verif_client.mjs` : cinq tailles d'écran, français et anglais, chaque e
 feuille inclinée ; réglages gardés après rechargement. **Pas essayé sur un vrai téléphone.**
 
 ## N'existe pas
-Comptes, liste d'amis en ligne et recherche d'adversaire : il faut un serveur. Aujourd'hui : room avec code ([duel](duel.md)).
+Liste d'amis en ligne et recherche d'adversaire. Les [comptes](comptes.md) existent depuis le 2026-12-30, là où leur serveur est monté. Aujourd'hui : room avec code ([duel](duel.md)).

@@ -1,0 +1,22 @@
+# La table et ses comptes, prêts à monter :  docker compose -f serveur/compose.yml up -d
+# En ligne : RB_ADRESSE=mon.site RB_HTTP=80 RB_HTTPS=443, Caddy prend lui-même un certificat HTTPS. Sans rien : http://localhost:8080, pour essayer.
+# Déjà un serveur mandataire (Traefik, nginx…) ? Retirer « entree » et lui donner la règle de serveur/README.md.
+name: riftbound
+services:
+  table:
+    image: ghcr.io/geksmode/riftbound-lab:${RB_VERSION:-latest}
+    restart: unless-stopped
+  comptes:
+    image: ghcr.io/geksmode/riftbound-lab-comptes:${RB_VERSION:-latest}
+    restart: unless-stopped
+    volumes: ["comptes:/donnees"]
+  entree:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [table, comptes]
+    environment: ["RB_ADRESSE=${RB_ADRESSE:-:80}"]
+    ports: ["${RB_HTTP:-8080}:80", "${RB_HTTPS:-8443}:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes:
+  comptes:
+  caddy:

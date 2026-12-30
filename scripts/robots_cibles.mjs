@@ -20,6 +20,7 @@ const PAGE = /^rust\/src\/|^riftbound\/(train\/(?!verif_)[^/]*\.(html|js|css)|tr
 // Fichiers Rust qui changent ce que la page affiche. Le reste (cartes, règles, IA) : partie moteur seule, sans robots
 // (décision de l'utilisateur, 2026-12-30 : tester seulement ce qui est touché).
 const AFFICHAGE = /^rust\/(src\/(train\/|(lang|wasm|replay|replay_rec)\.rs$)|Cargo\.toml$)/;
+const SERVEUR = /^serveur\/.*\.mjs$/; // comptes : ses tests tournent à chaque porte, ici son robot ; pas le moteur
 const MOTS = /[A-Za-z_$][\w$-]{3,}/g;
 
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
@@ -36,6 +37,7 @@ export function choisir(base, tete = null, sansFichier = false) {
     const r = basename(f, ".mjs");
     if (f.startsWith("riftbound/train/verif_") && robots.has(r)) choix.set(r, "robot modifié");
   }
+  if (noms.some((f) => SERVEUR.test(f))) choix.set("verif_comptes", "serveur de comptes");
   const pages = noms.filter((f) => PAGE.test(f));
   if (!pages.length) return { noms, choix, score: [] };
   const touches = new Map();
@@ -68,8 +70,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!base) { console.error("usage : node scripts/robots_cibles.mjs <base>"); process.exit(2); }
   const { noms, choix } = choisir(base);
   const code = noms.filter((f) => CODE.test(f));
-  if (code.some((f) => !TABLE.test(f))) console.log("moteur");
-  if (code.some((f) => TABLE.test(f) || AFFICHAGE.test(f))) {
+  if (code.some((f) => !TABLE.test(f) && !SERVEUR.test(f))) console.log("moteur");
+  if (code.some((f) => TABLE.test(f) || AFFICHAGE.test(f) || SERVEUR.test(f))) {
     console.log("table");
     for (const [r, raison] of choix) console.log(`${r}\t${raison}`);
   }

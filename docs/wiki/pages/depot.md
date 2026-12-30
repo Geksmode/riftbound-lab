@@ -37,6 +37,7 @@ static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, po
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
 et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)), seulement si `ci.yml` est verte sur ce commit (`docker/ci_verte.sh`, qui l'attend). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
+Deuxième image, `-comptes` (`serveur/Dockerfile`) : le serveur de [comptes](comptes.md), à monter à côté ; les deux ensemble : `serveur/compose.yml`.
 `hd/` et `alt/` restent dans l'image (qualité en jeu, demande de l'utilisateur, 2026-12-29).
 ```bash
 docker build --build-arg RB_COMMIT=$(git rev-parse --short=12 HEAD) -t riftbound-table .

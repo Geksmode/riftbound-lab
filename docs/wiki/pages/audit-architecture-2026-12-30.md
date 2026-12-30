@@ -43,7 +43,7 @@ modifié aucun code ; **les six ont été corrigés ensuite, à sa demande** (en
    `histoire`, `film`, `duo`) s'appellent en cercle. Vieilles parties : exceptions par date dans `game.rs`, `calm.rs`, `targets.rs`,
    `revoir.rs`, `agents.rs`. `golden.rs` annonce « 312 parties identiques à Python » : 164 ont été refigées avec le moteur Rust.
 
-## Corrigé les 30 et 31 décembre
+## Corrigé le 30 décembre
 - **Version du moteur** : `rust/donnees.txt` liste les données compilées dans le moteur (cartes, decks, deux réseaux) ; `build.rs`,
   `engine_id.sh` et la porte de push (`CODE`) la lisent. `tests/version_moteur.rs` échoue si un fichier inclus y manque. Les chiffres
   d'avant ne se regroupent plus avec ceux d'après, alors que le jeu n'a pas changé.

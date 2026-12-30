@@ -129,6 +129,8 @@ function menuRender(view) {
   } else if (MENUV === "reglages") {
     $("sonPop").hidden = true; $("sonPop").innerHTML = "";   // mêmes identifiants
     h = reglagesHTML(dis);
+  } else if (MENUV === "compte") {
+    h = compteHTML(back);
   } else if (MENUV === "cards") {
     h = cardsHTML();
   } else if (MENUV === "mydecks") {
@@ -153,6 +155,7 @@ function menuRender(view) {
   if (MENUV === "bilan") bilanLoad();
   if (MENUV === "puz") pzLoad();
   if (MENUV === "save") bkWire();
+  if (MENUV === "compte") compteWire();
   if (MENUV === "friend") friendWire();
   if ($("mdSort")) $("mdSort").onchange = e => { store.set("rbt-decksort", e.target.value); menuRender("mydecks"); };
 }

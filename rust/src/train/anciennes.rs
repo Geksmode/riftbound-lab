@@ -9,8 +9,8 @@
 //!
 //! | Règles | Depuis | Ce qui a changé |
 //! |---|---|---|
-//! | 0 | avant le 2026-12-31 (parties sans numéro) | mulligan de l'IA pas noté (avant le 22/12) ; réponse à une question née de la réflexion de l'IA (avant le 28/12) ; cibles interdites par le texte proposées, questions d'ordre et de lieu pas posées, dégâts de combat pas répartis par l'IA (avant le 30/12) |
-//! | 1 | 2026-12-31 | premier numéro : aucune exception |
+//! | 0 | parties sans numéro, avant le soir du 2026-12-30 | mulligan de l'IA pas noté (avant le 22/12) ; réponse à une question née de la réflexion de l'IA (avant le 28/12) ; cibles interdites par le texte proposées, questions d'ordre et de lieu pas posées, dégâts de combat pas répartis par l'IA (avant le 30/12) |
+//! | 1 | 2026-12-30 | premier numéro : aucune exception |
 #[allow(unused_imports)]
 use super::*;
 

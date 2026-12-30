@@ -7,7 +7,7 @@ const PAGE_VER = "v11";
 // exactement ce moteur (git archive de ce commit), même après des changements du moteur.
 const BUILD = /*BUILD*/{ version: null, commit: null, engine: null };
 let REC = null, recT = 0, DBP = null;
-function dbh() { if (!DBP) DBP = (window.claude && claude.use ? claude.use("db") : Promise.resolve(null)).catch(() => null); return DBP; }
+function dbh() { if (!DBP) DBP = (window.claude && claude.use ? claude.use("db") : cptDebut()).catch(() => null); return DBP; }
 function chip(txt, cls) { const c = $("saveChip"); c.hidden = !txt; c.textContent = txt || ""; c.title = txt || ""; c.className = "savechip " + (cls || ""); }
 let lastAIlab = null;   // dernier coup de l'IA (texte), gardé jusqu'au suivant : c'est lui que « Erreur de l'IA » marque
 function recStart(meta, bf, first, lvl, mine, opp) {

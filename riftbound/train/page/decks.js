@@ -56,7 +56,8 @@ function loadCatalog() {
     try { Object.assign(MYDECKS, JSON.parse(store.get("rbt-decks") || "{}")); } catch (e) {}
     const db = await dbh();
     if (db) {
-      try { const qs = await db.collection("decks").get(); qs.docs.forEach(d => { const x = d.data(); if (x && x.id) MYDECKS[x.id] = x; }); } catch (e) {}
+      try { const qs = await db.collection("decks").get(); if (db.compte) for (const id of Object.keys(MYDECKS)) delete MYDECKS[id];   // compte : sa liste fait foi
+        qs.docs.forEach(d => { const x = d.data(); if (x && x.id) MYDECKS[x.id] = x; }); } catch (e) {}
     }
     await Promise.all([...cat.presets.map(p => checkAsync(p.deck)), ...Object.values(MYDECKS).map(d => { try { return checkAsync(toEngine(d)); } catch (e) { return null; } })]);
     CAT = cat;

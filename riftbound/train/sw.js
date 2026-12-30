@@ -3,7 +3,7 @@
 // quand le réseau répond, sauf erreur 5xx à l'ouverture d'une page) ; fichiers « ?v= » = cache d'abord ; images et sons = cache puis rafraîchis derrière ; les
 // caches des constructions précédentes sont effacés à l'activation. Le moteur et les réseaux de l'IA (les gros fichiers) ont leur cache à eux, gardé d'une
 // construction à l'autre tant que leur adresse, donc leur contenu, ne change pas ; les réseaux n'y entrent qu'à leur premier usage. Seules les requêtes GET de ce dossier, sur la même
-// origine, sont touchées : les duels (PeerJS, WebRTC) ne passent pas par ici.
+// origine, sont touchées : les duels (PeerJS, WebRTC) et les comptes (api/) ne passent pas par ici.
 const VERSION = "__VERSION__";     // empreinte des fichiers de la construction
 const PAGE_VER = "__PAGE_VER__";   // le « ?v= » que la page ajoute à ses fichiers (commit-moteur)
 // préfixe propre au projet : sur GitHub Pages, l'origine (donc les caches) est partagée avec les autres projets
@@ -84,7 +84,7 @@ async function networkFirst(e, url) {
 
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT) || req.headers.has("range")) return;
+  if (req.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT) || url.pathname.startsWith(ROOT + "api/") || req.headers.has("range")) return;
   if (url.searchParams.has("v")) e.respondWith(cacheFirst(e, /\/(riftbound\.wasm|reseaux\/[^/]+\.bin)$/.test(url.pathname) ? MOTEUR : APP));
   else if (/\/(atlas|img|hd|alt|sfx|decors)\/.*\.(jpg|jpeg|png|webp|mp3)$/.test(url.pathname)) e.respondWith(media(e));
   else e.respondWith(networkFirst(e, url));
