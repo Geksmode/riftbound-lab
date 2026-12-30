@@ -3426,6 +3426,7 @@ function card(name, o = {}) {
   if (o.dn) extra += `<span class="dupn" aria-hidden="true">#${o.dn}</span>`;   // homonymes (Game.dup_no)
   if (o.cost && !o.back) { const c = CARDS[name] || {}; if (c.e !== undefined) extra += `<span class="cost">${c.e}${c.p ? "+" + c.p : ""}</span>`; }
   if (o.ty && !o.back) extra += tyHTML(name);
+  if (o.cls === "fdc") extra += `<span class="oeil" aria-hidden="true">${FL_OEIL}</span>`;
   if (o.role) extra += `<span class="role ${o.role}" title="${o.role === "atk" ? "Attaquant" : "Défenseur"}" aria-label="${o.role === "atk" ? "Attaquant" : "Défenseur"}">${ICO[o.role === "atk" ? "sword" : "shield"]}</span>`;
   if (o.tags && o.tags.length) extra += `<span class="tags">${o.tags.map(t => `<b>${t}</b>`).join("")}</span>`;
   // équipement attaché : cartes réelles posées derrière l'unité, décalées vers la gauche (une bande par équipement)
@@ -3495,12 +3496,16 @@ function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i, bex = i === MEP ? undefined : "x", ba = artEx(b.n, bex);   // battlefields : celui du joueur 0, puis du joueur 1
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
   const bg = b.g || [], gearC = (mine) => bg.filter(x => (x.c === MEP) === mine).map(x => card(x.n, { p: vp(x.c), ex: exU(x.u, x.n, x.c), x: x.x, uid: x.u, can: can(srcs, x.u), sel: sel === String(x.u), ty: true })).join("");
-  const nT = b.u.filter(u => u.c !== MEP).length + bg.filter(x => x.c !== MEP).length, nB = b.u.filter(u => u.c === MEP).length + bg.filter(x => x.c === MEP).length;
+  const fds = b.fds || (b.fd ? [b.fd] : []), fdus = b.fdus || [b.fdu];   // Bandle Tree : deux cartes cachées, chacune visible
+  const nT = b.u.filter(u => u.c !== MEP).length + bg.filter(x => x.c !== MEP).length + fds.filter(f => f[0] !== MEP).length, nB = b.u.filter(u => u.c === MEP).length + bg.filter(x => x.c === MEP).length + fds.filter(f => f[0] === MEP).length;
   const xT = b.u.filter(u => u.c !== MEP && u.x).length + bg.filter(x => x.c !== MEP && x.x).length, xB = b.u.filter(u => u.c === MEP && u.x).length + bg.filter(x => x.c === MEP && x.x).length;
   // combat (règle 455) : chaque unité du battlefield porte son rôle, épée pour l'attaquant, bouclier pour le défenseur
   const role = u => sd && st.sd.combat ? (u.c === st.sd.a ? "atk" : "def") : undefined;
-  const top = b.u.filter(u => u.c !== MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(false);
-  const bot = b.u.filter(u => u.c === MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(true);
+  // cartes face cachée ([Hidden]) : au format d'une unité, du côté de leur propriétaire (demande de l'utilisateur, 2026-12-30 : trop petites à côté du nom)
+  const fdC = mine => fds.map((f, k) => { const seen = mine || (f[1] && f[1] !== "?"), u = fdus[k];   // Scuttle Crab : cartes cachées adverses visibles ce tour
+    return (f[0] === MEP) !== mine ? "" : card(seen ? f[1] : "", { p: vp(f[0]), ex: exU(u, f[1], f[0]), back: !seen, cls: "fdc", uid: mine ? u : undefined, can: mine && can(srcs, u), sel: mine && sel === String(u) }); }).join("");
+  const top = b.u.filter(u => u.c !== MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(false) + fdC(false);
+  const bot = b.u.filter(u => u.c === MEP).map(u => unitCard(u, srcs, role(u))).join("") + gearC(true) + fdC(true);
   const ctrl = b.c === null || b.c === undefined ? `<span class="ctrl n">libre</span>` : `<span class="ctrl c${vp(b.c)}">${esc(b.c === MEP ? PN[b.c] : foe())}</span>`;
   // Total de Might de chaque camp (comme Rift Atlas) : somme des Might affichées sur les cartes (calculées par le moteur,
   // bonus compris ; Assault et Shield dès que l'unité est désignée attaquante ou défenseuse, Game::might). Toujours montré,
@@ -3508,15 +3513,10 @@ function bfHTML(st, i, srcs) {
   const uT = b.u.filter(u => u.c !== MEP), uB = b.u.filter(u => u.c === MEP), sumM = us => us.reduce((a, u) => a + (+u.m || 0), 0);
   const sums = SET.might
     ? [[uT, "top", OPP()], [uB, "bot", MEP]].map(([us, cl, pid]) => `<span class="bfsum ${cl} c${vp(pid)}${us.length ? "" : " z"}" data-sum="${sumM(us)}" title="Might totale : ${esc(PN[pid])}" aria-label="Might totale : ${esc(PN[pid])}"><i>Might</i>${sumM(us)}</span>`).join("") : "";
-  let fd = "";
-  const fds = b.fds || (b.fd ? [b.fd] : []), fdus = b.fdus || [b.fdu];   // Bandle Tree : deux cartes cachées, chacune visible
-  if (fds.length) {
-    fd = `<span class="fd">${fds.map((f, k) => { const mine = f[0] === MEP, seen = mine || (f[1] && f[1] !== "?"), u = fdus[k];   // Scuttle Crab : cartes cachées adverses visibles ce tour
-      return card(seen ? f[1] : "", { ex: exU(u, f[1], f[0]), back: !seen, raw: true, style: "width:22px;height:31px;", uid: mine ? u : undefined, can: mine && can(srcs, u) }); }).join("")}${fds.length > 1 ? fds.length + " cachées" : "cachée"}</span>`; }
   return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}" style="--art:url('${decor(b.n, ba)}')">
     <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
     <div class="mid"><div class="bfcard" data-card="${esc(b.n)}"${exAttr(bex)} tabindex="0" style="${imgDe(b.n, ba) ? art(b.n, ba) : ""}">${!imgDe(b.n, ba) && ATL[b.n] ? `<span class="bfrot" style="${art(b.n, ba)}"></span>` : ""}</div>
-      <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${fd}${ctrl}</div>
+      <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${ctrl}</div>
     <div class="side" style="--n:${nB};--nx:${xB}">${bot}</div>${sums}
   </div>`;
 }

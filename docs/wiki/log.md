@@ -751,6 +751,9 @@ Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Régla
 ## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
 « On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
 
+## [2026-12-30] decision | Cartes face cachée bien visibles, dans la revue et sur la table
+Demandes de l'utilisateur : « on voit pas bien les moves avec les hidden cartes », puis « trop petit ». Détail : `pages/revue.md` (écran partagé), `pages/design.md` (plateau). (Claude)
+
 ## [2026-12-30] ingest | Bouton « Utiliser » et chasse aux bugs
 Capacité à cible : un seul bouton « Utiliser », la cible touchée la lance (robot `verif_utiliser.mjs`). Essaim de 9 agents : 54 défauts reproduits, puis corrigés le même jour par la session et 5 agents : `pages/chasse-bugs-2026-12-30.md`.
 
