@@ -31,16 +31,20 @@ try {
   const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } });
   const A = await onglet(ctx, URL_), B = await onglet(ctx, URL_);
   for (const P of [A, B]) await P.ev("(async()=>{ await loadCatalog(); await openDecks(); })()");
+  // Le navigateur met un court délai à montrer à un onglet ce que l'autre vient d'écrire (bien plus long si l'onglet est occupé,
+  // machine de CI chargée) : attendre que les deux lisent la même chose avant l'action suivante.
+  const cles = "JSON.stringify(['rbt-decks','rbt-dkhist','rbt-arts'].map(k=>localStorage.getItem(k)))";
+  const synchro = async () => { const t = Date.now(); while (await A.ev(cles) !== await B.ev(cles)) { if (Date.now() - t > 30000) throw new Error("les deux onglets ne lisent pas la même chose"); await A.pg.waitForTimeout(20); } };
   const noms = () => A.ev("Object.values(JSON.parse(localStorage.getItem('rbt-decks')||'{}')).map(d=>d.name+':'+(d.legend||'-')).sort().join(' ; ')");
-  const enregistre = (P, nom, lg = "") => P.ev(`(async()=>{ DK = blankDeck(); DK.name = ${JSON.stringify(nom)}; DK.legend = ${JSON.stringify(lg)}; dkRender(); await saveDeck(); })()`);
+  const enregistre = async (P, nom, lg = "") => { await P.ev(`(async()=>{ DK = blankDeck(); DK.name = ${JSON.stringify(nom)}; DK.legend = ${JSON.stringify(lg)}; dkRender(); await saveDeck(); })()`); await synchro(); };
   await enregistre(A, "Deck A"); await enregistre(B, "Deck B");
   let n = await noms();
   ok(`39 ajout : les deux decks sont gardés (${n})`, n === "Deck A:- ; Deck B:-");
-  await A.ev("(async()=>{ DK = JSON.parse(JSON.stringify(MYDECKS['deck-a'])); DK.legend = 'X'; dkRender(); await saveDeck(); })()");
+  await A.ev("(async()=>{ DK = JSON.parse(JSON.stringify(MYDECKS['deck-a'])); DK.legend = 'X'; dkRender(); await saveDeck(); })()"); await synchro();
   await enregistre(B, "Deck C");
   n = await noms();
   ok(`39 modification : celle d'un onglet survit à l'enregistrement de l'autre (${n})`, n === "Deck A:X ; Deck B:- ; Deck C:-");
-  await A.ev("(async()=>{ DK = JSON.parse(JSON.stringify(MYDECKS['deck-a'])); dkMark(); await deleteDeck(); })()");
+  await A.ev("(async()=>{ DK = JSON.parse(JSON.stringify(MYDECKS['deck-a'])); dkMark(); await deleteDeck(); })()"); await synchro();
   await enregistre(B, "Deck B");
   n = await noms();
   ok(`39 suppression : le deck supprimé ne revient pas (${n})`, n === "Deck B:- ; Deck C:-");
@@ -50,7 +54,7 @@ try {
   ok(`39 relecture avant écriture (${n})`, n === "Deck B:- ; Deck C:- ; Deck Y:- ; Deck Z:-");
   ok("39 versions (rbt-dkhist) : les deux onglets sont gardés", await A.ev("(()=>{const h=JSON.parse(localStorage.getItem('rbt-dkhist'));return !!h['deck-b'] && !!h['deck-c'] && !h['deck-a']})()"));
   const [n1, v1, n2, v2] = await A.ev("(()=>{const e=Object.entries(ALT).filter(x=>x[1].length); return [e[0][0],e[0][1][0][0],e[1][0],e[1][1][0][0]]})()");
-  await A.ev(`artChoisir(${JSON.stringify(n1)}, ${JSON.stringify(v1)}, null)`); await B.ev(`artChoisir(${JSON.stringify(n2)}, ${JSON.stringify(v2)}, null)`);
+  await A.ev(`artChoisir(${JSON.stringify(n1)}, ${JSON.stringify(v1)}, null)`); await synchro(); await B.ev(`artChoisir(${JSON.stringify(n2)}, ${JSON.stringify(v2)}, null)`); await synchro();
   const arts = await A.ev("JSON.parse(localStorage.getItem('rbt-arts')||'{}')");
   ok(`39 arts (rbt-arts) : les deux choix sont gardés (${JSON.stringify(arts)})`, arts[n1] === v1 && arts[n2] === v2);
   await ctx.close();
