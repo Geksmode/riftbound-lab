@@ -119,11 +119,15 @@ await py(JSON.stringify([   // deux cartes cachées à toi au battlefield 0, deu
   ["facedown", 1, "op", "Back Off"], ["facedown", 1, "op", "Gust"], ["runes_exh", "me", false], ["d_none"]]));
 { const b0 = await ev("pyGet('BT0')"), b1 = await ev("pyGet('BT1')"); await py(JSON.stringify([["set", "BT", [b0, b1]]])); } await refresh(); await idle();
 const bt = JSON.parse(await ev("pyGet('BT').then(JSON.stringify)")).map(String);
-const shown = await ev(`[...document.querySelectorAll('#board [data-drop="0"] .fd [data-uid]')].map(x => x.dataset.uid)`);
-const opp = await ev(`(()=>{ const f = document.querySelector('#board [data-drop="1"] .fd'); return f ? [f.children.length, f.innerText.trim()] : [0, ""] })()`);
+const shown = await ev(`[...document.querySelectorAll('#board [data-drop="0"] .side:not(.top) .fdc[data-uid]')].map(x => x.dataset.uid)`);
+const opp = await ev(`[...document.querySelectorAll('#board [data-drop="1"] .side.top .card.back.fdc')].map(x => (x.dataset.card || "") + (x.dataset.uid || ""))`);
+// au format d'une unité, avec l'œil barré (demande de l'utilisateur, 2026-12-30 : « c'est trop petit »), sans sortir du battlefield
+const taille = await ev(`(()=>{ const h = e => Math.round(e.getBoundingClientRect().height), u = document.querySelector('#board .bf .side .slot:not(.x) .card:not(.fdc)'), F = [...document.querySelectorAll('#board .bf .fdc')];
+  return { u: u ? h(u) : 0, f: F.map(h), dedans: F.every(x => { const a = x.getBoundingClientRect(), b = x.closest('.bf').getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; }), oeil: F.every(x => !!x.querySelector('.oeil svg')) } })()`);
+ok(`cartes cachées au format d'une unité (${taille.f.join(", ")} px, unité ${taille.u} px), œil barré, dans leur battlefield`, taille.f.length === 4 && taille.f.every(h => h >= 60 && (!taille.u || h >= taille.u * .95)) && taille.dedans && taille.oeil);
 await pg.screenshot({ path: OUT + "/hidden-bandle-tree.png" });
 ok(`Bandle Tree : mes deux cartes cachées sont affichées séparément (${shown.join(", ")})`, shown.length === 2 && bt.every(u => shown.includes(u)));
-ok(`Bandle Tree : les deux cartes cachées adverses sont deux dos de carte (${opp.join(" · ")})`, opp[0] === 2 && /2 cachées/.test(opp[1]));
+ok(`Bandle Tree : les deux cartes cachées adverses sont deux dos de carte, sans nom ni identifiant`, opp.length === 2 && opp.every(x => !x));
 const r2 = await pg.locator(`#board [data-uid="${bt[1]}"]`).first().boundingBox(), r1 = await pg.locator(`#board [data-uid="${bt[0]}"]`).first().boundingBox();
 ok("Bandle Tree : les deux cartes ne se recouvrent pas", !!(r1 && r2) && (r1.x + r1.width <= r2.x || r2.x + r2.width <= r1.x));
 if (r2) {

@@ -210,13 +210,13 @@ fn position_reelle(k: i64) -> String {
     position(&parse(&format!(r#"{{"pts": {}, "bfs": {}, "base": {}}}"#, st.g("pts").dumps(false), bfs.dumps(false), base.dumps(false))).unwrap())
 }
 
-/// Réactions du film : [rang du coup qui précède, 0 toi | 1 lui, texte], dans l'ordre. Rend leur nombre.
+/// Réactions du film : [rang du coup qui précède, 0 toi | 1 lui, texte, carte cachée retournée s'il y en a une], dans l'ordre. Rend leur nombre.
 fn reactions(film: &[Json]) -> usize {
     let mut n = 0;
     for e in film {
         let l: Vec<&[Json]> = e.g("reac").arr().iter().map(|r| r.arr()).collect();
         for r in &l {
-            assert_eq!(r.len(), 3);
+            assert!(r.len() == 3 || r.len() == 4 && r[3].int().is_some(), "{}", e.dumps(false));
             assert!((-1..e.g("coups").arr().len() as i64).contains(&r[0].int().unwrap()), "{}", e.dumps(false));
             assert!(matches!(r[1].int(), Some(0 | 1)) && !r[2].str().unwrap().contains("passe"));
         }
@@ -257,6 +257,74 @@ fn unite_deplacee_par_un_sort_et_reactions() {
     assert!(reac > 0, "aucune réaction : la partie ne teste plus rien");
     assert!(!r.g("log").dumps(false).contains("(déplace") && !r.g("log").dumps(false).contains(", déplace"));
     j("replay_exit", &[]);
+}
+
+/// Cartes cachées d'une position du film, par battlefield : [uid, nom, camp].
+fn cachees(v: &Json) -> Vec<Vec<(i64, String, i64)>> {
+    let c = |x: &Json| (x.arr()[0].int().unwrap(), x.arr()[1].str().unwrap().to_string(), x.arr()[2].int().unwrap());
+    v.g("bfs").arr().iter().map(|b| b.g("fd").arr().iter().map(c).collect()).collect()
+}
+
+/// Cartes cachées ([Hidden], 811) : le film les montre à leur battlefield, celles de l'adversaire sans leur nom ; un coup ou une réaction qui
+/// en retourne une le dit, et désigne une carte présente sur la position d'avant.
+#[test]
+fn cartes_cachees_visibles_dans_le_film() {
+    let _l = seul();
+    let (mut posees, mut jouees, mut retournees, mut siennes) = (0, 0, 0, 0);
+    let game = partie(5121, 110);
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let mut suites: Vec<(i64, Json)> = tours(&r, &game).into_iter().take(4).collect();
+    // jouer une carte cachée pendant son propre tour : personne ne le fait dans cette partie, le coup est choisi exprès
+    for (k, _) in decisions(&r) {
+        let v = j("replay_frame", &[Json::Int(k)]).g("v").clone();
+        let miennes: Vec<i64> = v.g("st").g("bfs").arr().iter().flat_map(|b| b.g("fdus").arr()).filter_map(|u| u.int()).collect();
+        let i = v.g("dec").g("options").arr().iter().position(|o| o.g("k").str() == Some("play") && miennes.contains(&o.g("src").int().unwrap_or(-1)));
+        if let Some(i) = i.filter(|_| v.g("dec").g("kind").str() == Some("main")) {
+            suites.push((k, parse(&format!("[[{k}, {i}]]")).unwrap()));
+        }
+    }
+    println!("{} tours joués", suites.len());
+    for (k, coups) in suites.iter().take(16) {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1)]);
+        for l in [x.g("moi"), x.g("ia")] {
+            let f = l.g("film").arr();
+            let (av, pas, txt) = (f[0].g("av").arr(), f[0].g("pas").arr(), f[0].g("coups").arr());
+            for c in av.iter().chain(f).flat_map(cachees).flatten() {
+                assert_eq!(c.1 == "?", c.2 == 1, "nom d'une carte cachée : {c:?}");
+                siennes += c.2;
+            }
+            for (i, (p, t)) in pas.iter().zip(txt).enumerate() {
+                let (t, src) = (t.str().unwrap(), p.g("src").int());
+                let la = |v: &Json| cachees(v).iter().position(|b| b.iter().any(|c| Some(c.0) == src));
+                match p.g("k").str() {
+                    Some("hide") => {
+                        assert_eq!(la(&av[i]), None);
+                        let apres = av.get(i + 1).unwrap_or(&f[0]);
+                        // une réaction peut la défausser avant le coup suivant : la perte du battlefield (811.1.d)
+                        posees += (la(apres).map(|b| b as i64) == p.g("loc").int()) as usize;
+                    }
+                    Some("play") => {
+                        assert_eq!(la(&av[i]).is_some(), t.contains("(carte cachée"), "{t}");
+                        jouees += la(&av[i]).is_some() as usize;
+                    }
+                    _ => assert!(!t.contains("carte cachée")),
+                }
+            }
+            for e in f {
+                for q in e.g("reac").arr().iter().map(|q| q.arr()) {
+                    assert_eq!(q.len() == 4, q[2].str().unwrap().contains("(carte cachée"), "{}", q[2].dump());
+                    retournees += (q.len() == 4) as usize;
+                }
+            }
+            // la réponse adverse : ce qu'il cache n'est pas nommé
+            for t in f[1].g("coups").arr().iter().map(|t| t.str().unwrap()).filter(|t| t.starts_with("cache ")) {
+                assert!(t.starts_with("cache une carte à "), "{t}");
+            }
+        }
+    }
+    j("replay_exit", &[]);
+    println!("posées {posees}, jouées {jouees}, retournées en réaction {retournees}, positions avec une carte adverse {siennes}");
+    assert!(posees > 0 && jouees > 0 && retournees > 0 && siennes > 0, "les parties ne testent plus rien");
 }
 
 /// Un tour entier : mêmes arguments, mêmes chiffres ; quatre étapes ; ta suite est la tienne, coup pour
