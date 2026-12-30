@@ -789,3 +789,6 @@ L'utilisateur veut une marche nette : la combinaison (58,6 % ± 1,3) ne devient 
 
 ## [2026-12-30] ingest | Second tri des simulations : aucun gain
 Six variantes de la combinaison contre elle-même (300 paires chacune, m=16) : aucune ne fait mieux, simuler 8 tours fait nettement moins bien. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-30] ingest | Ce que la dernière nuit d'entraînement a apporté
+10726 contre 5282 avec les mêmes nouveaux réglages : 53,2 % ± 1,4 (300 paires). Mode `nuit` ajouté à `scripts/entrainer.sh` pour continuer depuis la 10726. Voir [réglage](pages/reglage-simulations.md).

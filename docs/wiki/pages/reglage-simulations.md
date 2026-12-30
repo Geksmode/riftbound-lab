@@ -49,5 +49,10 @@ Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simula
 | k=12, s=0.002 | 50,5 % ± 1,3 |
 | t=8 | 44,7 % ± 1,5 : recul net |
 | net=1, t=6 | 47,0 % ± 1,4 : recul |
+| m=64 contre m=32 (747000000) | 52,2 % ± 1,3 : on ne sait pas, deux fois plus lent |
+| note moyenne des réseaux 10726 et 5282 (748010000, essai hors dépôt) | 48,8 % ± 0,8 : pas de gain |
 
-**Pas fait** : combinaison sur les poids du niveau 10, decks `meta`, téléphone.
+**Apport de la nuit du 29 au 30 décembre, mêmes nouveaux réglages des deux côtés** : 10726 contre 5282, m=16, 300 paires (748000000) : **53,2 % ± 1,4**. Une nuit de plus qui rapporterait autant
+mènerait vers 62 % contre le niveau 10 (59 à 64 selon la marge), pas 65 % : il manque environ 57 % contre la nouvelle IA. Commande : `scripts/entrainer.sh nuit 8`, puis `scripts/entrainer.sh nuit juge`.
+
+**Pas fait** : decks `meta`, téléphone.
