@@ -328,6 +328,7 @@ pub(super) fn agent_meta(sa: &SearchAgent) -> Json {
 // Découpé le 2026-12-18 (déplacement pur, étape 5 de docs/wiki/pages/architecture.md) ; tous les chemins
 // `crate::train::X` restent valides.
 mod agents;
+mod anciennes;
 mod paquets;
 mod etat;
 mod modes;
@@ -340,6 +341,7 @@ mod cibles;
 mod bac;
 mod prevision;
 pub use agents::*;
+pub use anciennes::*;
 pub use paquets::*;
 use etat::*;
 pub use modes::*;

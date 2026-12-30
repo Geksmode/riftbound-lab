@@ -777,3 +777,6 @@ Demande de l'utilisateur (défaut 3 de l'audit) : 9,8 → 2,3 Mo compressés, r�
 
 ## [2026-12-30] restructure | IA et auto-jeu ne dépendent plus l'un de l'autre
 Demande de l'utilisateur (défaut 5 de l'audit) : module `juge/`, apprentissage dans `outils/`, couches vérifiées par `rust/tests/couches.rs`. `pages/architecture.md`. (Claude)
+
+## [2026-12-31] restructure | `src.html` découpé, règles notées dans les parties
+Demande de l'utilisateur (défaut 6 de l'audit) : 52 morceaux dans `riftbound/train/page/`, page construite identique ; numéro de règles dans chaque partie neuve, exceptions des vieilles parties dans `rust/src/train/anciennes.rs`. `pages/client.md`, `pages/audit-architecture-2026-12-30.md`. (Claude)

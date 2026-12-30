@@ -278,12 +278,12 @@ pub(super) fn flag() -> String {
 }
 
 /// `ai_replay(script)` : après new(), l'IA suit les coups enregistrés (ScriptAI) au lieu de les recalculer.
-pub(super) fn ai_replay(w: &mut St, script: &Json) -> Result<(), String> {
+pub(super) fn ai_replay(w: &mut St, script: &Json, regles: i64) -> Result<(), String> {
     let sc = load_state(script)?;
     let ai = AI();
     let g = w.g();
     let inner = std::mem::replace(&mut g.agents.0[ai], Box::new(crate::game_events::FirstChoice));
-    g.agents.0[ai] = Box::new(ScriptAI { ag: inner, script: sc.arr().to_vec(), capture: vec![] });
+    g.agents.0[ai] = Box::new(ScriptAI { ag: inner, script: sc.arr().to_vec(), capture: vec![], regles });
     CAUGHT.with(|c| c.borrow_mut().clear());
     Ok(())
 }

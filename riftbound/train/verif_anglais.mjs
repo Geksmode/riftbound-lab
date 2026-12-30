@@ -11,7 +11,7 @@ import { ouvrePlus } from "./robot_plus.mjs";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
-const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8");
+const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8").replace(/\/\*PAGE:([\w.-]+)\*\/\n/g, (_, f) => readFileSync(new URL("./page/" + f, import.meta.url), "utf8"));
 // textes identiques en français et en anglais (mots du jeu, sigles)
 const OK = ["Sehuy", "Sehuy.", "Mulligan", "Sideboard", "Battlefield", "Battlefields", "Combat", "Showdown", "Replay", "Room", "Duel", "Normal",
   "Mode", "Volume", "Studio", "Zen", "Base", "Runes", "Rune", "Decks", "Deck", "Match", "Main Deck", "Chosen Champion", "Rune Pool",

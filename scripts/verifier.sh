@@ -150,7 +150,7 @@ parallele() {   # parallele <étape...> : étapes du même nom que leur fonction
 wiki()   { python3 "$ROOT/scripts/wiki_lint.py"; }
 RS="$ROOT/rust"; BIN="$RS/target/release"
 # Moteur Rust (bascule du 2026-11-24 : plus de moteur Python). Les tests comprennent la non-régression contre le
-# moteur Python de référence (rust/tests/golden.rs : 300 parties aux journaux identiques, MD5 figés avant sa suppression).
+# moteur Python de référence (rust/tests/golden.rs : 312 parties aux journaux figés ; 164 refigées depuis avec le moteur Rust, après des corrections de règles).
 tests()  { cd "$RS" || return 1
            # WebAssembly : même RB_ENGINE que build.sh, sinon cargo le recompile une seconde fois à l'étape table (≈ 70 s)
            # nice (calculs du moteur) : ils cèdent les cœurs aux robots des autres portes, dont certains mesurent la réactivité
@@ -159,7 +159,7 @@ tests()  { cd "$RS" || return 1
            grep -E "FAILED|panicked" "$LOG/cargo.txt" | head -20
            local ok ko; ok=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$4} END {print s+0}')
            ko=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$6} END {print s+0}')
-           echo "cargo test : $ok tests passés, $ko échec(s) (dont 312 parties identiques à la référence Python)"
+           echo "cargo test : $ok tests passés, $ko échec(s) (dont 312 parties de référence identiques)"
            [ "$rc" = 0 ] && [ "$ko" = 0 ]; }
 empreinte() { cd "$E" && nice "$BIN/empreinte"; }   # décisions de l'IA à graines fixes = empreinte.json (--maj si le jeu change exprès)
 MODULES="battlefields body calm chaos fury legends mind order radiance"   # rust/src/cardsets (ordre de register_all)

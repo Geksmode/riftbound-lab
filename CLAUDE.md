@@ -55,7 +55,7 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
   `moteur-python-final`), aucune dépendance, compilé en natif (outils, simulations) et en WebAssembly (table). Même
   graine = même partie : jamais d'ordre de `HashMap` ou de `HashSet` qui compte. Une carte = une entrée
   `r.card(Impl { ... })` dans `rust/src/cardsets/` ; les numéros de règle sont cités en commentaire. Non-régression :
-  `rust/tests/golden.rs` (journaux identiques au moteur Python de référence). Les petits scripts qui ne jouent pas de
+  `rust/tests/golden.rs` (312 journaux figés ; une partie refigée après une correction de règle est comparée ligne à ligne avant). Les petits scripts qui ne jouent pas de
   parties (wiki, listes de paquets, base de cartes) restent en Python. Contrat et conventions : `docs/memoire/portage-rust.md`.
 - Changement visible (table, IA, cartes, outils) : une ligne sous « Non publié » dans `CHANGELOG.md`. Publier une version :
   `docs/wiki/pages/release.md`.

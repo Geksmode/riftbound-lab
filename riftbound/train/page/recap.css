@@ -1,0 +1,11 @@
+/* récapitulatif « Depuis ton dernier coup » (colonne de la chaîne sur ordinateur, bouton de la barre du haut sur téléphone) */
+.rclist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.35; }
+.rclist li { border-left: 3px solid var(--leblanc); border-radius: 6px; background: rgba(255,255,255,.05); padding: 4px 8px; overflow-wrap: anywhere; }
+.rclist li.auto { border-left-color: var(--moon-3, #8a90be); color: var(--moon-2, #b9bfe6); }
+.rclist li.pt { border-left-color: var(--gold, #f3d58a); font: inherit; }
+.rclist .rcn { text-decoration: underline dotted; cursor: pointer; font-weight: 700; }
+#stack .chhead.recap { font-size: 10px; }
+.rchip { flex: 0 1 auto; min-width: 0; min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.topbar .rchip:not([hidden]) { display: inline-block; }
+.recappop { position: fixed; left: 8px; right: 8px; top: 48px; max-width: none; width: auto; max-height: 55vh; overflow-y: auto; z-index: 46; }
+.prompt .prow.payg { flex-wrap: wrap; }

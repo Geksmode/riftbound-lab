@@ -16,7 +16,7 @@ import { CODE, TABLE } from "./porte_etat.mjs";
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 export const SOCLE = ["verif_mobile", "verif_partie", "verif_vs"]; // partie au téléphone jusqu'au bout, confort, menu de sélection
 export const NB = Number(process.env.RB_CIBLES || 12); // robots choisis par le diff, en plus du socle et des robots modifiés
-const PAGE = /^rust\/src\/|^riftbound\/(train\/(?!verif_)[^/]*\.(html|js|css)|train\/pwa\/.*|web\/shared\/.*|replays\/viewer\.html|puzzles\/.*\.(html|js))$/;
+const PAGE = /^rust\/src\/|^riftbound\/(train\/(?!verif_)[^/]*\.(html|js|css)|train\/(page|fx)\/.*\.(js|css)|train\/pwa\/.*|web\/shared\/.*|replays\/viewer\.html|puzzles\/.*\.(html|js))$/;
 // Fichiers Rust qui changent ce que la page affiche. Le reste (cartes, règles, IA) : partie moteur seule, sans robots
 // (décision de l'utilisateur, 2026-12-30 : tester seulement ce qui est touché).
 const AFFICHAGE = /^rust\/(src\/(train\/|(lang|wasm|replay|replay_rec)\.rs$)|Cargo\.toml$)/;

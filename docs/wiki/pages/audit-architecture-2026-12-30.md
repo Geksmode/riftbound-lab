@@ -1,11 +1,11 @@
 ---
 titre: Audit d'architecture du 30 décembre
-resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, dont cinq corrigés le jour même, et ce qui reste
+resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, tous corrigés depuis, et ce qui reste
 maj: 2026-12-30
 sources: git diff 25841c3 0b13f41, rust/build.rs, rust/src/ai/, rust/src/autojeu/, riftbound/train/build.sh, .github/workflows/, essais du jour (copie jetable du dépôt)
 ---
 Demande de l'utilisateur : « fais un audit review technique de l'architecture, dig ce qui a changé ». L'audit n'a
-modifié aucun code ; **les défauts 1 à 5 ont été corrigés ensuite, à sa demande** (en bas de page). Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
+modifié aucun code ; **les six ont été corrigés ensuite, à sa demande** (en bas de page). Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
 
 ## Ce qui a changé (134 commits hors fusions)
 | Zone (lignes) | 18 déc. | 30 déc. |
@@ -43,11 +43,7 @@ modifié aucun code ; **les défauts 1 à 5 ont été corrigés ensuite, à sa d
    `histoire`, `film`, `duo`) s'appellent en cercle. Vieilles parties : exceptions par date dans `game.rs`, `calm.rs`, `targets.rs`,
    `revoir.rs`, `agents.rs`. `golden.rs` annonce « 312 parties identiques à Python » : 164 ont été refigées avec le moteur Rust.
 
-## Ordre proposé
-1 à 5. Version du moteur, réglages inconnus, Docker, poids du moteur, couches : **faits**, voir plus bas.
-6. Au fil de l'eau : sortir de `src.html` l'éditeur (749 lignes) puis le tournoi (551) ; un numéro de règles dans les parties enregistrées.
-
-## Corrigé le 30 décembre
+## Corrigé les 30 et 31 décembre
 - **Version du moteur** : `rust/donnees.txt` liste les données compilées dans le moteur (cartes, decks, deux réseaux) ; `build.rs`,
   `engine_id.sh` et la porte de push (`CODE`) la lisent. `tests/version_moteur.rs` échoue si un fichier inclus y manque. Les chiffres
   d'avant ne se regroupent plus avec ceux d'après, alors que le jeu n'a pas changé.
@@ -67,6 +63,11 @@ modifié aucun code ; **les défauts 1 à 5 ont été corrigés ensuite, à sa d
 - **Couches** : déplacements purs, l'IA joue pareil. `juge` et `parade` ont leur module `juge/`, au-dessus de `ai` et `autojeu` ; l'apprentissage
   (`ppo`, `imite`) est un outil ; `md5` est à la base ; la boucle de partie est dans `agents.rs`. Trois autres dépendances à l'envers sont parties au
   passage (`ai`, `autojeu` et `train` vers `outils`). `tests/couches.rs` remplace le `grep` : il trouve 7 fautes dans la version d'avant, aucune ici.
+
+- **Dette** : `src.html` passe de 8 282 à 129 lignes. Le reste est dans 52 morceaux, `riftbound/train/page/` (450 lignes au plus chacun), et la page
+  construite est identique octet pour octet. `page.py` refuse un morceau oublié, trop long, ou un nom défini deux fois. Vieilles parties : chaque partie
+  neuve porte le numéro des règles, et les exceptions (`rust/src/train/anciennes.rs`) ne servent plus qu'à celles d'avant. La porte dit « parties de
+  référence » et non « Python ». **Reste** : un seul espace de noms pour tous les morceaux (les robots s'en servent) ; pas de modules JavaScript.
 
 ## Pas vérifié
 Temps de chargement réel sur un téléphone, compression faite par GitHub Pages, vitesses du 30 décembre (reprises d'`architecture.md`).

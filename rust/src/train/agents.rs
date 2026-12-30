@@ -143,6 +143,8 @@ pub struct ScriptAI {
     pub script: Vec<Json>,
     /// indices des décisions à copier au passage (banc des erreurs marquées, `banc/humain.py`) : rangées dans `CAUGHT`
     pub capture: Vec<usize>,
+    /// règles de la partie enregistrée (`anciennes`)
+    pub regles: i64,
 }
 
 /// Position copiée par `ScriptAI` : (partie, (Obj._n, Item._n), décision) ; `W["caught"]` de Python.
@@ -152,11 +154,11 @@ thread_local! {
     pub(super) static CAUGHT: RefCell<BTreeMap<usize, Caught>> = const { RefCell::new(BTreeMap::new()) };
 }
 
-/// `ai_replay(script, capture)` : après `new()`, l'IA suit les coups enregistrés (le script est un tableau JSON) ;
+/// `ai_replay(script, capture)` (`regles` : celles de la partie, `regles_de`) : après `new()`, l'IA suit les coups enregistrés (le script est un tableau JSON) ;
 /// les décisions d'indice `capture` sont copiées au passage (`caught`).
-pub fn ai_replay_capture(script: &Json, capture: &[usize]) -> Result<(), String> {
+pub fn ai_replay_capture(script: &Json, capture: &[usize], regles: i64) -> Result<(), String> {
     with_w(|w| {
-        ai_replay(w, script)?;
+        ai_replay(w, script, regles)?;
         let ai = AI();
         let g = w.g();
         if let Some(s) = g.agents.0[ai].as_any().and_then(|a| a.downcast_mut::<ScriptAI>()) {
@@ -308,7 +310,7 @@ pub(super) fn sans_mulligan(a: &mut Box<dyn Agent>) -> bool {
 
 impl ScriptAI {
     fn ancien(&self) -> bool {
-        !self.script.is_empty() && !self.script.iter().any(|e| e.arr().first().and_then(|x| x.str()) == Some("m"))
+        self.regles < 1 && !self.script.is_empty() && !self.script.iter().any(|e| e.arr().first().and_then(|x| x.str()) == Some("m"))
     }
 
     /// L'IA vient de suivre le coup enregistré `a` : sa mémoire devient celle qu'elle avait dans la partie d'origine
@@ -361,6 +363,9 @@ impl ScriptAI {
     /// Partie d'avant le 2026-12-30 : l'IA voyait plus de coups (cibles du mauvais camp). Quand le nombre de coups enregistré ne
     /// se retrouve qu'avec l'ancienne liste, c'est elle que l'indice enregistré désigne.
     fn coups_d_avant(&self, g: &mut Game, d: &Decision) -> Res<Option<Vec<Value>>> {
+        if self.regles >= 1 {
+            return Ok(None);
+        }
         let n = self.suivant().and_then(|e| e.arr().get(3)).and_then(|x| x.int());
         if n.is_none() || n == d.options.as_ref().map(|o| o.len() as i64) {
             return Ok(None);
@@ -401,7 +406,7 @@ impl Agent for ScriptAI {
     }
     fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
         // Viktor, Lillia : leur jeton allait toujours à la base, sans question
-        if kind == "token_location" && self.suivant().is_some_and(|e| e.arr().get(2).and_then(|x| x.str()) != Some(kind)) {
+        if self.regles < 1 && kind == "token_location" && self.suivant().is_some_and(|e| e.arr().get(2).and_then(|x| x.str()) != Some(kind)) {
             return Ok(0);
         }
         let e = self.e("a", kind, options.len())?;
@@ -457,8 +462,8 @@ impl Agent for ScriptAI {
     fn assigns(&self) -> bool {
         let i = AILOG.with(|l| l.borrow().len());
         match self.script.get(i) {
-            Some(e) => e.arr().get(2).and_then(|x| x.str()) == Some("damage_pick"),
-            None => self.ag.assigns(),
+            Some(e) if self.regles < 1 => e.arr().get(2).and_then(|x| x.str()) == Some("damage_pick"),
+            _ => self.ag.assigns(),
         }
     }
     fn clone_box(&self) -> Box<dyn Agent> {

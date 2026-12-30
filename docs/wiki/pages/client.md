@@ -38,10 +38,13 @@ d'un client de jeu. Seule la capture (page des cartes) a été vue, pas le simul
 
 ## Code
 - `plus(html)` : menu « ⋯ ». Dans un robot, `ouvrePlus` (`robot_plus.mjs`) l'ouvre par un vrai clic avant de toucher une action rangée dedans.
-- `incline()` (src.html, après `fitBoard`) : la même perspective autour d'un même point pour chaque zone (`.incl`), donc un seul plan. Une
+- `incline()` (`page/plateau.js`, après `fitBoard`) : la même perspective autour d'un même point pour chaque zone (`.incl`), donc un seul plan. Une
   position se lit avec `getBoundingClientRect` ; une taille tirée d'`offsetWidth` se corrige avec `inclEch`. Robot `verif_incline.mjs`.
+- **Où est quoi** (2026-12-31) : `src.html` ne garde que le squelette et l'ordre des morceaux ; un sujet = un fichier de `riftbound/train/page/` (`editeur.js`,
+  `duel.js`, `tournoi.js`, `plateau.js`…), repère `/*PAGE:nom*/`. Un seul script au final : l'ordre compte. `python3 page.py` contrôle. Dans les pages du wiki plus
+  anciennes, « `src.html` » veut dire l'un de ces morceaux.
 - `client.js` et `client.css`, inlinés par `build.sh` (marqueurs `CLIENT_JS`, `CLIENT_CSS`). `#rail` est hors de `#menu`.
-- Ajouter un écran : une branche dans `menuRender` (src.html), son entrée allumée dans `SECT`, son écran parent dans `PARENT` (bouton de
+- Ajouter un écran : une branche dans `menuRender` (`page/accueil.js`), son entrée allumée dans `SECT`, son écran parent dans `PARENT` (bouton de
   retour, Échap et « Précédent »), une entrée dans `RAIL` seulement si c'est une destination principale, les textes dans `i18n.js`.
 - `menuGo(m)` ouvre une destination ; `railGo(m)` ferme d'abord l'éditeur (le brouillon est gardé, point or sur Decks) ou la sélection.
 - `catFilter(F, tri)` : filtre du catalogue commun à l'éditeur et à la page Cartes.

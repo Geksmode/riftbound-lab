@@ -50,17 +50,17 @@ fn verifie(mode: &str) {
             .collect();
         hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    assert!(fautes.is_empty(), "parties différentes du moteur Python de référence : {fautes:?}");
-    println!("{} parties « {mode} » identiques à la référence Python", lignes.len());
+    assert!(fautes.is_empty(), "parties différentes de la référence : {fautes:?}");
+    println!("{} parties « {mode} » identiques à la référence", lignes.len());
 }
 
 #[test]
-fn parties_aleatoires_identiques_a_python() {
+fn parties_aleatoires_identiques() {
     verifie("alea");
 }
 
 #[test]
-fn parties_ia_identiques_a_python() {
+fn parties_ia_identiques() {
     if std::env::var("RB_GOLDEN_IA").is_err() {
         return;
     }
