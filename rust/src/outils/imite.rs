@@ -1,11 +1,11 @@
 //! Départ par imitation : le réseau apprend à prédire les coups d'une IA qui joue contre elle-même (glouton, rapide ; niveau 8,
 //! plus fort et bien plus lent), et qui a gagné. PPO part ensuite de ces poids au lieu du hasard.
-use super::agent::Alea;
 use super::ppo::{joueurs, Adam, Reglages};
-use super::reseau::{probas, Passe, Reseau};
-use super::vue::{vue, Vue};
+use super::{exp_search::setup, pool};
+use crate::autojeu::agent::Alea;
+use crate::autojeu::reseau::{probas, Passe, Reseau};
+use crate::autojeu::vue::{vue, Vue};
 use crate::game::{Agent, Decision, Game, Res, O};
-use crate::outils::{exp_search::setup, pool};
 use crate::value::{Map, Value};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;

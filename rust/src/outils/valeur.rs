@@ -17,7 +17,7 @@
 //! `duel` : paires appariées, places échangées.
 //! `calib` : la chance de gagner affichée par la revue de partie (`Juge::juger`, 12 mondes) est-elle la bonne ? Parties de l'IA
 //! de niveau `niveau` (8, ramené à 2 mondes par coup) contre elle-même, decks méta ; chance jugée à chaque fin de tour, puis victoires
-//! réelles par tranche de 10 points, erreur type par grappes de parties ; meilleure pente (`ai::PENTE_JUGE`) sur ces parties.
+//! réelles par tranche de 10 points, erreur type par grappes de parties ; meilleure pente (`juge::PENTE_JUGE`) sur ces parties.
 //! `bf` : pour chaque deck par défaut, victoires du glouton avec chacun de ses 3 battlefields, contre le deck d'une légende ou
 //! contre les decks méta tirés au hasard ; mêmes graines pour les 3 battlefields, chaque joueur commence une partie sur deux.
 use std::io::Write;
@@ -30,6 +30,7 @@ use super::commun::resultats::sc;
 use super::commun::stats::{mean_se_paires, ratio_se};
 use super::exp_search::setup;
 use super::pool;
+use crate::juge;
 use crate::ai::{self, level_opts, replique::Replique, valeur, Ev, PolicyAgent};
 use crate::game::{Agent, Counters, Decision, Game, Res, O};
 use crate::pyrandom::PyRandom;
@@ -303,7 +304,7 @@ fn calib(a: &[String]) -> i32 {
             .collect();
         let mut g = nouvelle(&[s.decks[0].list(), s.decks[1].list()], ag, Some(s.first), graine as i128, Arc::new(Counters::default()));
         demarrer_agents(&mut g);
-        let juge = ai::Juge::default();
+        let le_juge = juge::Juge::default();
         let mut pos: Vec<(usize, Vec<f64>)> = vec![];
         jouer(
             &mut g,
@@ -314,7 +315,7 @@ fn calib(a: &[String]) -> i32 {
                     return;
                 }
                 let mut r = PyRandom::new(graine as i128 * 1000 + g.turn_no as i128);
-                let v: Vec<f64> = (0..12).filter_map(|_| juge.juger(g, d.player, ai::Regles { principale: true, ..Default::default() }, std::slice::from_ref(act), r.getrandbits(30) as i128, &mut |_, _| Ok(())).ok().map(|x| x.0)).collect();
+                let v: Vec<f64> = (0..12).filter_map(|_| le_juge.juger(g, d.player, juge::Regles { principale: true, ..Default::default() }, std::slice::from_ref(act), r.getrandbits(30) as i128, &mut |_, _| Ok(())).ok().map(|x| x.0)).collect();
                 if v.len() == 12 {
                     pos.push((d.player, v));
                 }
@@ -333,7 +334,7 @@ fn calib(a: &[String]) -> i32 {
     });
     let total: usize = parties.iter().map(|x| x.len()).sum();
     println!("{} parties finies, niveau {niveau}, {total} fins de tour", parties.iter().filter(|x| !x.is_empty()).count());
-    let dit = |v: &[f64], k: f64| v.iter().map(|&x| ai::etalonner(x, k)).sum::<f64>() / v.len() as f64;
+    let dit = |v: &[f64], k: f64| v.iter().map(|&x| juge::etalonner(x, k)).sum::<f64>() / v.len() as f64;
     let perte = |k: f64| {
         let l = |(v, w): &Pos| {
             let q = dit(v, k).clamp(0.005, 0.995);
@@ -343,8 +344,8 @@ fn calib(a: &[String]) -> i32 {
     };
     let pentes: Vec<f64> = (6..=26).map(|i| i as f64 * 0.05).collect();
     let mieux = pentes.iter().copied().min_by(|x, y| perte(*x).total_cmp(&perte(*y))).unwrap();
-    println!("perte : brute {:.4}, pente en place {} {:.4}, meilleure pente ici {mieux:.2} {:.4}", perte(1.0), ai::PENTE_JUGE, perte(ai::PENTE_JUGE), perte(mieux));
-    for (nom, k) in [("brut", 1.0), ("affiché", ai::PENTE_JUGE)] {
+    println!("perte : brute {:.4}, pente en place {} {:.4}, meilleure pente ici {mieux:.2} {:.4}", perte(1.0), juge::PENTE_JUGE, perte(juge::PENTE_JUGE), perte(mieux));
+    for (nom, k) in [("brut", 1.0), ("affiché", juge::PENTE_JUGE)] {
         println!("{nom} :");
         for b in 0..10 {
             let l: Vec<Vec<(f64, f64)>> = parties

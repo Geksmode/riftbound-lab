@@ -1,6 +1,6 @@
 //! Revue de partie : `replay_judge`, ce que donnent deux coups d'une de tes décisions, et pourquoi (2026-12-28).
 //!
-//! Tout est fait par l'IA la plus haute de la table (`ai::Juge`, décision de l'utilisateur, 2026-12-29) : elle propose les coups
+//! Tout est fait par l'IA la plus haute de la table (`juge::Juge`, décision de l'utilisateur, 2026-12-29) : elle propose les coups
 //! (`replay_ia`), puis les coups demandés sont rejoués dans les MÊMES mondes neufs (cartes non vues mélangées, `Juge::juger`) : fin du tour,
 //! puis réponse de l'adversaire. Ce qui est rendu est compté sur ces
 //! rejeux, rien n'est déduit : chance de gagner, points, battlefields, unités, Might, mains, coups de l'adversaire. Les écarts sont
@@ -8,7 +8,7 @@
 //! `replay_turn` : la même chose pour un TOUR ENTIER, ta suite de coups contre celle de l'IA, suivies deux tours plus loin.
 #[allow(unused_imports)]
 use super::*;
-use crate::ai::{etalonner, Inconnues, Juge, Moment, Regles, PENTE_JUGE};
+use crate::juge::{etalonner, Inconnues, Juge, Moment, Regles, PENTE_JUGE};
 
 /// Critères comptés, dans l'ordre des listes `fin` et `rep` : chacun pour toi puis pour l'adversaire.
 /// points, battlefields contrôlés, unités, Might totale des unités, cartes en main
@@ -134,7 +134,7 @@ const N_PARADE: usize = 6;
 /// Baisse de mes chances à partir de laquelle une carte « casse » ma suite.
 const CASSE: f64 = 0.10;
 
-/// « Jouer autour » d'une suite (`ai::parade`). `p` : chance s'il ne réagit pas pendant mon tour ; `e` : en comptant ses réactions possibles (il
+/// « Jouer autour » d'une suite (`juge::parade`). `p` : chance s'il ne réagit pas pendant mon tour ; `e` : en comptant ses réactions possibles (il
 /// joue la pire de celles qu'il a) ; `passe` : probabilité qu'il ne tienne aucune carte qui casse la suite, pendant mon tour ou à son prochain
 /// tour ; `c` : les cartes qui coûtent, la plus coûteuse en moyenne d'abord : [nom, probabilité qu'il l'ait, copies non vues, copies du deck,
 /// baisse de mes chances, son coup, 0 pendant mon tour / 1 à son tour, casse].
@@ -705,7 +705,7 @@ pub fn verite(n: usize, graine: i64, agent: &dyn Fn(i128) -> Box<dyn Agent>) -> 
                 let r = Regles { principale: true, tours: 0, pioches: &pioches };
                 let Ok(mut c) = j.apres_suite(&g, me, r, seq, m, &mut |_, _| Ok(())) else { continue };
                 c.agents.0 = (0..2).map(|p| agent(m * 4 + 2 * i as i128 + p)).collect();
-                crate::outils::commun::partie::jouer(&mut c, 3000, |_, _| true, |_, _, _| {});
+                crate::agents::jouer(&mut c, 3000, |_, _| true, |_, _, _| {});
                 v[s] = c.winner.map_or(0.5, |x| if x == me as i64 { 1.0 } else if x < 0 { 0.5 } else { 0.0 });
             }
             out.push(v);
@@ -740,7 +740,7 @@ pub fn tenait(nom: &str, apres: bool) -> Option<bool> {
 /// l'adversaire tient `nom`, puis dans les mêmes mondes où il ne la tient pas ; deux joueurs `agent` décident de tout le reste, réactions
 /// comprises, jusqu'à la fin de la partie. Rend, par monde, [victoire avec la carte en face, sans].
 pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn Fn(i128) -> Box<dyn Agent>) -> Option<Vec<[f64; 2]>> {
-    use crate::outils::commun::partie::{decider, jouer};
+    use crate::agents::{decider, jouer};
     W.with(|w| {
         let w = &mut *w.borrow_mut();
         let rp = w.rp.as_ref()?;
@@ -754,7 +754,7 @@ pub fn verite_carte(nom: &str, suite: usize, n: usize, graine: i64, agent: &dyn 
             let mut v = [0.5; 2];
             for (s, x) in v.iter_mut().enumerate() {
                 set_counters(n0, i0);
-                let mut c = crate::ai::monde_avec(&g, me, &pioches, m, nom, s == 0)?;
+                let mut c = crate::juge::monde_avec(&g, me, &pioches, m, nom, s == 0)?;
                 c.agents.0 = (0..2).map(|p| agent(m * 4 + 2 * i as i128 + p)).collect();
                 let mut suite = seq.iter();
                 c.apply(suite.next()?);

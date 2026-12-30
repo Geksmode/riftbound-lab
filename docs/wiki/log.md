@@ -774,3 +774,6 @@ Accord de l'utilisateur : la version du moteur compte cartes, decks et réseaux 
 
 ## [2026-12-30] ingest | Moteur de la table quatre fois plus léger
 Demande de l'utilisateur (défaut 3 de l'audit) : 9,8 → 2,3 Mo compressés, réseaux de l'IA téléchargés au premier usage et gardés. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] restructure | IA et auto-jeu ne dépendent plus l'un de l'autre
+Demande de l'utilisateur (défaut 5 de l'audit) : module `juge/`, apprentissage dans `outils/`, couches vérifiées par `rust/tests/couches.rs`. `pages/architecture.md`. (Claude)

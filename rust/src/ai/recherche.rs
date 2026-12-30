@@ -537,9 +537,8 @@ impl SearchAgent {
         let res = self.pick_turn_inner(g, d, opts)?;
         if crate::probe::active() {
             // sonde de combats_parties (hors jeu)
-            let rp = |g: &Game, v: &Value| crate::outils::empreinte::repr_value(g, v);
-            let plan: Vec<String> = self.tplan.as_ref().map(|t| t.1.iter().map(|x| rp(g, x)).collect()).unwrap_or_default();
-            crate::probe::on_pick_turn(g.turn_no, rp(g, &res.0), res.1, plan);
+            let plan: Vec<String> = self.tplan.as_ref().map(|t| t.1.iter().map(|x| py_repr(g, x)).collect()).unwrap_or_default();
+            crate::probe::on_pick_turn(g.turn_no, py_repr(g, &res.0), res.1, plan);
         }
         Ok(res)
     }

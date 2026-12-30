@@ -152,7 +152,7 @@ pub fn manquant(i: usize) -> Option<String> {
 
 /// Réseau téléchargé par le worker, reconnu et contrôlé par son MD5 : une page d'erreur ou le fichier d'une autre version est refusé.
 pub fn recevoir(b: &[u8]) -> Result<(), String> {
-    let m = crate::outils::md5::md5_hex(b);
+    let m = crate::md5::md5_hex(b);
     let i = LIVRES.iter().position(|l| m.starts_with(l.md5)).ok_or("fichier d'une autre version")?;
     let r = Reseau::octets(b)?;
     PRETS[i].get_or_init(|| Arc::new(r));
@@ -173,7 +173,7 @@ pub fn niveau10() -> Arc<Reseau> {
 pub fn plus_fort() -> Arc<Reseau> {
     match crate::ai::LEVEL_MAX {
         10 => niveau10(),
-        n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `ai::PENTE_JUGE`"),
+        n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `juge::PENTE_JUGE`"),
     }
 }
 

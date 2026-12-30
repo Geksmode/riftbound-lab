@@ -6,7 +6,7 @@
 // « -rust » vient de `outils::version`.
 #[allow(dead_code)]
 mod md5 {
-    include!("src/outils/md5.rs");
+    include!("src/md5.rs");
 }
 use md5::Md5;
 

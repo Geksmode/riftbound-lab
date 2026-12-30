@@ -191,7 +191,7 @@ fn niveaux_9_et_10_jouent() {
         let s = setup(77, "meta");
         let nets = ["niv9", "niv10"].map(riftbound::autojeu::reseau::charge);
         assert!(nets[0].as_ref().unwrap().w != nets[1].as_ref().unwrap().w, "mêmes poids aux niveaux 9 et 10");
-        let ag = riftbound::autojeu::ppo::joueurs(["niv9", "niv10"], 77, &s, &nets);
+        let ag = riftbound::outils::ppo::joueurs(["niv9", "niv10"], 77, &s, &nets);
         let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 77, Some(s.first), true, 3000);
         (g.winner, g.lines)
     };

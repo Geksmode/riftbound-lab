@@ -11,7 +11,7 @@
 //! à l'IA (105 des 147), priorité rendue après une pose en réaction (31), lieu du jeton de Viktor et Lillia, might de Kennen, coût additionnel offert à
 //! une unité rejouée.
 //! Les parties de l'IA (lentes) ne tournent qu'avec `RB_GOLDEN_IA=1` ; les parties aléatoires tournent toujours.
-use riftbound::outils::md5::md5_hex;
+use riftbound::md5::md5_hex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn journal(seed: i128, a: &str, b: &str, ia: bool) -> String {

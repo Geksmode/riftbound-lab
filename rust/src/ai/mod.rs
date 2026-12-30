@@ -15,8 +15,6 @@
 pub mod choix;
 mod eval;
 pub mod humain;
-mod juge;
-mod parade;
 mod heur;
 mod recherche;
 mod niveaux;
@@ -25,8 +23,6 @@ pub mod replique;
 pub mod valeur;
 pub use eval::*;
 pub use heur::*;
-pub use juge::*;
-pub use parade::*;
 pub use recherche::*;
 pub use niveaux::*;
 pub use politique::*;
@@ -441,11 +437,11 @@ pub(super) fn idx_of(options: &[Value], v: &Value) -> usize {
         .unwrap_or_else(|| panic!("choix hors des options : {v:?} pas dans {options:?}"))
 }
 
-pub(super) fn tup(xs: &[&str]) -> Value {
+pub(crate) fn tup(xs: &[&str]) -> Value {
     Value::Tuple(xs.iter().map(|&x| x.into()).collect())
 }
 
-pub(super) fn kind_of(a: &Value) -> &str {
+pub(crate) fn kind_of(a: &Value) -> &str {
     a.list()[0].str()
 }
 

@@ -16,7 +16,7 @@ rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la tabl
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
 - Sur la table : `train::appris`, poids inclus dans les outils, téléchargés au premier usage sur la table (`reseau::LIVRES`, 4 Mo chacun, depuis le 2026-12-30). Dans les outils : « niv9 », « niv10 ».
-- `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
+- `rust/src/outils/imite.rs` : départ appris sur les coups d'une autre IA. `rust/src/outils/ppo.rs` : l'auto-jeu ; seule récompense, gagner.
 
 ## Commandes
 Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.

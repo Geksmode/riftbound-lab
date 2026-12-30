@@ -7,11 +7,16 @@
 //! la réponse adverse. Jamais appelé par l'IA qui joue : aucun effet sur ses coups.
 use std::sync::Arc;
 
-#[allow(unused_imports)]
-use super::*;
+use crate::ai::{counters, determinize, kind_of, set_counters, tup};
 use crate::autojeu::agent::Joueur;
 use crate::autojeu::chercheur::{Chercheur, Recherche};
 use crate::autojeu::reseau::{plus_fort, Reseau};
+use crate::game::{Agent, Agents, Decision, Game, Res, O};
+use crate::pyrandom::PyRandom;
+use crate::value::Value;
+
+mod parade;
+pub use parade::*;
 
 /// Pente d'étalonnage de la chance affichée (`etalonner`) : la chance brute du réseau du niveau 10 n'est pas assez tranchée. À remesurer si le
 /// réseau change (`valeur calib`) ; mesures : `docs/wiki/pages/revue.md`. L'ancien juge (recherche du niveau 8) avait 0,62.

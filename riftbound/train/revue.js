@@ -4,7 +4,7 @@
 // tour (rvJuge, train.replay_turn) : elle joue le tour à ta place, qu'elle fasse mieux ou non ; puis les deux tours sont rejoués dans RV_NT
 // tirages et suivis jusqu'à trois tours plus loin. Une réponse pendant le tour de Sehuy, ou un coup demandé seul
 // (rvDecide, train.replay_judge) suit la même méthode sur un seul coup. Aucune suite n'est
-// choisie pour sa note dans ces tirages (règle 2) ; les chances sont étalonnées (`ai::PENTE_JUGE`). Sous 2 erreurs types : « on ne sait
+// choisie pour sa note dans ces tirages (règle 2) ; les chances sont étalonnées (`juge::PENTE_JUGE`). Sous 2 erreurs types : « on ne sait
 // pas ». Le « pourquoi » compte ce qui se passe dans ces rejeux, rien n'est inventé. Gardé dans ce navigateur (rbt-rev), par numéro de
 // décision comme les notes. Fichier inliné par build.sh, style dans revue.css.
 const REV_KEY = "rbt-rev", REV_MAX = 12, RV_K = 5, RV_N1 = 12, RV_N2 = 24, RV_NT = 48, RV_CLE = .04, RV_MIN = .02;

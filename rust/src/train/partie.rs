@@ -310,7 +310,7 @@ pub(super) fn opp_info(_g: &mut Game, a: &Value) -> Json {
 /// Mondes tirés par conseil : la page fait la moyenne de 8 conseils (`PZ_REP`), soit 32 mondes comme l'IA de la table, et en tire l'erreur type.
 const MONDES_CONSEIL: usize = 4;
 
-/// `hint(n, i)` : ce que l'IA la plus haute de la table jouerait ici (`ai::Juge::conseil`) : les meilleures options et l'écart avec la première,
+/// `hint(n, i)` : ce que l'IA la plus haute de la table jouerait ici (`juge::Juge::conseil`) : les meilleures options et l'écart avec la première,
 /// en note (10 valent 9 points de chances de gagner) ; `ia` : coup qu'elle regarderait elle-même, le meilleur en est un. Le coup d'indice `i` (null : aucun) est toujours
 /// noté. Chaque appel tire d'autres mondes. La partie en cours n'est pas touchée.
 pub(super) fn hint_w(w: &mut St, n: usize, aussi: Option<usize>) -> Result<String, String> {
@@ -326,7 +326,7 @@ pub(super) fn hint_w(w: &mut St, n: usize, aussi: Option<usize>) -> Result<Strin
     w.conseils += 1;
     let graine = w.seed.unwrap_or(0) as i128 * 1_000_003 + w.conseils as i128;
     let g = w.g();
-    let l = crate::ai::Juge::default().conseil(g, &d, graine, MONDES_CONSEIL, aussi).map_err(|_| "GameOver".to_string())?;
+    let l = crate::juge::Juge::default().conseil(g, &d, graine, MONDES_CONSEIL, aussi).map_err(|_| "GameOver".to_string())?;
     let mut out = vec![];
     for (i, ecart, ia, perdu) in l.into_iter().take(n) {
         out.push(jo! {
