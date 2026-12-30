@@ -16,6 +16,8 @@ pub struct Etude {
     pub valeur: f32,
     /// gain par décision si on suivait les notes, mesuré sans biais : cible tirée d'une moitié des mondes, notée sur l'autre
     pub gain: f32,
+    /// notes brutes : option, moyenne sur chaque moitié des mondes
+    pub notes: Vec<(u16, f32, f32)>,
 }
 
 /// Politique corrigée par les notes : `p * exp((note - moyenne) / chaleur)`. Une option non simulée garde la note moyenne.
@@ -69,7 +71,8 @@ impl Etudiant {
         };
         let gain = (croise(&a, &b) + croise(&b, &a)) / 2.0;
         let (cible, valeur) = corrige(p, &toutes, self.chaleur);
-        Some(Etude { cible, valeur, gain })
+        let notes = a.iter().zip(&b).map(|(x, y)| (x.0 as u16, x.1, y.1)).collect();
+        Some(Etude { cible, valeur, gain, notes })
     }
 }
 
@@ -98,6 +101,9 @@ impl Agent for Etudiant {
     }
     fn every_choice(&self) -> bool {
         self.joueur.tous
+    }
+    fn assigns(&self) -> bool {
+        self.joueur.degats
     }
     /// Une copie de la partie sert à simuler : elle n'étudie pas et ne note rien.
     fn clone_box(&self) -> Box<dyn Agent> {

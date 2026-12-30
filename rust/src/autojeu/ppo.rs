@@ -118,7 +118,7 @@ pub fn exemples(coups: Vec<Coup>, r: f32, lambda: f32) -> Vec<Exemple> {
 }
 
 /// Une partie : (exemples des places qui apprennent, tours, résultat de la place 0).
-fn partie(graine: u64, actuel: &Arc<Reseau>, ancien: Option<(&Arc<Reseau>, usize)>, r: &Reglages) -> (Vec<Exemple>, i64, Option<f32>, bool) {
+pub(super) fn partie(graine: u64, actuel: &Arc<Reseau>, ancien: Option<(&Arc<Reseau>, usize)>, r: &Reglages) -> (Vec<Exemple>, i64, Option<f32>, bool) {
     let s = setup(graine as i64, &r.decks);
     let traces: [Trace; 2] = Default::default();
     let ag: Vec<Box<dyn Agent>> = (0..2usize)

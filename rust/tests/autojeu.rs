@@ -267,7 +267,7 @@ fn etudier_ne_change_pas_la_partie() {
             .map(|i| {
                 let mut j = Joueur::new(net.clone(), 1802 + i as u64, false);
                 j.trace = Some(tr[i].clone());
-                let r = Recherche { mondes: 2, options: 3, tours: 1, seuil: 0.05, avis: 0.0 };
+                let r = Recherche { mondes: 2, options: 3, tours: 1, seuil: 0.05, avis: 0.0, ..Recherche::default() };
                 Box::new(Etudiant::new(j, 1802 + i as u64, r, part, 0.15)) as Box<dyn Agent>
             })
             .collect();
@@ -287,6 +287,9 @@ fn etudier_ne_change_pas_la_partie() {
     let (sans, avec, encore) = (joue(0.0), joue(1.0), joue(1.0));
     assert_eq!(avec, encore, "même graine, études différentes");
     assert_eq!(sans.0, avec.0, "étudier a changé la partie");
+    let (vrai, tr) = joue_net(901, &net);
+    assert_eq!(vrai, sans.0, "l'étudiant ne joue pas comme le joueur");
+    assert_eq!(tr, sans.1.iter().map(|c| c.0).collect::<Vec<_>>());
     let nu = |x: &[(u16, u32, Option<u32>)]| x.iter().map(|c| (c.0, c.1)).collect::<Vec<_>>();
     assert_eq!(nu(&sans.1), nu(&avec.1));
     assert!(sans.1.iter().all(|c| c.2.is_none()) && avec.1.iter().filter(|c| c.2.is_some()).count() > 10);
@@ -295,4 +298,37 @@ fn etudier_ne_change_pas_la_partie() {
     let (c, v) = corrige(&p, &[(0, -0.2), (1, 0.4)], 0.2);
     assert!((v - 0.025).abs() < 1e-5, "moyenne pesée par la politique : {v}");
     assert!(c[1] > p[1] && c[0] < p[0] && (c.iter().sum::<f32>() - 1.0).abs() < 1e-5);
+}
+
+/// La même partie jouée par `Joueur` lui-même : (journal, options prises).
+fn joue_net(graine: i64, net: &Arc<Reseau>) -> (Vec<String>, Vec<u16>) {
+    let s = setup(graine, "defaut");
+    let tr: [Trace; 2] = Default::default();
+    let ag = (0..2)
+        .map(|i| {
+            let mut j = Joueur::new(net.clone(), graine as u64 * 2 + i as u64, false);
+            j.trace = Some(tr[i].clone());
+            Box::new(j) as Box<dyn Agent>
+        })
+        .collect();
+    let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, graine as i128, Some(s.first), true, 1500);
+    (g.lines, tr.iter().flat_map(|t| t.lock().unwrap().iter().map(|c| c.pris).collect::<Vec<_>>()).collect())
+}
+
+/// Une réserve de décisions étudiées se relit à l'identique, et réviser fait monter le gain sur les décisions apprises.
+#[test]
+fn reserve_relue_et_revisee() {
+    use riftbound::autojeu::lecons::{ecrire, gain, lire, Lecon};
+    use riftbound::autojeu::vue::Vue;
+    let net = Arc::new(Reseau::neuf(4));
+    let (_, tr) = joue(43, &net);
+    let vues: Vec<Vue> = tr[0].lock().unwrap().iter().map(|c| c.vue.clone()).take(30).collect();
+    let l: Vec<Lecon> = vues.into_iter().enumerate().map(|(i, vue)| Lecon { partie: i as u64, cible: 0.25, notes: if i % 2 == 0 { vec![(0, 0.5, 0.1), (1, -0.25, 0.0)] } else { vec![] }, vue }).collect();
+    let mut b = vec![];
+    l.iter().for_each(|x| ecrire(x, &mut b));
+    assert_eq!(format!("{:?}", lire(&b)), format!("{l:?}"));
+    // une fin coupée (arrêt brutal) est ignorée
+    assert_eq!(lire(&b[..b.len() - 3]).len(), l.len() - 1);
+    // sans changer de politique, rien à gagner
+    assert_eq!(gain(&net, &net, &l, 2).0, 0.0);
 }

@@ -750,3 +750,6 @@ Mêmes fichiers déjà verts sur la branche : main reconstruit la table et publi
 
 ## [2026-12-30] decision | L'IA choisit qui reçoit ses dégâts de combat
 Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Réglage `degats`, niveaux 1 à 10. Poussé sur main avant la fin des tests de force, à sa demande. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] mesure | Apprendre des simulations : premier essai sans gain visible
+Trois réglages et un témoin, 12 minutes chacun depuis la 10726 : 49,7 à 50,6 % ± 0,6 réseaux seuls, aucun ne se détache. Outil `lecons.rs` pour comparer les réglages sur une réserve fixe. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
