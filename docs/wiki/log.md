@@ -740,3 +740,7 @@ Suite de l'écran partagé. Faits comptés par tirage, coup désigné puis confi
 
 ## [2026-12-30] decision | Auto-jeu : apprendre des simulations
 Piste choisie par l'utilisateur. `etude.rs` et réglage `etude=` d'`autojeu apprend`, éteint par défaut ; gain de force pas encore mesuré. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] ingest | Auto-jeu : la version 10726, essai avec un apprentissage plus petit
+Bat le niveau 10 réseaux seuls (55,5 % ± 1,1, 600 paires), pas démontré avec simulations (51,7 % ± 1,1, 600 paires) : pas de `sprt`, la table garde la 5282. Poids gardés dans le dépôt, à la demande de
+l'utilisateur. Détail : `pages/autojeu.md`.
