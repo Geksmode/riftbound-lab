@@ -5,6 +5,9 @@ name: Tests et table d'entraînement
 # rien à compiler. La publication sur GitHub Pages n'a lieu (branche main uniquement) que si tout a réussi.
 # Une seule CI par commit : elle part au push, sur toutes les branches, et une PR affiche les résultats de son dernier
 # commit (plus de seconde CI identique sur l'événement pull_request, ni sur un tag de version : `branches` écarte les tags).
+# Une seule CI par contenu aussi : sur main, si les mêmes fichiers exactement ont déjà une CI verte (la branche fusionnée), job
+# `deja`, les tests et les robots ne sont pas rejoués ; la table est seulement reconstruite puis publiée. Une fusion qui mélange
+# du nouveau (main avait avancé) donne d'autres fichiers : tout est joué. Tout rejouer à la main : `workflow_dispatch`.
 on:
   push:
     branches: ["**"]
@@ -21,7 +24,31 @@ concurrency:
 # chromium on ubuntu26.04-x64 ») : runners fixés sur ubuntu-24.04 le 2026-11-05, puis Playwright passé en 1.63.0
 # (première version qui connaît ubuntu26.04, celle du conteneur des agents) pour revenir à ubuntu-latest.
 jobs:
+  # `vert` vaut true si une CI verte existe pour ces fichiers exactement (même arbre git, pas seulement même commit : une fusion
+  # crée un commit neuf). Réponse absente ou en erreur : tout est joué.
+  deja:
+    name: déjà vert ?
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      vert: ${{ steps.cherche.outputs.vert }}
+    steps:
+      - id: cherche
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arbre="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)" || arbre=""
+          ci="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?status=success&per_page=100" \
+            --jq "[.workflow_runs[] | select(.head_commit.tree_id == \"$arbre\") | .html_url][0] // empty")" || ci=""   # une erreur de gh s'écrit aussi sur la sortie
+          if [ -n "$ci" ]; then echo "vert=true" >> "$GITHUB_OUTPUT"; fi
+          echo "Fichiers $arbre : ${ci:-aucune CI verte, tout est joué}" | tee -a "$GITHUB_STEP_SUMMARY"
+
   tests:
+    needs: [deja]
+    if: ${{ !cancelled() && needs.deja.outputs.vert != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,7 +113,8 @@ jobs:
           path: riftbound/train/build
 
   robots:
-    needs: [construction]
+    needs: [deja, construction]
+    if: ${{ !cancelled() && needs.construction.result == 'success' && needs.deja.outputs.vert != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -119,17 +147,20 @@ jobs:
       - name: Porte d'intégration, partie table (table déjà construite + robots de la partie ${{ matrix.part }}/4)
         run: RB_PREBUILT=1 RB_PART=${{ matrix.part }}/4 bash scripts/verifier.sh table
 
-  # Bilan des 4 parties sous le nom de l'ancien job (build-table) : vert seulement si toutes ont réussi.
+  # Bilan des 4 parties sous le nom de l'ancien job (build-table) : vert seulement si toutes ont réussi, ici ou dans la CI déjà verte.
   build-table:
     if: always()
-    needs: [robots]
+    needs: [deja, robots]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.robots.result }}" = success
+      - run: test "${{ needs.robots.result }}" = success || test "${{ needs.deja.outputs.vert }}" = true
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [tests, build-table]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && needs.construction.result == 'success' && needs.build-table.result == 'success'
+      && (needs.tests.result == 'success' || needs.deja.outputs.vert == 'true') }}
+    needs: [deja, tests, construction, build-table]
     runs-on: ubuntu-latest
     permissions:
       pages: write
