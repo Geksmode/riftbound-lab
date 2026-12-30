@@ -38,7 +38,10 @@ for (const [w, h] of [[393, 851], [360, 740], [412, 915], [1875, 902], [1400, 90
     ops.push(["runes", "me", doms, exh], ["d_none"]);
     await py(JSON.stringify(ops));
   }
-  await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working)"); await pg.waitForTimeout(500);
+  await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working)");
+  // deux battlefields disputés d'un coup : le moteur demande lequel se joue d'abord (461.1)
+  while (await ev("!!(V.ask && V.ask.kind === 'combat_pick')")) { await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()"); await waitFor("!!(V && !working)"); }
+  await pg.waitForTimeout(500);
   // la mise en page se juge au repos : on attend la fin des animations du plateau (charge au combat, 620 ms ; fx/combat.js)
   await waitFor("!document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < 1e5 && a.effect.target && a.effect.target.closest('#board'))", 5000);
   const m = JSON.parse(await ev(`(()=>{

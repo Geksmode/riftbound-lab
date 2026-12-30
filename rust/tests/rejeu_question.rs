@@ -35,7 +35,9 @@ fn une_vraie_divergence_arrete_toujours_le_rejeu() {
     let _l = seul();
     let mut g = parse(VIEILLE).unwrap();
     let mut m = g.g("moves").arr().to_vec();
-    m[82].arr_mut().push("joue une carte qui n'est pas là".into());
+    let coup = m[82].arr_mut();
+    coup.truncate(2);
+    coup.push("joue une carte qui n'est pas là".into());
     g.set("moves", Json::Arr(m));
     let r = j("replay_load", &[Json::Str(g.dump())]);
     assert_eq!(r.g("desync").int(), Some(81));

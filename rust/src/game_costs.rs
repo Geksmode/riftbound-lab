@@ -317,7 +317,7 @@ impl Game {
             for (src, im) in self.providers("score_veto") {
                 if im.hook("score_veto").call(self, &[src.clone(), pid.into(), why.into()])?.truthy() {
                     let n = match &src {
-                        Value::Obj(o) => self.o(*o).name.clone(),
+                        Value::Obj(o) => self.o(*o).name.to_string(),
                         Value::Int(i) => self.bfs[*i as usize].name.clone(),
                         v => format!("{v:?}"),
                     };
@@ -390,6 +390,11 @@ impl Game {
             .collect()
     }
 
+    /// l'objet a une capacité [Add] imprimée (`Registry::adders`)
+    fn ajoute(&self, o: O) -> bool {
+        self.impl_o(o).is_some_and(|im| !im.add.is_empty())
+    }
+
     /// `_adder_pairs(pid)` : (source, capacité [Add]) du joueur, avant les contrôles d'utilisabilité.
     fn adder_pairs(&mut self, pid: usize) -> Res<Vec<Adder>> {
         let names = &registry().adders;
@@ -398,9 +403,9 @@ impl Game {
             return Ok(vec![]);
         }
         let mut srcs: Vec<O> =
-            self.board.iter().copied().filter(|&o| self.o(o).ctrl == pid && names.contains(self.cname(o))).collect();
+            self.board.iter().copied().filter(|&o| self.o(o).ctrl == pid && self.ajoute(o)).collect();
         for l in self.legends(pid) {
-            if names.contains(self.cname(l)) {
+            if self.ajoute(l) {
                 srcs.push(l);
             }
         }
@@ -692,6 +697,9 @@ impl Game {
         }
         for which in 0..3 {
             if which == 1 {
+                if e_left <= 0 {
+                    continue; // énergie déjà payée : aucune rune à choisir
+                }
                 let mut others: Vec<R> = ready.iter().copied().filter(|r| !recycle.contains(r)).collect();
                 let (cnt, nd) = (rune_count(self), demand(self, &mut need));
                 others.sort_by(|&a, &b| {

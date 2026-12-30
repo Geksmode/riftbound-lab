@@ -248,6 +248,7 @@ body.dkopen .crail, body:has(#modal[data-page]:not([hidden])) .crail { display: 
 /* ---------- main de départ (mulligan) : une scène, le plateau s'éteint derrière */
 body.mainde #fbar { left: 0 !important; right: 0 !important; top: var(--tb, 0px) !important; bottom: 0 !important; width: auto; max-width: none; max-height: none; z-index: 48; justify-content: center; gap: 14px; padding: 20px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: rgba(9,12,38,.9) !important; overflow-y: auto; }
 #fbar .mtitre { margin: 0; font: 400 clamp(32px, 4vw, 54px)/1 var(--f-display); color: var(--moon); text-align: center; } #fbar .mq { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; font-size: 16px; color: var(--moon-2); } #fbar .mq b { font-weight: 600; color: var(--gold); }
+body.tplateau #fbar { display: none; }
 body.mainde #fbar .ft { font-size: 16px; } body.mainde #fbar .mull .cost { display: none; } body.mainde #fbar .mull { gap: 18px; margin: 12px 0; flex-wrap: nowrap; }
 body.mainde #fbar .mull button .card { --cw: clamp(140px, min(17vw, 34vh), 260px); --chh: calc(var(--cw) * 1.397); width: var(--cw); height: var(--chh); }
 body.mainde #fbar .mull button.rd { min-height: 44px; border: 0 !important; background: none !important; color: var(--moon-2) !important; font-size: 14px; font-weight: 500; } body.mainde #fbar .mull button.rd:hover { color: var(--moon) !important; }

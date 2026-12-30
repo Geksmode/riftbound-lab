@@ -15,6 +15,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Corrigé
 
+- Coups confondus : la page jouait un choix à ta place quand deux coups avaient le même texte. Meditation (unité épuisée), Undying Loyalty, Morbid Return, Void Assault, Disposal Order, Ivern, Curtain Call, Chronobreak, Encore, Scorched Earth… demandent maintenant ton choix, et l'ordre où tu touches les cibles compte (Deathgrip, Defiant Dance, Convergent Mutation)
+- Échap pendant une question (mulligan, paiement) ne la fait plus disparaître ; la partie restait bloquée
+- Temporal Breach, Bone Skewer et Promising Future sur Rockfall Path : l'unité ne peut pas y être jouée (bannie par Temporal Breach, elle ne revient pas)
+- Règles : après une unité ou un équipement posé en réaction, l'autre joueur peut de nouveau répondre (339.1, 340.4) ; un showdown qui devient un combat garde son Focus (464.2.c.1.b) ; déclencheurs de l'attaquant d'abord à l'ouverture d'un combat (464.2.e.1) ; showdowns avant combats (323.12) ; tu choisis l'ordre de tes déclencheurs simultanés (383.3.d), quel battlefield se joue d'abord (461.1) et comment traiter une unité à la fois Tank et Backline (465.2.c.8) ; Kayn, Unleashed protégé est ignoré à la répartition des dégâts (465.2.c.10) ; Lotus Trap compte double dès la répartition (465.2.c.4.a)
+- Cibles du mauvais type : Tomb-Raider Barbara, Tideturner, Elnuk Herd, Evelynn, Jarvan IV, Akali, Deadly Weapon, Ahri, Inquisitive, Ezreal, Dashing et 14 autres cartes ne proposent plus un équipement à la place d'une unité, ni l'inverse
+- Cartes : Viktor, Herald of the Arcane et Lillia, Bashful Bloom laissent choisir où va le jeton ; ta base et la base adverse ne sont plus un même lieu (Kennen, Bellows Breath, Heroic Charge, Graves, Dune Drake, Leona, Zealot) ; Twilight Shroud ne vise que tes unités ; Salvage peut détruire ton équipement ; Emperor's Divide déplace n'importe quel groupe ; Acceleration Gate se choisit objet par objet ; Realm of Death inflige des dégâts d'unités ; Public Execution et Angle Shot ne proposent que des cibles valides ; Call to Glory : tu choisis le buff dépensé
+- L'IA ne donne plus ses bonus aux unités du joueur, ne tire plus sur les siennes et ne gâche plus les légendes Miss Fortune, Kennen et Shen
+- Deux onglets ouverts : enregistrer un deck dans l'un n'efface plus ceux de l'autre
+- Duel : lancer une autre partie demande d'abord confirmation et ne laisse plus de table morte ; un départ n'est plus annoncé comme une déconnexion ; aucun coup perdu pendant une coupure ; le lien de room n'impose plus sa langue ; « Déconnecté · toucher pour revenir » visible au téléphone
+- Concéder pendant le tour de Sehuy prend effet après son coup en cours, et « Revoir » dit quand il faut attendre
+- Bouton « Précédent » : il ferme la fenêtre ouverte ou revient à l'écran parent, au lieu de quitter la page
+- Journal et récapitulatif : plus de codes internes ni de lignes restées en anglais, combats et dégâts montrés dans les deux langues ; « Conseil » dit Accelerate et Repeat
+- Tutoriel au téléphone : les battlefields dont parle l'étape 1 se voient ; en-têtes entiers ; « Jouer ce deck » grisé quand il est inactif
+- Bac à sable avec deux IA : la partie avance seule
+- Serveur en panne : la copie gardée sur l'appareil s'ouvre au lieu de la page d'erreur
 - Combat : l'IA (niveaux 1 à 10) choisit qui reçoit ses dégâts et tue le groupe d'unités qui a le plus de valeur, Tank et Backline respectés ; avant, elle suivait l'ordre d'arrivée en jeu et pouvait tuer une unité à 3 en laissant une unité à 4. Les parties déjà enregistrées se rejouent comme avant
 - Partie reprise après un rechargement : l'IA garde la suite de tour qu'elle avait prévue, même avec une carte à cible ; elle pouvait jouer autre chose que sans rechargement
 - Ruin Runner (et toute unité « can't be chosen ») n'est plus proposé comme cible à l'adversaire par Mordekaiser, Dominating, Riven, Deserter, Encore, Dockside Lock-Up, Tornado Warrior, Ocean Drake, Salvage et la légende LeBlanc
@@ -23,10 +38,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 - Table : une carte posée face cachée (Hidden) est au format d'une unité, du côté de son propriétaire, contour en tirets et œil barré ; avant, une vignette de 22 px à côté du nom du battlefield
 - Revue de partie : les cartes face cachée sont sur les plateaux du film et de l'écran partagé. Un coup ou une réaction qui en retourne une le dit (« carte cachée à… »), la carte est entourée en doré et son dessin est montré à côté du texte. Une carte que Sehuy cache n'est plus nommée. Une analyse déjà faite est à relancer pour l'avoir
+- Capacité à cible (Retreat d'Akali, Rogue Assassin…) : le menu de la carte n'a plus qu'un bouton « Utiliser » ; toucher la cible la lance aussitôt, sans « Valider ». En anglais, chaque cible avait sa propre ligne
 - Revue de partie : au début d'un tour où l'IA joue autrement, un écran partagé montre ton tour à gauche et celui de l'IA à droite, coup par coup, à la place des flèches des deux tours superposées. Les réactions des deux joueurs y sont écrites ; l'unité déplacée par Shuriken Flip est nommée. Une analyse déjà faite est à relancer pour l'avoir
 - Revue de partie : sous le verdict d'un tour, ce qui change vraiment entre ton tour et celui de l'IA (battlefields tenus, unités parties, comptés sur 48 tirages) et le coup qui coûte le plus, marqué dans la liste, avec ce que l'IA joue à cet endroit. L'écart est donné avec sa marge, avec le nombre de tirages où ton tour fait mieux, et la page dit ce qu'elle ne sait pas
 - « Analyser » : la revue est faite par l'IA la plus haute de la table (niveau 10) ; elle écrit ce qu'elle aurait joué à chacun de tes tours. Les anciennes analyses sont à relancer
 - « Conseil », « Trouver mes erreurs » et exercices : calculés par la même IA de niveau 10
+- L'IA réfléchit environ deux fois plus vite, avec exactement les mêmes coups : au niveau 8, la décision lente signalée le 30 décembre passe d'environ 6 à 2,5 s
 
 ### Supprimé
 

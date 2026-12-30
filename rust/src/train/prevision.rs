@@ -171,11 +171,11 @@ fn scramble(g: &mut Game, me: usize, world: usize) {
     let known = g.p[me].deck.iter().take_while(|&&c| g.p[me].seen.contains(&g.o(c).uid)).count();
     let mine: Vec<O> = g.p[me].deck[known..].to_vec();
     for s in [slots, mine] {
-        let mut names: Vec<String> = s.iter().map(|&c| g.o(c).name.clone()).collect();
+        let mut names: Vec<String> = s.iter().map(|&c| g.o(c).name.to_string()).collect();
         names.sort();
         r.shuffle(&mut names);
         for (c, n) in s.into_iter().zip(names) {
-            g.o_mut(c).name = n;
+            g.o_mut(c).name = n.into();
         }
     }
     for p in 0..2 {

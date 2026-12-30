@@ -1,7 +1,7 @@
 {
- "engine_md5": "c3038a20c2-rust",
+ "engine_md5": "e639c6e85e-rust",
  "rust": "0.1.0",
- "seconds": 11.4,
+ "seconds": 1.1,
  "games": [
   {
    "seed": 910001,
@@ -10,11 +10,11 @@
     "Draven, Glorious Executioner",
     "Miss Fortune, Bounty Hunter"
    ],
-   "decisions": 219,
-   "winner": 1,
-   "turns": 17,
-   "md5": "2fd1c4c496ca5ea28257c631a30640ce",
-   "s": 5.8
+   "decisions": 149,
+   "winner": 0,
+   "turns": 14,
+   "md5": "f703e286e4f13c494a62071496e1beb4",
+   "s": 0.3
   },
   {
    "seed": 910002,
@@ -27,7 +27,7 @@
    "winner": 0,
    "turns": 14,
    "md5": "ed36ef42a0221b9954852e9c694add22",
-   "s": 2.2
+   "s": 0.4
   },
   {
    "seed": 910003,
@@ -36,11 +36,11 @@
     "Jarvan IV, Exemplar of Demacia",
     "Vi, Piltover Enforcer"
    ],
-   "decisions": 82,
-   "winner": 1,
-   "turns": 12,
-   "md5": "bbbe92d79e9c0f32238d34acaa998212",
-   "s": 0.8
+   "decisions": 147,
+   "winner": 0,
+   "turns": 11,
+   "md5": "5223febfa2a21874c9691ffea3b9a17e",
+   "s": 0.2
   },
   {
    "seed": 910004,
@@ -53,7 +53,7 @@
    "winner": 1,
    "turns": 15,
    "md5": "f14ea2f692c434dce1d73016c95f4388",
-   "s": 4.1
+   "s": 0.5
   },
   {
    "seed": 910005,
@@ -66,7 +66,7 @@
    "winner": 0,
    "turns": 16,
    "md5": "d57476e4ad714076f616f9399df91a28",
-   "s": 10.3
+   "s": 0.9
   }
  ]
 }

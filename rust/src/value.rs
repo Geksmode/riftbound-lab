@@ -80,9 +80,56 @@ pub enum Value {
     Fn(Callback),
 }
 
+/// Clé d'un dict : texte du programme (sans allocation) ou texte partagé. Se lit comme un `str`.
+#[derive(Clone)]
+pub enum Cle {
+    Fixe(&'static str),
+    Texte(Arc<str>),
+}
+
+impl std::ops::Deref for Cle {
+    type Target = str;
+    fn deref(&self) -> &str {
+        match self {
+            Cle::Fixe(s) => s,
+            Cle::Texte(s) => s,
+        }
+    }
+}
+impl From<&str> for Cle {
+    fn from(s: &str) -> Cle {
+        Cle::Texte(Arc::from(s))
+    }
+}
+impl PartialEq for Cle {
+    fn eq(&self, o: &Cle) -> bool {
+        **self == **o
+    }
+}
+impl PartialEq<str> for Cle {
+    fn eq(&self, o: &str) -> bool {
+        **self == *o
+    }
+}
+impl PartialEq<String> for Cle {
+    fn eq(&self, o: &String) -> bool {
+        **self == **o
+    }
+}
+impl fmt::Display for Cle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&**self, f)
+    }
+}
+impl fmt::Debug for Cle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(&**self, f)
+    }
+}
+
 /// Dict Python à clés texte, ordre d'insertion conservé.
 #[derive(Clone, Debug, Default)]
-pub struct Map(pub Vec<(Arc<str>, Value)>);
+pub struct Map(pub Vec<(Cle, Value)>);
 
 /// Égalité de dict Python : mêmes clés et mêmes valeurs, quel que soit l'ordre d'insertion.
 impl PartialEq for Map {
@@ -135,7 +182,7 @@ impl Map {
         if let Some(x) = self.get_mut(k) {
             *x = v;
         } else {
-            self.0.push((Arc::from(k), v));
+            self.0.push((k.into(), v));
         }
     }
     pub fn contains(&self, k: &str) -> bool {
@@ -162,9 +209,7 @@ impl Map {
 macro_rules! map {
     () => { $crate::value::Map::new() };
     ($($k:ident = $v:expr),+ $(,)?) => {{
-        let mut m = $crate::value::Map::new();
-        $( m.set(stringify!($k), $crate::value::Value::from($v)); )+
-        m
+        $crate::value::Map(vec![ $( ($crate::value::Cle::Fixe(stringify!($k)), $crate::value::Value::from($v)) ),+ ])
     }};
 }
 

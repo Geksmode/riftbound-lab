@@ -39,7 +39,79 @@ fn question_fantome(v: &Json, suite: &[Json]) -> bool {
     let Some(m) = suite.iter().map(|m| m.arr()).find(|m| m.first().and_then(|x| x.str()) == Some("act")) else { return false };
     let o = v.g("dec").g("options").arr();
     let Some(o) = m.get(1).and_then(|x| x.int()).and_then(|i| o.get(i as usize)) else { return false };
-    m.get(2).and_then(|x| x.str()).is_none_or(|l| l.is_empty() || o.g("label").str() == Some(l))
+    m.get(2).and_then(|x| x.str()).is_none_or(|l| l.is_empty() || meme_coup(o.g("label").str().unwrap_or(""), l))
+}
+
+/// Le coup `la`, tel qu'il se lit aujourd'hui, est-il celui enregistré sous `note` ? Même carte, et tout ce que disait l'ancien
+/// libellé (cible, lieu) y est encore : depuis le 2026-12-30 les libellés disent aussi le reste du choix (« en épuisant X »,
+/// « Accelerate », « sort X »).
+fn meme_coup(la: &str, note: &str) -> bool {
+    let (carte, reste) = note.split_once(" (").unwrap_or((note, ""));
+    la.split(" (").next() == Some(carte) && reste.trim_end_matches(')').split(", ").all(|x| la.contains(x))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::meme_coup;
+
+    #[test]
+    fn meme_coup_garde_la_cible_et_le_lieu() {
+        assert!(meme_coup("joue Meditation (en épuisant Poro)", "joue Meditation"));
+        assert!(meme_coup("joue Forecaster (Accelerate, à la base)", "joue Forecaster (à la base)"));
+        assert!(!meme_coup("joue Forecaster (à Targon's Peak)", "joue Forecaster (à la base)"));
+        assert!(!meme_coup("joue Discipline (cible Poro)", "joue Discipline (cible Kai'Sa, Survivor)"));
+        assert!(!meme_coup("joue Defy (sort X)", "joue Discipline"));
+    }
+}
+
+/// Questions que le moteur ne posait pas avant le 2026-12-30 ; le premier choix est ce qu'il faisait alors.
+const QUESTIONS_NEUVES: [&str; 4] = ["trigger_order", "combat_pick", "tank_ou_backline", "token_location"];
+
+/// Le rejeu pose une question neuve que l'enregistrement ne connaît pas : le coup suivant n'est pas sa réponse.
+fn question_neuve(v: &Json, mv: &Json) -> bool {
+    let Some(k) = v.g("ask").g("kind").str().filter(|k| QUESTIONS_NEUVES.contains(k)) else { return false };
+    let m = mv.arr();
+    match m.first().and_then(|x| x.str()) {
+        Some("ans") => m.get(2).and_then(|x| x.str()).is_some_and(|l| !l.is_empty() && !l.starts_with(k)),
+        Some("act") => true,
+        _ => false,
+    }
+}
+
+/// Partie d'avant le 2026-12-30 : un sort proposait au joueur des cibles que son texte interdit (Twilight Shroud sur une unité
+/// adverse). Quand le coup enregistré n'est pas dans la liste actuelle mais dans l'ancienne, c'est l'ancienne qui sert.
+fn coups_d_avant(v: Json, i: i64, lab: Option<&str>) -> Json {
+    let bon = |v: &Json| {
+        let o = usize::try_from(i).ok().and_then(|i| v.g("dec").g("options").arr().get(i));
+        o.is_some_and(|o| lab.is_none_or(|l| meme_coup(o.g("label").str().unwrap_or(""), l)))
+    };
+    if !v.g("dec").truthy() || bon(&v) {
+        return v;
+    }
+    let vue = W.with(|w| {
+        let w = &mut *w.borrow_mut();
+        let garde = w.d.clone()?;
+        let g = w.g();
+        g.larges = true;
+        let o = match garde.kind {
+            "main" => g.options_main(garde.player),
+            "focus" => g.options_focus(garde.player),
+            _ => g.options_priority(garde.player),
+        };
+        let mut d = Decision { options: o.ok(), ..garde.clone() };
+        let ok = d.options.is_some() && expand(g, &mut d).is_ok();
+        g.larges = false;
+        if ok {
+            w.d = Some(d);
+            let vue = parse(&view(w, None)).ok().filter(|x| bon(x));
+            if vue.is_some() {
+                return vue;
+            }
+            w.d = Some(garde);
+        }
+        None
+    });
+    vue.unwrap_or(v)
 }
 
 fn ailog_len() -> usize {
@@ -99,14 +171,20 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
             v = drain(&mut frames, &mut logs, parse(&undo()?).unwrap(), tr("Tu reprends ton dernier coup", "You take back your last move"), "moi")?;
             continue;
         }
+        while question_neuve(&v, mv) {
+            v = drain(&mut frames, &mut logs, parse(&answer(&Json::Int(0))?).unwrap(), String::new(), "moi")?;
+        }
         let j = frames.len() - 1; // l'image où tu décides
         let x = ma.get(1).cloned().unwrap_or(Json::Null);
-        let nopts = v.g("dec").g("options").arr().len() as i64;
         let xi = match &x {
             Json::Int(i) => Some(*i),
             Json::Bool(b) => Some(*b as i64),
             _ => None,
         };
+        if let ("act", Some(i)) = (k, xi) {
+            v = coups_d_avant(v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
+        }
+        let nopts = v.g("dec").g("options").arr().len() as i64;
         if k == "act" && v.g("dec").truthy() && xi.is_some_and(|i| i < nopts && i >= -nopts) {
             let i = xi.unwrap();
             let ii = if i < 0 { i + nopts } else { i } as usize;
@@ -270,15 +348,15 @@ pub(super) fn replay_from(k: &Json) -> Result<String, String> {
 
 /// Libellé enregistré avec un coup = libellé du même coup dans la partie rejouée, dans l'une des deux langues (la partie
 /// a pu être commencée dans l'autre). Sans libellé enregistré (vieille partie), rien à comparer.
-fn meme_libelle(note: Option<&Json>, lab: impl Fn(&mut St) -> String) -> Result<bool, String> {
+fn meme_libelle(note: Option<&Json>, pareil: fn(&str, &str) -> bool, lab: impl Fn(&mut St) -> String) -> Result<bool, String> {
     let Some(note) = note.and_then(|x| x.str()).filter(|s| !s.is_empty()) else { return Ok(true) };
     with_w(|w| {
-        if lab(w) == note {
+        if pareil(&lab(w), note) {
             return Ok(true);
         }
         let en = lang::en();
         lang::set_en(!en);
-        let r = lab(w) == note;
+        let r = pareil(&lab(w), note);
         lang::set_en(en);
         Ok(r)
     })
@@ -338,6 +416,12 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
         let ma = mv.arr();
         let x = ma.get(1).cloned().unwrap_or(Json::Null);
         let dernier = mi + 1 == moves.len();
+        while question_neuve(&v, mv) {
+            v = match answer(&Json::Int(0)).and_then(|s| avance(parse(&s).unwrap(), &mut log, false)) {
+                Ok(v) => v,
+                Err(e) => return ecart(n, e),
+            };
+        }
         let r = match ma.first().and_then(|x| x.str()).unwrap_or("") {
             "undo" => {
                 if W.with(|w| w.borrow().hist.is_empty()) {
@@ -348,11 +432,14 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
             }
             "act" => {
                 n += 1;
+                if let Some(i) = x.int() {
+                    v = coups_d_avant(v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
+                }
                 let nopts = v.g("dec").g("options").arr().len() as i64;
                 let Some(i) = x.int().filter(|i| v.g("dec").truthy() && (0..nopts).contains(i)) else {
                     return ecart(n, "coup impossible".into());
                 };
-                let ok = meme_libelle(ma.get(2), |w| {
+                let ok = meme_libelle(ma.get(2), meme_coup, |w| {
                     let a = w.d.as_ref().unwrap().options.as_ref().unwrap()[i as usize].clone();
                     let g = w.g();
                     if a.list()[0].str() == "act" { act_label(g, &a) } else { describe(g, &a, 0, None) }
@@ -377,7 +464,7 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
                 if !ask.truthy() || ids.iter().any(|i| !(0..no).contains(i)) {
                     return ecart(n, "réponse impossible".into());
                 }
-                let ok = meme_libelle(ma.get(2), |w| {
+                let ok = meme_libelle(ma.get(2), |a, b| a == b, |w| {
                     let e = w.retry.as_ref().unwrap().1.clone();
                     let g = w.g();
                     let l: Vec<String> = ids.iter().map(|&i| alabel(g, &e, i as usize, &e.options[i as usize])).collect();

@@ -280,11 +280,14 @@ impl PolicyAgent {
         if pr && g.units(Some(pid), Some(Loc::Bf(bf))).is_empty() {
             return Ok(pass); // (react_best passerait : inutile de générer les cartes)
         }
+        if pr && g.chain.is_empty() && self.margin_now(g, pid, bf)? > 0 {
+            return Ok(pass); // combat déjà gagné : react_best passerait aussi
+        }
         let plays: Vec<Value> = match &d.options {
             None => {
                 // Game.advance(lazy=True) : seulement les cartes (timed_options)
                 let closed = d.kind == "priority";
-                crate::actions::play_options(g, pid, closed, true, false)?
+                crate::actions::play_options_max(g, pid, closed, true, false, REACT_CANDS)?
             }
             Some(o) => o.iter().filter(|x| kind_of(x) == "play").cloned().collect(),
         };

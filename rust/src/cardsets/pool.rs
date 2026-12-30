@@ -499,7 +499,10 @@ fn dw_event() -> Value {
                 Ok(us.into())
             });
             let l2 = locs.clone();
-            let pred = Value::func("pred", move |g_, a| Ok(g_.o(a[1].obj()).loc.is_some_and(|l| l2.contains(&l)).into()));
+            let pred = Value::func("pred", move |g_, a| {
+                let u = a[1].obj();
+                Ok((g_.spec(u).type_ == "Unit" && g_.o(u).loc.is_some_and(|l| l2.contains(&l))).into())
+            });
             let res = Value::func("res", |g_, a| {
                 let it = a[0].item();
                 if let Some(u) = g_.legal(it, 0)? {
@@ -1213,7 +1216,7 @@ fn barbara() -> Value {
             let xs: Vec<O> = g_.gear(None).into_iter().filter(|&x| g_.o(x).ctrl != c).collect();
             Ok(xs.into())
         });
-        let pred = Value::func("pred", |g_, a| Ok((g_.o(a[1].obj()).ctrl != ctrl(g_, a[0].item())).into()));
+        let pred = Value::func("pred", |g_, a| Ok((g_.is_gear(a[1].obj()) && g_.o(a[1].obj()).ctrl != ctrl(g_, a[0].item())).into()));
         let choose = trig_target(opts, pred, "target", false, true);
         let uid = g.o(o).uid;
         qt(g, oc, "Tomb-Raider Barbara", res, Map::new(), Some(uid), false, choose, Value::None);
@@ -1345,35 +1348,41 @@ fn bellows() -> Value {
             // max(set(u.loc for u in grp), key=nombre d'unités) : à égalité, Python garde le premier de l'ordre
             // d'itération du set (battlefields par indice, puis 'base' le plus souvent) ; ici : battlefields par
             // indice croissant, puis la base.
-            let mut locs: Vec<Option<Loc>> = vec![];
+            let mut locs: Vec<(Option<Loc>, usize)> = vec![]; // (lieu, joueur si c'est une base)
             for &u in &grp {
-                let l = g.o(u).loc;
+                let l = lieu(g, u);
                 if !locs.contains(&l) {
                     locs.push(l);
                 }
             }
-            locs.sort_by_key(|l| match l {
-                Some(Loc::Bf(i)) => (0, *i),
-                Some(Loc::Base) => (1, 0),
+            locs.sort_by_key(|l| match l.0 {
+                Some(Loc::Bf(i)) => (0, i),
+                Some(Loc::Base) => (1, l.1),
                 None => (2, 0),
             });
             let mut best = locs[0];
             let mut best_n = 0;
             for &l in &locs {
-                let k = grp.iter().filter(|&&u| g.o(u).loc == l).count();
+                let k = grp.iter().filter(|&&u| lieu(g, u) == l).count();
                 if k > best_n {
                     best_n = k;
                     best = l;
                 }
             }
             for &u in &grp {
-                if g.o(u).loc == best {
+                if lieu(g, u) == best {
                     g.deal(Some(u), 1, "spell", Some(c), None)?;
                 }
             }
         }
         none()
     })
+}
+
+/// Lieu d'une unité : une base appartient à un joueur (107.1.a), un battlefield non.
+fn lieu(g: &Game, u: O) -> (Option<Loc>, usize) {
+    let l = g.o(u).loc;
+    (l, if is_bf(l) { 0 } else { g.o(u).ctrl })
 }
 
 fn bellows_choices() -> Value {
@@ -1407,21 +1416,21 @@ fn bellows_choices() -> Value {
         let mut out: Vec<Map> = keyed.into_iter().map(|x| x.1).collect();
         if full_choices(g, Some(pid)) {
             // a human: any one to three units at one location
-            let mut ls: Vec<Option<Loc>> = vec![];
+            let mut ls: Vec<(Option<Loc>, usize)> = vec![];
             for u in g.all_units() {
-                let l = g.o(u).loc;
+                let l = lieu(g, u);
                 if !ls.contains(&l) {
                     ls.push(l);
                 }
             }
-            ls.sort_by_key(|&l| loc_key(l));
+            ls.sort_by_key(|&l| (loc_key(l.0), l.1));
             for l in ls {
-                if hb.is_some() && l != hb {
+                if hb.is_some() && l.0 != hb {
                     continue;
                 }
                 let mut us = vec![];
                 for u in g.all_units() {
-                    if g.o(u).loc == l && g.targetable(u, Some(pid))? {
+                    if lieu(g, u) == l && g.targetable(u, Some(pid))? {
                         us.push(u);
                     }
                 }
@@ -2337,7 +2346,8 @@ pub fn register(r: &mut Registry) {
             }),
             might_mod: f("might_mod", |g, a| {
                 let o = a[0].obj();
-                let st = units_at(g, Some(1 - g.o(o).ctrl), g.o(o).loc).into_iter().any(|u| g.o(u).stunned);
+                // « here » : l'unité étourdie à la base adverse n'est pas à la base de Kennen (107.1.a)
+                let st = is_bf(g.o(o).loc) && units_at(g, Some(1 - g.o(o).ctrl), g.o(o).loc).into_iter().any(|u| g.o(u).stunned);
                 Ok(Value::Int(if st { 2 } else { 0 }))
             }),
             ..Impl::new("Kennen, Keeper of Balance")
@@ -2455,7 +2465,10 @@ pub fn register(r: &mut Registry) {
             resolve: salvage(),
             choices: f("choices", |g, a| {
                 let pid = pid_of(&a[0]);
-                let xs: Vec<O> = g.gear(None).into_iter().filter(|&x| g.o(x).ctrl != pid).collect();
+                let mut xs: Vec<O> = g.gear(None).into_iter().filter(|&x| g.o(x).ctrl != pid).collect();
+                if full_choices(g, Some(pid)) {
+                    xs.extend(g.gear(Some(pid))); // « a gear » : le sien aussi (355.9.a), utile avec Treasure Trove
+                }
                 let mut out = tg_choices(g, &xs);
                 out.push(map! { tg = tup(vec![]) });
                 Ok(maps(out))

@@ -3,7 +3,7 @@
 //! L'enregistreur de replays (RecGame, RecAgent, record) dépend de l'IA et n'est pas porté ici.
 use std::sync::{Mutex, OnceLock};
 
-use crate::cards_helpers::play_cost_parts;
+use crate::cards_helpers::{choix_texte, play_cost_parts};
 use crate::game::{Game, O};
 use crate::jo;
 use crate::json::Json;
@@ -68,6 +68,8 @@ fn from_fr(w: &str) -> &'static str {
         "hand" => "",
         "champ" => " (zone champion)",
         "facedown" => " (carte cachée révélée)",
+        "banish" => " depuis les cartes bannies",
+        "deck" => " depuis le deck",
         _ => " depuis la défausse",
     }
 }
@@ -77,6 +79,8 @@ fn from_en(w: &str) -> &'static str {
         "hand" => "",
         "champ" => " (champion zone)",
         "facedown" => " (hidden card revealed)",
+        "banish" => " from the banished cards",
+        "deck" => " from the deck",
         _ => " from the trash",
     }
 }
@@ -85,7 +89,7 @@ fn fr_rules() -> &'static Vec<Rule> {
     static R: OnceLock<Vec<Rule>> = OnceLock::new();
     R.get_or_init(|| {
         rules(&[
-            (r"^P(\d) plays (.+?) from (hand|champ|facedown|trash) ?(.*)$", |g, m| {
+            (r"^P(\d) plays (.+?) from (hand|champ|facedown|trash|banish|deck) ?(.*)$", |g, m| {
                 format!("{} joue {}{}{}", name(&m.s(1)), m.s(2), from_fr(&m.s(3)), fmt_args(g, &m.s(4)))
             }),
             (r"^P(\d) activates (.+?) ?(\(.*\))?$", |g, m| {
@@ -106,7 +110,7 @@ fn fr_rules() -> &'static Vec<Rule> {
                 format!("{} révèle sa main : {}", name(&m.s(1)), if h.is_empty() { "vide".into() } else { h })
             }),
             (r"^resolve (.+)$", |_, m| format!("Résolution : {}", m.s(1))),
-            (r"^(.+) takes (\d+) \((\d+) might\)$", |_, m| {
+            (r"^(.+) takes (\d+) \((-?\d+) might\)$", |_, m| {
                 format!("{} subit {} dégât(s) (might {})", m.s(1), m.s(2), m.s(3))
             }),
             (r"^(.+) moves (\w+)->(\w+)$", |g, m| {
@@ -142,6 +146,61 @@ fn fr_rules() -> &'static Vec<Rule> {
             (r"^Threshold of the Gray: both players add 1 energy$", |_, _| {
                 "Threshold of the Gray : chaque joueur ajoute 1 énergie".into()
             }),
+            (r"^P(\d) plays a (.+) token at (\w+)( ready)?$", |g, m| {
+                let pret = if m.get(4).is_some() { ", prêt" } else { "" };
+                format!("{} joue un jeton {} à {}{pret}", name(&m.s(1)), m.s(2), bf_fr(g, &m.s(3)))
+            }),
+            (r"^a (.+) token can't be played at (\w+)$", |g, m| {
+                format!("Un jeton {} ne peut pas être joué à {}", m.s(1), bf_fr(g, &m.s(2)))
+            }),
+            (r"^P(\d) uses (.+): Add.*$", |_, m| format!("{} utilise {} pour ajouter une ressource", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) adds (\d+) energy .*$", |_, m| format!("{} ajoute {} énergie", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) discards (.+)$", |_, m| format!("{} défausse {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) burns \[(.*)\]$", |_, m| format!("{} met à la défausse le dessus de son deck : {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) gains (-?\d+) XP -> (\d+)$", |_, m| format!("{} gagne {} XP → {}", name(&m.s(1)), m.s(2), m.s(3))),
+            (r"^P(\d) predicts (\d+): recycles (\d+)$", |_, m| {
+                format!("{} regarde {} carte(s) du dessus (Predict) : {} recyclée(s)", name(&m.s(1)), m.s(2), m.s(3))
+            }),
+            (r"^P(\d) reveals and draws (.+)$", |_, m| format!("{} révèle et pioche {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) reveals \[(.*)\]$", |_, m| format!("{} révèle : {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) reveals (.+)$", |_, m| format!("{} révèle {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) shows off (.+)$", |_, m| format!("{} montre {} (Show Off)", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) can't score \((.+)\)$", |_, m| format!("{} ne peut pas marquer ({})", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) gains control of (.+)$", |_, m| format!("{} prend le contrôle de {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) gets (.+) back$", |_, m| format!("{} récupère {}", name(&m.s(1)), m.s(2))),
+            (r"^P(\d) takes (.+)$", |_, m| format!("{} prend {}", name(&m.s(1)), m.s(2))),
+            (r"^damage to (.+) is prevented$", |_, m| format!("Les dégâts à {} sont prévenus", m.s(1))),
+            (r"^(.+) can't be played there and stays banished$", |_, m| {
+                format!("{} ne peut pas être joué(e) là : la carte reste bannie", m.s(1))
+            }),
+            (r"^tie: every unit is recalled$", |_, _| "Égalité : toutes les unités rentrent à la base".into()),
+            (r"^(.+) replaces the death of (.+)$", |_, m| format!("{} remplace la mort de {}", m.s(1), m.s(2))),
+            (r"^(.+) is replaced with (.+)$", |_, m| format!("{} est remplacé(e) par {}", m.s(1), m.s(2))),
+            (r"^(.+) is swapped back to (.+)$", |_, m| format!("{} redevient {}", m.s(1), m.s(2))),
+            (r"^(.+) is empowered again.*$", |_, m| format!("{} redevient Empowered", m.s(1))),
+            (r"^P(\d) banishes (.+) \(may play it until their next Ending Phase\)$", |_, m| {
+                format!("{} bannit {} (jouable jusqu'à sa prochaine fin de tour)", name(&m.s(1)), m.s(2))
+            }),
+            (r"^P(\d) wins with (.+)$", |_, m| format!("{} gagne avec {}", name(&m.s(1)), m.s(2))),
+            (r"^(.+) names (.+)$", |_, m| format!("{} nomme {}", m.s(1), m.s(2))),
+            (r"^(.+) returns (.+) to the Champion Zone$", |_, m| format!("{} rend {} à la zone champion", m.s(1), m.s(2))),
+            (r"^(.+) banishes and plays (.+)$", |_, m| format!("{} bannit puis joue {}", m.s(1), m.s(2))),
+            (r"^(.+) copies the text of (.+)$", |_, m| format!("{} copie le texte de {}", m.s(1), m.s(2))),
+            (r"^(.+): P(\d) draws instead of scoring$", |_, m| format!("{} : {} pioche au lieu de marquer", m.s(1), name(&m.s(2)))),
+            (r"^(.+): P(\d) adds 1 rune of any type$", |_, m| format!("{} : {} ajoute 1 rune au choix", m.s(1), name(&m.s(2)))),
+            (r"^(.+): \+3 might this turn instead$", |_, m| format!("{} : +3 might ce tour à la place", m.s(1))),
+            (r"^(.+) is banished with The Zero Drive$", |_, m| format!("{} est banni(e) avec The Zero Drive", m.s(1))),
+            (r"^the (.+) battlefield token is added to the board$", |_, m| format!("Le battlefield {} est ajouté", m.s(1))),
+            (r"^(.+) is empowered$", |_, m| format!("{} devient Empowered", m.s(1))),
+            (r"^(.+) repeats$", |_, m| format!("{} se répète", m.s(1))),
+            (r"^(.+) detached from (.+)$", |_, m| format!("{} est détaché(e) de {}", m.s(1), m.s(2))),
+            (r"^(.+) is (?:detached|unattached)$", |_, m| format!("{} est détaché(e)", m.s(1))),
+            (r"^(.+) becomes a copy of (.+)$", |_, m| format!("{} devient une copie de {}", m.s(1), m.s(2))),
+            (r"^(.+) goes to the (\w+) of its owner's deck$", |_, m| {
+                format!("{} va {} du deck de son propriétaire", m.s(1), if m.s(2) == "top" { "sur le dessus" } else { "en dessous" })
+            }),
+            (r"^(.+) becomes a unit gear$", |_, m| format!("{} devient une unité", m.s(1))),
+            (r"^(.+) has \[Flow\] this turn$", |_, m| format!("{} a [Flow] ce tour", m.s(1))),
             (r"^===== turn (\d+): P(\d) .*points (\d+)-(\d+)$", |_, m| {
                 format!("Tour {}, à {} de jouer (score {}-{})", m.s(1), name(&m.s(2)), m.s(3), m.s(4))
             }),
@@ -153,7 +212,7 @@ fn en_rules() -> &'static Vec<Rule> {
     static R: OnceLock<Vec<Rule>> = OnceLock::new();
     R.get_or_init(|| {
         rules(&[
-            (r"^P(\d) plays (.+?) from (hand|champ|facedown|trash) ?(.*)$", |g, m| {
+            (r"^P(\d) plays (.+?) from (hand|champ|facedown|trash|banish|deck) ?(.*)$", |g, m| {
                 format!("{} plays {}{}{}", name(&m.s(1)), m.s(2), from_en(&m.s(3)), fmt_args(g, &m.s(4)))
             }),
             (r"^P(\d) activates (.+?) ?(\(.*\))?$", |g, m| {
@@ -161,6 +220,9 @@ fn en_rules() -> &'static Vec<Rule> {
             }),
             (r"^P(\d) moves \[(.*)\] -> (.+)$", |g, m| {
                 format!("{} moves {} to {}", name(&m.s(1)), m.s(2), bf_en(g, &m.s(3)))
+            }),
+            (r"^P(\d) plays a (.+) token at (\w+)( ready)?$", |g, m| {
+                format!("{} plays a {} token at {}{}", name(&m.s(1)), m.s(2), bf_en(g, &m.s(3)), m.get(4).map(|_| ", ready").unwrap_or(""))
             }),
             (r"^P(\d) \+1 point \((.+)\) -> (\d+)$", |_, m| format!("{} +1 point ({}) → {}", name(&m.s(1)), m.s(2), m.s(3))),
             (r"^P(\d) pays Deflect \+(\d+) power$", |_, m| {
@@ -171,7 +233,7 @@ fn en_rules() -> &'static Vec<Rule> {
                 format!("{} reveals their hand: {}", name(&m.s(1)), if h.is_empty() { "empty".into() } else { h })
             }),
             (r"^resolve (.+)$", |_, m| format!("Resolve: {}", m.s(1))),
-            (r"^(.+) takes (\d+) \((\d+) might\)$", |_, m| format!("{} takes {} damage (might {})", m.s(1), m.s(2), m.s(3))),
+            (r"^(.+) takes (\d+) \((-?\d+) might\)$", |_, m| format!("{} takes {} damage (might {})", m.s(1), m.s(2), m.s(3))),
             (r"^(.+) moves (\w+)->(\w+)$", |g, m| {
                 format!("{} moves from {} to {}", m.s(1), bf_en(g, &m.s(2)), bf_en(g, &m.s(3)))
             }),
@@ -201,7 +263,14 @@ pub fn fr_line(g: &Game, line: &str) -> String {
             return short(&f(g, &m));
         }
     }
-    short(s)
+    sans_code(s)
+}
+
+/// Ligne sans règle de traduction : au moins le nom du joueur à la place de « P0 » ou « P1 ».
+fn sans_code(s: &str) -> String {
+    static P: OnceLock<Regex> = OnceLock::new();
+    let p = P.get_or_init(|| Regex::new(r"\bP([01])\b"));
+    short(&p.sub(s, |m| name(&m.s(1))))
 }
 
 /// `en_line(g, line)` : ligne du journal pour la version anglaise : le texte du moteur, avec les noms des joueurs,
@@ -213,9 +282,7 @@ pub fn en_line(g: &Game, line: &str) -> String {
             return short(&f(g, &m));
         }
     }
-    static P: OnceLock<Regex> = OnceLock::new();
-    let p = P.get_or_init(|| Regex::new(r"\bP([01])\b"));
-    short(&p.sub(s, |m| name(&m.s(1))))
+    sans_code(s)
 }
 
 /// `log_line(g, line)` : ligne du journal de la table dans sa langue.
@@ -272,8 +339,20 @@ pub fn fmt_args(g: &Game, a: &str) -> String {
                         None => tr("la base", "base"),
                     },
             ),
+            // « kill » et « tg » portent déjà des noms ; une clé inconnue est interne au moteur : elle ne s'affiche pas
             "mover" | "mover_oid" | "kill" | "xp" => continue,
-            _ => parts.push(format!("{k}={v}")),
+            "bf" => {
+                if let Some(i) = bf_idx(g, &v) {
+                    parts.push(g.bfs[i].name.clone());
+                }
+            }
+            _ => {
+                let mut ch = Map::new();
+                ch.set(&k, valeur_brute(&v));
+                if let Some(t) = choix_texte(g, &ch, &k).filter(|t| !t.is_empty() && !t.contains('?') && !parts.contains(t)) {
+                    parts.push(t);
+                }
+            }
         }
     }
     if parts.is_empty() {
@@ -296,6 +375,37 @@ fn uid_of(v: &Value) -> Option<u32> {
     match v {
         Value::Int(i) => Some(*i as u32),
         _ => None,
+    }
+}
+
+/// Choix faits en jouant une carte que ni la cible, ni le lieu, ni `play_cost_parts` ne disent (Accelerate, Repeat, unité
+/// épuisée, mode, carte de la défausse…).
+pub fn variante(g: &Game, ch: &Map) -> Vec<String> {
+    const VUS: [&str; 6] = ["kill", "kills", "ret", "ret_gear", "spend", "xp"]; // play_cost_parts
+    let mut out: Vec<String> = vec![];
+    for (k, _) in &ch.0 {
+        if VUS.contains(&&**k) {
+            continue;
+        }
+        if let Some(t) = choix_texte(g, ch, k) {
+            if !t.is_empty() && !out.contains(&t) && !play_cost_parts(g, ch).contains(&t) {
+                out.push(t);
+            }
+        }
+    }
+    out
+}
+
+/// Valeur d'une clé du journal du moteur (« 110 », « (109, 0) », « True », « draw »).
+fn valeur_brute(s: &str) -> Value {
+    let s = s.trim().trim_matches(|c| c == '(' || c == ')' || c == ',').trim();
+    if s.contains(',') {
+        return Value::Tuple(s.split(',').map(|x| valeur_brute(x.trim())).collect());
+    }
+    match s {
+        "True" => Value::Bool(true),
+        "" | "False" | "None" => Value::None,
+        _ => s.parse::<i64>().map(Value::Int).unwrap_or_else(|_| s.trim_matches('\'').into()),
     }
 }
 
@@ -339,11 +449,10 @@ pub fn describe(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> S
                     if let Some(i) = bf_of(v) {
                         extra.push(tr("battlefield ", "battlefield ") + &g.bfs[i].name);
                     }
-                } else if (kk == "accelerate" || kk == "repeat") && v.truthy() {
-                    extra.push(kk.to_string());
                 }
             }
             let mut ex = play_cost_parts(g, &ch); // avant la cible (la table coupe les libellés à « cible »)
+            ex.extend(variante(g, &ch));
             ex.extend(extra);
             let mut extra = ex;
             if !ch.g("show").is_none() {
@@ -468,7 +577,7 @@ fn unit(g: &mut Game, o: O) -> Json {
     if dn > 0 {
         d.set("dn", dn); // homonymes en jeu : « #2 » sur la carte et dans les choix
     }
-    if cn != ob.name {
+    if ob.name != cn {
         d.set("cp", 1); // copie d'une autre unité (Reflection, Shady Spectacles)
     }
     if !ob.attached.is_empty() {
@@ -527,7 +636,7 @@ pub fn snap(g: &mut Game) -> Json {
     let mut pl = vec![];
     for (i, p) in g.p.iter().enumerate() {
         let leg = g.o(p.legend);
-        let mut pp: Vec<(String, i64)> = p.pool_p.0.iter().filter(|(_, n)| *n != 0).cloned().collect();
+        let mut pp: Vec<(String, i64)> = p.pool_p.0.iter().filter(|(_, n)| *n != 0).map(|(d, n)| (d.to_string(), *n)).collect();
         pp.sort_by(|a, b| a.0.cmp(&b.0));
         pl.push(jo! {
             "hand" => Json::Arr(p.hand.iter().map(|&c| Json::Arr(vec![g.o(c).uid.into(), g.cname(c).into()])).collect()),

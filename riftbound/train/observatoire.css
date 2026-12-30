@@ -195,6 +195,7 @@ body::after, .menu:not(.accueil)::after { left: auto; bottom: auto; right: 0; to
 .dkbar button:not(.mclose), .dkact button { border: 0 !important; border-radius: 2px !important; box-shadow: none !important; color: #EDEBFA !important; background: var(--bloc) !important; }
 .dkbar button:not(.mclose):not(:disabled):hover, .dkact button:not(:disabled):hover { background: var(--clair) !important; color: var(--encre) !important; }
 .dkact button.main { background: var(--ocre) !important; color: #2A1C04 !important; }
+.dkact button:disabled { opacity: .4; cursor: default; }
 .deckview button:not(.mclose), .deckview select, .deckview input:not([type="checkbox"]) { border-radius: 3px !important; }
 @media (max-width: 999px) { .stackcol { border: 1px solid var(--trait-2) !important; border-radius: 4px !important; } }
 

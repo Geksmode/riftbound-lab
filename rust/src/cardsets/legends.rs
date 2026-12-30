@@ -15,7 +15,7 @@ use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     ability, add_ability, friends, impl_empower, make_token, may_pay, p_friend_bf, p_friend_v, p_gear_v,
-    p_unit_bf_v, p_unit_v, tg_choices, trig_target, value, AbilityArgs, Cost,
+    p_unit_bf_v, p_unit_v, tg_choices, token_locations, tout_voir, trig_target, value, AbilityArgs, Cost,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O, R};
 use crate::game_costs::{any_req, reqs_to_value};
@@ -583,7 +583,11 @@ fn kennen() -> Value {
 fn kennen_choices() -> Value {
     Value::func("_kennen_choices", |g, a| {
         let pid = a[0].int() as usize;
-        let us = units_targetable(g, pid)?;
+        let mut us = units_targetable(g, pid)?;
+        if !tout_voir(g, pid) {
+            // l'IA : ses unités prêtes, ou déjà à l'attaque ; [Assault] ne sert à rien aux autres
+            us.retain(|&u| g.o(u).ctrl == pid && (!g.exhausted(u) || g.o(u).desig == Some(Desig::Att)));
+        }
         let s = friends_first(g, pid, &us, |g2, u| Ok((!is_bf(g2.o(u).loc), -value(g2, u)?)))?;
         Ok(tgs(g, &s))
     })
@@ -725,10 +729,20 @@ fn lillia_cost() -> Value {
     })
 }
 
+/// « Play a ... unit token », sans lieu imposé : sa base ou un battlefield contrôlé, au choix (185.2.a, 355.2.a).
+fn jeton_unite(g: &mut Game, pid: usize, name: &str, ready: bool) -> Res<()> {
+    let ls: Vec<Value> = token_locations(g, pid, name, None)?.into_iter().map(Value::Loc).collect();
+    if !ls.is_empty() {
+        let loc = g.ask(pid, "token_location", ls, map! { token = name })?.loc();
+        make_token(g, name, pid, loc, ready)?;
+    }
+    Ok(())
+}
+
 fn lillia_res() -> Value {
     Value::func("_lillia_res", |g, a| {
         let c = ctrl_of(g, a);
-        make_token(g, "Sprite", c, Loc::Base, true)?;
+        jeton_unite(g, c, "Sprite", true)?;
         nil()
     })
 }
@@ -790,7 +804,10 @@ fn yi_aura() -> Value {
 fn mf_choices() -> Value {
     Value::func("_mf_choices", |g, a| {
         let pid = a[0].int() as usize;
-        let us = units_targetable(g, pid)?;
+        let mut us = units_targetable(g, pid)?;
+        if !tout_voir(g, pid) {
+            us.retain(|&u| g.o(u).ctrl == pid && !g.exhausted(u)); // l'IA : une unité qui peut encore bouger ce tour
+        }
         let s = friends_first(g, pid, &us, |g2, u| {
             Ok((g2.has_kw(u, "Ganking")?, !is_bf(g2.o(u).loc), g2.exhausted(u), -value(g2, u)?))
         })?;
@@ -942,7 +959,12 @@ fn rumble_aura() -> Value {
 fn shen_choices() -> Value {
     Value::func("_shen_choices", |g, a| {
         let pid = a[0].int() as usize;
-        let fr = friends(g, pid, false, None)?;
+        let mut fr = friends(g, pid, false, None)?;
+        if !tout_voir(g, pid) {
+            // l'IA garde sa légende pour un combat : [Tank] ne compte qu'à l'assignation des dégâts
+            let ici = g.sd.as_ref().map(|s| Loc::Bf(s.bf));
+            fr.retain(|&u| ici.is_some() && g.o(u).loc == ici);
+        }
         let s = sorted_by(g, fr, |g2, u| Ok((!g2.in_combat(u), g2.has_kw(u, "Tank")?, -g2.might(u)?)))?;
         Ok(tgs(g, &s))
     })
@@ -962,11 +984,11 @@ fn vex() -> Value {
 }
 
 // ---------------------------------------------------------------------- Viktor, Herald of the Arcane
-// "1 energy, [E]: Play a 1 might Recruit unit token."  (To its controller's base.)
+// "1 energy, [E]: Play a 1 might Recruit unit token."
 fn viktor() -> Value {
     Value::func("_viktor", |g, a| {
         let c = ctrl_of(g, a);
-        make_token(g, "Recruit", c, Loc::Base, false)?;
+        jeton_unite(g, c, "Recruit", false)?;
         nil()
     })
 }

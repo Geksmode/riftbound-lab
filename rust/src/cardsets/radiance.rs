@@ -24,7 +24,7 @@ use crate::cards_helpers::{
     Ici,
     ability, all_units, cap, empower_ability, enemies, friends, impl_equip, item_by_id, make_token, may_pay,
     p_enemy, p_enemy_v, p_friend_v, p_gear_v, p_unit_bf, p_unit_bf_v, p_unit_v, pay_deflect, play_unit_free,
-    tg_choices, token_locations, trig_target, unit_play_choices, value, AbilityArgs, Cost,
+    tg_choices, token_locations, trig_target, unit_play_choices, value, siennes, AbilityArgs, Cost,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O};
 use crate::game_costs::{any_req, reqs_to_value, Req};
@@ -93,7 +93,7 @@ fn stat_set(g: &mut Game, k: &str, v: i64) {
     if let Some(e) = g.stats.0.iter_mut().find(|(x, _)| x == k) {
         e.1 = v;
     } else {
-        g.stats.0.push((k.to_string(), v));
+        g.stats.0.push((k.into(), v));
     }
 }
 
@@ -397,7 +397,7 @@ fn buff_targets(g: &mut Game, pid: usize, hb: Option<Loc>) -> Res<Vec<O>> {
             fr.push(u);
         }
     }
-    Ok(fr)
+    Ok(siennes(g, pid, fr))
 }
 
 fn minus_targets(g: &mut Game, pid: usize, hb: Option<Loc>, at_bf: bool) -> Res<Vec<O>> {
@@ -693,7 +693,9 @@ fn plus_trigger(name: &'static str, n: i64, opts: Option<Value>, pred: Value) ->
                 if n > 0 {
                     opts_fn("_buff_targets", move |g, it| {
                         let c = ctrl(g, it);
-                        buff_targets(g, c, hb)
+                        let us = buff_targets(g, c, hb)?;
+                        // cible obligatoire : sans unité à elle, l'IA doit en choisir une adverse
+                        if us.is_empty() { all_units(g, c, false, hb) } else { Ok(us) }
                     })
                 } else {
                     opts_fn("_minus_targets", move |g, it| {
@@ -3019,7 +3021,7 @@ fn body(r: &mut Registry) {
                 let hb = dg(g, it, "hidden_bf").opt_loc();
                 Ok(friends(g, c, false, hb)?.into_iter().filter(|&u| Some(g.o(u).uid) != src).collect())
             });
-            let pred = pred_fn("_elnuk_play.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src && crate::cards_helpers::hb_ok(g, it, u)));
+            let pred = pred_fn("_elnuk_play.pred", |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src && crate::cards_helpers::hb_ok(g, it, u)));
             q(g, o, "Elnuk Herd", res, crate::map! { fd = fd, hidden_bf = ctx.g("hidden_bf") }, false, trig_target(opts, pred, "target", false, true), Value::None);
             let oc = g.o(o).ctrl;
             if fd && friends(g, oc, false, hb)?.len() <= 1 {
@@ -3136,8 +3138,7 @@ fn body(r: &mut Registry) {
                         let Some(m) = me(g, it) else { return Ok(()) };
                         let n = g.might(m)?;
                         let c = ctrl(g, it);
-                        let us: Vec<O> = g.units(Some(1 - c), None).into_iter().filter(|&u| g.o(u).loc == g.o(m).loc).collect();
-                        for u in us {
+                        for u in Ici::de(g, m).unites(g, Some(1 - c)) {
                             g.deal(Some(u), n, "ability", Some(c), None)?;
                         }
                         Ok(())
@@ -3739,7 +3740,7 @@ fn chaos(r: &mut Registry) {
                         Ok((if g.o(u).ctrl == c { m - 4 } else { 4 - m }, g.o(u).uid))
                     })
                 });
-                let pred = pred_fn("Lulu, Whimsical.pred", |g, it, u| Ok(Some(g.o(u).uid) != g.it(it).src));
+                let pred = pred_fn("Lulu, Whimsical.pred", |g, it, u| Ok(ty(g, u) == "Unit" && Some(g.o(u).uid) != g.it(it).src));
                 q(g, o, "Lulu, Whimsical", res, Map::new(), true, trig_target(opts, pred, "target", false, true), Value::None);
             }
             Ok(())
@@ -4882,7 +4883,7 @@ fn legends(r: &mut Registry) {
     });
 
     // Realm of Death — "Give an enemy unit -2 might this turn and a friendly unit +2 might this turn. They deal damage
-    // equal to their Mights to each other." (simultanément, dégâts de sort de son contrôleur)
+    // equal to their Mights to each other." (simultanément ; les dégâts viennent des unités, pas du sort : 417.6.b.3)
     r.card(Impl {
         preds: Value::List(vec![p_enemy_v(), p_friend_v()]),
         resolve: res_fn("_realm", |g, it| {
@@ -4895,9 +4896,9 @@ fn legends(r: &mut Registry) {
             }
             if let (Some(e), Some(f)) = (e, f) {
                 let (me_, mf) = (0.max(g.might(e)?), 0.max(g.might(f)?));
-                let c = ctrl(g, it);
-                g.deal(Some(e), mf, "spell", Some(c), None)?;
-                g.deal(Some(f), me_, "spell", Some(c), None)?;
+                let (cf, ce) = (g.o(f).ctrl, g.o(e).ctrl);
+                g.deal(Some(e), mf, "unit", Some(cf), None)?;
+                g.deal(Some(f), me_, "unit", Some(ce), None)?;
             }
             Ok(())
         }),
@@ -5377,7 +5378,7 @@ fn legends(r: &mut Registry) {
                 let c = ctrl(g, it);
                 Ok(friends(g, c, false, None)?.into_iter().filter(|&u| g.o(u).loc != Some(dest)).collect())
             });
-            let pred = pred_fn("_jarvan_ex.pred", |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it)));
+            let pred = pred_fn("_jarvan_ex.pred", |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it)));
             let src = Some(g.o(g.cur_leg(pid)).uid); // source : cette légende (`item_legend`)
             g.queue_trigger(
                 pid,
@@ -5421,7 +5422,7 @@ fn legends(r: &mut Registry) {
                         .collect();
                     sort_by(g, us, |g, u| Ok((-g.might(u)?, g.o(u).uid)))
                 });
-                let pred = pred_fn("_standard.pred", move |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == here));
+                let pred = pred_fn("_standard.pred", move |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == here));
                 let res = res_fn("_standard.res", |g, it| mod_target(g, it, 2, 0).map(|_| ()));
                 q(g, o, "Demacian Standard", res, Map::new(), false, trig_target(opts, pred, "target", false, true), Value::None);
             } else if ev == "hold" && info.g("pid").int() as usize == g.o(o).ctrl && bf_is(g, o, info) {
@@ -5565,7 +5566,7 @@ fn battlefields(r: &mut Registry) {
                     let us: Vec<O> = g.units(Some(c), None).into_iter().filter(|&u| g.o(u).loc == Some(Loc::Bf(b))).collect();
                     sort_by(g, us, |g, u| Ok((-g.might(u)?, g.o(u).uid)))
                 });
-                let pred = pred_fn("_durand.pred", move |g, it, u| Ok(g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == Some(Loc::Bf(b))));
+                let pred = pred_fn("_durand.pred", move |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it) && g.o(u).loc == Some(Loc::Bf(b))));
                 g.queue_trigger(pid, "Durand Memorial", res, Map::new(), None, false, trig_target(opts, pred, "target", false, true), Value::None);
             }
             Ok(())

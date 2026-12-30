@@ -192,6 +192,13 @@ fn chercheur(a: &mut Box<dyn Agent>) -> Option<&mut SearchAgent> {
     x.downcast_mut::<SearchAgent>()
 }
 
+/// (indice, nombre de coups) de la ligne du journal que l'IA scriptée est en train de rejouer.
+pub(super) fn ligne_enregistree(a: &mut Box<dyn Agent>) -> Option<(usize, usize)> {
+    let s = a.as_any()?.downcast_mut::<ScriptAI>()?;
+    let e = s.suivant()?.arr();
+    Some((e.get(1)?.int()? as usize, e.get(3)?.int()? as usize))
+}
+
 /// L'IA de niveau 9 ou 10 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
 pub fn appris(niveau: i64, graine: u64) -> (Box<dyn Agent>, Json) {
     use crate::autojeu::reseau::{niveau10, niveau9};
@@ -345,9 +352,34 @@ impl ScriptAI {
     }
 }
 
+impl ScriptAI {
+    /// ligne du journal attendue maintenant, None au-delà du script
+    fn suivant(&self) -> Option<&Json> {
+        self.script.get(AILOG.with(|l| l.borrow().len()))
+    }
+
+    /// Partie d'avant le 2026-12-30 : l'IA voyait plus de coups (cibles du mauvais camp). Quand le nombre de coups enregistré ne
+    /// se retrouve qu'avec l'ancienne liste, c'est elle que l'indice enregistré désigne.
+    fn coups_d_avant(&self, g: &mut Game, d: &Decision) -> Res<Option<Vec<Value>>> {
+        let n = self.suivant().and_then(|e| e.arr().get(3)).and_then(|x| x.int());
+        if n.is_none() || n == d.options.as_ref().map(|o| o.len() as i64) {
+            return Ok(None);
+        }
+        g.larges = true;
+        let o = match d.kind {
+            "main" => g.options_main(d.player),
+            "focus" => g.options_focus(d.player),
+            _ => g.options_priority(d.player),
+        };
+        g.larges = false;
+        Ok(Some(o?).filter(|o| Some(o.len() as i64) == n))
+    }
+}
+
 impl Agent for ScriptAI {
     fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
-        let opts = d.options.as_ref().unwrap();
+        let avant = self.coups_d_avant(g, d)?;
+        let opts = avant.as_ref().or(d.options.as_ref()).unwrap();
         match self.e("d", d.kind, opts.len())? {
             None => self.ag.decide(g, d),
             Some(e) => {
@@ -368,6 +400,10 @@ impl Agent for ScriptAI {
         }
     }
     fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        // Viktor, Lillia : leur jeton allait toujours à la base, sans question
+        if kind == "token_location" && self.suivant().is_some_and(|e| e.arr().get(2).and_then(|x| x.str()) != Some(kind)) {
+            return Ok(0);
+        }
         let e = self.e("a", kind, options.len())?;
         let r = e.and_then(|e| dec(&e.arr()[1], options));
         match r {

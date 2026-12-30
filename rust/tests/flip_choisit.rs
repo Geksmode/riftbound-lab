@@ -55,7 +55,7 @@ fn flip(zone: &str, nom: &str) -> (i64, i64) {
     let might = |v: &Json| unite(v, "Irelia, Fervent").g("m").int().unwrap();
     let v = position(zone);
     let (avant, uid) = (might(&v), unite(&v, nom).g("u").int().expect("uid"));
-    let mut v = joue(&v, "Shuriken Flip", |o| contient(o, "Shuriken Flip (vers Grove") && o.g("mover").int() == Some(uid));
+    let mut v = joue(&v, "Shuriken Flip", |o| contient(o, "Shuriken Flip (") && contient(o, "vers Grove") && !contient(o, "cible") && o.g("mover").int() == Some(uid));
     for _ in 0..6 {
         if v.g("st").g("chain").arr().is_empty() {
             break;

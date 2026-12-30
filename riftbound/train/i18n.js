@@ -239,7 +239,7 @@
     ["Remettre ${} carte${}", "Put back ${} card${}"], ["Garder ma main", "Keep my hand"],
     ["Mulligan : touche jusqu'à 2 cartes à remettre.", "Mulligan: tap up to 2 cards to put back."],
     ["Utiliser cet effet ?", "Use this effect?"], ["Oui", "Yes"], ["Non", "No"],
-    ["Touche une carte ou une zone en surbrillance.", "Tap a highlighted card or zone."], ["Valider", "Confirm"],
+    ["Touche une carte ou une zone en surbrillance.", "Tap a highlighted card or zone."], ["Valider", "Confirm"], ["Ne rien jouer", "Play nothing"],
     ["Depuis la défausse", "From the trash"], ["Depuis la main", "From the hand"],
     ["Accelerate (+1 énergie +1 ${}, arrive prête)", "Accelerate (+1 energy +1 ${}, enters ready)"], ["Normal", "Normal"],
     // Sehuy, l'adversaire (pages/sehuy.md)
@@ -494,7 +494,10 @@
     ["phase principale", "main phase"],
     ["jouable", "playable"],
     ["Cibler", "Target"],
-    ["${} : cibler", "${}: target"],
+    ["Utiliser", "Use"],
+    ["Jouer : ${}", "Play: ${}"],
+    ["${}, dans l'ordre du texte de la carte", "${}, in the order of the card's text"],
+    ["Utiliser : ${}", "Use: ${}"],
     ["Avec Repeat", "With Repeat"],
     ["Sans Show Off", "Without Show Off"], ["Show Off : ${} (main)", "Show Off: ${} (hand)"],
     ["Show Off : ${} (en jeu)", "Show Off: ${} (on the board)"],
@@ -979,7 +982,7 @@
     ["Tu abandonnes et Sehuy gagne (règles 650 et 651). La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler.",
      "You give up and Sehuy wins (rules 650 and 651). The game counts as a defeat; “↶ Undo” can still cancel it."],
     ["Tu concèdes la partie.", "You concede the game."], ["Concédée", "Conceded"], ["Partie concédée ${}-${}", "Game conceded ${}-${}"],
-    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concédée ${}-${}", "Conceded ${}-${}"],
+    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concession…", "Conceding…"], ["Connexion perdue : reviens d'abord dans la room.", "Connection lost: get back into the room first."], ["Concédée ${}-${}", "Conceded ${}-${}"],
     ["Revanche", "Rematch"], ["Revoir la partie", "Review the game"], ["Trouver mes erreurs", "Find my mistakes"],
     // ---------------------------------------------------------------- mission analyse (2026-12-21) : prévision, repères, notes, filtres
     ["Prévision de combat", "Combat forecast"], ["Si personne ne joue plus rien", "If nobody plays anything else"], ["Meurent :", "Dying:"], ["Meurt :", "Dying:"], ["(adverse)", "(enemy)"],
@@ -1147,8 +1150,8 @@
     set(l) {
       if (l !== "en" && l !== "fr") return;
       try { localStorage.setItem("rbt-lang", l); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.delete("lang");
-      location.replace(u.href.replace(/[?]$/, "") + (u.search ? "&" : "?") + "lang=" + l);
+      const u = new URL(location.href); u.searchParams.set("lang", l);   // avant le « # » : la page se recharge
+      location.replace(u.href);
     },
   };
   document.documentElement.lang = lang;

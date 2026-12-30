@@ -109,8 +109,8 @@ pub(super) fn alabel_try(g: &Game, ask: &Need, i: usize, o: &Value) -> Option<St
         if let Some(ru) = ru {
             // une rune touchée : on la nomme
             let r = src.r(*rr.iter().find(|x| src.r(**x).uid == ru)?);
-            let st = if r.exhausted { tr(" épuisée", " exhausted") } else { tr(" prête", " ready") };
-            return Some(tr(format!("recycler la rune {}{st}", r.domain), format!("recycle the {} rune{st}", r.domain)));
+            let (fr, en) = if r.exhausted { ("épuisée", "exhausted") } else { ("prête", "ready") };
+            return Some(tr(format!("recycler la rune {} {fr}", r.domain), format!("recycle the {en} {} rune", r.domain)));
         }
         let rs: Vec<&str> = rr.iter().map(|r| src.r(*r).domain.as_str()).collect();
         let rs = rs.join(", ");
@@ -121,6 +121,12 @@ pub(super) fn alabel_try(g: &Game, ask: &Need, i: usize, o: &Value) -> Option<St
             String::new()
         };
         return Some([gold, rec].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" + "));
+    }
+    if k == "tank_ou_backline" {
+        return Some(if o.truthy() { tr("en premier (Tank)", "first (Tank)") } else { tr("en dernier (Backline)", "last (Backline)") });
+    }
+    if let (true, Value::Item(it)) = (k == "trigger_order", o) {
+        return Some(short(&src.it(*it).name));
     }
     if k == "damage_pick" {
         let ob = src.o(o.opt_obj()?);
@@ -239,6 +245,9 @@ pub(super) fn asks(kind: &str) -> Option<&'static str> {
         "target" => "Cible :",
         "damage_order" => "Ordre des dégâts :",
         "damage_pick" => "Combat : quelle unité reçoit d'abord ses dégâts mortels ?",
+        "trigger_order" => "Tes effets se déclenchent ensemble : lequel se résout en premier ?",
+        "combat_pick" => "Quel battlefield se joue d'abord ?",
+        "tank_ou_backline" => "Unité avec Tank et Backline : quand reçoit-elle ses dégâts ?",
         _ => return None,
     })
 }
@@ -340,6 +349,15 @@ pub(super) fn info(a: &Value, g: Option<&mut Game>) -> Json {
                     }
                 }
                 out.set("xc", crate::cards_helpers::play_cost_parts(g, &ch).join(", "));
+                // ce qui distingue ce coup d'un autre de la même carte (unité épuisée, mode, carte de la défausse…)
+                let mut sans = ch.clone();
+                for k in ["acc", "rep", "rep2", "sq", "reps", "flow"] {
+                    sans.remove(k); // la page les montre déjà
+                }
+                let v = crate::replay::variante(g, &sans).join(", ");
+                if !v.is_empty() {
+                    out.set("var", v);
+                }
                 if !ch.g("show").is_none() {
                     // [Show Off] (832) : l'objet montré
                     if let Ok(Value::Map(sh)) = crate::actions::shown_info(g, me, ch.g("show").int() as u32) {
@@ -899,7 +917,7 @@ pub(super) fn view(w: &mut St, ask: Option<&Need>) -> String {
         }
         out.set("ask", aj);
     } else if g.winner.is_some() {
-    } else if d.as_ref().is_some_and(|d| d.player == me) {
+    } else if d.as_ref().is_some_and(|d| place_humaine(d.player) && d.player == me) {
         let d = d.unwrap();
         let opts = d.options.clone().unwrap();
         // Le moteur ne donne des options qu'à un exemplaire par nom de carte : les autres renvoient vers celui-là.
