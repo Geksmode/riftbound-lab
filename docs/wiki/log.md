@@ -780,3 +780,6 @@ Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fi
 
 ## [2026-12-30] decision | Piste « apprendre des simulations » fermée
 Un réseau 2,3 fois plus gros ne retient pas plus que l'actuel (1,3 à 1,5 % du gain possible, seuil fixé d'avance 4,6 %) ; 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves). Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] ingest | Réglage des simulations : niveau 10 battu
+Onze mesures sur un réseau figé (10726). La combinaison k=8, s=0.005, t=4, a=0.005 : 55,5 % ± 0,8 contre les réglages de la table (800 paires neuves), deux `sprt` gardés contre le niveau 10, environ 3 fois plus lente. Voir [réglage](pages/reglage-simulations.md).

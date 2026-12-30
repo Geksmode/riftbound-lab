@@ -1,0 +1,37 @@
+---
+titre: Auto-jeu : réglage des simulations
+resume: profondeur, nombre d'options, poids de l'avis du réseau et nombre de mondes du joueur « politique + simulations » ; la combinaison k=8, s=0.005, t=4, a=0.005 bat le niveau 10 (deux sprt gardés), environ 3 fois plus lente
+maj: 2026-12-30
+sources: rust/src/autojeu/chercheur.rs, riftbound/engine/results_search.json
+---
+Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermeture de la piste [apprendre des simulations](apprendre-simulations.md). Réseau figé (`v10726.bin`), aucun entraînement. Réglages de la table :
+`m=32,k=5,t=2,s=0.02,a=0.02` (mondes, options au plus, tours simulés, probabilité minimale d'une option simulée, poids de l'avis de départ du réseau). Decks `defaut`, graines neuves à chaque ligne, moteur 0.2.0.
+
+**Tri** : `v10726.bin` avec un seul réglage changé contre elle-même, m=16 des deux côtés, 300 paires.
+
+| Réglage | Score | Lecture |
+|---|---|---|
+| t=1 | 45,3 % ± 1,3 | recul net |
+| t=3 | 49,2 % ± 1,4 | on ne sait pas |
+| t=4 | 51,3 % ± 1,3 | on ne sait pas |
+| k=8, s=0.005 | 51,3 % ± 0,9 | on ne sait pas |
+| a=0.1 | 44,5 % ± 1,3 | recul net |
+| a=0.005 | 51,0 % ± 1,1 | on ne sait pas |
+
+**Comme sur la table** : m=32 contre les réglages de la table.
+
+| Réglage | Paires, graines | Score |
+|---|---|---|
+| k=8, s=0.005 | 400, 741000000 | 51,9 % ± 0,9 |
+| t=4 | 400, 741010000 | 51,6 % ± 1,2 |
+| **k=8, s=0.005, t=4, a=0.005** | 400, 741020000 | 54,8 % ± 1,3 |
+| m=64 | 400, 741030000 | 49,9 % ± 0,9 : pas de gain visible |
+| **la combinaison, rejouée** | 800, 742000000 | **55,5 % ± 0,8** |
+
+**Contre le niveau 10** (`v10726.bin@m=32,k=8,s=0.005,t=4,a=0.005` contre `niv10`) : `sprt` n° 1 **gardé** (144 paires, 743000000, 58,3 % ± 2,2 affichés) ; n° 2 **gardé** (144 paires, 744000000,
+56,9 % ± 1,9 affichés). Avec les anciens réglages, la même version donnait 51,7 % ± 1,1 : l'essentiel du gain vient des simulations, pas de l'entraînement de la nuit. Score à citer (taille fixe) : en cours (400 paires, 745000000).
+
+**Temps**, 229 positions de parties `defaut` (graines 777003, 777011, 777019), un fil, natif : 18 ms par décision en moyenne avec les réglages de la table, 53 avec la combinaison (p95 115 et 274, au pire
+213 et 490). k=8 seul : 26 ; t=4 seul : 38 ; combinaison à m=16 : 27, force non mesurée. Dans Chromium : en cours.
+
+**Pas fait** : autres valeurs (t=6, k=12, a=0), combinaison sur les poids du niveau 10, decks `meta`, téléphone.
