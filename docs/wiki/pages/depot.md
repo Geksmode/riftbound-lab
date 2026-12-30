@@ -36,8 +36,8 @@ cd ../train && bash build.sh   # table dans train/build/ (moteur Rust en WebAsse
 Image Docker de la table (2026-12-28) : `Dockerfile` à la racine (WebAssembly et page construits par `build.sh`, servis par
 static-web-server sur `gcr.io/distroless/static-debian13`, utilisateur 65532, port 8080, en-têtes dans `docker/sws.toml`).
 La CI `.github/workflows/docker.yml` la construit à chaque push, l'analyse avec Trivy (CRITICAL et HIGH corrigeables : échec)
-et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)). Le relais des duels a sa propre image, dans le même paquet
-(`relais`, `relais-X.Y.Z`) ; `docker-compose.yml` lance les deux ([notice](../../../docker/DEPLOIEMENT.md)). Dépendances suivies par
+et la publie sur `ghcr.io/geksmode/riftbound-lab` depuis `main` (`latest`, `sha-<commit>`) et depuis un tag de version (`X.Y.Z`, `X.Y` ; [release](release.md)), seulement si `ci.yml` est verte sur ce commit (`docker/ci_verte.sh`, qui l'attend). Le relais des duels et le serveur de [comptes](comptes.md) ont leur image, dans le même paquet
+(`relais`, `relais-X.Y.Z`, `comptes`, `comptes-X.Y.Z`) ; `docker-compose.yml` lance les trois ([notice](../../../docker/DEPLOIEMENT.md)). Dépendances suivies par
 Renovate (`renovate.json`, validé par `.github/workflows/renovate.yml`).
 `hd/` et `alt/` restent dans l'image (qualité en jeu, demande de l'utilisateur, 2026-12-29).
 ```bash

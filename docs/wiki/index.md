@@ -26,6 +26,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
+- [Audit d'architecture du 30 décembre](pages/audit-architecture-2026-12-30.md) : ce qui a changé depuis le 18 décembre, six défauts, tous corrigés (version du moteur, réglages mal écrits, image Docker sans tests, moteur trop lourd, couches, `src.html` et vieilles parties)
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
@@ -36,6 +37,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Versions](pages/release.md) : `CHANGELOG.md`, `scripts/release.py`, tag `vX.Y.Z`, image Docker numérotée
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
+- [Comptes](pages/comptes.md) : login et mot de passe sans email, serveur Docker à part, ce qui suit d'un appareil à l'autre, sécurité
 - [Duel entre amis](pages/duel.md) : room avec code, relais WebSocket sur le serveur, coupures, BO1 / BO3, ce qui est testé et ce qui ne l'est pas
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA, mode Tournoi (bilan, historique, temps de réflexion)
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius

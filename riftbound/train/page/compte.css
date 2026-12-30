@@ -1,0 +1,9 @@
+/* ---------- compte : login et mot de passe (Réglages) */
+.menuin.cpt { width: min(520px, 100%); } .cpt h3 { margin: 18px 0 6px; }
+.cptf { display: flex; flex-direction: column; gap: 12px; } .cptf .fl { display: flex; flex-direction: column; gap: 4px; }
+.cptf input:not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 44px; font-size: 16px; }
+.cptf .setrow { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; } .cptf .setrow input { flex: none; width: 18px; height: 18px; }
+.cpterr:empty { display: none; } .cpterr { color: var(--leblanc); }
+.cptcode { display: block; margin: 14px 0; font: 500 24px/1.4 var(--f-mono, monospace); letter-spacing: .06em; user-select: all; overflow-wrap: anywhere; }
+.cpt .plat { display: block; min-height: 40px; } .cptfin { margin-top: 24px; } .cptfin summary { cursor: pointer; min-height: 40px; }
+.cpt button.main { display: grid; place-items: center; }

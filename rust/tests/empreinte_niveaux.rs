@@ -13,7 +13,7 @@ use riftbound::ai::level_opts;
 use riftbound::game::{Agent, Counters, Game};
 use riftbound::outils::empreinte::repr_value;
 use riftbound::outils::exp_search::setup;
-use riftbound::outils::md5::Md5;
+use riftbound::md5::Md5;
 use riftbound::outils::py::PyVal;
 use riftbound::plans::plan_agent;
 

@@ -10,8 +10,8 @@ const RAIL = [["new", "Jouer", "Jouer", '<path d="M4 4l11.500 11.500M20 4 8.500 
   ["reglages", "Réglages", "Réglages", '<path d="M6 3v9M6 17v4M12 3v3M12 11v10M18 3v10M18 18v3"/><circle cx="6" cy="14.500" r="2.300"/><circle cx="12" cy="8.500" r="2.300"/><circle cx="18" cy="15.500" r="2.300"/>']];
 const RAIL_AMI = '<circle cx="8.500" cy="8" r="3.300"/><path d="M2.800 20c.2-4.300 2.300-6.500 5.700-6.500s5.500 2.200 5.700 6.500M15.500 5.300a3 3 0 1 1 .6 5.700M17 13.800c2.600.4 4.100 2.500 4.200 6.200"/>';
 // Écran → entrée allumée dans la navigation, et écran parent (bouton de retour, Échap, « Précédent » du navigateur).
-const SECT = { train: "train", puz: "train", help: "train", mydecks: "mydecks", pick: "mydecks", cards: "cards", games: "games", bilan: "games", reglages: "reglages", save: "reglages", friend: "friend" };
-const PARENT = { puz: ["train", "S'entraîner"], help: ["train", "S'entraîner"], bilan: ["games", "Parties"], save: ["reglages", "Réglages"] };
+const SECT = { train: "train", puz: "train", help: "train", mydecks: "mydecks", pick: "mydecks", cards: "cards", games: "games", bilan: "games", reglages: "reglages", save: "reglages", compte: "reglages", friend: "friend" };
+const PARENT = { puz: ["train", "S'entraîner"], help: ["train", "S'entraîner"], bilan: ["games", "Parties"], save: ["reglages", "Réglages"], compte: ["reglages", "Réglages"] };
 const parentOf = v => (PARENT[v] || ["main"])[0];
 const modalPage = () => !$("modal").hidden && $("modal").dataset.page || "";
 const ico = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -76,6 +76,7 @@ function reglagesHTML(dis) {
   return `<div class="menuin msub regl">${pageHead("Réglages")}
     <div class="regcols">${setParts().map(([t, h]) => `<section class="mcard"><h3>${t}</h3>${h}</section>`).join("")}</div>
     <div class="regbas">${row("Langue", "", `<button class="mlang" data-lang="${en ? "fr" : "en"}" lang="${en ? "fr" : "en"}">${en ? "Français" : "English"}</button>`)}
+    ${cptRow() ? row(cptRow()[0], cptRow()[1], `<button class="mitem" data-m="compte"${dis}>${cptRow()[2]}</button>`) : ""}
     ${row("Sauvegarde", "Tout garder dans un fichier, ou le restaurer.", `<button class="mitem" data-m="save"${dis}>Ouvrir</button>`)}
     ${row("Raccourcis clavier", "", `<button data-m="keys">Voir la liste</button>`)}
     ${row("Ce que vérifie le moteur", "Les cartes modélisées et les tests, chiffres à l'appui.", `<button class="mitem" data-m="preuve"${dis}>Ouvrir</button>`)}

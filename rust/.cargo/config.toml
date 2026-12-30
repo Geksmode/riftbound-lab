@@ -1,0 +1,4 @@
+# WebAssembly de la table : sans les noms de fonctions (section `name`, 1,5 Mo à télécharger pour rien). Ils ne servent qu'aux traces d'appels du
+# navigateur ; le message d'un arrêt du moteur (`rb_panic`) garde son fichier et sa ligne. Les outils ne sont pas touchés.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "strip=symbols"]

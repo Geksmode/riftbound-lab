@@ -13,11 +13,16 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Fichiers dont un changement exige la porte. Données, résultats, journaux et docs n'en font pas partie.
-export const CODE = /^(riftbound\/.*\.(py|mjs|js|html|css|sh)|scripts\/.*|rust\/(src|tests|diff)\/.*|rust\/Cargo\.toml)$/;
+// Données compilées dans le moteur (cartes, decks, réseaux) : les changer change le jeu, comme du code.
+const DONNEES = readFileSync(join(fileURLToPath(import.meta.url), "..", "..", "rust", "donnees.txt"), "utf8")
+  .split(/\r?\n/).filter(Boolean).map((f) => f.replaceAll(".", "\\.")).join("|");
+// Fichiers dont un changement exige la porte. Autres données, résultats, journaux et docs n'en font pas partie.
+export const CODE = new RegExp(
+  `^(riftbound/.*\\.(py|mjs|js|html|css|sh)|scripts/.*|serveur/.*\\.mjs|rust/(src|tests|diff)/.*|rust/(Cargo\\.(toml|lock)|\\.cargo/config\\.toml|build\\.rs|donnees\\.txt)|${DONNEES})$`,
+);
 export const TABLE = /^riftbound\/(train|puzzles|replays|relais)\//;
 // Le moteur Rust sert aussi à la table (WebAssembly) : un changement de rust/ exige les deux parties de la porte (« tout »).
-export const LES_DEUX = /^rust\//;
+export const LES_DEUX = new RegExp(`^(rust/|serveur/|(${DONNEES})$)`);
 
 export function git(cwd, ...args) {
   try {
@@ -41,7 +46,7 @@ function gitZ(cwd, args, input) {
 
 // Fichiers de code modifiés, nouveaux ou supprimés dans l'arbre de travail (pas encore committés).
 export function codeNonCommitte(root) {
-  const champs = gitZ(root, ["status", "--porcelain", "-z", "-uall", "--", "riftbound", "scripts", "rust"]).split("\0");
+  const champs = gitZ(root, ["status", "--porcelain", "-z", "-uall", "--", "riftbound", "scripts", "rust", "serveur"]).split("\0");
   const out = [];
   for (let i = 0; i < champs.length; i++) {
     const l = champs[i];
@@ -57,7 +62,7 @@ export function codeNonCommitte(root) {
 // Les fichiers de travail sont hachés par git lui-même (filtres de fin de ligne compris, Windows CRLF).
 export function carte(root, arbre) {
   const m = new Map();
-  for (const l of gitZ(root, ["ls-tree", "-r", "-z", "HEAD", "--", "riftbound", "scripts", "rust"]).split("\0")) {
+  for (const l of gitZ(root, ["ls-tree", "-r", "-z", "HEAD", "--", "riftbound", "scripts", "rust", "serveur"]).split("\0")) {
     const t = l.indexOf("\t");
     if (t < 0) continue;
     const f = l.slice(t + 1);

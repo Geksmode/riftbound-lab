@@ -270,7 +270,7 @@ pub(super) fn new(seed: &Json, bf: &Json, first: &Json, level: &Json, mine: &Jso
     let decks_j: Vec<Json> = [&a, &b].iter().map(|x| deck_meta(x)).collect();
     Ok(jo! {
         "seed" => seed, "first" => f, "bf" => vec![abf, lbf], "battlefields" => md.battlefields.clone(),
-        "names" => names.to_vec(), "decks" => Json::Arr(decks_j),
+        "names" => names.to_vec(), "decks" => Json::Arr(decks_j), "regles" => REGLES,
     }
     .dumps(true))
 }

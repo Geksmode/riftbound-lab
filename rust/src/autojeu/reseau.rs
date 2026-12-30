@@ -2,6 +2,7 @@
 //! dépendance. Toutes les matrices sont rangées par entrée (`w[entrée][sortie]`), pour sauter les entrées nulles.
 use super::vue::{nb_cartes, noms_cartes, Vue, NC, NF, NG, NR, NS, NV, NX, NZ, RESTE};
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// Tailles : jeton, sac, première couche, deuxième couche.
@@ -92,30 +93,87 @@ fn relu(x: &mut [f32]) {
     }
 }
 
-/// Poids du niveau 9 de la table (version 1200 du 2026-12-29). De nouveaux poids = un nouveau nom de fichier, donc une nouvelle version du
-/// moteur (`engine_md5` ne lit que les sources Rust).
-static NIVEAU9: &[u8] = include_bytes!("../../../riftbound/engine/autojeu/v1200.bin");
+/// Un réseau livré avec la table.
+pub struct Livre {
+    pub nom: &'static str,
+    /// début du MD5 du fichier (`build.rs`)
+    pub md5: &'static str,
+    #[cfg(not(target_arch = "wasm32"))]
+    octets: &'static [u8],
+}
 
-/// Poids du niveau 10 : la version 5282, 4 082 itérations de plus sur le Mac de l'utilisateur (2026-12-29).
-static NIVEAU10: &[u8] = include_bytes!("../../../riftbound/engine/autojeu/v5282.bin");
+macro_rules! livre {
+    ($nom:literal, $md5:literal, $octets:expr) => {
+        Livre {
+            nom: $nom,
+            md5: env!($md5),
+            #[cfg(not(target_arch = "wasm32"))]
+            octets: $octets,
+        }
+    };
+}
+
+/// Réseaux des niveaux 9 (version 1200 du 2026-12-29) et 10 (version 5282, 4 082 itérations de plus sur le Mac de l'utilisateur, même jour). De
+/// nouveaux poids = un nouveau nom de fichier, ici et dans `rust/donnees.txt`. Dans les outils ils sont inclus dans le programme. Sur la table, non
+/// (2026-12-30 : 8 Mo téléchargés même pour jouer au niveau 1) : le worker va chercher celui que le moteur réclame (`manquant`, `recevoir`).
+pub static LIVRES: [Livre; 2] = [
+    livre!("v1200", "RB_MD5_V1200", include_bytes!("../../../riftbound/engine/autojeu/v1200.bin")),
+    livre!("v5282", "RB_MD5_V5282", include_bytes!("../../../riftbound/engine/autojeu/v5282.bin")),
+];
+
+static PRETS: [OnceLock<Arc<Reseau>>; 2] = [const { OnceLock::new() }; 2];
+/// Réseaux demandés depuis le début, un bit par réseau : pour `tests/reseaux.rs`, qui vérifie que `train::besoin` n'en oublie aucun.
+static DEMANDES: AtomicU8 = AtomicU8::new(0);
+
+/// Indice dans `LIVRES` du réseau d'un niveau de la table ; None : ce niveau n'en a pas.
+pub fn du_niveau(niveau: i64) -> Option<usize> {
+    (niveau > crate::ai::LEVELS).then_some((niveau >= 10) as usize)
+}
+
+/// Le réseau `i` de `LIVRES`.
+pub fn livre(i: usize) -> Arc<Reseau> {
+    DEMANDES.fetch_or(1 << i, Ordering::Relaxed);
+    #[cfg(not(target_arch = "wasm32"))]
+    let r = PRETS[i].get_or_init(|| Arc::new(Reseau::octets(LIVRES[i].octets).expect(LIVRES[i].nom)));
+    #[cfg(target_arch = "wasm32")]
+    let r = PRETS[i].get().unwrap_or_else(|| panic!("réseau {} pas chargé : fonction oubliée dans train::besoin", LIVRES[i].nom));
+    r.clone()
+}
+
+/// Rend `DEMANDES` et le remet à zéro.
+pub fn demandes() -> u8 {
+    DEMANDES.swap(0, Ordering::Relaxed)
+}
+
+/// Adresse, à côté de la page, du réseau `i` s'il n'est pas encore là (toujours là hors de WebAssembly).
+pub fn manquant(i: usize) -> Option<String> {
+    (cfg!(target_arch = "wasm32") && PRETS[i].get().is_none()).then(|| format!("reseaux/{}.bin?v={}", LIVRES[i].nom, LIVRES[i].md5))
+}
+
+/// Réseau téléchargé par le worker, reconnu et contrôlé par son MD5 : une page d'erreur ou le fichier d'une autre version est refusé.
+pub fn recevoir(b: &[u8]) -> Result<(), String> {
+    let m = crate::md5::md5_hex(b);
+    let i = LIVRES.iter().position(|l| m.starts_with(l.md5)).ok_or("fichier d'une autre version")?;
+    let r = Reseau::octets(b)?;
+    PRETS[i].get_or_init(|| Arc::new(r));
+    Ok(())
+}
 
 /// Le réseau du niveau 9.
 pub fn niveau9() -> Arc<Reseau> {
-    static R: OnceLock<Arc<Reseau>> = OnceLock::new();
-    R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU9).expect("poids du niveau 9"))).clone()
+    livre(0)
 }
 
 /// Le réseau du niveau 10.
 pub fn niveau10() -> Arc<Reseau> {
-    static R: OnceLock<Arc<Reseau>> = OnceLock::new();
-    R.get_or_init(|| Arc::new(Reseau::octets(NIVEAU10).expect("poids du niveau 10"))).clone()
+    livre(1)
 }
 
 /// Le réseau de l'IA la plus haute de la table (`ai::LEVEL_MAX`) : celle qui fait la revue de partie, décision de l'utilisateur (2026-12-29).
 pub fn plus_fort() -> Arc<Reseau> {
     match crate::ai::LEVEL_MAX {
         10 => niveau10(),
-        n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `ai::PENTE_JUGE`"),
+        n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `juge::PENTE_JUGE`"),
     }
 }
 

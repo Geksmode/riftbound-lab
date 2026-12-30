@@ -1,0 +1,47 @@
+/* ---------- menu d'accueil (plein écran, au-dessus de la table) */
+.menu { position: fixed; inset: 0; z-index: 58; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(1200px 700px at 30% 0%, #1d2540 0%, #12141c 60%); padding: max(16px, env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.menuin { width: min(960px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.mstat { text-align: center; font-size: 12.5px; color: var(--ink-2); min-height: 1.4em; }
+.mstat.err { color: #f0a35b; }
+.msub { display: flex; flex-direction: column; gap: 10px; }
+.mback { align-self: flex-start; min-height: 44px; padding: 8px 16px; border-radius: 22px; }
+.msub h2 { font-family: var(--f-display); font-weight: 400; font-size: 24px; color: var(--brass); margin: 0; }
+.mcard { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.mcard.row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.mcard .grow { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.mcard .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.mcard button { min-height: 44px; padding: 8px 14px; border-radius: 10px; }
+.mcard button:disabled { opacity: .45; cursor: default; }
+.mcard .t { font-weight: 600; }
+.mcard.warn { border-color: rgba(240,163,91,.5); color: #f0c9a0; }
+.mhelp { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.mhelp b { color: var(--brass); font-weight: 600; }
+#dkMenu { min-height: 44px; padding: 6px 14px; border-radius: 22px; }
+/* tableau de bord : le deck d'entraînement (choisi par le joueur, aucun par défaut) et la dernière partie */
+.dash { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+.dcard { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); min-width: 0; }
+.dcard.deckc { flex-direction: row; gap: 14px; background: linear-gradient(135deg, rgba(114,226,188,.12), rgba(255,255,255,.04) 70%); border-color: rgba(114,226,188,.35); }
+.dcard.deckc.none { border-style: dashed; }
+.dcard .dart { position: relative; inset: auto; flex: none; --aw: 112px; width: 112px; height: 150px; border-radius: 12px; background-color: var(--night); font-size: 48px; }
+.dcard .dinfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.dtag { font: 700 11px var(--f-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--akali); }
+.dcard.lastc .dtag { color: var(--brass); }
+.dcard h2 { font: 400 26px/1.1 var(--f-display, serif); color: var(--ink); margin: 0; overflow-wrap: anywhere; }
+.dcard h3 { font: 400 19px/1.2 var(--f-display, serif); margin: 0; }
+.dcard .small { color: var(--ink-2); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.dcard .dbil { font-size: 13.5px; }
+.dcard .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.dcard .acts button { min-height: 44px; padding: 8px 14px; border-radius: 10px; }
+.dcard .acts button.main { background: linear-gradient(180deg, #34806e, #1f5146); border-color: #4fd2b2; color: #fff; font-weight: 600; }
+.pick { --tw: 84px; }
+.pick .vtile.sel { border-color: var(--akali); box-shadow: 0 0 0 1px var(--akali), 0 0 14px rgba(114,226,188,.4); }
+@media (max-width: 700px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .dcard .dart { --aw: 84px; width: 84px; height: 112px; }
+  .pick { --tw: 62px; }
+}
+@media (max-width: 820px) {
+  .tbtns button, .endbtn, .ctrlrow button { min-height: 44px; }
+  .menu { padding-inline: 12px; }
+}
+.toast { z-index: 80; }

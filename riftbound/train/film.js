@@ -66,7 +66,7 @@ function flTour(S, L) {
   $("flA").innerHTML = q ? flAutour(t, q) : "";
 }
 // « Jouer autour » (2026-12-29, demande de l'utilisateur : « c'est pas des échecs […] trouver le play qui a le plus de chances de passer »). Calcul
-// du moteur (`ai::parade`) : chaque carte que l'adversaire peut encore avoir et payer, au pire moment ; probabilité exacte selon sa main.
+// du moteur (`juge::parade`) : chaque carte que l'adversaire peut encore avoir et payer, au pire moment ; probabilité exacte selon sa main.
 function flAutour(t, q) {
   const A = esc(foe()), M = q.me.au, I = q.ia && q.ia.au, C = new Map();
   [M, I].forEach((a, i) => { if (a) for (const c of a.c) { const x = C.get(c[0]) || { c, d: [0, 0] }; if (c[4] > x.d[i]) x.d[i] = c[4]; if (c[1] > x.c[1]) x.c = c; C.set(c[0], x); } });

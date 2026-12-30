@@ -768,3 +768,21 @@ Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fi
 
 ## [2026-12-30] decision | Duels par un serveur WebSocket, PeerJS retiré
 « on peut faire un serveur websocket pour host les parties en lignes », même code de room (utilisateur). `riftbound/relais/`, `docker-compose.yml`, `docker/DEPLOIEMENT.md` pour l'agent qui installe. Voir [duel](pages/duel.md). (Claude)
+
+## [2026-12-30] ingest | Audit d'architecture
+Depuis la refonte du 18 décembre : six défauts, aucun corrigé, ordre proposé. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] decision | Trois défauts de l'audit corrigés
+Accord de l'utilisateur : la version du moteur compte cartes, decks et réseaux (`rust/donnees.txt`), un réglage d'IA inconnu est refusé (`ai::REGLAGES`), l'image Docker attend une CI verte. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] ingest | Moteur de la table quatre fois plus léger
+Demande de l'utilisateur (défaut 3 de l'audit) : 9,8 → 2,3 Mo compressés, réseaux de l'IA téléchargés au premier usage et gardés. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] restructure | IA et auto-jeu ne dépendent plus l'un de l'autre
+Demande de l'utilisateur (défaut 5 de l'audit) : module `juge/`, apprentissage dans `outils/`, couches vérifiées par `rust/tests/couches.rs`. `pages/architecture.md`. (Claude)
+
+## [2026-12-30] restructure | `src.html` découpé, règles notées dans les parties
+Demande de l'utilisateur (défaut 6 de l'audit) : 52 morceaux dans `riftbound/train/page/`, page construite identique ; numéro de règles dans chaque partie neuve, exceptions des vieilles parties dans `rust/src/train/anciennes.rs`. `pages/client.md`, `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] ingest | Comptes : login et mot de passe
+Demande de l'utilisateur, sans email. Serveur Docker à part (`serveur/`), code de secours pour le mot de passe oublié (sa décision). `pages/comptes.md`. (Claude)

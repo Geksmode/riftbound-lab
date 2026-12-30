@@ -68,7 +68,10 @@ jobs:
             cargo-tests-${{ runner.os }}-
       - name: Rust et la cible WebAssembly (moteur Rust, compilé aussi pour la table)
         run: rustup target add wasm32-unknown-unknown
-      - name: Porte d'intégration, partie moteur (wiki, tests Rust, empreinte, fuzz de chaque paquet, parties aléatoires)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Porte d'intégration, partie moteur (wiki, serveur de comptes, tests Rust, empreinte, fuzz de chaque paquet, parties aléatoires)
         run: bash scripts/verifier.sh moteur
 
   # Table construite une seule fois (WebAssembly + page + images) ; les 4 machines de robots la reçoivent en artefact.

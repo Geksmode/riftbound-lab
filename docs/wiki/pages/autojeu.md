@@ -15,8 +15,8 @@ rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la tabl
   bannies), 120 critères généraux, et chaque option décrite par des traits et par les cartes qu'elle cite. Général : aucune carte n'a de code à elle.
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
-- Sur la table : `train::appris`, poids inclus dans le moteur (`reseau::niveau9`, `niveau10`, + 4 Mo chacun). Dans les outils : « niv9 », « niv10 ».
-- `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
+- Sur la table : `train::appris`, poids inclus dans les outils, téléchargés au premier usage sur la table (`reseau::LIVRES`, 4 Mo chacun, depuis le 2026-12-30). Dans les outils : « niv9 », « niv10 ».
+- `rust/src/outils/imite.rs` : départ appris sur les coups d'une autre IA. `rust/src/outils/ppo.rs` : l'auto-jeu ; seule récompense, gagner.
 
 ## Commandes
 Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.
@@ -75,6 +75,6 @@ Akali, à remesurer.**
 
 ## Reste
 - Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
-  nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs`.
+  nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs` (`LIVRES`) et `rust/donnees.txt`.
 - `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`) ; aucun code ne les lit. Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
 - Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8 ; niveau 10 pas chronométré (même taille de réseau, mêmes simulations). Pas mesuré sur un téléphone.

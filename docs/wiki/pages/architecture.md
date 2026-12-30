@@ -1,23 +1,22 @@
 ---
 titre: Architecture du dépôt
-resume: couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
+resume: couches du code et leur règle (vérifiée par un test), refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
 maj: 2026-12-30
 sources: audit en 6 agents et refonte du 2026-12-18 (cœur, IA, cartes, front, dépôt, profil callgrind), rust/src/, riftbound/train/
 ---
-## Couches (2026-12-18)
+## Couches (2026-12-18, complétées le 2026-12-30)
 ```mermaid
 flowchart TB
-  BASE[base : pyrandom, json, value, regex, lang, spec, nommap] --> MOT
-  MOT[moteur : game + game_board/costs/events/turn, actions, cards, cards_helpers/, cardsets/] -->|crochets enregistrés| OBS[observateurs.rs]
-  OBS -.-> TABLE & REC[replay_rec] & SONDE[probe]
-  MOT --> IA[ai/ : mod réglages, eval, heur, recherche, niveaux, politique, juge ; plans, vod]
-  IA --> OUTILS[outils/commun : partie, stats, decks, resultats, args] --> BINS[outils/*, bin/*]
-  MOT --> TABLE[train/ : agents, paquets, etat, modes, editeur, partie, revoir, revue, libelles, cibles, bac] --> WASM[wasm.rs]
-  WASM --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, puzzles.html]
+  BASE[base : pyrandom, json, regex, lang, spec, nommap, md5] --> MOT
+  MOT[moteur : value, game + game_board/costs/events/turn, actions, cards, cards_helpers/, cardsets/, observateurs] --> APP
+  APP[appuis : agents boucle de partie, replay, probe, decks, match_] --> IA
+  IA[IA de recherche, niveaux 1 à 8 : ai/, plans, vod] --> AJ[joueur appris, niveaux 9 et 10 : autojeu/ réseau, vue, chercheur]
+  AJ --> JUGE[juge/ : note un tour pour la revue et le conseil, « jouer autour »]
+  JUGE --> TABLE[table : train/, train_dbg, wasm.rs] --> WORKER[engine.worker.js] --> WEB[web/shared → train/src.html, puzzles.html]
+  TABLE --> OUTILS[outils/ : mesures, ppo et imite apprentissage, commun/ ; replay_rec, trace] --> BINS[bin/*]
 ```
-**Règle** : une couche n'appelle que celles au-dessus d'elle. Le moteur n'importe ni `train`, ni `ai`, ni `replay_rec`,
-ni `probe` (contrôle : `grep -n "crate::\(train\|ai\|replay_rec\|probe\)" rust/src/game*.rs rust/src/actions.rs` ne
-renvoie rien). La table, l'enregistreur et la sonde lui donnent leurs crochets (`observateurs::enregistrer_*`) avant de
+**Règle** : une couche n'appelle que celles au-dessus d'elle dans ce schéma. `rust/tests/couches.rs` le vérifie pour chaque module, sans exception ;
+un module neuf doit y être rangé. La table, l'enregistreur et la sonde donnent leurs crochets au moteur (`observateurs::enregistrer_*`) avant de
 poser `g.tg`, `g.rec` ou d'allumer la sonde : mêmes appels, même ordre. `ai/` et `train/` gardent leurs chemins
 `crate::ai::X` et `crate::train::X` (`pub use` dans `mod.rs`). Où ranger : une carte → `cardsets/` (utilitaires purs dans
 `cardsets/common.rs`) ; une brique d'outil (boucle de partie, statistiques) → `outils/commun/` ; du JS commun aux pages →

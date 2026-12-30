@@ -12,7 +12,7 @@
 use std::collections::BTreeSet;
 
 use super::commun::partie::{demarrer_agents, jouer};
-use super::md5::Md5;
+use crate::md5::Md5;
 use super::pool;
 use super::py::PyVal;
 use crate::agents::RandomAgent;

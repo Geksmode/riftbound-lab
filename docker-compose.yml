@@ -1,16 +1,18 @@
-# Riftbound Observatory : la table et les duels en ligne. Notice complète : docker/DEPLOIEMENT.md
+# Riftbound Observatory : la table, les duels en ligne et les comptes. Notice complète : docker/DEPLOIEMENT.md
 #
 #   docker compose pull && docker compose up -d      images publiées par la CI (ce fichier suffit, pas besoin du dépôt)
 #   docker compose up -d --build                     images construites ici, depuis le dépôt
 #
 #   navigateur ──https/wss──> proxy TLS du serveur ──http──> entree:8080 ──┬── /ws ──> relais:8081  (WebSocket des duels)
-#                             (déjà en place, hors de ce fichier)          └── reste ─> table:8080   (page, moteur, images)
+#                             (déjà en place, hors de ce fichier)          ├── /api/ > comptes:8081 (login, decks et parties des joueurs)
+#                                                                          └── reste ─> table:8080   (page, moteur, images)
 #
-# Un seul port à brancher sur le proxy TLS : celui de « entree ». Rien n'est écrit sur disque, aucun volume, aucun secret.
+# Un seul port à brancher sur le proxy TLS : celui de « entree ». Aucun secret. Une seule chose est écrite
+# sur disque : le volume « comptes » (logins, decks et parties), à garder et à sauvegarder.
 name: riftbound
 
 services:
-  # Seule porte d'entrée : même adresse pour la page et pour le WebSocket (la page appelle wss://<son adresse>/ws).
+  # Seule porte d'entrée : même adresse pour la page, le WebSocket (la page appelle wss://<son adresse>/ws) et les comptes (/api/).
   # Si le proxy TLS du serveur sait router par chemin, ce service est inutile : voir DEPLOIEMENT.md.
   entree:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -22,6 +24,7 @@ services:
     depends_on:
       relais: { condition: service_healthy }
       table: { condition: service_started }
+      comptes: { condition: service_started }
     user: "65532:65532"
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]      # posée sur le binaire de l'image : sans elle, il refuse de démarrer
@@ -56,15 +59,42 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
+  # Comptes : login et mot de passe sans email, decks et parties qui suivent d'un appareil à l'autre (serveur/README.md).
+  # UNE SEULE instance (base SQLite). Sans ce service, la table marche pareil et n'affiche rien au sujet des comptes.
+  comptes:
+    image: ghcr.io/geksmode/riftbound-lab:${RB_COMPTES:-comptes}
+    build: serveur
+    environment:
+      RB_MAX_COMPTES: "2000"
+    volumes: ["comptes:/donnees"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 384m
+    restart: unless-stopped
+
+volumes:
+  comptes:
+
 configs:
   caddyfile:
     content: |
       {
         admin off
+        servers {
+          # le proxy TLS (réseau privé) dit l'adresse du joueur ; lue de droite à gauche, un joueur ne peut pas en inventer une
+          trusted_proxies static private_ranges
+          trusted_proxies_strict
+        }
       }
       :8080 {
         handle /ws {
           reverse_proxy relais:8081
+        }
+        handle /api/* {
+          reverse_proxy comptes:8081 {
+            header_up X-Forwarded-For {client_ip}
+          }
         }
         handle {
           reverse_proxy table:8080

@@ -1,11 +1,11 @@
 //! L'apprentissage : parties contre soi-même (et une part contre d'anciennes versions), puis PPO. Seule récompense : +1 pour une
 //! victoire, -1 sinon (défaite, partie nulle ou arrêtée : faire durer ne paie pas). Aucun point de règle ni de stratégie n'est donné au réseau.
-use super::agent::{Alea, Coup, Joueur, Trace};
-use super::chercheur::{Chercheur, Recherche};
-use super::reseau::{charge, probas, Passe, Reseau};
-use super::vue::Vue;
+use super::{exp_search::setup, pool};
+use crate::autojeu::agent::{Alea, Coup, Joueur, Trace};
+use crate::autojeu::chercheur::{Chercheur, Recherche};
+use crate::autojeu::reseau::{charge, probas, Passe, Reseau};
+use crate::autojeu::vue::Vue;
 use crate::game::Agent;
-use crate::outils::{exp_search::setup, pool};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -358,7 +358,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
 }
 
 /// Un joueur par son nom : fichier de poids (« x.bin », ou « x.bin@m=16,k=5,t=2 » avec simulations), « niv9 », « niv10 », « glouton », « hasard », sinon une version d'`exp_search` (« niv8 »).
-pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setup, nets: &[Option<Arc<Reseau>>; 2]) -> Vec<Box<dyn Agent>> {
+pub fn joueurs(noms: [&str; 2], graine: i64, s: &super::exp_search::Setup, nets: &[Option<Arc<Reseau>>; 2]) -> Vec<Box<dyn Agent>> {
     (0..2usize)
         .map(|i| -> Box<dyn Agent> {
             let g = graine as i128 * 2 + i as i128;
@@ -369,10 +369,10 @@ pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setu
                     None if matches!(x, "niv9" | "niv10") => Box::new(Chercheur::new(n.clone(), g as u64, Recherche::table())),
                     None => Box::new(Joueur::new(n.clone(), g as u64, true)),
                 },
-                (_, "glouton") => Box::new(crate::outils::valeur::Glouton::new(g, "1", 0.0)),
+                (_, "glouton") => Box::new(super::valeur::Glouton::new(g, "1", 0.0)),
                 (_, "hasard") => Box::new(crate::agents::RandomAgent::new(g)),
                 (_, v) => {
-                    let mut a = crate::outils::exp_search::agents(graine, s, v, v);
+                    let mut a = super::exp_search::agents(graine, s, v, v);
                     Box::new(a.swap_remove(i))
                 }
             }
@@ -383,6 +383,7 @@ pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setu
 /// `autojeu duel <paires> <graine0> <A> <B> [mode] [procs]` : même donne jouée deux fois, places échangées.
 pub fn duel(n: i64, s0: i64, a: &str, b: &str, mode: &str, procs: usize) -> (f64, f64, usize) {
     assert!(s0 + n < 1_000_000_000, "graines à partir de 1 000 000 000 : réservées à l'apprentissage");
+    super::exp_search::verifier_joueurs([a, b]);
     let (ra, rb) = (charge(a), charge(b));
     let graines: Vec<i64> = (0..n).map(|i| s0 + i).collect();
     let tours = Mutex::new((0i64, 0i64));
@@ -394,7 +395,7 @@ pub fn duel(n: i64, s0: i64, a: &str, b: &str, mode: &str, procs: usize) -> (f64
                 let (noms, nets) = if place == 0 { ([a, b], [ra.clone(), rb.clone()]) } else { ([b, a], [rb.clone(), ra.clone()]) };
                 let ag = joueurs(noms, s, &st, &nets);
                 let g = crate::agents::play_game(&[st.decks[0].list(), st.decks[1].list()], ag, s as i128, Some(st.first), false, 5000);
-                tot += crate::outils::commun::resultats::sc(g.winner, place as i64);
+                tot += super::commun::resultats::sc(g.winner, place as i64);
                 let mut t = tours.lock().unwrap();
                 *t = (t.0 + g.turn_no, t.1 + 1);
             }
@@ -416,7 +417,7 @@ pub fn duel(n: i64, s0: i64, a: &str, b: &str, mode: &str, procs: usize) -> (f64
         s0 + n - 1,
         res.len() - bons.len(),
         t.0 as f64 / t.1 as f64,
-        crate::outils::version::engine_md5()
+        super::version::engine_md5()
     );
     (m, se, bons.len())
 }
