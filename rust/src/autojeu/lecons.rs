@@ -239,7 +239,17 @@ pub fn revise(f: &str, sortie: &str, graine: u64, r: &Reglages) {
             fait += 1;
         }
         let (a, b) = (gain(&avant, &net, &appris[..appris.len() / 10], r.procs), gain(&avant, &net, &controle, r.procs));
-        println!("passe {passe} | gain sur l'appris {:.4} ± {:.4} | gain sur le contrôle {:.4} ± {:.4}", a.0, a.1, b.0, b.1);
+        println!("passe {passe} | gain sur l'appris {:.5} ± {:.5} | gain sur le contrôle {:.5} ± {:.5}", a.0, a.1, b.0, b.1);
     }
     net.ecrire(sortie).expect("poids");
+}
+
+/// `autojeu examine <réserve> <poids>... depart=<poids>` : gain de chaque fichier de poids sur les parties de contrôle de la réserve.
+pub fn examine(f: &str, poids: &[String], r: &Reglages) {
+    let avant = Reseau::lire(&r.depart);
+    let l: Vec<Lecon> = lire(&std::fs::read(f).expect("réserve")).into_iter().filter(|l| l.partie % 10 == 0 && !l.notes.is_empty()).collect();
+    for x in poids {
+        let (m, e) = gain(&avant, &Reseau::lire(x), &l, r.procs);
+        println!("{x} : gain {m:.5} ± {e:.5} ({} décisions)", l.len());
+    }
 }
