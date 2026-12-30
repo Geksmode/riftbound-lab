@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # Construit la table d'entraînement dans riftbound/train/build/ (page train.html + fichiers servis à côté).
 # Le moteur est le crate Rust rust/ compilé en WebAssembly (riftbound.wasm), chargé par engine.worker.js.
-# Prérequis : cargo et la cible wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown) ; une fois,
-# bash fetch_vendor.sh (PeerJS pour les duels entre amis).
+# Prérequis : cargo et la cible wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown).
 set -e
 cd "$(dirname "$0")"
 E=$(cd .. && { pwd -W 2>/dev/null || pwd; })   # dossier riftbound/ (pwd -W : chemin C:/… lisible par Python sous Git Bash)
 R=$(cd ../../rust && pwd)
 B=build
-[ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || { echo "Lance d'abord : bash fetch_vendor.sh"; exit 1; }
 # version du moteur : empreinte des sources du crate (engine_id.sh)
 ENGINE=$(bash engine_id.sh)
 # commit de la page : RB_COMMIT quand il n'y a pas de dépôt git (image Docker), sinon le HEAD
@@ -89,8 +87,6 @@ cp -r hd $B/hd
 cp -r alt $B/alt
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)
 cp -r sfx $B/sfx
-# PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
-mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
 # plans de jeu (menu « Plans de jeu » et mulligan), chargés à la demande par la table : liste PLANS de src.html
 mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md

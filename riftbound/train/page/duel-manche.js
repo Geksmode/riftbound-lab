@@ -137,7 +137,7 @@ async function duelStartGame(args, game) {
 // Invité coupé de l'hôte : rien ne se joue, le coup serait effacé au retour (l'hôte renvoie ses entrées).
 function duelCoupe() {
   if (!DU || DU.role !== "guest" || (DU.conn && DU.conn.open)) return false;
-  toast("Connexion perdue : reviens d'abord dans la room.", "flash"); return true;
+  toast("Connexion perdue : attends que le duel reprenne.", "flash"); return true;
 }
 // Entrée du joueur local : numérotée, envoyée, puis appliquée par choose / answer.
 function duelLocal(op, v, label, k) {
@@ -191,14 +191,52 @@ async function duelUndoApply(j, msg) {
   v.log = []; addLog([]); toast(msg);
   sel = null; mode = null; lastAI = null; $("pop").hidden = true; show(v);
 }
+// Retour de l'invité après une coupure : il compare ses coups à ceux de l'hôte. Ceux de l'hôte qui lui manquent sont joués,
+// les siens qui se sont perdus sont renvoyés ; faux si les deux parties ne se suivent pas (il faut alors tout refaire).
+async function duelRattrape(m) {
+  if (!DU.st || String(m.mid) !== DU.mid) return false;
+  const g = DU.game, h = m.game, debut = (a, b) => a.length <= b.length && JSON.stringify(a) === JSON.stringify(b.slice(0, a.length));
+  if (h) {
+    if (!g || g.no !== h.no || !V || !Array.isArray(h.inputs)) return false;
+    const eux = h.inputs.slice(g.inputs.length), nous = g.inputs.slice(h.inputs.length);
+    if (debut(g.inputs, h.inputs) && eux.every(x => x[2] === OPP())) {
+      for (const [op, v, , k] of eux) {
+        while (working) await sleep(25);
+        if (!V || V.wait !== "adversaire") return false;   // même contrôle que pour un coup reçu en direct
+        await duelApply(op, v, k);
+      }
+      if (DU && DU.recP) await DU.recP;
+    } else if (debut(h.inputs, g.inputs) && nous.every(x => x[2] === MEP)) {
+      nous.forEach(([op, v, , k], i) => DU.lien.send({ t: "in", g: g.no, n: h.inputs.length + i, op, v, k }));
+    } else return false;
+  } else if (g || !DU.prep) return false;
+  const P = DU && DU.prep, hp = m.prep;
+  if (P && hp && hp.game === P.game && !P.started) {   // choix de l'hôte faits pendant la coupure
+    if (P.first === null && (hp.first === 0 || hp.first === 1)) P.first = hp.first;
+    if (!P.bf[0]) P.bf[0] = hp.bf[0];
+    if (!P.sb[0] && hp.sb[0]) { P.sb[0] = true; P.deck[0] = hp.deck[0]; }
+    duelPrepRefresh();
+  }
+  return true;
+}
+// Nos choix de préparation, renvoyés après une coupure (l'hôte ignore ceux qu'il a déjà).
+function duelChoix() {
+  const P = DU && DU.prep, me = DU && DU.place;
+  if (!P || P.started) return;
+  if (P.chooser === me && P.first !== null) duelSend({ t: "first", game: P.game, v: P.first });
+  if (P.bf[me]) duelSend({ t: "bf", game: P.game, v: P.bf[me] });
+  if (P.nx.sideboard && P.sb[me]) duelSend({ t: "deck", game: P.game, deck: P.deck[me] });
+}
 // Rechargement de l'invité : on refait la manche avec les arguments et toutes les entrées gardés par l'hôte.
 async function duelResume(m) {
+  if (await duelRattrape(m)) return;
   Object.assign(DU, duelNet(m), { prep: m.prep ? { ...m.prep, game: +m.prep.game || 1 } : m.prep });
   sess.set("rbt-duel-mid", DU.mid || "");
-  if (!m.game) {
+  if (DU.st.over) { duelLeave(); showMenu(); toast("Ce match est terminé."); return; }
+  if (!m.game || m.game.fini) {
     DU.game = null; hideMenu(); closeModal();
     if (DU.prep) { DU.prep.started = false; DU.sbOpen = false; duelPrepUI(true); }
-    duelStat("Reconnecté.", "ok"); netChip(); return;
+    return;
   }
   while (working) await sleep(25);
   working = true;
@@ -215,7 +253,6 @@ async function duelResume(m) {
     show(v);
     toast(`Partie reprise : ${m.game.inputs.length} coups rejoués.`);
   } catch (err) { working = false; console.error(err); toast("Reprise impossible : " + errTxt(err), "flash"); }
-  duelStat("Reconnecté.", "ok"); netChip();
 }
 // Fin de manche : score du match des deux côtés (match_record), puis préparation de la suivante.
 function duelCtrlEnd(v) {
@@ -251,5 +288,5 @@ function duelEndHTML() {
     <div class="prow"><button class="go" id="bNextGame">Manche suivante</button></div>`;
   return head + `<span class="ft big ${DU.st.winner === MEP ? "me" : "opp"}" id="fScore">${duelOverTxt()}</span><div class="prow"><button class="go" id="bDuelMenu">Retour au menu</button></div>`;
 }
-addEventListener("pagehide", () => { if (DU && DU.role === "host") duelSend({ t: "bye" }); });
+addEventListener("pagehide", e => { if (!DU || DU.role !== "host") return; duelSend({ t: "bye" }); if (!e.persisted && DU.lien) DU.lien.stop(); });
 

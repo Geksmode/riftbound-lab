@@ -20,7 +20,7 @@ const DONNEES = readFileSync(join(fileURLToPath(import.meta.url), "..", "..", "r
 export const CODE = new RegExp(
   `^(riftbound/.*\\.(py|mjs|js|html|css|sh)|scripts/.*|serveur/.*\\.mjs|rust/(src|tests|diff)/.*|rust/(Cargo\\.(toml|lock)|\\.cargo/config\\.toml|build\\.rs|donnees\\.txt)|${DONNEES})$`,
 );
-export const TABLE = /^riftbound\/(train|puzzles|replays)\//;
+export const TABLE = /^riftbound\/(train|puzzles|replays|relais)\//;
 // Le moteur Rust sert aussi à la table (WebAssembly) : un changement de rust/ exige les deux parties de la porte (« tout »).
 export const LES_DEUX = new RegExp(`^(rust/|serveur/|(${DONNEES})$)`);
 

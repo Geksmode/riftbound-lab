@@ -1,18 +1,68 @@
-// ------------------------------------------------------------ duel entre amis (PeerJS ; moteur : train.duel_new, match_duel_next)
+// ------------------------------------------------------------ duel entre amis (relais WebSocket ; moteur : train.duel_new, match_duel_next)
 // Chaque navigateur fait tourner toute la partie ; seules les entrées (act / answer) passent par le réseau, numérotées et
 // appliquées dans le même ordre des deux côtés (le moteur est déterministe). L'hôte (place 0) crée le match et garde les
 // arguments et les entrées de la manche : l'invité qui recharge sa page les reçoit ({t:"resume"}) et rejoue tout.
-// Protocole et décisions : docs/wiki/pages/duel.md.
+// Le relais (riftbound/relais/serveur.mjs) transmet les messages sans les lire. Protocole et décisions : docs/wiki/pages/duel.md.
 const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // sans I, L, O, 0, 1 (ambigus à l'oral et à l'écrit)
 let DU = null, DMODE = store.get("rbt-duel-mode") === "bo1" ? "bo1" : "bo3";
 const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
-function peerOpts() {
-  const m = /[?&]peer=([^&#]+)/.exec(location.search);
-  if (!m) return { debug: 0 };   // serveur public de mise en relation 0.peerjs.com
-  const [host, port] = decodeURIComponent(m[1]).split(":");
-  // serveur local des robots seulement : un lien piégé enverrait sinon la mise en relation (sans TLS) chez un inconnu
-  if (!["localhost", "127.0.0.1"].includes(host)) return { debug: 0 };
-  return { host, port: +port || 9000, path: "/myapp", secure: false, debug: 0 };
+const RELAIS = "wss://rift-observatory.public.bruhie.re/ws";
+// Le relais est servi avec la table (/ws). GitHub Pages et la version PC n'en ont pas : elles prennent celui du serveur.
+function relaisURL() {
+  const m = /[?&]relais=([^&#]+)/.exec(location.search), l = m ? decodeURIComponent(m[1]) : "";
+  // relais local des robots seulement : un lien piégé enverrait sinon la partie (sans TLS) chez un inconnu
+  if (/^(localhost|127\.0\.0\.1):\d+$/.test(l)) return `ws://${l}/ws`;
+  if (window.RB_PC || !/^https?:$/.test(location.protocol) || /\.github\.io$/.test(location.hostname)) return RELAIS;
+  return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+}
+const newCle = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("");
+// Codes de fermeture du relais (FIN dans serveur.mjs) ; 0 = relais jamais joint.
+const RFIN = { PARTI: 4000, REMPLACE: 4001, INTROUVABLE: 4002, RENVOYE: 4003, FERMEE: 4004, PRISE: 4005, OCCUPEE: 4006, PLEIN: 4007 };
+// Lien avec le relais. Après une coupure (réseau, téléphone verrouillé, relais relancé) il se rouvre seul, jusqu'à stop().
+// on.entre(premiere) : dans la room ; on.ami(la) : l'autre arrive ou revient (à chaque fois) / n'est plus joignable ;
+// on.recu(message) ; on.fin(code) : fermé pour de bon.
+function relaisLien(premier, on) {
+  const L = { ws: null, entre: false, open: false, fini: false };   // open : l'autre est joignable
+  let essais = 0, connu = false, coupure = 0, minuteur = null;   // connu : déjà entré une fois
+  const finir = () => { L.fini = true; clearTimeout(minuteur); clearInterval(coeur); removeEventListener("online", L.reveille); document.removeEventListener("visibilitychange", visible); };
+  const ami = la => { const avant = L.open; L.open = la; if (la || avant) on.ami(la); };
+  const perdu = code => {
+    if (L.entre) coupure = Date.now();
+    L.ws = null; L.entre = false; ami(false);
+    if (L.fini) return;
+    const revenir = connu && Date.now() - coupure < 60000;            // relais relancé : la room revient avec l'hôte
+    if ((code >= 4000 && code < 5000 && !(code === RFIN.INTROUVABLE && revenir)) || (!connu && ++essais >= 3)) { finir(); return on.fin(code >= 4000 ? code : 0); }
+    minuteur = setTimeout(ouvre, Math.min(10000, 400 * 2 ** (connu ? essais++ : essais)));
+  };
+  // lien sans réponse : on n'attend pas que le navigateur s'en aperçoive (plusieurs minutes parfois)
+  const lache = ws => { if (L.ws !== ws) return; L.ws = null; try { ws.close(); } catch (e) {} perdu(0); };
+  function ouvre() {
+    clearTimeout(minuteur);
+    if (L.fini || L.ws) return;
+    let ws; try { ws = new WebSocket(relaisURL()); } catch (e) { finir(); return on.fin(0); }
+    L.ws = ws; ws.vu = 0;
+    setTimeout(() => { if (!ws.vu) lache(ws); }, 10000);
+    ws.onopen = () => ws.send(JSON.stringify(premier));
+    ws.onclose = e => { if (L.ws === ws) perdu(e.code); };
+    ws.onmessage = e => {
+      if (L.ws !== ws || typeof e.data !== "string") return;
+      ws.vu = Date.now();
+      let m; try { m = JSON.parse(e.data[0] === "=" ? e.data.slice(1) : e.data); } catch (x) { return; }
+      if (e.data[0] === "=") return on.recu(m);
+      if (m.r === "ok") { const premiere = !connu; L.entre = connu = true; essais = 0; on.entre(premiere); if (m.ami) ami(true); }
+      else if (m.r === "ami") ami(!!m.la);
+    };
+  }
+  const sonde = ms => { const ws = L.ws, t = Date.now(); if (!ws || ws.readyState !== 1) return; ws.send('{"r":"ping"}'); setTimeout(() => { if (ws.vu < t) lache(ws); }, ms); };
+  const coeur = setInterval(() => sonde(10000), 15000);
+  L.reveille = () => { if (L.fini) return; if (L.ws) sonde(4000); else ouvre(); };   // retour sur la page, réseau revenu
+  const visible = () => { if (!document.hidden) L.reveille(); };
+  addEventListener("online", L.reveille); document.addEventListener("visibilitychange", visible);
+  L.send = m => { if (!L.entre) return false; L.ws.send("=" + JSON.stringify(m)); return true; };
+  L.renvoie = () => { if (L.entre) L.ws.send('{"r":"renvoie"}'); };     // fait sortir l'invité refusé
+  L.stop = () => { if (L.fini) return; finir(); const ws = L.ws; L.ws = null; L.entre = L.open = false; if (ws) try { ws.close(RFIN.PARTI); } catch (e) {} };
+  ouvre();
+  return L;
 }
 const newCode = () => Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join("");
 const cleanCode = s => { const t = String(s || "").trim(), m = /room=([A-Za-z0-9]+)/i.exec(t); return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); };
@@ -30,7 +80,8 @@ function diagText() {
   return ["Riftbound LAB · duel · " + new Date().toISOString(), "page : " + location.href.split("#")[0], "build : " + JSON.stringify(BUILD),
     "navigateur : " + navigator.userAgent, "rôle : " + (DU ? DU.role + " · room " + DU.code : "aucun"), ...DIAG].join("\n");
 }
-function duelSend(m) { try { if (DU && DU.conn && DU.conn.open) { DU.conn.send(m); return true; } } catch (e) { console.warn(e); } return false; }
+// DU.lien : lien avec le relais ; DU.conn : ce même lien une fois l'ami présent et à jour, sinon null.
+function duelSend(m) { try { if (DU && DU.conn && DU.conn.open) return DU.conn.send(m); } catch (e) { console.warn(e); } return false; }
 function duelStat(txt, cls = "") { if (DU) DU.stat = [txt, cls]; const e = $("duelStat"); if (e) { e.className = "mstat " + cls; e.textContent = txt; } }
 function netChip() {
   const c = $("netChip"); if (!c) return;
@@ -38,9 +89,9 @@ function netChip() {
   if (c.hidden) return;
   const on = DU.conn && DU.conn.open;
   c.className = "savechip netchip " + (on ? "ok" : "off");
-  c.textContent = on ? `En ligne · room ${DU.code}` : (DU.role === "guest" ? "Déconnecté · toucher pour revenir" : `${oppName()} déconnecté`);
+  c.textContent = on ? `En ligne · room ${DU.code}` : DU.lien && DU.lien.entre ? `${oppName()} déconnecté` : "Déconnecté · toucher pour revenir";
 }
-$("netChip").onclick = () => { if (DU && DU.role === "guest" && !(DU.conn && DU.conn.open)) duelJoin(DU.code, DU.names[1], DU.myDeck, DU.token); };
+$("netChip").onclick = () => { if (!DU || (DU.conn && DU.conn.open)) return; if (DU.lien && !DU.lien.fini) DU.lien.reveille(); else if (DU.role === "guest") duelJoin(DU.code, DU.names[1], DU.myDeck, DU.token); };
 
 // ---------- écran « Jouer avec un ami » (menu)
 function friendHTML(back) {
@@ -66,7 +117,7 @@ function friendHTML(back) {
       <div class="mcard"><div class="t">Rejoindre une room</div>
         <label class="fl" for="dCode">Code de la room (ou lien)<input id="dCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" placeholder="ex. K7QM2P" value="${esc(code)}"></label>
         <button class="go" id="bJoin">Rejoindre</button></div></div>
-    <div class="small rule">Vos deux navigateurs se connectent directement. La main adverse n'est pas affichée, mais un curieux peut la lire dans la console du navigateur. Il vous faut la même version de la table. Règles du match : 485 (BO1), 486 (BO3), 403 (sideboard).</div></div>`;
+    <div class="small rule">Vos coups passent par le serveur de la table, qui n'enregistre rien. La main adverse n'est pas affichée, mais un curieux peut la lire dans la console du navigateur. Il vous faut la même version de la table. Règles du match : 485 (BO1), 486 (BO3), 403 (sideboard).</div></div>`;
 }
 function friendWire() {
   if (!CAT && T) { loadCatalog().then(() => { if (MENUV === "friend" && !$("menu").hidden) { const v = $("dName") && $("dName").value, c = $("dCode") && $("dCode").value; menuRender("friend"); if (v && $("dName")) $("dName").value = v; if (c && $("dCode")) $("dCode").value = c; } }); }
@@ -81,7 +132,7 @@ function friendWire() {
   if ($("bJoin")) $("bJoin").onclick = async () => {
     const code = cleanCode($("dCode").value), me = await friendMe(); if (!me) return;
     if (code.length !== 6) return duelStat("Le code fait 6 caractères.", "err");
-    duelJoin(code, me.name, me.deck, Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    duelJoin(code, me.name, me.deck, newCle());
   };
   if ($("bCopy")) $("bCopy").onclick = () => {
     const l = roomLink(DU.code), done = () => toast("Lien copié : " + l);
@@ -106,7 +157,7 @@ function duelLeave() {
   duelSend({ t: "bye" });
   const d = DU; DU = null; MEP = 0;
   if (!d.st || !d.st.over) { FX.sceneStop(); if (d.game) duelOffTable(); }
-  setTimeout(() => { try { d.peer && d.peer.destroy(); } catch (e) {} }, 200);
+  if (d.lien) d.lien.stop();   // après « bye » : la fermeture attend l'envoi
   sess.del("rbt-duel"); netChip();
 }
 // Duel quitté en plein match : son plateau quitte la table (il ne pourrait plus être joué).
@@ -124,47 +175,52 @@ function duelQuit() {
   if (DU && DU.st && !DU.st.over && !confirm("Quitter le duel ? Ton ami sera prévenu.")) return false;
   duelLeave(); return true;
 }
-const duelNew = (role, code, mode, names, deck) => ({ role, place: role === "host" ? 0 : 1, code, mode, names, myDeck: deck, decks: [null, null], st: null, prep: null, game: null, q: Promise.resolve(), conn: null, peer: null, token: null, stat: null });
+const duelNew = (role, code, mode, names, deck) => ({ role, place: role === "host" ? 0 : 1, code, mode, names, myDeck: deck, decks: [null, null], st: null, prep: null, game: null, q: Promise.resolve(), lien: null, conn: null, token: null, stat: null });
 
 // ---------- hôte : création de la room, poignée de main
 async function duelCreate() {
   const me = await friendMe(); if (!me) return;
-  if (typeof Peer === "undefined") return duelStat("La connexion entre joueurs n'a pas pu se charger. Recharge la page.", "err");
   duelLeave();
   DU = duelNew("host", newCode(), DMODE, [me.name, null], me.deck);
   duelStat("Ouverture de la room…");
-  hostPeer(0);
+  DU.cle = newCle();
+  hostRoom(0);
 }
-function hostPeer(tries) {
-  const d = DU, p = new Peer("rbl-" + d.code, peerOpts()); d.peer = p;
-  p.on("open", id => { if (DU !== d) return; diag("hôte : room ouverte (" + id + ")"); duelStat("Room ouverte : en attente de ton ami…", "ok"); if (MENUV === "friend" && !$("menu").hidden) menuRender("friend"); });
-  p.on("connection", c => {
-    if (DU !== d) return c.close();
-    diag("hôte : connexion entrante (encodage " + c.serialization + ")");
-    if (!d.st) duelStat("Ton ami se connecte…", "ok");
-    c.on("open", () => diag("hôte : canal ouvert avec l'invité"));
-    c.on("iceStateChanged", st => diag("hôte : réseau direct (ICE) : " + st));
-    c.on("error", e => diag("hôte : erreur du canal : " + errTxt(e)));
-    c.on("data", m => duelRecv(m, c));
-    c.on("close", () => { diag("hôte : canal fermé"); if (DU === d && d.conn === c) { d.conn = null; duelLost(); } });
-  });
-  p.on("disconnected", () => { if (DU === d && !p.destroyed) try { p.reconnect(); } catch (e) {} });
-  p.on("error", e => {
-    if (DU !== d) return;
-    diag("hôte : erreur PeerJS " + (e.type || errTxt(e)));
-    if (e.type === "unavailable-id" && tries < 4) { p.destroy(); d.code = newCode(); return hostPeer(tries + 1); }
-    duelStat("Erreur de connexion (" + (e.type || errTxt(e)) + "). Vérifie ta connexion et recommence.", "err");
-    if (!d.st) { DU = null; try { p.destroy(); } catch (x) {} if (MENUV === "friend") menuRender("friend"); }
+function hostRoom(tries) {
+  const d = DU;
+  const menu = () => { if (MENUV === "friend" && !$("menu").hidden) menuRender("friend"); };
+  const L = d.lien = relaisLien({ r: "ouvre", code: d.code, cle: d.cle }, {
+    entre(premiere) { if (DU !== d) return; diag("hôte : " + (premiere ? `room ouverte (${d.code})` : "de retour dans la room")); netChip(); if (!d.st) { duelStat("Room ouverte : en attente de ton ami…", "ok"); if (premiere) menu(); } },
+    ami(la) {
+      if (DU !== d) return;
+      diag("hôte : " + (la ? "l'invité est là" : L.entre ? "l'invité n'est plus là" : "lien avec le serveur coupé"));
+      if (!d.st) duelStat(la ? "Ton ami se connecte…" : "Room ouverte : en attente de ton ami…", "ok");
+      if (!la) duelLost(d);
+    },
+    recu: m => { if (DU === d) duelRecv(m, L); },
+    fin(code) {
+      if (DU !== d) return;
+      diag("hôte : fin du lien (" + code + ")");
+      if (code === RFIN.PRISE && !d.st && tries < 4) { d.code = newCode(); return hostRoom(tries + 1); }
+      const why = duelFinTxt(code, d.code);
+      if (d.st) { toast(why, "flash"); return netChip(); }
+      DU = null; menu(); duelStat(why, "err");
+    },
   });
 }
+const duelFinTxt = (code, room) => code === 0 ? "Le serveur des duels ne répond pas. Vérifie ta connexion et recommence."
+  : code === RFIN.INTROUVABLE ? `Room ${room} introuvable : vérifie le code ; l'hôte doit garder sa page ouverte.`
+  : code === RFIN.OCCUPEE ? "Cette room est déjà occupée." : code === RFIN.FERMEE ? "La room est fermée : l'hôte n'est pas revenu."
+  : code === RFIN.REMPLACE ? "Ce duel continue dans un autre onglet."
+  : code === RFIN.PLEIN ? "Trop de duels en cours sur le serveur : réessaie plus tard." : "Erreur de connexion (" + code + ").";
 async function duelHello(m, c) {
-  const refuse = why => { diag("hôte : refus : " + why); try { c.send({ t: "refuse", why }); } catch (e) {} setTimeout(() => c.close(), 300); };
+  const refuse = why => { diag("hôte : refus : " + why); c.send({ t: "refuse", why }); c.renvoie(); };
   if (DU.st) {   // match en cours : seul l'invité d'origine revient (même jeton), et reprend où il en était
     if (m.token !== DU.token) return refuse("Cette room est déjà occupée.");
-    if (DU.conn && DU.conn !== c) try { DU.conn.close(); } catch (e) {}
     DU.conn = c; netChip();
-    toast(oppName() + " est revenu : reprise de la partie.");
-    return c.send(duelResumeMsg());
+    if (DU.perdu) toast(oppName() + " est revenu : reprise de la partie.");
+    DU.perdu = DU.bye = false;
+    c.send(duelResumeMsg()); return;
   }
   if (m.commit !== BUILD.commit || m.engine !== BUILD.engine)
     return refuse(`Versions différentes de la table (toi ${m.commit || "?"}, hôte ${BUILD.commit || "?"}) : rechargez tous les deux la page.`);
@@ -180,57 +236,41 @@ async function duelHello(m, c) {
   await duelBegin();
 }
 const duelResumeMsg = () => ({ t: "resume", st: DU.st, decks: DU.decks, names: DU.names, mode: DU.mode, mid: DU.mid, code: DU.code, prep: DU.prep,
-  game: DU.game && !DU.game.done ? { no: DU.game.no, args: DU.game.args, inputs: DU.game.inputs } : null });
+  game: DU.game ? { no: DU.game.no, args: DU.game.args, inputs: DU.game.inputs, fini: DU.game.done } : null });
 
 // ---------- invité : rejoindre (aussi après un rechargement : même jeton, gardé dans la session de l'onglet)
 function duelJoin(code, name, deck, token) {
-  if (typeof Peer === "undefined") return duelStat("La connexion entre joueurs n'a pas pu se charger. Recharge la page.", "err");
   const back = DU && DU.role === "guest" && DU.token === token ? DU : null;
   if (DU && !back) duelLeave();
-  if (back) { try { back.peer && back.peer.destroy(); } catch (e) {} }
+  if (back && back.lien) back.lien.stop();
   const d = back || duelNew("guest", code, null, [null, name], deck);
   d.token = token; DU = d;
   sess.set("rbt-duel", JSON.stringify({ code, name, deck, token }));
   duelStat(`Connexion à la room ${code}…`);
-  const p = new Peer(peerOpts()); d.peer = p;
-  p.on("open", () => {
-    if (DU !== d) return;
-    diag("invité : connecté au serveur, appel de la room " + code);
-    // encodage JSON : l'encodage binaire par défaut de PeerJS pose des problèmes entre navigateurs (Safari / iOS)
-    const c = p.connect("rbl-" + code, { reliable: true, serialization: "json" });
-    c.on("error", e => diag("invité : erreur du canal : " + errTxt(e)));
-    c.on("iceStateChanged", st => diag("invité : réseau direct (ICE) : " + st));
-    // L'hôte a reçu l'appel mais le canal direct ne s'ouvre pas : réseaux qui bloquent WebRTC (NAT des réseaux mobiles,
-    // Wi-Fi d'entreprise) et relais TURN public de PeerJS indisponible. On le dit au lieu de rester sur « Connexion… ».
-    setTimeout(() => {
-      if (DU !== d || d.conn === c || d.st) return;
-      diag("invité : canal direct toujours fermé après 20 s");
-      duelStat("La room est trouvée mais vos deux appareils n'arrivent pas à se relier directement (réseau qui bloque la connexion directe). "
-        + "Essayez tous les deux sur le même Wi-Fi, ou l'un en partage de connexion de l'autre, puis « Rejoindre » à nouveau.", "err");
-    }, 20000);
-    c.on("open", () => {
-      if (DU !== d) return; d.conn = c; netChip(); diag("invité : canal ouvert, envoi du hello");
-      const hello = { t: "hello", name, deck, token, commit: BUILD.commit, engine: BUILD.engine };
-      c.send(hello); duelStat("Connecté : l'hôte prépare le match…", "ok");
-      let tries = 0;   // pas de réponse de l'hôte : on renvoie le hello (l'hôte le traite une seule fois, puis « resume »)
-      const retry = () => {
-        if (DU !== d || d.st || d.conn !== c) return;
-        if (++tries > 3) { diag("invité : l'hôte ne répond pas"); return duelStat("L'hôte ne répond pas. Ouvre « Journal de connexion », touche « Copier le diagnostic » et envoie-le avec ton signalement.", "err"); }
-        diag("invité : pas de réponse de l'hôte, nouvel envoi du hello (" + tries + ")"); try { c.send(hello); } catch (e) { diag("invité : envoi impossible : " + errTxt(e)); }
-        setTimeout(retry, 6000);
-      };
-      setTimeout(retry, 6000);
-    });
-    c.on("data", m => duelRecv(m, c));
-    c.on("close", () => { if (DU === d && d.conn === c) { d.conn = null; duelLost(); } });
-  });
-  p.on("error", e => {
-    if (DU !== d) return;
-    diag("invité : erreur PeerJS " + (e.type || errTxt(e)));
-    const why = e.type === "peer-unavailable" ? `Room ${code} introuvable : vérifie le code ; l'hôte doit garder sa page ouverte.` : "Erreur de connexion (" + (e.type || errTxt(e)) + ").";
-    duelStat(why, "err"); toast(why, "flash");
-    if (!d.st) { DU = null; sess.del("rbt-duel"); try { p.destroy(); } catch (x) {} }
-    netChip();
+  const L = d.lien = relaisLien({ r: "rejoint", code, cle: token }, {
+    entre() { if (DU !== d) return; diag("invité : entré dans la room " + code); netChip(); if (!d.st) duelStat("Room trouvée, mais l'hôte n'est pas là pour l'instant : la partie commence dès qu'il revient sur sa page.", "ok"); },
+    ami(la) {
+      if (DU !== d) return;
+      diag("invité : " + (la ? "l'hôte est là, envoi du hello" : L.entre ? "l'hôte n'est plus là" : "lien avec le serveur coupé"));
+      if (!la) return duelLost(d);
+      // à chaque retour de l'un ou de l'autre : l'hôte répond « match » ou « resume », et le duel reprend à ce moment-là
+      d.conn = null;
+      L.send({ t: "hello", name, deck, token, commit: BUILD.commit, engine: BUILD.engine });
+      if (d.st) return;
+      duelStat("Connecté : l'hôte prépare le match…", "ok");
+      setTimeout(() => { if (DU === d && !d.st && L.open) { diag("invité : l'hôte ne répond pas"); duelStat("L'hôte ne répond pas. Ouvre « Journal de connexion », touche « Copier le diagnostic » et envoie-le avec ton signalement.", "err"); } }, 20000);
+    },
+    recu: m => { if (DU === d) duelRecv(m, L); },
+    fin(code) {   // après les messages déjà reçus : « refuse » et « bye » disent mieux pourquoi
+      d.q = d.q.then(() => {
+        if (DU !== d) return;
+        diag("invité : fin du lien (" + code + ")");
+        const why = duelFinTxt(code, code === RFIN.INTROUVABLE ? d.code : "");
+        if (!d.bye) { duelStat(why, "err"); toast(why, "flash"); }
+        if (!d.st) { DU = null; sess.del("rbt-duel"); }
+        netChip();
+      });
+    },
   });
 }
 async function duelAutoResume() {
@@ -241,11 +281,17 @@ async function duelAutoResume() {
   duelJoin(s.code, s.name, s.deck, s.token);
   duelStat(`Reconnexion à la room ${s.code}…`);
 }
-function duelLost() {
-  netChip();
-  if (!DU) return;
-  if (DU.role === "host") toast(`${oppName()} s'est déconnecté : la room reste ouverte, il peut recharger sa page pour revenir.`, "flash");
-  else toast("Connexion perdue avec l'hôte. Touche « Déconnecté » en haut pour revenir.", "flash");
+// L'ami n'est plus joignable (lui ou nous) : dit seulement si cela dure, une coupure brève se répare seule.
+function duelLost(d) {
+  const avant = d.conn; d.conn = null; netChip();
+  if (!avant) return;
+  setTimeout(() => {
+    if (DU !== d || d.conn || d.bye) return;
+    d.perdu = true;
+    toast(!d.lien.entre ? "Connexion perdue : elle revient toute seule dès que le réseau le permet."
+      : d.role === "host" ? `${oppName()} s'est déconnecté : la room reste ouverte, la partie reprend à son retour.`
+      : "L'hôte s'est déconnecté : la partie reprend à son retour.", "flash");
+  }, 3000);
 }
 
 // ---------- messages : traités un par un, dans l'ordre d'arrivée (une entrée attend la fin de la précédente)
@@ -263,11 +309,11 @@ async function duelHandle(m, c) {
   const P = DU.prep, other = 1 - DU.place, here = P && m.game === P.game;
   switch (m.t) {
     case "hello": if (DU.role === "host") await duelHello(m, c); return;
-    case "refuse": duelStat(m.why || "Refusé par l'hôte.", "err"); toast(m.why || "Refusé par l'hôte.", "flash"); { const d = DU; DU = null; sess.del("rbt-duel"); setTimeout(() => d.peer && d.peer.destroy(), 300); } showMenu("friend"); duelStat(m.why || "Refusé par l'hôte.", "err"); return;
-    case "match": if (DU.role !== "guest") return; Object.assign(DU, duelNet(m)); await duelBegin(); return;
-    case "resume": if (DU.role === "guest") await duelResume(m); return;
+    case "refuse": duelStat(m.why || "Refusé par l'hôte.", "err"); toast(m.why || "Refusé par l'hôte.", "flash"); { const d = DU; DU = null; sess.del("rbt-duel"); d.lien.stop(); } showMenu("friend"); duelStat(m.why || "Refusé par l'hôte.", "err"); return;
+    case "match": if (DU.role !== "guest") return; Object.assign(DU, duelNet(m)); DU.conn = c; await duelBegin(); return;
+    case "resume": if (DU.role === "guest") { await duelResume(m); if (DU) { DU.conn = c.open ? c : null; DU.perdu = DU.bye = false; duelStat("Reconnecté.", "ok"); netChip(); duelChoix(); } } return;
     case "sync": if (DU.role === "host") duelSend(duelResumeMsg()); return;
-    case "bye": { toast(`${oppName()} a quitté le duel.`, "flash"); const k = DU.conn; DU.conn = null; if (k) try { k.close(); } catch (e) {} netChip(); return; }   // conn vidée avant : « close » ne dit pas « déconnecté »
+    case "bye": { toast(`${oppName()} a quitté le duel.`, "flash"); DU.conn = null; DU.bye = true; netChip(); return; }   // bye : la coupure qui suit ne dit pas « déconnecté »
     case "first": if (here && P.chooser === other && P.first === null && (m.v === 0 || m.v === 1)) { P.first = +m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "bf": if (here && !P.bf[other]) { P.bf[other] = m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "deck": if (here && !P.sb[other]) { P.deck[other] = m.deck; P.sb[other] = true; duelPrepRefresh(); await hostMaybeStart(); } return;

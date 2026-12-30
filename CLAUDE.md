@@ -63,7 +63,7 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
   **main** : tout doit être vert, par la CI GitHub sur ce commit exact ou par `scripts/verifier.sh` ici (tests, fuzz de chaque paquet, parties aléatoires,
   build et partie jouée dans un navigateur ; `docs/wiki/pages/porte.md`). Commandes et carte du dépôt : `docs/wiki/pages/depot.md`.
 - Les résultats de simulation d'avant le 2026-10-06 sont périmés (énergie flottante) : les remesurer avant de les citer.
-- Processus de fond (serveur http, PeerJS) : les arrêter par leur PID enregistré, jamais `pkill -f` (il tue ton propre shell).
+- Processus de fond (serveur http, relais des duels) : les arrêter par leur PID enregistré, jamais `pkill -f` (il tue ton propre shell).
 - Avant de committer sur la branche de travail : vérifier si la PR précédente est fusionnée (`git log origin/main`) ; si oui,
   repartir de `origin/main` (une PR fusionnée ne reçoit plus rien).
 - Travail en équipe (session principale qui code + sous-agents qui cherchent, mesurent, relisent) : `docs/wiki/pages/equipe.md`, missions : `docs/MISSIONS.md`.

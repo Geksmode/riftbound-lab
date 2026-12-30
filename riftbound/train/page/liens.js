@@ -22,7 +22,7 @@ async function unpackRaw(code) {
   if (typeof DecompressionStream !== "function") throw new Error("navigateur trop ancien pour ce lien");
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
 }
-// sans « lang » : chacun garde sa langue (?peer= reste, pour les robots)
+// sans « lang » : chacun garde sa langue (?relais= reste, pour les robots)
 const linkBase = () => location.href.split("#")[0].replace(/([?&])lang=[^&]*&?/, "$1").replace(/[?&]$/, "");
 // fenêtre « Partager » : le lien à copier, ou le fichier s'il est trop long
 async function shareOpen(title, kind, obj, file) {

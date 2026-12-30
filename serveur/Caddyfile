@@ -1,9 +1,0 @@
-# Une seule adresse pour la page et les comptes : /api/ au serveur de comptes, le reste à la table.
-{$RB_ADRESSE::80} {
-	handle /api/* {
-		reverse_proxy comptes:8081
-	}
-	handle {
-		reverse_proxy table:8080
-	}
-}

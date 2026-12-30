@@ -10,18 +10,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 ### Ajouté
 
 - Compte : un login et un mot de passe, sans email, pour retrouver decks, parties, notes, plans et arts sur un autre appareil (Réglages, « Compte »). Mot de passe oublié : le login et le code de secours donné à l'inscription. Sans réseau on joue pareil, tout part au retour. Seulement sur un site où le serveur de comptes est monté ; ailleurs, rien ne change
-- Image Docker `ghcr.io/geksmode/riftbound-lab-comptes` : le serveur de comptes, à monter à côté de la table (`serveur/README.md`)
+- `docker-compose.yml` et sa notice (`docker/DEPLOIEMENT.md`) : la table, les duels en ligne et les comptes sur un serveur
 
 ### Modifié
 
 - Table plus légère à ouvrir : le moteur passe de 9,8 à 2,3 Mo à télécharger. L'IA des niveaux 9 et 10 (aussi celle du conseil, de la revue et des exercices) se télécharge à son premier usage, 4 Mo, une seule fois. Une mise à jour qui ne touche pas le moteur ne le fait plus retélécharger. Hors ligne, ces niveaux demandent d'avoir déjà servi une fois
+- Duel entre amis : les parties passent par le serveur de la table au lieu d'une liaison directe entre les deux appareils (PeerJS retiré). Même code à 6 caractères, même lien ; deux réseaux mobiles qui se bloquaient peuvent jouer ensemble
+- Duel : après une coupure (téléphone verrouillé, changement de réseau), le duel reprend seul, sans rejouer toute la partie ni perdre un coup ; l'hôte peut quitter la page des yeux pour envoyer le code
 
 ### Corrigé
 
 - Première ouverture sur une connexion lente : le mode hors ligne s'installe quand même
 - Simulations : la version du moteur change aussi quand une carte, un deck par défaut ou un réseau de l'IA change ; `compare` ne regroupe plus deux jeux différents. Les résultats d'avant ne se regroupent plus avec les nouveaux
 - Simulations : un réglage d'IA mal écrit est refusé, au lieu d'être ignoré sans rien dire
-- Image Docker : publiée seulement si tous les tests sont verts sur le même commit
+- Images Docker : publiées seulement si tous les tests sont verts sur le même commit
 
 ## [0.2.0] - 2026-12-30
 

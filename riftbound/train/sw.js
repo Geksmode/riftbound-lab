@@ -3,7 +3,7 @@
 // quand le réseau répond, sauf erreur 5xx à l'ouverture d'une page) ; fichiers « ?v= » = cache d'abord ; images et sons = cache puis rafraîchis derrière ; les
 // caches des constructions précédentes sont effacés à l'activation. Le moteur et les réseaux de l'IA (les gros fichiers) ont leur cache à eux, gardé d'une
 // construction à l'autre tant que leur adresse, donc leur contenu, ne change pas ; les réseaux n'y entrent qu'à leur premier usage. Seules les requêtes GET de ce dossier, sur la même
-// origine, sont touchées : les duels (PeerJS, WebRTC) et les comptes (api/) ne passent pas par ici.
+// origine, sont touchées : les duels (WebSocket) et les comptes (api/) ne passent pas par ici.
 const VERSION = "__VERSION__";     // empreinte des fichiers de la construction
 const PAGE_VER = "__PAGE_VER__";   // le « ?v= » que la page ajoute à ses fichiers (commit-moteur)
 // préfixe propre au projet : sur GitHub Pages, l'origine (donc les caches) est partagée avec les autres projets
@@ -11,7 +11,7 @@ const PREFIX = "riftbound-lab-", APP = PREFIX + "app-" + VERSION, MEDIA = PREFIX
 const WASM = "riftbound.wasm?v=__ENGINE__", RESEAUX = "__RESEAUX__".split(" ").filter(Boolean);
 const ROOT = new URL("./", self.location).pathname;
 // indispensables pour jouer hors ligne contre l'IA
-const ESSENTIAL = ["train.html", "engine.worker.js?v=" + PAGE_VER, "img/index.json", "atlas/index.json", "vendor/peerjs.min.js"];
+const ESSENTIAL = ["train.html", "engine.worker.js?v=" + PAGE_VER, "img/index.json", "atlas/index.json"];
 const OPTIONAL = ["i18n.js", "alt/index.json", "puzzles.html", "preuve.html", "preuve.json", "sfx/cartes/liste.json", "manifest.webmanifest", "icone-192.png", "icone-180.png",
   ...["guide_akali_chateauroux", "gameplans", "legendes", "notes_akali_videos", "notes_leblanc_videos", "akali-leblanc", "akali-yi", "akali-liste"].map(f => "plans/" + f + ".md")];   // plans de jeu : lisibles sans réseau
 const fresh = u => new Request(u, { cache: "no-cache" });

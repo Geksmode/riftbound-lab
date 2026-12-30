@@ -1,21 +1,28 @@
+import { execSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 // Playwright : celui de l'environnement cloud Claude, sinon le paquet npm « playwright » (CI).
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
-// Robot du duel entre amis (PeerJS, deux navigateurs) : hôte 1400×900 (souris), invité 360×740 (toucher).
+// Robot du duel entre amis (relais WebSocket lancé ici, deux navigateurs) : hôte 1400×900 (souris), invité 360×740 (toucher).
 // (a) room BO3 créée par l'hôte, code tapé par l'invité ; (b) préparation de la manche 1 par clics (premier joueur, battlefields
 // simultanés) ; (c) manche jouée jusqu'au bout : la page qui a la main joue un coup au hasard par choose(i) / answer(x) (les
 // fonctions de la page, qui envoient l'entrée), avec contrôle continu de la synchronisation (score, tour, plateau, mains,
 // nombre d'entrées) et du message « En attente » chez l'autre ; (d) score du match identique, manche 2 avec un échange de
 // sideboard chez l'invité, battlefields joués retirés ; (e) rechargement de l'invité en pleine manche 2 et reprise au même
-// état que l'hôte ; (f) aucune erreur JS.
-// Usage : (cd build && python3 -m http.server 8790 &) ; peerjs --port 9123 --host 127.0.0.1 --path /myapp &
-//         node verif_duel.mjs <dossier des captures> [port web] [port peer]
-const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8790", PEER = process.argv[4] || "9123";
+// état que l'hôte ; (f) aucune erreur JS ; (g) coupures : coup perdu, coups manqués, relais relancé.
+// Usage : (cd ../relais && npm ci) une fois ; (cd build && python3 -m http.server 8790 &) ; node verif_duel.mjs <dossier des captures> [port web]
+// Table déjà servie avec son relais (docker compose, site en ligne) : RB_URL=http://localhost:8080/ node verif_duel.mjs <dossier>
+// et RB_RELANCE="docker compose restart relais" pour y essayer aussi le redémarrage du relais.
+const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8790";
+const { relais } = await import("../relais/serveur.mjs");
+const RELAIS = { hote: "127.0.0.1", origines: [`http://localhost:${PORT}`] };
+let S = await relais({ port: 0, ...RELAIS });   // le port change à chaque lancement ; la page est sur un autre : ?relais=
 mkdirSync(OUT, { recursive: true });
-const URL_ = `http://localhost:${PORT}/train.html?peer=localhost:${PEER}`;
-const b = await chromium.launch({ ...(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {}),
-  args: ["--disable-features=WebRtcHideLocalIpsWithMdns"] });
+const URL_ = process.env.RB_URL || `http://localhost:${PORT}/train.html?relais=127.0.0.1:${S.port}`;
+// Coupe le lien d'une page avec le relais, et l'empêche de revenir jusqu'à RETABLIT.
+const COUPE = `(() => { window.WS0 = window.WS0 || WebSocket; window.WebSocket = function () { const o = { readyState: 0, send() {}, close() {} }; setTimeout(() => o.onclose && o.onclose({ code: 1006 }), 50); return o; }; DU.lien.ws.close(); })()`;
+const RETABLIT = "window.WebSocket = window.WS0; DU.lien.reveille(); 0";
+const b = await chromium.launch({ ...(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {}) });
 let fails = 0, seed = +(process.env.RB_SEED || Date.now() % 100000);
 const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const ok = (n, v) => { console.log((v ? "OK   " : "ÉCHEC") + " " + n); if (!v) fails++; return v; };
@@ -26,7 +33,7 @@ async function page(W, H, mobile, name) {
   // scènes de match affichées, avec leur texte
   await pg.addInitScript(() => { window.SCENES = []; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList && n.classList.contains("fxscene")) window.SCENES.push([n.className.split("fx-sc-")[1].split(" ")[0], n.textContent.replace(/\s+/g, " ")]); }))).observe(document, { childList: true, subtree: true }); });
   pg.on("pageerror", e => P.errs.push(String(e)));
-  pg.on("console", m => { if (m.type() === "error" && !/favicon/.test(m.text() + ((m.location() || {}).url || ""))) P.errs.push("console: " + m.text()); });
+  pg.on("console", m => { if (m.type() === "error" && !(P.tolere && /WebSocket/.test(m.text())) && !/favicon/.test(m.text() + ((m.location() || {}).url || ""))) P.errs.push("console: " + m.text()); });
   P.ev = s => pg.evaluate(s);
   P.tap = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
   P.waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await P.ev(s)) return; } catch (e) {} await pg.waitForTimeout(120); } throw new Error(`${name} : attente de ${s}`); };
@@ -155,7 +162,14 @@ try {
   const btn = await G.ev("(()=>{const r=document.getElementById('bJoin').getBoundingClientRect();return Math.min(r.width,r.height)})()");
   ok(`invité : bouton Rejoindre assez grand pour le doigt (${btn} px)`, btn >= 44);
   await G.shot("a-rejoindre");
-  await G.tap("#bJoin");
+  await G.pg.fill("#dCode", "ZZZZZ9"); await G.tap("#bJoin"); await G.waitFor("/introuvable/.test(document.getElementById('duelStat').textContent)", 20000);
+  ok("invité : mauvais code, « introuvable » et retour à l'écran", await G.ev("!DU && !!document.getElementById('bJoin').offsetParent"));
+  await G.pg.fill("#dCode", code.toLowerCase());
+  // l'hôte est parti envoyer le code dans une autre application : son téléphone a coupé le lien
+  await H.ev(COUPE); await G.pg.waitForTimeout(300); await G.tap("#bJoin");
+  await G.waitFor("/l'hôte n'est pas là/.test(document.getElementById('duelStat').textContent)", 20000);
+  ok("hôte absent au moment où l'invité rejoint : l'invité attend dans la room", await G.ev("!!DU && !DU.st"));
+  await H.ev(RETABLIT);
   // ---------- (b) manche 1
   await prep(1);
   ok("noms : hôte « Huy », invité « Ami » des deux côtés", JSON.stringify(await H.ev("PN")) === JSON.stringify(["Huy", "Ami"]) && JSON.stringify(await G.ev("PN")) === JSON.stringify(["Huy", "Ami"]));
@@ -189,10 +203,12 @@ try {
   await H.waitFor("!!document.getElementById('sbKeep')"); await G.waitFor("!!document.getElementById('sbKeep')");
   ok("manche 2 : écran de sideboard des deux côtés (403)", true);
   await G.shot("d-sideboard");
+  await G.ev(COUPE); await H.waitFor("!DU.conn", 20000);   // l'invité est coupé pendant que les deux font leur sideboard
   await H.tap("#sbKeep");
   const outN = await G.ev("document.querySelector('[data-sbp=out]').dataset.n"), inN = await G.ev("document.querySelector('[data-sbp=inn]').dataset.n");
   await G.tap(`[data-sbp=out][data-n="${outN}"]`); await G.tap(`[data-sbp=inn][data-n="${inN}"]`);
-  await G.tap("#sbOk");
+  ok("manche 2 : sideboard encore ouvert chez l'invité coupé", await G.ev("!!DU.sbOpen && !DU.conn"));
+  await G.tap("#sbOk"); await G.ev(RETABLIT);
   await G.waitFor("!!document.getElementById('pScore')");
   await H.waitFor("!!DU.prep.deck[1]", 30000).catch(() => {});   // le deck de l'invité peut arriver après son propre écran
   const sbOK = await H.ev(`(()=>{const d=DU.prep.deck[1]; return !!d && d.main.filter(x=>x===${JSON.stringify(inN)}).length === DU.decks[1].main.filter(x=>x===${JSON.stringify(inN)}).length + 1})()`);
@@ -216,27 +232,61 @@ try {
   await play(25, "manche 2 (après reprise)");
   await H.shot("e-apres-reprise"); await G.shot("e-apres-reprise");
   ok("pas de défilement horizontal (hôte et invité)", await H.noHScroll() && await G.noHScroll());
-  // ---------- (g) chasse aux bugs du 2026-12-30 : 45 coup pendant une coupure, 41 lancer une partie contre l'IA, 44 message
+  // ---------- (g) coupures du lien avec le relais (l'invité est au téléphone : écran verrouillé, réseau qui change)
   const annonces = P => P.ev("window.DITS = []; new MutationObserver(() => window.DITS.push(document.getElementById('aiLine').textContent)).observe(document.getElementById('aiLine'), { childList: true, subtree: true, characterData: true }); 0");
   await annonces(H); await annonces(G);
-  for (let i = 0; i < 60; i++) {   // jusqu'à ce que l'invité ait la main
-    const [a, c] = await settled();
-    if (c.dec) break;
-    if (a.ask) await H.ev(`(async()=>{ await answer(${a.ask === "mulligan" ? "[]" : 0}) })()`);
-    else if (c.ask) await G.ev(`(async()=>{ await answer(${c.ask === "mulligan" ? "[]" : 0}) })()`);
-    else await H.ev("(async()=>{ await choose((V.dec.options.find(o => o.k === 'end' || o.k === 'pass') || V.dec.options[0]).i) })()");
-  }
-  const [h0, g0] = await settled();
-  await G.ev("DU.conn.close(); 0");
-  await G.waitFor("!DU.conn", 20000);
-  await G.ev("(async()=>{ await choose((V.dec.options.find(o => o.k === 'end' || o.k === 'pass') || V.dec.options[0]).i) })()");
+  const PASSE = "(async()=>{ await choose((V.dec.options.find(o => o.k === 'end' || o.k === 'pass') || V.dec.options[0]).i) })()";
+  const repond = (P, ask) => P.ev(`(async()=>{ await answer(${ask === "mulligan" ? "[]" : 0}) })()`);
+  const main = async P => {   // jusqu'à ce que P ait un coup à jouer
+    for (let i = 0; i < 80; i++) {
+      const [a, c] = await settled(), st = P === H ? a : c;
+      if (st.dec) return [a, c];
+      if (a.w !== null) break;
+      if (a.ask) await repond(H, a.ask); else if (c.ask) await repond(G, c.ask); else await (P === H ? G : H).ev(PASSE);
+    }
+    throw new Error(`${P.name} n'a jamais la main`);
+  };
+  const enLigne = "!!(DU.conn && DU.conn.open)", refaites = P => P.ev("window.DITS.filter(t => /Partie reprise :/.test(t)).length");
+  const retour = async () => { await H.waitFor(enLigne, 30000); await G.waitFor(enLigne, 30000); return settled(); };
+  const [h0, g0] = await main(G);
+  await G.ev(COUPE); await H.waitFor("!DU.conn", 20000);
+  await G.ev(PASSE);
   const dit = await G.ev("document.getElementById('aiLine').textContent");
-  ok(`45 coup pendant la coupure : refusé (« ${dit} »)`, /reviens d'abord dans la room/.test(dit) && await G.ev("DU.game.inputs.length") === g0.n);
-  await G.ev("document.getElementById('netChip').click()");   // pastille masquée au téléphone (.topbar .savechip) : clic sans toucher
-  // le canal s'ouvre avant que la reprise de l'hôte arrive : attendre qu'elle soit finie
-  await G.waitFor("window.DITS.some(t => /Partie reprise/.test(t)) && !!(DU.conn && DU.conn.open) && !working && V && DU.game.inputs.length === " + h0.n, 120000);
-  const [h1, g1] = await settled();
-  ok("45 de retour dans la room : même état des deux côtés, l'invité peut rejouer son coup", same(h1, h0) && same(g1, g0) && g1.dec);
+  ok(`45 coup pendant la coupure : refusé (« ${dit} »)`, /attends que le duel reprenne/.test(dit) && await G.ev("DU.game.inputs.length") === g0.n);
+  ok(`pastilles pendant la coupure (invité : « ${await G.ev("document.getElementById('netChip').textContent")} », hôte : « ${await H.ev("document.getElementById('netChip').textContent")} »)`,
+    /Déconnecté/.test(await G.ev("document.getElementById('netChip').textContent")) && await H.ev("document.getElementById('netChip').textContent") === "Ami déconnecté");
+  await G.ev(RETABLIT);
+  const [h1, g1] = await retour();
+  ok("45 le duel revient tout seul : même état des deux côtés, l'invité peut rejouer son coup", same(h1, h0) && same(g1, g0) && g1.dec);
+  // coup de l'invité avalé par un lien déjà mort : renvoyé au retour
+  await G.ev("DU.lien.ws.send = () => {}; 0"); await G.ev(PASSE); await G.waitFor("!working");
+  const nG = await G.ev("DU.game.inputs.length");
+  ok("coup envoyé sur un lien mort : l'hôte ne l'a pas", nG > h1.n && await H.ev("DU.game.inputs.length") === h1.n);
+  await G.ev("DU.lien.ws.close(); 0");
+  const [h2, g2] = await retour();
+  ok(`coup perdu renvoyé au retour (${h2.n} entrées des deux côtés)`, h2.n >= nG && same(h2, g2));
+  // l'hôte joue pendant que l'invité est coupé : l'invité rattrape
+  const [h3] = await main(H);
+  await G.ev(COUPE); await H.waitFor("!DU.conn", 20000);
+  await H.ev(PASSE); await H.waitFor("!working && DU.game.inputs.length > " + h3.n);
+  await G.ev(RETABLIT);
+  const [h4, g4] = await retour();
+  ok(`coups de l'hôte joués pendant la coupure : rattrapés (${h3.n} → ${h4.n} entrées)`, h4.n > h3.n && same(h4, g4));
+  // l'hôte est coupé à son tour, puis le relais redémarre (mise à jour du serveur)
+  await H.ev(COUPE); await G.waitFor("!DU.conn", 20000); await H.ev(RETABLIT);
+  const [h5, g5] = await retour();
+  ok("coupure de l'hôte : même état au retour", same(h5, g5) && same(h5, h4));
+  if (!process.env.RB_URL || process.env.RB_RELANCE) {
+    H.tolere = G.tolere = true;
+    if (process.env.RB_URL) execSync(process.env.RB_RELANCE, { stdio: "ignore" });
+    else { await S.arret(); await H.waitFor("!DU.conn"); await G.waitFor("!DU.conn"); await new Promise(r => setTimeout(r, 1500)); S = await relais({ port: S.port, ...RELAIS }); }
+    const [h6, g6] = await retour(); H.tolere = G.tolere = false;
+    ok("relais relancé : l'hôte rouvre la room, le duel continue", same(h6, g6) && same(h6, h5) && (!!process.env.RB_URL || S.rooms.size === 1));
+  }
+  ok("ces coupures n'ont jamais obligé à rejouer toute la partie", await refaites(G) === 0);
+  await play(12, "manche 2 (après les coupures)");
+  // ---------- (h) chasse aux bugs du 2026-12-30 : 41 lancer une partie contre l'IA, 44 message
+  const [, gq] = await settled();
   // 41 : la même question que « Quitter le duel » ; « Annuler » garde le duel
   const lance = async accepte => {
     let q = "";
@@ -251,7 +301,7 @@ try {
   let q = await lance(false);
   ok(`41 partie contre l'IA en plein duel : la question est posée (« ${q} »)`, /Quitter le duel/.test(q));
   await G.ev("closeModal(true); hideMenu()");
-  ok("41 « Annuler » : le duel continue des deux côtés", await G.ev("!!(DU && DU.conn && DU.conn.open && V)") && await H.ev("!!(DU.conn && DU.conn.open)") && same((await settled())[1], g0));
+  ok("41 « Annuler » : le duel continue des deux côtés", await G.ev("!!(DU && DU.conn && DU.conn.open && V)") && await H.ev("!!(DU.conn && DU.conn.open)") && same((await settled())[1], gq));
   q = await lance(true);
   await G.waitFor("!!(MATCH && MATCH.nx) && !working", 60000);
   await G.ev("closeModal(true)");
@@ -264,6 +314,6 @@ try {
 } catch (e) { ok("déroulé complet : " + e.message, false); await H.shot("erreur").catch(() => {}); await G.shot("erreur").catch(() => {}); }
 // ---------- (f) erreurs JS
 for (const P of [H, G]) ok(`${P.name} : aucune erreur JS${P.errs.length ? " (" + P.errs.slice(0, 3).join(" | ") + ")" : ""}`, P.errs.length === 0);
-await b.close();
+await b.close(); await S.arret();
 console.log(fails ? `\n${fails} échec(s)` : "\nTout est vert.");
 process.exit(fails ? 1 : 0);
