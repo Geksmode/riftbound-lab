@@ -11,12 +11,15 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CODE, LES_DEUX, TABLE } from "./porte_etat.mjs";
+import { CODE, TABLE } from "./porte_etat.mjs";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 export const SOCLE = ["verif_mobile", "verif_partie", "verif_vs"]; // partie au téléphone jusqu'au bout, confort, menu de sélection
 export const NB = Number(process.env.RB_CIBLES || 12); // robots choisis par le diff, en plus du socle et des robots modifiés
 const PAGE = /^rust\/src\/|^riftbound\/(train\/(?!verif_)[^/]*\.(html|js|css)|train\/pwa\/.*|web\/shared\/.*|replays\/viewer\.html|puzzles\/.*\.(html|js))$/;
+// Fichiers Rust qui changent ce que la page affiche. Le reste (cartes, règles, IA) : partie moteur seule, sans robots
+// (décision de l'utilisateur, 2026-12-30 : tester seulement ce qui est touché).
+const AFFICHAGE = /^rust\/(src\/(train\/|(lang|wasm|replay|replay_rec)\.rs$)|Cargo\.toml$)/;
 const MOTS = /[A-Za-z_$][\w$-]{3,}/g;
 
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
@@ -66,7 +69,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { noms, choix } = choisir(base);
   const code = noms.filter((f) => CODE.test(f));
   if (code.some((f) => !TABLE.test(f))) console.log("moteur");
-  if (code.some((f) => TABLE.test(f) || LES_DEUX.test(f))) {
+  if (code.some((f) => TABLE.test(f) || AFFICHAGE.test(f))) {
     console.log("table");
     for (const [r, raison] of choix) console.log(`${r}\t${raison}`);
   }
