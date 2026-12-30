@@ -1,7 +1,7 @@
 name: Docker image of the table
 
 # Builds the table image, scans it with Trivy, and publishes it to ghcr.io from main (`latest`)
-# and from version tags (`v0.2.0` gives `0.2.0` and `0.2`).
+# and from version tags (`v0.2.0` gives `0.2.0` and `0.2`), only after ci.yml is green on the same commit.
 # The CI fails on a fixable CRITICAL or HIGH vulnerability. The weekly run finds new vulnerabilities.
 on:
   push:
@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read # result of ci.yml
       packages: write
       security-events: write
     env:
@@ -72,6 +73,11 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
           skip-setup-trivy: true
+      - name: Wait for a green CI on this commit
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: docker/ci_verte.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
       - name: Log in to GitHub Packages
         if: env.PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

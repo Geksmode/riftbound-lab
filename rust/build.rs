@@ -1,7 +1,9 @@
 // Version du moteur Rust (`version.py engine_md5`, adaptée) : MD5 des sources du moteur, calculé à la compilation pour
 // que le binaire porte la version des sources dont il est fait. Même recette que Python (chemin relatif + contenu de
 // chaque fichier, dans l'ordre des chemins, 10 caractères hexadécimaux), sur les fichiers .rs et .txt de `src/` (sous-dossiers
-// compris ; .txt : poids de `ai::valeur`, battlefields de l'IA) hors `src/bin/` (interfaces en ligne de commande). Le suffixe « -rust » vient de `outils::version`.
+// compris ; .txt : poids de `ai::valeur`, battlefields de l'IA) hors `src/bin/` (interfaces en ligne de commande), puis sur les
+// données compilées dans le moteur depuis l'extérieur de `src/` (`donnees.txt` : cartes, decks, réseaux ; 2026-12-30). Le suffixe
+// « -rust » vient de `outils::version`.
 #[allow(dead_code)]
 mod md5 {
     include!("src/outils/md5.rs");
@@ -35,7 +37,15 @@ fn main() {
         h.update(rel.as_bytes());
         h.update(&std::fs::read(p).unwrap());
     }
+    // chemins depuis la racine du dépôt ; `tests/version_moteur.rs` vérifie que la liste est complète
+    let racine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    for f in std::fs::read_to_string("donnees.txt").unwrap().lines() {
+        h.update(f.as_bytes());
+        h.update(&std::fs::read(racine.join(f)).unwrap_or_else(|e| panic!("donnees.txt : {f} : {e}")));
+        println!("cargo:rerun-if-changed=../{f}");
+    }
     println!("cargo:rustc-env=RB_ENGINE_SRC_MD5={}", &h.hexdigest()[..10]);
     println!("cargo:rerun-if-changed=src");
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=donnees.txt");
 }

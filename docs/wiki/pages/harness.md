@@ -15,7 +15,7 @@ versions du moteur, dont Rust contre Python), l'éditeur qui bloque les cartes n
 | PreToolUse (Bash) | `scripts/hooks/porte_push.mjs` | `git push` refusé si du code a changé depuis la branche suivie (ou `origin/main`) et que la porte n'est pas verte **sur ce code**. Branche : `cible` suffit. Vers main : porte complète ici, ou CI verte sur ce commit exact (`gh run list`) ; destination illisible (variable, `--all`) = main |
 | permissions.deny | `Bash(pkill -f:*)` | interdit `pkill -f` (il tue le shell de l'agent) |
 
-- « Code » = `riftbound/**/*.{py,mjs,js,html,css,sh}`, `scripts/`, `rust/{src,tests,diff}/` et `rust/Cargo.toml` ; données, résultats, journaux et docs n'exigent rien.
+- « Code » = `riftbound/**/*.{py,mjs,js,html,css,sh}`, `scripts/`, `rust/{src,tests,diff}/`, `rust/{Cargo.toml,Cargo.lock,build.rs,donnees.txt}` et les données listées dans `rust/donnees.txt` (cartes, decks, réseaux du moteur) ; autres données, résultats, journaux et docs n'exigent rien.
 - Code de `riftbound/train|puzzles|replays/` : il faut `verifier.sh table` ou `tout`, entier (sans `RB_PART`, sans `RB_NAV=0`) ;
   le reste : `moteur` ou `tout`. Pour une branche, `cible` remplace les trois ([porte.md](porte.md)). Une porte allégée (`RB_FUZZ` < 200, `RB_RAND` < 30) ne compte pas.
 - État : `verifier.sh` appelle `node scripts/porte_etat.mjs ecrire …` à la fin ; il note dans `.claude/state/porte.json`

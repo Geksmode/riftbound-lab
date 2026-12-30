@@ -25,7 +25,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
-- [Audit d'architecture du 30 décembre](pages/audit-architecture-2026-12-30.md) : ce qui a changé depuis le 18 décembre, six défauts (version du moteur aveugle aux données, réglages mal écrits acceptés, moteur 4,7 fois plus lourd…), ordre de correction
+- [Audit d'architecture du 30 décembre](pages/audit-architecture-2026-12-30.md) : ce qui a changé depuis le 18 décembre, six défauts, trois corrigés le jour même (version du moteur, réglages mal écrits, image Docker sans tests), ordre pour le reste (moteur 4,7 fois plus lourd…)
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil

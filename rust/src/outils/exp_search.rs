@@ -75,9 +75,9 @@ fn num_like(x: &str) -> bool {
 /// Version analysée : (recherche, tirages, sh_extra, horizon, cfg).
 pub type Ver = (String, usize, f64, i64, Cfg);
 
-/// `version(v)` : nom de VERSIONS, éventuellement suivi de réglages : « old@h=1,card0=1.8,pol=1 ». Clés : s
+/// `version(v)` : nom de VERSIONS, éventuellement suivi de réglages : « old@h=1,card0=1.8,tie_react=1 ». Clés : s
 /// (recherche), n (tirages), x (sh_extra), h (horizon) ; une clé de ai.EV = poids de l'évaluation ; toute autre clé =
-/// entrée de cfg.
+/// entrée de cfg (inconnue : panique, `Cfg::set`).
 pub fn version(v: &str) -> Ver {
     let (nm, opts) = v.split_once('@').unwrap_or((v, ""));
     if let Some(l) = nm.strip_prefix("niv").and_then(|x| x.parse::<i64>().ok()) {
@@ -130,6 +130,21 @@ pub fn version(v: &str) -> Ver {
         cfg.set("ev", CfgV::Ev(ev));
     }
     (sm, n, ex, h, cfg)
+}
+
+/// À appeler avant de lancer des parties : panique si un réglage d'un des joueurs n'existe pas. Pendant les parties, la panique est
+/// rattrapée et comptée comme une erreur de la paire (`pair`).
+pub fn verifier_joueurs(joueurs: [&str; 2]) {
+    use crate::autojeu::{chercheur::Recherche, reseau::fichier};
+    for v in joueurs {
+        if fichier(v).is_some() {
+            if let Some((_, r)) = v.split_once('@') {
+                Recherche::lire(r, Recherche::default());
+            }
+        } else if !matches!(v, "glouton" | "hasard") {
+            version(v);
+        }
+    }
 }
 
 /// Paquets, plans neufs et premier joueur d'une graine (`setup`).
@@ -357,6 +372,7 @@ pub fn turns_mean(good: &[Pair]) -> f64 {
 
 /// `run(n, seed0, va, vb, mode, procs)`
 pub fn run(n: i64, seed0: i64, va: &str, vb: &str, mode: &str, procs: usize) -> PyVal {
+    verifier_joueurs([va, vb]);
     let t0 = Instant::now();
     let seeds: Vec<i64> = (0..n).map(|k| seed0 + k).collect();
     let out = pool::map(procs, &seeds, |&s| (s, pair(s, va, vb, mode)));

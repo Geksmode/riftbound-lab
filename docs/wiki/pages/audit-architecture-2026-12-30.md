@@ -1,11 +1,11 @@
 ---
 titre: Audit d'architecture du 30 décembre
-resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, ordre de correction proposé
+resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, dont trois corrigés le jour même, et ce qui reste
 maj: 2026-12-30
 sources: git diff 25841c3 0b13f41, rust/build.rs, rust/src/ai/, rust/src/autojeu/, riftbound/train/build.sh, .github/workflows/, essais du jour (copie jetable du dépôt)
 ---
-Demande de l'utilisateur : « fais un audit review technique de l'architecture, dig ce qui a changé ». **Aucun code modifié**, rien
-n'est corrigé. Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
+Demande de l'utilisateur : « fais un audit review technique de l'architecture, dig ce qui a changé ». L'audit n'a
+modifié aucun code ; **les défauts 1, 2 et 4 ont été corrigés ensuite, à sa demande** (en bas de page). Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
 
 ## Ce qui a changé (134 commits hors fusions)
 | Zone (lignes) | 18 déc. | 30 déc. |
@@ -44,11 +44,20 @@ n'est corrigé. Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; r
    `revoir.rs`, `agents.rs`. `golden.rs` annonce « 312 parties identiques à Python » : 164 ont été refigées avec le moteur Rust.
 
 ## Ordre proposé
-1. Version du moteur : ajouter les deux fichiers de données et les réseaux à l'empreinte ; élargir `CODE`. La version change une fois.
-2. `Cfg` : refuser une clé inconnue. 3. Docker : publier seulement après une CI verte.
+1, 2 et 3. Version du moteur, réglages inconnus, Docker : **faits**, voir plus bas.
 4. Réseaux en fichiers à part, chargés aux niveaux 9 et 10, en revue et au conseil ; adresse du moteur sans le commit ; section `name` retirée.
 5. `juge` et `parade` dans un module `revue/` ; `determinize` dans un module neutre ; test Rust qui vérifie les couches.
 6. Au fil de l'eau : sortir de `src.html` l'éditeur (749 lignes) puis le tournoi (551) ; un numéro de règles dans les parties enregistrées.
+
+## Corrigé le 30 décembre
+- **Version du moteur** : `rust/donnees.txt` liste les données compilées dans le moteur (cartes, decks, deux réseaux) ; `build.rs`,
+  `engine_id.sh` et la porte de push (`CODE`) la lisent. `tests/version_moteur.rs` échoue si un fichier inclus y manque. Les chiffres
+  d'avant ne se regroupent plus avec ceux d'après, alors que le jeu n'a pas changé.
+- **Réglages** : `ai::REGLAGES` liste les 56 clés ; `Cfg::set` refuse les autres, et `exp_search`, `sprt` et `autojeu duel` vérifient les
+  deux joueurs avant la première partie. `tests/reglages.rs` compare la liste aux clés lues par le code. Des réglages supprimés
+  (`ask_sim`, `spell_pre`, `pol`) étaient eux aussi acceptés sans effet.
+- **Docker** : `docker/ci_verte.sh` attend une CI verte sur le même commit avant de publier. Essayé sur de vrais commits (`0b13f41`
+  accepté, `ba0f531` refusé) ; pas encore vu dans une vraie publication depuis main.
 
 ## Pas vérifié
 Temps de chargement réel sur un téléphone, compression faite par GitHub Pages, vitesses du 30 décembre (reprises d'`architecture.md`).

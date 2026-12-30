@@ -383,6 +383,7 @@ pub fn joueurs(noms: [&str; 2], graine: i64, s: &crate::outils::exp_search::Setu
 /// `autojeu duel <paires> <graine0> <A> <B> [mode] [procs]` : même donne jouée deux fois, places échangées.
 pub fn duel(n: i64, s0: i64, a: &str, b: &str, mode: &str, procs: usize) -> (f64, f64, usize) {
     assert!(s0 + n < 1_000_000_000, "graines à partir de 1 000 000 000 : réservées à l'apprentissage");
+    crate::outils::exp_search::verifier_joueurs([a, b]);
     let (ra, rb) = (charge(a), charge(b));
     let graines: Vec<i64> = (0..n).map(|i| s0 + i).collect();
     let tours = Mutex::new((0i64, 0i64));

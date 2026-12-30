@@ -768,3 +768,6 @@ Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fi
 
 ## [2026-12-30] ingest | Audit d'architecture
 Depuis la refonte du 18 décembre : six défauts, aucun corrigé, ordre proposé. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] decision | Trois défauts de l'audit corrigés
+Accord de l'utilisateur : la version du moteur compte cartes, decks et réseaux (`rust/donnees.txt`), un réglage d'IA inconnu est refusé (`ai::REGLAGES`), l'image Docker attend une CI verte. `pages/audit-architecture-2026-12-30.md`. (Claude)

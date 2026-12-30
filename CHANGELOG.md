@@ -7,6 +7,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Corrigé
+
+- Simulations : la version du moteur change aussi quand une carte, un deck par défaut ou un réseau de l'IA change ; `compare` ne regroupe plus deux jeux différents. Les résultats d'avant ne se regroupent plus avec les nouveaux
+- Simulations : un réglage d'IA mal écrit est refusé, au lieu d'être ignoré sans rien dire
+- Image Docker : publiée seulement si tous les tests sont verts sur le même commit
+
 ## [0.2.0] - 2026-12-30
 
 ### Ajouté

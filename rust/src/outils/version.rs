@@ -2,8 +2,8 @@
 //! agréger deux versions).
 //!
 //! Le moteur Rust est une **nouvelle version** du moteur : son identifiant est le MD5 de ses sources (10 caractères,
-//! même recette que Python : chemin relatif + contenu, fichiers .rs de `rust/src/` hors `src/bin/`, calculé à la
-//! compilation par `build.rs`) suivi de `-rust`, par exemple `3f9c0a12be-rust`. Il ne peut donc jamais être égal à
+//! même recette que Python : chemin relatif + contenu, fichiers .rs et .txt de `rust/src/` hors `src/bin/`, puis cartes,
+//! decks et réseaux de `rust/donnees.txt`, calculé à la compilation par `build.rs`) suivi de `-rust`, par exemple `3f9c0a12be-rust`. Il ne peut donc jamais être égal à
 //! un `engine_md5` du moteur Python (10 caractères hexadécimaux sans suffixe) : `compare.py` comme `compare` (Rust)
 //! refusent de comparer ou de regrouper des chiffres des deux moteurs.
 use super::py::PyVal;
