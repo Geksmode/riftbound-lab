@@ -29,5 +29,14 @@ le **gain sur le contrôle** dit si le réseau retrouve, sur des positions nouve
 2. `autojeu revise <réserve> <sortie.bin> <graine> depart=<poids> passes=3 pas=0.0002 chaleur=0.5` : apprend, affiche le gain après chaque passage.
 Ce gain dit seulement que le réseau a appris ; la force se mesure ensuite en duel, **avec simulations**, sur des graines neuves.
 
+### Première réserve : 665 116 décisions étudiées, 71 680 parties (55 min, 4 cœurs, graine 902, version 10726)
+- **Il y a à gagner** : 0,0105 par décision en suivant ses simulations (échelle de -1 à 1, moitiés de mondes croisées, donc sans biais).
+- **Le réseau n'en retient presque rien** : six réglages (`chaleur` 0,05 à 1, `pas` 0,00005 à 0,001, `paquet` 2048 ou 16384) donnent 0,0010 à 0,0035 sur l'appris,
+  0,0001 sur le contrôle. Un quart de la réserve : 0,00006 ± 0,00005 : trop imprécis pour dire si plus de leçons aident.
+- **En duel**, réseaux seuls contre la 10726, 2 000 paires `defaut` neuves chacun (734000000, 734010000, 734020000) : 50,3 % ± 0,3, 50,3 % ± 0,3, 50,0 % ± 0,2. **Pas de gain démontré.**
+- **Piège : ce gain ne classe pas des joueurs.** La 5282, plus faible, y fait +0,00095 ± 0,00038 : les coups que le départ juge à moins de 1 % n'y comptent pas.
+  Il compare des réglages partis des mêmes poids ; pour la force, le duel.
+- Pas tranché : trop peu de leçons, ou réseau trop petit. Suite : la même mesure avec une réserve plusieurs fois plus grande (graine 903).
+
 ## Sur l'ordinateur de l'utilisateur
 `scripts/entrainer.sh simulations 8`, puis `scripts/entrainer.sh simulations juge`. **Réglage provisoire, à ne pas lancer avant qu'un gain soit mesuré** (essayé sous Linux seulement).

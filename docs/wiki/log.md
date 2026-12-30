@@ -753,3 +753,6 @@ Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Régla
 
 ## [2026-12-30] mesure | Apprendre des simulations : premier essai sans gain visible
 Trois réglages et un témoin, 12 minutes chacun depuis la 10726 : 49,7 à 50,6 % ± 0,6 réseaux seuls, aucun ne se détache. Outil `lecons.rs` pour comparer les réglages sur une réserve fixe. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] mesure | Réserve de 665 000 décisions simulées : le réseau n'en retient presque rien
+Environ 1 % du gain possible sur des parties jamais apprises, quel que soit le réglage ; duels à 50,0 et 50,3 % ± 0,3 (2 000 paires neuves). Le gain sur la réserve ne classe pas des joueurs. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)

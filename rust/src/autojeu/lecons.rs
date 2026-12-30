@@ -1,6 +1,7 @@
 //! Réserve fixe de décisions étudiées (2026-12-30). Les simulations coûtent cher et l'apprentissage presque rien : on simule une fois, puis on compare
 //! des réglages sur les mêmes leçons. Une partie sur dix n'est jamais apprise ; le **gain** y dit si le réseau retrouve ce que les simulations
 //! avaient trouvé sur des positions nouvelles : `somme (p_après - p_avant) * note`, en chance de gagner de -1 à 1, par décision étudiée.
+//! **Il ne classe pas des joueurs** : les coups que le départ juge improbables n'y comptent pas (la 5282, plus faible, y dépasse la 10726).
 use super::agent::Alea;
 use super::ppo::{partie, Adam, Reglages};
 use super::reseau::{probas, Passe, Reseau};
@@ -87,36 +88,65 @@ impl Lit<'_> {
     }
 }
 
-/// Relit une réserve ; une dernière leçon coupée (arrêt brutal) est ignorée.
-pub fn lire(mut b: &[u8]) -> Vec<Lecon> {
-    let mut out = vec![];
-    while b.len() >= 4 {
-        let n = u32::from_le_bytes(b[..4].try_into().unwrap()) as usize;
-        let Some(x) = b.get(4..4 + n) else { break };
-        b = &b[4 + n..];
-        let mut r = Lit(x);
-        let (partie, cible) = (u64::from_le_bytes(r.n()), r.f());
-        let notes = (0..r.u()).map(|_| (r.u() as u16, r.f(), r.f())).collect();
-        let jetons = (0..r.u())
-            .map(|_| {
-                let (carte, zone, groupe, k) = (r.h(), r.o(), r.o(), r.o());
-                let mut x = [0.0; NX];
-                for _ in 0..k {
-                    let i = r.o() as usize;
-                    x[i] = r.f();
-                }
-                Jeton { carte, zone, groupe, x }
-            })
-            .collect();
-        let sacs = (0..r.u()).map(|_| (r.o(), r.h())).collect();
-        let g = (0..NV).map(|_| r.f()).collect();
-        let ctx = (0..r.u()).map(|_| r.h()).collect();
-        let traits = (0..r.u()).map(|_| r.h()).collect();
-        let refs = (0..r.u()).map(|_| (r.o(), r.o())).collect();
-        let fins = (0..r.u()).map(|_| (r.u() as u32, r.u() as u32)).collect();
-        out.push(Lecon { partie, cible, notes, vue: Vue { jetons, sacs, g, ctx, traits, refs, fins } });
+/// Débuts et fins des leçons d'une réserve ; une dernière leçon coupée (arrêt brutal) est ignorée.
+fn places(b: &[u8]) -> Vec<(usize, usize)> {
+    let (mut i, mut out) = (0, vec![]);
+    while i + 4 <= b.len() {
+        let f = i + 4 + u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as usize;
+        if f > b.len() {
+            break;
+        }
+        out.push((i + 4, f));
+        i = f;
     }
     out
+}
+
+fn numero(b: &[u8]) -> u64 {
+    u64::from_le_bytes(b[..8].try_into().unwrap())
+}
+
+fn lecon(x: &[u8]) -> Lecon {
+    let mut r = Lit(x);
+    let (partie, cible) = (u64::from_le_bytes(r.n()), r.f());
+    let notes = (0..r.u()).map(|_| (r.u() as u16, r.f(), r.f())).collect();
+    let jetons = (0..r.u())
+        .map(|_| {
+            let (carte, zone, groupe, k) = (r.h(), r.o(), r.o(), r.o());
+            let mut x = [0.0; NX];
+            for _ in 0..k {
+                let i = r.o() as usize;
+                x[i] = r.f();
+            }
+            Jeton { carte, zone, groupe, x }
+        })
+        .collect();
+    let sacs = (0..r.u()).map(|_| (r.o(), r.h())).collect();
+    let g = (0..NV).map(|_| r.f()).collect();
+    let ctx = (0..r.u()).map(|_| r.h()).collect();
+    let traits = (0..r.u()).map(|_| r.h()).collect();
+    let refs = (0..r.u()).map(|_| (r.o(), r.o())).collect();
+    let fins = (0..r.u()).map(|_| (r.u() as u32, r.u() as u32)).collect();
+    Lecon { partie, cible, notes, vue: Vue { jetons, sacs, g, ctx, traits, refs, fins } }
+}
+
+pub fn lire(b: &[u8]) -> Vec<Lecon> {
+    places(b).into_iter().map(|(i, f)| lecon(&b[i..f])).collect()
+}
+
+/// Réserves (fichiers séparés par des virgules) gardées en octets, environ quatre fois moins de mémoire que des `Lecon` : (octets, leçons à
+/// apprendre, leçons étudiées des parties de contrôle).
+type Reserve = (Vec<u8>, Vec<(usize, usize)>, Vec<Lecon>);
+fn reserve(f: &str) -> Reserve {
+    let mut b = vec![];
+    for x in f.split(',') {
+        let mut t = std::fs::read(x).unwrap_or_else(|e| panic!("{x} : {e}"));
+        t.truncate(places(&t).last().map_or(0, |p| p.1));
+        b.extend(t);
+    }
+    let (controle, appris): (Vec<_>, Vec<_>) = places(&b).into_iter().partition(|p| numero(&b[p.0..p.1]) % 10 == 0);
+    let controle = controle.into_iter().map(|p| lecon(&b[p.0..p.1])).filter(|l| !l.notes.is_empty()).collect();
+    (b, appris, controle)
 }
 
 /// `autojeu etudie <réserve> <minutes> <graine> depart=<poids> etude=0.3 simu=m:2` : joue, étudie, ajoute à la réserve. À côté de chaque
@@ -179,19 +209,20 @@ pub fn gain(avant: &Reseau, net: &Reseau, l: &[Lecon], procs: usize) -> (f64, f6
     (m, v.iter().map(|x| (x.0 - m * x.1).powi(2)).sum::<f64>().sqrt() / n)
 }
 
-/// `autojeu revise <réserve> <sortie.bin> <graine> depart=<poids>` : apprend la réserve en `passes` passages, mesure après chacun sur les parties
+/// Plusieurs réserves : « a.bin,b.bin ». `autojeu revise <réserve> <sortie.bin> <graine> depart=<poids>` : apprend la réserve en `passes` passages, mesure après chacun sur les parties
 /// jamais apprises, garde les poids du dernier.
 pub fn revise(f: &str, sortie: &str, graine: u64, r: &Reglages) {
     let avant = Reseau::lire(&r.depart);
-    let toutes = lire(&std::fs::read(f).expect("réserve"));
-    let (controle, appris): (Vec<Lecon>, Vec<Lecon>) = toutes.into_iter().partition(|l| l.partie % 10 == 0);
-    let etudiees = |l: &[Lecon]| l.iter().filter(|x| !x.notes.is_empty()).count();
-    println!("{} leçons étudiées apprises, {} gardées pour le contrôle, {r:?}", etudiees(&appris), etudiees(&controle));
+    let (octets, appris, controle) = reserve(f);
+    let lit = |p: &(usize, usize)| lecon(&octets[p.0..p.1]);
+    println!("{} leçons apprises, étudiées ou non, {} étudiées gardées pour le contrôle, {r:?}", appris.len(), controle.len());
+    let debut: Vec<Lecon> = appris[..appris.len() / 10].iter().map(lit).collect();
     // la politique de départ, une fois pour toutes
     let p0: Vec<Vec<f32>> = pool::map(r.procs, &appris.chunks(4096).collect::<Vec<_>>(), |m| {
         let mut t = Passe::default();
         m.iter()
-            .map(|l| {
+            .map(|x| {
+                let l = lit(x);
                 avant.calcul(&l.vue, &mut t);
                 let mut p = vec![];
                 probas(&t.notes, &mut p);
@@ -220,11 +251,11 @@ pub fn revise(f: &str, sortie: &str, graine: u64, r: &Reglages) {
         for lot in ordre.chunks(r.paquet) {
             std::thread::scope(|s| {
                 for (g, part) in gs.iter_mut().zip(lot.chunks(lot.len().div_ceil(r.procs))) {
-                    let (net, appris, p0) = (&net, &appris, &p0);
+                    let (net, appris, p0, lit) = (&net, &appris, &p0, &lit);
                     s.spawn(move || {
                         let (mut t, mut p) = (Passe::default(), vec![]);
                         for &i in part {
-                            let l = &appris[i];
+                            let l = lit(&appris[i]);
                             net.calcul(&l.vue, &mut t);
                             probas(&t.notes, &mut p);
                             p.iter_mut().zip(&p0[i]).for_each(|(x, c)| *x = r.poids * (*x - c));
@@ -238,7 +269,7 @@ pub fn revise(f: &str, sortie: &str, graine: u64, r: &Reglages) {
             adam.pas(&mut net.w, &mut gs, lot.len() as f32, lr);
             fait += 1;
         }
-        let (a, b) = (gain(&avant, &net, &appris[..appris.len() / 10], r.procs), gain(&avant, &net, &controle, r.procs));
+        let (a, b) = (gain(&avant, &net, &debut, r.procs), gain(&avant, &net, &controle, r.procs));
         println!("passe {passe} | gain sur l'appris {:.5} ± {:.5} | gain sur le contrôle {:.5} ± {:.5}", a.0, a.1, b.0, b.1);
     }
     net.ecrire(sortie).expect("poids");
@@ -247,7 +278,7 @@ pub fn revise(f: &str, sortie: &str, graine: u64, r: &Reglages) {
 /// `autojeu examine <réserve> <poids>... depart=<poids>` : gain de chaque fichier de poids sur les parties de contrôle de la réserve.
 pub fn examine(f: &str, poids: &[String], r: &Reglages) {
     let avant = Reseau::lire(&r.depart);
-    let l: Vec<Lecon> = lire(&std::fs::read(f).expect("réserve")).into_iter().filter(|l| l.partie % 10 == 0 && !l.notes.is_empty()).collect();
+    let l = reserve(f).2;
     for x in poids {
         let (m, e) = gain(&avant, &Reseau::lire(x), &l, r.procs);
         println!("{x} : gain {m:.5} ± {e:.5} ({} décisions)", l.len());
