@@ -41,7 +41,8 @@ async function rvLire(rp) {
     if (q.kind === "main" && t.qui === 0) { t.coups.push([k, i]); t.j = t.j === undefined ? d : t.j; t.choix = t.choix || q.o.length > 1; t.fini = q.o[i].k === "end"; const o = q.o[i];
       // vers : unités déplacées ou posées là ; vise : tout coup qui touche ce battlefield (effet compris), pour ne pas dire à tort « tu n'y vas pas »
       if (Number.isInteger(o.loc)) { (t.vise = t.vise || new Set()).add(o.loc); if (o.k === "move") (t.vers = t.vers || new Set()).add(o.loc); } }
-    else if (q.o.length > 1) t.reac.push([k, d]);
+    else { if (t.qui === 0 && q.o[i].k !== "pass") (t.moi = t.moi || []).push(rvNoms(q.o[i].label)[0] || q.o[i].label);   // tes réactions pendant ton tour : le jugement les laisse à l'IA
+      if (q.o.length > 1) t.reac.push([k, d]); }
   }
   // runes en tout au début de ton tour, avant de payer (une rune recyclée quitte la table)
   for (const t of Tt) if (t.qui === 0) { const k = t.coups.length ? t.coups[0][0] : t.k0; t.nr = st[k].st.p[0].runes.length; t.adv = pr(k, 1); }   // t.adv : runes adverses prêtes, de quoi réagir
@@ -225,7 +226,7 @@ async function rvOpen() {
     ${P.length ? `<section class="rvfond"><h4 class="rvft">En profondeur</h4><div id="rvFond"></div></section>` : ""}
     ${P.length ? `<details class="rvtout" id="rvRecit"><summary>Le récit complet, phase par phase</summary><section class="rvphases" id="rvPhases">${P.map((p, i) => `<details class="rvph"${i === ouvert ? " open" : ""}><summary><span class="rvno">${i + 1}</span><span class="rvpt1"><b>${rvTitre(p)}</b><span>${rvTours(p)}</span></span><span class="rvpd"><b>${rvPc(p.de)} → ${rvPc(p.a)}</b><span>${p.pts[0]} point${p.pts[0] > 1 ? "s" : ""} pour toi, ${p.pts[1]} pour ${esc(foe())}</span></span></summary>
         ${rvPart(p) ? `<p class="rvpart">${esc(rvPart(p))}</p>` : ""}${rvPrises(p).length ? `<p class="rvpart rvpq">${rvPrises(p).map(x => `<span>${esc(x)}</span>`).join(" ")}</p>` : ""}<ol class="rvch">${p.tours.map(rvLigne).join("")}</ol></details>`).join("")}</section></details>` : ""}
-    <div class="small">L'IA de niveau ${LVL_MAX}, la plus haute de la table, rejoue chacun de tes tours à ta place, puis suit ta suite et la sienne sur les trois tours d'après. Un tour n'est signalé que si l'écart tient sur ${RV_NT} tirages neufs, au-delà de 2 erreurs types. Chances entre deux joueurs de même force, à une dizaine de points près, sans regarder les cartes cachées. L'IA peut se tromper : le coût d'un tour est juste en moyenne, pas à chaque fois.</div>
+    <div class="small">L'IA de niveau ${LVL_MAX}, la plus haute de la table, rejoue chacun de tes tours à ta place, puis suit ta suite et la sienne sur les trois tours d'après. Un tour n'est signalé que si l'écart tient sur ${RV_NT} tirages neufs, au-delà de 2 erreurs types. Chances entre deux joueurs de même force, à une dizaine de points près, sans regarder les cartes cachées ; tes vraies pioches comptent, la suivante comprise. L'IA peut se tromper : le coût d'un tour est juste en moyenne, pas à chaque fois.</div>
     ${S ? "" : `<div class="big">${fait ? "" : `<button class="main" id="rvRun">${vus ? "Finir l'analyse" : "Lancer l'analyse"}</button>`}<button id="rvVoir">Revoir la partie</button>${fait && L.length ? `<button id="rvRe">Refaire l'analyse</button>` : ""}</div>`}`, !S);
   $("mbox").classList.add("wide"); $("mbox").classList.add("rvbox");
   rvPlot(); rvFond(); flScene();

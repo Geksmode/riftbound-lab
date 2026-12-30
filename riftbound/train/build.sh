@@ -48,7 +48,7 @@ def min_css(css):
 S = '../web/shared/'
 rd = lambda f: open(f).read()
 s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css'))).replace('/*CLIENT_CSS*/', min_css(rd('client.css') + rd('parties.css') + rd('revue.css')))
-s = s.replace('/*CLIENT_JS*/', rd('client.js') + rd('parties.js') + rd('revue.js') + rd('histoire.js') + rd('film.js'))   # navigation, page Cartes, S'entraîner, Réglages, parties, revue
+s = s.replace('/*CLIENT_JS*/', rd('client.js') + rd('parties.js') + rd('revue.js') + rd('histoire.js') + rd('film.js') + rd('duo.js'))   # navigation, page Cartes, S'entraîner, Réglages, parties, revue
 # effets de match : socle (fx.js, fx.css) puis un module par famille (fx/<nom>.js et fx/<nom>.css), dans l'ordre alphabétique
 import glob
 fx = lambda ext: '\n'.join(rd(f) for f in ['fx.' + ext] + sorted(glob.glob('fx/*.' + ext)))

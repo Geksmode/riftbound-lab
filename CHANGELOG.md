@@ -19,6 +19,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Modifié
 
+- Revue de partie : au début d'un tour où l'IA joue autrement, un écran partagé montre ton tour à gauche et celui de l'IA à droite, coup par coup, à la place des flèches des deux tours superposées. Les réactions des deux joueurs y sont écrites ; l'unité déplacée par Shuriken Flip est nommée. Une analyse déjà faite est à relancer pour l'avoir
+- Revue de partie : sous le verdict d'un tour, ce qui change vraiment entre ton tour et celui de l'IA (battlefields tenus, unités parties, comptés sur 48 tirages) et le coup qui coûte le plus, marqué dans la liste, avec ce que l'IA joue à cet endroit. L'écart est donné avec sa marge, avec le nombre de tirages où ton tour fait mieux, et la page dit ce qu'elle ne sait pas
 - « Analyser » : la revue est faite par l'IA la plus haute de la table (niveau 10) ; elle écrit ce qu'elle aurait joué à chacun de tes tours. Les anciennes analyses sont à relancer
 - « Conseil », « Trouver mes erreurs » et exercices : calculés par la même IA de niveau 10
 

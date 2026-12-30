@@ -4480,7 +4480,7 @@ function drawArrows(px, py) {
     const fromEl = document.querySelector("#stack .sitem.c1 .card") || document.querySelector("#board .hand.top");
     if (fromEl) tg.forEach(u => { const t = unitEl(u); if (t && !seen.has("1:" + u)) h += arrow(centre(fromEl), centre(t), 1, false); });
   }
-  $("arrowsG").innerHTML = h + rvArrows();   // revue de partie : ton coup et celui de l'IA (revue.js)
+  $("arrowsG").innerHTML = duoOn() ? duoFleches() : h + rvArrows();   // revue de partie : ton coup et celui de l'IA (revue.js), ou l'écran partagé (duo.js)
 }
 let rafA = 0;
 // survol d'un élément de la chaîne (souris) ou toucher (téléphone) : ses flèches remplacent celles du haut de la chaîne ;
@@ -6749,7 +6749,7 @@ function rpCtrl(v) {
     <button id="rpFrom" class="rpfrom">Jouer d'ici</button><div class="small rpfrom" style="color:var(--ink-3)">Exercice contre Sehuy, hors Bilan.</div>
     <button id="rpQuit">Quitter le replay</button>`;
   document.body.classList.toggle("revue", Object.keys(RP.rv).length + Object.keys(RP.rt).length > 0);
-  rvMini(); rpPlace(); redraw();   // la colonne a pu s'élargir : flèches refaites après la mise en page
+  duoMaj(); rvMini(); rpPlace(); redraw();   // la colonne a pu s'élargir : flèches refaites après la mise en page
 }
 // Téléphone : le panneau du replay se pose juste au-dessus de la barre de commande (#ctrl), sans la recouvrir.
 function rpPlace() {
@@ -6873,7 +6873,7 @@ async function exitReplay() {
   rpStop();
   const K = RP.keep, wasPz = !!RP.pzmode, back = RP.from === "games" ? RP.g.id : null; RP = null;
   const bar = $("rpbar"); if (bar) bar.remove();
-  document.body.classList.remove("replay", "revue"); $("mTurn").hidden = true;
+  document.body.classList.remove("replay", "revue"); $("mTurn").hidden = true; duoMaj();
   let r = { prev: false };
   try { r = await J(T.replay_exit()); } catch (e) {}
   LOG = K.LOG; LOGSTACK = K.LOGSTACK; META = K.META; PN = K.PN; MEP = K.MEP; lastAI = K.lastAI; CARDS = K.CARDS; seenLog = K.seenLog;

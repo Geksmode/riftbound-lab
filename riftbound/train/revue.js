@@ -18,6 +18,7 @@ const rvCoup = c => !!c && typeof c.l === "string" && rvDuo(c.p) && Array.isArra
   && [c.i, c.r, c.g, c.x].every(Number.isInteger) && rvDix(c.f, Number.isFinite) && rvDix(c.q, Number.isFinite);
 // une revue restaurée depuis un fichier est une donnée non sûre : la forme est vérifiée avant l'affichage
 const rvOk = r => !!r && Number.isInteger(r.mi) && Number.isInteger(r.n) && Number.isInteger(r.t) && rvCoup(r.me) && (r.ia === null || (rvCoup(r.ia) && rvDuo(r.d) && rvDix(r.df, rvDuo) && rvDix(r.dq, rvDuo))) && Array.isArray(r.alt) && r.alt.every(x => typeof x[0] === "string" && rvDuo(x[1]));
+const rvP = ({ k, src, us, loc, t1, t2, dst, mover }) => ({ k, src, us, loc, t1, t2, dst, mover });   // un coup sans son texte ; mover : l'unité alliée qu'un sort déplace (Shuriken Flip)
 const rvPasOk = p => isObj(p) && (p.us === null || p.us === undefined || (Array.isArray(p.us) && p.us.every(Number.isInteger))) && ["t1", "t2"].every(x => !p[x] || (Array.isArray(p[x]) && p[x].length < 40)), rvTr = (a, f) => Array.isArray(a) && a.length === 4 && a.every(x => rvDix(x, f));
 // « jouer autour » : {p, e, passe, c: [[carte, probabilité, copies non vues, copies du deck, baisse, coup, 0 pendant ton tour | 1 à son tour, casse]]}
 const rvAuOk = a => isObj(a) && [a.p, a.e, a.passe].every(Number.isFinite) && Array.isArray(a.c) && a.c.length < 9 && a.c.every(x => Array.isArray(x) && x.length === 8 && typeof x[0] === "string" && typeof x[5] === "string" && [1, 2, 3, 4, 6, 7].every(i => Number.isFinite(x[i])));
@@ -30,11 +31,12 @@ function rvLab(o, opts) {
   return opts.some(x => x !== o && x.label === o.label) && (o.acc || o.xc) ? l + (o.acc ? (en ? ", paying Accelerate" : ", Accelerate payé") : `, ${o.xc}`) : l;
 }
 // Illustrations des cartes dont parle un coup, dans l'ordre de son texte (3 au plus) ; rien pour « finir le tour » ou « passer ».
-function rvArt(l) {
+function rvNoms(l) {
   const vus = []; let t = l;
   for (const n of Object.keys(CARDS).sort((a, b) => b.length - a.length)) { const i = t.indexOf(n); if (i < 0) continue; t = t.replaceAll(n, "\u0000".repeat(n.length)); if (CARDS[n].t !== "Battlefield" && ATL[n]) vus.push([i, n]); }
-  return `<span class="rvart">${vus.sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => mini(x[1])).join("")}</span>`;
+  return vus.sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
+const rvArt = l => `<span class="rvart">${rvNoms(l).slice(0, 3).map(n => mini(n)).join("")}</span>`;
 // Le jugement d'une décision ; null : un seul coup possible, ou rien à juger.
 async function rvDecide(rp, k, solo) {
   const j = rpJ(k, rp), mv = rp.mv[j]; if (j < 0 || !mv || mv[0] !== "act") return null;
@@ -54,15 +56,15 @@ async function rvDecide(rp, k, solo) {
 // Le jugement d'un tour entier ; null : rien à juger.
 async function rvJuge(rp, t) {
   const gr = (rp.graine = (rp.graine || 0) + 1), x = await J(T.replay_turn(t.coups[0][0], t.coups, RV_NT, gr)); if (!x) return null;
-  const c = q => ({ i: 0, l: q.suite.join(", "), p: q.p, s: q.suite, a: q.adv, r: q.rien, g: q.gagne, x: q.perdu, f: q.fin, q: q.rep, tr: q.traj, film: q.film, au: q.autour,
-    pas: q.pas.map(({ k, src, us, loc, t1, t2, dst }) => ({ k, src, us, loc, t1, t2, dst })) });
-  return { tt: 1, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, autres: x.autres, adv: x.adv, alt: [] };
+  const c = q => ({ i: 0, l: q.suite.join(", "), p: q.p, s: q.suite, a: q.adv, r: q.rien, g: q.gagne, x: q.perdu, f: q.fin, q: q.rep, tr: q.traj, film: q.film.map(e => e.pas ? { ...e, pas: e.pas.map(rvP) } : e), au: q.autour,
+    pas: q.pas.map(rvP) });
+  return { tt: 1, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, mx: x.moi.mieux, ch: x.moi.change, co: x.moi.cout, autres: x.autres, adv: x.adv, alt: [] };
 }
 const rvSig = t => t.coups.map(c => c[1]).join();
-// best : ton coup est le préféré ; gap : écart net ; petit : net mais sous 2 points ; mieux : le tien passe devant ; eq : on ne sait pas
+// best : ton coup est le préféré ; nul : même résultat dans tous les tirages ; gap : écart net ; petit : net mais sous 2 points ; mieux : le tien passe devant ; eq : on ne sait pas
 function rvV(r) {
   if (!r.ia) return "best";
-  const [m, e] = r.d; if (Math.abs(m) < 2 * e || m === 0) return "eq";
+  const [m, e] = r.d; if (m === 0 && e === 0) return "nul"; if (Math.abs(m) < 2 * e || m === 0) return "eq";
   return m > 0 ? "mieux" : -m < RV_MIN ? "petit" : "gap";
 }
 const rvCle = r => rvV(r) === "gap" && -r.d[0] >= RV_CLE;
@@ -72,12 +74,42 @@ const rvPese = r => rvCle(r) && rvTenu(r);
 const rvPts = r => `${rvNb(Math.abs(r.d[0]) * 100)} ± ${rvNb(r.d[1] * 100)}`;
 function rvVerdict(r) {
   const v = rvV(r);
-  if (r.tt) return v === "best" ? `L'IA de niveau ${LVL_MAX} aurait joué le même tour.` : v === "gap" ? `Écart net : ${rvPc(r.me.p[0])} de chances de gagner avec ton tour, ${rvPc(r.ia.p[0])} avec celui de l'IA.`
+  if (v === "nul") return r.tt ? `Même résultat avec les deux tours, sur ${r.n} tirages.` : `Même résultat avec les deux coups, sur ${r.n} tirages.`;
+  if (r.tt) return v === "best" ? `L'IA de niveau ${LVL_MAX} aurait joué le même tour.` : v === "gap" ? `Écart net de ${rvPts(r)} points : ${rvPc(r.me.p[0])} de chances de gagner avec ton tour, ${rvPc(r.ia.p[0])} avec celui de l'IA.`
     : v === "petit" ? `Écart trop faible pour compter (${rvPts(r)} points).` : v === "mieux" ? `Ton tour fait mieux que celui que l'IA préférait (${rvPts(r)} points).` : `On ne sait pas : l'écart entre les deux tours (${rvPts(r)} points) est sous 2 erreurs types.`;
-  return v === "best" ? `L'IA de niveau ${LVL_MAX} aurait joué le même coup.` : v === "gap" ? `Écart net : ${rvPc(r.me.p[0])} de chances de gagner avec ton coup, ${rvPc(r.ia.p[0])} avec celui de l'IA.`
+  return v === "best" ? `L'IA de niveau ${LVL_MAX} aurait joué le même coup.` : v === "gap" ? `Écart net de ${rvPts(r)} points : ${rvPc(r.me.p[0])} de chances de gagner avec ton coup, ${rvPc(r.ia.p[0])} avec celui de l'IA.`
     : v === "petit" ? `Écart trop faible pour compter (${rvPts(r)} points).` : v === "mieux" ? `Ton coup fait mieux que celui que l'IA préférait (${rvPts(r)} points).`
     : `On ne sait pas : l'écart entre les deux coups (${rvPts(r)} points) est sous 2 erreurs types.`;
 }
+// Sous le verdict d'un tour : dans combien de tirages il fait mieux, et ce que vaut l'annonce d'après `banc_revue` (docs/wiki/pages/revue.md). Le coût
+// d'un tour signalé y est juste en moyenne, celui d'un écart passager non ; les autres écarts n'y sont pas mesurés à part.
+function rvPrudence(r) {
+  const v = rvV(r), o = [], n = r.n; if (!r.tt || v === "best" || v === "nul") return o;
+  if (Array.isArray(r.mx) && r.mx.length === 2 && r.mx.every(x => Number.isInteger(x) && x >= 0 && x <= n)) { const [x, y] = r.mx; o.push(x > 1 ? `Ton tour fait mieux dans ${x} tirages sur ${n}.` : x ? `Ton tour fait mieux dans 1 tirage sur ${n}.` : `Ton tour ne fait mieux dans aucun des ${n} tirages.`); if (y) o.push(`Égalité : ${y} sur ${n}.`); }
+  if (v !== "eq") o.push(rvPese(r) ? "Juste en moyenne ; sur un tour précis, l'erreur peut dépasser 10 points." : v === "gap" && !rvTenu(r) ? "Écart passager : on ne sait pas s'il coûte des victoires." : "Sur un tour précis, l'erreur peut dépasser 10 points.");
+  return o;
+}
+const rvPrud = r => { const l = rvPrudence(r); return l.length ? `<p class="small rvpr">${l.map(x => `<span>${esc(x)}</span>`).join(" ")}</p>` : ""; };
+// « Ce que ça change » (train.replay_turn, `change`) : faits comptés dans plus de la moitié des tirages d'écart, [étape, "b" battlefield tenu | "u" unité
+// partie, camp, nom, place | exemplaires, fois avec ton tour, fois avec celui de l'IA], le plus grand écart d'abord. Trois au plus dans le sens du
+// verdict, les battlefields d'abord, puis le plus fort qui va dans l'autre sens. Rend [fait, contraire ?].
+const rvFaitOk = f => Array.isArray(f) && f.length === 7 && (f[0] === 0 || f[0] === 1) && (f[1] === "b" || f[1] === "u") && (f[2] === 0 || f[2] === 1) && typeof f[3] === "string" && [4, 5, 6].every(i => Number.isInteger(f[i]) && f[i] >= 0);
+function rvChange(r) {
+  const L = r.ia && Array.isArray(r.ch) && r.ch.length < 99 && r.ch.every(rvFaitOk) ? r.ch : []; if (!L.length) return [];
+  const bon = f => f[5] > f[6] === (f[1] === "b" ? !f[2] : !!f[2]), T = L.slice().sort((a, b) => (a[1] === "u") - (b[1] === "u") || b[0] - a[0]);
+  const sens = ["gap", "petit", "mieux"].includes(rvV(r)) ? r.d[0] > 0 : bon(L[0]), contre = L.find(f => bon(f) !== sens);
+  return [...T.filter(f => bon(f) === sens).slice(0, 3).map(f => [f, false]), ...(contre ? [[contre, true]] : [])];
+}
+function rvFait([, sorte, camp, nom, k, a, b]) {
+  const A = foe(), z = (RP.ft && RP.ft.bfs[k]) || nom, q = `${a} fois avec ton tour, ${b} fois avec celui de l'IA.`;
+  return sorte === "b" ? (camp ? `${A} tient ${z} : ${q}` : `Tu tiens ${z} : ${q}`)
+    : k > 1 ? (camp ? `Une des unités ${nom} de ${A} n'est plus sur le plateau : ${q}` : `Une de tes unités ${nom} n'est plus sur le plateau : ${q}`) : camp ? `L'unité ${nom} de ${A} n'est plus sur le plateau : ${q}` : `Ton unité ${nom} n'est plus sur le plateau : ${q}`;
+}
+const rvFaitsHTML = r => { const L = rvChange(r); return [1, 0].map(e => { const l = L.filter(x => x[0][0] === e); return l.length ? `<div class="rvcc"><b>${esc(e ? `Ce que ça change après la réponse de ${foe()}, sur ${r.n} tirages` : `Ce que ça change au début du tour de ${foe()}, sur ${r.n} tirages`)}</b>${l.map(([f, inv]) => `<p>${inv ? "<i>À l'inverse</i> " : ""}<span>${esc(rvFait(f))}</span></p>`).join("")}</div>` : ""; }).join(""); };
+// « Le coup qui coûte » (train.replay_turn, `cout`) d'un tour signalé : {i : rang dans ta suite, moi, ia : les deux coups, d : [écart, erreur type]}, ou null
+const rvCout = r => { const c = r.co; return r.ia && rvPese(r) && isObj(c) && Number.isInteger(c.i) && c.i >= 0 && typeof c.moi === "string" && typeof c.ia === "string" && rvDuo(c.d) ? c : null; };
+const rvCoutHTML = r => { const c = rvCout(r); return c ? `<p class="rvco"><b>Le coup qui coûte :</b> <span>${esc(rvFin(c.moi))}</span>. <span>À cet endroit, l'IA joue :</span> <span>${esc(rvFin(c.ia))}</span>. <span>Si elle finit aussi ton tour : ${rvNb(c.d[0] * 100)} ± ${rvNb(c.d[1] * 100)} points de mieux.</span></p>` : ""; };
+const RV_COUT = "Le coup qui coûte";
 // Ce qui change entre les deux, du plus lourd au plus léger : [critère 0-4, camp 0 toi / 1 adverse, écart, en ta faveur ?, étape]. Un tour se
 // regarde d'abord au bout de la suite (étape 3), puis après la réponse (1), puis à la fin du tour (0). Au-delà de 2 erreurs types.
 function rvDiffs(r) {
@@ -94,11 +126,12 @@ const rvQuand = r => { const e = rvEtape(r); return e === 3 ? `À la fin du tour
 function rvTient(r) {
   if (!r.tt || !r.ia) return "";
   const [m, e] = r.dl, net = Math.abs(m) >= 2 * e && Math.abs(m) >= RV_MIN;
-  return net && m < 0 ? `L'écart tient encore à la fin du tour ${r.t + 3}.` : net ? `À la fin du tour ${r.t + 3}, ta suite repasse devant.` : `À la fin du tour ${r.t + 3}, l'écart ne se voit plus nettement.`;
+  return net && m < 0 ? `L'écart se voit encore à la fin du tour ${r.t + 3}, avec tes vraies pioches.` : net ? `À la fin du tour ${r.t + 3}, ta suite repasse devant.` : `À la fin du tour ${r.t + 3}, l'écart ne se voit plus nettement.`;
 }
 const rvMin = p => p.replace(/^(Ton|Tu|Les|Aucun|Selon)\b/, x => x.toLowerCase());
 function rvPhrases(r) {
   if (!r.ia) return [];
+  if (rvV(r) === "nul") return ["Aucun tirage ne les départage."];
   if (rvV(r) === "eq") return ["Selon les tirages, l'un ou l'autre passe devant."];
   const o = [], n = r.n, A = foe(), Q = r.tt ? "tour" : "coup";
   const D = rvDiffs(r), sens = r.d[0] > 0, bout = r.tt && rvEtape(r) === 3;
@@ -110,7 +143,7 @@ function rvPhrases(r) {
   const pour = D.filter(x => x[3] === sens), contre = D.filter(x => x[3] !== sens);
   o.push(...pour.slice(0, 3 - Math.min(o.length, 1)).map(dit));
   if (contre.length && o.length) o.push(`En échange : ${rvMin(dit(contre[0]))}`);
-  if (!o.length) o.push(contre.length || rvV(r) !== "gap" ? "Les deux mènent à des positions proches." : "Aucun critère simple n'explique cet écart : il vient de la valeur que l'IA donne aux cartes en jeu.");
+  if (!o.length) o.push(contre.length || rvV(r) !== "gap" ? "Les deux mènent à des positions proches." : "Aucun critère simple ne montre cet écart : c'est l'estimation de l'IA sur l'ensemble de la position.");
   return o;
 }
 
@@ -139,10 +172,11 @@ function rvPanel(k) {
       ${suite(r.me, "me", "Après ton coup")}${r.ia ? suite(r.ia, "ia", "Après le coup de l'IA") : ""}
       ${r.ia && reste.length ? `<h4>Sans écart net</h4>${tab(reste)}` : ""}
       ${r.ia ? alt : ""}</details>
-    <div class="small rvn"><span>Moyenne de ${r.n} tirages des cartes cachées, joués par l'IA de niveau ${LVL_MAX} ; trait fin : marge à 95 %. L'IA peut se tromper.</span>${r.eng !== BUILD.engine ? ` <span>Analyse faite avec une version précédente du moteur.</span>` : ""}</div></div>`;
+    <div class="small rvn"><span>Moyenne de ${r.n} tirages des cartes cachées, joués par l'IA de niveau ${LVL_MAX} ; trait fin : marge due aux cartes cachées. L'IA peut se tromper.</span>${r.eng !== BUILD.engine ? ` <span>Analyse faite avec une version précédente du moteur.</span>` : ""}</div></div>`;
 }
 const rvFin = x => x === "termine son tour" ? "finir le tour" : x === "ends their turn" ? "end the turn" : x;
-// Panneau d'un tour : les deux suites pas à pas, ce que chacune donne jusqu'à trois tours plus loin, et pourquoi.
+// Panneau d'un tour : les deux suites pas à pas, ce que chacune donne jusqu'à trois tours plus loin, et pourquoi. L'écran partagé (duo.js)
+// montre déjà le verdict, les chances et les coups : quand il est ouvert, le panneau ne les répète pas.
 function rvTraj(r) {
   const w = 300, h = 58, g = 6, d = 44, X = i => g + i * (w - g - d) / 3;
   return [["Avance en points", 0], ["Avance en battlefields", 2], ["Avance en unités", 4]].map(([nom, c]) => {
@@ -153,32 +187,32 @@ function rvTraj(r) {
 }
 function rvPanelTour(k) {
   const t = rvTourDe(k), r = rvJugTour(t); if (!r) return "";
-  const v = rvV(r), ici = t.coups.findIndex(c => c[0] === k), pas = (c, cls, nom, cur) => `<div class="rvsu ${cls}"><b>${nom}</b><ol>${c.s.map((x, i) => `<li${i === cur ? ' class="ici"' : ""}>${esc(cap(rvFin(x)))}</li>`).join("")}</ol></div>`;
-  return `<div class="rvd ${v}" id="rvTour"><h4><span>Ton tour ${r.t}, en entier</span></h4><div class="rvv">${esc(rvVerdict(r))}</div>
+  const v = rvV(r), ici = t.coups.findIndex(c => c[0] === k), cout = rvCout(r), pas = (c, cls, nom, cur) => `<div class="rvsu ${cls}"><b>${nom}</b><ol>${c.s.map((x, i) => `<li${i === cur ? ' class="ici"' : ""}><span>${esc(cap(rvFin(x)))}</span>${cout && cls === "me" && i === cout.i && x === cout.moi ? ` <em class="rvcm">${RV_COUT}</em>` : ""}</li>`).join("")}</ol></div>`;
+  return `<div class="rvd ${v}" id="rvTour"><h4><span>Ton tour ${r.t}, en entier</span></h4>${duoTour() ? "" : `<div class="rvv">${esc(rvVerdict(r))}</div>${rvPrud(r)}${rvCoutHTML(r)}${rvFaitsHTML(r)}
+    ${!r.ia ? "" : duoPret(t) ? `<button id="duoOui">Comparer les deux tours</button>` : ici ? "" : `<div class="rvre"><p>Relance l'analyse pour voir les deux tours coup par coup.</p><button id="rvRe"${RP.busy ? " disabled" : ""}>Refaire l'analyse</button></div>`}
     ${rvBarre({ ...r.me, l: "" }, "me", "Ton tour")}${r.ia ? rvBarre({ ...r.ia, l: "" }, "ia", "Le tour de l'IA") : ""}
-    <div class="rvpas">${pas(r.me, "me", "Ce que tu as joué", r.me.s.length === t.coups.length ? ici : -1)}${r.ia ? pas(r.ia, "ia", `Ce que l'IA de niveau ${LVL_MAX} aurait joué`, -1) : ""}</div>
+    ${duoAussi(t)}<div class="rvpas">${pas({ s: r.me.s.slice(0, t.coups.length) }, "me", "Ce que tu as joué", r.me.s.length >= t.coups.length ? ici : -1)}${r.ia ? pas(r.ia, "ia", `Ce que l'IA de niveau ${LVL_MAX} aurait joué`, -1) : ""}</div>`}
     ${r.ia ? `<div class="rvp"><h4><span>Où ça mène</span> <small>${rvQuand(r).replace(/^./, x => x.toLowerCase())}</small></h4>${rvPhrases(r).map(p => `<p>${esc(p)}</p>`).join("")}<p>${rvTient(r)}</p></div>${rvTraj(r)}` : ""}
-    <div class="small rvn"><span>Moyenne de ${r.n} tirages des cartes cachées ; après le tour, l'IA joue les deux camps.</span>${r.eng !== BUILD.engine ? ` <span>Analyse faite avec une version précédente du moteur.</span>` : ""}</div></div>`;
+    <div class="small rvn"><span>Moyenne de ${r.n} tirages des cartes cachées ; après le tour, l'IA joue les deux camps.</span>${duoTour() ? "" : ` <span>Trait fin : marge due aux cartes cachées.</span>`}${r.eng !== BUILD.engine ? ` <span>Analyse faite avec une version précédente du moteur.</span>` : ""}</div></div>`;
 }
-// Flèches sur le plateau (appelé par drawArrows) : toi en vert plein, l'IA en violet pointillé. Au début d'un tour, les deux suites entières,
-// numérotées dans l'ordre ; ensuite, le coup que tu joues à cette étape. Un coup analysé seul montre les siennes.
+// Flèches sur le plateau (appelé par drawArrows) : le coup que tu joues à cette étape, en vert plein. Un coup analysé seul montre aussi celui de
+// l'IA, en violet pointillé. Les deux tours entiers ne se dessinent plus ici (illisible, retour de l'utilisateur) : voir duo.js.
 function rvArrows() {
   if (!RP || RP.pz || RP.fk !== RP.k || !RP.f || (MOBILE.matches && !LAND.matches && !RP.fold)) return "";   // téléphone : le panneau cache le plateau, flèches une fois réduit
-  const un = (o, cls, sens, no) => {
+  const un = (o, cls, sens) => {
     if (!o) return "";
-    const P = (a, b) => { if (!a || !b || a === b) return ""; const [x1, y1] = centre(a), [x2, y2] = centre(b), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ex = x2 - dx / L * 12, ey = y2 - dy / L * 12, c = sens * Math.min(70, L / 4), qx = (x1 + ex) / 2 - dy / L * c, qy = (y1 + ey) / 2 + dx / L * c, mx = x1 / 4 + qx / 2 + ex / 4, my = y1 / 4 + qy / 2 + ey / 4;
-      return `<path class="rva ${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#ah${cls === "me" ? "A" : "R"})"/>` + (no ? `<g class="rvano ${cls}"><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11"/><text x="${mx.toFixed(1)}" y="${(my + 5).toFixed(1)}" text-anchor="middle">${no}</text></g>` : ""); };
+    const P = (a, b) => { if (!a || !b || a === b) return ""; const [x1, y1] = centre(a), [x2, y2] = centre(b), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ex = x2 - dx / L * 12, ey = y2 - dy / L * 12, c = sens * Math.min(70, L / 4), qx = (x1 + ex) / 2 - dy / L * c, qy = (y1 + ey) / 2 + dx / L * c;
+      return `<path class="rva ${cls}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#ah${cls === "me" ? "A" : "R"})"/>`; };
     const z = o.loc !== null && o.loc !== undefined ? zoneEl(o.loc) : null;
     if (o.k === "move") return (o.us || [o.src]).map(u => P(unitEl(u), z)).join("");
     const s = o.src === null || o.src === undefined ? null : srcEl(o.src), tg = [...(o.t1 || []), ...(o.t2 || [])].map(unitEl).filter(Boolean);
+    const mv = o.mover === null || o.mover === undefined ? null : unitEl(o.mover); if (mv) return tg.map(t => P(s, t)).join("") + P(mv, z);   // Shuriken Flip : c'est l'unité alliée qui bouge
     return tg.map(t => P(s, t)).join("") + (tg.length ? (o.dst && z ? P(tg[0], z) : "") : P(s, z));
   };
   const r = rvRec(RP.k), opts = (RP.f.v.dec || {}).options || [];
   if (r) return un(opts[r.me.i], "me", 1) + (r.ia ? un(opts[r.ia.i], "ia", -1) : "");
   const t = rvTourDe(RP.k), q = rvJugTour(t); if (!q) return "";
-  const i = t.coups.findIndex(c => c[0] === RP.k); if (i) return un(q.me.pas[i], "me", 1);
-  const suite = (c, cls, sens) => { let n = 0; const m = c.pas.map(o => un(o, cls, sens)).filter(Boolean).length; return c.pas.map(o => { const d = un(o, cls, sens, m > 1 ? n + 1 : 0); if (d) n++; return d; }).join(""); };
-  return suite(q.me, "me", 1) + (q.ia ? suite(q.ia, "ia", -1) : "");
+  return un(q.me.pas[t.coups.findIndex(c => c[0] === RP.k)], "me", 1);
 }
 
 // Repères de la frise du replay : tes tours à écart net, tes réponses, et les coups analysés à la demande
@@ -254,5 +288,6 @@ document.addEventListener("click", e => {
   if (t.id === "rvPlot") { const x = rvCol(e); if (x !== null) { flStop(); flVa(x); } return; }   // la courbe pilote la scène
   const k = t.id === "rvVoir" ? RP.k : t.dataset.rvk !== undefined ? +t.dataset.rvk : null;
   if (k === null || k === undefined) return;
+  const T = rvTourDe(k); if (T && RP.duoNon && T.coups[0][0] === k) RP.duoNon.delete(T.j);   // « Voir les deux tours » les rouvre
   closeModal(); rpGo(k);
 });

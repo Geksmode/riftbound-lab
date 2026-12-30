@@ -3,10 +3,13 @@
 //! - la partie rejouée n'est pas touchée : mêmes images avant et après ;
 //! - une partie perdue finit jugée perdue ; une demande impossible rend `null` ;
 //! - un tour entier (`replay_turn`) garde ta suite coup pour coup et la suit sur quatre étapes ;
+//! - ce tour se regarde coup par coup : position avant chaque coup, unité déplacée par un sort, réactions des deux joueurs ;
+//! - « ce que ça change » se recompte dans le film quand il n'y a qu'un petit nombre de mondes, et un coup ajouté par l'IA à ta suite se voit ;
 //! - les tours suivants se jouent avec tes vraies pioches, jamais avec une carte que tu n'as pas eue.
 use riftbound::json::{parse, Json};
 use riftbound::pyrandom::PyRandom;
 use riftbound::train::call;
+use riftbound::train::revue::{cout_confirme, mondes_du_coup};
 
 fn seul() -> std::sync::MutexGuard<'static, ()> {
     static L: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -186,6 +189,76 @@ fn la_revue_est_faite_par_l_ia_la_plus_haute() {
     j("replay_exit", &[]);
 }
 
+/// Une position du film, réduite à ce que donne aussi `replay_frame` : points, puis par lieu le contrôle et les unités [uid, camp, Might].
+fn position(v: &Json) -> String {
+    let us = |l: &Json| l.arr().iter().map(|u| u.arr()).map(|u| format!("{}/{}/{}", u[0].dump(), u[2].dump(), u[3].dump())).collect::<Vec<_>>().join(" ");
+    let bfs: Vec<String> = v.g("bfs").arr().iter().map(|b| format!("{} : {}", b.g("c").dump(), us(b.g("u")))).collect();
+    format!("{} | {} | {} | {}", v.g("pts").dumps(false), bfs.join(" ; "), us(&v.g("base").arr()[0]), us(&v.g("base").arr()[1]))
+}
+
+fn position_reelle(k: i64) -> String {
+    let f = j("replay_frame", &[Json::Int(k)]);
+    let st = f.g("v").g("st");
+    let u = |u: &Json, c: Json| Json::Arr(vec![u.g("u").clone(), u.g("n").clone(), c, u.g("m").clone()]);
+    let bfs = st.g("bfs").arr().iter().map(|b| {
+        let mut l: Vec<Json> = b.g("u").arr().iter().map(|x| u(x, x.g("c").clone())).collect();
+        l.sort_by_key(|x| x.arr()[2].int());
+        parse(&format!(r#"{{"c": {}, "u": {}}}"#, b.g("c").dump(), Json::Arr(l).dumps(false))).unwrap()
+    });
+    let base = (0..2).map(|i| Json::Arr(st.g("p").arr()[i].g("base").arr().iter().map(|x| u(x, Json::Int(i as i64))).collect()));
+    let (bfs, base) = (Json::Arr(bfs.collect()), Json::Arr(base.collect()));
+    position(&parse(&format!(r#"{{"pts": {}, "bfs": {}, "base": {}}}"#, st.g("pts").dumps(false), bfs.dumps(false), base.dumps(false))).unwrap())
+}
+
+/// Réactions du film : [rang du coup qui précède, 0 toi | 1 lui, texte], dans l'ordre. Rend leur nombre.
+fn reactions(film: &[Json]) -> usize {
+    let mut n = 0;
+    for e in film {
+        let l: Vec<&[Json]> = e.g("reac").arr().iter().map(|r| r.arr()).collect();
+        for r in &l {
+            assert_eq!(r.len(), 3);
+            assert!((-1..e.g("coups").arr().len() as i64).contains(&r[0].int().unwrap()), "{}", e.dumps(false));
+            assert!(matches!(r[1].int(), Some(0 | 1)) && !r[2].str().unwrap().contains("passe"));
+        }
+        assert!(l.windows(2).all(|w| w[0][0].int() <= w[1][0].int()));
+        n += l.len();
+    }
+    n
+}
+
+/// Shuriken Flip déplace une unité alliée : la revue la nomme (texte) et la donne (`mover`), le journal de la partie ne change pas. Les réactions,
+/// que la liste des coups ne contient pas, sont relevées à part.
+#[test]
+fn unite_deplacee_par_un_sort_et_reactions() {
+    let _l = seul();
+    let game = partie(5101, 120);
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let (mut vus, mut reac) = (0, 0);
+    for (k, coups) in tours(&r, &game).iter().take(6) {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(4), Json::Int(1)]);
+        for l in [x.g("moi"), x.g("ia")] {
+            let f = l.g("film").arr();
+            reac += reactions(f);
+            for ((p, v), t) in f[0].g("pas").arr().iter().zip(f[0].g("av").arr()).zip(f[0].g("coups").arr()) {
+                if p.g("mover").is_null() {
+                    continue;
+                }
+                vus += 1;
+                let unites = v.g("bfs").arr().iter().flat_map(|b| b.g("u").arr()).chain(v.g("base").arr()[0].arr());
+                let u = unites.map(|u| u.arr()).find(|u| u[0].int() == p.g("mover").int()).expect("l'unité déplacée est sur le plateau");
+                assert_eq!(u[2].int(), Some(0));
+                let t = t.str().unwrap();
+                assert!(t.starts_with("joue Shuriken Flip (") && t.contains(&format!("déplace {}", u[1].str().unwrap())) && t.contains(" vers "), "{t}");
+                assert!(l.g("suite").arr().iter().any(|s| s.str() == Some(t)), "{t} : pas dans la suite");
+            }
+        }
+    }
+    assert!(vus > 0, "aucun Shuriken Flip : la partie ne teste plus rien");
+    assert!(reac > 0, "aucune réaction : la partie ne teste plus rien");
+    assert!(!r.g("log").dumps(false).contains("(déplace") && !r.g("log").dumps(false).contains(", déplace"));
+    j("replay_exit", &[]);
+}
+
 /// Un tour entier : mêmes arguments, mêmes chiffres ; quatre étapes ; ta suite est la tienne, coup pour
 /// coup ; quand l'IA joue la même, les écarts sont nuls ; la partie rejouée n'est pas touchée.
 #[test]
@@ -215,10 +288,17 @@ fn un_tour_entier() {
             for e in f {
                 assert_eq!((e.g("bfs").arr().len(), e.g("base").arr().len(), e.g("pts").arr().len()), (2, 2, 2));
             }
+            // mon tour coup par coup : une position et un coup par texte ; la première position est celle de la partie
+            let (n, av) = (f[0].g("coups").arr().len(), f[0].g("av").arr());
+            assert_eq!((av.len(), f[0].g("pas").arr().len()), (n, n));
+            assert!(f[1..].iter().all(|e| e.g("av").is_null() && e.g("pas").is_null()));
+            assert_eq!(position(&av[0]), position_reelle(*k), "image {k}");
+            reactions(f);
             for w in f.windows(2) {
                 assert!((0..2).all(|i| w[1].g("pts").arr()[i].int() >= w[0].g("pts").arr()[i].int()), "les points ne baissent pas");
             }
         }
+        assert_eq!(x.dumps(false), j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(6), Json::Int(2)]).dumps(false), "même graine, même film");
         if x.g("meme").truthy() {
             memes += 1;
             assert_eq!(moi.g("d").g("p").dumps(false), "[0.0, 0.0]");
@@ -231,6 +311,158 @@ fn un_tour_entier() {
     assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[]").unwrap(), Json::Int(4), Json::Int(0)]).is_null());
     assert!(j("replay_turn", &[Json::Int(ts[0].0), parse("[[99999, 0]]").unwrap(), Json::Int(4), Json::Int(0)]).is_null());
     j("replay_exit", &[]);
+}
+
+/// « Ce que ça change » (`change`) : dans deux mondes, un fait doit y être vrai avec une suite et faux avec l'autre, donc se relire dans le monde
+/// montré par le film : battlefield tenu, unité du début du tour (uid) absente du plateau. Et rien de ce qui se voit au film avec un écart de 2
+/// n'est inventé. `mieux` : mondes où ta suite passe devant, puis à égalité.
+#[test]
+fn ce_que_ca_change_se_relit_dans_le_film() {
+    let _l = seul();
+    let game = partie(5101, 120);
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    let (mut bfs, mut unites, mut tard) = (0, 0, 0);
+    for (k, coups) in tours(&r, &game).iter().take(10) {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1)]);
+        let (moi, ia) = (x.g("moi"), x.g("ia"));
+        if x.g("meme").truthy() {
+            assert!(moi.g("change").is_null() && moi.g("mieux").is_null());
+            continue;
+        }
+        let m: Vec<i64> = moi.g("mieux").arr().iter().map(|x| x.int().unwrap()).collect();
+        assert!(m.len() == 2 && m[0] >= 0 && m[1] >= 0 && m[0] + m[1] <= 2, "{m:?}");
+        let d = moi.g("d").g("p").arr()[0].num().unwrap();
+        assert!((m[0] == 2 && d > 0.0) || (m[1] == 2 && d == 0.0) || (m[0] + m[1] == 0 && d < 0.0) || m[0] == 1 || m[1] == 1, "{m:?} pour un écart de {d}");
+        let debut = &ia.g("film").arr()[0].g("av").arr()[0];
+        for f in moi.g("change").arr() {
+            let f = f.arr();
+            let (e, camp, nom, place) = (f[0].int().unwrap() as usize, f[2].int().unwrap(), f[3].str().unwrap(), f[4].int().unwrap());
+            let (a, b) = (f[5].int().unwrap(), f[6].int().unwrap());
+            assert_eq!((a - b).abs(), 2, "un écart d'un monde sur deux ne passe pas la moitié : {}", f[3].dump());
+            let vrai = |c: &Json| -> bool {
+                let v = &c.g("film").arr()[e];
+                if f[1].str() == Some("b") {
+                    return v.g("bfs").arr().get(place as usize).is_some_and(|b| b.g("c").int() == Some(camp));
+                }
+                let la = |v: &Json| -> Vec<Json> { v.g("bfs").arr().iter().flat_map(|b| b.g("u").arr()).chain(v.g("base").arr().iter().flat_map(|b| b.arr())).cloned().collect() };
+                let pareils: Vec<Json> = la(debut).into_iter().filter(|u| u.arr()[1].str() == Some(nom) && u.arr()[2].int() == Some(camp)).collect();
+                assert_eq!(pareils.len() as i64, place, "{nom}");
+                let reste = la(v);
+                pareils.iter().any(|u| !reste.iter().any(|w| w.arr()[0].int() == u.arr()[0].int()))
+            };
+            assert_eq!((vrai(moi), vrai(ia)), (a == 2, b == 2), "image {k}, étape {e} : {}", f[3].dump());
+            if f[1].str() == Some("b") { bfs += 1 } else { unites += 1 }
+            tard += e;
+        }
+    }
+    assert!(bfs > 0 && unites > 0 && tard > 0, "{bfs} battlefields, {unites} unités, {tard} après la réponse : la partie ne teste plus rien");
+    j("replay_exit", &[]);
+}
+
+/// Une suite qui s'arrête avant « finir le tour » (partie finie pendant ton tour) : le réseau finit le tour, et ces coups-là portent le rang -1.
+/// Les coups adverses du film sont écrits de ton point de vue : ta carte visée est « à toi », jamais « adverse ».
+#[test]
+fn coups_ajoutes_par_l_ia_et_cibles_a_toi() {
+    let _l = seul();
+    let rangs = |c: &Json| c.g("film").arr()[0].g("no").arr().iter().map(|x| x.int().unwrap()).collect::<Vec<i64>>();
+    let (mut ajoutes, mut a_toi) = (0, 0);
+    let game = parse(include_str!("data/battlefield_ajoute.json")).unwrap();
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    for (k, coups) in &tours(&r, &game) {
+        let l = coups.arr();
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1)]);
+        for c in [x.g("moi"), x.g("ia")] {
+            let no = rangs(c);
+            assert_eq!(no.len(), c.g("film").arr()[0].g("pas").arr().len());
+            assert!(no.iter().all(|i| (0..c.g("pas").arr().len() as i64).contains(i)) && no.windows(2).all(|w| w[0] < w[1]), "suite entière : {no:?}");
+            for e in [1, 3] {
+                for t in c.g("film").arr()[e].g("coups").arr() {
+                    let t = t.str().unwrap();
+                    assert!(!t.contains(" adverse"), "{t}");
+                    a_toi += t.contains("(à toi)") as usize;
+                }
+            }
+        }
+        if l.len() < 2 {
+            continue;
+        }
+        let x = j("replay_turn", &[Json::Int(*k), Json::Arr(l[..l.len() - 1].to_vec()), Json::Int(2), Json::Int(1)]);
+        let no = rangs(x.g("moi"));
+        let n = no.iter().filter(|&&i| i >= 0).count();
+        assert!(n < no.len() && no[n..].iter().all(|&i| i == -1) && no[..n].iter().all(|&i| i >= 0), "{no:?}");
+        ajoutes += no.len() - n;
+    }
+    assert!(ajoutes > 0 && a_toi > 0, "{ajoutes} coups ajoutés, {a_toi} cibles à toi : la partie ne teste plus rien");
+    j("replay_exit", &[]);
+}
+
+/// « Le coup qui coûte » (`cout`), contrôlé là où la réponse est connue : le tour de l'IA coupé au rang j par « finir le tour ». S'il est signalé et que
+/// la page parle, elle désigne ce rang et le coup que l'IA jouait là. Rang 0 : finir tout de suite ; rang 1 : quand mon premier coup est le sien.
+#[test]
+fn le_coup_qui_coute_est_celui_ou_le_tour_de_l_ia_est_coupe() {
+    let _l = seul();
+    let (mut signales, mut dits, mut muets) = (0, [0, 0], 0);
+    for game in [parse(include_str!("data/battlefield_ajoute.json")).unwrap(), partie(5101, 120)] {
+        let r = j("replay_load", &[Json::Str(game.dump())]);
+        for (k, coups) in tours(&r, &game).iter().take(6) {
+            let l = coups.arr();
+            for rang in 0..2.min(l.len()) {
+                let image = l[rang].arr()[0].clone();
+                let f = j("replay_frame", &[image.clone()]);
+                let fin = f.g("v").g("dec").g("options").arr().iter().position(|o| o.g("k").str() == Some("end")).unwrap();
+                let mut coupe = l[..rang].to_vec();
+                coupe.push(Json::Arr(vec![image, fin.into()]));
+                let x = j("replay_turn", &[Json::Int(*k), Json::Arr(coupe), Json::Int(12), Json::Int(1)]);
+                let (moi, ia) = (x.g("moi"), x.g("ia"));
+                let c = moi.g("cout");
+                let (p, loin) = (moi.g("d").g("p").arr(), moi.g("dloin").arr());
+                let net = |x: &[Json], seuil: f64| x[0].num().unwrap() <= -seuil && -x[0].num().unwrap() >= 2.0 * x[1].num().unwrap();
+                if x.g("meme").truthy() || !net(p, 0.041) || !net(loin, 0.021) {
+                    // sous les seuils (au millième près) : rien n'est dit
+                    assert!(c.is_null() || net(p, 0.039), "{}", c.dumps(false));
+                    muets += c.is_null() as usize;
+                    continue;
+                }
+                if rang == 1 && moi.g("pas").arr()[0].dumps(false) != ia.g("pas").arr()[0].dumps(false) {
+                    continue;
+                }
+                signales += 1;
+                if c.is_null() {
+                    continue;
+                }
+                dits[rang] += 1;
+                assert_eq!(c.g("i").int(), Some(rang as i64), "image {k} : {}", c.dumps(false));
+                assert_eq!((c.g("moi").str(), c.g("ia").dumps(false)), (Some("termine son tour"), ia.g("suite").arr()[rang].dumps(false)), "image {k}");
+                let d: Vec<f64> = c.g("d").arr().iter().map(|x| x.num().unwrap()).collect();
+                assert!(d[0] >= 0.04 && d[0] >= 2.0 * d[1] && d[0] >= -p[0].num().unwrap() / 2.0 - 0.001, "{d:?}");
+            }
+        }
+        j("replay_exit", &[]);
+    }
+    assert!(dits[0] > 3 && dits[1] > 0 && muets > 0 && (dits[0] + dits[1]) * 2 >= signales, "{dits:?} dits sur {signales} signalés, {muets} muets");
+}
+
+/// Les gardes du « coup qui coûte » : confirmé dans des mondes neufs (règle 2), contre la meilleure des deux suites de comparaison, et tu si un coup
+/// de l'une des trois suites est devenu impossible dans plus d'un monde sur dix.
+#[test]
+fn le_coup_qui_coute_se_confirme_dans_des_mondes_neufs() {
+    for base in [17, 1_007_939, 471_000_043] {
+        let mut r = PyRandom::new(base);
+        let jugement: Vec<i128> = (0..48).map(|_| r.getrandbits(30) as i128).collect();
+        let [reperes, neufs] = mondes_du_coup(base);
+        assert_eq!((reperes.len(), neufs.len()), (12, 48));
+        assert!(neufs.iter().all(|m| !reperes.contains(m) && !jugement.contains(m)), "base {base} : la confirmation reprend des mondes déjà vus");
+        assert!(reperes.iter().all(|m| !jugement.contains(m)), "base {base} : le repérage reprend des mondes du jugement");
+    }
+    let [a, haut, bas] = [0.60, 0.50, 0.30].map(|p| vec![p; 48]);
+    let d = |b: &[f64], c: &[f64]| cout_confirme((&a, 0), (b, 0), (c, 0), 0.1).map(|(m, e)| ((m * 1000.0).round(), (e * 1000.0).round()));
+    assert_eq!((d(&haut, &bas), d(&bas, &haut)), (Some((100.0, 0.0)), Some((100.0, 0.0))), "écart à la meilleure des deux suites, pas à l'autre");
+    assert_eq!((d(&a, &bas), d(&bas, &a)), (None, None), "l'une des deux fait aussi bien : rien à dire");
+    for i in 0..3 {
+        let saute = |n: usize| [0, 1, 2].map(|j| if i == j { n } else { 0 });
+        let dit = |s: [usize; 3]| cout_confirme((&a, s[0]), (&haut, s[1]), (&bas, s[2]), 0.1).is_some();
+        assert!(dit(saute(4)) && !dit(saute(5)), "suite {i} : muet au-delà d'un monde sur dix");
+    }
 }
 
 /// « Il me propose Tryndamere mais je ne l'ai pas pioché » (2026-12-29) : à ton tour suivant, des deux côtés, une carte jouée depuis la main
