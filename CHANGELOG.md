@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-30
+
 ### Ajouté
 
 - Compte : un login et un mot de passe, sans email, pour retrouver decks, parties, notes, plans et arts sur un autre appareil (Réglages, « Compte »). Mot de passe oublié : le login et le code de secours donné à l'inscription. Sans réseau on joue pareil, tout part au retour. Seulement sur un site où le serveur de comptes est monté ; ailleurs, rien ne change
@@ -97,6 +99,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...main
+[0.3.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Geksmode/riftbound-lab/releases/tag/v0.1.0
