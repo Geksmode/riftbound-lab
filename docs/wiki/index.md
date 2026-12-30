@@ -22,7 +22,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | reprendre le compte, la routine, les artefacts | `docs/REPRISE.md` (§2 artefacts, §3 publication, §4 routine) |
 
 ## Pages du wiki
-- [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
+- [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
