@@ -21,13 +21,15 @@ pub struct Recherche {
     pub seuil: f32,
     /// poids de l'avis de départ du réseau (log-probabilité)
     pub avis: f32,
+    /// dans les simulations, chaque joueur prend son coup préféré au lieu de le tirer au hasard selon le réseau
+    pub net: bool,
     /// `Joueur::degats` ; faux = l'ancienne répartition, pour mesurer
     pub degats: bool,
 }
 
 impl Default for Recherche {
     fn default() -> Self {
-        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02, degats: true }
+        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02, net: false, degats: true }
     }
 }
 
@@ -37,7 +39,7 @@ impl Recherche {
         Recherche { mondes: 32, ..Recherche::default() }
     }
 
-    /// « m=16,k=5,t=2,s=0.02,a=0.02,degats=1 », le reste comme `r`
+    /// « m=16,k=5,t=2,s=0.02,a=0.02,net=0,degats=1 », le reste comme `r`
     pub fn lire(t: &str, mut r: Recherche) -> Recherche {
         for x in t.split(',').filter(|x| !x.is_empty()) {
             let (k, v) = x.split_once('=').unwrap_or_else(|| panic!("réglage attendu « nom=valeur » : {x}"));
@@ -48,6 +50,7 @@ impl Recherche {
                 "t" => r.tours = v as i64,
                 "s" => r.seuil = v,
                 "a" => r.avis = v,
+                "net" => r.net = v != 0.0,
                 "degats" => r.degats = v != 0.0,
                 _ => panic!("réglage inconnu : {k}"),
             }
@@ -82,7 +85,7 @@ impl Chercheur {
         // compteurs à part : les jetons créés ici ne décalent pas les numéros de la vraie partie
         c.counters = Arc::new(Counters::default());
         set_counters(&c, counters(g));
-        let joueur = |i| Joueur { degats: self.base.degats, ..Joueur::new(self.base.reseau.clone(), w * 2 + i, false) };
+        let joueur = |i| Joueur { degats: self.base.degats, ..Joueur::new(self.base.reseau.clone(), w * 2 + i, self.r.net) };
         c.agents = Agents((0..2).map(|i| Box::new(joueur(i)) as Box<dyn Agent>).collect());
         let mut r = PyRandom::new(w as i128);
         determinize(&mut c, moi, &mut r);

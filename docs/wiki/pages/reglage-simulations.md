@@ -36,4 +36,7 @@ Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermetu
 (moteur WebAssembly dans le Web Worker de la table, 8 parties par joueur, coups humains au hasard, graines 7 à 14, positions différentes d'un joueur à l'autre) : niveau 10 actuel 192 ms par vraie réflexion
 (119 réflexions, p95 496, au pire 577), combinaison sur la 10726 348 ms (110, p95 919, au pire 1 197). Attente la plus longue entre deux coups du joueur : 1,9 s et 3,0 s.
 
+**Niveau 11 : décision de l'utilisateur (2026-12-30)** : seulement une IA qui bat le niveau 10 à **65 %** (nombre de paires fixé d'avance, graines neuves). À 58,6 %, la combinaison n'est donc pas mise sur la table.
+Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simulations, chaque joueur prend son coup préféré au lieu de le tirer au hasard ; éteint par défaut).
+
 **Pas fait** : autres valeurs (t=6, k=12, a=0), combinaison sur les poids du niveau 10, decks `meta`, téléphone.

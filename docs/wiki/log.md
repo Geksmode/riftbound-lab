@@ -783,3 +783,6 @@ Un réseau 2,3 fois plus gros ne retient pas plus que l'actuel (1,3 à 1,5 % du 
 
 ## [2026-12-30] ingest | Réglage des simulations : niveau 10 battu
 Onze mesures sur un réseau figé (10726). La combinaison k=8, s=0.005, t=4, a=0.005 : 55,5 % ± 0,8 contre les réglages de la table (800 paires neuves), deux `sprt` gardés contre le niveau 10, environ 3 fois plus lente. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-30] decision | Niveau 11 : 65 % contre le niveau 10
+L'utilisateur veut une marche nette : la combinaison (58,6 % ± 1,3) ne devient pas un niveau ; la recherche continue. Voir [réglage](pages/reglage-simulations.md).

@@ -60,7 +60,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
 - [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), **bat le niveau 8** (deux `sprt`), niveaux 9 et 10 de la table, entraînement sur son ordinateur, commandes, mesures, pièges
 - [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), 1,8 million de décisions simulées, aucun gain démontré, même avec un réseau plus gros, piste fermée
-- [Réglage des simulations](pages/reglage-simulations.md) : 8 options, 4 tours, moins d'avis du réseau : la version 10726 bat le niveau 10 (deux `sprt` gardés), environ 3 fois plus lente ; pas encore un niveau de la table
+- [Réglage des simulations](pages/reglage-simulations.md) : 8 options, 4 tours, moins d'avis du réseau : la version 10726 bat le niveau 10 (deux `sprt` gardés), environ 3 fois plus lente ; pas un niveau de la table (il faut 65 % contre le niveau 10, décision de l'utilisateur)
 - [Turnseer](pages/turnseer.md) : ce que montre l'IA annoncée surhumaine de Subversion, méthode déduite, écart avec la nôtre, plan
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 167/167 cartes modélisées (Neeko et ses légendes ajoutées depuis le 2026-12-04), Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source
