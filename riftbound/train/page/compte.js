@@ -1,6 +1,6 @@
 // ------------------------------------------------------------ compte : login et mot de passe (2026-12-30, serveur/comptes.mjs)
 // Existe seulement si un serveur de comptes répond à côté de la page (/api/, même adresse) : sur GitHub Pages, la version PC et claude.ai, rien ne
-// change et rien ne s'affiche. Connecté, le compte devient la « base » de la page (dbh : decks et parties), et quelques clés suivent (CPT_CLES).
+// change et rien ne s'affiche : la page y trouve son propre fichier api/moi, « comptes : 0 » (build.sh). Connecté, le compte devient la « base » de la page (dbh : decks et parties), et quelques clés suivent (CPT_CLES).
 // Le navigateur garde toujours une copie : sans réseau on joue pareil, et ce qui n'est pas parti (compte:file) part au retour du réseau.
 // Les données d'un appareil sans compte et celles d'un compte ne se mélangent jamais toutes seules : à la connexion on demande, à la déconnexion la
 // copie du compte quitte l'appareil et ce qui y était avant revient. Changer de compte recharge la page.

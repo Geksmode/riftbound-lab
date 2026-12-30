@@ -96,6 +96,8 @@ mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
 cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
 cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
+# « pas de comptes ici » : répond à la page quand aucun serveur de comptes n'est monté sur /api/ (serveur/README.md), au lieu d'une erreur 404
+mkdir -p $B/api && printf '{"comptes":0}\n' > $B/api/moi
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/

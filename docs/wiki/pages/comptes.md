@@ -16,7 +16,8 @@ Docker à côté du site ; mot de passe oublié = **login + code de secours** do
 - Limites par compte : 3 000 parties, 300 decks, 60 Mo.
 
 ## La page (`page/compte.js`)
-- **Sans serveur, rien ne change et rien ne s'affiche** : GitHub Pages, version PC, claude.ai. Elle demande `/api/moi` une fois à l'ouverture.
+- **Sans serveur, rien ne change et rien ne s'affiche** : GitHub Pages, version PC, claude.ai. Elle demande `/api/moi` une fois à l'ouverture ; sans serveur, un
+  fichier de la page construite répond « comptes : 0 » (une erreur 404 dans la console faisait échouer le robot du duel).
 - Connecté, le compte devient la « base » de la page (`dbh`, comme sur claude.ai et la version PC) pour les decks et les parties.
 - **Suivent aussi** (`CPT_CLES`) : versions de decks, bilan, exercices, notes, arts, plans, plans de side, historique des tournois, deck choisi, pseudo. **Restent sur
   l'appareil** (`CPT_ICI`) : match, tournoi et brouillon en cours, analyses. Les réglages d'affichage et de son ne bougent jamais.

@@ -19,7 +19,8 @@ ajoute l'adresse du joueur à la fin de `X-Forwarded-For`, et sert en HTTPS (sin
   `traefik.http.services.comptes.loadbalancer.server.port=8081`.
 - nginx : `location /api/ { proxy_pass http://comptes:8081; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; client_max_body_size 4m; }`
 
-Vérifier : `https://mon.site/api/moi` répond `{"comptes":1,"login":null}`, et « Compte » apparaît dans Réglages.
+Vérifier : `https://mon.site/api/moi` répond `{"comptes":1,"login":null}`, et « Compte » apparaît dans Réglages. Réponse `{"comptes":0}` : la règle
+`/api/` manque, c'est la table qui répond.
 
 Variables : `RB_PORT` (8081), `RB_DONNEES` (`/donnees`), `RB_MAX_COMPTES` (2000), `RB_PROXY=0` si aucun mandataire n'est devant (sinon un joueur pourrait
 mentir sur son adresse et contourner la limite d'essais).
