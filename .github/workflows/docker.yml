@@ -1,7 +1,8 @@
-name: Docker image of the table
+name: Docker images of the table and of the relay
 
-# Builds the table image, scans it with Trivy, and publishes it to ghcr.io from main (`latest`)
-# and from version tags (`v0.2.0` gives `0.2.0` and `0.2`).
+# Builds the images of the table and of the duel relay, scans them with Trivy, and publishes them to ghcr.io from main
+# (`latest`, `relais`) and from version tags (`v0.2.0` gives `0.2.0` and `0.2`, `relais-0.2.0` and `relais-0.2`).
+# One package with two sets of tags: a second package would start private and docker-compose.yml could not pull it.
 # The CI fails on a fixable CRITICAL or HIGH vulnerability. The weekly run finds new vulnerabilities.
 on:
   push:
@@ -18,7 +19,14 @@ concurrency:
 
 jobs:
   image:
+    name: image (${{ matrix.image }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: table, context: ., latest: latest, prefix: "", category: trivy-image }
+          - { image: relais, context: riftbound/relais, latest: relais, prefix: relais-, category: trivy-relais }
     permissions:
       contents: read
       packages: write
@@ -36,21 +44,23 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           # `latest` stays the last build of main: a version tag must not move it back
-          flavor: latest=false
+          flavor: |
+            latest=false
+            prefix=${{ matrix.prefix }}
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,format=long
+            type=raw,value=${{ matrix.latest }},prefix=,enable={{is_default_branch}}
+            type=sha,format=long,prefix=${{ matrix.prefix }}sha-
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
       - name: Build (image loaded locally for the scan)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           load: true
           tags: riftbound-table:scan
           build-args: RB_COMMIT=${{ steps.commit.outputs.short }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
       - name: Trivy SARIF report (Security tab of the repository)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -62,7 +72,7 @@ jobs:
         if: always() && hashFiles('trivy.sarif') != ''
         with:
           sarif_file: trivy.sarif
-          category: trivy-image
+          category: ${{ matrix.category }}
       - name: Trivy gate (fixable CRITICAL and HIGH vulnerabilities)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -83,11 +93,11 @@ jobs:
         if: env.PUBLISH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: RB_COMMIT=${{ steps.commit.outputs.short }}
-          cache-from: type=gha
+          cache-from: type=gha,scope=${{ matrix.image }}
           provenance: mode=max
           sbom: true

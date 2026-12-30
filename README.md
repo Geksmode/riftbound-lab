@@ -20,10 +20,11 @@ Il faut cargo et la cible `wasm32-unknown-unknown` (`rustup target add wasm32-un
 ```bash
 (cd rust && cargo test --release)   # tests du moteur
 cd riftbound/train
-bash fetch_vendor.sh                # une fois : PeerJS
 bash build.sh                       # construit build/train.html
 python3 serve_csp.py                # http://localhost:8767/train.html (même politique de sécurité que claude.ai)
 ```
+
+Mettre la table et les duels en ligne sur un serveur : `docker-compose.yml`, notice [docker/DEPLOIEMENT.md](docker/DEPLOIEMENT.md).
 
 ## Données
 Cartes : bulk RiftHunt (snapshot du 2026-09-11), `riftbound/cards/build_cards.py` pour rafraîchir. Les images des

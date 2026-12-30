@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 // Fichiers dont un changement exige la porte. Données, résultats, journaux et docs n'en font pas partie.
 export const CODE = /^(riftbound\/.*\.(py|mjs|js|html|css|sh)|scripts\/.*|rust\/(src|tests|diff)\/.*|rust\/Cargo\.toml)$/;
-export const TABLE = /^riftbound\/(train|puzzles|replays)\//;
+export const TABLE = /^riftbound\/(train|puzzles|replays|relais)\//;
 // Le moteur Rust sert aussi à la table (WebAssembly) : un changement de rust/ exige les deux parties de la porte (« tout »).
 export const LES_DEUX = /^rust\//;
 

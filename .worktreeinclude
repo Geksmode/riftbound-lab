@@ -1,3 +1,0 @@
-# Fichiers ignorés par git que Claude Code recopie dans chaque nouveau worktree (claude -w, sous-agents isolés).
-# PeerJS (paquet npm) : évite un fetch_vendor.sh par worktree.
-riftbound/train/vendor-cache/

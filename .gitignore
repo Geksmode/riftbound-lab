@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 riftbound/train/build/
-riftbound/train/vendor-cache/
 riftbound/train/thumbs/
 riftbound/puzzles/build_table/
 riftbound/train/node_modules/
@@ -20,3 +19,4 @@ riftbound/decks/riftatlas/*.json
 
 # replays bruts Rift Atlas (~600 Ko chacun, noms de joueurs) : jamais dans Git
 riftbound/replays/riftatlas/raw/
+riftbound/relais/node_modules/

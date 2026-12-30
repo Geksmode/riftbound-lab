@@ -7,6 +7,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Ajouté
+
+- `docker-compose.yml` et sa notice (`docker/DEPLOIEMENT.md`) : la table et les duels en ligne sur un serveur
+
+### Modifié
+
+- Duel entre amis : les parties passent par le serveur de la table au lieu d'une liaison directe entre les deux appareils (PeerJS retiré). Même code à 6 caractères, même lien ; deux réseaux mobiles qui se bloquaient peuvent jouer ensemble
+- Duel : après une coupure (téléphone verrouillé, changement de réseau), le duel reprend seul, sans rejouer toute la partie ni perdre un coup ; l'hôte peut quitter la page des yeux pour envoyer le code
+
 ## [0.2.0] - 2026-12-30
 
 ### Ajouté

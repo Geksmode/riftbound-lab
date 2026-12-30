@@ -92,10 +92,8 @@ jobs:
           key: cargo-table-${{ runner.os }}-${{ hashFiles('rust/Cargo.toml', 'rust/**/*.rs') }}
           restore-keys: |
             cargo-table-${{ runner.os }}-
-      - name: Rust et la cible WebAssembly (moteur de la table), PeerJS (paquet npm)
-        run: |
-          rustup target add wasm32-unknown-unknown
-          bash riftbound/train/fetch_vendor.sh
+      - name: Rust et la cible WebAssembly (moteur de la table)
+        run: rustup target add wasm32-unknown-unknown
       - name: Construction de la table (build.sh, moteur Rust en WebAssembly)
         run: bash riftbound/train/build.sh
       - name: Page d'accueil du site
@@ -139,10 +137,11 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.63.0-chromium-${{ runner.os }}
-      - name: Playwright, Chromium et serveur PeerJS local (robots navigateur)
+      - name: Playwright, Chromium et relais des duels (robots navigateur)
         run: |
           cd riftbound/train
-          npm install --no-save --no-package-lock playwright@1.63.0 peer@1.0.2
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npm ci --prefix ../relais
           npx playwright install --with-deps chromium
       - name: Porte d'intégration, partie table (table déjà construite + robots de la partie ${{ matrix.part }}/4)
         run: RB_PREBUILT=1 RB_PART=${{ matrix.part }}/4 bash scripts/verifier.sh table

@@ -13,8 +13,8 @@ security-headers = false
 [[advanced.headers]]
 source = "**"
 [advanced.headers.headers]
-# Same policy as serve_csp.py, plus the public PeerJS broker for the duels between friends.
-Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+# Same policy as serve_csp.py, plus the relay of the duels between friends (same address, /ws; named for old Safari, whose 'self' excludes wss).
+Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' wss://rift-observatory.public.bruhie.re; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 X-Content-Type-Options = "nosniff"
 Referrer-Policy = "no-referrer"
 Permissions-Policy = "camera=(), microphone=(), geolocation=()"
