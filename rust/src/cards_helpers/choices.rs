@@ -238,7 +238,8 @@ pub fn remake_choices(g: &mut Game, it: ItemId, pid: usize) -> Res<()> {
     let pick = g.ask(pid, "new_choices", opts, crate::map! { item = it })?;
     let preds: Vec<Value> = im.preds.list().to_vec();
     if !pick.is_none() && !pick.opt().value.is_none() {
-        let ch = pick.opt().value.map().clone();
+        let mut ch = pick.opt().value.map().clone();
+        completer_choix(g, pid, &mut ch)?;
         for (k, v) in &ch.0 {
             g.it_mut(it).data.set(k, v.clone());
         }
@@ -282,7 +283,8 @@ pub fn remake_choices(g: &mut Game, it: ItemId, pid: usize) -> Res<()> {
         let opts = opts_of(g, &all);
         let pick = g.ask(pid, "new_choices", opts, crate::map! { item = it, repeat = true })?;
         if !pick.is_none() && !pick.opt().value.is_none() {
-            let pv = pick.opt().value.map().clone();
+            let mut pv = pick.opt().value.map().clone();
+            completer_choix(g, pid, &mut pv)?;
             let mut rc = g.it(it).data.g("reps").list()[i].map().clone();
             rc.0.retain(|(k, _)| k.starts_with('_'));
             for (k, v) in &pv.0 {
@@ -394,6 +396,197 @@ pub fn play_cost_parts(g: &Game, ch: &Map) -> Vec<String> {
     parts
 }
 
+/// Modes « Choose one » (clé `mode`, `modes`, `cc`) : (clé, français, anglais)
+const MODES: &[(&str, &str, &str)] = &[
+    ("draw", "piocher", "draw"),
+    ("recycle", "recycler des cartes", "recycle cards"),
+    ("ready", "redresser", "ready"),
+    ("dmg", "infliger des dégâts", "deal damage"),
+    ("deal", "infliger 2", "deal 2"),
+    ("stun", "étourdir", "stun"),
+    ("gank", "donner Ganking", "give Ganking"),
+    ("ganking", "donner Ganking", "give Ganking"),
+    ("counter", "contrer", "counter"),
+    ("birds", "jouer des Birds", "play Birds"),
+    ("dis", "retirer Empowered", "disempower"),
+    ("emp", "rendre Empowered", "empower"),
+    ("gear", "équipement", "gear"),
+    ("look", "regarder le dessus du deck", "look at the top of the deck"),
+    ("minus", "réduire le might", "reduce might"),
+    ("move", "déplacer", "move"),
+    ("return", "renvoyer en main", "return to hand"),
+    ("recruits", "jouer deux Recruits", "play two Recruits"),
+    ("plus", "+1 might", "+1 might"),
+    ("d2", "2 dégâts", "2 damage"),
+    ("d3", "3 dégâts", "3 damage"),
+    ("m4", "-4 might", "-4 might"),
+];
+
+fn mode_txt(v: &Value) -> Option<String> {
+    let k = v.opt_str()?;
+    MODES.iter().find(|x| x.0 == k).map(|x| tr(x.1, x.2))
+}
+
+fn lieu_txt(g: &Game, v: &Value) -> Option<String> {
+    match v {
+        Value::Loc(Loc::Bf(i)) => Some(g.bfs[*i].name.clone()),
+        Value::Int(i) => g.bfs.get(usize::try_from(*i).ok()?).map(|b| b.name.clone()),
+        Value::Loc(Loc::Base) => Some(tr("la base", "base")),
+        Value::Str(s) if &**s == "base" => Some(tr("la base", "base")),
+        _ => None,
+    }
+}
+
+/// Un choix fait en jouant une carte, en clair (« en épuisant Stalwart Poro », « piocher »…), ou None quand la clé est
+/// interne ou déjà montrée ailleurs (cible, lieu, Show Off). Sert au libellé des coups et au journal de la table : deux
+/// coups différents ne doivent jamais avoir le même texte (tests/variantes.rs).
+pub fn choix_texte(g: &Game, ch: &Map, k: &str) -> Option<String> {
+    let v = ch.g(k);
+    if !v.truthy() && !matches!(v, Value::Int(0)) {
+        return None;
+    }
+    let nom = |x: &Value| uid_name(g, x);
+    let tg = |i: usize| match ch.g("tg") {
+        Value::List(l) | Value::Tuple(l) => l.get(i).map(nom),
+        _ => None,
+    };
+    Some(match k {
+        "acc" => "Accelerate".into(),
+        "rep" | "rep2" | "sq" | "reps" => "Repeat".into(),
+        "flow" => "Flow".into(),
+        "mode" => mode_txt(&v)?,
+        "modes" => as_seq(&v).iter().filter_map(mode_txt).collect::<Vec<_>>().join(" + "),
+        "cc" => {
+            // Curtain Call : chaque mode avec sa cible, dans l'ordre de `tg`
+            let mut i = 0;
+            let mut out = vec![];
+            for m in as_seq(&v) {
+                let t = mode_txt(&m)?;
+                if m.opt_str() == Some("draw") {
+                    out.push(t);
+                } else {
+                    out.push(match tg(i) {
+                        Some(n) => tr(format!("{t} à {n}"), format!("{t} to {n}")),
+                        None => t,
+                    });
+                    i += 1;
+                }
+            }
+            out.join(" + ")
+        }
+        "rc" => {
+            let c = [tr("1 énergie", "1 energy"), tr("1 rune", "1 rune"), tr("1 énergie et 1 rune", "1 energy and 1 rune")];
+            let l: Vec<String> = as_seq(&v).iter().filter_map(|x| c.get(x.opt_int()? as usize).cloned()).collect();
+            "Repeat : ".to_string() + &l.join(" + ")
+        }
+        "tag" => format!("tag {}", v.opt_str()?),
+        "d1" | "d2" => format!("{} → {}", tg((k == "d2") as usize).unwrap_or_else(|| "?".into()), lieu_txt(g, &v)?),
+        "x" => tr(format!("payer {} puissance", v.opt_int()?), format!("pay {} power", v.opt_int()?)),
+        "split" => {
+            let l = as_seq(&v);
+            let parts = l.iter().enumerate().filter_map(|(i, n)| {
+                let (n, u) = (n.opt_int()?, tg(i)?);
+                Some(tr(format!("{n} à {u}"), format!("{n} to {u}")))
+            });
+            parts.collect::<Vec<_>>().join(", ")
+        }
+        "pick" => nom(as_seq(&v).first()?),
+        "c" => nom(&v),
+        "item" => {
+            let n = v.opt_int().and_then(|i| item_by_id(g, i)).map(|x| g.it(x).name.clone())?;
+            tr(format!("sort {n}"), format!("spell {n}"))
+        }
+        _ if PAID_FLAGS.contains(&k) => tr("avec le coût supplémentaire", "paying the additional cost"),
+        "xp" => play_cost_parts(g, &crate::map! { xp = v }).join(""),
+        _ => {
+            let (fr, en) = choice_uids(k)?;
+            if matches!(v, Value::Bool(_)) {
+                return Some(tr(format!("{fr} une carte"), format!("{en} a card"))); // la carte est demandée ensuite
+            }
+            tr(fr, en) + " " + &as_seq(&v).iter().map(nom).collect::<Vec<_>>().join(", ")
+        }
+    })
+}
+
+/// Le joueur choisit jusqu'à `n` objets de `cands`, un par un (« up to », 355.13) ; None : il s'arrête là.
+fn demande_jusqua(g: &mut Game, pid: usize, kind: &str, mut cands: Vec<Value>, n: usize) -> crate::game::Res<Vec<Value>> {
+    let mut pris = vec![];
+    while pris.len() < n && !cands.is_empty() {
+        let mut o = cands.clone();
+        o.push(Value::None);
+        let v = g.ask(pid, kind, o, Map::new())?;
+        if v.is_none() {
+            break;
+        }
+        cands.retain(|x| *x != v);
+        pris.push(v);
+    }
+    Ok(pris)
+}
+
+/// Choix laissé ouvert par la carte pour le joueur humain (clé `demande`) : trop d'ensembles possibles pour les lister tous, il
+/// prend donc ses objets un par un. `deja` : ceux pris pour ce sort ou une répétition précédente, qui ne servent plus à rien.
+fn completer(g: &mut Game, pid: usize, ch: &mut Map, deja: &mut Vec<Value>) -> crate::game::Res<()> {
+    let quoi = ch.g("demande").opt_str().unwrap_or("").to_string();
+    ch.remove("demande");
+    let uid = |g: &Game, v: &Value| -> Value {
+        match v {
+            Value::Rune(r) => g.r(*r).uid.into(),
+            v => g.o(v.obj()).uid.into(),
+        }
+    };
+    let (kind, n, mut cands): (&str, usize, Vec<Value>) = match quoi.as_str() {
+        // Acceleration Gate : unités, équipements et runes épuisés
+        "gate" => {
+            let mut os = g.units(Some(pid), None);
+            os.extend(g.gear(Some(pid)));
+            let mut c: Vec<Value> = os.into_iter().filter(|&o| g.exhausted(o)).map(Value::Obj).collect();
+            c.extend(g.p[pid].runes.iter().copied().filter(|&r| g.r(r).exhausted).map(Value::Rune));
+            ("gate_ready", 4, c)
+        }
+        // Shadows of the Past : unités des deux défausses
+        "shadows" => {
+            let us = |g: &Game, p: usize| -> Vec<Value> {
+                g.p[p].trash.iter().copied().filter(|&c| g.spec(c).type_ == "Unit").map(Value::Obj).collect()
+            };
+            ("shadows_pick", 2, [us(g, pid), us(g, 1 - pid)].concat())
+        }
+        // Disposal Order : défausse adverse
+        "disposal" => ("disposal_pick", 3, g.p[1 - pid].trash.iter().map(|&c| Value::Obj(c)).collect()),
+        _ => return Ok(()),
+    };
+    cands.retain(|c| !deja.contains(c));
+    let pris = demande_jusqua(g, pid, kind, cands, n)?;
+    deja.extend(pris.iter().cloned());
+    if quoi == "gate" {
+        let (runes, tg): (Vec<&Value>, Vec<&Value>) = pris.iter().partition(|v| matches!(v, Value::Rune(_)));
+        ch.set("tg", Value::Tuple(tg.into_iter().map(|v| uid(g, v)).collect()));
+        ch.set("runes", Value::Tuple(runes.into_iter().map(|v| uid(g, v)).collect()));
+    } else {
+        let k = if quoi == "shadows" { "cs" } else { "cards" };
+        ch.set(k, Value::Tuple(pris.iter().map(|v| uid(g, v)).collect()));
+    }
+    Ok(())
+}
+
+/// Complète les choix ouverts d'un sort qu'on joue, répétitions comprises : chacune a ses propres choix (820.2).
+pub fn completer_choix(g: &mut Game, pid: usize, ch: &mut Map) -> crate::game::Res<()> {
+    let mut deja = vec![];
+    if ch.contains("demande") {
+        completer(g, pid, ch, &mut deja)?;
+    }
+    if ch.g("reps").truthy() && ch.g("reps").list().iter().any(|r| r.map().contains("demande")) {
+        let mut reps = vec![];
+        for r in ch.g("reps").list() {
+            let mut r = r.map().clone();
+            completer(g, pid, &mut r, &mut deja)?;
+            reps.push(Value::Map(r));
+        }
+        ch.set("reps", Value::Tuple(reps));
+    }
+    Ok(())
+}
+
 /// `_uid_name(g, x)` : nom d'un objet (plateau, puis mains, défausses, decks, bannis), sinon le texte de x.
 pub fn uid_name(g: &Game, x: &Value) -> String {
     let mut o = as_uid(x).and_then(|u| g.obj(u));
@@ -461,6 +654,8 @@ pub fn choice_label(g: &Game, ch: &Map) -> String {
             }
         } else if k == "mover_oid" || k == "oid" {
             continue;
+        } else if k == "demande" {
+            parts.push(tr("choisir de nouveau", "choose again"));
         } else if choice_uids(k).is_some() && !v.is_none() {
             let (fr, en) = choice_uids(k).unwrap();
             let names: Vec<String> = as_seq(&v).iter().map(|x| uid_name(g, x)).collect();

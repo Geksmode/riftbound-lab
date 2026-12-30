@@ -75,12 +75,12 @@ pub(super) fn exec_op(w: &mut St, op: &Op) {
 
 /// `_tick()`
 pub(super) fn tick(w: &mut St) {
-    let (me, ai, duel) = (ME(), AI(), DUEL());
+    let (ai, duel) = (AI(), DUEL());
     if w.d.is_none() {
         let d = w.g().advance(false);
         w.d = d;
         if let Some(d) = &w.d {
-            if d.player == me || duel || bac_human(d.player) {
+            if place_humaine(d.player) {
                 // en duel : mêmes options chez les deux joueurs
                 let mut d = d.clone();
                 if expand(w.g(), &mut d).is_ok() {
@@ -92,7 +92,7 @@ pub(super) fn tick(w: &mut St) {
     }
     let d = w.d.clone().unwrap();
     let opts = d.options.clone().unwrap();
-    if (d.player == me || duel || bac_human(d.player)) && opts.len() == 1 {
+    if place_humaine(d.player) && opts.len() == 1 {
         // rien à choisir (seulement passer) : on passe pour l'humain
         w.g().apply(&opts[0]);
         w.d = None;
@@ -139,12 +139,16 @@ pub(super) fn tick(w: &mut St) {
             // PolicyAgent.react_margin) : en Python NeedChoice traverse decide, rien n'est noté ni joué
             return;
         }
-        let idx = opts.iter().position(|o| *o == a).unwrap();
+        // coup d'une partie d'avant (`coups_d_avant`) absent de la liste actuelle : sa ligne garde l'indice et le nombre enregistrés
+        let (idx, nb) = match opts.iter().position(|o| *o == a) {
+            Some(i) => (i, opts.len()),
+            None => ligne_enregistree(&mut g.agents.0[ai]).expect("coup de l'IA hors de sa liste"),
+        };
         let qui = (g.turn_no, ai);
         let mem = memoire(&mut g.agents.0[ai], qui);
         let n = AILOG.with(|l| {
             let mut l = l.borrow_mut();
-            let mut e = vec!["d".into(), idx.into(), d.kind.into(), opts.len().into()];
+            let mut e = vec!["d".into(), idx.into(), d.kind.into(), nb.into()];
             if !mem.is_null() {
                 e.push(mem);
             }

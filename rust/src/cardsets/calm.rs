@@ -24,7 +24,7 @@ use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, gain_control_item, hb_ok, impl_empower,
     impl_equip, item_by_id, make_token, p_enemy_bf_v, p_enemy_v, p_friend_bf_v, p_friend_v, p_unit, p_unit_bf_v,
     p_unit_v, pay_deflect, remake_choices, repeat_cost, repeatable, tg_choices, token_locations, trig_target,
-    unit_play_choices, value, when_empowered, AbilityArgs, Cost,
+    unit_play_choices, value, siennes, when_empowered, AbilityArgs, Cost,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O, R};
 use crate::game_costs::{any_req, reqs_to_value, Req};
@@ -250,7 +250,7 @@ fn is_gear_card(g: &Game, c: O) -> bool {
 fn units_first(g: &mut Game, pid: usize, hb: Option<Loc>) -> Res<Vec<O>> {
     let mut v = friends(g, pid, false, hb)?;
     v.extend(enemies(g, pid, false, hb, true)?);
-    Ok(v)
+    Ok(siennes(g, pid, v))
 }
 
 /// `_mod_trigger(name, n)` : « When you play me, give a unit +n might this turn. »
@@ -267,7 +267,10 @@ fn mod_trigger(name: &'static str, n: i64) -> Value {
         let opts = Value::func("_mod_trigger.opts", |g, a| {
             let it = a[0].item();
             let c = ctrl(g, it);
-            Ok(vo(&units_first(g, c, None)?).into())
+            let us = units_first(g, c, None)?;
+            // cible obligatoire : sans unité à elle, l'IA doit en choisir une adverse
+            let us = if us.is_empty() { all_units(g, c, false, None)? } else { us };
+            Ok(vo(&us).into())
         });
         let (c, u) = (g.o(o).ctrl, uid(g, o));
         trig(g, c, name, res, Map::new(), Some(u), false, trig_target(opts, p_unit_v(), "friendly_target", false, true), Value::None);
@@ -846,7 +849,7 @@ fn iascylla_main() -> Value {
         });
         let pred = Value::func("_iascylla_main.pred", |g, a| {
             let (it, u) = (a[0].item(), a[1].obj());
-            Ok((g.o(u).ctrl != ctrl(g, it)).into())
+            Ok((is_unit(g, u) && g.o(u).ctrl != ctrl(g, it)).into())
         });
         let pid = pid_of(&eff.g("pid"));
         trig(g, pid, "Iascylla (Main Phase)", res, Map::new(), None, true, trig_target(opts, pred, "target", false, true), Value::None);
@@ -995,7 +998,7 @@ fn leona_aura() -> Value {
             || !is_unit(g, o)
             || !g.o(o).stunned
             || g.o(o).ctrl == g.o(src).ctrl
-            || g.o(o).loc != g.o(src).loc
+            || !crate::cards_helpers::meme_lieu(g, o, src)
         {
             return Ok(0.into());
         }
@@ -1202,7 +1205,7 @@ fn ribbon() -> Value {
             });
             let pred = Value::func("_ribbon.pred", |g, a| {
                 let (it, u) = (a[0].item(), a[1].obj());
-                Ok((g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src).into())
+                Ok((is_unit(g, u) && g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src).into())
             });
             let (c, u) = (g.o(o).ctrl, uid(g, o));
             trig(g, c, "Ribbon Dancer", res, Map::new(), Some(u), false, trig_target(opts, pred, "friendly_target", false, true), Value::None);
@@ -1951,6 +1954,14 @@ fn divide_choices() -> Value {
             if us.len() > 1 {
                 for &u in &us {
                     out.push(map! { tg = tg_of(g, &[u]) });
+                }
+            }
+            if full_choices(g, Some(pid)) {
+                // « any number » (355.13) : le joueur humain a aussi tous les groupes intermédiaires
+                for k in 2..us.len() {
+                    for grp in combinations(&us, k) {
+                        out.push(map! { tg = tg_of(g, &grp) });
+                    }
                 }
             }
         }
@@ -3878,7 +3889,11 @@ pub fn register(r: &mut Registry) {
             flow: flow_cost("2 energy"),
             preds: preds(vec![p_friend_v()]),
             resolve: res_fn("_shroud", shroud),
-            choices: units_first_choices(),
+            choices: Value::func("shroud_choices", |g, a| {
+                let (pid, hb) = (pid_of(&a[0]), hb_of(a[1].map()));
+                let us = if g.larges { units_first(g, pid, hb)? } else { friends(g, pid, false, hb)? };
+                Ok(maps(tg_choices(g, &us)))
+            }),
             ..Impl::new("Twilight Shroud")
         },
     );

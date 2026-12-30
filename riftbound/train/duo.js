@@ -10,7 +10,7 @@ const DUO_MAX = 99;   // coups par tour, au plus, dans une revue gardée
 // Une revue restaurée est une donnée non sûre ; une revue d'avant le 2026-12-30 n'a pas ces champs : pas d'écran partagé, le reste se lit.
 const duoNul = x => x === null || x === undefined;
 const duoPasOk = p => rvPasOk(p) && typeof p.k === "string" && [p.src, p.mover].every(x => duoNul(x) || Number.isInteger(x) || x === "legend") && (duoNul(p.loc) || p.loc === "base" || (Number.isInteger(p.loc) && p.loc >= 0 && p.loc < 6)) && (p.us || []).length < 40;
-const duoReacOk = e => Array.isArray(e.reac) && e.reac.length <= DUO_MAX && e.reac.every(r => Array.isArray(r) && r.length === 3 && Number.isInteger(r[0]) && r[0] >= -1 && r[0] < Math.max(1, e.coups.length) && (r[1] === 0 || r[1] === 1) && typeof r[2] === "string");
+const duoReacOk = e => Array.isArray(e.reac) && e.reac.length <= DUO_MAX && e.reac.every(r => Array.isArray(r) && (r.length === 3 || (r.length === 4 && Number.isInteger(r[3]))) && Number.isInteger(r[0]) && r[0] >= -1 && r[0] < Math.max(1, e.coups.length) && (r[1] === 0 || r[1] === 1) && typeof r[2] === "string");
 const duoFilmOk = ({ film: [e, rep] }) => [e.av, e.pas].every(l => Array.isArray(l) && l.length && l.length <= DUO_MAX && l.length === e.coups.length) && e.av.every(flPosOk) && e.pas.every(duoPasOk) && duoReacOk(e) && duoReacOk(rep);
 // Rang de chaque coup montré dans la suite jouée ; -1 : ajouté par l'IA, parce que ta partie s'est finie pendant ce tour. Absent avant le 2026-12-30
 const duoNo = ({ film: [e] }) => Array.isArray(e.no) && e.no.length === e.pas.length && e.no.every(i => Number.isInteger(i) && i >= -1 && i < DUO_MAX) ? e.no : null;
@@ -41,11 +41,14 @@ function duoEtape(q, c, i, N) {
     return { no: n, tit: f ? "Fin de la partie" : i < N ? "Tour fini" : der ? "Fin du tour" : deb, txt: f || (i < N ? (der ? "Rien de plus n'est joué de ce côté." : deb) : der ? "Tout est joué, juste avant de finir le tour." : ""), pos: p, reac: der && i === N ? reac(e, n) : [] }; }
   const f = fini(r); return fini(e) ? { no: n + 1, tit: "Fin de la partie", txt: f, pos: r, reac: [] } : { no: n + 1, tit: `Après la réponse de ${foe()}`, sous: f || "début de ton tour suivant", rep: r, pos: r, reac: [] };
 }
-const duoReac = l => l.map(r => `<small class="duor">${r[1] ? `<b>${esc(foe())} réagit :</b>` : "<b>Tu réagis :</b>"} <span>${esc(r[2])}</span></small>`).join("");
+// r[3] : la carte cachée que cette réaction retourne ; son dessin se voit à côté du texte (`art`), sa place sur le plateau est entourée (duoFleches)
+const duoReac = (l, art) => l.map(r => `<small class="duor${art && r.length > 3 ? " fdr" : ""}">${art && r.length > 3 ? duoCarte(rvNoms(r[2])[0], true) : ""}${r[1] ? `<b>${esc(foe())} réagit :</b>` : "<b>Tu réagis :</b>"} <span>${esc(r[2])}</span></small>`).join("");
+const duoCarte = (n, fd) => n ? `<i class="duoi${fd ? " fdc" : ""}" title="${esc(n)}" style="${artHD(n)}">${fd ? `<b>${FL_OEIL}</b>` : ""}</i>` : "";
 // La réponse adverse : ses coups, chacun suivi des réactions qu'il provoque
-const duoRep = r => (r.coups.map((x, k) => `<span class="duoa"><span>${esc(cap(rvFin(x)))}</span>${duoReac(r.reac.filter(y => y[0] === k || (k === 0 && y[0] < 0)))}</span>`).join("") || `<span class="duoa">${esc(foe())} finit son tour sans rien jouer.</span>${duoReac(r.reac)}`);
-// Cartes à montrer en grand : la carte jouée, ou les unités déplacées
-const duoArt = E => { const L = !E.pas ? [] : rvNoms(E.txt).slice(0, E.pas.k === "move" ? 3 : 1); return L.map(n => `<i class="duoi" title="${esc(n)}" style="${artHD(n)}"></i>`).join(""); };
+const duoRep = r => (r.coups.map((x, k) => `<span class="duoa"><span>${esc(cap(rvFin(x)))}</span>${duoReac(r.reac.filter(y => y[0] === k || (k === 0 && y[0] < 0)), true)}</span>`).join("") || `<span class="duoa">${esc(foe())} finit son tour sans rien jouer.</span>${duoReac(r.reac, true)}`);
+const duoFds = v => v.bfs.flatMap(b => b.fd || []);
+// Cartes à montrer en grand : la carte jouée, ou les unités déplacées ; l'œil barré sur une carte que ce coup cache, ou joue depuis sa face cachée
+const duoArt = E => { const L = !E.pas ? [] : rvNoms(E.txt).slice(0, E.pas.k === "move" ? 3 : 1); return L.map(n => duoCarte(n, E.pas.k === "hide" || (E.pas.k === "play" && duoFds(E.pos).some(f => f[0] === E.pas.src)))).join(""); };
 
 // ---------- l'écran
 function duoMaj() {
@@ -68,7 +71,7 @@ function duoMaj() {
       <div class="duoc">${C.map((c, x) => `<section class="${x ? "ia" : "me"}">${rvBarre({ ...c, l: "" }, x ? "ia" : "me", `<span>${x ? "Le tour de l'IA" : "Ton tour"}</span> <small>chances après ce tour</small>`)}
         <div class="duop flp" aria-hidden="true"></div><div class="duok"></div><ol class="duol"></ol><svg class="duof" aria-hidden="true"></svg></section>`).join("")}</div>
       <button id="duoTous" aria-expanded="false">Tous les coups</button>
-      ${plein ? dit : ""}<div class="duox small">${duoAussi(t)}${saute > 0 ? `<p>${saute > 1 ? `${saute} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.` : "Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage."}</p>` : ""}<p>Même tirage des cartes cachées des deux côtés : ${A} peut y réagir autrement que dans ta partie.</p><p>Trait fin : marge due aux cartes cachées.</p></div>
+      ${plein ? dit : ""}<div class="duox small">${duoAussi(t)}${saute > 0 ? `<p>${saute > 1 ? `${saute} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.` : "Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage."}</p>` : ""}<p>Même tirage des cartes cachées des deux côtés : ${A} peut y réagir autrement que dans ta partie.</p><p>Trait fin : marge due aux cartes cachées.</p>${C.some(c => [...c.film[0].av, ...c.film].some(v => duoFds(v).length)) ? "<p>Œil barré : carte posée face cachée (Hidden).</p>" : ""}</div>
       <div class="duolu" id="duoLu" aria-live="polite"></div>`; }
   const i = S.i = Math.max(0, Math.min(L.n + 1, S.i)), E = C.map(c => duoEtape(q, c, i, L.n));
   D.querySelector('[data-duod="-1"]').disabled = !i; D.querySelector('[data-duod="1"]').disabled = i > L.n;
@@ -79,7 +82,7 @@ function duoMaj() {
   [...D.querySelectorAll(".duoc > section")].forEach((x, y) => {
     const c = C[y], e = E[y], f = c.film[0], n = duoN(c), pl = x.querySelector(".duop");
     if (pl.dataset.i !== `${i}`) { pl.dataset.i = i; flPose(pl, e.pos); }
-    x.querySelector(".duok").innerHTML = `${duoArt(e)}<div><b class="duot"><span>${esc(e.tit)}</span>${cher(y, e.no)}${e.sous ? ` · <small>${esc(e.sous)}</small>` : ""}</b>${e.rep ? `<p class="duoq">${duoRep(e.rep)}</p>` : e.txt ? `<p>${esc(e.txt)}</p>` : ""}${duoReac(e.reac)}${!y && i < n && i >= duoAjout(c) ? `<small class="duoaj">${DUO_AJOUT}</small>` : ""}</div>`;
+    x.querySelector(".duok").innerHTML = `${duoArt(e)}<div><b class="duot"><span>${esc(e.tit)}</span>${cher(y, e.no)}${e.sous ? ` · <small>${esc(e.sous)}</small>` : ""}</b>${e.rep ? `<p class="duoq">${duoRep(e.rep)}</p>` : e.txt ? `<p>${esc(e.txt)}</p>` : ""}${duoReac(e.reac, true)}${!y && i < n && i >= duoAjout(c) ? `<small class="duoaj">${DUO_AJOUT}</small>` : ""}</div>`;
     const li = (k, txt, sous, no) => `${k === L.sep || (L.sep > n && k === n) ? `<li class="duos">${duoSepTxt(L)}</li>` : ""}${!y && k === duoAjout(c) ? `<li class="duoaj">${DUO_AJOUT}</li>` : ""}<li${k === e.no ? ' aria-current="step"' : ""}><button data-duo="${k < n ? k : L.n + k - n}"><i>${no}</i><span><span>${txt}</span>${cher(y, k)}</span></button>${sous}</li>`;
     x.querySelector(".duol").innerHTML = f.coups.slice(0, n).map((s, k) => li(k, esc(cap(s)), duoReac(f.reac.filter(r => r[0] === k)), k + 1)).join("")
       + li(n, n < f.pas.length ? esc(cap(rvFin(f.coups[n]))) : f.fin === null ? `Début du tour ${q.t + 1}` : "Fin de la partie", n < f.pas.length ? duoReac(f.reac.filter(r => r[0] === n)) : "", "")
@@ -98,10 +101,13 @@ function duoFleches() {
   const q = RP.duo.q, N = duoPlan(q).n;
   [...document.querySelectorAll("#duo .duoc > section")].forEach((sec, y) => {
     const e = duoEtape(q, y ? q.ia : q.me, RP.duo.i, N), p = e.pas, svg = sec.querySelector(".duof"), F = [];
-    sec.querySelectorAll(".vis, .zon").forEach(x => x.classList.remove("vis", "zon")); svg.innerHTML = ""; if (!p) return;
-    const pl = sec.querySelector(".duop"), un = u => pl.querySelector(`.vgt[data-u="${+u}"]:not(.mort)`), vu = u => { const x = un(u); if (x) x.classList.add("vis"); return x; };
+    const pl = sec.querySelector(".duop");
+    sec.querySelectorAll(".vis, .zon, .rea").forEach(x => x.classList.remove("vis", "zon", "rea")); svg.innerHTML = "";
+    for (const r of e.reac) if (r.length > 3) { const x = pl.querySelector(`.fdc[data-u="${+r[3]}"]`); if (x) x.classList.add("rea"); }
+    if (!p) return;
+    const un = u => pl.querySelector(`.vgt[data-u="${+u}"]:not(.mort)`), vu = u => { const x = un(u); if (x) x.classList.add("vis"); return x; };
     const z = duoNul(p.loc) ? null : p.loc === "base" ? pl.querySelector(".vgr.me") : pl.querySelectorAll(".vgz")[p.loc]; if (z) z.classList.add("zon");
-    const tg = [...(p.t1 || []), ...(p.t2 || [])].filter(Number.isInteger).map(vu).filter(Boolean), main = sec.querySelector(".duoi");
+    const tg = [...(p.t1 || []), ...(p.t2 || [])].filter(Number.isInteger).map(vu).filter(Boolean), main = sec.querySelector(".duok > .duoi");
     if (p.k === "move") (p.us || [p.src]).map(vu).forEach(u => F.push([u, z]));
     else { const s = (Number.isInteger(p.src) && vu(p.src)) || main, m = duoNul(p.mover) ? null : vu(p.mover); [...new Set(tg)].forEach(t => F.push([s, t]));
       if (m) F.push([m, z]); else if (z) F.push([tg.length && p.dst ? tg[0] : tg.length ? null : s, z]); }

@@ -15,7 +15,7 @@
 //! Les attributs que le Python pose sur un objet (`o.sarc`, `o.named_tag`) sont rangés dans `Obj.attrs`.
 use std::collections::BTreeSet;
 
-use crate::actions::{affordable, attach, deflect_reqs, flow_of, full_choices, open_bf, play_card, total_cost};
+use crate::actions::{affordable, attach, deflect_reqs, flow_of, full_choices, loc_allowed, open_bf, play_card, play_forbidden, total_cost};
 use super::common::combinations;
 use super::common::ctrl;
 use super::common::kw1;
@@ -29,6 +29,7 @@ use crate::cards_helpers::{
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O};
 use crate::game_costs::{any_req, reqs_to_value, Req};
+use crate::cards_helpers::tout_voir;
 use crate::lang::tr;
 use crate::map;
 use crate::spec::{spec, BARON_PIT};
@@ -730,6 +731,9 @@ fn skewer(g: &mut Game, a: &[Value]) -> Res<Value> {
         None
     };
     let Some(c) = c else { return Ok(Value::None) };
+    if play_forbidden(g, opp, c, "hand")? || !loc_allowed(g, opp, c, bf)? {
+        return Ok(Value::None); // elle ne peut pas être jouée là (Rockfall Path) : elle reste en main
+    }
     let u = play_card(g, opp, c, "hand", map! { loc = bf, free = true }, true)?;
     if let Some(u) = u.opt_obj() {
         if g.board.contains(&u) {
@@ -1227,7 +1231,7 @@ fn edge_play(g: &mut Game, a: &[Value]) -> Res<Value> {
     });
     let pred = f("_edge_pred", move |g_, a_| {
         let (it, u) = (a_[0].item(), a_[1].obj());
-        Ok((g_.o(u).ctrl == g_.it(it).ctrl && g_.o(u).loc == here).into())
+        Ok((g_.spec(u).type_ == "Unit" && g_.o(u).ctrl == g_.it(it).ctrl && g_.o(u).loc == here).into())
     });
     q(g, o, "Edge of Night", res, Map::new(), false, trig_target(opts, pred, "equip_target", false, true), Value::None);
     Ok(Value::None)
@@ -1291,9 +1295,10 @@ fn evelynn(g: &mut Game, a: &[Value]) -> Res<Value> {
         let us: Vec<O> = en(g_, c)?.into_iter().filter(|&u| g_.o(u).loc != ln).collect();
         Ok(us.into())
     });
-    let pred = f("_evelynn_pred", |g_, a_| {
+    let pred = f("_evelynn_pred", move |g_, a_| {
         let (it, u) = (a_[0].item(), a_[1].obj());
-        Ok((g_.o(u).ctrl != g_.it(it).ctrl).into())
+        // « at a different location »
+        Ok((g_.spec(u).type_ == "Unit" && g_.o(u).ctrl != g_.it(it).ctrl && g_.o(u).loc != loc_now(g_, it, here)).into())
     });
     q(g, o, "Evelynn, Entrancing", res, Map::new(), true, trig_target(opts, pred, "target", false, true), Value::None);
     Ok(Value::None)
@@ -1660,9 +1665,12 @@ fn c_gust() -> Impl {
                     us.push(u);
                 }
             }
-            for u in fr_bf(g, pid)? {
-                if g.might(u)? <= 3 {
-                    us.push(u);
+            // l'IA ne renvoie sa propre unité qu'en réponse, pour la sauver
+            if tout_voir(g, pid) || !g.chain.is_empty() {
+                for u in fr_bf(g, pid)? {
+                    if g.might(u)? <= 3 {
+                        us.push(u);
+                    }
                 }
             }
             Ok(tgv(g, &us))
@@ -2749,6 +2757,9 @@ fn c_shadows_of_the_past() -> Impl {
         }),
         choices: f("_shadows_choices", |g, a| {
             let pid = pid_of(&a[0]);
+            if full_choices(g, Some(pid)) {
+                return Ok(chv(vec![map! { demande = "shadows" }])); // une unité à la fois (`completer_choix`)
+            }
             let mut cs = trash_units(g, pid, |_, _| true);
             cs.extend(trash_units(g, 1 - pid, |_, _| true));
             let cs = cap(g, cs, 4, Some(pid));
@@ -3337,7 +3348,7 @@ fn c_tideturner() -> Impl {
             });
             let pred = f("_tideturner_pred", |g_, a_| {
                 let (it, u) = (a_[0].item(), a_[1].obj());
-                Ok((g_.o(u).ctrl == g_.it(it).ctrl && Some(g_.o(u).uid) != g_.it(it).src).into())
+                Ok((g_.spec(u).type_ == "Unit" && g_.o(u).ctrl == g_.it(it).ctrl && Some(g_.o(u).uid) != g_.it(it).src).into())
             });
             let choose = trig_target(opts, pred, "friend_target", false, true);
             q(g, o, "Tideturner", res, Map::new(), true, choose, Value::None);
@@ -3672,7 +3683,8 @@ fn c_wind_and_ghosts() -> Impl {
 // Windsinger — "Hidden When you play me, you may return another unit at a battlefield with 3 might or less to its
 // owner's hand."  (the database text lost the brackets of [Hidden]; the card has the keyword)
 fn windsinger_ok(g: &mut Game, it: ItemId, u: O, hb: Option<Loc>) -> Res<bool> {
-    Ok(Some(g.o(u).uid) != g.it(it).src
+    Ok(stype(g, u) == "Unit"
+        && Some(g.o(u).uid) != g.it(it).src
         && is_bf(g.o(u).loc)
         && g.might(u)? <= 3
         && (hb.is_none() || g.o(u).loc == hb))
@@ -3754,7 +3766,7 @@ fn c_zaunite_bouncer() -> Impl {
             });
             let pred = f("_bouncer_pred", |g_, a_| {
                 let (it, u) = (a_[0].item(), a_[1].obj());
-                Ok((Some(g_.o(u).uid) != g_.it(it).src && is_bf(g_.o(u).loc)).into())
+                Ok((stype(g_, u) == "Unit" && Some(g_.o(u).uid) != g_.it(it).src && is_bf(g_.o(u).loc)).into())
             });
             let choose = trig_target(opts, pred, "target", false, true);
             q(g, a[0].obj(), "Zaunite Bouncer", res, Map::new(), false, choose, Value::None);

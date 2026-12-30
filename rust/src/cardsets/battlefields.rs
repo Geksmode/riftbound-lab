@@ -73,7 +73,7 @@ fn bf_ctrl(g: &Game, b: usize) -> usize {
 
 /// `_here(b)`
 fn here(b: usize) -> Value {
-    Value::func("_here", move |g, a| Ok((g.o(a[1].obj()).loc == here_loc(b)).into()))
+    Value::func("_here", move |g, a| Ok((is_type(g, a[1].obj(), "Unit") && g.o(a[1].obj()).loc == here_loc(b)).into()))
 }
 
 fn is_type(g: &Game, o: O, t: &str) -> bool {
@@ -110,7 +110,7 @@ fn abandoned_hall() -> Value {
         });
         let pred = Value::func("pred", move |g_, a_| {
             let (it, o) = (a_[0].item(), a_[1].obj());
-            Ok((g_.o(o).ctrl == g_.it(it).ctrl && g_.o(o).loc == here_loc(b)).into())
+            Ok((g_.spec(o).type_ == "Unit" && g_.o(o).ctrl == g_.it(it).ctrl && g_.o(o).loc == here_loc(b)).into())
         });
         g.queue_trigger(pid, "Abandoned Hall", res, Map::new(), None, true, trig_target(opts, pred, "target", false, true), Value::None);
         nil()
@@ -152,7 +152,7 @@ fn recital() -> Value {
                 let c = g_.it(a_[0].item()).ctrl;
                 Ok(objs(&all_units(g_, c, true, None)?))
             });
-            let pred = Value::func("pred", |g_, a_| Ok(is_bf(g_.o(a_[1].obj()).loc).into()));
+            let pred = Value::func("pred", |g_, a_| Ok((is_type(g_, a_[1].obj(), "Unit") && is_bf(g_.o(a_[1].obj()).loc)).into()));
             g.queue_trigger(
                 info.g("pid").int() as usize,
                 "Amateur Recital",
@@ -1432,7 +1432,7 @@ fn reaver() -> Value {
             });
             let pred = Value::func("pred", move |g_, a_| {
                 let (it, o) = (a_[0].item(), a_[1].obj());
-                Ok((g_.o(o).ctrl == g_.it(it).ctrl && g_.o(o).loc == here_loc(b)).into())
+                Ok((g_.spec(o).type_ == "Unit" && g_.o(o).ctrl == g_.it(it).ctrl && g_.o(o).loc == here_loc(b)).into())
             });
             let p = g.o(info.g("obj").obj()).ctrl;
             g.queue_trigger(p, "Reaver's Row", res, Map::new(), None, true, trig_target(opts, pred, "reaver_move", false, true), Value::None);

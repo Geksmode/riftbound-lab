@@ -59,6 +59,11 @@ fn play(mut v: Json, mv: &str, ctx: &str) -> Json {
     if mv == "~" {
         // tout le monde passe, tant que « passe » est possible (fin du showdown, de la chaîne)
         for _ in 0..40 {
+            if v.g("ask").g("kind").str() == Some("trigger_order") {
+                // ordre de déclenchements simultanés (383.3.d) : sans effet sur ces exercices, premier choix
+                v = settle(parse(&call("answer", &[Json::Int(0)]).unwrap()).unwrap());
+                continue;
+            }
             let has = v.g("ask").is_null() && v.g("dec").g("options").arr().iter().any(|o| o.g("label").str() == Some("passe"));
             if !has {
                 return v;

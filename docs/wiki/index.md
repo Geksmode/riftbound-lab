@@ -22,9 +22,9 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | reprendre le compte, la routine, les artefacts | `docs/REPRISE.md` (§2 artefacts, §3 publication, §4 routine) |
 
 ## Pages du wiki
-- [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
+- [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
-- [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
+- [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
@@ -44,6 +44,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Entraînement pour le tournoi](pages/entrainement-tournoi.md) : BO3 de l'utilisateur contre l'IA, leçons pour lui et pour l'IA
 - [Version PC de la table](pages/version-pc.md) : serveur local, icône du bureau, parties et temps de réflexion rangés dans un dossier
 - [Version anglaise de la table](pages/anglais.md) : bouton English / Français, `i18n.js` (page), `lang.rs` (moteur), robot `verif_anglais.mjs`
+- [Chasse aux bugs du 30 décembre](pages/chasse-bugs-2026-12-30.md) : 54 défauts trouvés par un essaim d'agents et corrigés (table, moteur, cartes, IA, anglais), choix faits, ce qui n'est pas couvert
 - [Porte d'intégration](pages/porte.md) : `scripts/verifier.sh`, ce qu'il vérifie, CI
 - [Jeu humain (replays Rift Atlas)](pages/jeu-humain.md) : 50 replays publics mesurés tour par tour (avancées, énergie gardée, réactions), écarts avec l'IA de niveau 8, outil `mesures`
 - [Tenir ses runes pour réagir](pages/tenir-runes.md) : quand les humains gardent des runes pour une réaction et si cela paie (62 replays bruts), réglages `open` et `react_utile` de l'IA
@@ -58,7 +59,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
 - [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), **bat le niveau 8** (deux `sprt`), niveaux 9 et 10 de la table, entraînement sur son ordinateur, commandes, mesures, pièges
-- [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), 1,8 million de décisions simulées, aucun gain démontré avec le réseau actuel
+- [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), 1,8 million de décisions simulées, aucun gain démontré, même avec un réseau plus gros, piste fermée
 - [Turnseer](pages/turnseer.md) : ce que montre l'IA annoncée surhumaine de Subversion, méthode déduite, écart avec la nôtre, plan
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 167/167 cartes modélisées (Neeko et ses légendes ajoutées depuis le 2026-12-04), Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source

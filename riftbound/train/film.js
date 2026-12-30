@@ -6,10 +6,11 @@
 // Positions réelles : images du rejeu. Positions du « Et si ? » : un tirage typique parmi ceux du jugement (train.replay_turn, `film`) ; les
 // chiffres écrits dessous sont les moyennes de tous les tirages. Fichier inliné par build.sh, style dans revue.css.
 const RV_PAS = 1700;   // ms entre deux tours en lecture
-const flSt = st => ({ pts: st.pts, main: st.p.map(p => p.hand.length), base: st.p.map((p, i) => p.base.map(u => [u.u, u.n, i, u.m, u.x ? 1 : 0])), bfs: st.bfs.map(b => ({ c: b.c, u: b.u.map(u => [u.u, u.n, u.c, u.m, u.x ? 1 : 0]) })) });
+const flSt = st => ({ pts: st.pts, main: st.p.map(p => p.hand.length), base: st.p.map((p, i) => p.base.map(u => [u.u, u.n, i, u.m, u.x ? 1 : 0])), bfs: st.bfs.map(b => ({ c: b.c, u: b.u.map(u => [u.u, u.n, u.c, u.m, u.x ? 1 : 0]), fd: (b.fds || []).map((f, i) => [(b.fdus || [])[i] ?? null, f[1], f[0]]) })) });
 const flUOk = u => Array.isArray(u) && Number.isInteger(u[0]) && typeof u[1] === "string" && (u[2] === 0 || u[2] === 1) && Number.isInteger(u[3]);
+const flFdOk = l => l === undefined || (Array.isArray(l) && l.length < 9 && l.every(f => Array.isArray(f) && (f[0] === null || Number.isInteger(f[0])) && typeof f[1] === "string" && (f[2] === 0 || f[2] === 1)));   // absent d'une revue d'avant le 2026-12-30
 const flPosOk = e => isObj(e) && [e.pts, e.main].every(x => Array.isArray(x) && x.length === 2 && x.every(Number.isInteger)) && Array.isArray(e.base) && e.base.length === 2 && e.base.every(l => Array.isArray(l) && l.length < 99 && l.every(flUOk))
-  && Array.isArray(e.bfs) && e.bfs.length >= 2 && e.bfs.length < 6 && e.bfs.every(b => isObj(b) && Array.isArray(b.u) && b.u.length < 99 && b.u.every(flUOk));
+  && Array.isArray(e.bfs) && e.bfs.length >= 2 && e.bfs.length < 6 && e.bfs.every(b => isObj(b) && Array.isArray(b.u) && b.u.length < 99 && b.u.every(flUOk) && flFdOk(b.fd));
 const flOk = f => Array.isArray(f) && f.length === 4 && f.every(e => flPosOk(e) && Array.isArray(e.coups) && e.coups.every(x => typeof x === "string"));
 
 // ---------- mini-plateau
@@ -17,17 +18,20 @@ function flU(u) {
   const art = tileArt(u[1]);
   return `<i class="vgt ${u[2] ? "op" : "me"}${u[4] ? " x" : ""}" data-u="${u[0]}" title="${esc(u[1])}" style="${art}">${art ? "" : `<em>${esc(u[1].slice(0, 2))}</em>`}<b>${u[3]}</b></i>`;
 }
+// Une carte posée face cachée ([Hidden]) : la tienne avec son dessin, celle de l'adversaire de dos ; l'œil barré prend la place de la Might.
+const FL_OEIL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg>`;
+const flFd = ([u, n, c]) => `<i class="vgt fdc ${c ? "op" : "me"}"${u === null ? "" : ` data-u="${u}"`} title="${n === "?" ? "Carte cachée" : esc(n)}" style="${tileArt(n)}"><b>${FL_OEIL}</b></i>`;
 function flPlateau(N) {
   const F = RP.ft, rang = (i, cls) => `<div class="vgr ${cls}"><b class="vgs" data-s="${i}">${N.pts[i]}</b><div class="vgb">${N.base[i].map(flU).join("")}</div><span class="vgm" title="Cartes en main"><small>main</small>${N.main[i]}</span></div>`;
-  return `<div class="vg">${rang(1, "op")}<div class="vgf" style="--nb:${N.bfs.length}">${N.bfs.map((b, z) => { const nom = F.bfs[z] || "Baron Pit", m = c => b.u.filter(u => u[2] === c), f = l => l.reduce((s, u) => s + u[3], 0);
-    return `<div class="vgz${b.c === 0 ? " c0" : b.c === 1 ? " c1" : ""}" style="background-image:linear-gradient(rgba(14,18,48,.45),rgba(14,18,48,.45)),url('${decor(F.bfs0[z] || nom, "")}')"><div class="vgu op">${m(1).map(flU).join("")}</div><div class="vgn"><span>${esc(nom)}</span>${b.u.length ? `<small><b class="op">${f(m(1))}</b> – <b class="me">${f(m(0))}</b></small>` : ""}</div><div class="vgu me">${m(0).map(flU).join("")}</div></div>`; }).join("")}</div>${rang(0, "me")}</div>`;
+  return `<div class="vg">${rang(1, "op")}<div class="vgf" style="--nb:${N.bfs.length}">${N.bfs.map((b, z) => { const nom = F.bfs[z] || "Baron Pit", m = c => b.u.filter(u => u[2] === c), fd = c => (b.fd || []).filter(x => x[2] === c).map(flFd).join(""), f = l => l.reduce((s, u) => s + u[3], 0);
+    return `<div class="vgz${b.c === 0 ? " c0" : b.c === 1 ? " c1" : ""}" style="background-image:linear-gradient(rgba(14,18,48,.45),rgba(14,18,48,.45)),url('${decor(F.bfs0[z] || nom, "")}')"><div class="vgu op">${m(1).map(flU).join("")}${fd(1)}</div><div class="vgn"><span>${esc(nom)}</span>${b.u.length ? `<small><b class="op">${f(m(1))}</b> – <b class="me">${f(m(0))}</b></small>` : ""}</div><div class="vgu me">${m(0).map(flU).join("")}${fd(0)}</div></div>`; }).join("")}</div>${rang(0, "me")}</div>`;
 }
 // Remplace un plateau en faisant glisser les unités de leur ancienne place à la nouvelle ; les mortes s'effacent, les nouvelles arrivent.
 function flPose(el, N) {
   const av = new Map(), r0 = el.getBoundingClientRect(), pts = [...el.querySelectorAll(".vgs")].map(x => x.textContent);
-  if (!sobre()) for (const x of el.querySelectorAll(".vgt")) av.set(x.dataset.u, { r: x.getBoundingClientRect(), x });
+  if (!sobre()) for (const x of el.querySelectorAll(".vgt[data-u]")) av.set(x.dataset.u, { r: x.getBoundingClientRect(), x });
   el.innerHTML = flPlateau(N); if (!av.size) return;
-  for (const x of el.querySelectorAll(".vgt")) {
+  for (const x of el.querySelectorAll(".vgt[data-u]")) {
     const a = av.get(x.dataset.u); av.delete(x.dataset.u);
     if (!a) { x.animate([{ opacity: 0, scale: ".6" }, { opacity: 1, scale: "1" }], { duration: 380, easing: "ease-out" }); continue; }
     const r = x.getBoundingClientRect(), dx = a.r.left - r.left, dy = a.r.top - r.top;

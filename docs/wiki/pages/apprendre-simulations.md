@@ -1,6 +1,6 @@
 ---
 titre: Auto-jeu : apprendre des simulations
-resume: faire entrer dans le réseau ce que ses simulations trouvent (réglage etude=), méthode, réserve fixe de décisions étudiées, verdict (aucun gain démontré avec le réseau actuel), commandes
+resume: faire entrer dans le réseau ce que ses simulations trouvent (réglage etude=), méthode, réserve fixe de décisions étudiées, verdict (aucun gain démontré, réseau plus gros compris ; piste fermée), commandes
 maj: 2026-12-30
 sources: rust/src/autojeu/etude.rs, rust/src/autojeu/lecons.rs, rust/src/autojeu/ppo.rs, rust/tests/autojeu.rs
 ---
@@ -48,7 +48,19 @@ Ce gain dit seulement que le réseau a appris ; la force se mesure ensuite en du
 Mêmes 179 399 décisions de contrôle partout (0,0109 possible) : 2,7 fois plus de leçons n'ajoutent que 20 à 40 %. Duels contre la 10726, réseaux seuls, 4 000 paires neuves
 chacun (735000000, 735010000, 735020000) : 50,0, 50,1 et 50,5 % ± 0,2 ; le dernier **rejoué sur 12 000 paires neuves (736000000) : 50,1 % ± 0,1**, donc du hasard.
 **Verdict : avec ce réseau, apprendre des simulations n'apporte rien de démontré**, très loin des +2 points de la règle 9. Une nuit entière sur le Mac n'est pas conseillée.
-Pas testé : un réseau plus grand ; le joueur avec simulations.
+
+### Réseau 2,3 fois plus gros (code : commit `a413d2f`, retiré ensuite)
+Couches doublées, départ identique à la 10726 (même score sur 300 paires), même réserve, même contrôle. Seuil fixé avant l'essai : 0,0005 (4,6 % du gain possible).
+
+| Réglage (2 passages) | Réseau actuel | Grand réseau | Duel du grand, 4 000 paires |
+|---|---|---|---|
+| `pas=0.0003 paquet=16384` | 0,00013 | 0,00015 ± 0,00001 | 50,4 % ± 0,2 (738000000) |
+| `pas=0.0002` | 0,00015 | 0,00014 ± 0,00002 | 50,3 % ± 0,2 (738010000) |
+| `pas=0.001` | 0,00015 | 0,00016 ± 0,00003 | 50,4 % ± 0,2 (738020000) |
+
+Le premier, rejoué sur 12 000 paires neuves (739000000) : **50,1 % ± 0,1**. **Piste fermée** : ni plus de leçons (x 2,7), ni un réseau plus gros n'y changent rien de démontré.
+**Limites** : nouveaux neurones partis du hasard et entraînés sur cette seule réserve ; une autre forme de réseau (cartes qui se regardent entre elles) n'est pas testée, ni le
+joueur avec simulations. Moteur d'avant la version 0.2.0.
 
 ## Sur l'ordinateur de l'utilisateur
 `scripts/entrainer.sh simulations 8`, puis `scripts/entrainer.sh simulations juge`. **Déconseillé en l'état** (verdict ci-dessus ; essayé sous Linux seulement).

@@ -5,7 +5,7 @@
 //! `g.effects` ou des uids (comme en Python, où les copies de l'IA copient la partie mais pas les fermetures).
 use std::cmp::Ordering;
 
-use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
+use crate::actions::{full_choices, loc_allowed, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
 use super::common::combinations_idx as combinations;
 use super::common::turn;
 use super::common::mk;
@@ -214,7 +214,7 @@ fn target_here(any_unit: bool) -> Value {
         let (it, u) = (a[0].item(), a[1].obj());
         let Some(me) = src_of(g, it) else { return Ok(false.into()) };
         let (ml, mc) = (g.o(me).loc, g.o(me).ctrl);
-        Ok((is_here(g, u, ml, mc) && (any_unit || g.o(u).ctrl != itc(g, it))).into())
+        Ok((ty(g, u) == "Unit" && is_here(g, u, ml, mc) && (any_unit || g.o(u).ctrl != itc(g, it))).into())
     });
     trig_target(opts, pred, "target", false, true)
 }
@@ -1489,6 +1489,9 @@ fn ctx_hb(ctx: &Value) -> Option<Loc> {
 // that is not exhausted does nothing, so runes about to be exhausted to pay for the spell can be chosen.
 fn gate_choices(g: &mut Game, a: &[Value]) -> Res<Value> {
     let pid = a[0].int() as usize;
+    if full_choices(g, Some(pid)) {
+        return Ok(maps(vec![map! { demande = "gate" }])); // ses objets un par un (`completer_choix`)
+    }
     let us: Vec<O> = g.units(Some(pid), None).into_iter().filter(|&u| g.exhausted(u)).collect();
     let mut keys = vec![];
     for &u in &us {
@@ -1839,7 +1842,7 @@ fn portal(g: &mut Game, a: &[Value]) -> Res<Value> {
     let owner = g.o(u).owner;
     if !tok && g.p[owner].banish.contains(&u) {
         let c = itc(g, it);
-        play_card(g, c, u, "banish", map! { loc = Loc::Base, free = true }, true)?;
+        play_unit_free(g, c, u, "banish", Some(vec![Loc::Base]), false, None)?;
     }
     Ok(Value::None)
 }
@@ -1864,7 +1867,13 @@ fn pf_plays(g: &mut Game, pid: usize, c: O) -> Res<Vec<Map>> {
     let chs: Vec<Map> = if t == "Unit" {
         let mut ls = vec![Loc::Base];
         ls.extend(g.bfs.iter().filter(|b| b.ctrl == Some(pid)).map(|b| Loc::Bf(b.idx)));
-        ls.into_iter().map(|l| map! { loc = l }).collect()
+        let mut permis = vec![];
+        for l in ls {
+            if loc_allowed(g, pid, c, l)? {
+                permis.push(map! { loc = l });
+            }
+        }
+        permis
     } else if t == "Gear" {
         vec![map! { loc = Loc::Base }]
     } else {
@@ -2094,7 +2103,11 @@ fn breach(g: &mut Game, a: &[Value]) -> Res<Value> {
     let (loc, owner, tok) = (g.o(u).loc, g.o(u).owner, g.o(u).token);
     g.to_zone(u, "banish", false, None)?;
     if !tok && g.p[owner].banish.contains(&u) {
-        play_card(g, owner, u, "banish", map! { loc = loc, free = true }, true)?;
+        // lieu interdit (Rockfall Path, « Units can't be played here ») : elle ne peut pas être jouée et reste bannie
+        if play_unit_free(g, owner, u, "banish", Some(loc.into_iter().collect()), false, None)?.is_none() {
+            let r = g.repr(u);
+            g.log(|| format!("  {r} can't be played there and stays banished"));
+        }
     }
     Ok(Value::None)
 }

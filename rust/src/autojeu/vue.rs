@@ -362,7 +362,7 @@ impl Ecrit<'_> {
             return self.g.cname(o).to_string();
         }
         match e.src.and_then(|u| self.g.objs.iter().find(|x| x.uid == u)) {
-            Some(x) => x.name.clone(),
+            Some(x) => x.name.to_string(),
             None => e.name.clone(),
         }
     }

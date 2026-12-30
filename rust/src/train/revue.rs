@@ -356,10 +356,32 @@ fn coup_qui_coute(w: &mut St, mienne: &[Value], ia: &[Value], ecart: f64, w0: i1
     Ok(jo! { "i" => i, "moi" => b.2, "ia" => a.2, "d" => Json::Arr(vec![arr(m), arr(e)]) })
 }
 
-/// Le texte d'un coup dans la revue : celui du journal, plus l'unité alliée qu'un sort déplace (Shuriken Flip), que `describe` ne nomme pas.
-fn decrire(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> String {
-    let s = describe(g, a, pid, viewer);
+/// La carte cachée ([Hidden], 811) que ce coup joue, et son battlefield.
+fn sortie_de_cache(g: &Game, a: &Value) -> Option<(O, usize)> {
     let l = a.list();
+    if l[0].str() != "play" || l[2].str() != "facedown" {
+        return None;
+    }
+    let uid = l[1].int() as u32;
+    g.bfs.iter().enumerate().find_map(|(b, x)| Some((*x.facedowns.iter().find(|&&c| g.o(c).uid == uid)?, b)))
+}
+
+/// Le texte d'un coup dans la revue : celui du journal, plus ce que `describe` ne dit pas : l'unité alliée qu'un sort déplace (Shuriken Flip),
+/// et la carte jouée depuis sa face cachée. Une carte que l'adversaire cache n'est pas nommée, comme sur la table (421).
+fn decrire(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> String {
+    let l = a.list();
+    if l[0].str() == "hide" && pid != ME() {
+        return opp_describe(g, a, pid);
+    }
+    let mut s = describe(g, a, pid, viewer);
+    if let Some((c, b)) = sortie_de_cache(g, a) {
+        let nom = tr("joue ", "plays ") + g.cname(c);
+        let (lieu, cachee) = (tr("à ", "at ") + &g.bfs[b].name, tr("carte cachée", "hidden card"));
+        let reste = s.strip_prefix(&nom).unwrap_or("").strip_prefix(" (").and_then(|x| x.strip_suffix(')')).unwrap_or("").to_string();
+        // une unité dit déjà où elle arrive : le battlefield où elle était cachée
+        let ou = if reste.split(", ").any(|x| x == lieu) { cachee } else { format!("{cachee} {lieu}") };
+        s = if reste.is_empty() { format!("{nom} ({ou})") } else { format!("{nom} ({ou}, {reste})") };
+    }
     if l[0].str() != "play" || l[3].map().g("mover").is_none() || l[3].map().g("dest").is_none() {
         return s;
     }
@@ -427,7 +449,7 @@ fn fleches(a: &Value) -> Json {
 }
 
 /// La position en petit, pour le mini-plateau de la page : points, battlefields (contrôle, unités), bases, nombre de cartes en main.
-/// Une unité : [uid, nom, camp, Might, épuisée].
+/// Une unité : [uid, nom, camp, Might, épuisée]. Une carte cachée (`fd`) : [uid, nom, camp], « ? » pour une carte adverse (tirée au hasard).
 fn vignette(g: &mut Game, me: usize) -> Res<Json> {
     let unites = |g: &mut Game, pid: usize, l: Loc| -> Res<Vec<Json>> {
         let mut out = vec![];
@@ -443,7 +465,11 @@ fn vignette(g: &mut Game, me: usize) -> Res<Json> {
         let mut u = unites(g, me, Loc::Bf(b))?;
         u.extend(unites(g, 1 - me, Loc::Bf(b))?);
         let c = g.bfs[b].ctrl.map(|c| (c != me) as i64);
-        bfs.push(jo! { "c" => c.map_or(Json::Null, Json::Int), "u" => Json::Arr(u) });
+        let fd = g.bfs[b].facedowns.iter().map(|&c| {
+            let lui = g.o(c).owner != me;
+            Json::Arr(vec![(g.o(c).uid as usize).into(), if lui { "?".into() } else { g.cname(c).into() }, (lui as usize).into()])
+        });
+        bfs.push(jo! { "c" => c.map_or(Json::Null, Json::Int), "u" => Json::Arr(u), "fd" => Json::Arr(fd.collect()) });
     }
     let base = vec![Json::Arr(unites(g, me, Loc::Base)?), Json::Arr(unites(g, 1 - me, Loc::Base)?)];
     Ok(jo! {
@@ -526,7 +552,9 @@ fn film(w: &mut St, seq: &[Value], m: i128, tours: usize, pioches: &[O]) -> Resu
             }
             Moment::Reaction(pid, a) => {
                 let texte = decrire(g, a, pid, Some(me));
-                reac.push(Json::Arr(vec![Json::Int(coups.len() as i64 - 1), ((pid != me) as usize).into(), texte.into()]));
+                let mut r = vec![Json::Int(coups.len() as i64 - 1), ((pid != me) as usize).into(), texte.into()];
+                r.extend(sortie_de_cache(g, a).map(|(c, _)| Json::from(g.o(c).uid as usize))); // la carte cachée retournée
+                reac.push(Json::Arr(r));
             }
             Moment::FinTour | Moment::Reponse => {
                 let mut v = vignette(g, me)?;
@@ -567,7 +595,7 @@ fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, t
                     match quoi {
                         Moment::Coup(pid, a) if pid == me && etats.is_empty() => mienne.push(decrire(g, a, me, None)),
                         Moment::Coup(pid, a) if pid != me && etats.len() == 1 => {
-                            siens.insert(describe(g, a, pid, None));
+                            siens.insert(if a.list()[0].str() == "hide" { opp_describe(g, a, pid) } else { describe(g, a, pid, None) });
                         }
                         Moment::Coup(..) | Moment::Reaction(..) => {}
                         Moment::FinTour | Moment::Reponse => {

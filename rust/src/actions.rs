@@ -15,7 +15,7 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use crate::cards::{registry, Impl};
-use crate::cards_helpers::sans_inciblables;
+use crate::cards_helpers::{completer_choix, sans_inciblables};
 use crate::game::{Game, ItemId, Res, Zone, O};
 use crate::game_board::loc_str;
 use crate::game_costs::{any_req, reqs_of, reqs_to_value, Req};
@@ -275,8 +275,9 @@ pub fn shown_info(g: &mut Game, pid: usize, uid: u32) -> Res<Value> {
 /// `repeat_instances(g, pid, card)` : instances de [Repeat] données (820.1.c.2) : [(clé, e, reqs)].
 pub fn repeat_instances(g: &mut Game, pid: usize, card: O) -> Res<Vec<(Value, i64, Vec<Req>)>> {
     let mut out = vec![];
-    for (i, ef) in g.effects.clone().into_iter().enumerate() {
-        if ef.d.g("kind").opt_str() == Some("grant_repeat") && ef.d.g("pid") == Value::from(pid) {
+    let donnes = |(_, ef): &(usize, &crate::game::Effect)| ef.d.get("kind").and_then(|v| v.opt_str()) == Some("grant_repeat");
+    for (i, ef) in g.effects.iter().enumerate().filter(donnes).map(|(i, ef)| (i, ef.clone())).collect::<Vec<_>>() {
+        if ef.d.g("pid") == Value::from(pid) {
             let c = ef.d.g("cost").call(g, &[card.into()])?;
             if !c.is_none() {
                 let key = ef.d.get("key").cloned().unwrap_or(Value::Int(i as i64));
@@ -350,12 +351,12 @@ pub fn cost_mods(g: &mut Game, pid: usize, what: &Map) -> Res<Vec<Map>> {
         let r = ia.hook("cost_aura").call(g, &[so, pid.into(), what.clone().into()])?;
         out.extend(maps(&r));
     }
-    for ef in g.effects.clone() {
+    for ef in g.effects_kind("cost_mod") {
         let pid_ok = match ef.d.get("pid") {
             None => true,
             Some(v) => *v == Value::from(pid),
         };
-        if ef.d.g("kind").opt_str() == Some("cost_mod") && pid_ok {
+        if pid_ok {
             let r = ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), pid.into(), what.clone().into()])?;
             for mut m in maps(&r) {
                 m.set("_eff", Value::Int(ef.eid as i64));
@@ -498,7 +499,8 @@ pub fn total_cost(g: &mut Game, pid: usize, card: O, choice: &Map, src: &str) ->
     let im = g.impl_o(card).expect("total_cost : carte sans Impl");
     let sp = g.spec(card);
     let (mut e, mut p) = (sp.e as i64, sp.p as i64);
-    let mut doms = sp.domains.clone();
+    let mut doms: &[String] = &sp.domains;
+    let flow_doms: Vec<String>;
     let mut alt = false;
     if src == "facedown" || choice.g("free").truthy() {
         e = 0; // Hidden : ignore son coût de base
@@ -513,7 +515,8 @@ pub fn total_cost(g: &mut Game, pid: usize, card: O, choice: &Map, src: &str) ->
         e = fl[0].int();
         p = fl[1].int();
         if fl.len() > 2 {
-            doms = fl[2].list().iter().map(|d| d.str().to_string()).collect();
+            flow_doms = fl[2].list().iter().map(|d| d.str().to_string()).collect();
+            doms = &flow_doms;
         }
     }
     if choice.g("ignore_energy").truthy() {
@@ -525,7 +528,7 @@ pub fn total_cost(g: &mut Game, pid: usize, card: O, choice: &Map, src: &str) ->
         e = 0.max(e - r[0].int());
         p = 0.max(p - r[1].int());
     }
-    let mut reqs = g.power_reqs(&doms, p.max(0) as usize);
+    let mut reqs = g.power_reqs(doms, p.max(0) as usize);
     if alt {
         reqs = reqs_of(&choice.g("alt_reqs"));
     }
@@ -540,7 +543,7 @@ pub fn total_cost(g: &mut Game, pid: usize, card: O, choice: &Map, src: &str) ->
         reqs.extend(reqs_of(&choice.g("loc_reqs")));
     }
     reqs.extend(deflect_total(g, pid, card, choice)?);
-    let mods = if !g.effects.is_empty() || registry().hook_names("cost_aura").is_some() {
+    let mods = if g.a_effet("cost_mod") || !g.providers("cost_aura").is_empty() {
         let mut what = Map::new();
         what.set("kind", sp.type_.to_lowercase());
         what.set("card", card);
@@ -574,7 +577,7 @@ pub fn total_cost(g: &mut Game, pid: usize, card: O, choice: &Map, src: &str) ->
 /// (sauf à Heisho, Shell of the World).
 pub fn deflect_reqs(g: &mut Game, pid: usize, choice: &Map) -> Res<Vec<Req>> {
     let mut out = vec![];
-    for uid in choice.g("tg").list() {
+    for uid in choice.get("tg").map_or(&[][..], |t| t.list()) {
         if let Some(o) = as_uid(uid).and_then(|u| g.obj(u)) {
             if g.o(o).ctrl != pid {
                 if let Some(Loc::Bf(b)) = g.o(o).loc {
@@ -926,8 +929,19 @@ fn card_choices_inner(
         out.retain(|ch| ch.g("flow").truthy() || pft);
     }
     let mut res = vec![];
+    let ctx = pay_ctx(g, card);
+    let mut vus: Vec<((i64, Vec<Req>), bool)> = vec![]; // même coût (autre cible) : même réponse
     for ch in out {
-        if affordable(g, pid, card, &ch, src)? {
+        let c = total_cost(g, pid, card, &ch, src)?;
+        let ok = match vus.iter().find(|v| v.0 == c) {
+            Some(v) => v.1,
+            None => {
+                let ok = g.can_pay(pid, c.0, &c.1, &ctx)?;
+                vus.push((c, ok));
+                ok
+            }
+        };
+        if ok {
             res.push(ch);
         }
     }
@@ -1087,9 +1101,17 @@ pub fn playable_cards(g: &Game, pid: usize) -> Vec<(O, &'static str)> {
 
 /// `play_options(g, pid, closed, showdown, every)`
 pub fn play_options(g: &mut Game, pid: usize, closed: bool, showdown: bool, every: bool) -> Res<Vec<Value>> {
+    play_options_max(g, pid, closed, showdown, every, usize::MAX)
+}
+
+/// Début de `play_options` : s'arrête après la carte qui porte la liste à `max` coups ou plus.
+pub fn play_options_max(g: &mut Game, pid: usize, closed: bool, showdown: bool, every: bool, max: usize) -> Res<Vec<Value>> {
     let mut opts = vec![];
     let mut seen: BTreeSet<(String, &str)> = BTreeSet::new();
     for (c, src) in playable_cards(g, pid) {
+        if opts.len() >= max {
+            break;
+        }
         let key = (g.cname(c).to_string(), src);
         if seen.contains(&key) && src != "facedown" {
             continue; // des copies identiques donnent les mêmes options
@@ -1630,6 +1652,7 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
             ch = m;
         }
     }
+    completer_choix(g, pid, &mut ch)?; // choix ouverts, un objet à la fois (Acceleration Gate, Shadows of the Past, Disposal Order)
     for (so, ia) in g.providers("opt_pay") {
         // coûts additionnels optionnels donnés par d'autres objets
         if let Value::Map(m) = ia.hook("opt_pay").call(g, &[so, pid.into(), card.into(), ch.clone().into()])? {
@@ -1725,6 +1748,12 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
             });
             let uid = g.o(card).uid;
             g.queue_trigger(pid, &format!("Quick-Draw {cn}"), qd_resolve, Map::new(), Some(uid), false, qd_choose, Value::None);
+        }
+        if let (None, Some(&top)) = (g.resolving, g.chain.last()) {
+            // posée en réaction, elle se résout tout de suite (337.2) : les passes d'avant ne comptent plus (339.1) et le
+            // contrôleur du dernier item reçoit la priorité (340.4)
+            g.passes = 0;
+            g.priority = Some(g.it(top).ctrl);
         }
         g.need_cleanup = true;
         return Ok(card.into());

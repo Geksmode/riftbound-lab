@@ -762,3 +762,21 @@ Environ 1 % du gain possible sur des parties jamais apprises, quel que soit le r
 
 ## [2026-12-30] mesure | Apprendre des simulations : aucun gain démontré avec le réseau actuel
 1,8 million de décisions simulées : 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves, réseaux seuls) ; 2,7 fois plus de leçons n'ajoutent que 20 à 40 % d'un gain minuscule. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] decision | Cartes face cachée bien visibles, dans la revue et sur la table
+Demandes de l'utilisateur : « on voit pas bien les moves avec les hidden cartes », puis « trop petit ». Détail : `pages/revue.md` (écran partagé), `pages/design.md` (plateau). (Claude)
+
+## [2026-12-30] ingest | Bouton « Utiliser » et chasse aux bugs
+Capacité à cible : un seul bouton « Utiliser », la cible touchée la lance (robot `verif_utiliser.mjs`). Essaim de 9 agents : 54 défauts reproduits, puis corrigés le même jour par la session et 5 agents : `pages/chasse-bugs-2026-12-30.md`.
+
+## [2026-12-30] ingest | Décisions du niveau 8 deux fois plus rapides
+Fiches de cartes portées par les objets, copies de partie partagées : mêmes coups, 4,5 → 2,4 s sur la décision signalée. `pages/architecture.md`.
+
+## [2026-12-30] decision | Tester seulement ce qui est touché
+« On a pas besoin de tout le temps tout tester, c'est trop long » (utilisateur) : l'IA n'est mesurée que si l'IA change ; `verifier.sh cible` ne lance plus la table ni les robots pour une carte, une règle ou l'IA. Règle 12 de `CLAUDE.md`, `pages/porte.md`. (Claude)
+
+## [2026-12-30] ingest | Version 0.2.0 publiée
+Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fiabilisé (PR 121) ; `verif_hd` reste fragile en CI. `pages/etat.md`. (Claude)
+
+## [2026-12-30] decision | Piste « apprendre des simulations » fermée
+Un réseau 2,3 fois plus gros ne retient pas plus que l'actuel (1,3 à 1,5 % du gain possible, seuil fixé d'avance 4,6 %) ; 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves). Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)

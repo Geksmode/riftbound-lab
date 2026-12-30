@@ -84,7 +84,7 @@
     ["début de ton tour suivant", "start of your next turn"], ["${} réagit :", "${} reacts:"], ["Tu réagis :", "You react:"], ["${} finit son tour sans rien jouer.", "${} ends their turn without playing anything."],
     ["Mêmes coups des deux côtés.", "Same moves on both sides."], ["Même coup des deux côtés.", "Same move on both sides."], ["Mêmes coups, dans un autre ordre.", "Same moves, in a different order."], ["Ici, les deux tours se séparent.", "Here the two turns split."], ["Finir le tour", "End the turn"], ["finir le tour", "end the turn"],
     ["Même tirage des cartes cachées des deux côtés : ${} peut y réagir autrement que dans ta partie.", "Same draw of the hidden cards on both sides: ${} may react differently than in your game."], ["Pendant ce tour, tu as aussi réagi avec ${}. Ici, l'IA choisit les réactions à ta place.", "During this turn, you also reacted with ${}. Here, the AI picks the reactions for you."],
-    ["Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage.", "One of your moves is not shown: it is no longer possible in this draw."], ["${} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.", "${} of your moves are not shown: they are no longer possible in this draw."],
+    ["Œil barré : carte posée face cachée (Hidden).", "Crossed-out eye: card placed facedown (Hidden)."], ["Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage.", "One of your moves is not shown: it is no longer possible in this draw."], ["${} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.", "${} of your moves are not shown: they are no longer possible in this draw."],
     ["Relance l'analyse pour voir les deux tours coup par coup.", "Run the analysis again to see both turns move by move."],
     ["Tour ${} : ${}", "Turn ${}: ${}"], ["Ton tour ${}, en entier", "Your whole turn ${}"], ["Ton tour", "Your turn"], ["Le tour de l'IA", "The AI's turn"], ["Ce que tu as joué", "What you played"], ["Ce que l'IA de niveau ${} aurait joué", "What the level ${} AI would have played"], ["Où ça mène", "Where it leads"], ["Avance en points", "Lead in points"], ["Avance en battlefields", "Lead in battlefields"], ["Avance en unités", "Lead in units"],
     ["Moyenne de ${} tirages des cartes cachées ; après le tour, l'IA joue les deux camps.", "Average of ${} draws of the hidden cards; after the turn, the AI plays both sides."], ["Ce coup seul", "This move alone"], ["Analyser ce coup seul", "Analyse this move alone"], ["Les deux mènent à des positions proches.", "Both lead to similar positions."], ["les deux mènent à des positions proches.", "both lead to similar positions."],
@@ -231,7 +231,7 @@
     ["La plus récente en premier. Zone publique (règle 108.6.e). Une carte « JOUABLE » se joue depuis le bout de ta main, en payant son coût.",
      "Most recent first. Public zone (rule 108.6.e). A \u201cPLAYABLE\u201d card is played from the end of your hand, paying its cost."],
     ["Prêtes", "Ready"], ["Réserve ${}", "Reserve ${}"], ["Runes", "Runes"], ["Base", "Base"], ["Légende", "Legend"],
-    ["cachée", "hidden"], ["${} cachées", "${} hidden"], ["COPIE", "COPY"], ["JETON", "TOKEN"],
+    ["COPIE", "COPY"], ["JETON", "TOKEN"],
     ["· coût ${}", "· cost ${}"], ["· might ${}", "· might ${}"], ["· bonus +${}", "· bonus +${}"],
     ["Ce coup n'est pas possible.", "This move isn't possible."], ["Cette unité n'est pas une cible possible.", "This unit isn't a possible target."],
     ["à toi", "yours"], ["Jouer", "Play"], ["Jouer → ${}", "Play → ${}"],
@@ -239,7 +239,7 @@
     ["Remettre ${} carte${}", "Put back ${} card${}"], ["Garder ma main", "Keep my hand"],
     ["Mulligan : touche jusqu'à 2 cartes à remettre.", "Mulligan: tap up to 2 cards to put back."],
     ["Utiliser cet effet ?", "Use this effect?"], ["Oui", "Yes"], ["Non", "No"],
-    ["Touche une carte ou une zone en surbrillance.", "Tap a highlighted card or zone."], ["Valider", "Confirm"],
+    ["Touche une carte ou une zone en surbrillance.", "Tap a highlighted card or zone."], ["Valider", "Confirm"], ["Ne rien jouer", "Play nothing"],
     ["Depuis la défausse", "From the trash"], ["Depuis la main", "From the hand"],
     ["Accelerate (+1 énergie +1 ${}, arrive prête)", "Accelerate (+1 energy +1 ${}, enters ready)"], ["Normal", "Normal"],
     // Sehuy, l'adversaire (pages/sehuy.md)
@@ -494,7 +494,10 @@
     ["phase principale", "main phase"],
     ["jouable", "playable"],
     ["Cibler", "Target"],
-    ["${} : cibler", "${}: target"],
+    ["Utiliser", "Use"],
+    ["Jouer : ${}", "Play: ${}"],
+    ["${}, dans l'ordre du texte de la carte", "${}, in the order of the card's text"],
+    ["Utiliser : ${}", "Use: ${}"],
     ["Avec Repeat", "With Repeat"],
     ["Sans Show Off", "Without Show Off"], ["Show Off : ${} (main)", "Show Off: ${} (hand)"],
     ["Show Off : ${} (en jeu)", "Show Off: ${} (on the board)"],
@@ -979,7 +982,7 @@
     ["Tu abandonnes et Sehuy gagne (règles 650 et 651). La partie compte comme une défaite ; « ↶ Reprendre » peut encore annuler.",
      "You give up and Sehuy wins (rules 650 and 651). The game counts as a defeat; “↶ Undo” can still cancel it."],
     ["Tu concèdes la partie.", "You concede the game."], ["Concédée", "Conceded"], ["Partie concédée ${}-${}", "Game conceded ${}-${}"],
-    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concédée ${}-${}", "Conceded ${}-${}"],
+    ["Concession annulée : la partie continue.", "Concession cancelled: the game goes on."], ["Concession…", "Conceding…"], ["Connexion perdue : reviens d'abord dans la room.", "Connection lost: get back into the room first."], ["Concédée ${}-${}", "Conceded ${}-${}"],
     ["Revanche", "Rematch"], ["Revoir la partie", "Review the game"], ["Trouver mes erreurs", "Find my mistakes"],
     // ---------------------------------------------------------------- mission analyse (2026-12-21) : prévision, repères, notes, filtres
     ["Prévision de combat", "Combat forecast"], ["Si personne ne joue plus rien", "If nobody plays anything else"], ["Meurent :", "Dying:"], ["Meurt :", "Dying:"], ["(adverse)", "(enemy)"],
@@ -1147,8 +1150,8 @@
     set(l) {
       if (l !== "en" && l !== "fr") return;
       try { localStorage.setItem("rbt-lang", l); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.delete("lang");
-      location.replace(u.href.replace(/[?]$/, "") + (u.search ? "&" : "?") + "lang=" + l);
+      const u = new URL(location.href); u.searchParams.set("lang", l);   // avant le « # » : la page se recharge
+      location.replace(u.href);
     },
   };
   document.documentElement.lang = lang;

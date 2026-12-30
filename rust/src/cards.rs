@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use crate::spec::specs;
+use crate::spec::{specs, Spec};
 use crate::value::{Map, Value};
 
 /// Champs de `Impl` lus par le moteur sur les *autres* objets (`HOOK_FIELDS` de `cards.py`) : chaque carte qui en
@@ -195,4 +195,97 @@ pub fn impl_of(name: &str) -> Option<&'static Impl> {
     I.get_or_init(|| crate::nommap::NomIndex::new(registry().impls.iter().map(|(k, v)| (k.as_str(), v))))
         .get(name)
         .copied()
+}
+
+/// Tout ce que le moteur cherche par le nom d'une carte, trouvé une seule fois (2026-12-30 : ces recherches prenaient un quart d'une
+/// décision du niveau 8).
+#[derive(Debug)]
+pub struct Fiche {
+    pub nom: &'static str,
+    pub spec: &'static Spec,
+    pub ugear: &'static Spec,
+    pub im: Option<&'static Impl>,
+    /// son Impl donne des mots-clés ou de la Might aux autres (`Registry::aura`)
+    pub aura: bool,
+    /// champs de `HOOK_FIELDS` que la carte définit (`crochet`)
+    pub crochets: u64,
+}
+
+/// Fiche de la carte `name` ; une carte absente de la base est une erreur, comme pour `spec`.
+pub fn fiche(name: &str) -> &'static Fiche {
+    static I: OnceLock<crate::nommap::NomIndex<Fiche>> = OnceLock::new();
+    I.get_or_init(|| {
+        let r = registry();
+        crate::nommap::NomIndex::new(specs().iter().map(|(k, sp)| {
+            let crochets = r.hooks.iter().enumerate().filter(|(_, (_, s))| s.contains(k)).fold(0, |m, (i, _)| m | 1 << i);
+            let f = Fiche { nom: k, spec: sp, ugear: crate::spec::ugear_spec(k), im: impl_of(k), aura: r.aura.contains(k), crochets };
+            (k.as_str(), f)
+        }))
+    })
+    .get(name)
+    .unwrap_or_else(|| panic!("carte inconnue : {name}"))
+}
+
+/// Bit de `Fiche::crochets` pour ce champ ; 0 si aucune carte ne le définit.
+pub fn crochet(field: &str) -> u64 {
+    static I: OnceLock<crate::nommap::NomIndex<u64>> = OnceLock::new();
+    I.get_or_init(|| {
+        let h = &registry().hooks;
+        assert!(h.len() <= 64, "plus de 64 crochets : élargir Fiche::crochets");
+        crate::nommap::NomIndex::new(h.keys().enumerate().map(|(i, k)| (k.as_str(), 1 << i)))
+    })
+    .get(field)
+    .copied()
+    .unwrap_or(0)
+}
+
+/// Nom imprimé d'un objet : se lit comme un texte et porte sa fiche, donc jamais de fiche périmée. Copie sans allocation.
+#[derive(Clone, Copy)]
+pub struct Nom(pub &'static Fiche);
+
+impl Nom {
+    pub fn as_str(&self) -> &'static str {
+        self.0.nom
+    }
+}
+impl std::ops::Deref for Nom {
+    type Target = str;
+    fn deref(&self) -> &str {
+        self.0.nom
+    }
+}
+impl std::fmt::Debug for Nom {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self.0.nom, f)
+    }
+}
+impl std::fmt::Display for Nom {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self.0.nom, f)
+    }
+}
+impl PartialEq<str> for Nom {
+    fn eq(&self, o: &str) -> bool {
+        self.0.nom == o
+    }
+}
+impl PartialEq<&str> for Nom {
+    fn eq(&self, o: &&str) -> bool {
+        self.0.nom == *o
+    }
+}
+impl PartialEq<String> for Nom {
+    fn eq(&self, o: &String) -> bool {
+        self.0.nom == o
+    }
+}
+impl From<&str> for Nom {
+    fn from(s: &str) -> Nom {
+        Nom(fiche(s))
+    }
+}
+impl From<String> for Nom {
+    fn from(s: String) -> Nom {
+        Nom(fiche(&s))
+    }
 }
