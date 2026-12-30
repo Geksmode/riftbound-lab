@@ -6,7 +6,6 @@
 **/node_modules
 rust/target
 riftbound/train/build
-riftbound/train/vendor-cache
 riftbound/train/thumbs
 riftbound/puzzles/build_table
 riftbound/replays/riftatlas/raw

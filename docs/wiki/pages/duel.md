@@ -1,11 +1,37 @@
 ---
-titre: Duel entre amis (room avec code, PeerJS)
-resume: état du duel à deux humains (moteur fait et testé, interface à faire) et spécification complète de l'interface
-maj: 2026-12-28
-sources: rust/src/train.rs (duel_new, match_duel_next), riftbound/train/fetch_vendor.sh, build.sh
+titre: Duel entre amis (room avec code, relais WebSocket)
+resume: comment deux joueurs se retrouvent par un code, le relais du serveur, ce qui se passe après une coupure, ce qui est testé et ce qui ne l'est pas
+maj: 2026-12-30
+sources: riftbound/relais/serveur.mjs, riftbound/train/src.html (« duel entre amis »), rust/src/train.rs (duel_new, match_duel_next), docker-compose.yml
 ---
-**Décidé avec l'utilisateur (2026-10-08)** : connexion WebRTC via PeerJS (serveur public de mise en relation 0.peerjs.com, sans compte),
-room créée par l'hôte avec un code, modes BO1 et BO3 avec les règles de match habituelles ([match.md](match.md)), pas de spectateurs.
+**Décidé avec l'utilisateur (2026-12-30)** : le jeu en ligne passe par un serveur WebSocket sur https://rift-observatory.public.bruhie.re/,
+« on garde le même système avec le code généré », à la place du pair-à-pair (PeerJS, retiré). Livré avec un `docker-compose.yml` et une
+notice pour l'agent qui l'installe : [`docker/DEPLOIEMENT.md`](../../../docker/DEPLOIEMENT.md).
+
+**Relais** (`riftbound/relais/serveur.mjs`, Node, paquet `ws`)
+- Il relie deux pages par le code et transmet leurs messages sans les lire ; règles et cartes restent dans les navigateurs. Donc la main
+  adverse reste lisible dans la console, comme avant. Rien n'est écrit sur disque. Protocole : en-tête du fichier.
+- Adresse : `/ws` sur le site de la page. GitHub Pages et la version PC n'ont pas de relais : elles prennent celui du serveur
+  (`relaisURL`). `?relais=` n'accepte que `localhost` / `127.0.0.1` (robots).
+- Une room appartient à une clé secrète de l'hôte, la place de l'invité à la sienne. L'hôte coupé garde sa room 10 min.
+- Garde-fous : sites autorisés (`ORIGINES`), 1 Mo par message, débit par joueur, nombre de rooms. Pas de limite par adresse IP.
+
+**Après une coupure** : `relaisLien` rouvre le lien seul (il sonde aussi au retour sur la page). L'invité renvoie `hello`, l'hôte répond
+`resume` avec tous ses coups, et l'invité compare (`duelRattrape`) : coups de l'hôte manqués joués, coups à lui perdus renvoyés, choix de
+préparation renvoyés ; il ne refait toute la partie que si les deux ne se suivent pas (rechargement). `DU.conn` n'existe chez l'invité
+qu'une fois à jour : avant, ses coups sont refusés.
+
+**Vérifié (2026-12-30)** : `riftbound/relais/test.mjs` ; `verif_duel.mjs` avec le relais local, puis à travers la pile Docker (Caddy, page,
+relais, CSP réelle, relais redémarré) : mauvais code, hôte absent quand l'invité rejoint, manche 1 entière, sideboard pendant une coupure,
+rechargement de l'invité, coup perdu, coups manqués, coupure de l'hôte. **Pas vérifié** : le vrai serveur derrière son proxy TLS (bloqué
+depuis le conteneur), deux vrais téléphones, la compilation de l'image `table` (dépôt Debian bloqué ici : la CI la fait), fin d'un BO3
+complet, duel BO1. Si l'**hôte** recharge sa page, la room est toujours perdue.
+
+**À l'installation** : tant que le relais ne tourne pas sur le serveur, les duels ne marchent plus nulle part, GitHub Pages compris.
+
+---
+# Avant le 2026-12-30 (PeerJS ; le moteur et l'interface décrits ici n'ont pas changé)
+**Décidé avec l'utilisateur (2026-10-08)** : room créée par l'hôte avec un code, modes BO1 et BO3 avec les règles de match habituelles ([match.md](match.md)), pas de spectateurs.
 Limite acceptée : chaque navigateur fait tourner toute la partie (la main adverse est lisible dans la console).
 
 **Messages de l'ami : ce qui est contrôlé (audit de sécurité du 2026-12-28)**
@@ -15,7 +41,6 @@ Limite acceptée : chaque navigateur fait tourner toute la partie (la main adver
 - `first` (message `first`, arguments de `duel_new` et `new`) doit valoir 0 ou 1 (`jplace`, `rust/src/train/etat.rs`) ; l'état de match reçu
   est vérifié par `match_::check` ; le lecteur JSON rend une erreur sur un texte tronqué. Avant : panique, et en WebAssembly le module restait
   inutilisable jusqu'au rechargement. Test : `rust/tests/entrees_forgees.rs`.
-- `?peer=` n'accepte que `localhost` / `127.0.0.1` (serveur des robots).
 - Pas encore contrôlé : le deck de sideboard de l'invité (message `deck`) n'est pas repassé à `check` par l'hôte.
 
 **Fait et testé (moteur)**
@@ -26,8 +51,6 @@ Limite acceptée : chaque navigateur fait tourner toute la partie (la main adver
 - Correctif nécessaire au duel : `_expand` construit les options pour le joueur qui décide (avant : toujours `ME`), sinon désynchronisation.
 - `train.match_duel_next(state)` : préparation d'une manche sans choix d'IA (chooser, first imposé, battlefields permis par place, `bo1_bfs`,
   sideboard, graine). Tests : `cargo test` (deux parties synchronisées jusqu'à la fin, main adverse cachée ; tests de match).
-- PeerJS 1.5.5 servi avec la page : `build/vendor/peerjs.min.js` (téléchargé par `fetch_vendor.sh`).
-- Serveur PeerJS local pour les robots : `npm install peer@1.0.2` puis `peerjs --port 9123 --path /myapp` (arrêter par PID).
 
 **Interface faite (2026-10-08, agent design, commit `43ddbc7`)** : menu « Jouer avec un ami » (pseudo, deck, « Créer une room » BO1 / BO3 avec
 code de 6 caractères sans I L O 0 1, identifiant PeerJS `rbl-<code>`, lien `#room=CODE`, « Rejoindre ») ; poignée de main (commit, moteur, deck
@@ -38,23 +61,8 @@ pastille réseau ; reprise de l'invité qui recharge (`resume`, jeton de session
 local (`peerjs --host 127.0.0.1 --path /myapp`) : room BO3 par clics, manche 1 jouée jusqu'au bout avec vérification continue (score, tour, plateau,
 mains, défausses, runes, une seule main à la fois, « En attente » chez l'autre), manche 2 avec sideboard et battlefield retiré, rechargement de l'invité
 et reprise ; 39 contrôles, 2 graines par l'agent et 1 relance par le chef, tous OK.
-**Pas testé** : le vrai serveur 0.peerjs.com (refusé par le proxy du conteneur), deux appareils sur des réseaux différents (NAT, pas de serveur TURN),
-la page comme artefact claude.ai ; BO1 en duel ; manche nulle ; fin d'un BO3 complet ; refus de version ou de deck ; room introuvable ; lien `#room=` ;
-rechargement pendant la préparation ; changement de champion au sideboard. Si l'**hôte** recharge, la room est perdue (documenté dans l'aide).
+Pas testé alors : manche nulle, refus de version ou de deck, changement de champion au sideboard.
 Les parties de duel ne sont pas rejouées par `train_games` (pas de clé `moves`) : à faire si utile.
-**Correctif du 2026-10-08 (bug réel signalé par l'utilisateur)** : l'invité était « Connecté : l'hôte prépare le match… » mais l'hôte restait
-« en attente de ton ami ». Non reproduit en local (5 variantes OK : BO1, deck perso, lien, même deck). Cause la plus probable : encodage
-binaire par défaut de PeerJS entre navigateurs différents. Changements : encodage JSON (`serialization: "json"`), l'invité renvoie le hello
-toutes les 6 s (3 fois), l'hôte affiche « Ton ami se connecte… », journal de connexion avec « Copier le diagnostic » (à demander à
-l'utilisateur si le blocage revient). Vérifié en local : robot du duel vert, hello perdu volontairement puis renvoyé, match démarré.
-
-**2026-10-09** : l'utilisateur confirme que le duel fonctionne en réseau réel (après les correctifs JSON et renvoi du hello).
-
-**2026-11-06 (bug réel signalé par l'utilisateur, deux téléphones Android)** : l'ami touche « Rejoindre », rien ne s'ouvre. Journal de l'hôte :
-trois « connexion entrante » (une par appui), jamais « canal ouvert avec l'invité » ni erreur. Donc le serveur de mise en relation marche
-(la room est trouvée) mais la liaison directe WebRTC (ICE) ne s'établit pas : cas typique de deux réseaux qui bloquent le pair-à-pair
-(NAT des réseaux mobiles) quand le relais TURN public de PeerJS (`eu-0/us-0.turn.peerjs.com:3478`, UDP seulement, inclus par défaut
-dans PeerJS 1.5.5) ne répond pas. **Non confirmé** : le journal de l'invité manque et l'état ICE n'était pas journalisé.
-Changements : les deux côtés journalisent l'état ICE (`iceStateChanged`) ; l'invité affiche au bout de 20 s sans canal un message clair
-(même Wi-Fi ou partage de connexion) au lieu de rester sur « Connexion… ». Pas de nouveau relais TURN : les relais gratuits sans compte
-ne sont pas fiables ; un relais sûr demande un compte (Cloudflare, Metered…), à décider avec l'utilisateur.
+**Bugs réels de l'époque PeerJS** : invité bloqué sur « l'hôte prépare le match » (2026-10-08, encodage binaire) ; deux téléphones Android
+qui trouvaient la room sans jamais se relier (2026-11-06, réseaux mobiles qui bloquent le pair-à-pair, pas de relais TURN sûr sans
+compte). Le relais supprime ces deux causes. Le journal de connexion et « Copier le diagnostic » restent.

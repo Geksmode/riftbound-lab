@@ -765,3 +765,6 @@ Fiches de cartes portées par les objets, copies de partie partagées : mêmes c
 
 ## [2026-12-30] ingest | Version 0.2.0 publiée
 Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fiabilisé (PR 121) ; `verif_hd` reste fragile en CI. `pages/etat.md`. (Claude)
+
+## [2026-12-30] decision | Duels par un serveur WebSocket, PeerJS retiré
+« on peut faire un serveur websocket pour host les parties en lignes », même code de room (utilisateur). `riftbound/relais/`, `docker-compose.yml`, `docker/DEPLOIEMENT.md` pour l'agent qui installe. Voir [duel](pages/duel.md). (Claude)

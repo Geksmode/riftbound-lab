@@ -9,6 +9,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | trouver un fichier, lancer tests ou build | [pages/depot.md](pages/depot.md) |
 | comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
+| installer ou mettre à jour le serveur (Docker, duels en ligne) | `docker/DEPLOIEMENT.md`, [pages/duel.md](pages/duel.md) |
 | publier une version, tenir le changelog | [pages/release.md](pages/release.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [auto-jeu](pages/autojeu.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [répartition des dégâts de combat](../memoire/ia-repartition-degats.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
@@ -35,7 +36,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Versions](pages/release.md) : `CHANGELOG.md`, `scripts/release.py`, tag `vX.Y.Z`, image Docker numérotée
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
-- [Duel entre amis](pages/duel.md) : room avec code (PeerJS), BO1 / BO3, ce qui est testé et ce qui ne l'est pas
+- [Duel entre amis](pages/duel.md) : room avec code, relais WebSocket sur le serveur, coupures, BO1 / BO3, ce qui est testé et ce qui ne l'est pas
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA, mode Tournoi (bilan, historique, temps de réflexion)
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius
 - [Boucle des parties](pages/parties.md) : garder, déposer, rejouer fidèlement, analyser tes parties

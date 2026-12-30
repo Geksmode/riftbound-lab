@@ -1,10 +1,6 @@
 # syntax=docker/dockerfile:1
 # Training table (static page + Rust engine in WebAssembly), served by static-web-server on a distroless base.
-
-FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS vendor
-WORKDIR /src/riftbound/train
-COPY riftbound/train/fetch_vendor.sh ./
-RUN bash fetch_vendor.sh
+# The relay of the duels has its own image (riftbound/relais/Dockerfile); both run together with docker-compose.yml.
 
 FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS build
 RUN apt-get update \
@@ -13,7 +9,6 @@ RUN apt-get update \
  && rustup target add wasm32-unknown-unknown
 WORKDIR /src
 COPY . .
-COPY --from=vendor /src/riftbound/train/vendor-cache riftbound/train/vendor-cache
 # The build context has no .git folder: CI gives the commit, which the page shows.
 ARG RB_COMMIT=""
 RUN RB_COMMIT="${RB_COMMIT}" bash riftbound/train/build.sh \

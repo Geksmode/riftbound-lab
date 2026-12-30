@@ -39,7 +39,7 @@ correctif, attendre l'utilisateur. Pas de troisième essai à l'aveugle.
 ## Worktrees
 - Session isolée ponctuelle : `claude -w <nom>` → `.claude/worktrees/<nom>/`, branche `worktree-<nom>`, nettoyée en sortie
   si rien n'a changé ; `claude -w <nom> --resume` pour reprendre. Préférer ça aux copies faites à la main.
-- `.worktreeinclude` recopie `riftbound/train/vendor-cache/` dans chaque nouveau worktree (pas de re-téléchargement).
+- Un nouveau worktree n'a rien à recopier (`.worktreeinclude` retiré avec PeerJS le 2026-12-30) ; pour le robot du duel : `npm ci` dans `riftbound/relais`.
 - `.claude/worktrees/` est ignoré par git. Lister / ranger : `git worktree list`, `git worktree remove <dossier>`, `git worktree prune`.
 - Sous-agent isolé : `isolation: worktree` dans l'en-tête d'un rôle de `.claude/agents/` (pas mis par défaut : les
   agents de l'[équipe](equipe.md) ne modifient rien).

@@ -1,0 +1,72 @@
+# Riftbound Observatory : la table et les duels en ligne. Notice complète : docker/DEPLOIEMENT.md
+#
+#   docker compose pull && docker compose up -d      images publiées par la CI (ce fichier suffit, pas besoin du dépôt)
+#   docker compose up -d --build                     images construites ici, depuis le dépôt
+#
+#   navigateur ──https/wss──> proxy TLS du serveur ──http──> entree:8080 ──┬── /ws ──> relais:8081  (WebSocket des duels)
+#                             (déjà en place, hors de ce fichier)          └── reste ─> table:8080   (page, moteur, images)
+#
+# Un seul port à brancher sur le proxy TLS : celui de « entree ». Rien n'est écrit sur disque, aucun volume, aucun secret.
+name: riftbound
+
+services:
+  # Seule porte d'entrée : même adresse pour la page et pour le WebSocket (la page appelle wss://<son adresse>/ws).
+  # Si le proxy TLS du serveur sait router par chemin, ce service est inutile : voir DEPLOIEMENT.md.
+  entree:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports:
+      - "${RB_PORT:-8080}:8080"      # derrière un proxy sur la même machine : RB_PORT=127.0.0.1:8080
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    depends_on:
+      relais: { condition: service_healthy }
+      table: { condition: service_started }
+    user: "65532:65532"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]      # posée sur le binaire de l'image : sans elle, il refuse de démarrer
+    # pas de read_only ici : Compose doit pouvoir y poser le Caddyfile écrit en bas de ce fichier
+    restart: unless-stopped
+
+  # Page statique, moteur en WebAssembly, images. Toute la partie tourne dans les navigateurs.
+  table:
+    image: ghcr.io/geksmode/riftbound-lab:${RB_TABLE:-latest}
+    build:
+      context: .
+      args:
+        RB_COMMIT: ${RB_COMMIT:-}    # affiché dans la page : RB_COMMIT=$(git rev-parse --short=12 HEAD)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    restart: unless-stopped
+
+  # Relais des duels : met en relation deux navigateurs par un code de 6 caractères et transmet leurs messages.
+  # UNE SEULE instance : les rooms sont en mémoire. Un redémarrage ne perd pas les parties, les pages se reconnectent.
+  relais:
+    image: ghcr.io/geksmode/riftbound-lab:${RB_RELAIS:-relais}
+    build: riftbound/relais
+    environment:
+      # Sites dont la page peut se servir de ce relais, en plus de l'adresse où il est servi lui-même
+      ORIGINES: ${RB_ORIGINES:-https://rift-observatory.public.bruhie.re,https://geksmode.github.io,http://127.0.0.1:8790}
+      ATTENTE_S: "600"               # secondes gardées à une room dont l'hôte est coupé (téléphone verrouillé)
+      MAX_ROOMS: "500"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 256m
+    restart: unless-stopped
+
+configs:
+  caddyfile:
+    content: |
+      {
+        admin off
+      }
+      :8080 {
+        handle /ws {
+          reverse_proxy relais:8081
+        }
+        handle {
+          reverse_proxy table:8080
+        }
+      }
