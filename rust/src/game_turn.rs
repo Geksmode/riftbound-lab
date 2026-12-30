@@ -18,11 +18,11 @@ impl Game {
             }
         }
         // 2. désignations de combat
-        if let Some(sd) = self.sd.clone() {
-            if sd.combat && (sd.stage == "open" || sd.stage == "damage") {
+        if let Some((bf, combat, attacker, stage)) = self.sd.as_ref().map(|sd| (sd.bf, sd.combat, sd.attacker, sd.stage)) {
+            if combat && (stage == "open" || stage == "damage") {
                 for u in self.all_units() {
-                    if self.o(u).loc == Some(Loc::Bf(sd.bf)) {
-                        let want = if self.o(u).ctrl == sd.attacker { Desig::Att } else { Desig::Def };
+                    if self.o(u).loc == Some(Loc::Bf(bf)) {
+                        let want = if self.o(u).ctrl == attacker { Desig::Att } else { Desig::Def };
                         if self.o(u).desig != Some(want) {
                             self.o_mut(u).desig = Some(want);
                         }
@@ -50,7 +50,9 @@ impl Game {
                 if self.o(u).was_mighty == Some(false) && m {
                     self.emit("becomes_mighty", crate::map! { obj = u })?;
                 }
-                self.o_mut(u).was_mighty = Some(m);
+                if self.o(u).was_mighty != Some(m) {
+                    self.o_mut(u).was_mighty = Some(m);
+                }
             }
         }
         // « When my Might becomes N or more » (might_watch = N) : émet 'might_reached'
@@ -62,7 +64,9 @@ impl Game {
                     if self.o(u).might_seen.is_some_and(|s| s < n && n <= m) {
                         self.emit("might_reached", crate::map! { obj = u, n = n })?;
                     }
-                    self.o_mut(u).might_seen = Some(m);
+                    if self.o(u).might_seen != Some(m) {
+                        self.o_mut(u).might_seen = Some(m);
+                    }
                 }
             }
         }
@@ -99,10 +103,10 @@ impl Game {
         // 6/7. mise en place
         for i in 0..self.bfs.len() {
             let here = self.units(None, Some(Loc::Bf(i)));
-            let ctrls: BTreeSet<usize> = here.iter().map(|&u| self.o(u).ctrl).collect();
+            let deux = here.iter().any(|&u| self.o(u).ctrl != self.o(here[0]).ctrl); // unités des deux joueurs
             let cont = self.bfs[i].contested;
             self.bfs[i].sd_staged = cont.is_some() && here.iter().any(|&u| Some(self.o(u).ctrl) == cont);
-            self.bfs[i].combat_staged = cont.is_some() && ctrls.len() == 2;
+            self.bfs[i].combat_staged = cont.is_some() && deux;
         }
         // 8. retirer Contested
         for i in 0..self.bfs.len() {
@@ -144,15 +148,25 @@ impl Game {
             let staged_c: Vec<usize> = (0..self.bfs.len()).filter(|&i| self.bfs[i].combat_staged).collect();
             let staged_s: Vec<usize> =
                 (0..self.bfs.len()).filter(|&i| self.bfs[i].sd_staged && !self.bfs[i].combat_staged).collect();
-            if let Some(&b) = staged_c.first() {
-                self.start_showdown(b, true)?;
-            } else if let Some(&b) = staged_s.first() {
-                self.start_showdown(b, false)?;
+            // les showdowns sans combat d'abord (323.12), puis les combats (323.13) ; le joueur du tour choisit lequel (461.1)
+            let combat = staged_s.is_empty();
+            let staged = if combat { staged_c } else { staged_s };
+            if let Some(&b) = staged.first() {
+                let b = if staged.len() > 1 && self.agent_every_choice(self.tp) {
+                    let opts = staged.iter().map(|&i| Value::Loc(Loc::Bf(i))).collect();
+                    match self.ask(self.tp, "combat_pick", opts, crate::map! { combat = combat })?.loc() {
+                        Loc::Bf(i) => i,
+                        Loc::Base => b,
+                    }
+                } else {
+                    b
+                };
+                self.start_showdown(b, combat)?;
             }
-        } else if let Some(sd) = self.sd.clone() {
-            if sd.stage == "open" && !sd.combat && self.bfs[sd.bf].combat_staged && self.chain.is_empty() {
+        } else if let Some(bf) = self.sd.as_ref().filter(|sd| sd.stage == "open" && !sd.combat).map(|sd| sd.bf) {
+            if self.bfs[bf].combat_staged && self.chain.is_empty() {
                 self.log(|| "  showdown becomes a combat".to_string()); // 10a
-                let att = self.bfs[sd.bf].contested.unwrap();
+                let att = self.bfs[bf].contested.unwrap();
                 let sd = self.sd.as_mut().unwrap();
                 sd.combat = true;
                 sd.attacker = att;
@@ -240,7 +254,7 @@ impl Game {
         Ok(())
     }
 
-    /// `begin_combat(sd)` (464.2) : effets de début de combat, désignations, déclenchements ; l'attaquant a le Focus.
+    /// `begin_combat(sd)` (464.2) : effets de début de combat, désignations, déclenchements.
     pub fn begin_combat(&mut self) -> Res<()> {
         let (bf, attacker) = {
             let sd = self.sd.as_ref().unwrap();
@@ -256,9 +270,11 @@ impl Game {
         for u in us {
             self.combat_trigger_check(u)?;
         }
+        // Focus : posé par `start_showdown` (464.2.c.1.a) ; un showdown qui devient un combat garde le sien (464.2.c.1.b)
+        let fresh = !self.trigq.is_empty();
         let sd = self.sd.as_mut().unwrap();
-        sd.focus = sd.attacker;
         sd.passes = 0;
+        sd.attrs.set("ouverture", fresh); // `flush_triggers` : attaquant d'abord (464.2.e.1)
         Ok(())
     }
 
@@ -456,7 +472,36 @@ impl Game {
                 }
             }
         }
-        Ok(1.max(self.might(u)? - self.o(u).damage) + self.o(u).prevent)
+        // dégâts doublés (Lotus Trap) : le doublement compte dès l'assignation (465.2.c.4.a, 465.2.c.5)
+        let (uid, oid) = (self.o(u).uid as i64, self.o(u).oid);
+        let mut n = 1.max(self.might(u)? - self.o(u).damage);
+        for e in self.effects_kind("double_damage") {
+            if e.d.g("uid").int() == uid && e.d.g("oid").int() == oid {
+                n = (n + 1) / 2;
+            }
+        }
+        Ok(n + self.o(u).prevent)
+    }
+
+    /// `immune_combat(u)` : u ne peut pas recevoir de dégâts de combat (465.2.c.10, Kayn, Unleashed). Counter Strike n'en
+    /// est pas : l'unité peut encore en recevoir.
+    fn immune_combat(&mut self, u: O) -> Res<bool> {
+        if self.o(u).prevent >= 500_000 {
+            return Ok(true); // Kayn : son crochet ajoute 1 000 000, entamé par les dégâts déjà évités dans le tour
+        }
+        let ctx: Value = crate::map! { kind = "combat", by = 1 - self.o(u).ctrl, item = Value::None, target = u }.into();
+        if let Some(im) = self.impl_o(u) {
+            let h = im.hook("dmg_prevent");
+            if !h.is_none() && h.call(self, &[u.into(), ctx.clone()])?.truthy() {
+                return Ok(true);
+            }
+        }
+        for (src, ia) in self.providers("aura_dmg_prevent") {
+            if ia.hook("aura_dmg_prevent").call(self, &[src, u.into(), ctx.clone()])?.truthy() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `assign_damage(pid, total, targets)` : ordres d'assignation légaux (Tank d'abord, Backline et « assigné en
@@ -466,6 +511,14 @@ impl Game {
         if total <= 0 || targets.is_empty() {
             return Ok(out);
         }
+        // une unité qui ne peut pas recevoir de dégâts ne compte pas (465.2.c.10), sauf s'il ne reste qu'elles
+        let mut vus = vec![];
+        for &u in targets {
+            if !self.immune_combat(u)? {
+                vus.push(u);
+            }
+        }
+        let targets = if vus.is_empty() { targets } else { &vus[..] };
         let bf = self.o(targets[0]).loc;
         let mut no_tank = false;
         for (src, im) in self.providers("ignore_tank") {
@@ -477,9 +530,15 @@ impl Game {
         let mut tank = vec![];
         let mut last = vec![];
         for &u in targets {
-            tank.push(!no_tank && self.has_kw(u, "Tank")?);
+            let mut t = !no_tank && self.has_kw(u, "Tank")?;
             let al = self.impl_o(u).is_some_and(|im| im.assign_last);
-            last.push(self.has_kw(u, "Backline")? || al);
+            let l = self.has_kw(u, "Backline")? || al;
+            if t && l && targets.len() > 1 && self.agent_every_choice(pid) {
+                // exigences contraires : le joueur qui assigne choisit laquelle appliquer (465.2.c.8)
+                t = self.ask_bool(pid, "tank_ou_backline", [true, false], crate::map! { card = u })?;
+            }
+            tank.push(t);
+            last.push(l);
         }
         let tiers: Vec<Vec<O>> = vec![
             targets.iter().enumerate().filter(|(i, _)| tank[*i]).map(|(_, &u)| u).collect(),
@@ -642,7 +701,7 @@ impl Game {
                 for &t in &new {
                     let mut t2 = self.it(t).clone();
                     t2.id = self.counters.next_item();
-                    self.items.push(t2);
+                    self.items.push(std::sync::Arc::new(t2));
                     let id = crate::game::ItemId(self.items.len() as u32 - 1);
                     self.trigq.push(id);
                 }
@@ -953,6 +1012,7 @@ impl Game {
             hist: self.hist.clone(),
             effects_gone: self.effects_gone.clone(),
             every_choice: self.every_choice.clone(),
+            larges: self.larges,
             tg: None,
             rec: None,
         }

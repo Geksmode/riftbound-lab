@@ -29,7 +29,7 @@ async function rvLire(rp) {
       // deux battlefields du même nom : celui qu'il vient de prendre, ou un qu'il tient et pas encore compté
       const z = st[k].st.bfs.map((b, y) => [b, y]).filter(([b, y]) => b.n === nom && (g === "t" ? !c.pts.some(p => p[0] === i && p[1] === "t" && p[2] === y) : true)), pris = z.find(([b, y]) => b.c === i && (k === 0 || g === "t" || st[k - 1].st.bfs[y].c !== i)) || z[0];
       for (let x = +m[1]; x--;) c.pts.push([i, g, pris ? pris[1] : null]);
-    } else if ((m = /^(?:joue|plays) (.+)$/.exec(r))) c.cartes[i].push(m[1].split(/ \(| — | depuis | from /)[0]);
+    } else if ((m = /^(?:joue|plays) (.+)$/.exec(r))) { if (!/^(an? .+ token|un jeton )/.test(m[1])) c.cartes[i].push(m[1].split(/ \(| — | depuis | from /)[0]); }
     else if ((m = /^(?:déplace|moves) .+ (?:vers|to) (.+)$/.exec(r))) { const z = st[Math.max(0, k - 1)].st.bfs.findIndex(b => b.n === m[1]); if (z >= 0) c.va[i].push(z); }
   }
   for (const t of Tt) t.ctrl = st[t.k1].st.bfs.map(b => b.c);

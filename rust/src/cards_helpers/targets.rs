@@ -135,6 +135,33 @@ pub fn tg_choices(g: &Game, units: &[O]) -> Vec<Map> {
     units.iter().map(|&u| crate::map! { tg = Value::Tuple(vec![g.o(u).uid.into()]) }).collect()
 }
 
+/// Même lieu ? Chaque joueur a sa propre base (107.1.a, 107.1.b) : deux unités adverses à leur base ne sont pas ensemble.
+pub fn meme_lieu(g: &Game, a: O, b: O) -> bool {
+    g.o(a).loc.is_some() && g.o(a).loc == g.o(b).loc && (is_bf(g.o(a).loc) || g.o(a).ctrl == g.o(b).ctrl)
+}
+
+/// Toutes les cibles légales : joueur humain, ou IA d'une partie enregistrée avant le 2026-12-30 (`Game::larges`).
+pub fn tout_voir(g: &Game, pid: usize) -> bool {
+    g.larges || full_choices(g, Some(pid))
+}
+
+/// Bonus (« give a unit +N ») : l'IA ne regarde que ses unités, le joueur humain garde toutes les cibles légales.
+/// Bug d'origine (2026-12-30) : au niveau 6, l'IA donnait Call to Glory et Battle Preparations aux unités du joueur.
+pub fn siennes(g: &Game, pid: usize, us: Vec<O>) -> Vec<O> {
+    if tout_voir(g, pid) {
+        return us;
+    }
+    us.into_iter().filter(|&u| g.o(u).ctrl == pid).collect()
+}
+
+/// Dégâts ou renvoi : l'IA ne vise pas ses propres unités, sauf celles dont la mort lui rapporte ([Deathknell]).
+pub fn pas_les_siennes(g: &Game, pid: usize, us: Vec<O>) -> Vec<O> {
+    if tout_voir(g, pid) {
+        return us;
+    }
+    us.into_iter().filter(|&u| g.o(u).ctrl != pid || g.impl_o(u).is_some_and(|im| im.deathknell.truthy())).collect()
+}
+
 /// `cap(g, seq, n, pid)` : les n premiers pour l'IA, tout pour un humain.
 pub fn cap<T>(g: &Game, seq: Vec<T>, n: usize, pid: Option<usize>) -> Vec<T> {
     if full_choices(g, pid) {
@@ -275,7 +302,7 @@ pub fn may_pay(e: i64, reqs_fn: Value) -> Value {
 pub fn fake_item(g: &mut Game, pid: usize, hb: Option<Loc>) -> crate::game::ItemId {
     let mut data = Map::new();
     data.set("hidden_bf", hb);
-    g.items.push(crate::game::Item {
+    g.items.push(std::sync::Arc::new(crate::game::Item {
         id: 0,
         kind: "spell",
         ctrl: pid,
@@ -287,7 +314,7 @@ pub fn fake_item(g: &mut Game, pid: usize, hb: Option<Loc>) -> crate::game::Item
         targets: vec![],
         chosen: BTreeSet::new(),
         uncounterable: false,
-    });
+    }));
     crate::game::ItemId(g.items.len() as u32 - 1)
 }
 

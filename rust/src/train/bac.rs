@@ -23,6 +23,14 @@ pub(super) fn bac_human(p: usize) -> bool {
     bac().is_some_and(|b| !b[p])
 }
 
+/// Une personne joue-t-elle à la place `p` ? Bac à sable : ses deux places peuvent être tenues par des IA.
+pub(super) fn place_humaine(p: usize) -> bool {
+    match bac() {
+        Some(b) => !b[p],
+        None => p == ME() || DUEL(),
+    }
+}
+
 /// En bac à sable, la place « ME » suit la place humaine qui décide (question posée, sinon décision en cours) : la vue,
 /// le conseil et « Reprendre » sont ceux de ce joueur.
 pub(super) fn bac_seat(w: &St, ask: Option<&Need>) {

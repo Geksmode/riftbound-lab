@@ -24,7 +24,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 ## Pages du wiki
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-11-25)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
-- [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 (fait, mesuré, restant), où ranger un nouveau code
+- [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
@@ -44,6 +44,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Entraînement pour le tournoi](pages/entrainement-tournoi.md) : BO3 de l'utilisateur contre l'IA, leçons pour lui et pour l'IA
 - [Version PC de la table](pages/version-pc.md) : serveur local, icône du bureau, parties et temps de réflexion rangés dans un dossier
 - [Version anglaise de la table](pages/anglais.md) : bouton English / Français, `i18n.js` (page), `lang.rs` (moteur), robot `verif_anglais.mjs`
+- [Chasse aux bugs du 30 décembre](pages/chasse-bugs-2026-12-30.md) : 54 défauts trouvés par un essaim d'agents et corrigés (table, moteur, cartes, IA, anglais), choix faits, ce qui n'est pas couvert
 - [Porte d'intégration](pages/porte.md) : `scripts/verifier.sh`, ce qu'il vérifie, CI
 - [Jeu humain (replays Rift Atlas)](pages/jeu-humain.md) : 50 replays publics mesurés tour par tour (avancées, énergie gardée, réactions), écarts avec l'IA de niveau 8, outil `mesures`
 - [Tenir ses runes pour réagir](pages/tenir-runes.md) : quand les humains gardent des runes pour une réaction et si cela paie (62 replays bruts), réglages `open` et `react_utile` de l'IA

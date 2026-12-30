@@ -45,7 +45,7 @@ fn cible_permise(g: &mut Game, me: usize, pred: &Value) -> bool {
         chosen: BTreeSet::new(),
         uncounterable: false,
     };
-    g.items.push(it);
+    g.items.push(std::sync::Arc::new(it));
     let id = ItemId(g.items.len() as u32 - 1);
     let ok = g.board.clone().into_iter().any(|o| {
         g.targetable(o, Some(me)).unwrap() && pred.call(g, &[Value::Item(id), Value::Obj(o)]).is_ok_and(|v| v.truthy())

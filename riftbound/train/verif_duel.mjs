@@ -194,6 +194,7 @@ try {
   await G.tap(`[data-sbp=out][data-n="${outN}"]`); await G.tap(`[data-sbp=inn][data-n="${inN}"]`);
   await G.tap("#sbOk");
   await G.waitFor("!!document.getElementById('pScore')");
+  await H.waitFor("!!DU.prep.deck[1]", 30000).catch(() => {});   // le deck de l'invité peut arriver après son propre écran
   const sbOK = await H.ev(`(()=>{const d=DU.prep.deck[1]; return !!d && d.main.filter(x=>x===${JSON.stringify(inN)}).length === DU.decks[1].main.filter(x=>x===${JSON.stringify(inN)}).length + 1})()`);
   ok(`manche 2 : l'hôte a reçu le deck de l'invité (− ${outN}, + ${inN})`, sbOK);
   const winner1 = e1.w;
@@ -215,6 +216,51 @@ try {
   await play(25, "manche 2 (après reprise)");
   await H.shot("e-apres-reprise"); await G.shot("e-apres-reprise");
   ok("pas de défilement horizontal (hôte et invité)", await H.noHScroll() && await G.noHScroll());
+  // ---------- (g) chasse aux bugs du 2026-12-30 : 45 coup pendant une coupure, 41 lancer une partie contre l'IA, 44 message
+  const annonces = P => P.ev("window.DITS = []; new MutationObserver(() => window.DITS.push(document.getElementById('aiLine').textContent)).observe(document.getElementById('aiLine'), { childList: true, subtree: true, characterData: true }); 0");
+  await annonces(H); await annonces(G);
+  for (let i = 0; i < 60; i++) {   // jusqu'à ce que l'invité ait la main
+    const [a, c] = await settled();
+    if (c.dec) break;
+    if (a.ask) await H.ev(`(async()=>{ await answer(${a.ask === "mulligan" ? "[]" : 0}) })()`);
+    else if (c.ask) await G.ev(`(async()=>{ await answer(${c.ask === "mulligan" ? "[]" : 0}) })()`);
+    else await H.ev("(async()=>{ await choose((V.dec.options.find(o => o.k === 'end' || o.k === 'pass') || V.dec.options[0]).i) })()");
+  }
+  const [h0, g0] = await settled();
+  await G.ev("DU.conn.close(); 0");
+  await G.waitFor("!DU.conn", 20000);
+  await G.ev("(async()=>{ await choose((V.dec.options.find(o => o.k === 'end' || o.k === 'pass') || V.dec.options[0]).i) })()");
+  const dit = await G.ev("document.getElementById('aiLine').textContent");
+  ok(`45 coup pendant la coupure : refusé (« ${dit} »)`, /reviens d'abord dans la room/.test(dit) && await G.ev("DU.game.inputs.length") === g0.n);
+  await G.ev("document.getElementById('netChip').click()");   // pastille masquée au téléphone (.topbar .savechip) : clic sans toucher
+  // le canal s'ouvre avant que la reprise de l'hôte arrive : attendre qu'elle soit finie
+  await G.waitFor("window.DITS.some(t => /Partie reprise/.test(t)) && !!(DU.conn && DU.conn.open) && !working && V && DU.game.inputs.length === " + h0.n, 120000);
+  const [h1, g1] = await settled();
+  ok("45 de retour dans la room : même état des deux côtés, l'invité peut rejouer son coup", same(h1, h0) && same(g1, g0) && g1.dec);
+  // 41 : la même question que « Quitter le duel » ; « Annuler » garde le duel
+  const lance = async accepte => {
+    let q = "";
+    G.pg.once("dialog", d => { q = d.message(); return accepte ? d.accept() : d.dismiss(); });
+    await G.ev("store.set('rbt-mode', 'bo3'); setupForm()");
+    await G.pg.waitForTimeout(800);   // la fenêtre se redessine quand les verdicts des decks arrivent
+    await G.waitFor("(()=>{const b=document.getElementById('bStart');return !!(b && b.offsetParent)})()", 20000)
+      .catch(async e => { console.log("  bStart :", JSON.stringify(await G.ev("({ b: !!document.getElementById('bStart'), modal: document.getElementById('modal').hidden, h: (document.querySelector('#mbox h3')||{}).textContent, du: !!DU, w: working, dits: window.DITS.slice(-4) })"))); await G.shot("g-sans-bouton"); throw e; });
+    await G.tap("#bStart"); await G.pg.waitForTimeout(1500);
+    return q;
+  };
+  let q = await lance(false);
+  ok(`41 partie contre l'IA en plein duel : la question est posée (« ${q} »)`, /Quitter le duel/.test(q));
+  await G.ev("closeModal(true); hideMenu()");
+  ok("41 « Annuler » : le duel continue des deux côtés", await G.ev("!!(DU && DU.conn && DU.conn.open && V)") && await H.ev("!!(DU.conn && DU.conn.open)") && same((await settled())[1], g0));
+  q = await lance(true);
+  await G.waitFor("!!(MATCH && MATCH.nx) && !working", 60000);
+  await G.ev("closeModal(true)");
+  await G.pg.waitForTimeout(500);
+  const mort = await G.ev("({ du: !!DU, v: !!V, main: document.querySelectorAll('#board .hand .card').length, joue: !document.getElementById('bMain').disabled, menu: !document.getElementById('menu').hidden, concede: !!document.querySelector('#menu [data-m=concede]') })");
+  ok(`41 duel quitté puis préparation fermée : aucun plateau mort (${JSON.stringify(mort)})`, !mort.du && !mort.v && !mort.main && !mort.joue && mort.menu && !mort.concede);
+  await G.shot("g-duel-quitte");
+  const recu = await H.ev("window.DITS.filter(Boolean)");
+  ok(`44 l'hôte lit « a quitté le duel », pas « s'est déconnecté » (${JSON.stringify(recu.slice(-3))})`, /a quitté le duel/.test(recu[recu.length - 1] || "") && !recu.some(t => /Ami s'est déconnecté/.test(t) && recu.indexOf(t) > recu.findIndex(x => /a quitté le duel/.test(x))));
 } catch (e) { ok("déroulé complet : " + e.message, false); await H.shot("erreur").catch(() => {}); await G.shot("erreur").catch(() => {}); }
 // ---------- (f) erreurs JS
 for (const P of [H, G]) ok(`${P.name} : aucune erreur JS${P.errs.length ? " (" + P.errs.slice(0, 3).join(" | ") + ")" : ""}`, P.errs.length === 0);

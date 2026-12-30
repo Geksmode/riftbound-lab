@@ -23,7 +23,7 @@ function matchStats(log, names, typ, moi = 0) {   // moi : ta place (1 pour l'in
     const r = s.slice(names[i].length + 1);
     if ((m = /^\+(\d+) points? \((.+)\) → /.exec(r))) { const w = m[2], c = /^(?:conquête de|conquer) (.+)$/.exec(w), t = /^(?:tenue de|hold) (.+)$/.exec(w);
       for (let k = +m[1]; k--;) st.pt.push([tour, i, c ? "c" : t ? "t" : "o", ((c || t || [])[1] || w).replace(/ \(.*$/, "")]); }
-    else if ((m = /^plays an? (.+?) token/.exec(r))) { a(m[1], i); own[m[1]].jeton = true; }
+    else if ((m = /^(?:plays an? (.+?) token|joue un jeton (.+?) à )/.exec(r))) { m[1] = m[1] || m[2]; a(m[1], i); own[m[1]].jeton = true; }
     else if ((m = /^(?:joue|plays) (.+)$/.exec(r))) { const n = m[1].split(/ \(| — | depuis | from /)[0]; st.j[i].push(n); a(n, i); }
     else if (/^(pioche|draws) /.test(r) && !/dernier point|final point|last point/.test(r)) st.pi[i]++;
   }

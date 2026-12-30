@@ -1,6 +1,6 @@
 // Service worker de la table (hors ligne et installation). build.sh écrit build/sw.js en remplaçant les deux valeurs
 // ci-dessous. Règles : page et fichiers sans version = réseau d'abord, repli sur le cache (jamais une vieille version
-// quand le réseau répond) ; fichiers « ?v= » = cache d'abord ; images et sons = cache puis rafraîchis derrière ; les
+// quand le réseau répond, sauf erreur 5xx à l'ouverture d'une page) ; fichiers « ?v= » = cache d'abord ; images et sons = cache puis rafraîchis derrière ; les
 // caches des constructions précédentes sont effacés à l'activation. Seules les requêtes GET de ce dossier, sur la même
 // origine, sont touchées : les duels (PeerJS, WebRTC) ne passent pas par ici.
 const VERSION = "__VERSION__";     // empreinte des fichiers de la construction
@@ -52,7 +52,11 @@ async function networkFirst(e, url) {
   // le moteur gardé ; on n'y range pas une page plus récente dont le moteur n'aurait pas encore été téléchargé
   const table = name === "" || name === "index.html" || name === "train.html";
   const fallback = () => held(APP, table ? new URL("train.html", self.location).href : bare);
-  const net = fetch(e.request, { cache: "no-cache" }).then(res => { if (!table) e.waitUntil(keep(APP, bare, res.clone())); return res; });
+  const net = fetch(e.request, { cache: "no-cache" }).then(async res => {
+    if (!table) e.waitUntil(keep(APP, bare, res.clone()));
+    // serveur en panne (5xx) à l'ouverture d'une page : la copie gardée, l'erreur seulement s'il n'y en a pas
+    return (res.status >= 500 && e.request.mode === "navigate" && await fallback()) || res;
+  });
   e.waitUntil(net.catch(() => {}));
   // réseau très lent (plus de 6 s pour une page) : la copie gardée, le réseau finit derrière
   let timer;

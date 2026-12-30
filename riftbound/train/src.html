@@ -936,7 +936,7 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
   .toast { top: 50px !important; }
   .main > .ctrlcol .turninfo { display: none; }
   .main > .ctrlcol .ctrlrow button { white-space: nowrap; font-size: 13px; }
-  .topbar #gmeta, .topbar .savechip, .topbar .mchip { display: none !important; }
+  .topbar #gmeta, .topbar .savechip:not(.netchip.off), .topbar .mchip { display: none !important; }   /* « Déconnecté · toucher pour revenir » reste */
   .coach { top: 48px; padding: 10px 12px; }
   .tchip .tg { display: none; }
   .coach h4 { font-size: 18px; }
@@ -1245,6 +1245,10 @@ section[data-plan] > .gpacts { margin-bottom: 20px; }
   .mturn b { font-size: 12.5px; color: var(--akali); overflow: hidden; text-overflow: ellipsis; }
   .mturn.opp b { color: var(--leblanc); }
   .topbar:has(> #mTurn:not([hidden])) .tbtns button { padding-inline: 9px; }
+  /* « Partie finie », « À toi » en entier : le résultat (déjà dit par la bulle de fin) et, au tutoriel, la loupe cèdent la place */
+  .topbar:has(> #mTurn:not([hidden])) #gres { display: none; }
+  .topbar:has(> #gtuto:not([hidden])) #bFind { display: none; }
+  .topbar #gtuto { padding-inline: 6px; }
   /* chaîne : rien à montrer = pas de cadre ; pleine, elle laisse voir le score adverse (colonne de gauche) */
   #stack.stackcol:not(:has(> :not(.chhead, .empty))) { display: none; }
   .main > .ctrlcol .stackcol { left: max(74px, 14.5vw); }
@@ -1661,9 +1665,9 @@ function openModal(html, closable = true) {
   $("mbox").classList.remove("wide", "sbbox", "bfpick", "gpbox", "rvbox");
   $("mbox").innerHTML = (closable ? `<button class="mclose" id="mClose" aria-label="Fermer">✕</button>` : "") + html;
   $("modal").hidden = false; $("modal").dataset.closable = closable ? "1" : ""; delete $("modal").dataset.page;
-  const c = $("mClose"); if (c) c.onclick = () => closeModal(true);
+  const c = $("mClose"); if (c) { c.onclick = () => closeModal(true); histGuard(); }
 }
-function closeModal(toMenu) { $("modal").hidden = true; delete $("modal").dataset.page; $("mbox").innerHTML = ""; if (V && !working) decorate(); if (toMenu === true) prepLeave(); if (toMenu === true && !V && $("deckView").hidden) showMenu(); }
+function closeModal(toMenu) { $("modal").hidden = true; delete $("modal").dataset.page; $("mbox").innerHTML = ""; if (V && !working) decorate(); if (toMenu === true) prepLeave(); if (toMenu === true && !V && $("deckView").hidden) showMenu(MENUV); }
 $("modal").addEventListener("click", e => { if (e.target === $("modal") && $("modal").dataset.closable) closeModal(true); });
 // Dessus connu de ton deck (Predict 436, Vision 817, « look at the top… ») : les cartes vues, dans l'ordre, tant
 // qu'elles restent sur le dessus (train : known_top).
@@ -2094,7 +2098,7 @@ function tourModal(html, back) {
 }
 
 async function start(again) {
-  if (DU) duelLeave();
+  if (!duelQuit()) return;
   const { bf, first, lvl, seed, mk, ok, mode } = again || { bf: $("sBf").value, first: $("sFirst").value, lvl: $("sLvl").value,
     seed: $("sSeed").value.trim(), mk: $("sMine").value, ok: $("sOpp").value, mode: $("bStart").dataset.mode === "bo3" ? "bo3" : "bo1" };
   const tr = again && again.tour;   // ronde de tournoi : liste figée au départ, aucun réglage de l'écran changé
@@ -2331,17 +2335,18 @@ async function pump(v) {
     if (gen !== GEN) return;
     show(v);
     for (;;) {
-      while (v.busy) {
+      while (v.busy && CONCEDING !== gen) {   // concession demandée : on s'arrête après le coup en cours
         await sleep(v.ai ? 650 : (v.log.length ? 120 : 0));
         if (gen !== GEN) return;
+        if (CONCEDING === gen) break;
         v = await thinking(J(T.step()));
         if (gen !== GEN) return;
         show(v);
       }
-      const au = autoStep(v);
+      const au = CONCEDING === gen ? null : autoStep(v);
       if (!au) break;
       // le temps de voir ce qui est sur la chaîne avant qu'elle se résolve
-      if (au === "pass") { await sleep((v.st.chain || []).length ? 1100 : 500); if (gen !== GEN) return; if (autoStep(v) !== au) break; }
+      if (au === "pass") { await sleep((v.st.chain || []).length ? 1100 : 500); if (gen !== GEN) return; if (CONCEDING === gen || autoStep(v) !== au) break; }
       v = await thinking(autoPlay(v, au));
       if (gen !== GEN) return;
       show(v);
@@ -2540,7 +2545,7 @@ sonBtn();
 // un compteur ; les points marqués (classe pt) et les combats / showdowns (classe cb) sont surlignés. LOG garde toutes
 // les lignes : seul l'affichage est regroupé (logG = nombre de lignes affichées, logLast = dernière ligne affichée).
 let logDom = null, logN = 0, logG = 0, logLast = null;
-const LOG_PT = /\+\d+ points? \(/, LOG_CB = /^(Combat|Showdown) /, LOG_TURN = /^(Tour|Turn) /;
+const LOG_PT = /\+\d+ points? \(/, LOG_CB = /^(COMBAT |Combat damage: |Dégâts de combat |Showdown )/, LOG_TURN = /^(Tour|Turn) /;
 const logLine = ([ind, t], n = 1) => `<div class="${LOG_TURN.test(t) ? "turn" : ind ? "sub" : ""} ${/^(Tu|You) /.test(t) || t.startsWith(PN[MEP] + " ") ? "me" : t.startsWith(PN[OPP()] + " ") ? "opp" : ""}${LOG_PT.test(t) ? " pt" : LOG_CB.test(t) ? " cb" : ""}"${n > 1 ? ` data-x="${n}"` : ""}>${esc(dire(t))}${n > 1 ? `<b class="lx">×${n}</b>` : ""}</div>`;
 function logPut(el, lines) {
   let html = "";
@@ -2966,7 +2971,8 @@ async function unpackRaw(code) {
   if (typeof DecompressionStream !== "function") throw new Error("navigateur trop ancien pour ce lien");
   return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
 }
-const linkBase = () => location.href.split("#")[0];
+// sans « lang » : chacun garde sa langue (?peer= reste, pour les robots)
+const linkBase = () => location.href.split("#")[0].replace(/([?&])lang=[^&]*&?/, "$1").replace(/[?&]$/, "");
 // fenêtre « Partager » : le lien à copier, ou le fichier s'il est trop long
 async function shareOpen(title, kind, obj, file) {
   let url;
@@ -3025,7 +3031,7 @@ async function keepLinkedGame(g) {
 async function linkOpen() {
   const m = /^#(deck|replay|pz|pos)=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if (!m) return;
-  history.replaceState(null, "", linkBase());   // le lien ne se rejoue pas au rechargement suivant
+  history.replaceState(history.state || { rbt: 0 }, "", location.href.split("#")[0]);   // le lien ne se rejoue pas au rechargement suivant
   let o;
   try { o = await unpackLink(m[2]); } catch (e) { toast("Lien illisible : " + (e.message || e), "flash"); return; }
   linkOpen.last = m[1];
@@ -3047,7 +3053,10 @@ async function linkOpen() {
   } catch (e) { toast("Lien impossible à ouvrir : " + (e.message || e), "flash"); }
 }
 // lien collé dans l'adresse d'une page déjà ouverte : seul le « # » change, la page ne se recharge pas
-addEventListener("hashchange", () => { if (READY) linkOpen(); });
+addEventListener("hashchange", () => {
+  histBase();
+  if (/[#&]room=/i.test(location.hash)) showMenu("friend"); else if (READY) linkOpen();
+});
 function recFinish(v) {
   if (!REC || REC.result) return;
   REC.result = { winner: v.winner, pts: v.st.pts, turn: v.st.t }; recDuree(); REC.st = recStats(); recLive();
@@ -3185,18 +3194,23 @@ $("gex").onclick = async () => {
   await startReplay(g);
   if (RP) rpGo(x.k);
 };
-// Bouton « Précédent » du navigateur (2026-12-21) : sur la table ou dans l'éditeur, il ramène au menu au lieu de quitter la
-// page. Une entrée d'historique est posée en quittant le menu ; les liens #deck=, #replay=… passent par hashchange.
+// Bouton « Précédent » du navigateur (2026-12-21) : il ferme la fenêtre ouverte, sinon revient à l'écran parent, au lieu
+// de quitter la page. Une entrée « garde » (rbt 1) est posée en quittant le menu, sur un sous-écran du menu et à
+// l'ouverture d'une fenêtre ; l'entrée de la page elle-même est marquée rbt 0. Sans marque : lien collé dans l'adresse
+// (seul le « # » change), pour hashchange.
 function histGuard() { try { if (!(history.state && history.state.rbt)) history.pushState({ rbt: 1 }, "", location.href); } catch (e) {} }
+function histBase() { try { if (!history.state) history.replaceState({ rbt: 0 }, ""); } catch (e) {} }
+histBase();
 addEventListener("popstate", async e => {
-  if (/^#(deck|replay|pz|pos)=/.test(location.hash)) return;   // lien collé dans l'adresse : linkOpen s'en charge
-  if (e.state && e.state.rbt) return;
+  if (!e.state || e.state.rbt) return;
+  if (!$("modal").hidden) {   // la fenêtre du dessus d'abord, comme son ✕ ; sans ✕ : calcul ou choix à finir
+    if ($("modal").dataset.closable) { const c = $("mClose"); if (c) c.click(); else closeModal(true); }
+    histGuard(); return;
+  }
   if (!$("menu").hidden) { if (MENUV !== "main") menuRender(parentOf(MENUV)); else history.back(); return; }
-  if (!$("modal").hidden && !$("modal").dataset.closable) { histGuard(); return; }   // calcul ou choix à finir d'abord
   if (!$("deckView").hidden) { $("dkMenu").click(); if (!$("deckView").hidden) histGuard(); return; }
   if (RP) { await exitReplay(); if ($("menu").hidden) histGuard(); return; }
-  if (!$("modal").hidden) closeModal(true);
-  if ($("menu").hidden) showMenu();
+  showMenu();
 });
 
 // Rune Pool (règle 429) : énergie et puissance gagnées mais pas encore dépensées. Typiquement : une rune prête épuisée
@@ -3267,7 +3281,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 async function choose(i) {
   if (RP) { if (pzLive() && !working && V && V.dec) pzAnswer(i); return; }   // replay : lecture seule ; exercice : le coup est noté, pas joué
-  if (working || !V || !V.dec) return;
+  if (working || !V || !V.dec || duelCoupe()) return;
   if (bacOn() && BAC.puz !== null && !BAC.judged && V.me === BAC.puz) { sel = null; mode = null; $("pop").hidden = true; return bacJudge(i); }   // exercice du bac à sable : verdict d'abord
   sel = null; mode = null; lastAI = null; toast(""); setHandOpen(false); setBaseOpen(null);
   recapReset();
@@ -3360,7 +3374,7 @@ $("fpop").addEventListener("click", async e => {
 });
 
 async function answer(x) {
-  if (working) return;
+  if (working || duelCoupe()) return;
   const a = V && V.ask;
   const lab = a ? a.kind + " : " + (Array.isArray(x) ? x.map(k => a.options[k]).join(", ") : a.options[x]) : "";
   SFX.play("click");
@@ -3636,7 +3650,7 @@ const locName = l => l === "base" || l === null || l === undefined ? "base" : (V
 const unitEl = u => document.querySelector(`#board .bf [data-uid="${u}"], #board .zone [data-uid="${u}"]`);
 const srcEl = u => document.querySelector(`#board [data-uid="${u}"]`);
 const zoneEl = z => document.querySelector(`#board [data-drop="${z}"]`);
-function uniq(m) { const seen = new Set(); return m.filter(o => { const k = JSON.stringify([o.k, o.label.replace(/cible .*/, ""), [...(o.t1 || [])].map(String).sort(), o.t2 || [], o.acc, o.rep, o.repc || "", S(o.show), S(o.loc)]); if (seen.has(k)) return false; seen.add(k); return true; }); }
+function uniq(m) { const seen = new Set(); return m.filter(o => { const k = JSON.stringify([o.k, o.label.replace(/(cible|target) .*/, ""), [...(o.t1 || [])].map(String).sort(), o.t2 || [], o.acc, o.rep, o.repc || "", o.var || "", S(o.show), S(o.loc)]); if (seen.has(k)) return false; seen.add(k); return true; }); }
 function flash(msg) { SFX.play("nope"); toast(msg, "flash"); }
 // Pourquoi une carte de ta main n'a aucun coup possible. Seul le timing est sûr côté page : par défaut une carte se joue
 // seulement pendant ton tour, en état ouvert neutre (règle 310.1.a) ; Action et Reaction élargissent ce timing (806, 813).
@@ -3655,14 +3669,15 @@ function run(m) {
 }
 
 // ---------- cibles
-function startTarget(cands, P = []) {
+// direct : capacité lancée par « Utiliser » ; toucher sa dernière cible la lance, sans « Valider » (« Reprendre » l'annule).
+function startTarget(cands, P = [], direct = false) {
   const src = sel; setHandOpen(false);
   cands = cands.filter(needs);
   if (!cands.length) return;
   // « Choose a battlefield you control and a unit… » (Resonating Strike) : le battlefield se choisit d'abord, comme sur la
   // carte, puis seules les unités permises pour ce battlefield sont proposées.
-  if (!P.length && bfFirst(cands)) { mode = { type: "bf", src, cands }; return decorate(); }
-  mode = { type: "target", src, cands, P: [], skip: false, M: null, D: null, X: null };
+  if (!P.length && bfFirst(cands)) { mode = { type: "bf", src, cands, direct }; return decorate(); }
+  mode = { type: "target", src, cands, P: [], skip: false, M: null, D: null, X: null, direct };
   P.forEach(u => addTarget(u, true));
   decorate();
 }
@@ -3673,13 +3688,16 @@ function bfFirst(cands) {
   return Object.values(by).some(z => z.size > 1);
 }
 const bfSet = () => new Set(mode.cands.map(o => S(o.loc)));
-function pickBf(z) { const m = mode; SFX.play("target"); sel = m.src; mode = null; startTarget(m.cands.filter(o => S(o.loc) === z).map(o => ({ ...o, bfc: false }))); }
+function pickBf(z) { const m = mode; SFX.play("target"); sel = m.src; mode = null; startTarget(m.cands.filter(o => S(o.loc) === z).map(o => ({ ...o, bfc: false })), [], m.direct); }
 const targetable = () => { const u = new Set(); mode.cands.filter(o => contains(o.t1, mode.P)).forEach(o => rest(o.t1, mode.P).forEach(x => u.add(x))); return u; };
 function addTarget(u, quiet) {
   u = String(u);
   if (!targetable().has(u)) { if (!quiet) flash("Cette unité n'est pas une cible possible."); return; }
   mode.P.push(u);
-  if (!quiet) { SFX.play("target"); decorate(); }
+  if (quiet) return;
+  SFX.play("target");
+  if (mode.direct && !mvMode() && !exhPhase() && !targetable().size && exactT().length) return run(exactT());
+  decorate();
 }
 // Équipement attaché : seule une bande dépasse de l'unité. Toucher l'unité (ou y lâcher la carte) choisit donc son équipement
 // quand elle n'est pas elle-même un choix possible et qu'un seul de ses équipements l'est ; sinon la bulle les liste.
@@ -3746,8 +3764,11 @@ function tPhase() {
 }
 const moverSet = () => new Set(matchT().filter(hasMv).map(o => S(o.mover)));
 const destSet = () => new Set(matchT().filter(o => S(o.mover) === mode.M).map(o => S(o.loc)));
-const exactT = () => mvMode() ? matchT().filter(o => S(o.mover) === mode.M && S(o.loc) === mode.D)
-  : exhPhase() ? matchT().filter(o => mode.X !== null && exhKey(o) === mode.X) : matchT();
+// L'ordre où l'on touche les cibles est celui du texte de la carte (Deathgrip : la première meurt, la seconde gagne son might).
+const ordreT = xs => { const p = mode.P.join(), q = xs.filter(o => o.t1.map(String).join() === p); return q.length ? q : xs; };
+const ordreCompte = () => { const vus = new Map(); return mode.cands.some(o => { const t = (o.t1 || []).map(String), k = [...t].sort().join(), a = vus.get(k); vus.set(k, t.join()); return a !== undefined && a !== t.join(); }); };
+const exactT = () => ordreT(mvMode() ? matchT().filter(o => S(o.mover) === mode.M && S(o.loc) === mode.D)
+  : exhPhase() ? matchT().filter(o => mode.X !== null && exhKey(o) === mode.X) : matchT());
 const cname = u => { const x = srcEl(u); return x && x.dataset.card ? x.dataset.card : "?"; };
 
 // ---------- déplacements
@@ -3782,6 +3803,9 @@ function oneClick(src) {
   return o.k === "play" && !needs(o) && o.show === undefined && !o.acc && !o.rep && !o.xc && o.from_ !== "trash" && o.from_ !== "banish" ? o : null;
 }
 // ---------- menu d'une carte
+// Nom d'une capacité, en tête du libellé du moteur : « Retreat : Akali… » en français, « Retreat: Akali… » en anglais.
+const abName = o => o.label.split(/ ?: /)[0];
+const ouJouer = o => o.loc === null || o.loc === undefined ? "Jouer" : `Jouer → ${locName(o.loc)}`;   // un sort ne se joue nulle part
 let popLists = {};   // menu de la carte → variantes à choisir dans la bulle ([Show Off])
 function popHTML() {
   popLists = {};
@@ -3791,12 +3815,14 @@ function popHTML() {
   const groups = new Map();
   for (const o of ops) {
     if (needs(o)) {
-      const k = o.k === "act" ? o.label.split(" : ")[0] : "Jouer";
+      const k = o.k === "act" ? abName(o) : "Jouer";
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(o);
     }
   }
-  for (const [k, xs] of groups) h += `<button class="tg" data-tg="${esc(k)}">${k === "Jouer" ? "Cibler" : esc(k) + " : cibler"}</button>`;
+  // capacité à cible : un seul bouton « Utiliser », la cible se touche ensuite (son nom seulement s'il y en a plusieurs)
+  const acts = new Set(ops.filter(o => o.k === "act").map(abName));
+  for (const k of groups.keys()) h += `<button class="tg" data-tg="${esc(k)}">${k === "Jouer" ? "Cibler" : acts.size > 1 ? `Utiliser : ${esc(k)}` : "Utiliser"}</button>`;
   const plain = uniq(ops.filter(o => !needs(o))), shown = new Set();
   for (const o of plain) {
     if (shown.has(o.i)) continue;
@@ -3804,22 +3830,22 @@ function popHTML() {
     const sib = o.k === "play" ? plain.filter(x => x.k === "play" && S(x.loc) === S(o.loc) && x.from_ === o.from_) : [o];
     if (o.k === "play" && sib.length > 1 || o.k === "play" && o.show !== undefined) {
       // plusieurs façons de jouer la carte au même endroit : une ligne de titre puis Accelerate / Normal (ou Repeat)
-      h += `<div class="pg">Jouer → ${esc(locName(o.loc))}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""}</div>`;
+      h += `<div class="pg">${esc(ouJouer(o))}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""}</div>`;
       if (sib.some(x => x.show !== undefined)) {
         // [Show Off] : le choix se fait sur les images des cartes montrables, dans la bulle (showHTML)
         sib.forEach(x => shown.add(x.i)); popLists[o.i] = sib;
-        h += `<button data-sl="${o.i}">Jouer → ${esc(locName(o.loc))}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""} : Show Off…</button>`;
+        h += `<button data-sl="${o.i}">${esc(ouJouer(o))}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""} : Show Off…</button>`;
         continue;
       }
       for (const x of sib.sort((a, b) => (b.acc ? 1 : 0) - (a.acc ? 1 : 0) || (b.rep ? 1 : 0) - (a.rep ? 1 : 0))) {
         shown.add(x.i);
-        h += `<button class="${x.acc ? "acc" : ""}" data-i="${x.i}">${esc([x.xc ? cap(x.xc) : "", x.acc ? accTxt(x) : "", x.rep ? repTxt(x) : ""].filter(Boolean).join(" · ") || (sib.some(y => y.xc) ? "Sans coût supplémentaire" : "Normal"))}</button>`;
+        h += `<button class="${x.acc ? "acc" : ""}" data-i="${x.i}">${esc([x.var ? cap(x.var) : "", x.xc ? cap(x.xc) : "", x.acc ? accTxt(x) : "", x.rep ? repTxt(x) : ""].filter(Boolean).join(" · ") || (sib.some(y => y.xc) ? "Sans coût supplémentaire" : "Normal"))}</button>`;
       }
       continue;
     }
-    if (o.k === "play") t = `Jouer → ${locName(o.loc)}${o.acc ? " (Accelerate)" : ""}${o.rep ? ` (Repeat${o.rep > 1 ? " ×" + o.rep : ""})` : ""}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""}`;
+    if (o.k === "play") t = `${ouJouer(o)}${o.var ? " : " + o.var : ""}${o.acc ? " (Accelerate)" : ""}${o.rep ? ` (Repeat${o.rep > 1 ? " ×" + o.rep : ""})` : ""}${o.from_ === "trash" ? " (Flow)" : o.from_ === "banish" ? " (bannie)" : ""}`;
     if (o.k === "hide") t = `Cacher → ${locName(o.loc)}`;
-    if (o.k === "act") t = o.label.replace(/^(\w+) : [^(]*\(/, "$1 (");
+    if (o.k === "act") t = o.label.replace(/^(.+?) ?: [^(]*\(/, "$1 (");
     h += `<button data-i="${o.i}">${esc(cap(t))}</button>`;
   }
   if (canMove(sel)) h += `<button data-mv="1">Déplacer… (puis choisir la destination)</button>`;
@@ -3839,7 +3865,7 @@ $("pop").addEventListener("click", e => {
   e.stopPropagation();
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.i) { $("pop").hidden = true; return choose(+b.dataset.i); }
-  if (b.dataset.tg) { const k = b.dataset.tg; return startTarget(optsFor(sel).filter(o => needs(o) && (o.k === "act" ? o.label.split(" : ")[0] === k : k === "Jouer"))); }
+  if (b.dataset.tg) { const k = b.dataset.tg; const xs = optsFor(sel).filter(o => needs(o) && (o.k === "act" ? abName(o) === k : k === "Jouer")); return startTarget(xs, [], xs.every(o => o.k === "act")); }
   if (b.dataset.mv) return startMove(sel);
   if (b.dataset.sl) { $("pop").hidden = true; mode = { type: "list", cands: popLists[b.dataset.sl] }; return decorate(); }
   if (b.dataset.read) { const el = srcEl(sel); if (el) showZoom(el); }
@@ -3877,13 +3903,13 @@ function askHTML() {
       ${a.show && a.pick ? `<span class="ft sub">${esc(a.seenT || "")}</span>
       <div class="mull seen pk">${a.show.map(n => ps.some(p => p.n === n) ? `<button class="seenc" data-pp="${esc(n)}" title="${esc(n)}">${card(n, { raw: true, cost: true, ex: exVue(n) })}</button>` : `<div class="seenc other">${card(n, { raw: true, cost: true, ex: exVue(n) })}</div>`).join("")}</div>`
       : `<div class="mull pick">${ps.map(p => `<button data-pp="${esc(p.n)}" title="${esc(p.n)}">${card(p.n, { raw: true, cost: true, ex: exU(p.u, p.n, MEP) })}</button>`).join("")}</div>`}
-      <div class="prow">${loose.map(i => `<button data-a="${i}">${esc(a.options[i] === "None" || a.options[i] === "aucun" ? "Ne rien jouer" : cap(a.options[i]))}</button>`).join("")}</div>`;
+      <div class="prow">${loose.map(i => `<button data-a="${i}">${esc(["None", "aucun", "none"].includes(a.options[i]) ? "Ne rien jouer" : cap(a.options[i]))}</button>`).join("")}</div>`;
   }
   if (a.kind === "pay_rune" || a.kind === "pay_gold") {
     // options au même libellé = runes équivalentes (même domaine, même état) : un seul bouton ; toucher une rune reste possible
     const gr = new Map(); a.options.forEach((o, i) => { if (!gr.has(o)) gr.set(o, []); gr.get(o).push(i); });
     const p = mode.pick;
-    return `<span class="ft">${whoT}${esc(a.title)}${p !== null ? ` <b>${esc(a.options[p])}</b>` : ""}</span><div class="prow col payg">${[...gr].map(([o, is]) => `<button class="go" data-a="${is[0]}">${esc(cap(o))}${is.length > 1 ? ` (×${is.length})` : ""}</button>`).join("")}${p !== null ? `<button class="go" id="fOk">Valider la rune touchée</button>` : ""}</div>`;
+    return `<span class="ft">${whoT}${esc(a.title)}${p !== null ? ` <b>${esc(a.options[p])}</b>` : ""}</span><div class="prow col payg">${[...gr].map(([o, is]) => `<button class="go" data-a="${is[0]}">${esc(cap(o))}${is.length > 1 ? ` (×${is.length})` : ""}</button>`).join("")}${p !== null ? `<button class="go" id="fOk">${a.kind === "pay_gold" ? "Valider" : "Valider la rune touchée"}</button>` : ""}</div>`;
   }
   if (a.kind === "may") return `<span class="ft">${who}Utiliser cet effet ?</span><div class="prow"><button class="go" data-a="0">Oui</button><button data-a="1">Non</button></div>`;
   const pickable = (a.uids || []).some(u => u !== null) || (a.zs || []).some(z => z !== null);
@@ -3907,6 +3933,7 @@ function variantLabel(o, cands) {
   const locs = new Set(cands.map(x => S(x.loc)));
   const parts = [];
   if (locs.size > 1) parts.push((o.k === "hide" ? "Cacher → " : "") + cap(locName(o.loc)));
+  if (cands.some(x => x.var)) parts.push(o.var ? cap(o.var) : "Normal");   // unité épuisée, mode, carte de la défausse…
   if (cands.some(x => x.xc)) parts.push(o.xc ? cap(o.xc) : "Sans coût supplémentaire");   // Shimmering Swimmer, Sea Monkey…
   if (cands.some(x => x.show !== undefined)) parts.push(showTxt(o));
   if (cands.some(x => x.acc)) parts.push(o.acc ? accTxt(o) : "Normal");
@@ -3968,6 +3995,7 @@ function seenHTML() {
 // Concéder (règles 650 et 651 : à tout moment, l'autre joueur gagne). Contre l'IA seulement ; le moteur n'est pas touché :
 // la page enregistre la défaite (points réels, conceded). « Reprendre » remet la partie en cours.
 let CONCEDED = null;   // vue et longueur du journal avant la concession
+let CONCEDING = -1;    // GEN de la partie dont la concession attend la fin du coup en cours (lu par pump)
 const canConcede = () => !!(V && REC && !REC.result && !DU && !RP && !bacOn() && !(TUTO && TUTO.meta === META) && (V.winner === null || V.winner === undefined));
 function concedeAsk() {
   hideMenu();
@@ -3979,7 +4007,9 @@ function concedeAsk() {
 async function concede() {
   closeModal();
   const gen = GEN;
+  if (working) { CONCEDING = gen; toast("Concession…"); }
   while (working) { await sleep(100); if (gen !== GEN) return; }   // l'IA finit son coup en cours
+  CONCEDING = -1; toast("");
   if (!canConcede()) return;
   CONCEDED = { v: V, n: LOG.length };
   mode = null; sel = null; recapReset(); setHandOpen(false); setBaseOpen(null);
@@ -3998,6 +4028,7 @@ function unconcede() {
   fxRun.skip = true; addLog([]);
   show({ ...v, ai: null, log: [], recapped: true });
   toast("Concession annulée : la partie continue.");
+  tableWake();   // concédée pendant le tour de l'IA : elle le reprend
 }
 // Écran de fin : revanche (mêmes réglages, nouvelle donne), revoir la partie, chercher ses erreurs (exercices).
 function rematch() {
@@ -4049,9 +4080,9 @@ function fbarHTML() {
   }
   if (mode.type === "target") {
     const max = Math.max(...mode.cands.map(o => o.t1.length)), ok = exactT().length > 0;
-    return `<span class="ft">${mode.multi ? esc(mode.a.title) + " " : mode.ans ? `<b>${esc(mode.ans)}</b> · ` : ""}Cibles ${mode.P.length}/${max} : ${mode.P.length < max ? "touche une carte en surbrillance" : "valide"}${mode.P.length ? " (retouche une cible pour l'enlever)" : ""}</span>
+    return `<span class="ft">${mode.multi ? esc(mode.a.title) + " " : mode.ans ? `<b>${esc(mode.ans)}</b> · ` : ""}Cibles ${mode.P.length}/${max} : ${mode.P.length < max ? "touche une carte en surbrillance" : "valide"}${max > 1 && ordreCompte() ? ", dans l'ordre du texte de la carte" : ""}${mode.P.length ? " (retouche une cible pour l'enlever)" : ""}</span>
       ${pickStrip(targetItems(), !!mode.ans)}
-      <div class="prow"><button class="go" id="fOk" ${ok ? "" : "disabled"}>Valider la cible</button>${(mode.loose || []).map(o => `<button data-i="${o.i}">${esc(mode.multi ? "Aucune cible" : cap(o.label))}</button>`).join("")}${mode.multi ? (mode.P.length ? `<button id="fNo">Effacer</button>` : "") : `<button id="fNo">${mode.ans ? "Retour" : "Annuler"}</button>`}</div>`;
+      <div class="prow">${mode.direct && max === 1 ? "" : `<button class="go" id="fOk" ${ok ? "" : "disabled"}>Valider la cible</button>`}${(mode.loose || []).map(o => `<button data-i="${o.i}">${esc(mode.multi ? "Aucune cible" : cap(o.label))}</button>`).join("")}${mode.multi ? (mode.P.length ? `<button id="fNo">Effacer</button>` : "") : `<button id="fNo">${mode.ans ? "Retour" : "Annuler"}</button>`}</div>`;
   }
   if (mode.type === "move") {
     const o = moveOpt(), d = mode.dest;
@@ -4401,6 +4432,9 @@ function dropAt(src, t) {
   if (zone === null) { sel = null; return decorate(); }
   // 2. unité déplacée : déplacement préparé, lancé ensuite par le bouton
   if (ops.some(o => o.k === "move")) {
+    // reposée là où elle était déjà : on renonce, rien à préparer
+    const de = srcEl(src) && srcEl(src).closest("[data-drop]");
+    if (de && de.dataset.drop === zone && !moveDests([src]).has(zone)) return dropAt(src, null);
     if (mode && mode.type === "move" && mode.dest !== null && mode.dest !== zone) mode = null;
     SFX.play("target");
     return startMove(src, zone);
@@ -4414,7 +4448,7 @@ function dropAt(src, t) {
   if (ops.some(hasMv) && !exact.some(o => o.k === "hide")) { sel = src; return startTarget(ops.filter(needs)); }
   const m = exact.length ? exact : ops.filter(o => o.k !== "move" && (toDst(o) || o.loc === null || o.loc === undefined));
   if (m.some(needs)) { sel = src; return startTarget(m); }
-  sel = null; run(m);
+  sel = null; decorate(); run(m);
 }
 
 // ---------- flèches : tes cibles (vert), sorts de la chaîne et dernier coup de LeBlanc (corail), déplacements préparés
@@ -4503,8 +4537,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.closest && e.target.closest("[data-trash]")) return openTrash(+e.target.dataset.trash);
   if (e.key === "Enter" && e.target.closest && e.target.closest("[data-ban]")) return openBanish(+e.target.dataset.ban);
   if (e.key === "Enter" && e.target.closest && e.target.closest("[data-deck]")) return openKnownTop();
-  if (e.key === "Escape" && !$("modal").hidden && $("modal").dataset.closable) return closeModal(true);
-  if (e.key === "Escape") { $("hpop").hidden = true; $("fpop").hidden = true; Z.hidden = true; if (mode && mode.multi) { mode.P = []; return decorate(); } if (mode && mode.ans) return unpick(); if ((sel !== null || mode) && V) { reset(); decorate(); } }
+  if (e.key === "Escape" && !$("modal").hidden && $("modal").dataset.closable) { e.preventDefault(); return closeModal(true); }
+  if (e.key === "Escape") { $("hpop").hidden = true; $("fpop").hidden = true; Z.hidden = true; if (mode && mode.multi) { mode.P = []; return decorate(); } if (mode && mode.ans) return unpick(); if (mode && mode.type === "ask") { mode.pick = null; return decorate(); } if ((sel !== null || mode) && V) { reset(); decorate(); } }
   // Retour arrière = « ↶ Reprendre » (sauf dans un champ de saisie, une fenêtre, le menu ou le journal)
   if (e.key === "Backspace" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const t = e.target;
@@ -4689,6 +4723,7 @@ function artChoisir(n, id, ex) {
     for (let j = l.length; j < +ex.slice(0, i); j++) l[j] = null;
     l[+ex.slice(0, i)] = id;
   } else {   // toutes tes cartes de ce nom : les choix faits exemplaire par exemplaire s'effacent
+    ARTS = jsonObj(store.get("rbt-arts"));   // relu : un autre onglet a pu en changer
     if (id && (ALT[n] || []).some(v => v[0] === id)) ARTS[n] = id; else delete ARTS[n];
     store.set("rbt-arts", JSON.stringify(ARTS));
     for (const d of Object.values(o)) if (isObj(d)) delete d[n];
@@ -4872,7 +4907,24 @@ function checkCached(x) {
 const check = d => checkCached(toEngine(d));
 const deckOK = d => { try { return !blocking(check(d)); } catch (e) { return false; } };
 const presetOK = p => !blocking(checkCached(p.deck));
-function persist() { return stSet("rbt-decks", JSON.stringify(MYDECKS)); }
+// La clé est relue à chaque écriture et seuls les decks `ids` y changent (ajoutés, modifiés ou supprimés ici) : un autre
+// onglet ouvert garde les siens, et un deck qu'il a supprimé ne revient pas.
+function persist(...ids) {
+  const all = jsonObj(store.get("rbt-decks"));
+  for (const id of ids) if (MYDECKS[id]) all[id] = MYDECKS[id]; else delete all[id];
+  return stSet("rbt-decks", JSON.stringify(all));
+}
+// Changement fait dans un autre onglet : la copie en mémoire suit, deck par deck (les decks en ligne ne bougent pas).
+addEventListener("storage", e => {
+  if (e.key === "rbt-arts") ARTS = jsonObj(e.newValue);
+  if (e.key !== "rbt-decks") return;
+  const a = jsonObj(e.oldValue), b = jsonObj(e.newValue);
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (JSON.stringify(a[id]) === JSON.stringify(b[id])) continue;
+    if (b[id]) MYDECKS[id] = b[id]; else delete MYDECKS[id];
+  }
+  if (!$("menu").hidden && MENUV === "mydecks") menuRender(MENUV);
+});
 // Versions d'un deck (comme Rift Atlas : « saved decks keep their last 30 saved card lists, show added / removed,
 // restore ») : chaque « Enregistrer » qui change la liste garde la liste enregistrée, la plus récente d'abord, 30 au plus,
 // dans ce navigateur seulement (clé rbt-dkhist : { id du deck: [{ t: date, d: liste }] }).
@@ -4957,7 +5009,7 @@ async function saveDeck() {
   if (prev && (rename || nid === old)) { const aka = [...new Set([...(prev.aka || []), prev.name])].filter(n => n !== d.name).slice(-20); if (aka.length) d.aka = aka; else delete d.aka; }
   else delete d.aka;
   MYDECKS[nid] = JSON.parse(JSON.stringify(d)); if (rename) delete MYDECKS[old];
-  const local = persist(), db = await dbh();
+  const local = persist(nid, ...(rename ? [old] : [])), db = await dbh();
   let remote = false;
   if (db) { try { await db.collection("decks").doc(nid).set(MYDECKS[nid]); remote = true; } catch (e) {} }
   if (!local && !remote) {   // rien n'est écrit nulle part : on remet tout comme avant, et le deck reste « non enregistré »
@@ -4998,7 +5050,7 @@ async function deleteDeck() {
   const id = d.id, gone = MYDECKS[id], hist = dkhAll()[id], editing = dkDirty() ? JSON.parse(JSON.stringify(d)) : null;
   delete MYDECKS[id];
   const db = await dbh();
-  if (!persist() && !db) { MYDECKS[id] = gone; toast("Stockage plein : le deck n'a pas pu être supprimé."); return; }
+  if (!persist(id) && !db) { MYDECKS[id] = gone; toast("Stockage plein : le deck n'a pas pu être supprimé."); return; }
   { const all = dkhAll(); if (all[id]) { delete all[id]; stSet("rbt-dkhist", JSON.stringify(all)); } }
   if (db) { try { await db.collection("decks").doc(id).delete(); } catch (e) {} }
   DK = blankDeck(); dkMark(); dkRender(); toast("");
@@ -5007,7 +5059,7 @@ async function deleteDeck() {
 async function dkUndelete(id, gone, hist, editing) {
   const nid = MYDECKS[id] ? dkFreeId(gone.name) : id, deck = { ...gone, id: nid };
   MYDECKS[nid] = deck;
-  const local = persist(), db = await dbh();
+  const local = persist(nid), db = await dbh();
   let remote = false;
   if (db) { try { await db.collection("decks").doc(nid).set(deck); remote = true; } catch (e) {} }
   if (!local && !remote) { delete MYDECKS[nid]; toast("Stockage plein : le deck n'a pas pu être restauré."); return false; }
@@ -5628,7 +5680,7 @@ async function deckDup(id) {
   while (MYDECKS[slug(name)]) name = `${base} (copie ${i++})`;
   const d = { ...JSON.parse(JSON.stringify(src)), id: slug(name), name, updated: new Date().toISOString() };
   delete d.aka;   // les parties des anciens noms restent à l'original
-  MYDECKS[d.id] = d; persist();
+  MYDECKS[d.id] = d; persist(d.id);
   let kept = false; try { kept = !!JSON.parse(store.get("rbt-decks"))[d.id]; } catch (e) {}
   if (!kept) { delete MYDECKS[d.id]; return toast("Copie non enregistrée : le stockage du navigateur refuse l'écriture.", "flash"); }
   await checkAsync(toEngine(d));
@@ -6139,7 +6191,7 @@ const cleanCode = s => { const t = String(s || "").trim(), m = /room=([A-Za-z0-9
 const errTxt = err => String(err && err.message || err).split("\n").filter(Boolean).slice(-1)[0];
 const oppName = () => (DU && DU.names[1 - DU.place]) || "ton ami";
 const duelScore = () => `toi ${DU.st.wins[DU.place]} – ${DU.st.wins[1 - DU.place]} ${oppName()}`;
-const roomLink = code => location.origin + location.pathname + location.search + "#room=" + code;
+const roomLink = code => linkBase() + "#room=" + code;
 // Journal de connexion (affiché dans « Jouer avec un ami », copiable pour diagnostiquer un blocage réel)
 const DIAG = [];
 function diag(t) {
@@ -6225,9 +6277,24 @@ function duelLeave() {
   if (!DU) return;
   duelSend({ t: "bye" });
   const d = DU; DU = null; MEP = 0;
-  if (!d.st || !d.st.over) FX.sceneStop();
+  if (!d.st || !d.st.over) { FX.sceneStop(); if (d.game) duelOffTable(); }
   setTimeout(() => { try { d.peer && d.peer.destroy(); } catch (e) {} }, 200);
   sess.del("rbt-duel"); netChip();
+}
+// Duel quitté en plein match : son plateau quitte la table (il ne pourrait plus être joué).
+function duelOffTable() {
+  if (REC && recT) recSave(true, false);
+  GEN++; working = false; REC = null; V = null; LOG = []; LOGSTACK = []; lastAI = null; sel = null; mode = null;
+  recapReset(); setHandOpen(false); setBaseOpen(null); addLog([]);
+  for (const id of ["board", "stack", "track", "turnInfo"]) $(id).innerHTML = "";
+  for (const id of ["mTurn", "gres", "gmatch", "fbar", "pop"]) $(id).hidden = true;
+  for (const id of ["bMain", "bHint", "bUndo", "bFlag"]) $(id).disabled = true;
+  $("bMain").textContent = "…"; $("gmeta").textContent = "Choisis ton deck et celui de Sehuy, puis joue.";
+}
+// Avant de lancer autre chose pendant un duel : même question que « Quitter le duel ». Faux : on reste dans le duel.
+function duelQuit() {
+  if (DU && DU.st && !DU.st.over && !confirm("Quitter le duel ? Ton ami sera prévenu.")) return false;
+  duelLeave(); return true;
 }
 const duelNew = (role, code, mode, names, deck) => ({ role, place: role === "host" ? 0 : 1, code, mode, names, myDeck: deck, decks: [null, null], st: null, prep: null, game: null, q: Promise.resolve(), conn: null, peer: null, token: null, stat: null });
 
@@ -6372,7 +6439,7 @@ async function duelHandle(m, c) {
     case "match": if (DU.role !== "guest") return; Object.assign(DU, duelNet(m)); await duelBegin(); return;
     case "resume": if (DU.role === "guest") await duelResume(m); return;
     case "sync": if (DU.role === "host") duelSend(duelResumeMsg()); return;
-    case "bye": toast(`${oppName()} a quitté le duel.`, "flash"); if (DU.conn) try { DU.conn.close(); } catch (e) {} DU.conn = null; netChip(); return;
+    case "bye": { toast(`${oppName()} a quitté le duel.`, "flash"); const k = DU.conn; DU.conn = null; if (k) try { k.close(); } catch (e) {} netChip(); return; }   // conn vidée avant : « close » ne dit pas « déconnecté »
     case "first": if (here && P.chooser === other && P.first === null && (m.v === 0 || m.v === 1)) { P.first = +m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "bf": if (here && !P.bf[other]) { P.bf[other] = m.v; duelPrepRefresh(); await hostMaybeStart(); } return;
     case "deck": if (here && !P.sb[other]) { P.deck[other] = m.deck; P.sb[other] = true; duelPrepRefresh(); await hostMaybeStart(); } return;
@@ -6541,6 +6608,11 @@ async function duelStartGame(args, game) {
   if (DU !== d) { working = false; return; }   // duel quitté pendant la scène
   await pump(J(T.step()));
 }
+// Invité coupé de l'hôte : rien ne se joue, le coup serait effacé au retour (l'hôte renvoie ses entrées).
+function duelCoupe() {
+  if (!DU || DU.role !== "guest" || (DU.conn && DU.conn.open)) return false;
+  toast("Connexion perdue : reviens d'abord dans la room.", "flash"); return true;
+}
 // Entrée du joueur local : numérotée, envoyée, puis appliquée par choose / answer.
 function duelLocal(op, v, label, k) {
   const g = DU.game; if (!g) return;
@@ -6575,7 +6647,7 @@ function duelUndoIdx(who = MEP) {
   return -1;
 }
 function duelUndo() {
-  const j = duelUndoIdx(); if (j < 0) return;
+  const j = duelUndoIdx(); if (j < 0 || duelCoupe()) return;
   duelSend({ t: "undo", g: DU.game.no, n: j });
   duelUndoApply(j, "Coup repris.");
 }
@@ -6662,7 +6734,8 @@ addEventListener("pagehide", () => { if (DU && DU.role === "host") duelSend({ t:
 // La partie en cours éventuelle est gardée et rendue en quittant.
 let RP = null;
 async function startReplay(g, pz) {
-  if (RP || working) return;
+  if (RP) return;
+  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
   recKeep();   // avant le rejeu : ensuite, le journal de l'IA du moteur est celui de la partie revue
   BAC = null;   // une position du bac à sable ne reprend pas après le replay
   const from = $("menu").hidden ? null : MENUV;   // ouvert depuis « Mes parties » : « Quitter » y ramène
@@ -7562,7 +7635,7 @@ async function bacFromLink(o) {
 
 async function tutoStart() {
   if (!T || working) return;
-  if (DU) duelLeave();
+  if (!duelQuit()) return;
   if (RP) await exitReplay();
   closeModal(); hideMenu();
   const kept = recKeep();
@@ -7601,6 +7674,7 @@ function tutoCheck(v, fromNext) {
 }
 // surligne ce dont parle le coach (après chaque rendu du plateau)
 function tutoFocus(sel) {
+  document.body.classList.toggle("tplateau", sel === "#board .bfrow");   // leçon sur le plateau : la main de départ attend
   document.querySelectorAll(".tfocus").forEach(e => e.classList.remove("tfocus"));
   if (sel) document.querySelectorAll(sel).forEach(e => e.classList.add("tfocus"));
 }
@@ -7747,6 +7821,7 @@ function pickHTML(back) {
 function menuRender(view) {
   MENUV = view || "main";
   const M = $("menu"); if (!M) return;
+  if (MENUV !== "main") histGuard();
   // retour : seulement pour les écrans rangés sous un autre (PARENT) ; les autres sont dans la navigation (client.js)
   const pa = PARENT[MENUV], back = pa ? `<button class="mback" data-m="${pa[0]}">← ${pa[1]}</button>` : "";
   const dis = READY ? "" : " disabled";
@@ -8163,11 +8238,11 @@ async function menuGo(m) {
   else if (m === "keys") openKeys();
   else if (m === "preuve") { location.href = "preuve.html" + (I18N.lang === "en" ? "?lang=en" : ""); }
   else if (m === "puzzles") { location.href = "puzzles.html"; }
-  else if (m === "bac") { if (!CAT) await loadCatalog(); hideMenu(); bacForm(bacOn() ? BAC.spec : null); }
-  else if (m === "learn") { if (RP) await exitReplay(); hideMenu(); tutoIntro(0); }
+  else if (m === "bac") { if (!CAT) await loadCatalog(); bacForm(bacOn() ? BAC.spec : null); }
+  else if (m === "learn") { if (RP) await exitReplay(); tutoIntro(0); }
   else menuRender(m);
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menu").hidden && $("modal").hidden && MENUV !== "main") menuRender(parentOf(MENUV)); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && !$("menu").hidden && $("modal").hidden && MENUV !== "main") menuRender(parentOf(MENUV)); });
 showMenu(/[#&]room=/i.test(location.hash) ? "friend" : "main");
 </script>
 <script>

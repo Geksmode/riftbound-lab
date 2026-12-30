@@ -750,3 +750,9 @@ Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Régla
 
 ## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
 « On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] ingest | Bouton « Utiliser » et chasse aux bugs
+Capacité à cible : un seul bouton « Utiliser », la cible touchée la lance (robot `verif_utiliser.mjs`). Essaim de 9 agents : 54 défauts reproduits, puis corrigés le même jour par la session et 5 agents : `pages/chasse-bugs-2026-12-30.md`.
+
+## [2026-12-30] ingest | Décisions du niveau 8 deux fois plus rapides
+Fiches de cartes portées par les objets, copies de partie partagées : mêmes coups, 4,5 → 2,4 s sur la décision signalée. `pages/architecture.md`.

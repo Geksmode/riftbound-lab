@@ -45,11 +45,11 @@ for (const [w, h, mob, sc] of [[1400, 900, false, 1], [1400, 900, false, 2], [39
       { as: "SK", op: ["board", "me", "Shipyard Skulker", "base", true] }, { as: "HK", op: ["board", "me", "Baited Hook", "base", true] },
       ...[...top].reverse().map(n => ["card", "me", n, "deck"]), ["d_none"]]));
     await ev("(async()=>{ await pump(J(T.step())) })()"); await waitFor("!!(V && !working)"); await pg.waitForTimeout(300);
-    // activer Hook depuis la table : toucher la carte, choisir la capacité, toucher la cible, valider
+    // activer Hook depuis la table : toucher la carte, « Utiliser », toucher la cible
     const hk = String(await ev("pyGet('HK')")), sk = String(await ev("pyGet('SK')"));
     await tap(`#board [data-uid="${hk}"]`);
     const pop = await ev("$('pop').hidden ? '' : $('pop').innerText");
-    const btn = pg.locator("#pop button").filter({ hasText: /Hook/ });
+    const btn = pg.locator("#pop button").filter({ hasText: /^Utiliser/ });
     if (await btn.count()) await tapL(btn.first());
     if (await ev("!!(mode && mode.type === 'target')")) { await tap(`#board [data-uid="${sk}"]`); if (await ev("!!document.getElementById('fOk')")) await tap("#fOk"); }
     await settle();

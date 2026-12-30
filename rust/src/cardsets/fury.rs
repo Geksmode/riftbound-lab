@@ -15,7 +15,7 @@ use crate::cards_helpers::{
     Ici,
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, make_token,
     equip_ability_cost, may_pay, p_enemy, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_gear_v, p_unit, p_unit_bf_v,
-    p_unit_v, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations, trig_target, unit_play_choices,
+    p_unit_v, pas_les_siennes, play_unit_free, repeat_cost, repeatable, siennes, tg_choices, token_locations, trig_target, unit_play_choices,
     value, when_empowered, AbilityArgs, Cost,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O};
@@ -200,7 +200,7 @@ fn buff_targets(g: &mut Game, pid: usize, at_bf: bool, hb: Option<Loc>) -> Res<V
         let k = (g.o(u).ctrl != pid, !is_bf(g.o(u).loc), -value(g, u)?, uid(g, u));
         keyed.push((k, u));
     }
-    Ok(sorted_by(keyed))
+    Ok(siennes(g, pid, sorted_by(keyed)))
 }
 
 /// `_token(g, pid, name, ready, kind)` : 'Play a ... unit token' without a location: the player picks a legal location
@@ -488,6 +488,7 @@ fn dmg_choices(n: i64, at_bf: bool) -> Value {
     Value::func("dmg_choices", move |g, a| {
         let pid = a[0].int() as usize;
         let us = dmg_targets(g, pid, n, at_bf, hbv(&a[1]), false)?;
+        let us = pas_les_siennes(g, pid, us);
         Ok(tgs(g, &us))
     })
 }
@@ -522,11 +523,50 @@ fn cc_rep(i: usize) -> (i64, Vec<Req>) {
 /// `_CC_TARGETED`
 const CC_TARGETED: [&str; 3] = ["d2", "d3", "m4"];
 
+/// Curtain Call pour le joueur humain : tous les ensembles de modes, chaque cible légale de chaque mode (355.3, 355.5) et
+/// chaque façon de payer les Repeat.
+fn cc_humain(g: &mut Game, pid: usize, card: O) -> Res<Value> {
+    let (mut bf, mut base) = (vec![], vec![]);
+    for u in all_units(g, pid, false, None)? {
+        if is_bf(g.o(u).loc) { &mut bf } else { &mut base }.push(uid(g, u));
+    }
+    let pc = pay_ctx(g, card);
+    let modes = ["m4", "d2", "d3", "draw"];
+    let mut out: Vec<Map> = vec![];
+    for k in 1..=4 {
+        for idx in combinations(4, k) {
+            let combo: Vec<&str> = idx.iter().map(|&i| modes[i]).collect();
+            let mut tgs: Vec<Vec<Value>> = vec![vec![]];
+            for m in combo.iter().filter(|m| CC_TARGETED.contains(m)) {
+                let us = if *m == "d3" { &base } else { &bf };
+                tgs = tgs.iter().flat_map(|t| us.iter().map(move |&u| [t.clone(), vec![Value::from(u)]].concat())).collect();
+            }
+            for tg in tgs {
+                for rc in combinations(3, k - 1) {
+                    let ch = map! {
+                        cc = Value::Tuple(combo.iter().map(|&m| Value::from(m)).collect()),
+                        tg = Value::Tuple(tg.clone()),
+                        rc = Value::Tuple(rc.iter().map(|&x| Value::from(x)).collect()),
+                    };
+                    let (e, reqs) = total_cost(g, pid, card, &ch, "hand")?;
+                    if g.can_pay(pid, e, &reqs, &pc)? {
+                        out.push(ch);
+                    }
+                }
+            }
+        }
+    }
+    Ok(maps_v(out))
+}
+
 /// `_cc_choices(g, pid, ctx)`
 fn cc_choices() -> Value {
     Value::func("_cc_choices", |g, a| {
         let pid = a[0].int() as usize;
         let card = a[1].map().g("card").obj();
+        if full_choices(g, Some(pid)) {
+            return cc_humain(g, pid, card);
+        }
         let es_bf = enemies(g, pid, true, None, true)?;
         let es_base: Vec<O> =
             enemies(g, pid, false, None, true)?.into_iter().filter(|&u| g.o(u).loc == Some(Loc::Base)).collect();
@@ -1522,7 +1562,10 @@ fn duo() -> Value {
         if g.legion(c, Some(o)) {
             let opts = Value::func("opts", |g_, a| {
                 let c = ctrl(g_, a[0].item());
-                Ok(ov(&buff_targets(g_, c, false, None)?).into())
+                let us = buff_targets(g_, c, false, None)?;
+                // cible obligatoire : sans unité à elle, l'IA doit en choisir une adverse
+                let us = if us.is_empty() { all_units(g_, c, false, None)? } else { us };
+                Ok(ov(&us).into())
             });
             let u = uid(g, o);
             g.queue_trigger(
@@ -3107,7 +3150,15 @@ pub fn register(r: &mut Registry) {
     // unit or detach that Equipment from that unit. Draw 1."  (attach if it isn't attached to that unit, else detach)
     reg(r, Impl {
         timing: Some("reaction"),
-        preds: preds(vec![p_unit_v(), p_gear_v()]),
+        preds: preds(vec![
+            p_unit_v(),
+            // « with the same controller »
+            Value::func("_angle_gear", |g, a| {
+                let (it, x) = (a[0].item(), a[1].obj());
+                let u = g.it(it).targets.first().and_then(|t| t.0).and_then(|u| g.obj(u));
+                Ok((is_equipment(g, x) && u.is_some_and(|u| g.o(u).ctrl == g.o(x).ctrl)).into())
+            }),
+        ]),
         resolve: angle(),
         choices: angle_choices(),
         ..Impl::new("Angle Shot")

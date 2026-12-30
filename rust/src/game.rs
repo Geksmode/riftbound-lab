@@ -4,10 +4,10 @@ use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
-use crate::cards::{impl_of, registry, Impl};
+use crate::cards::{crochet, fiche, impl_of, registry, Fiche, Impl, Nom};
 use crate::pyrandom::PyRandom;
-use crate::spec::{equip_bonus, spec, Spec, VICTORY};
-use crate::value::{is_bf, Loc, Map, Value};
+use crate::spec::{equip_bonus, Spec, VICTORY};
+use crate::value::{is_bf, Cle, Loc, Map, Value};
 
 /// Fin de partie (exception `GameOver` de Python) : remonte jusqu'à `advance` / `apply`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,17 +92,17 @@ pub enum Desig {
 
 /// `collections.Counter` à clés texte : ordre d'insertion, valeur 0 pour une clé absente.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Counter(pub Vec<(String, i64)>);
+pub struct Counter(pub Vec<(Cle, i64)>);
 
 impl Counter {
     pub fn get(&self, k: &str) -> i64 {
-        self.0.iter().find(|(x, _)| x == k).map(|(_, v)| *v).unwrap_or(0)
+        self.0.iter().find(|(x, _)| **x == *k).map(|(_, v)| *v).unwrap_or(0)
     }
     pub fn add(&mut self, k: &str, n: i64) {
-        if let Some(e) = self.0.iter_mut().find(|(x, _)| x == k) {
+        if let Some(e) = self.0.iter_mut().find(|(x, _)| **x == *k) {
             e.1 += n;
         } else {
-            self.0.push((k.to_string(), n));
+            self.0.push((k.into(), n));
         }
     }
     /// `bool(counter)` : vrai dès qu'une clé existe (même à 0).
@@ -120,7 +120,7 @@ impl Counter {
 #[derive(Clone, Debug)]
 pub struct Obj {
     pub uid: u32,
-    pub name: String,
+    pub name: Nom,
     pub owner: usize,
     pub ctrl: usize,
     pub token: bool,
@@ -181,7 +181,7 @@ impl Obj {
     fn new(uid: u32, name: &str, owner: usize, token: bool) -> Obj {
         let mut o = Obj {
             uid,
-            name: name.to_string(),
+            name: name.into(),
             owner,
             ctrl: owner,
             token,
@@ -511,9 +511,11 @@ pub struct Hist {
 #[derive(Clone)]
 pub struct Game {
     pub counters: Arc<Counters>,
-    pub objs: Vec<Obj>,
+    /// partagés entre une partie et ses copies jusqu'à la première écriture (`o_mut`, `it_mut`) : une copie ne recopie que ce
+    /// qu'elle change (2026-12-30)
+    pub objs: Vec<Arc<Obj>>,
     pub runes_arena: Vec<Rune>,
-    pub items: Vec<Item>,
+    pub items: Vec<Arc<Item>>,
     pub next_eid: u64,
     pub rng: PyRandom,
     pub agents: Agents,
@@ -560,6 +562,8 @@ pub struct Game {
     pub effects_gone: Vec<Effect>,
     /// partie jouée par l'humain (train.Human) : `getattr(s, "every_choice", False)`
     pub every_choice: bool,
+    /// rejeu d'une partie d'avant le 2026-12-30 : l'IA voyait aussi les cibles du mauvais camp (`cards_helpers::tout_voir`)
+    pub larges: bool,
     /// partie de la table d'entraînement (`train.TGame`) : journal dans la langue de la table, pioches notées, cartes
     /// vues, combats gagnés. None hors de la table et dans les copies (`clone_game`).
     pub tg: Option<Box<crate::observateurs::TableExt>>,
@@ -580,8 +584,9 @@ pub struct DeckList {
     pub extra_legends: Vec<String>,
 }
 
-fn str_is(v: &Value, s: &str) -> bool {
-    v.opt_str() == Some(s)
+/// `e["kind"] == kind`
+fn est(e: &Effect, kind: &str) -> bool {
+    e.d.get("kind").and_then(|v| v.opt_str()) == Some(kind)
 }
 
 impl Game {
@@ -641,6 +646,7 @@ impl Game {
             hist: Hist::default(),
             effects_gone: vec![],
             every_choice: false,
+            larges: false,
             tg: None,
             rec: None,
         };
@@ -672,14 +678,14 @@ impl Game {
     /// `Obj(name, owner, token)` : nouvel objet dans l'arène.
     pub fn new_obj(&mut self, name: &str, owner: usize, token: bool) -> O {
         let uid = self.counters.next_obj();
-        self.objs.push(Obj::new(uid, name, owner, token));
+        self.objs.push(Arc::new(Obj::new(uid, name, owner, token)));
         O(self.objs.len() as u32 - 1)
     }
 
     /// `Obj.__new__(Obj)` sans uid (`cards.token_locations` : un jeton témoin qui ne prend pas de numéro au compteur).
     /// À retirer avec `drop_probe` dès qu'il a servi.
     pub fn new_probe(&mut self, name: &str, owner: usize) -> O {
-        self.objs.push(Obj::new(0, name, owner, true));
+        self.objs.push(Arc::new(Obj::new(0, name, owner, true)));
         O(self.objs.len() as u32 - 1)
     }
 
@@ -760,7 +766,7 @@ impl Game {
         data: Map,
     ) -> ItemId {
         let id = self.counters.next_item();
-        self.items.push(Item {
+        self.items.push(Arc::new(Item {
             id,
             kind,
             ctrl,
@@ -772,7 +778,7 @@ impl Game {
             targets: vec![],
             chosen: BTreeSet::new(),
             uncounterable: false,
-        });
+        }));
         ItemId(self.items.len() as u32 - 1)
     }
 
@@ -791,7 +797,7 @@ impl Game {
         &self.objs[o.0 as usize]
     }
     pub fn o_mut(&mut self, o: O) -> &mut Obj {
-        &mut self.objs[o.0 as usize]
+        Arc::make_mut(&mut self.objs[o.0 as usize])
     }
     pub fn r(&self, r: R) -> &Rune {
         &self.runes_arena[r.0 as usize]
@@ -803,7 +809,7 @@ impl Game {
         &self.items[i.0 as usize]
     }
     pub fn it_mut(&mut self, i: ItemId) -> &mut Item {
-        &mut self.items[i.0 as usize]
+        Arc::make_mut(&mut self.items[i.0 as usize])
     }
 
     /// `Obj.exhausted` (lecture)
@@ -845,13 +851,20 @@ impl Game {
         }
     }
 
+    /// Fiche de `cname(o)`, sans recherche par nom quand l'objet ne copie rien.
+    #[inline]
+    fn fiche(&self, o: O) -> &'static Fiche {
+        let ob = self.o(o);
+        if ob.copy_src.is_none() && ob.copy.is_none() {
+            return ob.name.0;
+        }
+        fiche(self.cname(o))
+    }
+
     /// `Obj.spec`
     pub fn spec(&self, o: O) -> &'static Spec {
-        let n = self.cname(o);
-        if self.o(o).ugear {
-            return crate::spec::ugear_spec(n);
-        }
-        spec(n)
+        let f = self.fiche(o);
+        if self.o(o).ugear { f.ugear } else { f.spec }
     }
 
     pub fn type_of(&self, o: O) -> &'static str {
@@ -927,7 +940,7 @@ impl Game {
     }
 
     fn is_unit_like(&self, o: O) -> bool {
-        self.o(o).ugear || spec(self.cname(o)).type_ == "Unit"
+        self.o(o).ugear || self.fiche(o).spec.type_ == "Unit"
     }
 
     /// `units(pid, loc)` : loc None = partout (`"any"`).
@@ -953,7 +966,7 @@ impl Game {
             .copied()
             .filter(|&o| {
                 let ob = self.o(o);
-                pid.is_none_or(|p| ob.ctrl == p) && (ob.ugear || spec(self.cname(o)).is_gear())
+                pid.is_none_or(|p| ob.ctrl == p) && (ob.ugear || self.fiche(o).spec.is_gear())
             })
             .collect()
     }
@@ -992,12 +1005,17 @@ impl Game {
     /// Copie des effets actifs d'un `kind` donné, dans l'ordre (2026-12-18) : à la place de `effects.clone()` quand la
     /// boucle ne fait rien des autres (même instantané, mêmes appels, sans copier toute la liste).
     pub fn effects_kind(&self, kind: &str) -> Vec<Effect> {
-        self.effects.iter().filter(|e| e.d.get("kind").and_then(|v| v.opt_str()) == Some(kind)).cloned().collect()
+        self.effects.iter().filter(|e| est(e, kind)).cloned().collect()
+    }
+
+    /// Un effet actif de ce `kind` ?
+    pub fn a_effet(&self, kind: &str) -> bool {
+        self.effects.iter().any(|e| est(e, kind))
     }
 
     /// `impl(obj)`
     pub fn impl_o(&self, o: O) -> Option<&'static Impl> {
-        impl_of(self.cname(o))
+        self.fiche(o).im
     }
     /// `impl(name)`
     pub fn impl_n(&self, name: &str) -> Option<&'static Impl> {
@@ -1176,16 +1194,19 @@ impl Game {
     /// le texte imprimé est actif (pas un équipement attaché, 434.1.e), légendes et battlefields, dans un ordre fixe.
     /// La source est `Value::Obj` (permanent, légende) ou `Value::Int(idx)` (battlefield).
     pub fn providers(&self, field: &str) -> Vec<(Value, &'static Impl)> {
-        let Some(names) = registry().hook_names(field) else { return vec![] };
+        let bit = crochet(field);
+        if bit == 0 {
+            return vec![];
+        }
         let mut out = vec![];
         for &x in &self.board {
             if self.o(x).attached_to.is_none() {
-                if names.contains(self.cname(x)) {
+                if self.fiche(x).crochets & bit != 0 {
                     out.push((Value::Obj(x), self.impl_o(x).unwrap()));
                 }
                 if !self.o(x).attached.is_empty() {
                     for n in self.copied_texts(x) {
-                        if names.contains(&n) {
+                        if fiche(&n).crochets & bit != 0 {
                             out.push((Value::Obj(x), self.impl_n(&n).unwrap()));
                         }
                     }
@@ -1195,13 +1216,13 @@ impl Game {
         for pid in 0..self.p.len() {
             let pl = &self.p[pid];
             for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
-                if names.contains(self.cname(l)) {
+                if self.fiche(l).crochets & bit != 0 {
                     out.push((Value::Obj(l), self.impl_o(l).unwrap()));
                 }
             }
         }
         for b in &self.bfs {
-            if names.contains(&b.name) {
+            if fiche(&b.name).crochets & bit != 0 {
                 out.push((Value::Int(b.idx as i64), self.impl_n(&b.name).unwrap()));
             }
         }
@@ -1211,7 +1232,10 @@ impl Game {
     /// `fx_providers(field, unit)` : (équipement, unité, impl) de chaque équipement attaché dont le texte d'effet
     /// définit `field` (434.1.c).
     pub fn fx_providers(&self, field: &str, unit: Option<O>) -> Vec<(O, O, &'static Impl)> {
-        let Some(names) = registry().hook_names(field) else { return vec![] };
+        let bit = crochet(field);
+        if bit == 0 {
+            return vec![];
+        }
         let mut out = vec![];
         let us: Vec<O> = match unit {
             Some(u) => vec![u],
@@ -1220,7 +1244,7 @@ impl Game {
         for u in us {
             for &gu in &self.o(u).attached {
                 if let Some(go) = self.obj(gu) {
-                    if names.contains(self.cname(go)) {
+                    if self.fiche(go).crochets & bit != 0 {
                         out.push((go, u, self.impl_o(go).unwrap()));
                     }
                 }
@@ -1250,7 +1274,7 @@ impl Game {
     pub fn effects_of(&self, kind: &str, pid: Option<usize>) -> Vec<usize> {
         let mut out = vec![];
         for (i, e) in self.effects.iter().enumerate() {
-            if !str_is(&e.d.g("kind"), kind) {
+            if !est(e, kind) {
                 continue;
             }
             let mut p = e.d.g("pid").opt_int().map(|x| x as usize);
@@ -1302,30 +1326,26 @@ impl Game {
 
     /// `aura_sources` : objets dont l'Impl donne des mots-clés ou de la Might aux autres (aura_kw / aura_might).
     pub fn aura_sources(&self) -> Vec<(Value, &'static Impl)> {
-        let names = &registry().aura;
         let mut out = vec![];
-        if names.is_empty() {
-            return out;
-        }
-        // une seule recherche par objet : `names` = les Impl qui ont aura_kw ou aura_might (Registry::card)
-        let aura = |im: &Impl| !im.aura_kw.is_none() || !im.aura_might.is_none();
         for &x in &self.board {
-            if let Some(im) = self.impl_o(x).filter(|im| aura(im)) {
-                out.push((Value::Obj(x), im));
+            let f = self.fiche(x);
+            if f.aura {
+                out.push((Value::Obj(x), f.im.unwrap()));
             }
         }
         // `all_legends()` sans allouer : joueur 0 puis joueur 1, légende puis légendes ajoutées
-        for pid in 0..self.p.len() {
-            let pl = &self.p[pid];
+        for pl in &self.p {
             for l in std::iter::once(pl.legend).chain(pl.extra_legends.iter().copied()) {
-                if let Some(im) = self.impl_o(l).filter(|im| aura(im)) {
-                    out.push((Value::Obj(l), im));
+                let f = self.fiche(l);
+                if f.aura {
+                    out.push((Value::Obj(l), f.im.unwrap()));
                 }
             }
         }
         for b in &self.bfs {
-            if let Some(im) = self.impl_n(&b.name).filter(|im| aura(im)) {
-                out.push((Value::Int(b.idx as i64), im));
+            let f = fiche(&b.name);
+            if f.aura {
+                out.push((Value::Int(b.idx as i64), f.im.unwrap()));
             }
         }
         out
@@ -1403,7 +1423,7 @@ impl Game {
         if !self.effects.is_empty() {
             for e in &self.effects {
                 // « Its base Might becomes N this turn » (Dragon Form)
-                if str_is(&e.d.g("kind"), "base_might") && e.d.g("uid").int() as u32 == uid && e.d.g("oid").int() == oid {
+                if est(e, "base_might") && e.d.g("uid").int() as u32 == uid && e.d.g("oid").int() == oid {
                     base = e.d.g("value").int();
                 }
             }
@@ -1417,7 +1437,7 @@ impl Game {
                 * self
                     .effects
                     .iter()
-                    .filter(|e| str_is(&e.d.g("kind"), "buff_bonus") && e.d.g("pid").int() == ctrl)
+                    .filter(|e| est(e, "buff_bonus") && e.d.g("pid").int() == ctrl)
                     .count() as i64;
         }
         let mut dec = 0;
@@ -1441,11 +1461,11 @@ impl Game {
         if desig == Some(Desig::Def) {
             inc += self.kw_value(o, "Shield")?;
         }
-        let mut ims = vec![self.impl_o(o)];
+        let mut copies = vec![];
         if has_att {
-            ims.extend(self.copied_texts(o).iter().map(|n| self.impl_n(n)));
+            copies.extend(self.copied_texts(o).iter().filter_map(|n| self.impl_n(n)));
         }
-        for im in ims.into_iter().flatten() {
+        for im in self.impl_o(o).into_iter().chain(copies) {
             if !im.might_mod.is_none() {
                 let m = im.might_mod.call(self, &[Value::Obj(o)])?.int();
                 if m > 0 {

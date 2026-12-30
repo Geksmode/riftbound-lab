@@ -1,6 +1,6 @@
 //! `game.py`, suite : déclenchements, évènements, boucle principale, chaîne (résolution, Repeat, contre).
 use crate::cards::{registry, Impl};
-use crate::game::{Agent, Decision, Desig, Game, GameOver, ItemId, Res, Zone, O};
+use crate::game::{Agent, Decision, Desig, Effect, Game, GameOver, ItemId, Res, Zone, O};
 use crate::lang::{en, tr};
 use crate::value::{Map, Value};
 
@@ -125,14 +125,53 @@ impl Game {
         Ok(())
     }
 
-    /// `flush_triggers` : met les déclenchements en attente sur la chaîne, joueur du tour d'abord (383.3.d.1).
+    /// Ordre des déclenchements simultanés d'un joueur humain (383.3.d) : il dit lequel se résout en premier, donc va sur la
+    /// chaîne en dernier. Les effets sans cible ou impayables n'entrent pas dans la question. L'IA garde l'ordre d'arrivée.
+    fn order_triggers(&mut self, pid: usize, mine: Vec<ItemId>) -> Res<Vec<ItemId>> {
+        if mine.len() < 2 || !self.agent_every_choice(pid) {
+            return Ok(mine);
+        }
+        let (mut actifs, mut place) = (vec![], vec![]);
+        for &it in &mine {
+            let (opts, c) = (self.it(it).data.g("_choose").attr("options"), self.it(it).data.g("_cost"));
+            let l = self.item_legend(it);
+            let ok = self.with_leg(l, |g| {
+                Ok((opts.is_none() || opts.call(g, &[it.into()])?.truthy())
+                    && (c.is_none() || !g.it(it).data.g("_may").truthy() || g.cost_payable(it, &c)?))
+            })?;
+            if ok { &mut actifs } else { &mut place }.push(it);
+        }
+        actifs.reverse(); // premier choix proposé = l'ordre d'arrivée sur la chaîne
+        let mut resout = vec![];
+        // « Temporary Sprite#12 » et « Temporary Sprite#13 » : même effet, le numéro de l'objet ne compte pas
+        let effet = |g: &Game, t: ItemId| g.it(t).name.split('#').next().map(str::to_string);
+        while actifs.iter().any(|&t| effet(self, t) != effet(self, actifs[0])) {
+            let v = self.ask(pid, "trigger_order", actifs.iter().map(|&t| t.into()).collect(), Map::new())?.item();
+            actifs.retain(|&t| t != v);
+            resout.push(v);
+        }
+        resout.extend(actifs);
+        place.extend(resout.into_iter().rev());
+        Ok(place)
+    }
+
+    /// `flush_triggers` : met les déclenchements en attente sur la chaîne, joueur du tour d'abord (383.3.d.1) ; à l'ouverture
+    /// d'un combat, l'attaquant d'abord (464.2.e.1).
     pub fn flush_triggers(&mut self) -> Res<()> {
         let q = std::mem::take(&mut self.trigq);
         if self.chain.is_empty() && self.chain_origin.is_none() {
             self.chain_origin = Some("trigger");
         }
-        for pid in [self.tp, 1 - self.tp] {
+        let mut premier = self.tp;
+        if let Some(sd) = self.sd.as_mut() {
+            if sd.combat && sd.attrs.g("ouverture").truthy() {
+                premier = sd.attacker;
+            }
+            sd.attrs.set("ouverture", false);
+        }
+        for pid in [premier, 1 - premier] {
             let mine: Vec<ItemId> = q.iter().copied().filter(|&t| self.it(t).ctrl == pid).collect();
+            let mine = self.order_triggers(pid, mine)?;
             for it in mine {
                 // déclenchement d'une légende : « me » = cette légende (`cur_leg`) pour son choix et son coût
                 let l = self.item_legend(it);
@@ -224,12 +263,14 @@ impl Game {
                 }
             }
         }
-        let evv = Value::from(ev);
+        // les mêmes arguments pour tous (seul le premier change), sans recopier `info` pour chaque carte qui écoute
+        let mut args = [Value::None, Value::from(ev), infov];
         for o in self.board.clone() {
             let im = self.impl_o(o);
             if let Some(im) = im {
                 if !im.on_event.is_none() && self.on_board(o) {
-                    im.on_event.call(self, &[o.into(), evv.clone(), infov.clone()])?;
+                    args[0] = o.into();
+                    im.on_event.call(self, &args)?;
                 }
             }
             for gu in self.o(o).attached.clone() {
@@ -238,7 +279,7 @@ impl Game {
                 let ig = go.and_then(|g| self.impl_o(g));
                 if let Some(ig) = ig {
                     if !ig.effect_event.is_none() {
-                        ig.effect_event.call(self, &[go.unwrap().into(), o.into(), evv.clone(), infov.clone()])?;
+                        ig.effect_event.call(self, &[go.unwrap().into(), o.into(), args[1].clone(), args[2].clone()])?;
                     }
                 }
                 if let Some(go) = go {
@@ -246,7 +287,8 @@ impl Game {
                     if cn.as_deref().is_some_and(|n| !n.is_empty()) && self.cname(go) == "Svellsongur" && self.on_board(o) {
                         if let Some(ic) = self.impl_n(&cn.unwrap()) {
                             if !ic.on_event.is_none() {
-                                ic.on_event.call(self, &[o.into(), evv.clone(), infov.clone()])?;
+                                args[0] = o.into();
+                                ic.on_event.call(self, &args)?;
                             }
                         }
                     }
@@ -254,10 +296,10 @@ impl Game {
             }
         }
         for i in 0..self.bfs.len() {
-            let name = self.bfs[i].name.clone();
-            if let Some(im) = self.impl_n(&name) {
+            if let Some(im) = self.impl_n(&self.bfs[i].name) {
                 if !im.bf_event.is_none() {
-                    im.bf_event.call(self, &[Value::Int(i as i64), evv.clone(), infov.clone()])?;
+                    args[0] = Value::Int(i as i64);
+                    im.bf_event.call(self, &args)?;
                 }
             }
         }
@@ -269,14 +311,16 @@ impl Game {
                 }
                 if let Some(im) = self.impl_o(l) {
                     if !im.legend_event.is_none() {
-                        self.with_leg(Some(l), |g| im.legend_event.call(g, &[pid.into(), evv.clone(), infov.clone()]))?;
+                        args[0] = pid.into();
+                        self.with_leg(Some(l), |g| im.legend_event.call(g, &args))?;
                     }
                 }
             }
         }
-        for e in self.effects.clone() {
-            if self.has_effect(e.eid) && e.d.g("on").opt_str() == Some(ev) {
-                e.d.g("fn").call(self, &[Value::Int(e.eid as i64), infov.clone()])?;
+        let sur = |e: &&Effect| e.d.get("on").and_then(|v| v.opt_str()) == Some(ev);
+        for e in self.effects.iter().filter(sur).cloned().collect::<Vec<_>>() {
+            if self.has_effect(e.eid) {
+                e.d.g("fn").call(self, &[Value::Int(e.eid as i64), args[2].clone()])?;
             }
         }
         if self.zone_listen {
@@ -288,7 +332,8 @@ impl Game {
                         if names.contains(self.cname(c)) {
                             found = true;
                             let im = self.impl_o(c).unwrap();
-                            im.hook("zone_event").call(self, &[c.into(), evv.clone(), infov.clone()])?;
+                            args[0] = c.into();
+                            im.hook("zone_event").call(self, &args)?;
                         }
                     }
                 }

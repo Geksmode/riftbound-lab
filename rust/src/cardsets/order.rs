@@ -11,7 +11,7 @@ use crate::cards_helpers::{
     ability, add_ability, all_units, cap, enemies, flow_cost, friends, impl_empower, impl_equip, is_token,
     make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_gear_v, p_unit_bf,
     p_unit_v, p_unit_bf_v, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations, trig_target,
-    unit_play_choices, value, when_empowered, when_mighty, AbilityArgs, Cost, Ici,
+    unit_play_choices, value, when_empowered, when_mighty, AbilityArgs, Cost, Ici, meme_lieu, siennes,
 };
 use crate::game::{Desig, Game, ItemId, Res, Zone, O};
 use crate::game_costs::{any_req, reqs_to_value, Req};
@@ -718,12 +718,16 @@ pub fn register(r: &mut Registry) {
             let hb = ctx_hb(&a[1]);
             let mut us = friends(g, pid, false, hb)?;
             us.extend(enemies(g, pid, false, hb, true)?);
+            let us = siennes(g, pid, us);
             let bs: Vec<O> = g.units(Some(pid), None).into_iter().filter(|&u| g.o(u).buff > 0).collect();
-            let buffed = sorted_by(g, bs, |g, &u| value(g, u))?;
+            let mut buffed = sorted_by(g, bs, |g, &u| value(g, u))?;
+            if !full_choices(g, Some(pid)) {
+                buffed.truncate(1); // l'IA dépense le buff de sa moins bonne unité ; le joueur choisit lequel
+            }
             let mut out = vec![];
             for &u in &us {
-                if !buffed.is_empty() {
-                    out.push(map! { tg = tg1(g.o(u).uid), free = true, spend = g.o(buffed[0]).uid });
+                for &b in &buffed {
+                    out.push(map! { tg = tg1(g.o(u).uid), free = true, spend = g.o(b).uid });
                 }
             }
             out.extend(tg_choices(g, &us));
@@ -1290,7 +1294,7 @@ pub fn register(r: &mut Registry) {
             Value::func("_hc_enemy", |g, a| {
                 let (it, o) = (a[0].item(), a[1].obj());
                 let f = g.it(it).targets.first().and_then(|t| t.0).and_then(|u| g.obj(u));
-                Ok((p_enemy(g, it, o) && f.is_some_and(|f| g.o(o).loc == g.o(f).loc)).into())
+                Ok((p_enemy(g, it, o) && f.is_some_and(|f| meme_lieu(g, o, f))).into())
             }),
         ]),
         resolve: Value::func("_heroic", |g, a| {
@@ -1312,7 +1316,7 @@ pub fn register(r: &mut Registry) {
             let mut out = vec![];
             for e in enemies(g, pid, false, hb, true)? {
                 for f in friends(g, pid, false, hb)? {
-                    if g.o(f).loc == g.o(e).loc {
+                    if meme_lieu(g, f, e) {
                         out.push((map! { tg = tg2(g.o(f).uid, g.o(e).uid) }, e));
                     }
                 }

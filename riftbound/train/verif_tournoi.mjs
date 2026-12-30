@@ -63,7 +63,7 @@ async function run(phone) {
   await ev(`(() => { const d = fromEngine(CAT.presets.find(p => p.key === 'akali-g2').deck, 'Akali test'); d.updated = '2026-01-01T10:00:00Z';
     if (!cnt(d.sideboard)) d.sideboard = { Defy: 2, 'Long Sword': 2 };
     const z = { ...JSON.parse(JSON.stringify(d)), id: 'zed', name: 'Zed récent', updated: '2026-12-01T10:00:00Z' };
-    MYDECKS = { [d.id]: d, zed: z }; persist(); })()`);
+    MYDECKS = { [d.id]: d, zed: z }; persist(d.id, 'zed'); })()`);
   await ev("Promise.all(Object.values(MYDECKS).map(d => checkAsync(toEngine(d))))");
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
   await tap("#rail [data-rail=mydecks]");
@@ -74,7 +74,7 @@ async function run(phone) {
   ok("carte bannie signalée sur le deck", await ev("/Carte bannie : .*Zhonya/.test(document.querySelector('[data-deck=akali-test] .banx').textContent)"));
   await tap("[data-dup=akali-test]"); await waitFor("!!document.querySelector('[data-deck=akali-test-copie]')");
   ok("dupliquer : copie enregistrée, même liste", await ev("(() => { const a = JSON.parse(localStorage.getItem('rbt-decks')); return !!a['akali-test-copie'] && dkhSig(dkhBody(a['akali-test-copie'])) === dkhSig(dkhBody(a['akali-test'])); })()"));
-  await ev("(() => { const d = MYDECKS['akali-test-copie']; d.main['Falling Star'] = (d.main['Falling Star'] || 0) - 1; d.main['Block'] = (d.main['Block'] || 0) + 2; persist(); })()");
+  await ev("(() => { const d = MYDECKS['akali-test-copie']; d.main['Falling Star'] = (d.main['Falling Star'] || 0) - 1; d.main['Block'] = (d.main['Block'] || 0) + 2; persist(d.id); })()");
   await tap("[data-deck=akali-test] [data-cmp]"); await waitFor("!!document.getElementById('cmpA')");
   await pg.selectOption("#cmpB", "my:akali-test-copie");
   const cmp = await ev("document.querySelector('[data-zone=main]').innerText");
@@ -102,7 +102,7 @@ async function run(phone) {
   await ev("splOpen('LeBlanc, Deceiver')");
   ok("liste changée : plan signalé « à revoir »", await ev("!!document.getElementById('splStale')"));
   await close();
-  await ev("(() => { const d = MYDECKS['akali-test']; d.main['Block']--; if (!d.main['Block']) delete d.main['Block']; persist(); })()");
+  await ev("(() => { const d = MYDECKS['akali-test']; d.main['Block']--; if (!d.main['Block']) delete d.main['Block']; persist(d.id); })()");
 
   // ---------- fiche imprimable
   await tap("#dkPrint"); await waitFor("!!document.getElementById('f_name')");

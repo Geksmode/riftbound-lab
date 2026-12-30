@@ -704,7 +704,7 @@ fn dune_drake() -> Impl {
                 let it = a[0].item();
                 if let Some(me) = src(g_, it) {
                     let (mc, ml) = (g_.o(me).ctrl, g_.o(me).loc);
-                    if units_at(g_, Some(1 - mc), ml).iter().any(|&u| !g_.exhausted(u)) {
+                    if is_bf(ml) && units_at(g_, Some(1 - mc), ml).iter().any(|&u| !g_.exhausted(u)) {
                         g_.mod_(me, 2, turn(), None)?;
                     }
                 }
@@ -2365,15 +2365,8 @@ fn disposal_order() -> Impl {
         let tr = sort_keyed(tr, keys);
         // « up to 3 cards » comprend zéro (règle 355.13)
         let zero = map! { mode = "recycle", cards = Value::Tuple(vec![]) };
-        if !tr.is_empty() && full_choices(g, Some(pid)) {
-            // un humain : chaque ensemble d'au plus 3 cartes
-            for n in 1..=3.min(tr.len()) {
-                for grp in combinations(tr.len(), n) {
-                    let uids: Vec<u32> = grp.iter().map(|&i| g.o(tr[i]).uid).collect();
-                    out.push(map! { mode = "recycle", cards = tup(&uids) });
-                }
-            }
-            out.push(zero);
+        if full_choices(g, Some(pid)) {
+            out.push(map! { mode = "recycle", demande = "disposal" }); // une carte à la fois (`completer_choix`)
             return Ok(maps(out));
         }
         if !tr.is_empty() {
@@ -2739,8 +2732,17 @@ fn public_execution() -> Impl {
         }
         Ok(maps(out))
     });
+    // cible : de might inférieure à celle de l'unité alliée choisie (355.9.b)
+    let plus_faible = fv("_execution_enemy", |g, a| {
+        let (it, o) = (a[0].item(), a[1].obj());
+        if !crate::cards_helpers::p_enemy(g, it, o) {
+            return Ok(false.into());
+        }
+        let Some(f) = g.it(it).targets.first().and_then(|t| t.0).and_then(|u| g.obj(u)) else { return Ok(false.into()) };
+        Ok((g.might(o)? < g.might(f)?).into())
+    });
     Impl {
-        preds: Value::List(vec![p_friend_v(), p_enemy_v()]),
+        preds: Value::List(vec![p_friend_v(), plus_faible]),
         flow: flow_cost("5 energy and 2 runes of any type"),
         resolve,
         choices,

@@ -15,8 +15,8 @@
     set(l) {
       if (l !== "en" && l !== "fr") return;
       try { localStorage.setItem("rbt-lang", l); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.delete("lang");
-      location.replace(u.href.replace(/[?]$/, "") + (u.search ? "&" : "?") + "lang=" + l);
+      const u = new URL(location.href); u.searchParams.set("lang", l);   // avant le « # » : la page se recharge
+      location.replace(u.href);
     },
   };
   document.documentElement.lang = lang;

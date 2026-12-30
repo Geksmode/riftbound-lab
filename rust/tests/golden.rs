@@ -7,6 +7,9 @@
 //! d'Akali proposée au tour adverse sur Irelia, Fervent (règles 135.2.b.5.b et 355.8) ; le 2026-12-23 : 3 parties (7052, 7190,
 //! 7259), Bedeviling Stranger joué face cachée ne choisit que son battlefield (811.1.d.2) ; puis 1 partie de l'IA (9011), Vi, Peacekeeper n'étourdit
 //! plus au battlefield qu'elle a quitté (« here », 359.3.f.2).
+//! Le 2026-12-30 : 147 parties au hasard et 8 de l'IA, chasse aux bugs (`docs/wiki/pages/chasse-bugs-2026-12-30.md`) : cibles du mauvais camp retirées
+//! à l'IA (105 des 147), priorité rendue après une pose en réaction (31), lieu du jeton de Viktor et Lillia, might de Kennen, coût additionnel offert à
+//! une unité rejouée.
 //! Les parties de l'IA (lentes) ne tournent qu'avec `RB_GOLDEN_IA=1` ; les parties aléatoires tournent toujours.
 use riftbound::outils::md5::md5_hex;
 use std::sync::atomic::{AtomicUsize, Ordering};
