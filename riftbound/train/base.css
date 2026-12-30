@@ -110,7 +110,10 @@ h1, h3, h4 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wr
 .ctrl { font-size: 11px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .ctrl.c0 { background: var(--akali-bg); color: var(--akali); } .ctrl.c1 { background: var(--leblanc-bg); color: var(--leblanc); } .ctrl.n { color: var(--ink-3); }
 .sdtag { background: var(--brass); color: #1a1408; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; }
-.fd { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); }
+/* carte face cachée ([Hidden]) sur un battlefield : contour en tirets, œil barré en haut à gauche, le coin qu'une carte voisine ne couvre pas */
+.card.fdc { outline: 2px dashed var(--akali); outline-offset: 1px; } .card.fdc.c1 { outline-color: var(--leblanc); }
+.oeil { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: max(16px, 34%); aspect-ratio: 1; padding: 2px; border-radius: 4px 0 6px 0; color: #10152F; background: var(--akali); } .c1 > .oeil { background: var(--leblanc); }
+.oeil svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
 /* cards */
 .slot { width: var(--cw); height: var(--chh); display: grid; place-items: center; flex: none; position: relative; }
@@ -250,7 +253,6 @@ svg.eval { width: 100%; height: 100px; display: block; cursor: crosshair; }
   .bfcard { width: 40px; height: 23px; }
   .bf .bname { font-size: 11.5px; line-height: 1.15; flex-basis: calc(100% - 46px); }
   .ctrl, .sdtag { font-size: 9.5px; }
-  .fd { font-size: 9.5px; }
   .mt { font-size: 9px; min-width: 15px; bottom: -4px; right: -4px; padding: 0 2px; }
   .dmg { font-size: 9px; padding: 0 3px; }
   .dupn { font-size: 10px; min-width: 16px; bottom: -4px; left: -4px; padding: 0 2px; }

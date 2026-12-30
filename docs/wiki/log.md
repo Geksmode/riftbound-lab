@@ -750,3 +750,6 @@ Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Régla
 
 ## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
 « On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] decision | Cartes face cachée bien visibles, dans la revue et sur la table
+Demandes de l'utilisateur : « on voit pas bien les moves avec les hidden cartes », puis « trop petit ». Détail : `pages/revue.md` (écran partagé), `pages/design.md` (plateau). (Claude)
