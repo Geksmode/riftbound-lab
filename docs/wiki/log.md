@@ -792,3 +792,6 @@ Six variantes de la combinaison contre elle-même (300 paires chacune, m=16) : a
 
 ## [2026-12-30] ingest | Ce que la dernière nuit d'entraînement a apporté
 10726 contre 5282 avec les mêmes nouveaux réglages : 53,2 % ± 1,4 (300 paires). Mode `nuit` ajouté à `scripts/entrainer.sh` pour continuer depuis la 10726. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Juger la position à chaque tour simulé : gain confirmé
+`moy=1` : 52,8 % ± 1,0 contre la nouvelle IA (500 paires neuves), 61,0 % ± 1,3 contre le niveau 10 (400 paires), temps presque inchangé. Encore sous les 65 % demandés pour un niveau 11. Voir [réglage](pages/reglage-simulations.md).

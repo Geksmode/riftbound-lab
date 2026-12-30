@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 ### Ajouté
 
 - Outils `autojeu etudie`, `revise`, `examine` et réglage `etude=` : l'IA apprend des notes de ses simulations (à l'essai, sans gain démontré, rien ne change sur la table)
+- Outil `autojeu` : réglage `moy=` des simulations, qui juge la position à chaque tour simulé et fait la moyenne (éteint par défaut, rien ne change sur la table)
 
 ## [0.2.0] - 2026-12-30
 

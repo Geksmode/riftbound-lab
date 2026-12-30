@@ -23,13 +23,15 @@ pub struct Recherche {
     pub avis: f32,
     /// dans les simulations, chaque joueur prend son coup préféré au lieu de le tirer au hasard selon le réseau
     pub net: bool,
+    /// moyenne des notes à chaque début de tour simulé, à partir du tour `moy` (0 = la dernière seulement)
+    pub moy: i64,
     /// `Joueur::degats` ; faux = l'ancienne répartition, pour mesurer
     pub degats: bool,
 }
 
 impl Default for Recherche {
     fn default() -> Self {
-        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02, net: false, degats: true }
+        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02, net: false, moy: 0, degats: true }
     }
 }
 
@@ -50,6 +52,7 @@ impl Recherche {
                 "t" => r.tours = v as i64,
                 "s" => r.seuil = v,
                 "a" => r.avis = v,
+                "moy" => r.moy = v as i64,
                 "net" => r.net = v != 0.0,
                 "degats" => r.degats = v != 0.0,
                 _ => panic!("réglage inconnu : {k}"),
@@ -98,13 +101,23 @@ impl Chercheur {
         c.rng = PyRandom::new(w as i128 * 2 + 1);
         let fin = c.turn_no + self.r.tours;
         c.apply(a);
+        let (mut notes, mut nb, mut vu) = (0.0f32, 0u32, c.turn_no);
+        let debut = c.turn_no + self.r.moy;
+        let moyenne = |v: f32, notes: f32, nb: u32| (notes + v) / (nb + 1) as f32;
         for k in 0..400 {
             let Some(d) = c.advance(false) else { break };
             if k == 399 || c.turn_no >= fin && d.kind == "main" {
                 if let Ok(v) = self.note(&mut c, &d, moi) {
-                    return v;
+                    return moyenne(v, notes, nb);
                 }
                 break;
+            }
+            if self.r.moy > 0 && c.turn_no > vu && c.turn_no >= debut && d.kind == "main" {
+                vu = c.turn_no;
+                if let Ok(v) = self.note(&mut c, &d, moi) {
+                    notes += v;
+                    nb += 1;
+                }
             }
             let mut j = std::mem::replace(&mut c.agents[d.player], Box::new(crate::game_events::FirstChoice));
             let x = j.decide(&mut c, &d);
@@ -115,8 +128,8 @@ impl Chercheur {
             }
         }
         match c.winner {
-            Some(w) if w == moi as i64 => 1.0,
-            Some(w) if w >= 0 => -1.0,
+            Some(w) if w == moi as i64 => moyenne(1.0, notes, nb),
+            Some(w) if w >= 0 => moyenne(-1.0, notes, nb),
             _ => 0.0,
         }
     }

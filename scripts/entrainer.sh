@@ -18,7 +18,7 @@ if [ $SIMU = 1 ]; then
   REGLAGES=(parties=1024 paquet=2048 pas=0.0003 entropie=0.007 garde=20 mesure=100 etude=0.15 simu=m:8 chaleur=0.15)
 elif [ $NUIT = 1 ]; then
   D="${RB_AUTOJEU:-$HOME/riftbound-nuit}"; DEPART=$P/v10726.bin; NIVEAU=niv10; BASE=760000000; GRAINE=203
-  JOUE=m=32,k=8,s=0.005,t=4,a=0.005   # docs/wiki/pages/reglage-simulations.md
+  JOUE=m=32,k=8,s=0.005,t=4,a=0.005,moy=1   # docs/wiki/pages/reglage-simulations.md
   REGLAGES=(parties=2048 paquet=2048 pas=0.0002 entropie=0.007 garde=100 mesure=200)
 else
   D="${RB_AUTOJEU:-$HOME/riftbound-autojeu}"; DEPART=$P/v1200.bin; NIVEAU=niv9; BASE=710000000

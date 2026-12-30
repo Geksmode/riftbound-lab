@@ -1,7 +1,7 @@
 ---
 titre: Auto-jeu : réglage des simulations
-resume: profondeur, nombre d'options, poids de l'avis du réseau et nombre de mondes du joueur « politique + simulations » ; la combinaison k=8, s=0.005, t=4, a=0.005 bat le niveau 10 (deux sprt gardés), environ 3 fois plus lente
-maj: 2026-12-30
+resume: profondeur, nombre d'options, poids de l'avis du réseau et nombre de mondes du joueur « politique + simulations » ; la combinaison k=8, s=0.005, t=4, a=0.005 bat le niveau 10 (deux sprt gardés), environ 3 fois plus lente ; avec moy=1 (position jugée à chaque tour simulé), 61,0 % ± 1,3
+maj: 2026-12-31
 sources: rust/src/autojeu/chercheur.rs, riftbound/engine/results_search.json
 ---
 Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermeture de la piste [apprendre des simulations](apprendre-simulations.md). Réseau figé (`v10726.bin`), aucun entraînement. Réglages de la table :
@@ -51,10 +51,16 @@ Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simula
 | net=1, t=6 | 47,0 % ± 1,4 : recul |
 | m=64 contre m=32 (747000000) | 52,2 % ± 1,3 : on ne sait pas, deux fois plus lent |
 | note moyenne des réseaux 10726 et 5282 (748010000, essai hors dépôt) | 48,8 % ± 0,8 : pas de gain |
-| moyenne des notes à chaque début de tour simulé, `moy=1` (748020000, essai hors dépôt) | 52,8 % ± 1,2 : meilleur de plusieurs, à rejouer |
+| moyenne des notes à chaque début de tour simulé, `moy=1` (748020000) | 52,8 % ± 1,2 : meilleur de plusieurs, donc rejoué |
+| **`moy=1` rejoué, m=32** (500 paires, 749000000) | **52,8 % ± 1,0** : gain confirmé, le chiffre à citer |
+| `moy=1`, m=64 contre la nouvelle IA à m=32 (749010000) | 53,2 % ± 1,5 : doubler les mondes n'ajoute rien de visible |
 | `moy=2`, t=6 (748030000) / `moy=1` et les deux réseaux (748040000) | 52,0 % ± 1,3 / 50,0 % ± 1,3 : on ne sait pas |
 
 **Apport de la nuit du 29 au 30 décembre, mêmes nouveaux réglages des deux côtés** : 10726 contre 5282, m=16, 300 paires (748000000) : **53,2 % ± 1,4**. Une nuit de plus qui rapporterait autant
 mènerait vers 62 % contre le niveau 10 (59 à 64 selon la marge), pas 65 % : il manque environ 57 % contre la nouvelle IA. Commande : `scripts/entrainer.sh nuit 8`, puis `scripts/entrainer.sh nuit juge`.
+
+**Avec `moy=1`, contre le niveau 10** (2026-12-31, taille fixe, 400 paires neuves, 750000000) : **61,0 % ± 1,3**, le chiffre à citer pour la nouvelle IA. Sans `moy` : 58,6 % ± 1,3 sur d'autres graines ;
+l'écart entre ces deux lignes ne prouve rien seul, c'est le duel direct (52,8 % ± 1,0) qui montre le gain. Temps : 52 ms par décision contre 50 (mêmes 229 positions, natif). Réglage dans le dépôt, éteint par
+défaut, pas de `sprt` ; `nuit juge` l'utilise. Il manque environ 54 % contre cette IA. Si une nuit rapporte encore 53,2 %, on arriverait vers 64 % (62 à 66 selon la marge) : 65 % possible, pas acquis.
 
 **Pas fait** : decks `meta`, téléphone.
