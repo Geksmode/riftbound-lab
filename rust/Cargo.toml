@@ -8,10 +8,6 @@ publish = false
 [lib]
 crate-type = ["rlib", "cdylib"]
 
-[features]
-# réseau plus gros, à l'essai (`rust/src/autojeu/reseau.rs`)
-grand = []
-
 [dependencies]
 
 # Pas de LTO (2026-11-24) : avec `lto = true`, chacun des 28 outils et chaque cible de test refaisait l'optimisation de
