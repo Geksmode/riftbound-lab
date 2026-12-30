@@ -128,6 +128,9 @@ impl Agent for Gentle {
     fn wide_choice(&self, card: &str) -> bool {
         self.inner.wide_choice(card)
     }
+    fn assigns(&self) -> bool {
+        self.inner.assigns()
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }
@@ -249,6 +252,11 @@ fn coup_json(v: &Value) -> Option<Json> {
         Value::Loc(Loc::Bf(i)) => jo! { "b" => *i },
         Value::List(x) => l(x)?,
         Value::Tuple(x) => jo! { "t" => l(x)? },
+        // choix d'une carte (cibles, options) : oublié jusqu'au 2026-12-30, la suite du tour se perdait à la reprise
+        Value::Map(m) => {
+            let kv = m.0.iter().map(|(k, x)| Some(Json::Arr(vec![Json::from(&**k), coup_json(x)?])));
+            jo! { "m" => Json::Arr(kv.collect::<Option<Vec<_>>>()?) }
+        }
         _ => return None,
     })
 }
@@ -265,6 +273,12 @@ fn json_coup(j: &Json) -> Option<Value> {
         Json::Obj(_) => {
             if let Some(x) = j.get("t") {
                 Value::Tuple(l(x)?)
+            } else if let Some(x) = j.get("m") {
+                let mut m = Map::new();
+                for e in x.arr() {
+                    m.set(e.arr().first()?.str()?, json_coup(e.arr().get(1)?)?);
+                }
+                Value::Map(m)
             } else if let Some(x) = n("o") {
                 Value::Obj(O(x as u32))
             } else if let Some(x) = n("r") {
@@ -402,6 +416,14 @@ impl Agent for ScriptAI {
     /// Sans cela, une IA qui tient Star-Crossed voyait moins de coups au rejeu que dans la partie : « Revoir » s'arrêtait là (2026-12-29).
     fn wide_choice(&self, card: &str) -> bool {
         self.ag.wide_choice(card)
+    }
+    /// Partie enregistrée avant le 2026-12-30 : son journal n'a pas de `damage_pick`, le rejeu garde l'ancienne répartition.
+    fn assigns(&self) -> bool {
+        let i = AILOG.with(|l| l.borrow().len());
+        match self.script.get(i) {
+            Some(e) => e.arr().get(2).and_then(|x| x.str()) == Some("damage_pick"),
+            None => self.ag.assigns(),
+        }
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())

@@ -49,6 +49,9 @@ impl Agent for Refus {
     fn wide_choice(&self, card: &str) -> bool {
         self.0.wide_choice(card)
     }
+    fn assigns(&self) -> bool {
+        self.0.assigns()
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }

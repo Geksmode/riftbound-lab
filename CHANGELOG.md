@@ -15,6 +15,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Corrigé
 
+- Combat : l'IA (niveaux 1 à 10) choisit qui reçoit ses dégâts et tue le groupe d'unités qui a le plus de valeur, Tank et Backline respectés ; avant, elle suivait l'ordre d'arrivée en jeu et pouvait tuer une unité à 3 en laissant une unité à 4. Les parties déjà enregistrées se rejouent comme avant
+- Partie reprise après un rechargement : l'IA garde la suite de tour qu'elle avait prévue, même avec une carte à cible ; elle pouvait jouer autre chose que sans rechargement
 - Ruin Runner (et toute unité « can't be chosen ») n'est plus proposé comme cible à l'adversaire par Mordekaiser, Dominating, Riven, Deserter, Encore, Dockside Lock-Up, Tornado Warrior, Ocean Drake, Salvage et la légende LeBlanc
 
 ### Modifié

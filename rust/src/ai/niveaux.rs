@@ -36,6 +36,8 @@ pub fn level_opts(level: i64) -> SearchOpts {
     let mut c = Cfg::new();
     c.set("ambush", CfgV::Num(0.5));
     c.set("tie_react", CfgV::Num(1.0));
+    // Répartit ses dégâts de combat pour tuer le plus de valeur (2026-12-30, erreur vue par l'utilisateur). Sans : « niv8@degats=0 ».
+    c.set("degats", CfgV::Num(1.0));
     if w > 0 {
         c.set("turn_w", CfgV::Num(w as f64));
         c.set("react_n", CfgV::Num(rn as f64));

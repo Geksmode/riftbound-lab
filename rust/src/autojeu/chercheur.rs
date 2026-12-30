@@ -21,11 +21,13 @@ pub struct Recherche {
     pub seuil: f32,
     /// poids de l'avis de départ du réseau (log-probabilité)
     pub avis: f32,
+    /// `Joueur::degats` ; faux = l'ancienne répartition, pour mesurer
+    pub degats: bool,
 }
 
 impl Default for Recherche {
     fn default() -> Self {
-        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02 }
+        Recherche { mondes: 16, options: 5, tours: 2, seuil: 0.02, avis: 0.02, degats: true }
     }
 }
 
@@ -35,7 +37,7 @@ impl Recherche {
         Recherche { mondes: 32, ..Recherche::default() }
     }
 
-    /// « m=16,k=5,t=2,s=0.02,a=0.02 », le reste comme `r`
+    /// « m=16,k=5,t=2,s=0.02,a=0.02,degats=1 », le reste comme `r`
     pub fn lire(t: &str, mut r: Recherche) -> Recherche {
         for x in t.split(',').filter(|x| !x.is_empty()) {
             let (k, v) = x.split_once('=').unwrap_or_else(|| panic!("réglage attendu « nom=valeur » : {x}"));
@@ -46,6 +48,7 @@ impl Recherche {
                 "t" => r.tours = v as i64,
                 "s" => r.seuil = v,
                 "a" => r.avis = v,
+                "degats" => r.degats = v != 0.0,
                 _ => panic!("réglage inconnu : {k}"),
             }
         }
@@ -61,7 +64,7 @@ pub struct Chercheur {
 
 impl Chercheur {
     pub fn new(reseau: Arc<Reseau>, graine: u64, r: Recherche) -> Chercheur {
-        Chercheur { base: Joueur::new(reseau, graine, true), r }
+        Chercheur { base: Joueur { degats: r.degats, ..Joueur::new(reseau, graine, true) }, r }
     }
 
     /// Valeur de la position pour `moi`, vue du joueur qui doit décider.
@@ -79,7 +82,8 @@ impl Chercheur {
         // compteurs à part : les jetons créés ici ne décalent pas les numéros de la vraie partie
         c.counters = Arc::new(Counters::default());
         set_counters(&c, counters(g));
-        c.agents = Agents((0..2).map(|i| Box::new(Joueur::new(self.base.reseau.clone(), w * 2 + i, false)) as Box<dyn Agent>).collect());
+        let joueur = |i| Joueur { degats: self.base.degats, ..Joueur::new(self.base.reseau.clone(), w * 2 + i, false) };
+        c.agents = Agents((0..2).map(|i| Box::new(joueur(i)) as Box<dyn Agent>).collect());
         let mut r = PyRandom::new(w as i128);
         determinize(&mut c, moi, &mut r);
         for p in 0..2 {
@@ -157,6 +161,9 @@ impl Agent for Chercheur {
     }
     fn every_choice(&self) -> bool {
         self.base.tous
+    }
+    fn assigns(&self) -> bool {
+        self.base.degats
     }
     fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
         Some(self)

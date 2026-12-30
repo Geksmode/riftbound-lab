@@ -133,6 +133,9 @@ impl Agent for RecAsk {
     fn every_choice(&self) -> bool {
         self.ag.every_choice()
     }
+    fn assigns(&self) -> bool {
+        self.ag.assigns()
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }
@@ -196,6 +199,10 @@ impl Agent for Forced {
     }
     fn mulligan(&mut self, g: &mut Game, pid: usize) -> Res<Vec<O>> {
         heur_mulligan(&Cfg::new(), g, pid)
+    }
+    /// Le segment dit si le joueur de la partie répartissait ses dégâts.
+    fn assigns(&self) -> bool {
+        self.seg.get(self.k.load(Ordering::SeqCst)).is_some_and(|s| s.kind == "damage_pick")
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
@@ -439,6 +446,9 @@ impl Agent for ScriptAg {
     }
     fn every_choice(&self) -> bool {
         self.ag.every_choice()
+    }
+    fn assigns(&self) -> bool {
+        self.script.get(self.ptr.load(Ordering::SeqCst)).is_some_and(|e| e.arr()[2].str() == Some("damage_pick"))
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
@@ -1104,6 +1114,9 @@ impl Agent for Then {
     }
     fn every_choice(&self) -> bool {
         self.ag.every_choice()
+    }
+    fn assigns(&self) -> bool {
+        self.ag.assigns()
     }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())

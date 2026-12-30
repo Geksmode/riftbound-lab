@@ -69,6 +69,9 @@ impl Agent for Copiste {
     fn wide_choice(&self, card: &str) -> bool {
         self.maitre.wide_choice(card)
     }
+    fn assigns(&self) -> bool {
+        self.maitre.assigns()
+    }
     /// Une copie sert aux calculs du maître : elle ne note rien.
     fn clone_box(&self) -> Box<dyn Agent> {
         self.maitre.clone_box()

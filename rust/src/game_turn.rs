@@ -486,7 +486,7 @@ impl Game {
             targets.iter().enumerate().filter(|(i, _)| !tank[*i] && !last[*i]).map(|(_, &u)| u).collect(),
             targets.iter().enumerate().filter(|(i, _)| last[*i] && !tank[*i]).map(|(_, &u)| u).collect(),
         ];
-        if crate::actions::full_choices(self, Some(pid)) {
+        if crate::actions::full_choices(self, Some(pid)) || self.agents.get(pid).is_some_and(|a| a.assigns()) {
             return self.assign_by_hand(pid, total, tiers);
         }
         let mut order = vec![];
@@ -522,7 +522,7 @@ impl Game {
         Ok(out)
     }
 
-    /// `assign_by_hand(pid, total, tiers)` : joueur humain, unité par unité (465.2.c.3).
+    /// `assign_by_hand(pid, total, tiers)` : joueur humain, ou IA qui répartit (`Agent::assigns`), unité par unité (465.2.c.3).
     pub fn assign_by_hand(&mut self, pid: usize, total: i64, tiers: Vec<Vec<O>>) -> Res<Vec<(O, i64)>> {
         let (mut out, mut left, mut excess) = (vec![], total, 0);
         let mut tiers: Vec<Vec<O>> = tiers.into_iter().filter(|t| !t.is_empty()).collect();

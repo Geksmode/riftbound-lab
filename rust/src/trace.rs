@@ -139,6 +139,9 @@ impl Agent for Trace {
     fn wide_choice(&self, card: &str) -> bool {
         self.inner.wide_choice(card)
     }
+    fn assigns(&self) -> bool {
+        self.inner.assigns()
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }

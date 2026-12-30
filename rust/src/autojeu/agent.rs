@@ -66,11 +66,13 @@ pub struct Joueur {
     pub trace: Option<Trace>,
     /// Voir tous les choix légaux, comme le joueur humain (`every_choice`) ; sinon les mêmes listes que le niveau 8, plus courtes.
     pub tous: bool,
+    /// Répartit ses dégâts de combat (`Agent::assigns`), par la règle du niveau 8 : le réseau n'a pas appris cette question.
+    pub degats: bool,
 }
 
 impl Joueur {
     pub fn new(reseau: Arc<Reseau>, graine: u64, meilleur: bool) -> Joueur {
-        Joueur { reseau, alea: Alea::new(graine), meilleur, trace: None, tous: false }
+        Joueur { reseau, alea: Alea::new(graine), meilleur, trace: None, tous: false, degats: true }
     }
 
     /// Indices des options de `d` et leur probabilité, de la préférée du réseau à la moins bonne.
@@ -128,6 +130,9 @@ impl Joueur {
 
 impl Agent for Joueur {
     fn choose(&mut self, g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
+        if kind == "damage_pick" {
+            return crate::ai::heur_choose(g, pid, kind, options, ctx);
+        }
         self.joue(g, pid, kind, options, Some(ctx))
     }
 
@@ -154,6 +159,9 @@ impl Agent for Joueur {
 
     fn every_choice(&self) -> bool {
         self.tous
+    }
+    fn assigns(&self) -> bool {
+        self.degats
     }
 
     fn clone_box(&self) -> Box<dyn Agent> {

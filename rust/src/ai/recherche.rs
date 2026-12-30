@@ -1188,6 +1188,9 @@ impl Agent for SearchAgent {
     fn wide_choice(&self, card: &str) -> bool {
         card == "Star-Crossed" && self.cfg.truthy("vod_sc", false)
     }
+    fn assigns(&self) -> bool {
+        self.cfg.truthy("degats", false)
+    }
     fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {
         Some(self)
     }

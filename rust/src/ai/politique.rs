@@ -442,6 +442,9 @@ impl Agent for PolicyAgent {
     fn decide(&mut self, g: &mut Game, d: &Decision) -> Res<Value> {
         self.decide_pol(g, d)
     }
+    fn assigns(&self) -> bool {
+        self.cfg.truthy("degats", false)
+    }
     fn clone_box(&self) -> Box<dyn Agent> {
         Box::new(self.clone())
     }
