@@ -51,6 +51,8 @@ Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simula
 | net=1, t=6 | 47,0 % ± 1,4 : recul |
 | m=64 contre m=32 (747000000) | 52,2 % ± 1,3 : on ne sait pas, deux fois plus lent |
 | note moyenne des réseaux 10726 et 5282 (748010000, essai hors dépôt) | 48,8 % ± 0,8 : pas de gain |
+| moyenne des notes à chaque début de tour simulé, `moy=1` (748020000, essai hors dépôt) | 52,8 % ± 1,2 : meilleur de plusieurs, à rejouer |
+| `moy=2`, t=6 (748030000) / `moy=1` et les deux réseaux (748040000) | 52,0 % ± 1,3 / 50,0 % ± 1,3 : on ne sait pas |
 
 **Apport de la nuit du 29 au 30 décembre, mêmes nouveaux réglages des deux côtés** : 10726 contre 5282, m=16, 300 paires (748000000) : **53,2 % ± 1,4**. Une nuit de plus qui rapporterait autant
 mènerait vers 62 % contre le niveau 10 (59 à 64 selon la marge), pas 65 % : il manque environ 57 % contre la nouvelle IA. Commande : `scripts/entrainer.sh nuit 8`, puis `scripts/entrainer.sh nuit juge`.
