@@ -29,7 +29,7 @@ Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermetu
 | **la combinaison, rejouée** | 800, 742000000 | **55,5 % ± 0,8** |
 
 **Contre le niveau 10** (`v10726.bin@m=32,k=8,s=0.005,t=4,a=0.005` contre `niv10`) : `sprt` n° 1 **gardé** (144 paires, 743000000, 58,3 % ± 2,2 affichés) ; n° 2 **gardé** (144 paires, 744000000,
-56,9 % ± 1,9 affichés). Avec les anciens réglages, la même version donnait 51,7 % ± 1,1 : l'essentiel du gain vient des simulations, pas de l'entraînement de la nuit. Score à citer (taille fixe) : en cours (400 paires, 745000000).
+56,9 % ± 1,9 affichés). Avec les anciens réglages, la même version donnait 51,7 % ± 1,1 : l'essentiel du gain vient des simulations, pas de l'entraînement de la nuit. Score à citer (taille fixe) : **58,6 % ± 1,3** (400 paires, 745000000).
 
 **Temps**, 229 positions de parties `defaut` (graines 777003, 777011, 777019), un fil, natif : 18 ms par décision en moyenne avec les réglages de la table, 53 avec la combinaison (p95 115 et 274, au pire
 213 et 490). k=8 seul : 26 ; t=4 seul : 38 ; combinaison à m=16 : 27, force non mesurée. Dans Chromium
