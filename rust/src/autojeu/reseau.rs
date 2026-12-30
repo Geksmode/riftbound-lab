@@ -5,10 +5,18 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// Tailles : jeton, sac, première couche, deuxième couche.
-pub const DT: usize = 64;
-pub const DB: usize = 24;
-pub const D1: usize = 256;
-pub const D2: usize = 128;
+pub const DT: usize = T.0;
+pub const DB: usize = T.1;
+pub const D1: usize = T.2;
+pub const D2: usize = T.3;
+type Tailles = (usize, usize, usize, usize);
+/// Tailles des poids livrés.
+const LIVRE: Tailles = (64, 24, 256, 128);
+/// Essai du 2026-12-30 : `cargo build --features grand` compile un réseau plus gros, qui part des poids livrés (`elargir`).
+#[cfg(not(feature = "grand"))]
+const T: Tailles = LIVRE;
+#[cfg(feature = "grand")]
+const T: Tailles = (128, 32, 512, 256);
 const E1: usize = NG * DT + NS * DB + NV;
 /// Échelle des sommes de jetons et de sacs.
 const EJ: f32 = 0.4;
@@ -39,30 +47,35 @@ struct P {
 }
 
 fn plan() -> P {
+    plan_de(T)
+}
+
+fn plan_de((dt, db, d1, d2): Tailles) -> P {
     let n = nb_cartes();
+    let e1 = NG * dt + NS * db + NV;
     let mut k = 0;
     let mut a = |t: usize| {
         k += t;
         k - t
     };
     P {
-        carte: a(n * DT),
-        zone: a(NZ * DT),
-        x: a(NX * DT),
-        sac: a(NS * n * DB),
-        w1: a(E1 * D1),
-        b1: a(D1),
-        ctx: a(NC * D1),
-        w2: a(D1 * D2),
-        b2: a(D2),
-        v: a(D2 + 1),
-        q1: a(D2 * DT),
-        q2: a(D2 * DT),
-        opt: a(NF * DT),
-        role: a(NR * DT),
-        wa: a(DT * DT),
-        bz: a(DT),
-        u: a(DT),
+        carte: a(n * dt),
+        zone: a(NZ * dt),
+        x: a(NX * dt),
+        sac: a(NS * n * db),
+        w1: a(e1 * d1),
+        b1: a(d1),
+        ctx: a(NC * d1),
+        w2: a(d1 * d2),
+        b2: a(d2),
+        v: a(d2 + 1),
+        q1: a(d2 * dt),
+        q2: a(d2 * dt),
+        opt: a(NF * dt),
+        role: a(NR * dt),
+        wa: a(dt * dt),
+        bz: a(dt),
+        u: a(dt),
         n: a(0),
     }
 }
@@ -232,6 +245,9 @@ impl Reseau {
 
     fn range(avant: &[&str], w: Vec<f32>) -> Result<Reseau, String> {
         let (p, ici) = (plan(), noms_cartes());
+        if T != LIVRE && avant == ici && w.len() == plan_de(LIVRE).n {
+            return Ok(Reseau { w: elargir(&w, LIVRE, T) });
+        }
         let (na, n) = (avant.len() + 1 + RESTE, nb_cartes());
         if w.len() != p.n + na * (DT + NS * DB) - n * (DT + NS * DB) {
             return Err("écrit par une autre version du réseau".into());
@@ -448,6 +464,53 @@ impl Reseau {
             }
         }
     }
+}
+
+/// Réseau plus gros qui calcule la même chose : les anciens poids gardent leur place, les nouveaux neurones reçoivent des entrées tirées au hasard
+/// (à l'échelle des poids appris du même bloc) et n'envoient rien aux anciens ni aux sorties. L'apprentissage les branche.
+#[allow(clippy::type_complexity)]
+fn elargir(w: &[f32], a: Tailles, b: Tailles) -> Vec<f32> {
+    let (p, q, n) = (plan_de(a), plan_de(b), nb_cartes());
+    let mut r = super::agent::Alea::new(77);
+    let mut out = vec![0.0; q.n];
+    let ((ta, sa, ua, va), (tb, sb, ub, vb)) = (a, b);
+    // bloc : début et colonnes avant, puis après ; nombre de lignes avant, puis après ; place d'une ancienne ligne ; nouvelles colonnes au hasard
+    // (faux : à zéro, car elles mènent aux sorties). Une ligne nouvelle n'envoie rien aux anciennes colonnes.
+    let mut bloc = |da: usize, ca: usize, db: usize, cb: usize, la: usize, lb: usize, place: &dyn Fn(usize) -> usize, hasard: bool| {
+        let e = (w[da..da + la * ca].iter().map(|x| x * x).sum::<f32>() / (la * ca) as f32).sqrt();
+        for i in 0..la {
+            out[db + place(i) * cb..][..ca].copy_from_slice(&w[da + i * ca..][..ca]);
+        }
+        for k in (0..lb).filter(|_| hasard) {
+            out[db + k * cb + ca..][..cb - ca].iter_mut().for_each(|x| *x = e * r.normale());
+        }
+    };
+    let id = |i: usize| i;
+    // entrées de la première couche : groupes de jetons, sacs, critères
+    let entree = |i: usize| match i {
+        i if i < NG * ta => i / ta * tb + i % ta,
+        i if i < NG * ta + NS * sa => NG * tb + (i - NG * ta) / sa * sb + (i - NG * ta) % sa,
+        i => i - NG * ta - NS * sa + NG * tb + NS * sb,
+    };
+    bloc(p.carte, ta, q.carte, tb, n, n, &id, true);
+    bloc(p.zone, ta, q.zone, tb, NZ, NZ, &id, true);
+    bloc(p.x, ta, q.x, tb, NX, NX, &id, true);
+    bloc(p.sac, sa, q.sac, sb, NS * n, NS * n, &id, true);
+    bloc(p.w1, ua, q.w1, ub, NG * ta + NS * sa + NV, NG * tb + NS * sb + NV, &entree, true);
+    bloc(p.b1, ua, q.b1, ub, 1, 1, &id, true);
+    bloc(p.ctx, ua, q.ctx, ub, NC, NC, &id, true);
+    bloc(p.w2, va, q.w2, vb, ua, ub, &id, true);
+    bloc(p.b2, va, q.b2, vb, 1, 1, &id, true);
+    bloc(p.v, va, q.v, vb, 1, 1, &id, false);
+    bloc(p.v + va, 1, q.v + vb, 1, 1, 1, &id, false);
+    bloc(p.q1, ta, q.q1, tb, va, vb, &id, true);
+    bloc(p.q2, ta, q.q2, tb, va, vb, &id, false);
+    bloc(p.opt, ta, q.opt, tb, NF, NF, &id, true);
+    bloc(p.role, ta, q.role, tb, NR, NR, &id, true);
+    bloc(p.wa, ta, q.wa, tb, ta, tb, &id, true);
+    bloc(p.bz, ta, q.bz, tb, 1, 1, &id, true);
+    bloc(p.u, ta, q.u, tb, 1, 1, &id, false);
+    out
 }
 
 /// Probabilités des options (softmax) dans `p`.
