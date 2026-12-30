@@ -1619,7 +1619,7 @@ const J = s => s && typeof s.then === "function" ? s.then(JSON.parse) : JSON.par
 // Moteur dans un Web Worker. T.f(...args) envoie l'appel train.f(...args) et rend une promesse de sa réponse (chaîne
 // JSON) ; une erreur Python rejette la promesse avec son texte. Les appels passent un par un, dans l'ordre d'envoi.
 // pyExec(code, nom) : pour les robots de vérification, exécute du Python dans le module train (et rend train.nom en JSON).
-let ENGW = null, ENGN = 0;
+let ENGW = null, ENGN = 0, ENGDEP = null;   // ENGDEP : démarrage du moteur (promesse), attendu avant d'inscrire sw.js
 const ENGQ = new Map();
 function engineCall(msg) {
   return new Promise((res, rej) => { const id = ++ENGN; ENGQ.set(id, { res, rej }); ENGW.postMessage(Object.assign({ id }, msg)); });
@@ -1652,7 +1652,7 @@ async function boot() {
   // Le moteur (Pyodide + train) tourne dans un Web Worker (engine.worker.js) : la réflexion de l'IA ne gèle plus la page.
   // Il démarre tout de suite ; les index d'images se chargent pendant ce temps.
   const ver = encodeURIComponent([BUILD.commit, BUILD.engine].filter(Boolean).join("-") || String(Date.now()));
-  const eng = engineStart(ver);
+  const eng = ENGDEP = engineStart(ver);
   eng.catch(() => {});
   [IMG, ATL, ALT] = await Promise.all(["img/index.json", "atlas/index.json", "alt/index.json"].map(u => fetch(u).then(r => r.json()).catch(() => ({}))));
   T = await eng;
@@ -8273,7 +8273,8 @@ showMenu(/[#&]room=/i.test(location.hash) ? "friend" : "main");
       }
       had = true;
     });
-    sw.register("sw.js").then(reg => {
+    // moteur chargé d'abord (ou en échec) : sw.js en garde alors la copie au lieu de le télécharger en même temps que la page
+    Promise.resolve(ENGDEP).catch(() => {}).then(() => sw.register("sw.js")).then(reg => {
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {});
   } catch (e) {}

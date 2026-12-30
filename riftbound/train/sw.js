@@ -19,7 +19,12 @@ const fresh = u => new Request(u, { cache: "no-cache" });
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(APP);
   await c.addAll(ESSENTIAL.map(fresh));
-  if (!(await held(MOTEUR, WASM))) await (await caches.open(MOTEUR)).add(WASM);   // adresse versionnée : la copie que la page vient de charger suffit
+  if (!(await held(MOTEUR, WASM))) {
+    // adresse versionnée : la copie que la page vient de charger suffit. Demandé pendant que la page le télécharge encore, Chromium casse ce second
+    // téléchargement (ERR_CACHE_WRITE_FAILURE) : la page n'inscrit donc ce fichier qu'une fois le moteur chargé, et sinon on passe par le serveur
+    const m = await caches.open(MOTEUR);
+    await m.add(WASM).catch(() => m.add(new Request(WASM, { cache: "reload" })));
+  }
   await Promise.all(OPTIONAL.map(u => c.add(fresh(u)).catch(() => {})));
   await self.skipWaiting();
 })()));

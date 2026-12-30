@@ -61,7 +61,8 @@ modifié aucun code ; **les défauts 1 à 5 ont été corrigés ensuite, à sa d
   fichiers à part (`build/reseaux/`, 4 Mo chacun), téléchargés au premier usage : niveau 9, niveau 10, conseil, revue et exercices. Le moteur
   annonce ce qui lui manque avant de commencer un appel (`train::besoin`, `tests/reseaux.rs`), le worker le télécharge. Moteur et réseaux
   restent dans le navigateur tant que leur contenu ne change pas (`sw.js`, cache `moteur`). Fonctions sans leurs noms (`rust/.cargo/config.toml`).
-  Robot `verif_reseaux`. **Contrepartie** : hors ligne, les niveaux 9 et 10 et le conseil ne marchent que s'ils ont déjà servi une fois.
+  Robot `verif_reseaux`, qui a trouvé en CI un défaut des connexions lentes : `sw.js` demandait le moteur pendant que la page le téléchargeait, et son
+  installation échouait (20 fois sur 20) ; la page ne l'inscrit plus qu'une fois le moteur chargé. **Contrepartie** : hors ligne, les niveaux 9 et 10 et le conseil ne marchent que s'ils ont déjà servi une fois.
 
 - **Couches** : déplacements purs, l'IA joue pareil. `juge` et `parade` ont leur module `juge/`, au-dessus de `ai` et `autojeu` ; l'apprentissage
   (`ppo`, `imite`) est un outil ; `md5` est à la base ; la boucle de partie est dans `agents.rs`. Trois autres dépendances à l'envers sont parties au

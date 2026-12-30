@@ -16,7 +16,7 @@ const ok = (n, v) => { if (!v) failed++; console.log((v ? "OK   " : "ÉCHEC") + 
 const dir = mkdtempSync(join(tmpdir(), "rb-res-"));
 cpSync("build", dir, { recursive: true });
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript", json: "application/json", wasm: "application/wasm", png: "image/png", jpg: "image/jpeg", webp: "image/webp", mp3: "audio/mpeg", webmanifest: "application/manifest+json" };
-let vus = [], lent = 0, panne = false;   // fichiers lourds servis en entier ; délai et panne des réseaux
+let vus = [], lent = 0, panne = false, goutte = 0;   // fichiers lourds servis ; délai et panne des réseaux ; moteur envoyé au compte-gouttes (ms par quart de Mo)
 const srv = createServer(async (q, a) => {
   const u = new URL(q.url, "http://x"); let p = normalize(decodeURIComponent(u.pathname)); if (p.endsWith("/")) p += "train.html";
   const net = p.startsWith("/reseaux/");
@@ -24,7 +24,9 @@ const srv = createServer(async (q, a) => {
   if (net && panne) return q.socket.destroy();
   let body; try { body = readFileSync(join(dir, p)); } catch (e) { a.writeHead(404); return a.end(); }
   if (net || p.endsWith(".wasm")) vus.push(p.split("/").pop());
-  a.writeHead(200, { "Content-Type": TYPES[p.split(".").pop()] || "application/octet-stream", "Cache-Control": "max-age=600" }); a.end(body);
+  a.writeHead(200, { "Content-Type": TYPES[p.split(".").pop()] || "application/octet-stream", "Cache-Control": "max-age=600" });
+  if (goutte && p.endsWith(".wasm")) for (let i = 0; i < body.length; i += 1 << 18) { a.write(body.subarray(i, i + (1 << 18))); await new Promise(r => setTimeout(r, goutte)); }
+  a.end(goutte && p.endsWith(".wasm") ? undefined : body);
 });
 await new Promise(r => srv.listen(0, "127.0.0.1", r));
 const URL0 = `http://localhost:${srv.address().port}/train.html`;
@@ -57,6 +59,16 @@ async function joue(T, n) {   // n décisions à moi : garde la main, puis passe
     else await T.ev("(async()=>{ await choose(V.dec.options.findIndex(o => o.k === 'end' || o.k === 'pass')) })()");
   }
   await T.waitFor("!!(V && !working)");
+}
+
+// ---------- 0. première ouverture sur une connexion lente : le hors ligne s'installe quand même (échec systématique avant le 2026-12-30 au soir :
+// sw.js demandait le moteur pendant que la page le téléchargeait, et Chromium cassait la seconde demande)
+{
+  goutte = 60;
+  const L = await open();
+  await L.waitFor("!!navigator.serviceWorker.controller", 60000).catch(() => {});
+  ok("connexion lente : service worker installé, moteur gardé", await L.ev("!!navigator.serviceWorker.controller && caches.open('riftbound-lab-moteur').then(c => c.keys()).then(k => k.length === 1)"));
+  goutte = 0; vus = []; await L.ctx.close();
 }
 
 // ---------- 1. premier chargement et niveau 8 : le moteur seul
