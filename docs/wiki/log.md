@@ -759,3 +759,6 @@ Environ 1 % du gain possible sur des parties jamais apprises, quel que soit le r
 
 ## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
 « On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] mesure | Apprendre des simulations : aucun gain démontré avec le réseau actuel
+1,8 million de décisions simulées : 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves, réseaux seuls) ; 2,7 fois plus de leçons n'ajoutent que 20 à 40 % d'un gain minuscule. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)

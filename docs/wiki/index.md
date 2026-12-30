@@ -58,7 +58,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
 - [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), **bat le niveau 8** (deux `sprt`), niveaux 9 et 10 de la table, entraînement sur son ordinateur, commandes, mesures, pièges
-- [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), premier essai sans gain visible, réserve fixe de leçons
+- [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), 1,8 million de décisions simulées, aucun gain démontré avec le réseau actuel
 - [Turnseer](pages/turnseer.md) : ce que montre l'IA annoncée surhumaine de Subversion, méthode déduite, écart avec la nôtre, plan
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)
 - [Extension Radiance](pages/radiance.md) : 167/167 cartes modélisées (Neeko et ses légendes ajoutées depuis le 2026-12-04), Deploy (gear affiché sur son battlefield) / Disarm / Show Off, corrections de la source

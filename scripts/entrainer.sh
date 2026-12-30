@@ -36,5 +36,6 @@ if [ "$H" = juge ]; then
 fi
 mkdir "$D/verrou" 2>/dev/null || { echo "Un entraînement utilise déjà $D. Sinon (arrêt brutal), efface le dossier $D/verrou."; exit 1; }
 trap 'rmdir "$D/verrou" 2>/dev/null || true' EXIT
+[ $SIMU = 0 ] || echo "Attention : aucun gain démontré avec ce réglage (docs/wiki/pages/apprendre-simulations.md)."
 echo "Entraînement : $H h, $J cœurs, dossier $D. Garde le capot ouvert et le secteur branché. Une ligne par itération ; de temps en temps, un score contre le glouton."
 ${EVEIL[@]+"${EVEIL[@]}"} "$B" apprend "$D" "$((H * 60))" 202 depart="$DEPART" "${REGLAGES[@]}" procs="$J" | tee -a "$D/journal.txt"

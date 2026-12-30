@@ -1,6 +1,6 @@
 ---
 titre: Auto-jeu : apprendre des simulations
-resume: faire entrer dans le réseau ce que ses simulations trouvent (réglage etude=), méthode, premier essai sans gain, réserve fixe de décisions étudiées, commandes
+resume: faire entrer dans le réseau ce que ses simulations trouvent (réglage etude=), méthode, réserve fixe de décisions étudiées, verdict (aucun gain démontré avec le réseau actuel), commandes
 maj: 2026-12-30
 sources: rust/src/autojeu/etude.rs, rust/src/autojeu/lecons.rs, rust/src/autojeu/ppo.rs, rust/tests/autojeu.rs
 ---
@@ -36,7 +36,19 @@ Ce gain dit seulement que le réseau a appris ; la force se mesure ensuite en du
 - **En duel**, réseaux seuls contre la 10726, 2 000 paires `defaut` neuves chacun (734000000, 734010000, 734020000) : 50,3 % ± 0,3, 50,3 % ± 0,3, 50,0 % ± 0,2. **Pas de gain démontré.**
 - **Piège : ce gain ne classe pas des joueurs.** La 5282, plus faible, y fait +0,00095 ± 0,00038 : les coups que le départ juge à moins de 1 % n'y comptent pas.
   Il compare des réglages partis des mêmes poids ; pour la force, le duel.
-- Pas tranché : trop peu de leçons, ou réseau trop petit. Suite : la même mesure avec une réserve plusieurs fois plus grande (graine 903).
+
+### Deux lots réunis : 1 793 475 décisions étudiées (graines 902 et 903, 3 h de calcul)
+| Réglage | Gain sur le contrôle, premier lot appris | Les deux lots |
+|---|---|---|
+| `passes=3 pas=0.0002 chaleur=0.3` | 0,00011 ± 0,00002 | 0,00015 ± 0,00002 |
+| `passes=2 pas=0.001 chaleur=0.3` | 0,00012 ± 0,00003 | 0,00015 ± 0,00002 |
+| `passes=2 pas=0.0003 chaleur=0.3 paquet=16384` | 0,00010 ± 0,00001 | 0,00013 ± 0,00001 |
+| `passes=2 pas=0.0002 chaleur=1` | 0,00005 ± 0,00001 | 0,00006 ± 0,00001 |
+
+Mêmes 179 399 décisions de contrôle partout (0,0109 possible) : 2,7 fois plus de leçons n'ajoutent que 20 à 40 %. Duels contre la 10726, réseaux seuls, 4 000 paires neuves
+chacun (735000000, 735010000, 735020000) : 50,0, 50,1 et 50,5 % ± 0,2 ; le dernier **rejoué sur 12 000 paires neuves (736000000) : 50,1 % ± 0,1**, donc du hasard.
+**Verdict : avec ce réseau, apprendre des simulations n'apporte rien de démontré**, très loin des +2 points de la règle 9. Une nuit entière sur le Mac n'est pas conseillée.
+Pas testé : un réseau plus grand ; le joueur avec simulations.
 
 ## Sur l'ordinateur de l'utilisateur
-`scripts/entrainer.sh simulations 8`, puis `scripts/entrainer.sh simulations juge`. **Réglage provisoire, à ne pas lancer avant qu'un gain soit mesuré** (essayé sous Linux seulement).
+`scripts/entrainer.sh simulations 8`, puis `scripts/entrainer.sh simulations juge`. **Déconseillé en l'état** (verdict ci-dessus ; essayé sous Linux seulement).
