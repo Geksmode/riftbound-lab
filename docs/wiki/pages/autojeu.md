@@ -1,7 +1,7 @@
 ---
 titre: Auto-jeu : politique apprise contre elle-même
 resume: le réseau qui apprend à jouer contre lui-même (départ par imitation, PPO en Rust), le joueur « politique + simulations », les commandes, les mesures et les pièges
-maj: 2026-12-29
+maj: 2026-12-30
 sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 ---
 **Demande (2026-12-29)** : « l'IA de Turnseer est super performante, cherche comment et pourquoi, et surtout je veux l'implémenter ici », puis « continue jusqu'à battre
@@ -34,13 +34,11 @@ Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itér
 |---|---|---|---|
 | imitation seule | glouton | 200, 700400000 | 27,3 % ± 1,8 |
 | imitation + simulations (m=16) | glouton | 40, 700500000 | 56,2 % ± 5,4 |
-| version 100 / 200 / 300 / 400 | glouton | 150, 700600000 (les mêmes) | 41,0 / 47,0 / 52,0 / 49,7 % ± 2,2 à 2,5 |
-| version 500 / 600 / 700 | glouton | 150, 700600000 (les mêmes) | 53,0 / 56,0 / 56,0 % ± 2,3 à 2,7 |
+| version 100 / 200 / 300 / 400 / 500 / 600 / 700 | glouton | 150, 700600000 (les mêmes) | 41,0 / 47,0 / 52,0 / 49,7 / 53,0 / 56,0 / 56,0 % ± 2,2 à 2,7 |
 | **version 779, sans recherche** | glouton | 600, 701000000 | **56,0 % ± 1,2** : critère de l'étape 1 atteint |
 | version 779 | version 500 | 300, 701100000 | 57,8 % ± 1,6 |
 | version 1200 | glouton / version 779 | 150, 700600000 / 300, 701300000 | 62,7 % ± 2,5 / 55,0 % ± 1,6 |
-| version 100 + simulations (m=16) | `niv8` | 30, 700700000 | 41,7 % ± 6,8 |
-| version 500 + simulations (m=32) | `niv8` | 60, 700900000 | 50,8 % ± 3,5 : on ne sait pas |
+| version 100 + simulations (m=16) / version 500 + simulations (m=32) | `niv8` | 30, 700700000 / 60, 700900000 | 41,7 % ± 6,8 / 50,8 % ± 3,5 : on ne sait pas |
 | version 779 + simulations (m=32) | `niv8@plan=leg1` (celui de la table) | 60, 701200000 | 52,5 % ± 3,8 : on ne sait pas |
 | version 1200 + simulations (m=32) | `niv8@plan=leg1` | 100, 701400000 (taille fixe) | **58,0 % ± 3,3** |
 | **la même**, `sprt` n° 1, 58 légendes | `niv8@plan=leg1` | 256, 702000000 | **gardé** (56,2 % ± 1,8 affichés) |
@@ -50,11 +48,13 @@ Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itér
 | **la même**, `sprt` n° 1, 58 légendes | `niv9` | 104, 720000000 | **gardé** (62,5 % ± 2,7 affichés) |
 | **la même**, `sprt` n° 2, decks `meta` | `niv9` | 112, 721000000 | **gardé** (65,6 % ± 3,1 affichés) |
 | **la même**, taille fixe : le chiffre à citer | `niv9` | 200, 722000000 | **60,5 % ± 1,9** |
+| version 10726, sans recherche | version 5282 | 600, 727000000 | 55,5 % ± 1,1 |
+| version 10726 + simulations (m=32) | `niv10` | 200, 728000000 puis 600, 733000000 (jugées à part) | 52,8 % ± 1,9 puis **51,7 % ± 1,1 : on ne sait pas** |
 
 Réglages des simulations essayés avec la version 500 (50 paires, m=8, coup d'œil) : t=1, 3 ou 4 tours, k=8 options, a=0.1 : aucun ne fait mieux que t=2, k=5, a=0.02.
 
 **Suite sur le Mac de l'utilisateur (même jour)** : `scripts/entrainer.sh`, 14 cœurs, 4 082 itérations de 2 048 parties en 4 h environ ; version = 1200 + itération locale. **La version 5282 bat
-le niveau 9** (cinq dernières lignes du tableau, poids figés avant les tests officiels). Contre le glouton (150 paires, 700600000) : 68,7 à 74,0 % de la version 2800 à la 5200, sans hausse nette sur la fin. Niveau 10 « Maître » de la table depuis le même jour (accord de l'utilisateur).
+le niveau 9** (lignes « version 5282 » et « la même » contre `niv9`, poids figés avant les tests officiels). Contre le glouton (150 paires, 700600000) : 68,7 à 74,0 % de la version 2800 à la 5200, sans hausse nette sur la fin. Niveau 10 « Maître » de la table depuis le même jour (accord de l'utilisateur). **Essai du 2026-12-30** : un seul réglage changé, `pas=0.0002` (0.0005 avant), 5 444 itérations de plus depuis la 5282. La version 10726 la bat réseaux seuls, **pas de façon démontrée avec simulations** : pas de `sprt`, pas un niveau de la table. Contre le glouton, plus de hausse nette (75,7 % en moyenne des versions 6600 à 8600, 75,6 % de 8800 à 10600). Idée suivante, pas commencée : apprendre les coups choisis par les simulations.
 
 Un `sprt` arrêté tôt surestime un peu : pour citer un gain, prendre la ligne à taille fixe. Outils : `sprt` et `exp_search` acceptent un joueur « x.bin@m=32 ».
 
@@ -76,5 +76,5 @@ Akali, à remesurer.**
 ## Reste
 - Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
   nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs`.
-- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
+- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`) ; aucun code ne les lit. Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
 - Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8 ; niveau 10 pas chronométré (même taille de réseau, mêmes simulations). Pas mesuré sur un téléphone.
