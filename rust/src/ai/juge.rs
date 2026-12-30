@@ -29,6 +29,8 @@ pub fn etalonner(p: f64, pente: f64) -> f64 {
 pub enum Moment<'a> {
     /// un coup va être joué par ce joueur
     Coup(usize, &'a Value),
+    /// une réaction va être jouée par ce joueur (décision « focus » ou « priority », autre que passer) : à montrer, jamais comptée
+    Reaction(usize, &'a Value),
     /// fin du tour en cours
     FinTour,
     /// après la réponse du joueur suivant, puis après chaque tour joué de plus (`Regles::tours`)
@@ -98,8 +100,8 @@ impl Juge {
     }
 
     /// Le réseau joue les deux camps jusqu'à la première décision où `stop` est vrai (elle reste à prendre), ou la fin de la partie. `vu`
-    /// reçoit chaque coup « main » avant qu'il soit joué.
-    fn jouer(&self, c: &mut Game, stop: &dyn Fn(&Game, &Decision) -> bool, vu: &mut dyn FnMut(&mut Game, usize, &Value) -> Res<()>) -> Res<()> {
+    /// reçoit chaque coup « main » et chaque réaction avant qu'ils soient joués.
+    fn jouer(&self, c: &mut Game, stop: &dyn Fn(&Game, &Decision) -> bool, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<()> {
         let mut j = self.joueur();
         let mut faits: (i64, Vec<Value>) = (c.turn_no, vec![]);
         for _ in 0..PAS_MAX {
@@ -119,22 +121,27 @@ impl Juge {
                         faits.1.push(a.clone());
                     }
                 }
-                vu(c, d.player, &a)?;
+                vu(c, Moment::Coup(d.player, &a))?;
+            } else if matches!(d.kind, "focus" | "priority") && kind_of(&a) != "pass" {
+                vu(c, Moment::Reaction(d.player, &a))?;
             }
             c.apply(&a);
         }
         Ok(())
     }
 
-    /// Les fenêtres de réaction, jusqu'à la prochaine décision « main ».
-    fn regler(&self, c: &mut Game) -> Res<()> {
-        self.jouer(c, &|_, d| d.kind == "main", &mut |_, _, _| Ok(()))
+    /// Les fenêtres de réaction, jusqu'à la prochaine décision « main » (elle n'est pas prise : `vu` ne reçoit que des réactions).
+    fn regler(&self, c: &mut Game, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<()> {
+        self.jouer(c, &|_, d| d.kind == "main", vu)
     }
 
     /// Le tour en cours joué jusqu'au bout ; `vu` ne reçoit pas « finir le tour ».
     fn tour(&self, c: &mut Game, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<()> {
         let t = c.turn_no;
-        self.jouer(c, &|c, d| d.kind == "main" && c.turn_no != t, &mut |c, p, a| if kind_of(a) == "end" { Ok(()) } else { vu(c, Moment::Coup(p, a)) })
+        self.jouer(c, &|c, d| d.kind == "main" && c.turn_no != t, &mut |c, m| match m {
+            Moment::Coup(_, a) if kind_of(a) == "end" => Ok(()),
+            m => vu(c, m),
+        })
     }
 
     /// Chance de gagner de `me` dans la position `c` (0 à 1, non étalonnée).
@@ -153,6 +160,23 @@ impl Juge {
     pub fn tour_ia(&self, g: &Game, me: usize, pioches: &[O], w: i128) -> Res<Vec<Value>> {
         let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::table());
         self.derouler_tour(g, me, pioches, w, &mut |c, d| ia.decide(c, d))
+    }
+
+    /// Le coup que l'IA la plus haute jouerait à ma décision « main » qui suit le début `debut` de mon tour, dans le monde `w` et choisi comme dans
+    /// `tour_ia`. None : un coup de `debut` n'est pas permis dans ce monde, ou le tour s'y finit avant.
+    pub fn coup_apres(&self, g: &Game, me: usize, pioches: &[O], debut: &[Value], w: i128) -> Res<Option<Value>> {
+        let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::table());
+        let (mut suite, mut coup) = (debut.iter(), None);
+        self.derouler_tour(g, me, pioches, w, &mut |c, d| {
+            if let Some(a) = suite.next() {
+                return Ok(if permis(c, me, a)? { a.clone() } else { tup(&["end"]) });
+            }
+            if coup.is_none() {
+                coup = Some(ia.decide(c, d)?);
+            }
+            Ok(tup(&["end"]))
+        })?;
+        Ok(coup)
     }
 
     /// D'autres tours possibles : les `n` premiers coups préférés du réseau (sauf `sauf`), chacun suivi de ce qu'il jouerait ensuite.
@@ -186,7 +210,7 @@ impl Juge {
                     break;
                 }
                 c.apply(&a);
-                self.regler(&mut c)?;
+                self.regler(&mut c, &mut |_, _| Ok(()))?;
             }
             Ok(seq)
         })();
@@ -295,7 +319,7 @@ impl Juge {
         for (i, a) in seq.iter().enumerate() {
             if i > 0 {
                 // les fenêtres de réaction, puis ma prochaine décision du même tour
-                self.regler(&mut c)?;
+                self.regler(&mut c, vu)?;
                 if c.winner.is_some() || c.tp != me || c.turn_no != tour {
                     break;
                 }
@@ -307,7 +331,7 @@ impl Juge {
             c.apply(a);
         }
         // tour déjà fini en route : s'arrêter à la prochaine décision « main », sans jouer le tour suivant
-        self.jouer(&mut c, &|c, d| d.kind == "main" && c.turn_no != tour, &mut |c, p, a| vu(c, Moment::Coup(p, a)))?;
+        self.jouer(&mut c, &|c, d| d.kind == "main" && c.turn_no != tour, vu)?;
         Ok(c)
     }
 

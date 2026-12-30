@@ -731,3 +731,9 @@ Décision de l'utilisateur (« Brancher le niveau 10 »). Bouton 10 « Maître �
 
 ## [2026-12-29] decision | La revue et « Conseil » sont faits par l'IA la plus haute
 Demandes de l'utilisateur (« le reviewer doit tout le temps être l'IA la plus haute », « mets conseil niveau 10 »). `ai::Juge` remplace la recherche du niveau 8 ; la revue écrit ce que le niveau 10 aurait joué à chacun de tes tours. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-30] decision | Revue : écran partagé à la place des flèches superposées
+Demande de l'utilisateur (« on comprend rien avec les flèches, il faudrait un split screen »). `duo.js` : ton tour et celui de l'IA côte à côte, coup par coup, positions et réactions relevées par le moteur dans le tirage montré. Aucun chiffre du jugement ne change. Voir [revue](pages/revue.md). (Claude)
+
+## [2026-12-30] decision | Revue : ce que ça change, le coup qui coûte, des chiffres plus honnêtes
+Suite de l'écran partagé. Faits comptés par tirage, coup désigné puis confirmé sur des mondes neufs, limites dites sous le verdict. Corrigé : les chances affichées comptent ta vraie pioche suivante. Mesures et contrôle : [revue](pages/revue.md). (Claude)

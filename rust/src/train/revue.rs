@@ -55,6 +55,10 @@ struct Bilan {
     /// coup adverse → nombre de mondes où il est joué ; mondes où l'adversaire finit son tour sans rien jouer
     adv: BTreeMap<String, usize>,
     rien: usize,
+    /// au début du tour adverse, puis après sa réponse, nombre de mondes : par battlefield, où je le tiens et où il le tient ; par camp et nom
+    /// d'unité du début du tour (`du_debut`), où l'une d'elles au moins n'est plus sur le plateau
+    tenus: [BTreeMap<usize, [usize; 2]>; 2],
+    partis: [Vec<usize>; 2],
 }
 
 /// Graine de base des mondes d'une image.
@@ -267,6 +271,14 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, n: &Json, graine: &Json) -> Re
             let (mut jm, mut ji) = (bilan_json(&bil[1], &bil[0], n), bilan_json(&bil[0], &bil[0], n));
             jm.set("pas", pm);
             ji.set("pas", pi);
+            if !meme {
+                let mieux = |f: fn(&f64, &f64) -> bool| bil[1].p.iter().zip(&bil[0].p).filter(|(a, b)| f(a, b)).count();
+                jm.set("mieux", Json::Arr(vec![mieux(|a, b| a > b).into(), mieux(|a, b| a == b).into()]));
+                jm.set("change", change(&g, me, &bil[1], &bil[0], n));
+                if let Some(e) = signale(&bil[1], &bil[0]) {
+                    jm.set("cout", coup_qui_coute(w, &mienne, &ia, e, w0, base(k, graine * 2 + 1), &pioches, &deck)?);
+                }
+            }
             jm.set("film", fm);
             ji.set("film", fi);
             jm.set("autour", am);
@@ -274,6 +286,131 @@ pub(super) fn replay_turn(k: &Json, coups: &Json, n: &Json, graine: &Json) -> Re
             Ok(jo! { "n" => n, "meme" => meme, "essais" => seqs.len() + 2, "autres" => Json::Arr(autres), "adv" => adv, "moi" => jm, "ia" => ji }.dumps(false))
         })
     })
+}
+
+/// « Le coup qui coûte » : mondes où les débuts de mon tour sont comparés, puis mondes neufs où le coup trouvé est confirmé.
+const N_REPERE: usize = 12;
+const N_CONFIRME: usize = 48;
+
+/// Ce que coûte un tour signalé par la page (`rvPese`), en chances : au moins 4 points et 2 erreurs types, et l'écart tient trois tours plus loin.
+fn signale(moi: &Bilan, ia: &Bilan) -> Option<f64> {
+    let ecart = |a: &[f64], b: &[f64]| moy(&b.iter().zip(a).map(|(x, y)| x - y).collect::<Vec<f64>>());
+    let ((m, e), (ml, el)) = (ecart(&moi.p, &ia.p), ecart(&moi.loin, &ia.loin));
+    (m >= CLE && m >= 2.0 * e && ml >= CLE / 2.0 && ml >= 2.0 * el).then_some(m)
+}
+
+/// Les mondes du repérage, puis ceux de la confirmation : jamais les mêmes, ni ceux du jugement, tirés de `base` (règle 2 : graines neuves).
+pub fn mondes_du_coup(base: i128) -> [Vec<i128>; 2] {
+    [mondes(base + 11, N_REPERE), mondes(base + 13, N_CONFIRME)]
+}
+
+/// [A moins le meilleur de B et C, erreur type] : pour chacun, la chance dans chaque monde et le nombre de mondes où un coup de la suite est sauté.
+/// None : écart sous 4 points, sous 2 erreurs types ou sous la moitié de `ecart`, ou coups sautés dans plus d'un monde sur dix.
+pub fn cout_confirme(a: (&[f64], usize), b: (&[f64], usize), c: (&[f64], usize), ecart: f64) -> Option<(f64, f64)> {
+    let x = if moy(b.0).0 > moy(c.0).0 { b.0 } else { c.0 };
+    let (m, e) = moy(&a.0.iter().zip(x).map(|(a, x)| a - x).collect::<Vec<f64>>());
+    let muet = m < CLE || m < 2.0 * e || m < ecart / 2.0 || [a.1, b.1, c.1].iter().any(|s| s * 10 > a.0.len());
+    (!muet).then_some((m, e))
+}
+
+/// Le coup de mon tour qui perd le plus, pour un tour signalé (`ecart` : ce qu'il coûte). Les débuts de mon tour, finis par le réseau dans
+/// `N_REPERE` mondes, montrent le rang où la chance baisse le plus ; puis, dans `N_CONFIRME` mondes neufs, on compare le début suivi du coup de
+/// l'IA la plus haute à cet endroit (A), le début suivi du mien (B), tous deux finis par le réseau, et mon vrai tour (C). Rend {i : rang du coup
+/// dans ma suite, moi et ia : les deux textes, d : [A moins le meilleur de B et C, erreur type]}. `null`, donc rien à dire : même coup, écart sous
+/// 4 points, sous 2 erreurs types ou sous la moitié de `ecart`, ou un coup devenu impossible dans plus d'un monde sur dix.
+/// Contrôle et durée : `docs/wiki/pages/revue.md`.
+fn coup_qui_coute(w: &mut St, mienne: &[Value], ia: &[Value], ecart: f64, w0: i128, base: i128, pioches: &[O], deck: &[O]) -> Result<Json, String> {
+    let (me, g, juge) = (ME(), deep(w.g()), Juge::default());
+    let regles = Regles { principale: true, tours: 0, pioches: deck };
+    let err = |_| "GameOver".to_string();
+    // la chance dans chaque monde, le nombre de mondes où un coup de la suite est sauté, le texte de son dernier coup
+    let jouer = |seq: &[Value], mondes: &[i128]| -> Result<(Vec<f64>, usize, String), String> {
+        let (mut p, mut sautes, mut texte) = (vec![], 0, String::new());
+        for &m in mondes {
+            let mut n = 0;
+            let vu = &mut |g: &mut Game, quoi: Moment| {
+                if let Moment::Coup(_, a) = quoi {
+                    n += seq.iter().any(|x| std::ptr::eq(x, a)) as usize;
+                    if texte.is_empty() && seq.last().is_some_and(|x| std::ptr::eq(x, a)) {
+                        texte = decrire(g, a, me, None);
+                    }
+                }
+                Ok(())
+            };
+            p.push(etalonner(juge.juger(&g, me, regles, seq, m, vu).map_err(err)?.0, PENTE_JUGE));
+            sautes += (n < seq.len()) as usize;
+        }
+        Ok((p, sautes, texte))
+    };
+    let [reperes, neufs] = mondes_du_coup(base);
+    let debuts = (0..=mienne.len()).map(|j| Ok(moy(&jouer(&mienne[..j], &reperes)?.0).0)).collect::<Result<Vec<f64>, String>>()?;
+    let baisse = |j: usize| debuts[j] - debuts[j + 1];
+    let i = (1..mienne.len()).fold(0, |i, j| if baisse(j) > baisse(i) { j } else { i });
+    // l'IA a joué le même début dans son tour : son coup est déjà connu
+    let coup = if ia.len() > i && ia[..i] == mienne[..i] { Some(ia[i].clone()) } else { juge.coup_apres(&g, me, pioches, &mienne[..i], w0).map_err(err)? };
+    let Some(coup) = coup.filter(|a| *a != mienne[i]) else { return Ok(Json::Null) };
+    let avec = |a: &Value| jouer(&[&mienne[..i], std::slice::from_ref(a)].concat(), &neufs);
+    let (a, c) = (avec(&coup)?, jouer(mienne, &neufs)?);
+    let b = if i + 1 == mienne.len() { c.clone() } else { avec(&mienne[i])? };
+    let Some((m, e)) = cout_confirme((&a.0, a.1), (&b.0, b.1), (&c.0, c.1), ecart) else { return Ok(Json::Null) };
+    Ok(jo! { "i" => i, "moi" => b.2, "ia" => a.2, "d" => Json::Arr(vec![arr(m), arr(e)]) })
+}
+
+/// Le texte d'un coup dans la revue : celui du journal, plus l'unité alliée qu'un sort déplace (Shuriken Flip), que `describe` ne nomme pas.
+fn decrire(g: &mut Game, a: &Value, pid: usize, viewer: Option<usize>) -> String {
+    let s = describe(g, a, pid, viewer);
+    let l = a.list();
+    if l[0].str() != "play" || l[3].map().g("mover").is_none() || l[3].map().g("dest").is_none() {
+        return s;
+    }
+    let u = crate::replay::tname(g, &l[3].map().g("mover"), pid, viewer);
+    let vers = match crate::replay::bf_of(&l[3].map().g("dest")) {
+        Some(i) => tr("vers ", "to ") + &g.bfs[i].name,
+        None => tr("vers la base", "to base"),
+    };
+    match s.rfind(&vers) {
+        Some(i) => format!("{}{} {u} {}", &s[..i], tr("déplace", "moves"), &s[i..]),
+        None => s,
+    }
+}
+
+/// Les unités sur le plateau au début du tour, par camp (0 moi, 1 lui) et par nom.
+fn du_debut(g: &Game, me: usize) -> BTreeMap<(usize, String), Vec<O>> {
+    let mut m: BTreeMap<(usize, String), Vec<O>> = BTreeMap::new();
+    for u in g.units(None, None) {
+        m.entry(((g.o(u).ctrl != me) as usize, g.cname(u).to_string())).or_default().push(u);
+    }
+    m
+}
+
+/// « Ce que ça change » : ce qui est vrai avec une suite et pas avec l'autre dans plus de la moitié des `n` mondes, compté, jamais déduit :
+/// [étape (0 début du tour adverse, 1 après la réponse), "b" il tient ce battlefield | "u" une de ses unités de ce nom n'est plus là, camp (0 moi, 1 lui),
+/// nom, place du battlefield | unités de ce nom au début du tour, mondes avec ma suite, mondes avec celle de l'IA]. Un même fait n'est
+/// donné qu'à la dernière étape où il passe ce seuil ; un battlefield, que pour le camp où l'écart est le plus grand.
+fn change(g: &Game, me: usize, moi: &Bilan, ia: &Bilan, n: usize) -> Json {
+    let mut out: Vec<(usize, Vec<Json>)> = vec![];
+    let mut fait = |e: usize, sorte: &str, camp: usize, nom: &str, k: usize, (a, b): (usize, usize)| {
+        out.push((a.abs_diff(b), vec![e.into(), sorte.into(), camp.into(), nom.into(), k.into(), a.into(), b.into()]));
+    };
+    let net = |(a, b): (usize, usize)| a.abs_diff(b) * 2 > n;
+    let places: BTreeSet<usize> = moi.tenus.iter().chain(&ia.tenus).flat_map(|t| t.keys().copied()).collect();
+    for z in places {
+        let c = |e: usize, i: usize| (moi.tenus[e].get(&z).map_or(0, |t| t[i]), ia.tenus[e].get(&z).map_or(0, |t| t[i]));
+        let ecart = |(a, b): (usize, usize)| a.abs_diff(b);
+        let camp = |e: usize| (ecart(c(e, 1)) > ecart(c(e, 0))) as usize;
+        if let Some(e) = [1, 0].into_iter().find(|&e| net(c(e, camp(e)))) {
+            // un battlefield venu en route n'est pas dans la position du début du tour
+            fait(e, "b", camp(e), g.bfs.get(z).map_or(crate::spec::BARON_PIT, |b| &b.name), z, c(e, camp(e)));
+        }
+    }
+    for (x, ((camp, nom), l)) in du_debut(g, me).into_iter().enumerate() {
+        let c = |e: usize| (moi.partis[e][x], ia.partis[e][x]);
+        if let Some(e) = [1, 0].into_iter().find(|&e| net(c(e))) {
+            fait(e, "u", camp, &nom, l.len(), c(e));
+        }
+    }
+    out.sort_by_key(|x| std::cmp::Reverse(x.0));
+    Json::Arr(out.into_iter().map(|x| Json::Arr(x.1)).collect())
 }
 
 /// Un coup sans son texte : sorte, carte, unités déplacées, destination et cibles.
@@ -368,18 +505,38 @@ fn typique(moi: &Bilan, ia: &Bilan, n: usize) -> usize {
 }
 
 /// Le monde `m` rejoué pour être montré : à chaque étape (fin du tour, réponse, tours suivis), les coups joués depuis la précédente et la
-/// position. Mêmes tirages que dans le jugement.
+/// position. Mêmes tirages que dans le jugement. Pour mon tour (première étape), aussi, avant chaque coup : la position (`av`) et le coup
+/// (`pas`), aussi nombreux que les textes (`coups`), et son rang dans `seq` (`no` ; -1 : ajouté par le réseau, la suite s'arrêtait avant la fin
+/// du tour). `reac` : les réactions des deux joueurs, [rang du coup qui précède, 0 toi | 1 lui, texte].
 fn film(w: &mut St, seq: &[Value], m: i128, tours: usize, pioches: &[O]) -> Result<Json, String> {
     let me = ME();
     let g = deep(w.g());
     let c = Juge::default();
-    let (mut out, mut coups): (Vec<Json>, Vec<Json>) = (vec![], vec![]);
+    let (mut out, mut coups, mut reac): (Vec<Json>, Vec<Json>, Vec<Json>) = (vec![], vec![], vec![]);
+    let (mut av, mut pas, mut no): (Vec<Json>, Vec<Json>, Vec<Json>) = (vec![], vec![], vec![]);
     c.juger(&g, me, Regles { principale: true, tours, pioches }, seq, m, &mut |g, quoi| {
         match quoi {
-            Moment::Coup(pid, a) => coups.push(describe(g, a, pid, None).into()),
+            Moment::Coup(pid, a) => {
+                if out.is_empty() {
+                    av.push(vignette(g, me)?);
+                    pas.push(fleches(a));
+                    no.push(Json::Int(seq.iter().position(|x| std::ptr::eq(x, a)).map_or(-1, |i| i as i64)));
+                }
+                coups.push(decrire(g, a, pid, Some(me)).into());
+            }
+            Moment::Reaction(pid, a) => {
+                let texte = decrire(g, a, pid, Some(me));
+                reac.push(Json::Arr(vec![Json::Int(coups.len() as i64 - 1), ((pid != me) as usize).into(), texte.into()]));
+            }
             Moment::FinTour | Moment::Reponse => {
                 let mut v = vignette(g, me)?;
                 v.set("coups", Json::Arr(std::mem::take(&mut coups)));
+                v.set("reac", Json::Arr(std::mem::take(&mut reac)));
+                if out.is_empty() {
+                    v.set("av", Json::Arr(std::mem::take(&mut av)));
+                    v.set("pas", Json::Arr(std::mem::take(&mut pas)));
+                    v.set("no", Json::Arr(std::mem::take(&mut no)));
+                }
                 out.push(v);
             }
         }
@@ -396,9 +553,10 @@ fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, t
     let c = Juge::default();
     let regles = Regles { principale: d.kind == "main", tours, pioches };
     let mondes = mondes(base, n);
+    let debut: Vec<Vec<O>> = du_debut(&g, me).into_values().collect();
     let mut bil: Vec<Bilan> = vec![];
     for seq in seqs {
-        let mut b = Bilan { etapes: vec![vec![]; 2 + tours], ..Default::default() };
+        let mut b = Bilan { etapes: vec![vec![]; 2 + tours], partis: [vec![0; debut.len()], vec![0; debut.len()]], ..Default::default() };
         for &m in &mondes {
             let mut mienne: Vec<String> = vec![];
             let mut siens: BTreeSet<String> = BTreeSet::new();
@@ -407,12 +565,20 @@ fn bilans(w: &mut St, d: &Decision, seqs: &[Vec<Value>], n: usize, base: i128, t
             let (p, loin) = c
                 .juger(&g, me, regles, seq, m, &mut |g, quoi| {
                     match quoi {
-                        Moment::Coup(pid, a) if pid == me && etats.is_empty() => mienne.push(describe(g, a, me, None)),
+                        Moment::Coup(pid, a) if pid == me && etats.is_empty() => mienne.push(decrire(g, a, me, None)),
                         Moment::Coup(pid, a) if pid != me && etats.len() == 1 => {
                             siens.insert(describe(g, a, pid, None));
                         }
-                        Moment::Coup(..) => {}
+                        Moment::Coup(..) | Moment::Reaction(..) => {}
                         Moment::FinTour | Moment::Reponse => {
+                            if let (Some(t), Some(p)) = (b.tenus.get_mut(etats.len()), b.partis.get_mut(etats.len())) {
+                                for (z, c) in g.bfs.iter().enumerate().filter_map(|(z, b)| Some((z, b.ctrl?))) {
+                                    t.entry(z).or_default()[(c != me) as usize] += 1;
+                                }
+                                for (x, l) in p.iter_mut().zip(&debut) {
+                                    *x += l.iter().any(|u| !g.board.contains(u)) as usize;
+                                }
+                            }
                             etats.push(criteres(g, me)?);
                             if etats.len() <= 2 {
                                 fini = g.winner;
