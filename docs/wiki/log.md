@@ -765,3 +765,6 @@ Fiches de cartes portées par les objets, copies de partie partagées : mêmes c
 
 ## [2026-12-30] ingest | Version 0.2.0 publiée
 Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fiabilisé (PR 121) ; `verif_hd` reste fragile en CI. `pages/etat.md`. (Claude)
+
+## [2026-12-30] ingest | Audit d'architecture
+Depuis la refonte du 18 décembre : six défauts, aucun corrigé, ordre proposé. `pages/audit-architecture-2026-12-30.md`. (Claude)

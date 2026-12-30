@@ -1,0 +1,54 @@
+---
+titre: Audit d'architecture du 30 décembre
+resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, ordre de correction proposé
+maj: 2026-12-30
+sources: git diff 25841c3 0b13f41, rust/build.rs, rust/src/ai/, rust/src/autojeu/, riftbound/train/build.sh, .github/workflows/, essais du jour (copie jetable du dépôt)
+---
+Demande de l'utilisateur : « fais un audit review technique de l'architecture, dig ce qui a changé ». **Aucun code modifié**, rien
+n'est corrigé. Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
+
+## Ce qui a changé (134 commits hors fusions)
+| Zone (lignes) | 18 déc. | 30 déc. |
+|---|---|---|
+| `rust/src/cardsets/` | 35 403 | 35 600 |
+| `rust/src/ai/` | 2 284 | 4 380 |
+| `rust/src/autojeu/` | 0 | 2 028 |
+| `rust/src/train/` | 3 562 | 5 335 |
+| `rust/tests/` | 1 071 | 6 693 |
+| `riftbound/train/src.html` | 5 533 | 8 274 |
+| robots `verif_*.mjs` | 45 | 67 |
+| `riftbound.wasm` (compressé `gzip -9`) | 12,2 Mo (2,1) | 21,3 Mo (9,8) |
+
+## Ce qui tient
+- Le moteur (`game*.rs`, `actions.rs`, cartes) n'importe toujours ni `ai`, ni `autojeu`, ni `train`.
+- Aucun nom global défini deux fois parmi les 992 de la page et de ses modules.
+- Niveau 8 : à la lecture, toute simulation part d'un monde tiré au hasard (`determinize`). `react_margin` sur la vraie partie ne
+  sert qu'avec `react_utile`, éteint. La ligne d'`autojeu.md` sur la « vraie main » vaut pour le glouton, pas pour lui.
+
+## Défauts, du plus grave au moins grave
+1. **La version du moteur ignore les cartes, les decks et les réseaux (prouvé).** `build.rs` et `engine_id.sh` ne lisent que `rust/src`.
+   Essai : +1 énergie à 550 unités de `cards_unique.csv` et `v5282.bin` remplacé : version identique (`4200f95c75-rust`), parties
+   différentes, et `compare --pool` regroupe les deux (code 0). La règle 2 n'est donc pas garantie. Même angle mort pour la porte de
+   push (`CODE` dans `porte_etat.mjs` : ni ces fichiers, ni `rust/build.rs`). Aucun chiffre faussé trouvé dans l'historique.
+2. **Un réglage d'IA mal écrit est accepté (prouvé).** `niv6@h_mnace=50` joue sans erreur : 50,0 % ± 0,000, l'IA contre elle-même.
+   `Cfg` est une liste de textes, 56 clés, dont 15 allumées par aucun niveau de la table.
+3. **Le téléchargement du moteur a été multiplié par 4,7.** Deux réseaux de 4 Mo sont dans le WebAssembly, même pour jouer au
+   niveau 1. Son adresse contient le commit : chaque publication le fait retélécharger, alors que 63 des 108 mises à jour de main ne
+   touchent pas le moteur. 1,5 Mo de noms de fonctions (section `name`) y restent.
+4. **L'image Docker part sans attendre les tests.** `docker.yml` ne dépend pas de `ci.yml`. Vu : `ba0f531` publié alors que sa CI a
+   été annulée. Pages, lui, attend les tests.
+5. **`ai` et `autojeu` dépendent l'un de l'autre.** `ai/juge.rs` et `ai/parade.rs` (revue) importent `autojeu`, qui importe `ai` et
+   `outils`. Le schéma d'[architecture](architecture.md) n'a pas `autojeu`, et sa règle n'est qu'un `grep` à lancer à la main.
+6. **Dette qui monte.** `src.html` : 440 fonctions et 61 variables modifiables dans un seul espace global ; les modules sortis (`revue`,
+   `histoire`, `film`, `duo`) s'appellent en cercle. Vieilles parties : exceptions par date dans `game.rs`, `calm.rs`, `targets.rs`,
+   `revoir.rs`, `agents.rs`. `golden.rs` annonce « 312 parties identiques à Python » : 164 ont été refigées avec le moteur Rust.
+
+## Ordre proposé
+1. Version du moteur : ajouter les deux fichiers de données et les réseaux à l'empreinte ; élargir `CODE`. La version change une fois.
+2. `Cfg` : refuser une clé inconnue. 3. Docker : publier seulement après une CI verte.
+4. Réseaux en fichiers à part, chargés aux niveaux 9 et 10, en revue et au conseil ; adresse du moteur sans le commit ; section `name` retirée.
+5. `juge` et `parade` dans un module `revue/` ; `determinize` dans un module neutre ; test Rust qui vérifie les couches.
+6. Au fil de l'eau : sortir de `src.html` l'éditeur (749 lignes) puis le tournoi (551) ; un numéro de règles dans les parties enregistrées.
+
+## Pas vérifié
+Temps de chargement réel sur un téléphone, compression faite par GitHub Pages, vitesses du 30 décembre (reprises d'`architecture.md`).
