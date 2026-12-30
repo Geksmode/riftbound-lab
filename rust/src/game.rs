@@ -431,6 +431,10 @@ pub trait Agent: Send + Sync {
     fn wide_choice(&self, _card: &str) -> bool {
         false
     }
+    /// répartit lui-même ses dégâts de combat (question `damage_pick`, 465.2.c) ; sinon l'ordre d'arrivée en jeu des unités
+    fn assigns(&self) -> bool {
+        false
+    }
     fn clone_box(&self) -> Box<dyn Agent>;
     /// accès à l'agent concret (la table lit et règle l'état de son agent humain, `train.Human`)
     fn as_any(&mut self) -> Option<&mut dyn std::any::Any> {

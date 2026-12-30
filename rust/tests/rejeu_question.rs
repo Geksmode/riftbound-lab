@@ -90,3 +90,13 @@ fn ia_avec_star_crossed_se_rejoue() {
     assert!(r.g("desync").is_null() && r.g("same").truthy(), "arrêt à la décision {}", r.g("desync").dumps(false));
     j("replay_exit", &[]);
 }
+
+/// Partie enregistrée juste avant le 2026-12-30 : l'IA y tuait les unités dans leur ordre d'arrivée en jeu, sans question
+/// `damage_pick` dans son journal. Le rejeu garde cette répartition.
+#[test]
+fn partie_d_avant_la_repartition_des_degats() {
+    let _l = seul();
+    let r = j("replay_load", &[Json::from(include_str!("data/avant_repartition.json"))]);
+    assert!(r.g("desync").is_null() && r.g("same").truthy(), "arrêt à la décision {}", r.g("desync").dumps(false));
+    j("replay_exit", &[]);
+}

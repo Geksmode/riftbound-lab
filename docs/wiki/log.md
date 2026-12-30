@@ -744,3 +744,9 @@ Piste choisie par l'utilisateur. `etude.rs` et réglage `etude=` d'`autojeu appr
 ## [2026-12-30] ingest | Auto-jeu : la version 10726, essai avec un apprentissage plus petit
 Bat le niveau 10 réseaux seuls (55,5 % ± 1,1, 600 paires), pas démontré avec simulations (51,7 % ± 1,1, 600 paires) : pas de `sprt`, la table garde la 5282. Poids gardés dans le dépôt, à la demande de
 l'utilisateur. Détail : `pages/autojeu.md`.
+
+## [2026-12-30] decision | CI : pas de second passage sur main après une fusion
+Mêmes fichiers déjà verts sur la branche : main reconstruit la table et publie, sans rejouer tests ni robots. Détail : `pages/porte.md`.
+
+## [2026-12-30] decision | L'IA choisit qui reçoit ses dégâts de combat
+Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Réglage `degats`, niveaux 1 à 10. Poussé sur main avant la fin des tests de force, à sa demande. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)

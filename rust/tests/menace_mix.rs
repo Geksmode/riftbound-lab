@@ -8,7 +8,8 @@ fn joue(a: &str, b: &str) -> Vec<String> {
 
 #[test]
 fn la_menace_compte_avec_h_mix() {
-    let v = |x: &str| format!("niv6@h=0,h_mix=0.35,{x}");
+    // `degats=0` : la graine a été choisie avec l'ancienne répartition des dégâts
+    let v = |x: &str| format!("niv6@h=0,h_mix=0.35,degats=0,{x}");
     // une version par fil : trois paires jouées en même temps
     let jobs = ["h_menace=0", "h_menace=500", "h_menace=500,h_men_mix=1"].map(|x| (v(x), v("h_menace=0")));
     let r: Vec<_> = std::thread::scope(|s| {

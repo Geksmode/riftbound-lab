@@ -93,6 +93,31 @@ pub(super) fn unit_value(g: &mut Game, o: O) -> Res<f64> {
     crate::cards_helpers::value(g, o)
 }
 
+/// Dégâts de combat à répartir (`damage_pick`, 465.2.c) : une unité du groupe qui a le plus de valeur parmi ceux que les
+/// dégâts restants (`left`) peuvent tuer en entier (`need` : dégâts mortels par uid). Sac à dos : `best[d]` = meilleur groupe
+/// pour `d` dégâts.
+fn meilleure_repartition(g: &mut Game, options: &[Value], ctx: &Map) -> Res<usize> {
+    let left = ctx.g("left").int().max(0) as usize;
+    let mut best: Vec<(f64, Option<usize>)> = vec![(0.0, None); left + 1]; // (valeur, première unité du groupe)
+    for (i, o) in options.iter().enumerate() {
+        let u = o.obj();
+        let need = ctx.g("need").map().g(&g.o(u).uid.to_string()).int() as usize;
+        // Counter Strike : ses prochains dégâts sont prévenus, elle ne mourra pas
+        let (uid, oid) = (g.o(u).uid as i64, g.o(u).oid);
+        if need > left || g.effects_kind("prevent_next").iter().any(|e| e.d.g("uid").int() == uid && e.d.g("oid").int() == oid) {
+            continue;
+        }
+        let v = unit_value(g, u)?;
+        for d in (need..=left).rev() {
+            let (w, first) = best[d - need];
+            if w + v > best[d].0 {
+                best[d] = (w + v, first.or(Some(i)));
+            }
+        }
+    }
+    Ok(best[left].1.unwrap_or(0))
+}
+
 /// `Heuristics.choose(g, pid, kind, options, ctx)` : indice de l'option choisie.
 pub fn heur_choose(g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx: &Map) -> Res<usize> {
     let objs = |options: &[Value]| -> Vec<O> { options.iter().map(|o| o.obj()).collect() };
@@ -173,6 +198,7 @@ pub fn heur_choose(g: &mut Game, pid: usize, kind: &str, options: &[Value], ctx:
             let k = by_unit_value(g, &objs(options))?;
             Ok(first_max(&k))
         }
+        "damage_pick" => meilleure_repartition(g, options, ctx),
         "damage_order" => panic!("damage_order : jamais posée (une seule option)"),
         "hook_pick" | "mixologist_pick" | "herald_pick" => {
             Ok(options.iter().position(|o| !o.is_none()).unwrap_or_else(|| idx_of(options, &Value::None)))
