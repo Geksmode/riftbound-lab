@@ -8,7 +8,8 @@ sources: scripts/verifier.sh, scripts/robots_cibles.mjs, rust/Cargo.toml, riftbo
 
 **Au quotidien (décision de l'utilisateur, 2026-12-22)** : `scripts/verifier.sh cible` avant de pousser une branche, puis la CI
 GitHub joue **tout** ; main n'est poussé que si la CI est verte sur ce commit exact (ou `tout` vert ici). Le hook le contrôle.
-- `cible` compare à `origin/main` (commits et arbre de travail). Moteur modifié : partie moteur **entière**, puis table et robots.
+- `cible` compare à `origin/main` (commits et arbre de travail). Cartes, règles ou IA modifiées : partie moteur seule, **sans robots**
+  (décision de l'utilisateur, 2026-12-30) ; `rust/src/train/`, `lang.rs`, `wasm.rs`, `replay*.rs` changent l'affichage : table et robots en plus.
   Table modifiée : table et robots choisis par `scripts/robots_cibles.mjs` : robots modifiés, socle (`mobile`, `partie`, `vs`),
   `anglais` si un texte affiché change, et les 12 robots (`RB_CIBLES`) qui nomment le plus les identifiants du diff.
 - Limite : c'est un tri, pas une preuve. Sur 78 commits passés (102 robots modifiés avec la page), les 12 premiers en

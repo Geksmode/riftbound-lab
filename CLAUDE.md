@@ -45,6 +45,10 @@ durable : mets à jour la page concernée, l'index et `docs/wiki/log.md`, puis `
 11. **Sous-agents** (2026-11-24) : choisir le modèle selon la tâche pour économiser les tokens : un modèle léger
    (Sonnet, Haiku) pour le travail mécanique ou de recherche, le plus fort seulement pour ce qui exige un jugement fin
    (architecture, débogage difficile, fidélité aux règles).
+12. **Tester seulement ce qui est touché** (2026-12-30) : page ou design → la page et ses robots ; carte ou règle → les tests
+   de cartes et du moteur ; textes ou docs → `wiki_lint`. Mesurer l'IA (`sprt`, `exp_search`, `banc_humain`) **seulement si le
+   changement touche l'IA**, et au seul niveau concerné : jamais les niveaux 8 et 10 par réflexe. Pendant le travail, lancer le
+   test ou le robot visé ; `scripts/verifier.sh cible` une fois, à la fin. La CI joue le reste.
 
 ## Conventions
 - Moteur : **Rust** (`rust/`, depuis le 2026-11-24 ; le moteur Python est supprimé, dernier état : étiquette git

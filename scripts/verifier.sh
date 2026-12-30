@@ -5,7 +5,7 @@
 #   scripts/verifier.sh moteur     wiki + tests + empreinte du jeu de l'IA + fuzz de chaque paquet + parties aléatoires
 #   scripts/verifier.sh table      construction de la table (+ robots navigateur : téléphone, Hidden, match, duel)
 #   scripts/verifier.sh cible      avant un push de BRANCHE : wiki, puis seulement ce que touchent les fichiers modifiés depuis
-#                                  origin/main (moteur entier, robots choisis par scripts/robots_cibles.mjs). La CI joue tout.
+#                                  origin/main (cartes, règles, IA : moteur seul ; page : table et robots choisis par scripts/robots_cibles.mjs). La CI joue tout.
 #
 # Variables : RB_FUZZ (parties par paquet, défaut 200), RB_RAND (parties t_rand, défaut 30),
 #             RB_NAV=0 pour sauter les robots navigateur, RB_MATCH=0 pour sauter le robot du match BO3 (~6 min),
