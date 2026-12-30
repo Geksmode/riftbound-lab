@@ -40,8 +40,15 @@ fn main() {
     // chemins depuis la racine du dépôt ; `tests/version_moteur.rs` vérifie que la liste est complète
     let racine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for f in std::fs::read_to_string("donnees.txt").unwrap().lines() {
+        let octets = std::fs::read(racine.join(f)).unwrap_or_else(|e| panic!("donnees.txt : {f} : {e}"));
         h.update(f.as_bytes());
-        h.update(&std::fs::read(racine.join(f)).unwrap_or_else(|e| panic!("donnees.txt : {f} : {e}")));
+        h.update(&octets);
+        // réseau « v5282.bin » : RB_MD5_V5282, son adresse sur la table et le contrôle à la réception (`autojeu::reseau::LIVRES`)
+        if let Some(nom) = f.rsplit('/').next().and_then(|n| n.strip_suffix(".bin")) {
+            let mut m = Md5::new();
+            m.update(&octets);
+            println!("cargo:rustc-env=RB_MD5_{}={}", nom.to_uppercase(), &m.hexdigest()[..12]);
+        }
         println!("cargo:rerun-if-changed=../{f}");
     }
     println!("cargo:rustc-env=RB_ENGINE_SRC_MD5={}", &h.hexdigest()[..10]);

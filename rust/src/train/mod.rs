@@ -214,6 +214,31 @@ pub(super) fn enc(ans: &Value, options: &[Value]) -> Json {
 }
 
 // ------------------------------------------------------------------ appel depuis la page
+/// Réseau (indices de `reseau::LIVRES`) dont `call(f, a)` aura besoin. La table ne les a pas au départ : `wasm.rs` le demande AVANT d'appeler, car un
+/// appel commencé ne peut pas attendre un téléchargement. En trop, on télécharge pour rien ; oublié, le moteur s'arrête (`tests/reseaux.rs`).
+pub fn besoin(f: &str, a: &[Json]) -> Vec<usize> {
+    if stub_ai() {
+        return vec![];
+    }
+    let niveaux: Vec<i64> = match f {
+        "new" => arg(a, 3).int().into_iter().collect(),
+        "bac_new" => {
+            let spec = match arg(a, 0) {
+                Json::Str(s) => parse(&s).unwrap_or(Json::Null),
+                j => j,
+            };
+            spec.g("ai").arr().iter().filter_map(|x| x.int()).collect()
+        }
+        "resume" | "replay_load" => load_state(&arg(a, 0)).ok().and_then(|g| saved_level(&g).int()).into_iter().collect(),
+        "hint" | "replay_hint" | "replay_judge" | "replay_ia" | "replay_turn" => vec![crate::ai::LEVEL_MAX],
+        _ => vec![],
+    };
+    let mut l: Vec<usize> = niveaux.into_iter().filter_map(crate::autojeu::reseau::du_niveau).collect();
+    l.sort();
+    l.dedup();
+    l
+}
+
 /// Appel d'une fonction du module (`train.<fn>(*args)`) : le JSON renvoyé, ou le texte de l'erreur Python.
 pub fn call(f: &str, a: &[Json]) -> Result<String, String> {
     match f {

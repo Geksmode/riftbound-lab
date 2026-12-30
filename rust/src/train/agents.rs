@@ -201,10 +201,10 @@ pub(super) fn ligne_enregistree(a: &mut Box<dyn Agent>) -> Option<(usize, usize)
 
 /// L'IA de niveau 9 ou 10 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
 pub fn appris(niveau: i64, graine: u64) -> (Box<dyn Agent>, Json) {
-    use crate::autojeu::reseau::{niveau10, niveau9};
+    use crate::autojeu::reseau::{du_niveau, livre};
     let r = Recherche::table();
     let meta = Json::Arr(vec![Json::Int(r.mondes as i64), Json::Null, Json::Null]);
-    (Box::new(Chercheur::new(if niveau >= 10 { niveau10() } else { niveau9() }, graine, r)), meta)
+    (Box::new(Chercheur::new(livre(du_niveau(niveau).unwrap_or(0)), graine, r)), meta)
 }
 
 /// Réglages lus sur l'IA réellement en jeu (robot `verif_vs`) : le niveau 9 ou 10 remplacé en route par un autre joueur se verrait.

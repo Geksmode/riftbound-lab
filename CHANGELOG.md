@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Modifié
+
+- Table plus légère à ouvrir : le moteur passe de 9,8 à 2,3 Mo à télécharger. L'IA des niveaux 9 et 10 (aussi celle du conseil, de la revue et des exercices) se télécharge à son premier usage, 4 Mo, une seule fois. Une mise à jour qui ne touche pas le moteur ne le fait plus retélécharger. Hors ligne, ces niveaux demandent d'avoir déjà servi une fois
+
 ### Corrigé
 
 - Simulations : la version du moteur change aussi quand une carte, un deck par défaut ou un réseau de l'IA change ; `compare` ne regroupe plus deux jeux différents. Les résultats d'avant ne se regroupent plus avec les nouveaux

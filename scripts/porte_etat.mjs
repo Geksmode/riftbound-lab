@@ -18,7 +18,7 @@ const DONNEES = readFileSync(join(fileURLToPath(import.meta.url), "..", "..", "r
   .split(/\r?\n/).filter(Boolean).map((f) => f.replaceAll(".", "\\.")).join("|");
 // Fichiers dont un changement exige la porte. Autres données, résultats, journaux et docs n'en font pas partie.
 export const CODE = new RegExp(
-  `^(riftbound/.*\\.(py|mjs|js|html|css|sh)|scripts/.*|rust/(src|tests|diff)/.*|rust/(Cargo\\.(toml|lock)|build\\.rs|donnees\\.txt)|${DONNEES})$`,
+  `^(riftbound/.*\\.(py|mjs|js|html|css|sh)|scripts/.*|rust/(src|tests|diff)/.*|rust/(Cargo\\.(toml|lock)|\\.cargo/config\\.toml|build\\.rs|donnees\\.txt)|${DONNEES})$`,
 );
 export const TABLE = /^riftbound\/(train|puzzles|replays)\//;
 // Le moteur Rust sert aussi à la table (WebAssembly) : un changement de rust/ exige les deux parties de la porte (« tout »).

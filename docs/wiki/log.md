@@ -771,3 +771,6 @@ Depuis la refonte du 18 décembre : six défauts, aucun corrigé, ordre proposé
 
 ## [2026-12-30] decision | Trois défauts de l'audit corrigés
 Accord de l'utilisateur : la version du moteur compte cartes, decks et réseaux (`rust/donnees.txt`), un réglage d'IA inconnu est refusé (`ai::REGLAGES`), l'image Docker attend une CI verte. `pages/audit-architecture-2026-12-30.md`. (Claude)
+
+## [2026-12-30] ingest | Moteur de la table quatre fois plus léger
+Demande de l'utilisateur (défaut 3 de l'audit) : 9,8 → 2,3 Mo compressés, réseaux de l'IA téléchargés au premier usage et gardés. `pages/audit-architecture-2026-12-30.md`. (Claude)

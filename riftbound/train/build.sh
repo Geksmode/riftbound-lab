@@ -16,6 +16,11 @@ COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 (cd "$R" && RB_ENGINE="$ENGINE" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
+# réseaux de l'IA (niveaux 9 et 10, conseil, revue), téléchargés au premier usage à l'adresse que donne le moteur : reseaux/<nom>.bin?v=<md5>
+mkdir -p $B/reseaux; RESEAUX=""
+for f in $(tr -d '\r' < "$R/donnees.txt" | grep '\.bin$'); do
+  n=$(basename "$f"); cp "../../$f" $B/reseaux/; RESEAUX="$RESEAUX reseaux/$n?v=$(md5sum < "../../$f" | cut -c1-12)"
+done
 ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
 import os, re, json, sys
 sys.path.append('../../scripts')
@@ -93,7 +98,7 @@ cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/
-ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
+ENGINE="$ENGINE" COMMIT="$COMMIT" RESEAUX="$RESEAUX" python3 - <<'P'
 import os, hashlib
 h = hashlib.sha256(open('sw.js', 'rb').read())
 for d, dirs, files in os.walk('build'):
@@ -102,6 +107,7 @@ for d, dirs, files in os.walk('build'):
         h.update(os.path.join(d, f).encode()); h.update(open(os.path.join(d, f), 'rb').read())
 commit = os.environ["COMMIT"]
 ver = "-".join(x for x in (commit, os.environ["ENGINE"]) if x)   # comme « ver » dans src.html
-open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver))
+open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver)
+    .replace('__ENGINE__', os.environ["ENGINE"]).replace('__RESEAUX__', os.environ["RESEAUX"].strip()))
 P
 echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(wc -c < $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"

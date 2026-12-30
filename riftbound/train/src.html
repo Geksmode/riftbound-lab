@@ -1624,6 +1624,11 @@ const ENGQ = new Map();
 function engineCall(msg) {
   return new Promise((res, rej) => { const id = ++ENGN; ENGQ.set(id, { res, rej }); ENGW.postMessage(Object.assign({ id }, msg)); });
 }
+// Réseau de l'IA en route (niveaux 9 et 10, conseil, revue ; une fois par appareil) : dit pourquoi on attend, jusqu'à la fin du téléchargement.
+function netCharge(on) {
+  if (on) { toast("Téléchargement de l'IA (4 Mo), une seule fois…"); clearTimeout(toastT); TOASTNET = true; }
+  else if (TOASTNET) toast("");
+}
 function engineStart(ver) {
   return new Promise((res, rej) => {
     ENGW = new Worker("engine.worker.js?v=" + ver);
@@ -1631,12 +1636,13 @@ function engineStart(ver) {
       const m = e.data;
       if (m.ready) return res(new Proxy({}, { get: (_, fn) => typeof fn !== "string" || fn === "then" ? undefined : (...args) => engineCall({ fn, args }) }));
       if (m.fatal) return rej(new Error(m.fatal));
+      if (m.reseau !== undefined) return netCharge(m.reseau);
       const q = ENGQ.get(m.id); if (!q) return;
       ENGQ.delete(m.id);
       if (m.err !== undefined) q.rej(new Error(m.err)); else q.res(m.r);
     };
     ENGW.onerror = e => { e.preventDefault(); const err = new Error(e.message || "le moteur s'est arrêté"); rej(err); for (const q of ENGQ.values()) q.rej(err); ENGQ.clear(); };
-    ENGW.postMessage({ init: { ver } });
+    ENGW.postMessage({ init: { ver: BUILD.engine || ver } });
   });
 }
 const pyExec = (code, get) => engineCall({ exec: code, get: get || null }).then(JSON.parse);
@@ -2573,8 +2579,9 @@ function addLog(lines) {
 
 // Bulle au milieu du plateau : dernier coup de LeBlanc ou message court ; elle s'efface seule.
 let toastT = 0;
+let TOASTNET = false;   // le message affiché est celui de netCharge
 function toast(msg, cls = "") {
-  const t = $("aiLine"); clearTimeout(toastT);
+  const t = $("aiLine"); clearTimeout(toastT); TOASTNET = false;
   if (!msg) { t.hidden = true; return; }
   t.className = "toast " + cls; t.textContent = msg; t.hidden = false; placeFloat();
   toastT = setTimeout(() => { t.hidden = true; }, cls === "flash" ? 2600 : 5000);

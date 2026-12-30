@@ -1,11 +1,11 @@
 ---
 titre: Audit d'architecture du 30 décembre
-resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, dont trois corrigés le jour même, et ce qui reste
+resume: ce qui a changé depuis la refonte du 18 décembre (25841c3 → 0b13f41), six défauts d'architecture prouvés ou lus dans le code, dont quatre corrigés le jour même, et ce qui reste
 maj: 2026-12-30
 sources: git diff 25841c3 0b13f41, rust/build.rs, rust/src/ai/, rust/src/autojeu/, riftbound/train/build.sh, .github/workflows/, essais du jour (copie jetable du dépôt)
 ---
 Demande de l'utilisateur : « fais un audit review technique de l'architecture, dig ce qui a changé ». L'audit n'a
-modifié aucun code ; **les défauts 1, 2 et 4 ont été corrigés ensuite, à sa demande** (en bas de page). Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
+modifié aucun code ; **les défauts 1 à 4 ont été corrigés ensuite, à sa demande** (en bas de page). Porte `moteur` verte sur `0b13f41` (195 tests, fuzz, hasard) ; robots non relancés ici (CI verte sur ce commit).
 
 ## Ce qui a changé (134 commits hors fusions)
 | Zone (lignes) | 18 déc. | 30 déc. |
@@ -44,8 +44,7 @@ modifié aucun code ; **les défauts 1, 2 et 4 ont été corrigés ensuite, à s
    `revoir.rs`, `agents.rs`. `golden.rs` annonce « 312 parties identiques à Python » : 164 ont été refigées avec le moteur Rust.
 
 ## Ordre proposé
-1, 2 et 3. Version du moteur, réglages inconnus, Docker : **faits**, voir plus bas.
-4. Réseaux en fichiers à part, chargés aux niveaux 9 et 10, en revue et au conseil ; adresse du moteur sans le commit ; section `name` retirée.
+1 à 4. Version du moteur, réglages inconnus, Docker, poids du moteur : **faits**, voir plus bas.
 5. `juge` et `parade` dans un module `revue/` ; `determinize` dans un module neutre ; test Rust qui vérifie les couches.
 6. Au fil de l'eau : sortir de `src.html` l'éditeur (749 lignes) puis le tournoi (551) ; un numéro de règles dans les parties enregistrées.
 
@@ -58,6 +57,12 @@ modifié aucun code ; **les défauts 1, 2 et 4 ont été corrigés ensuite, à s
   (`ask_sim`, `spell_pre`, `pol`) étaient eux aussi acceptés sans effet.
 - **Docker** : `docker/ci_verte.sh` attend une CI verte sur le même commit avant de publier. Essayé sur de vrais commits (`0b13f41`
   accepté, `ba0f531` refusé) ; pas encore vu dans une vraie publication depuis main.
+
+- **Poids du moteur** : `riftbound.wasm` passe de 21,3 à 11,9 Mo, **de 9,8 à 2,3 Mo compressés** (2,1 le 18 décembre). Les réseaux sont des
+  fichiers à part (`build/reseaux/`, 4 Mo chacun), téléchargés au premier usage : niveau 9, niveau 10, conseil, revue et exercices. Le moteur
+  annonce ce qui lui manque avant de commencer un appel (`train::besoin`, `tests/reseaux.rs`), le worker le télécharge. Moteur et réseaux
+  restent dans le navigateur tant que leur contenu ne change pas (`sw.js`, cache `moteur`). Fonctions sans leurs noms (`rust/.cargo/config.toml`).
+  Robot `verif_reseaux`. **Contrepartie** : hors ligne, les niveaux 9 et 10 et le conseil ne marchent que s'ils ont déjà servi une fois.
 
 ## Pas vérifié
 Temps de chargement réel sur un téléphone, compression faite par GitHub Pages, vitesses du 30 décembre (reprises d'`architecture.md`).
