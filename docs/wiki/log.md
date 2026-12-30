@@ -747,3 +747,6 @@ Mêmes fichiers déjà verts sur la branche : main reconstruit la table et publi
 
 ## [2026-12-30] decision | L'IA choisit qui reçoit ses dégâts de combat
 Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Réglage `degats`, niveaux 1 à 10. Poussé sur main avant la fin des tests de force, à sa demande. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
+« On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
