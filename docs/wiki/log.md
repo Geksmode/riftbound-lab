@@ -762,3 +762,6 @@ Fiches de cartes portées par les objets, copies de partie partagées : mêmes c
 
 ## [2026-12-30] decision | Tester seulement ce qui est touché
 « On a pas besoin de tout le temps tout tester, c'est trop long » (utilisateur) : l'IA n'est mesurée que si l'IA change ; `verifier.sh cible` ne lance plus la table ni les robots pour une carte, une règle ou l'IA. Règle 12 de `CLAUDE.md`, `pages/porte.md`. (Claude)
+
+## [2026-12-30] ingest | Version 0.2.0 publiée
+Tag `v0.2.0`, release GitHub, site et images Docker. Robot « deux onglets » fiabilisé (PR 121) ; `verif_hd` reste fragile en CI. `pages/etat.md`. (Claude)
