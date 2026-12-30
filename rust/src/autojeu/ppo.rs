@@ -2,6 +2,7 @@
 //! victoire, -1 sinon (défaite, partie nulle ou arrêtée : faire durer ne paie pas). Aucun point de règle ni de stratégie n'est donné au réseau.
 use super::agent::{Alea, Coup, Joueur, Trace};
 use super::chercheur::{Chercheur, Recherche};
+use super::etude::{Etude, Etudiant};
 use super::reseau::{charge, probas, Passe, Reseau};
 use super::vue::Vue;
 use crate::game::Agent;
@@ -27,6 +28,12 @@ pub struct Reglages {
     pub mesure: usize,
     pub decks: String,
     pub procs: usize,
+    /// part des décisions étudiées par simulations (0 : auto-jeu simple), réglages de ces simulations, chaleur de la correction
+    /// (basse : on suit les notes de près), poids d'une décision étudiée face à une décision ordinaire
+    pub etude: f32,
+    pub simu: Recherche,
+    pub chaleur: f32,
+    pub poids: f32,
     /// poids de départ (une imitation, par exemple) au lieu du hasard
     pub depart: String,
 }
@@ -46,6 +53,10 @@ impl Default for Reglages {
             mesure: 0,
             decks: "defaut".into(),
             procs: 4,
+            etude: 0.0,
+            simu: Recherche { mondes: 8, seuil: 0.01, ..Recherche::default() },
+            chaleur: 0.15,
+            poids: 1.0,
             depart: String::new(),
         }
     }
@@ -70,10 +81,16 @@ impl Reglages {
                 "mesure" => r.mesure = f() as usize,
                 "decks" => r.decks = v.into(),
                 "depart" => r.depart = v.into(),
+                "etude" => r.etude = f(),
+                "chaleur" => r.chaleur = f(),
+                "poids" => r.poids = f(),
+                // « simu=m:8,k:5,t:2,s:0.01 »
+                "simu" => r.simu = Recherche::lire(&v.replace(':', "="), r.simu),
                 "procs" => r.procs = f() as usize,
                 _ => panic!("réglage inconnu : {k}"),
             }
         }
+        assert!(r.etude == 0.0 || r.simu.mondes >= 2 && r.simu.mondes % 2 == 0 && r.chaleur > 0.0, "étude : nombre pair de mondes, chaleur positive");
         r
     }
 }
@@ -84,6 +101,7 @@ pub struct Exemple {
     pub lp: f32,
     pub avantage: f32,
     pub cible: f32,
+    pub etude: Option<Etude>,
 }
 
 /// Avantages (GAE, gamma = 1) d'une suite de décisions d'un même joueur, `r` = résultat final.
@@ -94,7 +112,7 @@ pub fn exemples(coups: Vec<Coup>, r: f32, lambda: f32) -> Vec<Exemple> {
         let d = suite - c.valeur;
         a = d + lambda * a;
         suite = c.valeur;
-        out.push(Exemple { cible: a + c.valeur, avantage: a, vue: c.vue, pris: c.pris, lp: c.lp });
+        out.push(Exemple { cible: a + c.valeur, avantage: a, vue: c.vue, pris: c.pris, lp: c.lp, etude: c.etude });
     }
     out
 }
@@ -109,6 +127,9 @@ fn partie(graine: u64, actuel: &Arc<Reseau>, ancien: Option<(&Arc<Reseau>, usize
             let mut j = Joueur::new(vieux.map_or(actuel, |x| x.0).clone(), graine * 2 + i as u64, false);
             if vieux.is_none() {
                 j.trace = Some(traces[i].clone());
+                if r.etude > 0.0 {
+                    return Box::new(Etudiant::new(j, graine * 2 + i as u64, r.simu, r.etude, r.chaleur)) as Box<dyn Agent>;
+                }
             }
             Box::new(j) as Box<dyn Agent>
         })
@@ -142,8 +163,12 @@ pub fn derivees(t: &Passe, e: &Exemple, r: &Reglages, p: &mut Vec<f32>, dn: &mut
     let y = if coupe { 0.0 } else { q * e.avantage };
     dn.clear();
     for (i, &x) in p.iter().enumerate() {
-        let pris = (i == k) as u8 as f32;
-        dn.push(-y * (pris - x) + r.entropie * x * (x.max(1e-12).ln() + h));
+        let d = match &e.etude {
+            // étudiée : rapprocher la politique de la cible (entropie croisée), toutes les options à la fois
+            Some(c) => r.poids * (x - c.cible[i]),
+            None => -y * ((i == k) as u8 as f32 - x),
+        };
+        dn.push(d + r.entropie * x * (x.max(1e-12).ln() + h));
     }
     let dv = t.valeur - e.cible;
     m[0] += h as f64;
@@ -279,6 +304,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         let n = ex.len() as f32;
         let moy = ex.iter().map(|e| e.avantage).sum::<f32>() / n;
         let ect = (ex.iter().map(|e| (e.avantage - moy).powi(2)).sum::<f32>() / n).sqrt() + 1e-6;
+        let etudes: Vec<f32> = ex.iter().filter_map(|e| e.etude.as_ref().map(|x| x.gain)).collect();
         let mc = ex.iter().map(|e| e.cible).sum::<f32>() / n;
         let vc = ex.iter().map(|e| (e.cible - mc).powi(2)).sum::<f32>() / n;
         ex.iter_mut().for_each(|e| e.avantage = (e.avantage - moy) / ect);
@@ -329,7 +355,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         let k = vus as f64;
         let g = contre.iter().map(|x| (x + 1.0) / 2.0).sum::<f32>() / contre.len().max(1) as f32;
         println!(
-            "it {it} | {:.0} min | {} décisions | tours {:.1} | nulles {nulles} | entropie {:.3} | kl {:.4} | valeur expliquée {:.2} | coupés {:.2} | contre anciens {:.0} % ({}) | jeu {jeu:.1} s, total {:.1} s{}",
+            "it {it} | {:.0} min | {} décisions | tours {:.1} | nulles {nulles} | entropie {:.3} | kl {:.4} | valeur expliquée {:.2} | coupés {:.2} | contre anciens {:.0} % ({}) | jeu {jeu:.1} s, total {:.1} s{}{}",
             t0.elapsed().as_secs_f64() / 60.0,
             ex.len(),
             tours as f64 / r.parties as f64,
@@ -340,6 +366,7 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
             100.0 * g,
             contre.len(),
             t1.elapsed().as_secs_f64(),
+            if etudes.is_empty() { String::new() } else { format!(" | {} étudiées, gain {:.4}", etudes.len(), etudes.iter().sum::<f32>() / etudes.len() as f32) },
             if errs > 0 { format!(" | {errs} erreurs") } else { String::new() }
         );
         if it % r.garde == 0 {

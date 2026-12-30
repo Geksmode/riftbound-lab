@@ -52,6 +52,8 @@ pub struct Coup {
     pub pris: u16,
     pub lp: f32,
     pub valeur: f32,
+    /// ce que les simulations en ont dit, si la décision a été étudiée (`etude`)
+    pub etude: Option<super::etude::Etude>,
 }
 
 pub type Trace = Arc<Mutex<Vec<Coup>>>;
@@ -120,7 +122,7 @@ impl Joueur {
             }
         }
         if let Some(tr) = &self.trace {
-            tr.lock().unwrap().push(Coup { vue: v, pris: k as u16, lp: p[k].max(1e-12).ln(), valeur: t.valeur });
+            tr.lock().unwrap().push(Coup { vue: v, pris: k as u16, lp: p[k].max(1e-12).ln(), valeur: t.valeur, etude: None });
         }
         Ok(k)
     }

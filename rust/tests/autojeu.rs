@@ -253,3 +253,46 @@ fn cherche_sur_la_table(niveau: i64) {
     assert!(choix.len() >= 5, "{} vrais choix", choix.len());
     assert!(choix.iter().all(|w| etat(w[0]) != etat(w[1])), "un choix sans tirage : il ne cherche pas");
 }
+
+/// Étudier des décisions ne change ni la partie ni les positions rencontrées ; la cible est une loi de probabilité, tournée vers les options bien notées.
+#[test]
+fn etudier_ne_change_pas_la_partie() {
+    use riftbound::autojeu::chercheur::Recherche;
+    use riftbound::autojeu::etude::{corrige, Etudiant};
+    let net = riftbound::autojeu::reseau::niveau9();
+    let joue = |part: f32| {
+        let s = setup(901, "defaut");
+        let tr: [Trace; 2] = Default::default();
+        let ag = (0..2)
+            .map(|i| {
+                let mut j = Joueur::new(net.clone(), 1802 + i as u64, false);
+                j.trace = Some(tr[i].clone());
+                let r = Recherche { mondes: 2, options: 3, tours: 1, seuil: 0.05, avis: 0.0 };
+                Box::new(Etudiant::new(j, 1802 + i as u64, r, part, 0.15)) as Box<dyn Agent>
+            })
+            .collect();
+        let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 901, Some(s.first), true, 1500);
+        let mut coups = vec![];
+        for t in &tr {
+            for c in t.lock().unwrap().iter() {
+                if let Some(e) = &c.etude {
+                    assert_eq!(e.cible.len(), c.vue.fins.len());
+                    assert!((e.cible.iter().sum::<f32>() - 1.0).abs() < 1e-4 && e.valeur.abs() <= 1.0 && c.valeur == e.valeur);
+                }
+                coups.push((c.pris, c.lp.to_bits(), c.etude.as_ref().map(|e| e.valeur.to_bits())));
+            }
+        }
+        (g.lines, coups)
+    };
+    let (sans, avec, encore) = (joue(0.0), joue(1.0), joue(1.0));
+    assert_eq!(avec, encore, "même graine, études différentes");
+    assert_eq!(sans.0, avec.0, "étudier a changé la partie");
+    let nu = |x: &[(u16, u32, Option<u32>)]| x.iter().map(|c| (c.0, c.1)).collect::<Vec<_>>();
+    assert_eq!(nu(&sans.1), nu(&avec.1));
+    assert!(sans.1.iter().all(|c| c.2.is_none()) && avec.1.iter().filter(|c| c.2.is_some()).count() > 10);
+
+    let p = [0.5, 0.3, 0.2];
+    let (c, v) = corrige(&p, &[(0, -0.2), (1, 0.4)], 0.2);
+    assert!((v - 0.025).abs() < 1e-5, "moyenne pesée par la politique : {v}");
+    assert!(c[1] > p[1] && c[0] < p[0] && (c.iter().sum::<f32>() - 1.0).abs() < 1e-5);
+}

@@ -1,7 +1,7 @@
 ---
 titre: Auto-jeu : politique apprise contre elle-même
 resume: le réseau qui apprend à jouer contre lui-même (départ par imitation, PPO en Rust), le joueur « politique + simulations », les commandes, les mesures et les pièges
-maj: 2026-12-29
+maj: 2026-12-30
 sources: rust/src/autojeu/, rust/src/bin/autojeu.rs, rust/tests/autojeu.rs
 ---
 **Demande (2026-12-29)** : « l'IA de Turnseer est super performante, cherche comment et pourquoi, et surtout je veux l'implémenter ici », puis « continue jusqu'à battre
@@ -16,7 +16,7 @@ rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la tabl
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
 - Sur la table : `train::appris`, poids inclus dans le moteur (`reseau::niveau9`, `niveau10`, + 4 Mo chacun). Dans les outils : « niv9 », « niv10 ».
-- `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner.
+- `imite.rs` : départ appris sur les coups d'une autre IA. `ppo.rs` : l'auto-jeu ; seule récompense, gagner. `etude.rs` : [apprendre des simulations](apprendre-simulations.md).
 
 ## Commandes
 Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.

@@ -737,3 +737,6 @@ Demande de l'utilisateur (« on comprend rien avec les flèches, il faudrait un 
 
 ## [2026-12-30] decision | Revue : ce que ça change, le coup qui coûte, des chiffres plus honnêtes
 Suite de l'écran partagé. Faits comptés par tirage, coup désigné puis confirmé sur des mondes neufs, limites dites sous le verdict. Corrigé : les chances affichées comptent ta vraie pioche suivante. Mesures et contrôle : [revue](pages/revue.md). (Claude)
+
+## [2026-12-30] decision | Auto-jeu : apprendre des simulations
+Piste choisie par l'utilisateur. `etude.rs` et réglage `etude=` d'`autojeu apprend`, éteint par défaut ; gain de force pas encore mesuré. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)

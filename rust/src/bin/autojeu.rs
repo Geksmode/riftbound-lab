@@ -13,7 +13,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "autojeu apprend <dossier> <minutes> <graine> [parties=768 passes=2 paquet=2048 pas=0.0005 entropie=0.02 lambda=0.95 coupe=0.2 anciens=0.2 garde=25 mesure=0 decks=defaut procs=4 depart=<poids>]\nautojeu imite <dossier> <glouton|niv8> <minutes> <parties par lot> <graine> [réglages]\nautojeu duel <paires> <graine0> <A> <B> [defaut|meta] [processus]   (joueur : fichier .bin, glouton, hasard, niv8, niv9...)\nautojeu copie <a.bin> <b.bin>"
+                "autojeu apprend <dossier> <minutes> <graine> [parties=768 passes=2 paquet=2048 pas=0.0005 entropie=0.02 lambda=0.95 coupe=0.2 anciens=0.2 garde=25 mesure=0 etude=0 simu=m:8,k:5,t:2,s:0.01 chaleur=0.15 poids=1 decks=defaut procs=4 depart=<poids>]\nautojeu imite <dossier> <glouton|niv8> <minutes> <parties par lot> <graine> [réglages]\nautojeu duel <paires> <graine0> <A> <B> [defaut|meta] [processus]   (joueur : fichier .bin, glouton, hasard, niv8, niv9...)\nautojeu copie <a.bin> <b.bin>"
             );
             std::process::exit(2);
         }
