@@ -5,43 +5,60 @@
 //                   { id, fn, args }                          appelle train.<fn>(...args) (chaînes JSON en retour)
 //                   { id, exec, get }                         robots de vérification : exec = liste d'opérations JSON
 //                                                             (rust/src/train_dbg.rs) ; renvoie la valeur nommée get
+//                   { id, pret: true }                        répond quand le réseau du conseil est là, sans faire attendre les messages suivants
 //   worker → page : { ready: true } | { fatal: message } | { id, r } | { id, err } | { reseau: true / false } (début, fin d'un téléchargement)
+//                   err avec mort : le moteur a planté, un moteur neuf et vide prend la suite ; err avec reseau : réseau pas téléchargé
 // Réseaux de l'IA (niveaux 9 à 11, conseil, revue ; 4 Mo chacun) : pas dans le module. Quand il en manque un pour un appel, le moteur
 // rend son adresse sans avoir rien fait ; on le télécharge, on le lui donne et on refait l'appel (rust/src/wasm.rs).
 // Les messages sont traités un par un, dans l'ordre d'arrivée, téléchargement compris : même graine = même partie. L'état de la partie et le
 // hasard restent dans le module entre deux appels.
 
-let W = null, BUF = null;
+const ENV = { env: { rb_random: () => Math.random() } };
+let W = null, MOD = null, LANGUE = null;   // moteur en service (null : à recréer), module compilé, dernière langue demandée
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 async function init({ ver }) {
   // Le module a la version du moteur en paramètre : sinon le navigateur peut garder l'ancien en cache. Pas le commit de la page : une
   // publication qui ne change pas le moteur ne le fait pas retélécharger (sw.js le garde sous la même adresse).
-  const env = { rb_random: () => Math.random() };
   const url = "riftbound.wasm?v=" + ver;
-  let inst;
+  let x;
   try {
-    ({ instance: inst } = await WebAssembly.instantiateStreaming(fetch(url), { env }));
+    x = await WebAssembly.instantiateStreaming(fetch(url), ENV);
   } catch (e) {
     // serveur qui ne donne pas le type application/wasm : compilation depuis les octets ; copie gardée illisible : redemandée au serveur
     for (const cache of ["default", "reload"]) {
       const r = await fetch(url, { cache });
       if (!r.ok) throw new Error("riftbound.wasm : " + r.status);
-      try { ({ instance: inst } = await WebAssembly.instantiate(await r.arrayBuffer(), { env })); break; }
+      try { x = await WebAssembly.instantiate(await r.arrayBuffer(), ENV); break; }
       catch (err) { if (cache === "reload") throw err; }
     }
   }
-  W = inst.exports;
+  MOD = x.module; W = x.instance.exports;
+}
+
+// Après un plantage, l'état du module n'est plus sûr (emprunts jamais rendus) : un moteur neuf, dans la même langue.
+function vivant() {
+  if (W) return;
+  W = new WebAssembly.Instance(MOD, ENV).exports;
+  if (LANGUE) appel("set_lang", LANGUE);
 }
 
 function put(s) {
-  const b = enc.encode(s), p = W.rb_alloc(b.length);
+  const b = typeof s === "string" ? enc.encode(s) : s, p = W.rb_alloc(b.length);
   new Uint8Array(W.memory.buffer, p, b.length).set(b);
   return [p, b.length];
 }
 
+// Réseaux déjà reçus (adresse : octets), redonnés à un moteur neuf sans les redemander ; téléchargements en cours, jamais deux fois le même.
+const RECUS = new Map(), COURS = new Map();
+const donne = b => { vivant(); return W.rb_reseau(...put(b)); };
+function reseau(url) {
+  if (RECUS.has(url)) { donne(RECUS.get(url)); return; }
+  if (!COURS.has(url)) COURS.set(url, telecharge(url).catch(e => { throw Object.assign(e, { reseau: true }); }).finally(() => COURS.delete(url)));
+  return COURS.get(url);
+}
 // Télécharge le réseau de l'IA à l'adresse `url` et le donne au moteur, qui contrôle que c'est le bon.
-async function reseau(url) {
+async function telecharge(url) {
   self.postMessage({ reseau: true });
   try {
     let b = null, code = 0;
@@ -50,9 +67,7 @@ async function reseau(url) {
       b = null;
       try { const r = await fetch(url, { cache }); code = r.status; if (r.ok) b = new Uint8Array(await r.arrayBuffer()); } catch (e) {}
       if (!b) break;
-      const p = W.rb_alloc(b.length);
-      new Uint8Array(W.memory.buffer, p, b.length).set(b);
-      if (W.rb_reseau(p, b.length)) return;
+      if (donne(b)) { RECUS.set(url, b); return; }
     }
     // absent ou différent : la table publiée n'est plus celle de cette page
     if (b || code === 404) throw new Error("La table a changé depuis l'ouverture de cette page : recharge-la.");
@@ -60,28 +75,46 @@ async function reseau(url) {
   } finally { self.postMessage({ reseau: false }); }
 }
 
-// train.<fn>(...args) : texte de la réponse, ou exception avec le message d'erreur (dernière ligne : type et texte).
-async function call(fn, args) {
-  const [fp, fl] = put(fn), [ap, al] = put(JSON.stringify(args.map(a => a === undefined ? null : a)));
+// Un appel du moteur : [état, texte] (rust/src/wasm.rs). Arrêt brutal : le module est jeté, `vivant` en refera un.
+function appel(fn, args) {
+  vivant();
   let p;
-  try { p = W.rb_call(fp, fl, ap, al); }
+  try { p = W.rb_call(...put(fn), ...put(JSON.stringify(args.map(a => a === undefined ? null : a)))); }
   catch (e) {
     const n = W.rb_panic_len();
     const msg = n ? dec.decode(new Uint8Array(W.memory.buffer, W.rb_panic(), n).slice()) : String(e && e.message || e);
-    throw new Error("le moteur s'est arrêté : " + msg);
+    W = null;
+    throw Object.assign(new Error("le moteur s'est arrêté : " + msg), { mort: true });
   }
   const n = W.rb_len(), bytes = new Uint8Array(W.memory.buffer, p, n + 1).slice();
-  const s = dec.decode(bytes.subarray(1));
-  if (bytes[0] === 2) { await reseau(s); return call(fn, args); }
-  if (bytes[0] !== 0) throw new Error(s);
+  return [bytes[0], dec.decode(bytes.subarray(1))];
+}
+
+// train.<fn>(...args) : texte de la réponse, ou exception avec le message d'erreur (dernière ligne : type et texte).
+async function call(fn, args) {
+  if (fn === "set_lang") LANGUE = args;
+  const [etat, s] = appel(fn, args);
+  if (etat === 2) { await reseau(s); return call(fn, args); }
+  if (etat !== 0) throw new Error(s);
   return s;
 }
+
+// Réseau du conseil et de la revue : « replay_hint » d'une étape qui n'existe pas ne calcule rien et ne touche à rien, mais dit s'il manque.
+async function pret() { const [etat, s] = appel("replay_hint", [-1]); if (etat === 2) await reseau(s); }
 
 const errMsg = e => String(e && e.message || e);
 
 // Un message à la fois : pendant un téléchargement, les suivants attendent.
 let file = Promise.resolve();
-self.onmessage = e => { file = file.then(() => traite(e.data)); };
+self.onmessage = e => {
+  const m = e.data;
+  if (m.pret) pret().then(() => self.postMessage({ id: m.id, r: "true" }), err => rate(m.id, err));   // hors de la file : un coup joué pendant le téléchargement n'attend pas
+  else file = file.then(() => traite(m));
+};
+function rate(id, err) {
+  if (err instanceof WebAssembly.RuntimeError) { W = null; err.mort = true; }   // mémoire refusée en donnant un réseau
+  self.postMessage({ id, err: errMsg(err), mort: err.mort, reseau: err.reseau });
+}
 
 async function traite(m) {
   if (m.init) {
@@ -99,6 +132,6 @@ async function traite(m) {
     }
     self.postMessage({ id: m.id, r });
   } catch (err) {
-    self.postMessage({ id: m.id, err: errMsg(err) });
+    rate(m.id, err);
   }
 }

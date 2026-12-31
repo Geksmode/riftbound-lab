@@ -28,6 +28,7 @@ const setParts = () => [
     `<label class="setrow"><input type="checkbox" id="setFx"${SET.fx ? " checked" : ""}>Effets de match (sorts, combats, victoire)</label>` +
     `<label class="setrow"><input type="checkbox" id="setOne"${SET.one ? " checked" : ""}>Jouer en un clic (carte à un seul coup)</label>` +
     `<label class="setrow"><input type="checkbox" id="setPass"${SET.autopass ? " checked" : ""}>Passer tout seul quand c'est le seul coup (contre Sehuy)</label>` +
+    `<label class="setrow">Vitesse de Sehuy <select id="setVit"><option value="0">Normale</option><option value="1"${SET.vit ? " selected" : ""}>Rapide</option></select></label>` +
     `<label class="setrow"><input type="checkbox" id="setPrev"${SET.prev ? " checked" : ""}>Prévision de combat</label>` +
     `<label class="setrow"><input type="checkbox" id="setWake"${SET.wake ? " checked" : ""}>Garder l'écran allumé en partie</label>`]];
 function sonPop(open) {
@@ -46,6 +47,7 @@ P.addEventListener("input", e => { const N = id => P.querySelector("#" + id); if
   if (e.target.id === "setCs") { SET.cs = +e.target.value; store.set("rbt-cs", SET.cs); N("setCsN").textContent = SET.cs + " %"; setApply(); fitBoard(); } });
 P.addEventListener("change", e => { if (e.target.id === "sonVol") SFX.play("play");
   if (e.target.id === "setMus") MUS.setOn(e.target.checked);
+  if (e.target.id === "setVit") { SET.vit = e.target.value === "1"; store.set("rbt-vit", e.target.value); }
   const k = { setIncl: "incl", setMight: "might", setAlert: "alert", setWake: "wake", setAnim: "anim", setFx: "fx", setOne: "one", setPass: "autopass", setPrev: "prev" }[e.target.id]; if (!k) return;
   SET[k] = e.target.checked; store.set("rbt-" + k, SET[k] ? "1" : "0");
   if ((k === "anim" || k === "fx") && !SET[k]) { FX.sceneStop(); FX.clear(); }

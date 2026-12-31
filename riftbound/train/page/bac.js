@@ -38,7 +38,7 @@ function bacForm(spec) {
     const runes = ex => BAC_DOMS.map(d => { const n = (p.runes || []).filter(r => r[0] === d && !!r[1] === ex).length; return n ? d + " " + n : ""; }).filter(Boolean).join(", ");
     const zone = z => z.startsWith("bf") ? ((p.bfs || [])[+z.slice(2)] || []) : (p[z] || []);
     return `<fieldset class="bacside"><legend>Joueur ${k + 1}</legend>
-      <label>Joué par <select id="bacAi${k}">${opt("", "Humain", ai === null || ai === undefined)}${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(l => opt(l, "IA niveau " + l, +ai === l)).join("")}</select></label>
+      <label>Joué par <select id="bacAi${k}">${opt("", "Humain", ai === null || ai === undefined)}${LVL_NAMES.slice(1).map((_, i) => i + 1).map(l => opt(l, "IA niveau " + l, +ai === l)).join("")}</select></label>
       <label>Deck <select id="bacDk${k}">${lst.map(([t, v], i) => opt(v, t, dk ? v === dk : i === k)).join("")}</select></label>
       ${BAC_ZONES.map(([z, t]) => `<label>${t}<textarea id="bac_${z}${k}" rows="2" placeholder="${esc(window.I18N ? I18N.t("un nom par ligne, « 2 Nom » pour deux") : "un nom par ligne, « 2 Nom » pour deux")}">${esc(bacTxt(zone(z)))}</textarea></label>`).join("")}
       <label>Runes prêtes <input id="bacRr${k}" value="${esc(runes(false))}" placeholder="ex. Fury 3, Body 2"></label>
@@ -102,17 +102,17 @@ async function bacJudge(i) {
   const o = V.dec.options.find(x => x.i === i), v0 = V;
   openModal(`<h3>Exercice</h3><div class="think"><i></i>Analyse de ton coup (${PZ_REP} calculs)…</div>`, false);
   working = true;
-  let hs = [];
-  try { hs = await hintEval(() => T.hint(99, i)); } catch (err) { hs = []; }
+  let hs = [], pb = "";
+  try { hs = await hintEval(() => T.hint(99, i)); } catch (err) { if (err.reseau) pb = errTxt(err); }
   working = false;
   if (V !== v0) return closeModal();
   const me = hs.find(x => x.i === i), best = hs[0];
-  const verdict = !hs.length ? "Pas de verdict : un seul coup possible ici, ou le calcul a échoué."
+  const verdict = pb ? pb : !hs.length ? "Pas de verdict : un seul coup possible ici, ou le calcul a échoué."
     : !me ? "Ce coup n'a pas été évalué assez souvent pour un verdict."
     : me === best ? "Meilleur coup selon l'IA."
     : `Ton coup est à ${gapTxt(me)} du coup préféré de l'IA : ${pzLab(best.label)}.` + (!me.lose && typeof me.se === "number" && -me.gap < 2 * me.se ? " L'écart est sous 2 erreurs types : les deux coups ne sont pas départagés." : "");
   openModal(`<h3>Exercice</h3><div class="mcard"><div class="small">Ton coup : ${esc(o ? pzLab(o.label) : "")}</div><p id="bacVerdict">${esc(verdict)}</p></div>
-    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. 10 valent environ 9 % de chances de gagner.</div>
+    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Écart en points de chances de gagner.</div>
     <div class="big"><button class="main" id="bacRetry">Réessayer</button><button id="bacCont">Continuer la partie</button></div>`, false);
   $("bacRetry").onclick = () => { closeModal(); bacStart(BAC.spec, BAC.puz); };
   $("bacCont").onclick = () => { closeModal(); BAC.judged = true; choose(i); };

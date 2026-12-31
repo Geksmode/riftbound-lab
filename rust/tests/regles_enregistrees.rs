@@ -41,6 +41,7 @@ fn partie(graine: i64, niveau: i64, n: usize) -> Json {
 
 #[test]
 fn partie_neuve_rejouee_sans_exception() {
+    let _l = seul();
     let mut images = 0;
     for (graine, niveau) in [(1, 6), (2, 6), (3, 1), (4, 1), (5, 1), (6, 7), (7, 9), (8, 1), (9, 6)] {
         let g = partie(graine, niveau, 45);
@@ -56,6 +57,95 @@ fn partie_neuve_rejouee_sans_exception() {
         assert!(r.get("desync").is_none(), "reprise, graine {graine} : {}", r.g("why").dump());
     }
     assert!(images > 400, "{images} images : parties trop courtes");
+}
+
+/// La langue de la table est commune au processus.
+fn seul() -> std::sync::MutexGuard<'static, ()> {
+    static L: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    L.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Parties jouées au hasard sur le moteur de la version 0.3.0 (commit 017ad74, règles 1). `etats` : `empreinte` de chacun de leurs états, relevée
+/// sur ce moteur en les rejouant. D'abord une par traduction des règles 2, puis celles que rien ne traduit.
+const REGLES_1: &str = include_str!("data/regles_1.json");
+const TRADUITES: [&str; 6] = [
+    "[Accelerate] face cachée, coup de l'IA",
+    "[Accelerate] face cachée, coup du joueur",
+    "Promising Future, réponse de l'IA",
+    "Promising Future, réponse du joueur",
+    "Arise!, jetons redressés sans question",
+    "clé interne dans le texte d'une réponse",
+];
+/// (partie, décision où « Revoir » s'arrête, carte en cause)
+const ARRETEES: [(&str, i64, &str); 4] = [
+    ("donne 1236", 12, "Bomb"),
+    ("donne 2814", 26, "Shen, Scourge of Shadows"),
+    ("donne 70198", 17, "Kha'Zix, Mutating Horror"),
+    ("donne 50073", 15, "LeBlanc, Fragmented"),
+];
+
+/// Ce que voit le joueur dans un état : tour, points, mains, piles, runes, unités et chaîne (empreinte courte).
+fn empreinte(st: &Json) -> String {
+    let mut s = format!("{} {} {} {}", st.g("t").dump(), st.g("tp").dump(), st.g("pts").dump(), st.g("chain").arr().len());
+    for p in st.g("p").arr() {
+        for k in ["hand", "deck", "trash", "runes", "rdeck", "xp", "base", "gear"] {
+            s += &p.g(k).dump();
+        }
+    }
+    for b in st.g("bfs").arr() {
+        for k in ["n", "c", "u", "g"] {
+            s += &b.g(k).dump();
+        }
+    }
+    riftbound::md5::md5_hex(s.as_bytes())[..8].to_string()
+}
+
+/// Rejoue `g` et rend l'arrêt annoncé. Chaque image doit être un état de la partie d'origine, dans l'ordre : jamais une position fausse.
+fn revoir(g: &Json, nom: &str) -> Json {
+    let r = c("replay_load", vec![g.clone()]);
+    let mut suite = g.g("etats").str().unwrap().split(' ');
+    let mut avant = String::new();
+    for k in 0..r.g("n").int().unwrap() {
+        let e = empreinte(c("replay_frame", vec![k.into()]).g("v").g("st"));
+        assert!(e == avant || suite.any(|x| x == e), "{nom} : l'image {k} n'est pas dans la partie d'origine");
+        avant = e;
+    }
+    if r.g("desync").is_null() {
+        assert!(r.g("same").truthy() && suite.next().is_none(), "{nom} : fin différente");
+    }
+    c("replay_exit", vec![]);
+    r.g("desync").clone()
+}
+
+#[test]
+fn parties_des_regles_1() {
+    let _l = seul();
+    let l = parse(REGLES_1).unwrap();
+    let (traduites, arretees) = l.arr().split_at(TRADUITES.len());
+    assert_eq!(arretees.len(), ARRETEES.len());
+    for langue in ["fr", "en"] {
+        riftbound::lang::set_lang(langue);
+        for (g, nom) in traduites.iter().zip(TRADUITES) {
+            assert_eq!(regles_de(g), 1);
+            assert!(revoir(g, nom).is_null(), "{nom}, {langue} : arrêt");
+            let r = c("resume", vec![g.clone()]);
+            assert!(r.get("desync").is_none(), "{nom}, {langue} : reprise, {}", r.g("why").dump());
+            // la partie finie se reprend juste avant les derniers coups de l'IA
+            let e = empreinte(r.g("v").g("st"));
+            assert!(g.g("etats").str().unwrap().split(' ').rev().take(8).any(|x| x == e), "{nom} : position reprise");
+            // sans la traduction, la partie ne se reprend plus
+            let mut neuve = g.clone();
+            neuve.set("regles", REGLES);
+            assert!(c("resume", vec![neuve]).get("desync").is_some(), "{nom} : traduction inutile");
+        }
+        for (g, (nom, n, carte)) in arretees.iter().zip(ARRETEES) {
+            assert_eq!(revoir(g, nom).int(), Some(n), "{nom}, {langue}");
+            let r = c("resume", vec![g.clone()]);
+            assert_eq!(r.g("desync").int(), Some(n + 1), "{nom}, {langue} : reprise");
+            assert!(r.g("why").str().unwrap().contains(carte), "{nom} : {}", r.g("why").dump());
+        }
+    }
+    riftbound::lang::set_lang("fr");
 }
 
 #[test]

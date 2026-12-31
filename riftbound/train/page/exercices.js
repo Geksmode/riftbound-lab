@@ -13,11 +13,13 @@ function pzStore() { try { return JSON.parse(store.get(PZ_KEY) || "{}") || {}; }
 function pzSave(all) { return stSet(PZ_KEY, JSON.stringify(all)); }
 const pzLive = () => !!(RP && RP.pz && RP.pz.ans === null && RP.k === RP.pz.k);
 const gapNum = x => x.lose || typeof x.gap !== "number" ? -1000 : x.gap;
-// « -12,4 ± 1,8 » (moyenne ± erreur type), ou « perd la partie » quand la majorité des calculs le disent
-const gapTxt = x => x.lose ? "perd la partie" : `${x.gap.toFixed(1)}${typeof x.se === "number" ? " ± " + x.se.toFixed(1) : ""}`;
+// « -11.2 ± 1.6 » en points de chances (moyenne ± erreur type), ou « perd la partie » quand la majorité des calculs le disent. L'unité interne ne
+// change pas (seuils, exercices gardés) : 10 y valent 9 points de chances, convertis ici quand le calcul n'a pas donné l'écart en chances (pt).
+const gapPts = x => x * .9;
+const gapTxt = x => { if (x.lose) return "perd la partie"; const p = typeof x.pt === "number", se = p ? x.pse : x.se; return `${(p ? x.pt * 100 : gapPts(x.gap)).toFixed(1)}${typeof se === "number" ? " ± " + (p ? se * 100 : gapPts(se)).toFixed(1) : ""}`; };
 const pzWorse = o => !!o && o.gap < 0 && -o.gap > PZ_OK && (typeof o.se !== "number" || -o.gap >= 2 * o.se);
 // i : coup joué, toujours noté même si l'IA ne le regarderait pas
-const pzEval = (k, i = null) => hintEval(() => T.replay_hint(k, 99, i)).catch(() => []);
+const pzEval = (k, i = null) => hintEval(() => T.replay_hint(k, 99, i)).catch(e => { if (e.reseau || e.mort) throw e; return []; });
 // Conseil moyenné : call() lance un calcul (train.hint ou train.replay_hint) ; sert aussi au bouton « Conseil » et à
 // « Analyser ce coup » du replay (2026-11-24). Si tous les calculs échouent, l'erreur du moteur remonte.
 // suivi(moyenne, n) après chaque calcul : `false` arrête là. Le meilleur est pris parmi les coups que l'IA regarderait elle-même (x.ia) :
@@ -25,23 +27,25 @@ const pzEval = (k, i = null) => hintEval(() => T.replay_hint(k, 99, i)).catch(()
 // moins PZ_MIN et 5 erreurs types (des dizaines de coups comparés : 2 ne suffiraient pas) ; sinon il finit à égalité.
 async function hintEval(call, rep = PZ_REP, suivi = null) {
   const runs = []; let bad = null;
-  for (let j = 0; j < rep; j++) { let hs = []; try { hs = await J(call()); } catch (e) { bad = e; hs = []; } if (hs.length) runs.push(hs); if (suivi && runs.length && suivi(() => hintMean(runs), j + 1) === false) break; }
+  await engineCall({ pret: true });   // pas encore téléchargé : on attend ici, pas dans la file du moteur, où un coup joué entre-temps attendrait derrière
+  for (let j = 0; j < rep; j++) { let hs = []; try { hs = await J(call()); } catch (e) { if (e.mort) throw e; bad = e; hs = []; } if (hs.length) runs.push(hs); if (suivi && runs.length && suivi(() => hintMean(runs), j + 1) === false) break; }
   if (!runs.length) { if (bad) throw bad; return []; }
   return hintMean(runs);
 }
 function hintMean(runs) {
   const by = new Map();
   runs.forEach((hs, j) => hs.forEach(x => { const key = x.i === null || x.i === undefined ? "l:" + x.label : x.i;
-    const o = by.get(key) || { i: x.i, label: x.label, ia: x.ia, v: [], nl: 0 };
+    const o = by.get(key) || { i: x.i, label: x.label, ia: x.ia, v: [], nl: 0, p: [] };
+    if (typeof x.p === "number") o.p[j] = x.p;
     o.v[j] = typeof x.gap === "number" ? Math.max(x.gap, -PZ_CAP) : -PZ_CAP; if (typeof x.gap !== "number") o.nl++;
     by.set(key, o); }));
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   const opts = [...by.values()].map(o => ({ ...o, n: o.v.filter(x => x !== undefined).length })).filter(o => o.n * 2 >= runs.length);   // coups évalués dans au moins la moitié des calculs
   for (const o of opts) o.m = mean(o.v.filter(x => x !== undefined));
   opts.sort((a, b) => b.m - a.m || String(a.i).localeCompare(String(b.i)));
-  const ecart = (o, b) => {
-    const d = []; for (let j = 0; j < runs.length; j++) if (o.v[j] !== undefined && b.v[j] !== undefined) d.push(o.v[j] - b.v[j]);
-    const m = d.length ? mean(d) : o.m - b.m;
+  const ecart = (o, b, c = "v") => {
+    const d = []; for (let j = 0; j < runs.length; j++) if (o[c][j] !== undefined && b[c][j] !== undefined) d.push(o[c][j] - b[c][j]);
+    const m = d.length ? mean(d) : c === "v" ? o.m - b.m : null;
     return [m, d.length > 1 ? Math.sqrt(d.reduce((a, x) => a + (x - m) * (x - m), 0) / (d.length - 1) / d.length) : null];
   };
   const sien = opts.find(o => o.ia) || opts[0], net = o => { const [m, se] = ecart(o, sien); return se !== null && m >= PZ_MIN && m >= 5 * se; };
@@ -49,9 +53,11 @@ function hintMean(runs) {
   for (const o of opts) {
     const [m, se] = ecart(o, best);
     o.gap = o === best ? 0 : Math.min(0, m); o.lose = o.nl * 2 > o.n; o.se = o === best ? 0 : se;
+    // le même écart en chances, pour l'affichage : un calcul « perd la partie » vaut PZ_CAP dans la note, jamais plus que tes chances ici
+    const [c, cs] = ecart(o, best, "p"); o.pt = c === null ? null : o === best ? 0 : Math.min(0, c); o.pse = o === best ? 0 : cs;
   }
   opts.sort((a, b) => (b === best) - (a === best) || b.gap - a.gap);
-  return opts.map(({ i, label, gap, se, lose, n }) => ({ i, label, gap, se, lose, n }));
+  return opts.map(({ i, label, gap, se, lose, n, p, pt, pse }) => ({ i, label, gap, se, lose, n, p: p.length ? mean(p.filter(x => x !== undefined)) : null, pt, pse }));
 }
 const pzLab = s => String(s || "").replace(/^(Tu joues : |You play: )/, "");
 // Essais datés (2026-12-21) : s.hist[k] = [[date, 1 réussi | 0 raté], …] ; s.done[k] = le DERNIER essai. Un exercice réussi puis
@@ -79,7 +85,7 @@ async function pzScan(g) {
     <div class="pzprog"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><div class="small">Exercices trouvés : ${found}. Chaque décision est calculée ${PZ_REP} fois par l'IA de niveau ${LVL_MAX}.</div>
     <div class="prow"><button id="pzStop">Arrêter</button></div>`, false); $("pzStop").onclick = () => { stop = true; $("pzStop").disabled = true; }; };
   working = true; prog(0, 0, 0);
-  const items = []; let n = 0, seen = 0, err = null, desync = null;
+  const items = []; let n = 0, seen = 0, err = null, desync = null, mort = false;
   try {
     const r = await J(T.replay_load(JSON.stringify(g)));
     desync = r.desync;
@@ -95,17 +101,17 @@ async function pzScan(g) {
       const lab = pzLab(d.lab);
       const me = hs.find(x => d.mv && d.mv[0] === "act" && x.i === d.mv[1]) || hs.find(x => normLab(x.label) === normLab(lab));
       if (!me || me === hs[0] || !pzWorse(me) || me.gap > -PZ_MIN) continue;
-      items.push({ k: d.k, t: d.mv && d.mv[3] ? d.mv[3] : null, mi: me.i, mine: lab, best: hs[0].label, gap: +me.gap.toFixed(1), se: typeof me.se === "number" ? +me.se.toFixed(1) : null, lose: me.lose });
+      items.push({ k: d.k, t: d.mv && d.mv[3] ? d.mv[3] : null, mi: me.i, mine: lab, best: hs[0].label, gap: +me.gap.toFixed(1), se: typeof me.se === "number" ? +me.se.toFixed(1) : null, lose: me.lose, pt: me.pt, pse: me.pse });
     }
-  } catch (e) { err = errTxt(e); }
-  try { await J(T.replay_exit()); } catch (e) {}
+  } catch (e) { err = errTxt(e); mort = e.mort; }
+  if (!mort) try { await J(T.replay_exit()); } catch (e) {}   // moteur planté : rien à attendre, la fenêtre de reprise arrive juste après
   working = false; closeModal();
   if (V) decorate();
   if (err && !seen) { toast("Analyse impossible : " + err, "flash"); return; }
   const all = pzStore(), old = all[g.id] || {};
   all[g.id] = { at: new Date().toISOString(), ia: LVL_MAX, n: seen, total: n, part: stop || !!err || (desync !== null && desync !== undefined), names: g.names || null, date: g.updated || g.started || "", items, done: old.done || {}, hist: old.hist || {} };
   if (!pzSave(all)) toast("Stockage plein : les exercices ne sont pas enregistrés.");
-  else toast(items.length ? `Exercices trouvés : ${items.length}.` : "Aucun écart net d'au moins 3 dans cette partie.");
+  else toast(items.length ? `Exercices trouvés : ${items.length}.` : `Aucun écart net d'au moins ${rvNb(gapPts(PZ_MIN))} points de chances dans cette partie.`);
   if (MENUV === "puz" && !$("menu").hidden) pzLoad();
 }
 async function pzLoad() {
@@ -115,7 +121,7 @@ async function pzLoad() {
   const all = pzStore(), have = new Set((gs || []).map(g => g.id)), ex = pzList(), dis = READY ? "" : " disabled";
   const nm = s => { const n = s.names || ["Toi", "IA"]; return `${esc(n[0])} contre ${esc(n[1])}`; };
   const todo = ex.filter(x => x.done !== 1).length;
-  let h = `<div class="mcard small">Une position d'une de tes parties où ton coup était à ${PZ_MIN} ou plus du coup préféré de l'IA (10 valent environ 9 % de chances de gagner). L'écart est la moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Réussi si tu trouves ce coup, ou un coup que la simulation n'en départage pas. L'IA peut se tromper.</div>`;
+  let h = `<div class="mcard small">Une position d'une de tes parties où ton coup était à ${rvNb(gapPts(PZ_MIN))} points de chances ou plus du coup préféré de l'IA. L'écart est la moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Réussi si tu trouves ce coup, ou un coup que la simulation n'en départage pas. L'IA peut se tromper.</div>`;
   h += `<div class="mcard" id="pzEx"><div class="t">${ex.length ? `Exercices : ${ex.length}, dont ${todo} à faire` : "Aucun exercice pour l'instant"}</div>${ex.length ? "" : `<div class="small">Lance « Chercher des exercices » sur une partie ci-dessous.</div>`}
     ${ex.map(x => `<div class="bilrow pzrow" data-gid="${esc(x.gid)}" data-k="${x.it.k}"><span class="bn">${nm(x.s)}${x.it.t ? `<span> · tour ${esc(x.it.t)}</span>` : ""}</span><span class="bs">écart ${esc(gapTxt(x.it))}</span><span class="bilv ${pzState(x.s, x.it.k)[0]}">${pzState(x.s, x.it.k)[1]}</span><button class="go" data-pzgo="${esc(x.gid)}|${x.it.k}"${have.has(x.gid) ? dis : " disabled"}>Jouer</button>${have.has(x.gid) ? `<button data-pzsh="${esc(x.gid)}|${x.it.k}" title="Partager cet exercice (lien)" aria-label="Partager cet exercice (lien)">Partager</button>` : ""}<span class="bilsub">${esc(fmtDate(x.s.date))}${have.has(x.gid) ? "" : `<span> · partie introuvable dans ce navigateur</span>`}${pzState(x.s, x.it.k)[2] ? `<span> · </span><span class="pztry">essais : ${esc(pzState(x.s, x.it.k)[2])}</span>` : ""}</span></div>`).join("")}</div>`;
   const cand = (gs || []).filter(g => !g.ex && !g.duel && g.kind !== "duel" && Array.isArray(g.moves) && g.moves.some(m => m[0] === "act"))
@@ -184,7 +190,7 @@ function pzBar(v) {
   const shown = hs.slice(0, 5); for (const x of [me, inGame]) if (x && !shown.includes(x)) shown.push(x);
   const rows = shown.map(x => `<div class="hintrow ${x === best ? "best" : ""} ${x === me ? "mine" : ""}"><span>${esc(cap(x.label))}${x === me ? " <b>(ton choix)</b>" : ""}${x === inGame ? " <b>(joué dans la partie)</b>" : ""}</span><span class="v">${x === best ? "meilleur" : esc(gapTxt(x))}</span></div>`).join("");
   bar.innerHTML = `${verdict}<div class="pzacts"><button data-pz="retry">Réessayer</button><button data-pz="replay">Voir la suite de la partie</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div><div class="rpmine">${rows || `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`}
-      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Écart avec le coup préféré ; 10 valent environ 9 % de chances de gagner.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper.</div></div>${warn}`;
+      <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Écart avec le coup préféré, en points de chances de gagner.</div><div class="small" style="color:var(--ink-3)">L'IA peut se tromper.</div></div>${warn}`;
   rpPlace();
 }
 async function pzAnswer(i) {
@@ -195,7 +201,9 @@ async function pzAnswer(i) {
   await rpGo(k);
   rp.pzh = rp.pzh || {};
   let hs = rp.pzh[k];
-  if (!hs || (i >= 0 && !hs.some(x => x.i === i))) { hs = await pzEval(k, i >= 0 ? i : null); rp.pzh[k] = hs; }
+  if (!hs || (i >= 0 && !hs.some(x => x.i === i))) {
+    try { hs = await pzEval(k, i >= 0 ? i : null); } catch (e) { rp.busy = false; pz.ans = null; toast("Analyse impossible : " + errTxt(e), "flash"); if (RP === rp) rpGo(k); return; }
+    rp.pzh[k] = hs; }
   rp.busy = false;
   if (RP !== rp || rp.pz !== pz || pz.ans !== i) return;
   const me = i >= 0 ? hs.find(x => x.i === i) || hs.find(x => normLab(x.label) === normLab(pz.lab)) || null : null;

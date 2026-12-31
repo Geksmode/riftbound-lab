@@ -1,8 +1,10 @@
 """Test du serveur de la version PC, dans un dossier temporaire : python riftbound/pc/test_serveur.py"""
-import json, os, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
-PORT = "8797"
+with socket.socket() as so:   # port libre à chaque passage : deux portes de suite (ou à la fois) ne se gênent pas
+    so.bind(("127.0.0.1", 0))
+    PORT = str(so.getsockname()[1])
 U = f"http://127.0.0.1:{PORT}"
 H = {"X-RB-PC": "1", "Content-Type": "application/json"}
 

@@ -47,14 +47,19 @@ function dashDeckHTML(dis) {
 }
 function dashLastHTML(inGame, dis, gs) {
   if (inGame) return `<div class="dtag">Partie en cours</div><h3>Tour ${V.st.t} · ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small astuce">Partie en pause sur la table.</div><div class="acts"><button class="main" data-m="resume"${dis}>Reprendre</button>${canConcede() ? `<button data-m="concede"${dis}>Concéder</button>` : ""}</div>`;
+  // tournoi en cours : sa ligne, entre deux rondes comme entre deux manches
+  const to = tourOn(), rd = to && to.r.findIndex(r => !r.res), rt = to && `Ronde ${(rd < 0 ? to.r.length : rd) + 1} sur ${to.n}`;
+  const tHTML = to && `<div class="dtag">Tournoi en cours</div><h3>${rt} · ${tourN(to, "w")}-${tourN(to, "l")}</h3><div class="small">${esc((to.deck && to.deck.name) || "")}</div><div class="acts"><button class="main" data-m="tour"${dis}>Continuer</button>${V ? `<button data-m="resume"${dis}>Revoir la table</button>` : ""}</div>`;
+  if (V && to) return tHTML;
   if (V) return `<div class="dtag">Dernière partie</div><h3>${V.conceded ? "Concédée" : V.winner === 0 ? "Victoire" : V.winner === 1 ? "Défaite" : "Partie nulle"} ${V.st.pts[0]}-${V.st.pts[1]}</h3><div class="small">Tour ${V.st.t}. Elle est encore sur la table.</div><div class="acts"><button data-m="resume"${dis}>Revoir la table</button></div>`;
   const g = (gs || []).filter(x => x.result && !x.ex && !x.duel && x.kind !== "duel").sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")))[0];
   const it = interrupted(gs)[0];   // partie ou match à continuer : proposé s'il est plus récent que la dernière partie finie
   if (it && (!g || it.at > String(g.updated || g.started || "") || (it.m && g.match && g.match.id === it.m.id))) { const x = it.g, m = it.m, n = x ? x.names || ["Toi", "IA"] : null;
     return x ? `<div class="dtag">Partie interrompue</div><h3>Tour ${esc(x.turn || "?")} · ${esc((x.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])}${x.match && x.match.mode === "bo3" ? ` · BO3 manche ${esc(x.match.game)}` : ""} · ${esc(fmtDate(x.updated || x.started))}</div>
-      <div class="acts"><button class="main" data-rs="${esc(x.id)}"${dis}>Continuer</button></div>`
+      <div class="acts"><button class="main" data-rs="${esc(x.id)}"${dis}>Continuer</button>${to && !(x.match && x.match.tour) ? `<button data-m="tour"${dis}>Tournoi</button>` : ""}</div>`
       : `<div class="dtag">Match interrompu</div><h3>BO3 · ${esc(scoreTxt(m.st.wins))}</h3><div class="small">Manche ${esc(m.cur.game)} terminée · ${esc(fmtDate(m.updated))}</div>
-      <div class="acts"><button class="main" data-rm="${esc(m.id)}"${dis}>Continuer</button></div>`; }
+      <div class="acts"><button class="main" data-rm="${esc(m.id)}"${dis}>Continuer</button>${to && !m.tour ? `<button data-m="tour"${dis}>Tournoi</button>` : ""}</div>`; }
+  if (to) return tHTML;
   if (g) { const r = g.result, n = g.names || ["Toi", "IA"];
     return `<div class="dtag">Dernière partie</div><h3>${r.conceded ? "Concédée" : r.winner === 0 ? "Victoire" : r.winner === 1 ? "Défaite" : "Nulle"} ${esc((r.pts || []).join("-"))}</h3><div class="small">${esc(n[0])} contre ${esc(n[1])} · tour ${esc(r.turn || "?")} · ${esc(fmtDate(g.updated || g.started))}</div>
       <div class="acts">${Array.isArray(g.moves) ? `<button data-rp="${esc(g.id)}"${dis} title="Revoir coup par coup">Revoir</button>` : `<button data-m="games"${dis}>Toutes mes parties</button>`}</div>`; }
@@ -75,9 +80,8 @@ async function dashGames() {
 function pickHTML(back) {
   if (!CAT) return `<div class="menuin msub">${back}<h2>Choisir mon deck</h2><div class="mcard">Chargement des légendes…</div></div>`;
   const legs = CAT.legends.slice().sort((x, y) => x.n.localeCompare(y.n));
-  const short = l => l.split(",")[0];
   const tiles = legs.map(l => { const on = legendDecks(l.n).length > 0 || Object.values(MYDECKS).some(d => d.legend === l.n);
-    return `<button class="vtile${on ? "" : " off"}${PICKLG === l.n ? " sel" : ""}" data-pleg="${esc(l.n)}"${on ? "" : ` aria-disabled="true"`} title="${esc(l.n)}" aria-label="${esc(l.n)}${on ? "" : " (pas encore de deck)"}"><span class="vart" style="${tileArt(l.n)}"></span><span class="vnm">${esc(short(l.n))}</span>${on ? "" : `<span class="vlock">bientôt</span>`}</button>`; }).join("");
+    return `<button class="vtile${on ? "" : " off"}${PICKLG === l.n ? " sel" : ""}" data-pleg="${esc(l.n)}"${on ? "" : ` aria-disabled="true"`} title="${esc(l.n)}" aria-label="${esc(l.n)}${on ? "" : " (pas encore de deck)"}"><span class="vart" style="${tileArt(l.n)}"></span><span class="vnm">${esc(tname(l.n, true))}</span>${on ? "" : `<span class="vlock">bientôt</span>`}</button>`; }).join("");
   let list = `<div class="mcard small">Touche une légende pour voir ses decks.</div>`;
   if (PICKLG) {
     const cur = trainKey(), dk = legendDefault(PICKLG);
@@ -117,7 +121,7 @@ function menuRender(view) {
       <li><b>Jouer.</b> Touche une carte à cadre vert pour voir ses actions (une carte qui ne se joue que d'une façon, sans coût en puissance, part au premier toucher : réglage « Jouer en un clic »), ou glisse-la vers sa zone ou sa cible. Les questions (cibles, effets optionnels, mulligan) s'affichent sur le plateau.</li>
       <li><b>Fin de tour.</b> Le bouton doré termine ton tour ; en réaction ou en showdown il devient « Passer ». Raccourci : barre d'espace, qui répond aussi « Oui » aux questions oui / non (« Utiliser cet effet ? »).</li>
       <li><b>Reprendre.</b> « ↶ Reprendre » (touche Retour arrière) annule ton dernier coup, autant de fois que tu veux. En duel, seulement tant que tu n'as pas passé le focus : ni après « Passer » ou « Terminer le tour », ni une fois que ton ami a joué. En tournoi, un seul coup, avec la même limite.</li>
-      <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 calculs de l'IA la plus haute de la table (la fin de ton tour, puis la réponse adverse) : l'écart est une note (10 valent environ 9 % de chances de gagner), le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
+      <li><b>Conseil.</b> Le bouton « Conseil » fait la moyenne de 8 calculs de l'IA la plus haute de la table (la fin de ton tour, puis la réponse adverse) : l'écart est en points de chances de gagner, le ± est son erreur type ; sous 2 erreurs types, deux coups ne sont pas départagés.</li>
       <li><b>Sehuy.</b> C'est l'IA de la table, ton adversaire. Il ne voit pas ta main. Onze niveaux, une étoile par niveau jusqu'au 10 : de 1 à 5 il se trompe exprès, de moins en moins ; 6 est son jeu normal ; 7 et 8 il calcule de plus en plus, et répond plus lentement ; du niveau 9 au 11, il a appris en jouant contre lui-même, de plus en plus longtemps, et le 11 réfléchit plus loin. Flèches corail : ses derniers coups.</li>
       <li><b>Raccourcis et recherche.</b> Touche « ? » : la liste des raccourcis (J journal, C conseil, Entrée valider, chiffres 1 à 9 pour choisir une réponse). Ctrl+K ou le bouton ⌕ : chercher n'importe quelle carte et la lire. Clic droit sur une carte : sa fiche en grand.</li>
       <li><b>Journal et défausse.</b> Le bouton Journal ouvre l'historique ; touche une défausse pour voir son contenu.</li>
@@ -193,7 +197,7 @@ function gameExHTML(g) {
   if (!(g.moves || []).some(m => m[0] === "act")) return "";
   return `<button data-gex="${esc(g.id)}"${READY ? "" : " disabled"} title="${s ? "Voir les exercices de cette partie" : "Chercher des exercices dans cette partie"}">Exercices${n ? ` (${n})` : ""}</button>`;
 }
-$("menu").addEventListener("change", e => { const t = e.target.closest("[data-gf]"); if (!t) return; GF[t.dataset.gf] = t.type === "checkbox" ? t.checked : t.value; loadGames(); });
+$("menu").addEventListener("change", e => { if (e.target.dataset.bilv !== undefined) { BILVER = e.target.value; return bilanLoad(); } const t = e.target.closest("[data-gf]"); if (!t) return; GF[t.dataset.gf] = t.type === "checkbox" ? t.checked : t.value; loadGames(); });
 $("menu").addEventListener("click", async e => {
   const t = e.target.closest("[data-gfx],[data-gex],[data-bilp]"); if (!t || t.disabled) return;
   if (t.dataset.gfx) { GF.opp = GF.res = ""; GF.mk = false; return loadGames(); }

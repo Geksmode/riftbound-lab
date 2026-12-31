@@ -55,7 +55,7 @@ function deckFromLink(o) {
     for (const k of ["main", "sideboard"]) for (const n of Object.keys(d[k])) if (bad(n)) delete d[k][n];
     d.battlefields = d.battlefields.filter(n => !bad(n));
   }
-  return { deck: d, miss };
+  return { deck: d, miss, base };
 }
 // partie à partager : decks compris (« my:… » remplacé par le deck lui-même), sans le journal (le moteur le refait)
 function gameForLink(g) {
@@ -94,6 +94,12 @@ async function linkOpen() {
       if (RP) await exitReplay();
       hideMenu(); DK = r.deck; dkMark(); await openDecks();
       toast(r.miss.length ? "Cartes inconnues de cette table : " + r.miss.slice(0, 4).join(", ") + (r.miss.length > 4 ? "…" : "") : "Deck reçu par lien : touche « Enregistrer » pour le garder dans tes decks.", r.miss.length ? "flash" : "");
+      const d = MYDECKS[slug(r.base)];   // nom déjà pris, même légende : sans doute une nouvelle version
+      if (d && d.legend === r.deck.legend) {
+        openModal(`<h3>Tu as déjà un deck « ${esc(d.name)} »</h3><div class="small">Mettre à jour garde son nom et ses plans de side ; l'ancienne liste reste dans « Versions ». Rien n'est écrit avant « Enregistrer ».</div>
+          <div class="big"><button id="lkNew">Garder les deux</button><button class="main" id="lkUp">Mettre à jour « ${esc(d.name)} »</button></div>`);
+        $("lkNew").onclick = () => closeModal(); $("lkUp").onclick = () => { closeModal(); dkMaj(r.deck, d); };
+      }
     } else if (m[1] === "replay") {
       const g = await keepLinkedGame(o); await startReplay(g);
     } else if (m[1] === "pz") {

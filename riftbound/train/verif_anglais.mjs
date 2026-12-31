@@ -1,17 +1,19 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { ouvrePlus } from "./robot_plus.mjs";
 // Robot de la version anglaise (i18n.js, rust/src/lang.rs) : la table ouverte avec ?lang=en ne montre aucun texte
 // français. Il parcourt le menu (tableau de bord, choix du deck, aide, mes decks, mes parties, ami), l'éditeur de deck
 // (import, export), les sons, la nouvelle partie (BO1 et BO3), une partie BO3 jouée jusqu'au bout (mulligan, questions,
 // conseil, journal, défausse, fin de manche, sideboard, préparation de la manche 2), le replay et le tutoriel.
 // À chaque écran, il relève les textes (nœuds texte et attributs title, aria-label, placeholder) restés en français :
-// mots ou lettres françaises, ou texte présent tel quel dans src.html (écrit en français) sans être une carte ni un mot
+// mots ou lettres françaises, ou texte présent tel quel dans la page (src.html et les .js que build.sh y inline, écrits en français) sans être une carte ni un mot
 // identique dans les deux langues (OK ci-dessous). Puis il vérifie que le bouton « Français » ramène la table en français.
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_anglais.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
-const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8").replace(/\/\*PAGE:([\w.-]+)\*\/\n/g, (_, f) => readFileSync(new URL("./page/" + f, import.meta.url), "utf8"));
+// la page telle que build.sh l'assemble : src.html et tous les .js inlinés (liste à tenir avec celle de build.sh)
+const SRC = ["client.js", "parties.js", "revue.js", "histoire.js", "film.js", "duo.js", "fx.js", "i18n-boot.js", "../web/shared/dom.js", "../web/shared/cards.js",
+  ...readdirSync(new URL("./fx/", import.meta.url)).filter(f => f.endsWith(".js")).map(f => "fx/" + f)].map(f => readFileSync(new URL("./" + f, import.meta.url), "utf8")).concat(readFileSync(new URL("./src.html", import.meta.url), "utf8").replace(/\/\*PAGE:([\w.-]+)\*\/\n/g, (_, f) => readFileSync(new URL("./page/" + f, import.meta.url), "utf8"))).join("\n");
 // textes identiques en français et en anglais (mots du jeu, sigles)
 const OK = ["Sehuy", "Sehuy.", "Mulligan", "Sideboard", "Battlefield", "Battlefields", "Combat", "Showdown", "Replay", "Room", "Duel", "Normal",
   "Mode", "Volume", "Studio", "Zen", "Base", "Runes", "Rune", "Decks", "Deck", "Match", "Main Deck", "Chosen Champion", "Rune Pool",
@@ -19,7 +21,8 @@ const OK = ["Sehuy", "Sehuy.", "Mulligan", "Sideboard", "Battlefield", "Battlefi
   "Accelerate", "Hidden", "Tank", "Backline", "Ganking", "Deflect", "Assault", "Shield", "Temporary", "Empower", "Flow", "Repeat",
   "Riftbound Observatory", "Riftbound", "Predict", "Vision", "Reaction", "Action", "BO1", "BO3", "ST", "TEMP", "EMP", "Lvl", "VS",
   "Français", "Overnumbered", "Showcase", "Ultimate", "Promo", "K/DA", "Decks.", "Coach", "Champions", "sideboard", "best", "hidden", "Pause", "⏸ Pause", "might", "Might", "Menu", "☰ Menu", "← Menu", "Destination", "Ready", "Points", "Claude", "Darius", "Master Yi", "LeBlanc", "Akali",
-  "Ambush", "Legion", "Deathknell", "Equip", "Quick-Draw", "Weaponmaster", "Hunt", "Level", "Unique", "Empowered", "Stun", "Burn", "Mighty", "Buff", "Add", "XP", "Focus", "Stats"];
+  "Ambush", "Legion", "Deathknell", "Equip", "Quick-Draw", "Weaponmaster", "Hunt", "Level", "Unique", "Empowered", "Stun", "Burn", "Mighty", "Buff", "Add", "XP", "Focus", "Stats",
+  "Type", "Version", "Origins", "Proving Grounds", "Spiritforged", "Unleashed", "Vendetta", "Radiance"];   // noms des extensions, page Cartes
 const FR = /[àâçéèêëîïôûùœ«»]|\b(le|la|les|des|du|une|et|ou|ton|ta|tes|ses|pour|avec|sans|sur|sous|dans|vers|cible|carte|cartes|unité|unités|joue|déplace|pioche|tour|défausse|aucun|aucune|quelle|quel|toi|adverse|passe|termine|gratuit|oui|partie|parties|manche|donne|choisis|touche|suivant|compris|revoir|coup|coups|forte|normale|nouvelle|nouveau|jouer|retour|fin|début|aide|garder|valider|annuler|cibler|cible|cibles|jouable|principale|enregistrement|stockage|plein|choisi|vide|cacher|leçon|défi|lexique|mot|mots)\b/i;
 const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
 let fails = 0;
@@ -40,12 +43,13 @@ async function run1(W, H, mobile, found) {
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
   let names = null;
   const MEMES = new Set(["Observatory", "Puzzles", "Navigation"]);   // même mot dans les deux langues (menu)
-  // textes visibles de la page (nœuds texte, attributs) restés en français
+  // textes visibles de la page (nœuds texte, attributs) restés en français. « Analyse » n'est permis que sur le bouton « Analyser » d'une partie
+  // (.ganal), dont c'est la traduction ; ailleurs c'est le nom français.
   async function scan(where) {
     const texts = await ev(`(() => { const out = new Set(); const SK = new Set(["SCRIPT", "STYLE", "TEXTAREA"]);
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
       for (let n = w.currentNode; n; n = w.nextNode()) {
-        if (n.nodeType === 3) { if (!SK.has(n.parentNode.nodeName) && n.parentNode.closest && !n.parentNode.closest("[hidden]")) out.add(n.data); }
+        if (n.nodeType === 3) { if (!SK.has(n.parentNode.nodeName) && !(n.data.trim() === "Analyse" && n.parentNode.matches(".ganal")) && n.parentNode.closest && !n.parentNode.closest("[hidden]")) out.add(n.data); }
         else { if (n.closest("[hidden]")) continue; for (const a of ["title", "aria-label", "placeholder", "label"]) { const v = n.getAttribute(a); if (v) out.add(v); } }
       }
       return [...out]; })()`);

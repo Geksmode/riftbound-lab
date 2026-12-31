@@ -45,8 +45,13 @@ function interrupted(gs) {
   return [...(gs || []).filter(g => canResume(g) && !g.ex).map(g => ({ g, at: String(g.updated || g.started || "") })), ...matchBetween(gs).map(m => ({ m, at: String(m.updated || "") }))]
     .sort((a, b) => b.at.localeCompare(a.at));
 }
-function resumeFail(g, r) {
+function resumeFail(g, r, msg) {
   console.warn("reprise :", r);
+  if (r.reseau) {   // niveau 9 ou 10 pas encore téléchargé : la partie n'est pas perdue, il suffit de recommencer quand le réseau revient
+    openModal(`<h3>Reprise impossible pour l'instant</h3><div class="mcard"><p id="rsWhy">${esc(r.why)}</p><div class="small">Ta partie est gardée, au même point.</div></div>
+    <div class="big"><button class="main" id="rsRetry">Réessayer</button><button id="rsNo">Fermer</button></div>`);
+    $("rsRetry").onclick = () => resumeGame(g, msg); $("rsNo").onclick = () => closeModal(true); return;
+  }
   openModal(`<h3>Reprise impossible</h3><div class="mcard"><p id="rsWhy">${r.desync ? `Le rejeu s'écarte de ta partie à ta décision n° ${r.desync} : le moteur a changé depuis.` : "Le moteur n'a pas pu recréer cette partie."}</p><div class="small">Continuer donnerait une autre partie que la tienne. Tu peux encore essayer de la revoir, jusqu'au point où le rejeu s'arrête.</div></div>
     <div class="big">${g.match && g.match.tour && matchAll()[g.match.id] ? `<button class="main" id="rsAgain">Rejouer cette manche</button>` : ""}<button class="main" id="rsView">Revoir</button><button id="rsNo">Fermer</button></div>`);
   if ($("rsAgain")) $("rsAgain").onclick = () => { closeModal(); matchResume(g.match.id, true); };
@@ -57,7 +62,7 @@ function resumeFail(g, r) {
 async function resumeMatch(g) {
   const m = g.match; if (!m || !m.id) return null;
   const cur = { game: m.game, done: false, prev: null };
-  if (m.mode !== "bo3") return { id: m.id, mode: "bo1", st: await J(T.match_new("bo1", m.seed, g.mine, g.opp)), mine: g.mine, opp: g.opp, lvl: lvlOf(g), deck: null, sb: {}, cur };
+  if (m.mode !== "bo3") return { id: m.id, mode: "bo1", st: await J(T.match_new("bo1", m.seed, g.mine, g.opp)), mine: g.mine, opp: g.opp, mk: g.mk, ok: g.ok, lvl: lvlOf(g), deck: null, sb: {}, cur };
   const s = matchAll()[m.id]; if (!s || !s.cur || s.cur.game !== m.game) return null;
   return { ...s, st: s.cur.done ? s.cur.prev : s.st, mine: g.mine, cur };
 }
@@ -74,8 +79,8 @@ async function resumeGame(g, msg) {
   try {
     r = await J(T.resume(JSON.stringify(g)));
     if (r.desync === undefined) { cards = await J(T.cards()); M = await resumeMatch(g); }
-  } catch (err) { r = { why: errTxt(err) }; }
-  if (!cards) { working = false; resumeFail(g, r); return; }
+  } catch (err) { r = { why: errTxt(err), reseau: err.reseau }; }
+  if (!cards) { working = false; resumeFail(g, r, msg); return; }
   const { log, updated, turn, pts, ...rec } = g;
   REC = { ...rec, moves: g.moves.slice(), result: null }; recDuree(true);
   if (typeof REC.think === "number" && REC.match) REC.think = Math.max(REC.think, tmsGet());

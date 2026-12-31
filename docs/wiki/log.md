@@ -834,3 +834,9 @@ Réglage `groupe=` d'`autojeu apprend` et mode `varie` du script : l'IA ne s'ent
 
 ## [2026-12-31] decision | Niveau 11 « Grand maître »
 Demande de l'utilisateur : la version 16961 devient le niveau 11 sans attendre les 65 %. 56,1 % ± 1,3 contre le niveau 10 (400 paires). Voir [niveaux](../memoire/ia-niveaux.md).
+
+## [2026-12-31] ingest | Swarm d'améliorations
+Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4, Forgotten Monument, niveau 10 par défaut). `pages/swarm-ameliorations-2026-12-30.md` ; `etat.md` allégée, `historique.md` créée. (Claude)
+
+## [2026-12-31] ingest | Comptes : deux appareils ouverts
+Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)

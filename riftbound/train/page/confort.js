@@ -74,8 +74,8 @@ function openKeys() {
   if (!$("modal").hidden) return;
   const k = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
   openModal(`<h3>Raccourcis clavier</h3><dl class="keys">
-    ${k("<kbd>Espace</kbd>", "Terminer le tour ou passer ; répond « Oui » à une question oui / non.")}
-    ${k("<kbd>Entrée</kbd>", "Valider la cible, le déplacement ou le combat préparé.")}
+    ${k("<kbd>Espace</kbd>", "Fermer les cartes révélées ; sinon terminer le tour ou passer. Répond « Oui » à une question oui / non.")}
+    ${k("<kbd>Entrée</kbd>", "Valider la cible, le déplacement ou le combat préparé, « OK », la main de départ (les cartes touchées sont remises) et le bouton principal de l'écran de fin.")}
     ${k("<kbd>1</kbd> à <kbd>9</kbd>", "Choisir l'action ou la réponse qui porte ce numéro (menu d'une carte, bulle de question).")}
     ${k("<kbd>Retour arrière</kbd>", "Reprendre ton dernier coup.")}
     ${k("<kbd>Échap</kbd>", "Lâcher la carte choisie, fermer une fenêtre.")}
@@ -108,7 +108,8 @@ document.addEventListener("keydown", e => {
   if (k === "c") { const b = $("bHint"); if (!b.hidden && !b.disabled) b.click(); return; }
   if (tabNav && t && t !== document.body) return;   // élément atteint par Tab : Entrée l'active déjà
   let b = null;
-  if (e.key === "Enter") b = $("fbar").hidden ? null : document.getElementById("fOk");
+  const fin = V.winner !== null && V.winner !== undefined && !DU && Date.now() - handT > DBL;
+  if (e.key === "Enter") b = $("fbar").hidden ? null : $("fOk") || $("bSeenOk") || $("bKeep") || (fin ? $("fbar").querySelector(".prow .go") : null);
   else { const d = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (d && !e.shiftKey) b = numBtns()[+d[1] - 1] || null; }
   if (!b || b.disabled) return;
   e.preventDefault();

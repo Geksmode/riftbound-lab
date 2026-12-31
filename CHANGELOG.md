@@ -14,6 +14,30 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Outil `autojeu` : réglage `moy=` des simulations, qui juge la position à chaque tour simulé et fait la moyenne (éteint par défaut, rien ne change sur la table)
 - Outil `autojeu apprend` : réglage `groupe=` et `scripts/entrainer.sh varie`, l'IA s'entraîne aussi contre d'autres adversaires qu'elle-même (à l'essai, rien ne change sur la table)
 
+## [0.4.0] - 2026-12-31
+
+### Ajouté
+
+- Si le moteur plante, la table le redémarre et propose de reprendre la partie juste avant ton dernier coup
+- Bilan : « Ce qui te coûte », les points de chances perdus par adversaire et par tour sur toutes tes parties analysées, et un bouton pour analyser celles pas encore vues
+- Conseil : tes chances de gagner, et les écarts en points de chances
+- Sideboard : « Partir du guide » remplit le plan contre les 18 légendes du guide d'Akali, marqué [déduit] ; les échanges se modifient avant la manche
+- Import et lien : « Mettre à jour » un deck existant. Accueil : tournoi en cours. Réglages : vitesse de Sehuy. Entrée valide « OK », la main de départ et l'écran de fin
+
+### Modifié
+
+- Mode Tournoi et version PC : Sehuy est au niveau 10 par défaut ; le mode Tournoi garde son propre niveau
+
+### Corrigé
+
+- Compte ouvert sur deux appareils en même temps : une note, un plan ou un résultat ajouté sur l'un n'efface plus ce que l'autre avait gardé, et ce que tu effaces ne revient pas. Mettre aussi à jour l'image du serveur de comptes
+- « Revanche » garde les bons decks après une partie reprise ; un double appui sur « Passer » ne termine plus le tour ; Espace ferme d'abord les cartes révélées ; les échanges de sideboard ne se perdent plus si la fenêtre se ferme
+- « Jouer autour » : la conclusion compare les deux tours sur la même carte ; un tour indécis dit « On ne sait pas » ; le Bilan ne mêle plus niveaux et versions de Sehuy dans un verdict
+- Téléphone : tour et score entiers, ligne « En cours », titre de la main de départ, croix et curseurs plus grands ; les deux Master Yi se distinguent
+- Cartes : une condition « When..., if... » ne se relit plus à la résolution (Kha'Zix, Mutating Horror, Patched Porobot, Affectionate Poro, les deux Shen, Poro Herder, Dropboarder, The Grand Plaza, Evelynn, In Control, Renekton, Eclipse Dragon, Protective Sands, Cosmic Vista) ; Decree of Insight ignore [Deflect] ; Bedeviling Stranger peut choisir le Baron Pit ; LeBlanc, Fragmented pioche 2 pendant les effets de Hold ; Akali, Deadly Weapon relit [Empowered] ; Promising Future fait payer les coûts additionnels et propose [Accelerate] et [Repeat] ; Arise! demande quels jetons redresser ; Heedless Resurrection choisit sa carte avant de tuer l'unité ; Reckoner's Arena active les effets des équipements ; Sandswept Tomb et Irelia, Graceful comptent l'unité déplacée par Shuriken Flip ; Soul Sword, Hand Hammer et Shurelya's Requiem suivent le contrôleur de l'unité ; Last Caress vaut pour une unité face cachée
+- Règles : [Accelerate] possible depuis la face cachée (Rek'Sai, Breacher) ; un tour supplémentaire gagné pendant le tour adverse ne mange plus le tour normal (737) ; Akshan, Mask Mother, Vanguard Helm et Red Brambleback choisissent leur cible à la mise sur la chaîne (402.2)
+- Sans cible obligatoire légale, toute la capacité est retirée (402.4) : Janna, Savior, Elnuk Herd, Beast Below, Bomb. Conquérir Forgotten Monument sans pouvoir y marquer ne déclenche plus d'effet de conquête (471.2.c)
+
 ## [0.3.0] - 2026-12-30
 
 ### Ajouté
@@ -106,7 +130,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...main
+[0.4.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Geksmode/riftbound-lab/releases/tag/v0.1.0

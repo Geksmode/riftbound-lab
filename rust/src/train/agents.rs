@@ -201,6 +201,12 @@ pub(super) fn ligne_enregistree(a: &mut Box<dyn Agent>) -> Option<(usize, usize)
     Some((e.get(1)?.int()? as usize, e.get(3)?.int()? as usize))
 }
 
+/// Ligne du journal enregistré pour la question `kind` que l'IA scriptée vient de suivre.
+pub(super) fn reponse_enregistree(a: &mut Box<dyn Agent>, kind: &str) -> Option<Json> {
+    let s = a.as_any()?.downcast_mut::<ScriptAI>()?;
+    s.suivant().filter(|e| e.arr().get(2).and_then(|x| x.str()) == Some(kind)).cloned()
+}
+
 /// L'IA de niveau 9, 10 ou 11 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
 pub fn appris(niveau: i64, graine: u64) -> (Box<dyn Agent>, Json) {
     use crate::autojeu::reseau::{du_niveau, livre};
@@ -360,15 +366,22 @@ impl ScriptAI {
         self.script.get(AILOG.with(|l| l.borrow().len()))
     }
 
-    /// Partie d'avant le 2026-12-30 : l'IA voyait plus de coups (cibles du mauvais camp). Quand le nombre de coups enregistré ne
-    /// se retrouve qu'avec l'ancienne liste, c'est elle que l'indice enregistré désigne.
+    /// Partie d'avant le 2026-12-30 : l'IA voyait plus de coups (cibles du mauvais camp) ; d'avant les règles 2 : moins (`sans_accelerate_cachee`).
+    /// Quand le nombre de coups enregistré ne se retrouve qu'avec l'ancienne liste, c'est elle que l'indice enregistré désigne.
     fn coups_d_avant(&self, g: &mut Game, d: &Decision) -> Res<Option<Vec<Value>>> {
-        if self.regles >= 1 {
+        if self.regles >= 2 {
             return Ok(None);
         }
         let n = self.suivant().and_then(|e| e.arr().get(3)).and_then(|x| x.int());
-        if n.is_none() || n == d.options.as_ref().map(|o| o.len() as i64) {
+        if n.is_none() {
             return Ok(None);
+        }
+        let sans = |o: &[Value]| sans_accelerate_cachee(o).into_iter().map(|i| o[i].clone()).collect::<Vec<_>>();
+        let o = sans(d.options.as_deref().unwrap_or(&[]));
+        // Heedless Resurrection en main change aussi le nombre de coups : la vieille liste pourrait tomber juste par hasard
+        let heedless = g.p[d.player].hand.iter().any(|&c| g.cname(c) == "Heedless Resurrection");
+        if Some(o.len() as i64) == n || self.regles >= 1 || heedless {
+            return Ok(Some(o)); // un autre nombre de coups : `e` arrête le rejeu
         }
         g.larges = true;
         let o = match d.kind {
@@ -377,7 +390,23 @@ impl ScriptAI {
             _ => g.options_priority(d.player),
         };
         g.larges = false;
-        Ok(Some(o?).filter(|o| Some(o.len() as i64) == n))
+        Ok(Some(sans(&o?)))
+    }
+
+    /// Promising Future d'avant les règles 2 : l'indice enregistré désigne une façon de jouer sans coût additionnel ; une seule, et la question
+    /// n'était pas posée.
+    fn promising_d_avant(&self, options: &[Value]) -> Option<usize> {
+        let e = self.suivant()?.arr();
+        let a = sans_couts_en_plus(options);
+        if e.get(2).and_then(|x| x.str()) != Some("promising_play") {
+            let i = *a.first().filter(|_| a.len() == 1)?;
+            PAS_NOTEE.with(|x| x.set(true));
+            return Some(i);
+        }
+        if e.get(3)?.int()? != a.len() as i64 {
+            return None;
+        }
+        Some(a[dec(&e[1], &a.iter().map(|&i| options[i].clone()).collect::<Vec<_>>())?])
     }
 }
 
@@ -408,6 +437,12 @@ impl Agent for ScriptAI {
         // Viktor, Lillia : leur jeton allait toujours à la base, sans question
         if self.regles < 1 && kind == "token_location" && self.suivant().is_some_and(|e| e.arr().get(2).and_then(|x| x.str()) != Some(kind)) {
             return Ok(0);
+        }
+        if self.regles < 2 && kind == "promising_play" && self.suivant().is_some() {
+            return match self.promising_d_avant(options) {
+                Some(i) => Ok(i),
+                None => raise("AIDesync: Promising Future ne propose plus les mêmes façons de jouer".to_string()),
+            };
         }
         let e = self.e("a", kind, options.len())?;
         let r = e.and_then(|e| dec(&e.arr()[1], options));

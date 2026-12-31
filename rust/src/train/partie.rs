@@ -7,6 +7,7 @@ use super::*;
 /// jusqu'à la réponse.
 pub(super) fn run(w: &mut St, op: Op) -> Result<String, String> {
     let sv = save(w);
+    w.journal_avant = AILOG.with(|l| l.borrow().len());
     let hus: Vec<usize> = {
         let g = w.g();
         (0..g.agents.0.len()).filter(|&i| human_of(&mut g.agents.0[i]).is_some()).collect()
@@ -140,9 +141,13 @@ pub(super) fn tick(w: &mut St) {
             return;
         }
         // coup d'une partie d'avant (`coups_d_avant`) absent de la liste actuelle : sa ligne garde l'indice et le nombre enregistrés
-        let (idx, nb) = match opts.iter().position(|o| *o == a) {
+        // (rejeu d'avant les règles 2 : toujours ceux enregistrés, le journal reste celui de la partie)
+        let vieille = g.vieille;
+        let (idx, nb) = match opts.iter().position(|o| *o == a).filter(|_| !vieille) {
             Some(i) => (i, opts.len()),
-            None => ligne_enregistree(&mut g.agents.0[ai]).expect("coup de l'IA hors de sa liste"),
+            None => ligne_enregistree(&mut g.agents.0[ai])
+                .or_else(|| opts.iter().position(|o| *o == a).map(|i| (i, opts.len())))
+                .expect("coup de l'IA hors de sa liste"),
         };
         let qui = (g.turn_no, ai);
         let mem = memoire(&mut g.agents.0[ai], qui);
@@ -311,7 +316,7 @@ pub(super) fn opp_info(_g: &mut Game, a: &Value) -> Json {
 const MONDES_CONSEIL: usize = 4;
 
 /// `hint(n, i)` : ce que l'IA la plus haute de la table jouerait ici (`juge::Juge::conseil`) : les meilleures options et l'écart avec la première,
-/// en note (10 valent 9 points de chances de gagner) ; `ia` : coup qu'elle regarderait elle-même, le meilleur en est un. Le coup d'indice `i` (null : aucun) est toujours
+/// en note (10 valent 9 points de chances de gagner) ; `p` : ma chance de gagner après ce coup (0 à 1, étalonnée) ; `ia` : coup qu'elle regarderait elle-même, le meilleur en est un. Le coup d'indice `i` (null : aucun) est toujours
 /// noté. Chaque appel tire d'autres mondes. La partie en cours n'est pas touchée.
 pub(super) fn hint_w(w: &mut St, n: usize, aussi: Option<usize>) -> Result<String, String> {
     let me = ME();
@@ -328,9 +333,10 @@ pub(super) fn hint_w(w: &mut St, n: usize, aussi: Option<usize>) -> Result<Strin
     let g = w.g();
     let l = crate::juge::Juge::default().conseil(g, &d, graine, MONDES_CONSEIL, aussi).map_err(|_| "GameOver".to_string())?;
     let mut out = vec![];
-    for (i, ecart, ia, perdu) in l.into_iter().take(n) {
+    for (i, ecart, p, ia, perdu) in l.into_iter().take(n) {
         out.push(jo! {
             "i" => i, "ia" => ia, "label" => describe(g, &opts[i], me, None),
+            "p" => Json::Float((p * 1e4).round() / 1e4),
             "gap" => if perdu { Json::from(tr("perd la partie", "loses the game")) } else { Json::Float(round1(ecart * 1000.0 / 9.0) + 0.0) },
         });
     }

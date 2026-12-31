@@ -256,10 +256,10 @@ impl Juge {
 
     /// Conseil : la note de chaque coup de ma décision en cours dans les `n` mêmes mondes, simulé comme le fait l'IA la plus haute avant de jouer
     /// (`Chercheur::simule`). Rend, le meilleur d'abord, puis par écart : (indice dans `d.options`, écart avec le meilleur en points de chances
-    /// étalonnées, regardé, perdu dans tous les mondes). Le meilleur est l'un des coups qu'elle regarderait elle-même (`regardé` :
+    /// étalonnées, chance étalonnée après ce coup, regardé, perdu dans tous les mondes). Le meilleur est l'un des coups qu'elle regarderait elle-même (`regardé` :
     /// `Recherche::options`, `seuil`) : parmi des dizaines d'autres, le hasard des mondes en ferait toujours passer un devant, avec un écart
     /// positif ici. `CONSEIL_MAX` coups au plus, les siens d'abord, et toujours le coup d'indice `aussi` (celui que l'humain a joué).
-    pub fn conseil(&self, g: &Game, d: &Decision, w: i128, n: usize, aussi: Option<usize>) -> Res<Vec<(usize, f64, bool, bool)>> {
+    pub fn conseil(&self, g: &Game, d: &Decision, w: i128, n: usize, aussi: Option<usize>) -> Res<Vec<(usize, f64, f64, bool, bool)>> {
         let n0 = counters(g);
         let r = (|| {
             let o = d.options.as_ref().expect("décision sans options");
@@ -296,7 +296,7 @@ impl Juge {
                     b = i;
                 }
             }
-            let mut l: Vec<(usize, f64, bool, bool)> = notes.iter().map(|&(i, p, sien)| (i, p - notes[b].1, sien, p <= 0.0)).collect();
+            let mut l: Vec<(usize, f64, f64, bool, bool)> = notes.iter().map(|&(i, p, sien)| (i, p - notes[b].1, p, sien, p <= 0.0)).collect();
             let premier = l.remove(b);
             l.sort_by(|a, b| b.1.total_cmp(&a.1));
             l.insert(0, premier);

@@ -23,7 +23,7 @@ use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
     Ici,
     ability, add_ability, cap, enemies, equip_ability_cost, flow_cost, friends, impl_empower, impl_equip, item_by_id,
-    make_token, may_pay, p_enemy, p_enemy_bf, p_enemy_bf_v, p_enemy_v, p_friend_bf_v, p_friend_v, p_gear_v, p_unit, p_unit_bf,
+    make_token, may_pay, objets_choisis, p_enemy, p_enemy_bf, p_enemy_bf_v, p_enemy_v, p_friend_bf_v, p_friend_v, p_gear_v, p_unit, p_unit_bf,
     p_unit_bf_v, p_unit_v, pay_deflect, play_unit_free, repeat_cost, repeatable, tg_choices, token_locations,
     trig_target, unit_play_choices, value, when_empowered, AbilityArgs, Cost,
 };
@@ -548,36 +548,31 @@ fn beast_choose(g: &mut Game, a: &[Value]) -> Res<Value> {
             ens.push(u);
         }
     }
-    if frs.is_empty() && ens.is_empty() {
+    g.note_ecart(frs.is_empty() != ens.is_empty(), "Beast Below");
+    if frs.is_empty() || ens.is_empty() {
+        return Ok(false.into()); // deux cibles obligatoires (355.8, 402.4)
+    }
+    let x = g.ask(c, "friend_target", objv(&frs), map! { item = it })?.obj();
+    g.add_target(
+        it,
+        x,
+        f("_beast_pred_friend", |g_, a_| {
+            let (i, x) = (a_[0].item(), a_[1].obj());
+            Ok((g_.o(x).ctrl == g_.it(i).ctrl && Some(g_.o(x).uid) != g_.it(i).src).into())
+        }),
+    );
+    let e = g.ask(c, "target", objv(&ens), map! { item = it })?.obj();
+    if !pay_deflect(g, it, e)? {
         return Ok(false.into());
     }
-    if !frs.is_empty() {
-        let x = g.ask(c, "friend_target", objv(&frs), map! { item = it })?.obj();
-        g.add_target(
-            it,
-            x,
-            f("_beast_pred_friend", |g_, a_| {
-                let (i, x) = (a_[0].item(), a_[1].obj());
-                Ok((g_.o(x).ctrl == g_.it(i).ctrl && Some(g_.o(x).uid) != g_.it(i).src).into())
-            }),
-        );
-    } else {
-        g.it_mut(it).targets.push((None, -1, Value::None));
-    }
-    if !ens.is_empty() {
-        let e = g.ask(c, "target", objv(&ens), map! { item = it })?.obj();
-        if !pay_deflect(g, it, e)? {
-            return Ok(false.into());
-        }
-        g.add_target(
-            it,
-            e,
-            f("_beast_pred_enemy", |g_, a_| {
-                let (i, x) = (a_[0].item(), a_[1].obj());
-                Ok((g_.o(x).ctrl != g_.it(i).ctrl).into())
-            }),
-        );
-    }
+    g.add_target(
+        it,
+        e,
+        f("_beast_pred_enemy", |g_, a_| {
+            let (i, x) = (a_[0].item(), a_[1].obj());
+            Ok((g_.o(x).ctrl != g_.it(i).ctrl).into())
+        }),
+    );
     Ok(true.into())
 }
 
@@ -1809,30 +1804,51 @@ fn c_harpoon_squad() -> Impl {
 
 // Heedless Resurrection — "[Reaction] As an additional cost to play this, kill a friendly unit. Play a unit from
 // your trash that costs no more Energy and no more Power than the killed unit, ignoring its cost."
-// (look-back at the killed unit's cost, rule 359.3.e.13; a token costs 0, rule 185.3.a.1)
+// (a token costs 0, rule 185.3.a.1) La carte de la défausse est une cible (355.9.a, 355.10.a) : choisie à l'étape 2, avant de tuer
+// l'unité (357). `pick` = (uid, oid), comme Undying Loyalty.
+fn heedless_choices(g: &mut Game, a: &[Value]) -> Res<Value> {
+    let (pid, card) = (pid_of(&a[0]), a[1].map().g("card"));
+    // déjà sur la chaîne (Mystic Reversal, 752) : l'unité est tuée, son coût ne change plus
+    let tuee = g.chain.iter().find(|&&t| g.it(t).card.is_some_and(|c| Value::Obj(c) == card)).map(|&t| dget(g, t, "killed_info"));
+    let morts: Vec<(Option<u32>, i64, i64)> = match tuee {
+        Some(ki) if ki.truthy() => vec![(None, ki.map().g("e").int(), ki.map().g("p").int())],
+        _ => {
+            let us = g.units(Some(pid), None);
+            by_value(g, us)?.iter().map(|&u| (Some(g.o(u).uid), g.spec(u).e as i64, g.spec(u).p as i64)).collect()
+        }
+    };
+    let mut out: Vec<(usize, Map)> = vec![];
+    for (kill, ke, kp) in morts {
+        let mut vus: BTreeSet<String> = BTreeSet::new();
+        for c in trash_units(g, pid, |g_, c| g_.spec(c).e as i64 <= ke && g_.spec(c).p as i64 <= kp) {
+            if vus.insert(g.cname(c).to_string()) {
+                let pick = Value::Tuple(vec![g.o(c).uid.into(), g.o(c).oid.into()]);
+                out.push((vus.len(), kill.map_or(map! { pick = pick.clone() }, |k| map! { kill = k, pick = pick })));
+            }
+        }
+    }
+    out.sort_by_key(|x| x.0); // la meilleure carte pour chaque unité d'abord (l'IA ne garde que les premiers choix)
+    Ok(chv(out.into_iter().map(|x| x.1).collect()))
+}
+
 fn c_heedless_resurrection() -> Impl {
     Impl {
         timing: Some("reaction"),
         resolve: f("_heedless", |g, a| {
             let it = a[0].item();
-            let ki = dget(g, it, "killed_info");
-            if !ki.truthy() {
-                return Ok(Value::None);
-            }
-            let (ke, kp) = (ki.map().g("e").int(), ki.map().g("p").int());
             let c0 = ctrl(g, it);
-            let cands = trash_units(g, c0, |g_, c| g_.spec(c).e as i64 <= ke && g_.spec(c).p as i64 <= kp);
-            let pick = g.ask(c0, "resurrect_pick", objv(&cands), Map::new())?;
-            if let Some(p) = pick.opt_obj() {
+            let pick = dget(g, it, "pick");
+            let [u, oi] = pick.list() else { return Ok(Value::None) };
+            let p = g.p[c0].trash.iter().copied().find(|&c| Value::from(g.o(c).uid) == *u && Value::from(g.o(c).oid) == *oi);
+            if let Some(p) = p {
                 play_unit_free(g, c0, p, "trash", None, false, None)?;
             }
             Ok(Value::None)
         }),
-        choices: f("_heedless_choices", |g, a| {
-            let pid = pid_of(&a[0]);
-            let us = g.units(Some(pid), None);
-            let us = by_value(g, us)?;
-            Ok(chv(us.iter().map(|&u| map! { kill = g.o(u).uid }).collect()))
+        choices: f("_heedless_choices", heedless_choices),
+        pay_extra: f("_heedless_avant", |g, _a| {
+            g.note_ecart(true, "Heedless Resurrection"); // la carte se choisissait à la résolution
+            Ok(Value::None)
         }),
         ..new_impl("Heedless Resurrection")
     }
@@ -2019,7 +2035,7 @@ fn c_kayn_unleashed() -> Impl {
 }
 
 // Kha'Zix, Mutating Horror — "[Ambush] When I attack or defend, if an enemy unit is alone here, give me +2 might
-// this turn and gain 2 XP."  (intervening if: checked again on resolution)
+// this turn and gain 2 XP."  (le « if » fait partie de la condition, 383.2.a.1 : lu au déclenchement seulement)
 fn enemy_alone_here(g: &Game, o: O) -> bool {
     is_bf(g.o(o).loc) && g.units(Some(1 - g.o(o).ctrl), g.o(o).loc).iter().any(|&e| g.alone(e, None))
 }
@@ -2032,13 +2048,12 @@ fn c_khazix() -> Impl {
             if (ev == "attack" || ev == "defend") && is_obj(info, o) && enemy_alone_here(g, o) {
                 let res = f("_khazix_res", |g_, a_| {
                     let it = a_[0].item();
+                    g_.note_ecart(!me(g_, it).is_some_and(|m| enemy_alone_here(g_, m)), "Kha'Zix, Mutating Horror");
                     if let Some(m) = me(g_, it) {
-                        if enemy_alone_here(g_, m) {
-                            g_.mod_(m, 2, "turn".into(), None)?;
-                            let c = ctrl(g_, it);
-                            g_.gain_xp(c, 2)?;
-                        }
+                        g_.mod_(m, 2, "turn".into(), None)?;
                     }
+                    let c = ctrl(g_, it);
+                    g_.gain_xp(c, 2)?; // même s'il est parti (359.3.e.11)
                     Ok(Value::None)
                 });
                 q0(g, o, "Kha'Zix, Mutating Horror", res);
@@ -3921,15 +3936,10 @@ fn c_irelia_graceful() -> Impl {
         f("_irelia_aura", |g, a| {
             let (src, pid, what) = (a[0].obj(), pid_of(&a[1]), a[2].map());
             let chv0 = what.g("choice");
-            let ch = if chv0.truthy() { chv0.map().clone() } else { Map::new() };
-            let mut chosen: Vec<Value> = ch.g("tg").list().to_vec();
-            chosen.extend(ch.g("tg2").list().iter().cloned());
-            for rc in ch.g("reps").list() {
-                chosen.extend(rc.map().g("tg").list().iter().cloned());
-            }
             if pid == g.o(src).ctrl
                 && what.g("kind").opt_str() == Some("spell")
-                && chosen.contains(&Value::from(g.o(src).uid))
+                && chv0.truthy()
+                && objets_choisis(chv0.map()).contains(&g.o(src).uid)
             {
                 return Ok(chv(vec![map! { flex = 1 }]));
             }
@@ -4072,26 +4082,30 @@ fn c_kennen_storm_of_shuriken() -> Impl {
 
 // Mask Mother — "When you discard me, you may pay 1 energy to give a friendly unit +2 might this turn."
 fn mask_res(g: &mut Game, a: &[Value]) -> Res<Value> {
-    let it = a[0].item();
-    let c = ctrl(g, it);
+    if let Some(u) = g.legal(a[0].item(), 0)? {
+        g.mod_(u, 2, "turn".into(), None)?;
+    }
+    Ok(Value::None)
+}
+
+/// L'unité alliée se choisit à la mise sur la chaîne (355.5, 402.2).
+fn mask_opts(g: &mut Game, a: &[Value]) -> Res<Value> {
+    let c = ctrl(g, a[0].item());
     let us = g.units(Some(c), None);
     let mut ks = vec![];
     for &u in &us {
         ks.push((-value(g, u)?, g.o(u).uid));
     }
-    let us = sort_keys(us, ks);
-    if !us.is_empty() {
-        let u = if us.len() > 1 { g.ask(c, "mask_mother", objv(&us), map! { item = it })?.obj() } else { us[0] };
-        g.mod_(u, 2, "turn".into(), None)?;
-    }
-    Ok(Value::None)
+    Ok(objv(&sort_keys(us, ks)).into())
 }
 
 fn c_mask_mother() -> Impl {
     Impl {
         on_discard: f("_mask_discard", |g, a| {
             let pid = pid_of(&a[1]);
-            g.queue_trigger(pid, "Mask Mother", f("_mask_res", mask_res), Map::new(), None, true, Value::None, may_pay(1, Value::None));
+            g.note_ecart(true, "Mask Mother"); // cible choisie à la résolution
+            let choose = trig_target(f("_mask_opts", mask_opts), p_friend_v(), "mask_mother", false, true);
+            g.queue_trigger(pid, "Mask Mother", f("_mask_res", mask_res), Map::new(), None, true, choose, may_pay(1, Value::None));
             Ok(Value::None)
         }),
         ..new_impl("Mask Mother")

@@ -50,6 +50,9 @@ function deckLegend(key) {
   if (key && key.startsWith("my:")) { const d = MYDECKS[key.slice(3)]; return d ? d.legend : ""; }
   const p = CAT && CAT.presets.find(x => x.key === key); return p ? p.deck.legend : (key === "leblanc-iq5" ? "LeBlanc, Deceiver" : "Akali, Rogue Assassin");
 }
+// Nom court d'une légende ; deux légendes du même nom (Master Yi) se distinguent par leur titre : « Bladesman » sur une vignette, « Yi Bladesman » en grand.
+const tname = (l, tuile) => { const s = l.split(",")[0], t = CAT && CAT.legends.filter(x => x.n.split(",")[0] === s).length > 1 ? l.split(",")[1].trim().split(" ").pop() : "";
+  return !t ? s : tuile ? t : s.split(" ").pop() + " " + t; };
 const planTxt = lg => /^LeBlanc/.test(lg || "") ? "le plan Hook tempo" : /^Akali/.test(lg || "") ? "le plan Gorica" : "le plan général (sans plan propre à ce deck)";
 
 // Écran de sélection contre l'IA, à la manière de Smash Bros : la grille des légendes en haut, deux panneaux en bas
@@ -83,10 +86,8 @@ async function setupForm(msg) {
   const mk = last("mine") || "akali-g2", ok = last("opp") || "leblanc-iq5";
   const lm = ["bo3", "tour"].includes(last("mode")) ? last("mode") : "bo1";
   const legs = (CAT ? CAT.legends : []).slice().sort((x, y) => x.n.localeCompare(y.n));
-  const short = l => l.split(",")[0], dup = l => legs.filter(x => short(x.n) === short(l)).length > 1;
-  const tname = l => dup(l) ? short(l).split(" ").pop() + " " + l.split(",")[1].trim().split(" ").pop() : short(l);   // Master Yi ×2
   const tiles = legs.map(l => { const on = legendDecks(l.n).length > 0;
-    return `<button class="vtile${on ? "" : " off"}" data-leg="${esc(l.n)}"${on ? "" : ` aria-disabled="true"`} title="${esc(l.n)}${on ? "" : " : pas encore de deck jouable"}" aria-label="${esc(l.n)}${on ? "" : " (pas encore de deck)"}"><span class="vart" style="${tileArt(l.n)}"></span><span class="vnm">${esc(tname(l.n))}</span>${on ? "" : `<span class="vlock">bientôt</span>`}</button>`; }).join("")
+    return `<button class="vtile${on ? "" : " off"}" data-leg="${esc(l.n)}"${on ? "" : ` aria-disabled="true"`} title="${esc(l.n)}${on ? "" : " : pas encore de deck jouable"}" aria-label="${esc(l.n)}${on ? "" : " (pas encore de deck)"}"><span class="vart" style="${tileArt(l.n)}"></span><span class="vnm">${esc(tname(l.n, true))}</span>${on ? "" : `<span class="vlock">bientôt</span>`}</button>`; }).join("")
     + `<button class="vtile rnd" data-leg="?" title="Au hasard" aria-label="Légende au hasard pour Sehuy"><span class="vart">?</span><span class="vnm">Hasard</span></button>`;
   const pad = (who, lbl) => `<div class="vpad ${who}" data-side="${who}" role="button" tabindex="0" aria-expanded="false" aria-label="Choisir pour ${who === "p1" ? "toi" : "Sehuy"}">
       <div class="vpart"></div><div class="vqui"><div class="vtag">${lbl}</div><div class="vlg"></div><div class="vch">Changer de légende</div></div><div class="vpinfo">
@@ -113,9 +114,11 @@ async function setupForm(msg) {
   $("modal").dataset.page = "new"; railRender(); entree($("mbox"), "new");   // écran du client (client.css) : fond peint et navigation visible
   $("mbox").classList.add("wide");
   let MODE = lm, SIDE = "cpu", RND = last("rnd") === "1";
+  // le mode Tournoi a son propre niveau (rbt-nivt, 10 au départ, 2026-12-30) ; un tournoi en cours montre le sien
+  const NIV = { solo: $("sLvl").value, tour: String((tourOn() || {}).lvl || (LVL_NAMES[+last("nivt")] ? last("nivt") : 10)) }, nk = () => MODE === "tour" ? "tour" : "solo";
   const setDeck = (id, k) => { $(id).innerHTML = legendOptions(deckLegend(k), k); $(id).value = k; };
   const setMode = m => {
-    MODE = m; $("bStart").dataset.mode = m;
+    NIV[nk()] = $("sLvl").value; MODE = m; $("bStart").dataset.mode = m; setLvl(NIV[nk()]);
     const tr = m === "tour", run = tr && tourOn();
     $("mbox").querySelector(".vs").classList.toggle("tour", tr); setSide(tr ? "p1" : "cpu"); $("sTourN").hidden = !tr || !!run; $("sTourH").hidden = !tourHistAll().length;
     for (const x of document.querySelectorAll(".notour")) x.hidden = tr;
@@ -133,7 +136,7 @@ async function setupForm(msg) {
   $("sTourH").onclick = () => tourHist();
   for (const b of document.querySelectorAll("[data-trn]")) b.onclick = () => setTN(TN + +b.dataset.trn);
   for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => setMode(b.dataset.mode);
-  const setLvl = v => { $("sLvl").value = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v, "scene"); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
+  const setLvl = v => { $("sLvl").value = NIV[nk()] = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v, "scene"); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
   for (const b of document.querySelectorAll("[data-lvl]")) b.onclick = e => { e.stopPropagation(); setLvl(b.dataset.lvl); };
   // téléphone : « − » et « + » à la place des dix boutons (ils ne tiennent pas sur une rangée)
   for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(LVL_MAX, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
@@ -194,7 +197,7 @@ async function setupForm(msg) {
     if (RND) { const ls = legs.filter(l => legendDecks(l.n).length); const l = ls[Math.floor(Math.random() * ls.length)]; $("sOpp").disabled = false; setDeck("sOpp", legendDefault(l.n)); }
     start();
   };
-  setLvl($("sLvl").value); setTN(TN); setMode(lm);
+  setLvl(NIV[nk()]); setTN(TN); setMode(lm);
   VUES = legs.map(l => imgDe(l.n)).filter(Boolean).map(u => { const i = new Image(); i.src = u; return i; });   // grille fermée : ses images sont demandées d'avance
   if (!$("board").querySelector(".half")) $("board").innerHTML = `<div class="loading">Choisis ta légende, celle de Sehuy, puis Commencer.</div>`;
 }

@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { ouvrePlus } from "./robot_plus.mjs";
 // Robot des trois outils d'entraînement (demande de l'utilisateur, 2026-11-24) :
 // 1. menu « Bilan » : parties finies contre l'IA regroupées par légende adverse, niveau de l'IA et premier joueur,
-//    comptes justes, intervalle de Wilson à 95 % recalculé ici, « on ne sait pas » tant que l'intervalle contient 50 % ;
+//    comptes justes, intervalle de Wilson à 95 % recalculé ici, « on ne sait pas » tant que l'intervalle contient 50 % ; tous niveaux mêlés
+//    (« Tout »), des comptes sans verdict (filtre et « Ce qui te coûte » : verif_bilan.mjs) ;
 // 2. éditeur → « Tester la main » : 4 cartes (règle 116), mulligan de 2 au plus (117), 2 runes par tour et 3 au premier
 //    tour du second joueur (485.7), 1 carte par tour, probabilités exactes recalculées ici par dénombrement ;
 // 3. menu « Exercices » : une partie jouée par vrais coups est analysée, les décisions à 3 ou plus du conseil deviennent
@@ -53,24 +54,28 @@ async function run(W, H, mobile) {
   await ev(`localStorage.setItem('rbt-games', ${JSON.stringify(JSON.stringify(Object.fromEntries(G.map(g => [g.id, g]))))}); localStorage.setItem('rbt-train', ${JSON.stringify(key)}); localStorage.removeItem('rbt-puz')`);
   await pg.reload(); await menuReady();
   await tap("#rail [data-rail=games]"); await tap("#menu [data-m=bilan]"); await waitFor("!!document.getElementById('bilOpp')");
-  const rowsOf = sel => ev(`[...document.querySelectorAll('${sel} .bilrow')].map(r=>({k:r.dataset.k,w:+r.dataset.w,l:+r.dataset.l,lo:+r.dataset.lo,hi:+r.dataset.hi,v:r.querySelector('.bilv').textContent,t:r.textContent.replace(/\\s+/g,' ').trim()}))`);
+  const rowsOf = sel => ev(`[...document.querySelectorAll('${sel} .bilrow')].map(r=>({k:r.dataset.k,w:+r.dataset.w,l:+r.dataset.l,lo:+r.dataset.lo,hi:+r.dataset.hi,v:(r.querySelector('.bilv')||{}).textContent,t:r.textContent.replace(/\\s+/g,' ').trim()}))`);
+  const version = async k => { await pg.selectOption("[data-bilv]", k); await waitFor(`document.querySelector('[data-bilv]').value === ${JSON.stringify(k)}`); await pg.waitForTimeout(150); };
   const find = (L, k) => L.find(r => r.k === String(k)) || {};
-  let tot = (await rowsOf("#bilTot"))[0], opp = await rowsOf("#bilOpp"), lvl = await rowsOf("#bilLvl"), fst = await rowsOf("#bilFst");
+  await version("");
+  let tot = (await rowsOf("#bilTot"))[0], lvl = await rowsOf("#bilLvl"), fst = await rowsOf("#bilFst");
   ok(`Bilan du deck : ${tot.w} V, ${tot.l} D (attendu 15 et 7 ; duel, partie en cours et autre deck exclus)`, tot.w === 15 && tot.l === 7);
+  ok("tous niveaux mêlés : ni intervalle ni verdict", await ev("!document.querySelector('#bilBox .bilv, #bilBox .bilbar') && !/on ne sait pas|favorable/.test($('bilBox').textContent)"));
+  ok(`par niveau : 6 → ${find(lvl, 6).w}-${find(lvl, 6).l}, 8 → ${find(lvl, 8).w}-${find(lvl, 8).l}, anciens 10 comptés avec le 8`, find(lvl, 6).w === 6 && find(lvl, 6).l === 0 && find(lvl, 8).w === 9 && find(lvl, 8).l === 7 && find(lvl, 10).w === undefined);
+  ok(`selon qui commence : toi ${find(fst, 0).w}-${find(fst, 0).l}, l'IA ${find(fst, 1).w}-${find(fst, 1).l} (somme = total)`, find(fst, 0).w + find(fst, 1).w === 15 && find(fst, 0).l + find(fst, 1).l === 7 && find(fst, 0).w === 9 && find(fst, 0).l === 4);
+  await version("?|8"); const opp = await rowsOf("#bilOpp");
   const lb = find(opp, "LeBlanc"), yi = find(opp, "Master Yi"), da = find(opp, "Darius");
-  const wl = wilson(12, 12), wy = wilson(0, 6), wd = wilson(3, 4);
-  ok(`LeBlanc 12-0 : intervalle ${lb.lo}-${lb.hi} % (attendu ${wl}), « ${lb.v} »`, lb.w === 12 && lb.l === 0 && lb.lo === wl[0] && lb.hi === wl[1] && lb.v === "favorable");
+  const wl = wilson(6, 6), wy = wilson(0, 6), wd = wilson(3, 4);
+  ok(`LeBlanc 6-0 au niveau 8 : intervalle ${lb.lo}-${lb.hi} % (attendu ${wl}), « ${lb.v} »`, lb.w === 6 && lb.l === 0 && lb.lo === wl[0] && lb.hi === wl[1] && lb.v === "favorable");
   ok(`Master Yi 0-6 : intervalle ${yi.lo}-${yi.hi} % (attendu ${wy}), « ${yi.v} »`, yi.w === 0 && yi.l === 6 && yi.lo === wy[0] && yi.hi === wy[1] && yi.v === "défavorable");
   ok(`Darius 3-1 et une nulle à part : intervalle ${da.lo}-${da.hi} % (attendu ${wd}), « ${da.v} » ; « ${da.t} »`, da.w === 3 && da.l === 1 && da.lo === wd[0] && da.hi === wd[1] && da.v === "on ne sait pas" && /1 N/.test(da.t) && /75 %/.test(da.t));
   ok(`adversaires triés par nombre de parties (${opp.map(r => r.k).join(", ")})`, opp.map(r => r.k).join() === "LeBlanc,Master Yi,Darius");
-  ok(`par niveau : 6 → ${find(lvl, 6).w}-${find(lvl, 6).l}, 8 → ${find(lvl, 8).w}-${find(lvl, 8).l}, anciens 10 comptés avec le 8`, find(lvl, 6).w === 6 && find(lvl, 6).l === 0 && find(lvl, 8).w === 9 && find(lvl, 8).l === 7 && find(lvl, 10).w === undefined);
-  ok(`selon qui commence : toi ${find(fst, 0).w}-${find(fst, 0).l}, l'IA ${find(fst, 1).w}-${find(fst, 1).l} (somme = total)`, find(fst, 0).w + find(fst, 1).w === 15 && find(fst, 0).l + find(fst, 1).l === 7 && find(fst, 0).w === 9 && find(fst, 0).l === 4);
   ok("Bilan : pas de défilement horizontal, chaque ligne dans sa carte", await noHScroll() && await ev("[...document.querySelectorAll('.bilrow')].every(r=>{const a=r.getBoundingClientRect(),p=r.parentNode.getBoundingClientRect();return a.left>=p.left-1&&a.right<=p.right+1&&[...r.children].every(c=>{const x=c.getBoundingClientRect();return x.left>=a.left-1&&x.right<=a.right+1})})"));
   await pg.screenshot({ path: `${OUT}/entrain-bilan-${W}.png` });
   await tap("#menu [data-bil=all]"); await waitFor("document.querySelector('[data-bil=all]').getAttribute('aria-pressed') === 'true'");
-  tot = (await rowsOf("#bilTot"))[0]; const lb2 = find(await rowsOf("#bilOpp"), "LeBlanc");
+  await version(""); tot = (await rowsOf("#bilTot"))[0]; const lb2 = find(await rowsOf("#bilOpp"), "LeBlanc");
   ok(`« Tous les decks » : ${tot.w} V, ${tot.l} D (attendu 15 et 9), LeBlanc ${lb2.w}-${lb2.l} (attendu 12-2)`, tot.w === 15 && tot.l === 9 && lb2.w === 12 && lb2.l === 2);
-  await ev("BILALL = false; localStorage.setItem('rbt-games', '{}'); showMenu('bilan')"); await waitFor("!!document.getElementById('bilNone')");
+  await ev("BILALL = false; BILVER = null; localStorage.setItem('rbt-games', '{}'); showMenu('bilan')"); await waitFor("!!document.getElementById('bilNone')");
   ok("sans partie finie : le bilan le dit, sans tableau", await ev("!document.getElementById('bilOpp')"));
 
   // ---------------------------------------------------------------- 2. testeur de main
@@ -146,6 +151,7 @@ async function run(W, H, mobile) {
   if (await ev("!!V.dec && V.dec.options.length >= 2 && !$('bHint').hidden && !$('bHint').disabled")) {
     await ev("$('bHint').click()"); await waitFor("!$('hpop').hidden && (document.querySelectorAll('#hpop .hintrow').length > 0 || /Rien/.test($('hpop').textContent))", 240000);
     const hp = await ev("({rows:[...document.querySelectorAll('#hpop .hintrow')].map(r=>r.querySelector('.v').textContent),txt:$('hpop').textContent,in:(()=>{const r=$('hpop').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})()})");
+    ok(`« Conseil » : ${(/Tes chances ici : \d+ %/.exec(hp.txt) || ["pas de chances"])[0]}, écarts en points de chances`, /^Conseil de l'IATes chances ici : \d+ %/.test(hp.txt) && /Écart en points de chances de gagner/.test(hp.txt) && !/10 valent/.test(hp.txt));
     ok(`« Conseil » : ${hp.rows.length} coups, le premier « ${hp.rows[0]} », les autres avec ± (${hp.rows.slice(1).join(" ; ")}), fenêtre à l'écran`, hp.rows.length >= 2 && /meilleur/.test(hp.rows[0]) && hp.rows.slice(1).every(x => /±|perd la partie/.test(x)) && /Moyenne de 8 calculs/.test(hp.txt) && !/sous 2 c'est du bruit/.test(hp.txt) && hp.in);
     await pg.screenshot({ path: `${OUT}/entrain-conseil-${W}.png` });
     await ev("$('hpop').hidden = true");
@@ -158,6 +164,9 @@ async function run(W, H, mobile) {
     const n1 = await ev("HN"); await ev("T = T0, 0");
     ok(`« Conseil » lent : moyenne provisoire dès le calcul ${pv.n - 1}, sans bouton, arrêt à la fermeture (${n1} calculs sur 8)`, /Provisoire : calcul \d sur 8/.test(pv.txt) && pv.btn === 0 && n0 > 0 && n0 < 8 && n1 === n0 && await ev("$('hpop').hidden"));
   } else ok("« Conseil » : une décision à plusieurs coups pour le contrôler", false);
+  // près de 0 %, un calcul « perd la partie » pèse 100 dans la note : l'écart affiché reste en chances, jamais plus que « Tes chances ici »
+  const bas = await ev("(() => { const h = hintMean([...Array(8)].map((_, j) => [{ i: 0, label: 'a', ia: true, gap: 0, p: .02 }, { i: 1, label: 'b', gap: j < 3 ? 'perd' : -11.1, p: j < 3 ? 0 : .01 }])); return [h[0].p, h[1].lose, gapTxt(h[1]), +h[1].gap.toFixed(1)]; })()");
+  ok(`« Conseil » près de 0 % : écart ${bas[2]} pour 2 % de chances (note interne ${bas[3]}, inchangée)`, Math.abs(bas[0] - .02) < 1e-9 && !bas[1] && bas[2] === "-1.4 ± 0.2" && bas[3] === -44.4);
   const live = await ev("JSON.stringify([V.st.t, V.st.pts, V.st.p[0].hand])"), liveRec = await ev("REC.id + ':' + REC.moves.length");
   await ev("showMenu('puz')"); await waitFor(`!!document.querySelector('[data-pzscan="${target}"]')`);
   ok("« Exercices » : aucune liste avant analyse, les parties jouées sont proposées", await ev("document.querySelectorAll('.pzrow').length === 0 && document.querySelectorAll('[data-pzscan]').length >= 2"));
@@ -170,6 +179,7 @@ async function run(W, H, mobile) {
   ok(`analyse complète (${sc.n}/${sc.total} décisions), ${sc.items.length} exercices, tous à 3 ou plus du conseil et à plus de 2 erreurs types, coup joué ≠ coup conseillé`, sc.n === sc.total && sc.n >= 10 && !sc.part && sc.items.length >= 1 && sc.items.every(x => x.gap <= -3 && (x.se === null || -x.gap >= 2 * x.se) && x.mine && x.best && x.mine !== x.best));
   ok("l'analyse ne touche pas à la partie en cours ni à son enregistrement", await ev("JSON.stringify([V.st.t, V.st.pts, V.st.p[0].hand])") === live && await ev("REC.id + ':' + REC.moves.length") === liveRec && await ev("!RP"));
   await waitFor("document.querySelectorAll('.pzrow').length > 0");
+  ok("écart affiché en points de chances ; exercice d'avant, sans chances gardées : 9 points pour 10 de sa note", await ev("(({ gid, it }) => { const r = [...document.querySelectorAll('.pzrow')].find(x => x.dataset.gid === gid && +x.dataset.k === it.k); return it.gap <= -3 && (it.lose || r.textContent.includes('écart ' + (it.pt * 100).toFixed(1) + ' ± ' + (it.pse * 100).toFixed(1))) && gapTxt({ gap: -12.4, se: 1.8 }) === '-11.2 ± 1.6' && /2,7 points de chances ou plus/.test($('pzBox').textContent); })(pzList().find(x => !x.it.lose) || pzList()[0])"));
   ok(`la liste montre ${sc.items.length} exercice(s), le plus grand écart en tête, sans dévoiler le coup`, await ev(`(()=>{const R=[...document.querySelectorAll('.pzrow')];const it=pzStore()[${JSON.stringify(target)}].items;return R.length===it.length&&+R[0].dataset.k===pzList()[0].it.k&&R.every(r=>it.every(x=>!r.textContent.includes(x.best)))})()`));
   ok("Exercices (liste) : pas de défilement horizontal", await noHScroll());
   await pg.screenshot({ path: `${OUT}/entrain-exercices-${W}.png` });

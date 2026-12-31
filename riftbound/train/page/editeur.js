@@ -367,18 +367,26 @@ function importText(txt) {
   }
   return { deck: d, miss, n: total };
 }
+// Nouvelle liste d'un deck enregistré : même nom, mêmes plans de side ; « Enregistrer » range l'ancienne dans « Versions ».
+function dkMaj(x, d) {
+  DK = JSON.parse(JSON.stringify(d)); if (!DK.sideboard) DK.sideboard = {}; dkMark();
+  DK = { ...x, id: d.id, name: d.name }; dkDraftSync(); dkRender();
+  toast("Nouvelle liste chargée : touche « Enregistrer » pour mettre le deck à jour.");
+}
 // Aperçu avant de remplacer le deck de l'éditeur ; rien n'est remplacé si aucune carte n'est reconnue.
 function impOpen(text = "") {
   openModal(`<h3>Importer un deck</h3><div class="small">Colle une liste, une ligne par carte : « 3 Nom de la carte ». Les runes s'écrivent « 6 Fury Rune ». La légende, les battlefields et le champion sont reconnus tout seuls.</div><textarea id="dkTxt" class="dktxt" placeholder="1 Akali, Rogue Assassin&#10;1 Akali, Deadly Weapon&#10;3 Falling Star&#10;…">${esc(text)}</textarea><div id="impPrev"></div><div class="big"><button class="main" id="dkGo">Voir l'aperçu</button></div>`);
   $("dkTxt").oninput = () => { $("impPrev").innerHTML = ""; };
   $("dkGo").onclick = () => {
     const r = importText($("dkTxt").value), x = r.deck;
+    const maj = MYDECKS[DK.id] && MYDECKS[DK.id].legend === x.legend ? MYDECKS[DK.id] : null;   // nouvelle liste du deck ouvert
     const list = r.miss.length ? `<div class="mcard warn" id="impMiss"><div class="t">Lignes non reconnues (${r.miss.length})</div>${r.miss.map(m => `<div class="small">${esc(m.line)} <i>${esc(m.why)}</i></div>`).join("")}</div>` : "";
     $("impPrev").innerHTML = (r.n ? `<div class="mcard" id="impSum"><div class="t">${r.n} carte${r.n > 1 ? "s" : ""} reconnue${r.n > 1 ? "s" : ""}</div>
         <div class="small">Légende : ${esc(x.legend || "aucune")} · Champion : ${esc(x.champion || "aucun")}</div>
         <div class="small">Deck principal ${cnt(x.main) + (x.champion ? 1 : 0)}/40 · sideboard ${cnt(x.sideboard)} · runes ${cnt(x.runes)}/12 · battlefields ${x.battlefields.length}/3</div></div>`
       : `<div class="mcard warn" id="impSum">Aucune carte reconnue : ton deck n'est pas touché.</div>`)
-      + list + (r.n ? `<div class="big"><button class="main" id="impOk">Remplacer le deck de l'éditeur</button></div>` : "");
+      + list + (r.n ? `<div class="big">${maj ? `<button class="main" id="impUp">Mettre à jour « ${esc(maj.name)} »</button>` : ""}<button${maj ? "" : ` class="main"`} id="impOk">Remplacer le deck de l'éditeur</button></div>` : "");
+    if ($("impUp")) $("impUp").onclick = () => { closeModal(); dkMaj(x, maj); };
     if ($("impOk")) $("impOk").onclick = () => { closeModal(); DK = x; dkRender(); toast("Deck importé."); };
     $("impPrev").scrollIntoView({ block: "nearest" });
   };

@@ -2,7 +2,7 @@
 titre: Plan : IA par apprentissage (valeur puis politique)
 resume: pourquoi et comment remplacer l'évaluation et la politique de simulation écrites à la main par des modèles appris, en gardant la recherche ; étapes, critères d'arrêt, coûts
 maj: 2026-12-29
-sources: docs/memoire/ia-niveaux.md, docs/memoire/ia-texel.md, rust/src/ai.rs, rust/src/outils/texel.rs
+sources: docs/memoire/ia-niveaux.md, docs/memoire/ia-texel.md, rust/src/ai/, rust/src/outils/texel.rs
 ---
 **Demande (2026-12-01)** : « prends du recul sur le système et l'IA : apprentissage, heuristiques, aller plus loin
 que des règles ? » ; plan demandé avant tout code. **Statut : étape 0 faite (2026-12-01), critère non atteint ; étape 1 faite autrement le

@@ -44,6 +44,10 @@ function renderTrack(st) {
   $("track").innerHTML = col(OPP()) + col(MEP);
 }
 
+// Double appui sur « Passer » (2026-12-30) : juste après un « Passer », le même bouton devient « Terminer le tour » ; un appui dans
+// les DBL ms qui suivent le moment où la main t'est rendue (handT) est ignoré.
+const DBL = 400;
+let PASSE = false;   // ton dernier coup était « Passer » (à la main ou tout seul)
 const KIND = { main: "phase principale", priority: "réaction", focus: "showdown" };
 // Colonne de droite du plateau : état du tour, gros bouton (fin de tour / passer), conseil, reprendre.
 function renderCtrl(v) {
@@ -89,7 +93,7 @@ function renderCtrl(v) {
   if (!o) { M.textContent = "—"; M.disabled = true; return; }
   M.textContent = o.k === "end" ? "Terminer le tour" : "Passer";
   M.classList.toggle("pass", o.k === "pass");
-  M.disabled = working; M.onclick = () => choose(o.i);
+  M.disabled = working; M.onclick = () => { if (o.k === "end" && PASSE && Date.now() - handT < DBL) return; choose(o.i); };
   if (working && autoStep(v) === "pass") I.innerHTML = `<b class="me">Rien à jouer</b><span class="tn">tu passes tout seul…</span>`;
   if (RP) pzBar(v);
 }
@@ -103,14 +107,17 @@ async function choose(i) {
   recapReset();
   LOGSTACK.push(LOG.length);
   const o = V.dec.options.find(x => x.i === i);
+  PASSE = !!o && o.k === "pass";
   TUNDO = false; TBASE = strict() && o && o.k !== "pass" && o.k !== "end" ? J(T.flag()).catch(() => null) : null;
   SFX.play(o && { play: "play", hide: "hide", act: "act", move: "move", end: "end", pass: "pass" }[o.k] || "click");
-  if (DU) duelLocal("act", i, o ? o.label : "", o ? o.k : ""); else recMove(["act", i, o ? o.label : "", V.st.t]);
+  if (DU) duelLocal("act", i, o ? o.label : "", o ? o.k : ""); else { avantCoup(); recMove(["act", i, o ? o.label : "", V.st.t]); }
   working = true;
   await pump(J(T.act(i)));
 }
 
 let hintNow = null;   // conseil en cours de calcul
+// ta chance de gagner après le meilleur coup, moyenne des mêmes calculs que les écarts (champ « p » de train.hint)
+const chancesIci = hs => hs.length && typeof hs[0].p === "number" ? `<div class="small" id="hintP">Tes chances ici : ${rvPc(hs[0].p)}</div>` : "";
 $("bHint").onclick = async e => {
   e.stopPropagation();
   if (strict()) return;
@@ -125,18 +132,18 @@ $("bHint").onclick = async e => {
   const suivi = (moy, j) => {
     if (quitte()) return false;
     if (j < PZ_REP && Date.now() - t0 > 400) {
-      P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + moy().slice(0, 5).map((x, k) => `<div class="hintpre"><span>${esc(cap(x.label))}</span><span class="v">${k ? esc(gapTxt(x)) : "meilleur"}</span></div>`).join("") +
+      P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + chancesIci(moy()) + moy().slice(0, 5).map((x, k) => `<div class="hintpre"><span>${esc(cap(x.label))}</span><span class="v">${k ? esc(gapTxt(x)) : "meilleur"}</span></div>`).join("") +
         `<div class="think"><i style="background:var(--akali)"></i>Provisoire : calcul ${j} sur ${PZ_REP}…</div>`;
       placeHint();
     }
     return true;
   };
   let hs;
-  try { hs = (await hintEval(() => T.hint(99), PZ_REP, suivi)).slice(0, 5); } catch (err) { console.error(err); P.hidden = true; toast("Conseil impossible : " + errTxt(err), "flash"); return; }
+  try { hs = (await hintEval(() => quitte() ? "[]" : T.hint(99), PZ_REP, suivi)).slice(0, 5); } catch (err) { console.error(err); P.hidden = true; toast("Conseil impossible : " + errTxt(err), "flash"); return; }
   if (hintNow !== moi) return;   // un autre conseil a été demandé depuis
   if (quitte()) { P.hidden = true; return; }   // un coup joué pendant le calcul : le conseil ne vaut plus
-  P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + (hs.length ? hs.map((x, j) => `<button class="hintrow ${j ? "" : "best"}" data-i="${x.i}"><span>${esc(cap(x.label))}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></button>`).join("") : `<div class="small">Rien à conseiller ici.</div>`) +
-    `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 10 valent environ 9 % de chances de gagner. Touche une ligne pour la jouer.</div>`;
+  P.innerHTML = `<div class="pt">Conseil de l'IA</div>` + (hs.length ? chancesIci(hs) + hs.map((x, j) => `<button class="hintrow ${j ? "" : "best"}" data-i="${x.i}"><span>${esc(cap(x.label))}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></button>`).join("") : `<div class="small">Rien à conseiller ici.</div>`) +
+    `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. Écart en points de chances de gagner. Touche une ligne pour la jouer.</div>`;
   placeHint();
 };
 function placeHint(P = $("hpop"), btn = $("bHint")) {
@@ -195,7 +202,7 @@ async function answer(x) {
   const lab = a ? a.kind + " : " + (Array.isArray(x) ? x.map(k => a.options[k]).join(", ") : a.options[x]) : "";
   SFX.play("click");
   recapReset();
-  if (DU) duelLocal("ans", x, lab); else recMove(["ans", x, lab, V ? V.st.t : 0]);
+  if (DU) duelLocal("ans", x, lab); else { avantCoup(); recMove(["ans", x, lab, V ? V.st.t : 0]); }
   working = true; mode = null;
   await pump(J(T.answer(JSON.stringify(x))));
 }
@@ -206,7 +213,7 @@ $("bUndo").onclick = async () => {
   TUNDO = false; TBASE = null;
   if (!working && V && V.conceded) return unconcede();
   if (working || !V || !V.undo) return;
-  working = true;
+  working = true; avantCoup();
   let v, n = LOG.length;
   try {
     // « Passer » seul possible : ce n'était pas un choix (il a pu être joué tout seul), on remonte jusqu'au dernier vrai choix

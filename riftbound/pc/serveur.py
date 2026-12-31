@@ -19,8 +19,10 @@ MAX = 8_000_000   # une partie longue avec son journal pèse quelques centaines 
 
 SCRIPT = """<script>
 window.RB_PC = 1;
-// premier lancement : deck du tournoi (liste légale), BO3, IA niveau 8 ; ensuite la table garde tes derniers choix
-try { if (!localStorage.getItem("rbt-mine")) for (const [k, v] of [["rbt-mine", "akali_lovestorm_manila-showdown_6th"], ["rbt-opp", "leblanc_mtyalley-angelo_manila-showdown_15th"], ["rbt-mode", "bo3"], ["rbt-niv", "8"]]) localStorage.setItem(k, v); } catch (e) {}
+// premier lancement : deck du tournoi (liste légale), BO3, IA niveau 10 ; ensuite la table garde tes derniers choix
+try { if (!localStorage.getItem("rbt-mine")) for (const [k, v] of [["rbt-mine", "akali_lovestorm_manila-showdown_6th"], ["rbt-opp", "leblanc_mtyalley-angelo_manila-showdown_15th"], ["rbt-mode", "bo3"], ["rbt-niv", "10"]]) localStorage.setItem(k, v); } catch (e) {}
+// installation d'avant (niveau 8 au départ) : 10 une seule fois (2026-12-30), puis ton choix est respecté
+try { if (!localStorage.getItem("pc-niv10")) { if (localStorage.getItem("rbt-niv") === "8") localStorage.setItem("rbt-niv", "10"); localStorage.setItem("pc-niv10", "1"); } } catch (e) {}
 window.claude = { use: async n => n !== "db" ? null : { collection: c => {
   const u = "/pc/" + c, ok = r => { if (!r.ok) throw new Error("enregistrement : " + r.status); return r; };
   return {

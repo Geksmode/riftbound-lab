@@ -89,7 +89,7 @@ curl -si --http1.1 -m 5 https://rift-observatory.public.bruhie.re/ws -H 'Connect
 | `403` | l'origine est refusée : compléter `RB_ORIGINES` |
 | `502` | `relais` est arrêté (`docker compose logs relais`) |
 
-Comptes : `curl -s https://rift-observatory.public.bruhie.re/api/moi` répond `{"comptes":1,"login":null}`, et « Compte » apparaît dans Réglages.
+Comptes : `curl -s https://rift-observatory.public.bruhie.re/api/moi` répond `{"comptes":1,"login":null,"si":1}` (sans `si` : image 0.3.0, à mettre à jour), et « Compte » apparaît dans Réglages.
 `{"comptes":0}` : `/api/` arrive sur la table, le routage manque.
 
 Vérification complète, un vrai duel joué par deux navigateurs (depuis le dépôt, avec Playwright ; environ 5 minutes) :

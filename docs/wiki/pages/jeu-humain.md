@@ -67,7 +67,7 @@ H1 50 %) : 44,8 % ± 1,4 contre niv8 sur 320 paires (graines 930000-930319). Gar
 
 **Boucle** : graine 920045 (Vi contre Ziggs, niv8), tour 9 : l'IA envoie 658 fois Jhin, Murderous Artist de la base sur
 Packed Amphitheater. Combo légal d'énergie (Jhin ajoute 1 énergie et 1 rune en se déplaçant, Fiora, Worthy le redresse
-pour cette rune) : l'IA accumulait l'énergie flottante sans la dépenser. **Corrigé** (`ai.rs`, `no_repeat`) : un coup
+pour cette rune) : l'IA accumulait l'énergie flottante sans la dépenser. **Corrigé** (`rust/src/ai/`, `no_repeat`) : un coup
 déjà joué ce tour depuis le même état, à l'énergie flottante près, est retiré quand la main ne peut plus la dépenser.
 Même graine après correction : 9 attaques, deux cartes de plus jouées ; empreinte de l'IA inchangée ; test `tests/boucle.rs`.
 

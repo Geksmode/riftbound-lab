@@ -72,6 +72,7 @@ for (let i = 0; i < 300 && n < 40; i++) {
   const k = await ev("V.dec.kind"), lab = await ev("$('bMain').disabled ? '' : $('bMain').textContent");
   if (!lab) { await ev("(async()=>{ await pump(J(T.act(0))) })()"); continue; }
   const before = await ev("LOG.length");
+  await pg.waitForTimeout(450);   // juste après un « Passer », la page ignore Espace 400 ms (double appui, verif_parcours)
   await pg.keyboard.press("Space");
   await waitFor(`!!(V && (working || LOG.length !== ${before} || !V.dec || V.dec.kind !== ${JSON.stringify(k)}))`, 20000).catch(() => {});
   const moved = await ev(`LOG.length !== ${before} || working`);

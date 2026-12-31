@@ -29,4 +29,6 @@
   .gtete { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 12.5px; } .gvs { grid-column: 2; grid-row: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; } .gscore { font-size: 25px; } .gvs .t { font-size: 13.5px; } .gchev { grid-column: 3; grid-row: 1 / span 2; }
   .gligne .acts { padding-right: 2px; gap: 0; } .menu:not(.accueil) .gligne .grv { width: 44px; padding: 0; font-size: 0; background: none !important; } .grv::before { content: "▶"; font-size: 15px; color: var(--moon); }
   .gdet { grid-template-columns: minmax(0, 1fr); padding: 8px 12px 16px; gap: 18px; } .gfrise { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; } .gfrise > span:empty:first-child { display: none; } .gq { grid-column: 1 / -1; padding-top: 4px; } .gn { font-size: 10px; } .gt i, .gleg i { width: 10px; height: 10px; border-width: 2px; }
+  /* partie à continuer : ses boutons passent dessous, sinon la ligne n'a plus que 60 px pour les légendes */
+  .menu:not(.accueil) .gligne:has(> .acts .go) { grid-template-columns: minmax(0, 1fr); } .gligne:has(> .acts .go) .acts { justify-content: flex-end; padding: 0 8px 8px; }
 }

@@ -33,7 +33,7 @@ decks adverses du méta d'après ban.
 - Regroupement (au moins 3 parties, dont 2 en certitude haute ou moyenne) : **22 comportements** au seuil, dont 16 déjà
   connus ou tactiques (la recherche les trouve), 2 nouveaux non exprimables (appât, sideboard : l'IA ne sideboarde pas),
   **4 nouveaux codables** : ne pas poser une unité clé sans protection (général, 5 parties) ; removal sur la pièce qui
-  produit de la valeur chaque tour (général, 5 parties, cible choisie aujourd'hui par une heuristique de `ai.rs`) ;
+  produit de la valeur chaque tour (général, 5 parties, cible choisie aujourd'hui par une heuristique de `rust/src/ai/`) ;
   Sett pose Pillaged Armory tôt (4) ; Sett conquiert Monastery of Hirana pour piocher (3). Les deux de Sett viennent de
   deux matchs du même joueur, et Sett n'est pas dans `META`.
 - **Verdict selon le contrat : 4 < 5, critère non atteint** sur la transcription seule. Cast français (Katchouze,
