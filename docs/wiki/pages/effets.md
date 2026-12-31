@@ -1,7 +1,7 @@
 ---
 titre: Effets et scènes de match
 resume: animations du plateau, scènes de tournoi, BO3 et duel, sons des scènes ; règle « pas slopesque », socle FX, comment en ajouter un, ce qui est vérifié
-maj: 2026-12-29
+maj: 2026-12-31
 sources: riftbound/train/fx.js, riftbound/train/fx/, riftbound/train/sfx/scene/, riftbound/train/verif_effets.mjs, riftbound/train/verif_scenes.mjs
 ---
 Demandes de l'utilisateur (2026-12-24) : des effets et des animations pendant les matchs ; des scènes pour le tournoi (« Légende A vs
@@ -32,7 +32,7 @@ Une première version (lames dessinées, étoile de choc, étendard, spirale, ru
 | `combat` | les camps chargent et s'arrêtent au contact ; liseré de conquête ; score en compteur ; « Point de match » |
 | `impacts` | entaille selon les dégâts, carte tranchée à la mort, étourdie mise de travers |
 | `sorts` | carte en grand, un trait vers la cible (allure et couleur du domaine), carte contrée grisée |
-| `moments` | ouverture d'une partie simple, « À toi », fin de partie, runes |
+| `moments` | ouverture d'une partie simple (1,5 s, tout l'écran, devant la main de départ, qui ne prend aucun toucher pendant ce temps ; minuscule et cachée derrière du 28 au 31 décembre), « À toi », fin de partie, runes |
 | `gestes` | inclinaison au survol, carte tenue qui penche, mire de cible, boutons |
 | `tournoi-a`, `tournoi-b` | scènes `vs`, `piece` ; `manche`, `champs`, `ronde`, `bilan` |
 

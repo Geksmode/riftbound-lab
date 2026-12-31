@@ -6,18 +6,16 @@
   const fini = () => !!V && V.winner !== null && V.winner !== undefined;
   const NET = "cubic-bezier(.15,.7,.3,1)", PART = "cubic-bezier(.6,0,.85,.4)";   // aucun dépassement
 
-  // ---------------- ouverture : les deux cartes de légende, de part et d'autre de la bulle du mulligan
+  // ---------------- ouverture : les deux cartes de légende, sur tout l'écran, devant la main de départ (moments.css), qui apparaît quand elles partent
   let intro = 0;   // fin de l'ouverture : pas de titre de tour par-dessus
   const titre = n => { const [nom, ...reste] = String(n).split(/, | - /); return `<b>${esc(nom)}</b><small>${esc(reste.join(", "))}</small>`; };
   function faceAface() {
     if (!FX.full() || RP || !V || !V.st || fini()) return;
-    const W = innerWidth, H = innerHeight, bul = $q("#fbar"), r = bul && !bul.hidden ? bul.getBoundingClientRect() : null;
-    // téléphone : au-dessus de la bulle ; ordinateur : une carte de chaque côté
-    const libre = r ? r.top : H, cw = tel() ? Math.min(W * .4, (libre - 90) / 1.4) : Math.min(300, (r ? r.left : W * .4) - 80, H * .45), ch = cw * 1.4;
-    const cy = tel() ? Math.max(ch / 2 + 12, (libre - 70) / 2) : H / 2 - 30;
-    FX.fly(FX.node("", "fx-moments-nuit"), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], 1500);
+    const W = innerWidth, H = innerHeight, cw = tel() ? Math.min(W * .4, (H - 90) / 1.4) : Math.min(300, W * .4 - 80, H * .45), ch = cw * 1.4;
+    const cy = tel() ? Math.max(ch / 2 + 12, (H - 70) / 2) : H / 2 - 30;
+    FX.fly(FX.node("", "fx-moments-nuit fx-moments-face"), [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .86 }, { opacity: 0 }], 1500);
     for (const [pid, s] of [[MEP, -1], [OPP(), 1]]) {
-      const x = tel() ? W / 2 + s * W * .25 : r ? (s < 0 ? r.left / 2 : (r.right + W) / 2) : W * (.5 + s * .22), n = V.st.p[pid].leg.n;
+      const x = W * (.5 + s * (tel() ? .25 : .22)), n = V.st.p[pid].leg.n;
       const g = FX.ghost({ x, y: cy, w: cw, h: ch }, { name: n, ex: exU(null, n, pid) });
       const nom = FX.node(pid !== MEP && rival() ? `<b>${RIVAL}</b><small>joue ${esc(n)}</small>` : titre(n), "fx-moments-nom", `left:${x - cw / 2}px;width:${cw}px;top:${cy + ch / 2 + 10}px`);
       const k = [{ translate: `${s * (W / 2)}px 0`, opacity: 1, easing: NET }, { translate: "0 0", opacity: 1, offset: .26 }, { translate: "0 0", opacity: 1, offset: .86, easing: PART }, { translate: `${s * 40}px 0`, opacity: 0 }];
