@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.4.0] - 2026-12-31
+
 ### Ajouté
 
 - Si le moteur plante, la table le redémarre et propose de reprendre la partie juste avant ton dernier coup
@@ -121,7 +123,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...main
+[0.4.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Geksmode/riftbound-lab/releases/tag/v0.1.0
