@@ -25,7 +25,7 @@ Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTF
 3. `autojeu duel <paires> <graine0> <A> <B>` ; joueurs : `x.bin`, `x.bin@m=16,k=5,t=2` (avec simulations), `glouton`, `hasard`, `niv8`. Graines sous 1 000 000 000.
 
 **Continuer l'entraînement sur son ordinateur** : `scripts/entrainer.sh 8` (heures) part de la version 1200, prend tous les cœurs sauf un, reprend si on le relance ;
-`scripts/entrainer.sh juge` compare au niveau 9. **`scripts/entrainer.sh nuit 8`** continue depuis la 10726 (réglages de la nuit du 29 au 30), `nuit juge` la compare au niveau 10. Un coup d'œil, pas un `sprt` : garder la meilleure de plusieurs versions jugées surestime. Essayé sous Linux et sur le Mac (M5 Pro) ; le mode `nuit`, sous Linux seulement.
+`scripts/entrainer.sh juge` compare au niveau 9. **`scripts/entrainer.sh nuit 8`** continue depuis la 10726 (réglages de la nuit du 29 au 30), `nuit juge` la compare au niveau 10. Un coup d'œil, pas un `sprt` : garder la meilleure de plusieurs versions jugées surestime. Essayé sous Linux et sur le Mac (M5 Pro) ; mode `nuit` compris (nuit du 30 au 31 décembre : [résultats](reglage-simulations.md)).
 
 ## Mesures du 2026-12-29 (decks `defaut`, paires appariées, graines neuves à chaque ligne sauf mention)
 Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itérations de 512 parties, puis des itérations de 1 024 parties (≈ 12 000 décisions/s, 4 cœurs).

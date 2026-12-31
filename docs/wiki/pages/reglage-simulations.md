@@ -74,4 +74,7 @@ Les trois sont indiscernables : **environ 58 %**. Le 61,0 % annoncé d'abord ét
 au moins, pas seulement contre soi-même. `moy` coûte 52 ms par décision contre 50, il est dans le dépôt, éteint par défaut, et `nuit juge` l'utilise. Il manque environ 57 % contre cette IA : une nuit de plus qui
 rapporterait encore 53,2 % mènerait vers 61 % (59 à 63), si ce gain se retrouve contre le niveau 10. Les réglages plafonnent : la suite passe par l'entraînement.
 
+**Nuit du 30 au 31 décembre** (Mac de l'utilisateur, 6 235 itérations depuis la 10726, poids non versés, SHA-256 `cbb913b6…`) : réseaux seuls contre 10726 54,0 % ± 1,4 (400, 766235000) ; mêmes simulations contre `niv10`
+59,0 % ± 2,1 (200, 766235500), puis la mesure fixée d'avance : **56,1 % ± 1,3** (400, 770000000). **Pas de progrès démontré contre le niveau 10** (référence 57,9 % ± 0,7), alors que le réseau seul bat encore l'ancien.
+
 **Pas fait** : decks `meta`, téléphone.
