@@ -52,6 +52,27 @@ const FORGE = `(v => { const st = v.st, me = MEP, op = OPP(); st.t++; const u = 
   st.pts[me]++; st.bfs[0].c = st.bfs[0].c === me ? op : me; st.p[op].hand.push(st.p[op].hand[0] || [0, "?"]);
   const h = st.p[me].hand[0]; if (h) st.p[me].hand.push([999999, ...h.slice(1)]); v.log = []; return v; })`;
 
+// Ouverture d'une partie simple : les deux légendes en grand, devant la main de départ, qui couvre l'écran depuis le 2026-12-28 (elles y étaient
+// minuscules et cachées derrière). Animation figée à 0,7 s dès son arrivée ; puis la main redevient touchable.
+async function ouverture(w, h, log) {
+  const mob = w < 1000, T = `${w}×${h}`, ok = (n, v) => { if (!v) fails++; log.push((v ? "OK   " : "ÉCHEC") + " " + n); }, cx = await b.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, serviceWorkers: "block" }), pg = await cx.newPage(), ev = s => pg.evaluate(s);
+  pg.on("pageerror", e => errs.push(T + " : " + String(e)));
+  const wait = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(40); } throw new Error("attente : " + s); };
+  await pg.goto(`http://localhost:${PORT}/train.html`); await wait("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return !!x&&!x.disabled&&!!CAT&&!CHKLATER})()");
+  await pg.click("[data-m=new]"); await wait("!!document.getElementById('bStart')"); await ev("$('sSeed').value='4'; $('sFirst').value='0'; 0");
+  await ev(`window.__O = new Promise(ok => { const fin = x => { o.disconnect(); ok(x); }, o = new MutationObserver(() => { const G = [...document.querySelectorAll("#fxLayer .fxg")]; if (G.length < 2) return;
+      const A = document.getAnimations().filter(a => a.effect.target && a.effect.target.closest("#fxLayer")); for (const a of A) { a.pause(); a.currentTime = 700; }
+      const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, z = q => +getComputedStyle(document.querySelector(q)).zIndex;
+      window.__A = A; fin({ g: G.map(R), n: [...document.querySelectorAll(".fx-moments-nom")].map(R), z: [z("#fxLayer"), z("#fbar")], main: getComputedStyle(document.querySelector("#fbar")).pointerEvents }); });
+    o.observe(document.body, { childList: true, subtree: true }); setTimeout(fin, 60000, null); }); 0`);
+  await pg.click("#bStart"); const x = await ev("__O"); await pg.screenshot({ path: `${OUT}/ouverture-${w}.png` });
+  const dans = r => r[0] >= 0 && r[1] >= 0 && r[2] <= w && r[3] <= h, [a, c] = x ? x.g : [];
+  ok(`${T} : ouverture, deux légendes en grand (${x ? x.g.map(r => r[3] - r[1]).join(" et ") : "rien vu"} px), entières, chacune son nom dessous`, !!x && x.g.length === 2 && x.g.every(r => dans(r) && r[3] - r[1] >= h * .24) && a[2] <= c[0] && x.n.length === 2 && x.n.every((r, i) => dans(r) && r[1] >= x.g[i][3]) && x.n[0][2] <= x.n[1][0]);
+  ok(`${T} : ouverture devant la main de départ, qui ne prend aucun toucher pendant ce temps (${x && x.z.join(" contre ")})`, !!x && x.z[0] > x.z[1] && x.main === "none");
+  await ev("__A.forEach(a => a.finish()); 0"); await wait("!document.querySelector('.fx-moments-nom')", 5000).catch(() => {});
+  ok(`${T} : ensuite la main revient, et « Garder ma main » répond`, await ev("(() => { $('bKeep').scrollIntoView({ block: 'center' }); const r = $('bKeep').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('#bKeep') && +getComputedStyle($('fbar')).zIndex > +getComputedStyle(document.querySelector('#fxLayer')).zIndex; })()"));
+  await cx.close();
+}
 async function ouvrir(mob, sobre, log) {
   const T0 = (mob ? "téléphone" : "ordinateur") + (sobre ? " sobre" : "");
   const cx = await b.newContext({ ...(mob ? { viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true } : { viewport: { width: 1400, height: 900 } }), serviceWorkers: "block", reducedMotion: sobre ? "reduce" : "no-preference" });
@@ -247,12 +268,13 @@ async function sobre(mob, log) {
   P.ok(`rien du tout (${r.n} ajout(s), ${r.l} élément(s), classes ${r.fx.join(" ") || "0"}, ${r.a} animation(s))`, !r.n && !r.l && !r.fx.length && !r.a);
 }
 
-const logs = [[], [], [], [], []];
+const logs = [[], [], [], [], [], [], [], [], []];
 try {
   const res = await Promise.allSettled([partie(false, logs[0]), partie(true, logs[1]), sobre(false, logs[2]), sobre(true, logs[3])]);
+  res.push(...await Promise.allSettled([[1400, 900], [393, 851], [375, 667], [851, 393]].map(([w, h], i) => ouverture(w, h, logs[5 + i]))));
   // seul, les autres pages fermées : ce contrôle compte les images affichées pendant le vol (2026-12-26, échecs de la CI sous charge)
   for (const c of b.contexts()) await c.close();
-  res.push(...await Promise.allSettled([glisser(logs[4])]));
+  res.splice(4, 0, ...await Promise.allSettled([glisser(logs[4])]));   // même rang que son journal
   res.forEach((r, i) => { if (r.status === "rejected") { fails++; logs[i].push("ÉCHEC exception : " + (r.reason && r.reason.message || r.reason).split("\n")[0]); } });
 } finally { await b.close(); }
 logs.flat().forEach(l => console.log(l));

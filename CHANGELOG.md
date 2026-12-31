@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Corrigé
+
+- Ouverture d'une partie : les deux légendes sont de nouveau en grand, face à face, avant la main de départ (elles étaient minuscules et cachées derrière)
+
 ## [0.5.1] - 2026-12-31
 
 ### Ajouté
