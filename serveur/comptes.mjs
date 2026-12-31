@@ -4,6 +4,7 @@
 //
 //   node comptes.mjs                    sert l'API (RB_PORT, défaut 8081 ; RB_DONNEES, défaut ./donnees)
 //   node comptes.mjs --secours <login>  imprime un nouveau code de secours (joueur qui a perdu son mot de passe ET son code)
+//   node comptes.mjs --sauvegarde <fichier>   copie complète de la base, serveur en marche ; « - » : sur la sortie standard (docker/DEPLOIEMENT.md)
 //   node comptes.mjs --sante            code 0 si le serveur répond (HEALTHCHECK de l'image)
 //
 // Sécurité, choix faits :
@@ -12,10 +13,11 @@
 //   - essais limités par adresse et par login ; même réponse et même durée que le login existe ou non (sauf à l'inscription, par nature) ;
 //   - mot de passe oublié = login + code de secours, décision de l'utilisateur (2026-12-30) : le login seul laisserait n'importe qui prendre le compte.
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { gzip } from "node:zlib";
 
@@ -57,9 +59,10 @@ const avancement = (g) => (g.result ? 1e6 : 0) + (Array.isArray(g.moves) ? Math.
 
 class Refus extends Error { constructor(code, raison, plus) { super(raison); this.code = code; this.plus = plus; } }
 
+const BASE = "comptes.sqlite";
 export function ouvreBase(dossier) {
   if (dossier !== ":memory:") mkdirSync(dossier, { recursive: true });
-  const db = new DatabaseSync(dossier === ":memory:" ? dossier : join(dossier, "comptes.sqlite"));
+  const db = new DatabaseSync(dossier === ":memory:" ? dossier : join(dossier, BASE));
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;
     CREATE TABLE IF NOT EXISTS comptes (id INTEGER PRIMARY KEY, login TEXT NOT NULL UNIQUE, mdp TEXT NOT NULL, code TEXT NOT NULL, cree INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions (jeton TEXT PRIMARY KEY, compte INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE, fin INTEGER NOT NULL);
@@ -204,6 +207,20 @@ export async function secours(db, login) {
   const code = nouveauCode(); db.prepare("UPDATE comptes SET code = ? WHERE id = ?").run(await hache(lisCode(code)), c.id); return code;
 }
 
+// Copie de la base pendant que le serveur écrit : VACUUM INTO lit un seul instant, journal WAL compris, sans bloquer les écritures. Relue avant d'être
+// annoncée, elle ne prend son nom qu'à la fin : une copie interrompue garde « .partiel ». Rend le nombre de comptes. Lisible par son seul propriétaire.
+export function sauvegarde(dossier, fichier) {
+  if (!existsSync(join(dossier, BASE))) throw new Error(`pas de base de comptes dans ${dossier}`);
+  if (existsSync(fichier)) throw new Error(`${fichier} existe déjà : choisis un autre nom`);
+  const partiel = fichier + ".partiel"; rmSync(partiel, { force: true }); writeFileSync(partiel, "", { mode: 0o600, flag: "wx" });
+  try {
+    const db = new DatabaseSync(join(dossier, BASE)); try { db.exec("PRAGMA busy_timeout = 5000"); db.prepare("VACUUM INTO ?").run(partiel); } finally { db.close(); }
+    const copie = new DatabaseSync(partiel, { readOnly: true }); let n;
+    try { const v = copie.prepare("PRAGMA integrity_check").get().integrity_check; if (v !== "ok") throw new Error("copie abîmée : " + v); n = copie.prepare("SELECT count(*) n FROM comptes").get().n; } finally { copie.close(); }
+    renameSync(partiel, fichier); return n;
+  } catch (e) { rmSync(partiel, { force: true }); throw e; }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = +(process.env.RB_PORT || 8081), dossier = process.env.RB_DONNEES || "./donnees", [cmd, arg] = process.argv.slice(2);
   if (cmd === "--sante") {
@@ -211,6 +228,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } else if (cmd === "--secours") {
     const code = arg ? await secours(ouvreBase(dossier), arg) : null;
     console.log(code ? `Nouveau code de secours de ${arg} : ${code}` : "Login inconnu."); process.exit(code ? 0 : 1);
+  } else if (cmd === "--sauvegarde") {
+    // « - » : la copie passe par le dossier des données, seul endroit où le conteneur peut écrire, puis en est retirée
+    const sortie = arg === "-", f = sortie ? join(dossier, `sauvegarde-${randomBytes(6).toString("hex")}`) : arg;
+    try {
+      if (!arg) throw new Error("il manque le fichier : --sauvegarde <fichier>, ou « - » pour la sortie standard");
+      const n = sauvegarde(dossier, f); if (sortie) await pipeline(createReadStream(f), process.stdout);
+      console.error(`Sauvegarde faite et relue : ${n} compte(s)${sortie ? "" : `, dans ${f}`}. Elle contient les empreintes des mots de passe : garde-la à l'abri.`);
+    } catch (e) { console.error("Sauvegarde ratée : " + e.message); process.exitCode = 1; } finally { if (sortie) rmSync(f, { force: true }); }
   } else {
     const db = ouvreBase(dossier), srv = application(db, { proxy: process.env.RB_PROXY !== "0" });
     srv.listen(port, () => console.log(`comptes : port ${port}, données dans ${dossier}`));

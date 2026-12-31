@@ -7,6 +7,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Ajouté
+
+- Site derrière le login d'un serveur : quand ce login expire, un bandeau le dit et propose « Se reconnecter », et tu continues à jouer sur la copie de l'appareil
+- Comptes : `--sauvegarde`, une copie complète de la base sans arrêter le serveur, et la marche à suivre pour la restaurer
+
+### Corrigé
+
+- Table installée : la page de login d'un serveur n'est plus jamais gardée à la place des fichiers du jeu, et une mise à jour coupée par ce login ne s'installe plus à moitié
+- Duel : si le login du serveur a expiré, la page le dit au lieu de demander de vérifier la connexion
+- La page de la table a maintenant un doctype et sa langue (mode standard du navigateur)
+
 ## [0.5.0] - 2026-12-31
 
 ### Ajouté
