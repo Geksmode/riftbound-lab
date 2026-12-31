@@ -789,3 +789,6 @@ Demande de l'utilisateur, sans email. Serveur Docker à part (`serveur/`), code 
 
 ## [2026-12-31] ingest | Swarm d'améliorations
 Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4, Forgotten Monument, niveau 10 par défaut). `pages/swarm-ameliorations-2026-12-30.md` ; `etat.md` allégée, `historique.md` créée. (Claude)
+
+## [2026-12-31] ingest | Comptes : deux appareils ouverts
+Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)

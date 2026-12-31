@@ -21,6 +21,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Corrigé
 
+- Compte ouvert sur deux appareils en même temps : une note, un plan ou un résultat ajouté sur l'un n'efface plus ce que l'autre avait gardé, et ce que tu effaces ne revient pas. Mettre aussi à jour l'image du serveur de comptes
 - « Revanche » garde les bons decks après une partie reprise ; un double appui sur « Passer » ne termine plus le tour ; Espace ferme d'abord les cartes révélées ; les échanges de sideboard ne se perdent plus si la fenêtre se ferme
 - « Jouer autour » : la conclusion compare les deux tours sur la même carte ; un tour indécis dit « On ne sait pas » ; le Bilan ne mêle plus niveaux et versions de Sehuy dans un verdict
 - Téléphone : tour et score entiers, ligne « En cours », titre de la main de départ, croix et curseurs plus grands ; les deux Master Yi se distinguent

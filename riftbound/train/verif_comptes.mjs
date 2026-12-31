@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW)
 const { application, ouvreBase } = await import(new URL("../../serveur/comptes.mjs", import.meta.url));
 // Robot des comptes (2026-12-30) : la vraie page et le vrai serveur de comptes sous une même adresse, comme en production (serveur/README.md).
 // Deux « appareils » (ordinateur et téléphone simulé) : inscription, code de secours, decks et parties qui suivent, coupure du serveur, session
-// finie, mot de passe oublié, deux joueurs sur le même navigateur, suppression ; et sans serveur de comptes : rien ne s'affiche.
+// finie, mot de passe oublié, deux joueurs sur le même navigateur, suppression, deux appareils ouverts en même temps ; et sans serveur de comptes : rien ne s'affiche.
 // Usage : node verif_comptes.mjs <dossier des captures>
 const OUT = process.argv[2] || ".";
 const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});
@@ -15,11 +15,11 @@ let failed = 0; const errs = [];
 const ok = (n, v) => { if (!v) failed++; console.log((v ? "OK   " : "ÉCHEC") + " " + n); };
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript", json: "application/json", wasm: "application/wasm", png: "image/png", jpg: "image/jpeg", webp: "image/webp", mp3: "audio/mpeg", webmanifest: "application/manifest+json" };
 const db = ouvreBase(":memory:"), api = application(db, { proxy: true }); await new Promise(r => api.listen(0, "127.0.0.1", r));
-let coupe = false, avecApi = true;   // coupe : le serveur de comptes ne répond plus ; avecApi = false : GitHub Pages
+let coupe = false, avecApi = true, v030 = false;   // v030 : serveur de comptes 0.3.0, qui ne lit pas « ?si= » et ne l'annonce pas ; coupe : le serveur de comptes ne répond plus ; avecApi = false : GitHub Pages
 const site = createServer((q, a) => {
   if (q.url.startsWith("/api/") && avecApi) {
     if (coupe) return q.socket.destroy();
-    const p = request({ host: "127.0.0.1", port: api.address().port, path: q.url, method: q.method, headers: { ...q.headers, "x-forwarded-for": "10.0.0.1" } }, r => { a.writeHead(r.statusCode, r.headers); r.pipe(a); });
+    const p = request({ host: "127.0.0.1", port: api.address().port, path: v030 ? q.url.split("?")[0] : q.url, method: q.method, headers: { ...q.headers, "x-forwarded-for": "10.0.0.1" } }, r => { if (v030 && q.url === "/api/moi") return r.on("data", x => { const { si, ...j } = JSON.parse(x); a.writeHead(200, { "Content-Type": "application/json" }); a.end(JSON.stringify(j)); }); a.writeHead(r.statusCode, r.headers); r.pipe(a); });
     p.on("error", () => a.destroy()); return q.pipe(p);
   }
   let p = normalize(decodeURIComponent(new URL(q.url, "http://x").pathname)); if (p.endsWith("/")) p += "train.html";
@@ -139,6 +139,44 @@ await P.ctx.close(); await M.ctx.close(); await X.ctx.close();
 // ---------- 7. anglais, et site sans serveur de comptes (GitHub Pages)
 const E = await appareil(false, URL0 + "?lang=en"); await E.ev("showMenu('reglages')"); await E.clic("#menu [data-m=compte]"); await E.pg.waitForTimeout(300);
 for (const v of ["inscription", "oubli", "connexion"]) { if (v !== "connexion") await E.ev(`CPTVU = '${v}', menuRender('compte')`); else await E.ev("CPTVU = null, menuRender('compte')"); await E.pg.waitForTimeout(250); const t = await E.ev("document.querySelector('#menu .cpt').innerText"); ok(`anglais, ${v} : pas de français`, !/[àâçéèêëîïôûù]|mot de passe|compte|appareil/i.test(t)); }
+// ---------- 6 ter. un compte ouvert sur deux appareils : ce que l'un ajoute n'efface pas ce que l'autre a gardé, et ce qui est effacé ne revient pas
+{
+  const A = await appareil(false), B = await appareil(true);
+  await A.ecran(); await A.clic("[data-cpt=inscription]"); await A.remplit({ cptLogin: "duo", cptNeuf: "motdepasse1" }); await A.attend("!!document.getElementById('cptCode')"); await A.puisRecharge(() => A.clic("#cptNote"));
+  await B.ecran(); await B.puisRecharge(() => B.remplit({ cptLogin: "duo", cptPass: "motdepasse1" })); const pret = T => T.attend("!!CPT && CPT.ok && cptSuit.fait && !cptVeille.la"); await pret(A); await pret(B);
+  const change = (T, k, f) => T.ev(`(() => { const o = jsonObj(store.get('${k}')); (${f})(o); store.set('${k}', JSON.stringify(o)); })()`), envoie = async (T, fin = false) => { await T.attend("!cptVeille.la"); await T.ev(`cptVeille(${fin})`); };
+  const lettres = o => Object.entries(o.x || {}).map(([l, v]) => l + (v.t === "1" ? "" : v.t)).sort().join(""), la = k => lettres(JSON.parse(JSON.parse(db.prepare("SELECT corps FROM documents WHERE col = 'cles' AND id = ? AND compte = (SELECT id FROM comptes WHERE login = 'duo')").get(k).corps).v)), ici = async (T, k) => lettres(await T.ev(`jsonObj(store.get('${k}'))`));
+  const met = l => `o => { for (const l of '${l}') (o.x = o.x || {})[l] = { t: '1' }; }`, ote = l => `o => { delete o.x['${l}']; }`;
+  // par les vrais boutons : un plan de side et une note sur chaque appareil, puis un effacement
+  const id = await deck(A, "Deck duo", "Akali"); await joue(A, 3); await A.ev("recSave(true)"); await A.pg.waitForTimeout(800); await B.recharge(); await pret(B); await A.recharge(); await pret(A);
+  const LG = await A.ev("CAT.legends.map(l => l.n).slice(0, 2)"), plan = async (T, lg, note) => { await T.ev(`splOpen(${JSON.stringify(lg)}, ${JSON.stringify(id)})`); if (note) { await T.pg.fill("#splNote", note); await T.clic("#splSave"); await T.attend("SPL.msg === 'Plan enregistré.'"); } else await T.clic("#splDel"); await T.ev("closeModal()"); await envoie(T); };
+  const gardes = async (T, k, i) => (await T.ev(`Object.keys(jsonObj(store.get('${k}'))[${JSON.stringify(i)}] || {})`)).sort().join();
+  await plan(A, LG[0], "du PC"); await plan(B, LG[1], "du téléphone"); ok("boutons, plans de side : les deux plans sont là", await gardes(B, "rbt-sideplans", id) === [...LG].sort().join());
+  await plan(A, LG[0]); await plan(B, LG[1], "du téléphone, revu"); await A.recharge(); await pret(A); ok("boutons, plan supprimé sur le PC : il ne revient pas", await gardes(B, "rbt-sideplans", id) === LG[1] && await gardes(A, "rbt-sideplans", id) === LG[1]);
+  for (const T of [A, B]) { await T.ev("(async () => { hideMenu(); await startReplay((await fetchGames())[0]); })()"); await T.attend("!!RP && !RP.busy && !!RP.r"); }
+  const G = await A.ev("RP.g.id"), note = async (T, j, t) => { await T.ev(`rpGo(RP.r.mine[${j}][0])`); await T.attend(`!RP.busy && rpJ(RP.k) === ${j} && !!document.querySelector('#rpNoteE')`); if (t) { await T.clic("#rpNoteE"); await T.pg.fill("#rpNoteT", t); await T.clic("#rpNoteOk"); } else await T.clic("#rpNoteD"); await envoie(T); };
+  await note(A, 0, "note du PC"); await note(B, 1, "note du téléphone"); ok("boutons, notes : les deux notes sont là", await gardes(B, "rbt-notes", G) === "0,1");
+  await note(A, 0); await note(B, 2, "autre note"); ok("boutons, note effacée sur le PC : elle ne revient pas", await gardes(B, "rbt-notes", G) === "1,2");
+  // autres formes : versions de decks (listes, la plus récente d'abord), plans de jeu, essais des exercices ; sans commun (copie de la 0.3.0), tout est gardé
+  const unit = (k, commun, la, ici) => A.ev(`cptReunit('${k}', ${JSON.stringify(JSON.stringify(la))}, ${JSON.stringify(JSON.stringify(ici))}, ${commun ? `cptArbre(${JSON.stringify(commun)}, CPT_FOND['${k}'] || 1)` : "undefined"})`), v = t => ({ t, d: 1 }), pareil = (n, u, voulu) => ok(`réunion, ${n} (${u})`, u === JSON.stringify(voulu));
+  pareil("versions de decks", await unit("rbt-dkhist", { d: [v("1")] }, { d: [v("2"), v("1")] }, { d: [v("3"), v("1")] }), { d: [v("3"), v("2"), v("1")] });
+  pareil("plans de jeu", await unit("rbt-plans", { d: { gen: { t1: 1 }, vs: { L: 1, M: 1 } } }, { d: { gen: { t1: 2 }, vs: { L: 1, M: 1, N: 1 } } }, { d: { gen: { t1: 1, t2: 1 }, vs: { M: 1 } } }), { d: { gen: { t1: 2, t2: 1 }, vs: { M: 1, N: 1 } } });
+  pareil("exercices", await unit("rbt-puz", { g: { n: 2, done: {} }, h: { n: 1 } }, { g: { n: 2, done: { 4: 1 } }, h: { n: 1 } }, { g: { n: 2, done: { 7: 0 } } }), { g: { n: 2, done: { 4: 1, 7: 0 } } });
+  pareil("sans commun", await unit("rbt-notes", null, { g: { 1: "a" } }, { g: { 2: "b" }, h: { 3: "c" } }), { g: { 1: "a", 2: "b" }, h: { 3: "c" } });
+  for (v030 of [false, true]) for (const [k, nom] of [["rbt-sideplans", "plans de side"], ["rbt-notes", "notes"]]) {
+    for (const T of [A, B]) { await T.recharge(); await pret(T); }
+    const n = `deux appareils ouverts, ${nom}${v030 ? ", serveur 0.3.0" : ""}`, dit = (t, voulu, ...vus) => ok(`${n} : ${t} (voulu ${voulu}, vu ${vus.join(" ")})`, vus.every(x => x === voulu));
+    await change(A, k, met("ab")); await envoie(A); await change(B, k, met("c")); await envoie(B); dit("le PC garde a et b, le téléphone ajoute c", "abc", la(k), await ici(B, k));
+    await change(A, k, met("d")); await envoie(A); dit("le PC reçoit c en ajoutant d", "abcd", la(k), await ici(A, k));
+    await change(A, k, ote("a")); await envoie(A); await change(B, k, met("e")); await envoie(B); dit("a effacé sur le PC ne revient pas du téléphone", "bcde", la(k), await ici(B, k));
+    await change(A, k, ote("b")); await envoie(A); await change(B, k, "o => { (o.x = o.x || {}).b = { t: '2' }; }"); await envoie(B); dit("b effacé sur le PC mais modifié sur le téléphone : gardé", "b2cde", la(k), await ici(B, k));
+    await change(A, k, met("f")); await envoie(A); await change(B, k, met("g")); await envoie(B, true); await envoie(B); dit("envoi en quittant la page", "b2cdefg", la(k), await ici(B, k));
+    coupe = true; await change(A, k, ote("c")); await envoie(A); coupe = false; await change(B, k, met("h")); await envoie(B); await A.recharge(); await pret(A); dit("c effacé hors ligne, page rouverte", "b2defgh", la(k), await ici(A, k));
+    if (!v030) { await change(A, k, met("i")); await change(B, k, met("j")); await Promise.all([envoie(A), envoie(B)]); await envoie(A); await envoie(B); dit("les deux envoient au même instant", "b2defghij", la(k)); }
+    await A.recharge(); await pret(A); await change(A, k, "o => { delete o.x; }"); await envoie(A); await B.recharge(); await pret(B); dit("tout effacé sur le PC", "", la(k), await ici(B, k));
+  }
+  v030 = false; await A.ctx.close(); await B.ctx.close();
+}
 await E.ctx.close(); avecApi = false;
 const S = await appareil(true), rouge = []; S.pg.on("console", m => { if (m.type() === "error") rouge.push(m.text()); }); await S.recharge(); await S.ev("showMenu('reglages')"); await S.pg.waitForTimeout(500);
 ok("sans serveur de comptes : aucune ligne « Compte », decks et parties dans le navigateur", !(await S.ev("!!document.querySelector('#menu [data-m=compte]')")) && await S.ev("dbh().then(d => d === null)"));

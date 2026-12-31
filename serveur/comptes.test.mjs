@@ -21,7 +21,7 @@ const A = { login: "Thanh", mdp: "motdepasse1" };
 
 test("inscription, session, déconnexion, connexion", async () => {
   const { joueur, fin, db } = await monte(), j = joueur();
-  assert.deepEqual(await j("GET", "/api/moi"), { code: 200, comptes: 1, login: null });
+  assert.deepEqual(await j("GET", "/api/moi"), { code: 200, comptes: 1, login: null, si: 1 });
   const r = await j("POST", "/api/inscription", A);
   assert.equal(r.code, 201); assert.equal(r.login, "thanh"); assert.match(r.secours, /^([A-HJKMNP-Z2-9]{4}-){3}[A-HJKMNP-Z2-9]{4}$/);
   assert.match(j.brut, /^__Host-rb=[\w-]{43}; Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=7776000$/);
@@ -86,6 +86,15 @@ test("une partie moins avancée ne remplace pas la plus avancée", async () => {
   assert.equal((await a("PUT", "/api/games/g", g(5))).code, 200); assert.equal((await a("PUT", "/api/games/g", g(4))).erreur, "avance"); assert.equal((await a("PUT", "/api/games/g", g(5, { turn: 3 }))).code, 200);
   assert.equal((await a("PUT", "/api/games/g", g(5, { result: { winner: 0 } }))).code, 200); assert.equal((await a("PUT", "/api/games/g", g(9))).code, 409, "finie : une copie en cours ne la rouvre pas");
   assert.deepEqual((await a("GET", "/api/games")).l[0].result, { winner: 0 }); fin();
+});
+
+test("« ?si= » : écrire seulement par-dessus la version lue", async () => {
+  const { joueur, fin } = await monte(), a = joueur(), u = "/api/cles/rbt-notes"; await a("POST", "/api/inscription", A); const v = async () => (await a("GET", "/api/cles")).l.map((x) => x.v.v).join();
+  const m1 = (await a("PUT", u + "?si=0", { v: "1" })).modif; assert.equal((await a("PUT", u + "?si=0", { v: "x" })).erreur, "change", "déjà là");
+  const m2 = (await a("PUT", u + "?si=" + m1, { v: "2" })).modif; assert.ok(m2 > m1, "deux écritures dans la même milliseconde : deux versions");
+  const r = await a("PUT", u + "?si=" + m1, { v: "x" }); assert.deepEqual([r.code, r.erreur], [409, "change"]); assert.equal(await v(), "2");
+  assert.equal((await a("PUT", u + "?si=n'importe", { v: "x" })).code, 409); assert.equal((await a("PUT", u, { v: "3" })).code, 200, "page 0.3.0, sans « si » : comme avant"); assert.equal(await v(), "3");
+  const [x, y] = await Promise.all(["4", "5"].map((w) => a("GET", "/api/cles").then((l) => a("PUT", u + "?si=" + l.l[0].modif, { v: w })))); assert.ok(x.code === 200 || y.code === 200); fin();
 });
 
 test("place limitée par compte", async () => {

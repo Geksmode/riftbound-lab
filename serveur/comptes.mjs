@@ -77,7 +77,7 @@ export function application(db, { proxy = false, heure = Date.now } = {}) {
     mdp: q("UPDATE comptes SET mdp = ? WHERE id = ?"), supprime: q("DELETE FROM comptes WHERE id = ?"),
     ouvre: q("INSERT INTO sessions VALUES (?, ?, ?)"), session: q("SELECT * FROM sessions WHERE jeton = ? AND fin > ?"), prolonge: q("UPDATE sessions SET fin = ? WHERE jeton = ?"),
     ferme: q("DELETE FROM sessions WHERE jeton = ?"), fermeTout: q("DELETE FROM sessions WHERE compte = ?"), perimees: q("DELETE FROM sessions WHERE fin <= ?"),
-    liste: q("SELECT id, corps, modif FROM documents WHERE compte = ? AND col = ?"), un: q("SELECT taille, rang FROM documents WHERE compte = ? AND col = ? AND id = ?"),
+    liste: q("SELECT id, corps, modif FROM documents WHERE compte = ? AND col = ?"), un: q("SELECT taille, rang, modif FROM documents WHERE compte = ? AND col = ? AND id = ?"),
     total: q("SELECT coalesce(sum(taille), 0) t FROM documents WHERE compte = ?"), combien: q("SELECT count(*) n FROM documents WHERE compte = ? AND col = ?"),
     ecrit: q(`INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET corps = excluded.corps, taille = excluded.taille, modif = excluded.modif, rang = excluded.rang`),
     efface: q("DELETE FROM documents WHERE compte = ? AND col = ? AND id = ?"),
@@ -157,7 +157,7 @@ export function application(db, { proxy = false, heure = Date.now } = {}) {
   async function traite(r) {
     const chemin = r.url.split("?")[0];
     if (chemin === "/api/sante") return [200, { ok: 1 }];
-    if (r.method === "GET" && chemin === "/api/moi") { const c = session(r); return [200, { comptes: 1, login: c ? c.login : null }]; }
+    if (r.method === "GET" && chemin === "/api/moi") { const c = session(r); return [200, { comptes: 1, login: c ? c.login : null, si: 1 }]; }   // si : ce serveur lit « ?si= »
     if (r.method !== "GET") {
       // un autre site ne peut ni poser cet en-tête ni se donner cette origine
       const o = r.headers.origin; let h = null; try { h = o && new URL(o).host; } catch (e) {}
@@ -174,10 +174,12 @@ export function application(db, { proxy = false, heure = Date.now } = {}) {
       if (r.method === "DELETE") { S.efface.run(c.id, col, id); return [200, {}]; }
       if (r.method === "PUT") {
         const o = await lisCorps(r), s = JSON.stringify(o), rang = col === "games" ? avancement(o) : 0, n = Buffer.byteLength(s), la = S.un.get(c.id, col, id);
+        // « ?si=<modif> » : n'écrire que par-dessus la version que l'appareil a lue (0 : aucune) ; sinon il relit et réunit (page/compte.js)
+        const si = new URLSearchParams(r.url.split("?")[1]).get("si"); if (si !== null && +si !== (la ? la.modif : 0)) throw new Refus(409, "change");
         if (la && rang < la.rang) throw new Refus(409, "avance");
         if (!la && S.combien.get(c.id, col).n >= LIMITES.documents[col]) throw new Refus(507, "plein");
         if (S.total.get(c.id).t - (la ? la.taille : 0) + n > LIMITES.compte) throw new Refus(507, "plein");
-        const t = heure(); S.ecrit.run(c.id, col, id, s, n, t, rang); return [200, { modif: t }];
+        const t = Math.max(heure(), la ? la.modif + 1 : 0); S.ecrit.run(c.id, col, id, s, n, t, rang); return [200, { modif: t }];
       }
     }
     throw new Refus(404, "inconnu");
