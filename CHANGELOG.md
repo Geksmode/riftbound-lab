@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Corrigé
+
+- Compte ouvert sur deux appareils en même temps : une note, un plan ou un résultat ajouté sur l'un n'efface plus ce que l'autre avait gardé, et ce que tu effaces ne revient pas. Mettre aussi à jour l'image du serveur de comptes
+
 ## [0.3.0] - 2026-12-30
 
 ### Ajouté

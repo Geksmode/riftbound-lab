@@ -4,12 +4,12 @@
 // Le navigateur garde toujours une copie : sans réseau on joue pareil, et ce qui n'est pas parti (compte:file) part au retour du réseau.
 // Les données d'un appareil sans compte et celles d'un compte ne se mélangent jamais toutes seules : à la connexion on demande, à la déconnexion la
 // copie du compte quitte l'appareil et ce qui y était avant revient. Changer de compte recharge la page.
-//   compte:login  compte dont ce navigateur garde la copie      compte:vers  { clé : [version du serveur, empreinte de la valeur envoyée ou reçue] }
+//   compte:login  compte dont ce navigateur garde la copie      compte:vers  { clé : [version du serveur, empreinte de la valeur envoyée ou reçue, empreintes de ses éléments (cptArbre)] }
 //   compte:file   { "games/id" ou "decks/id" : 1 à envoyer, 0 à effacer }      invite:rbt-…  données de l'appareil mises de côté
 const CPT_CLES = ["rbt-dkhist", "rbt-bilan", "rbt-puz", "rbt-notes", "rbt-ana", "rbt-arts", "rbt-arts-ex", "rbt-sideplans", "rbt-plans", "rbt-tours", "rbt-train", "rbt-mine", "rbt-pseudo"];
 // à un joueur, mais laissé sur l'appareil où c'est commencé (match, tournoi et brouillon en cours, analyses à refaire)
 const CPT_ICI = ["rbt-decks", "rbt-games", "rbt-draft", "rbt-live", "rbt-match", "rbt-tour", "rbt-tourms", "rbt-rev", "rbt-dk", "rbt-duel-deck", "rbt-planf"];
-let CPT = null, CPTVU = null, CPTCODE = null;   // CPT : { login, ok (session ouverte) } ; CPTVU : vue de l'écran ; CPTCODE : code de secours à montrer
+let CPT = null, CPTVU = null, CPTCODE = null;   // CPT : { login, ok (session ouverte), si (le serveur refuse d'écrire par-dessus une version pas encore lue ; pas en 0.3.0) } ; CPTVU : vue de l'écran ; CPTCODE : code de secours à montrer
 const cptLis = k => jsonObj(store.get("compte:" + k)), cptEcris = (k, o) => stSet("compte:" + k, JSON.stringify(o));
 const cptEmpreinte = s => { if (s === null) return 0; let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return s.length + ":" + h; };
 // Appel du serveur : l'objet rendu, ou une erreur avec .code (0 : pas de réseau)
@@ -66,7 +66,7 @@ function cptDebut() {
     const moi = store.get("compte:login"); let r = null, code;
     try { r = await cptApi("GET", "moi"); } catch (e) { code = e.code; }
     if (r && r.comptes) {
-      CPT = { login: r.login || moi || null, ok: !!r.login };
+      CPT = { login: r.login || moi || null, ok: !!r.login, si: r.si };
       if (r.login && moi !== r.login) {   // cookie d'un autre compte, ou stockage effacé : la copie d'ici n'est pas à lui
         if (moi) cptVide(); else if (!cptBouge("", "invite:")) { CPT.login = null; CPT.ok = false; }
         if (CPT.login) stSet("compte:login", r.login);
@@ -74,7 +74,7 @@ function cptDebut() {
     } else if (moi) CPT = { login: moi, ok: false, hors: true };
     if (CPT) cptRedessine();
     if (!CPT || !CPT.login) return null;
-    if (CPT.ok) cptEnvoie().then(cptSuit);   // le menu n'attend pas
+    if (CPT.ok) cptVeille();   // le menu n'attend pas
     return cptBase();
   })().catch(() => null);
   return CPTP;
@@ -88,38 +88,60 @@ async function cptEnvoie() {
   }
   return true;
 }
-// Les clés qui suivent : ce qui a changé ailleurs arrive, ce qui a changé ici part ; changé des deux côtés, on réunit (ici gagne sur un même élément)
-// `premier` : première rencontre de cet appareil et du compte ; une valeur simple (deck choisi, pseudo) est alors celle du compte
-const cptReunit = (a, b, premier) => { let x, y; try { x = JSON.parse(a); y = JSON.parse(b); } catch (e) { return premier ? a : b; }
-  if (Array.isArray(x) && Array.isArray(y)) { const s = new Set(y.map(z => JSON.stringify(z))); return JSON.stringify(y.concat(x.filter(z => !s.has(JSON.stringify(z))))); }
-  return isObj(x) && isObj(y) ? JSON.stringify({ ...x, ...y }) : premier ? a : b; };
-async function cptPousse(k, val, vers, fin) { const r = await cptApi("PUT", "cles/" + k, { v: val }, fin); vers[k] = [r.modif, cptEmpreinte(val)]; }
-async function cptSuit() {
-  let l; try { l = await cptApi("GET", "cles"); } catch (e) { return; }
-  const vers = cptLis("vers"), la = Object.fromEntries(l.map(x => [x.id, x]));
-  for (const k of CPT_CLES) {
-    const ici = store.get(k), s = la[k], d = vers[k], neufIci = cptEmpreinte(ici) !== (d ? d[1] : 0), neufLa = !!s && (!d || d[0] !== s.modif), v = s && typeof s.v.v === "string" ? s.v.v : null;
-    try {
-      if (neufLa && (!neufIci || ici === null)) { if (v === null) localStorage.removeItem(k); else if (!stSet(k, v)) continue; vers[k] = [s.modif, cptEmpreinte(v)]; }
-      else if (neufIci) { const u = neufLa && v !== null ? cptReunit(v, ici, !d) : ici; if (u !== ici && !stSet(k, u)) continue; await cptPousse(k, u, vers); }
-    } catch (e) { if (e.code === 0 || e.code === 401) break; }
+// Les clés qui suivent : ce qui a changé ailleurs arrive, ce qui a changé ici part ; changé des deux côtés, on réunit (ici gagne sur un même élément).
+// Réunir demande ce que les deux avaient en commun la dernière fois (cptArbre) : un élément absent d'un côté y était et n'a pas bougé de l'autre, il a été
+// effacé ; sinon il a été ajouté ou modifié, on le garde. Sans ce commun (première rencontre, copie d'avant), tout est gardé.
+// CPT_FOND : jusqu'où descendre (partie > coup, deck > légende, deck > vs > légende, partie > done > coup) ; 1 pour les autres clés
+const CPT_FOND = { "rbt-notes": 2, "rbt-sideplans": 2, "rbt-arts-ex": 2, "rbt-plans": 3, "rbt-puz": 3 };
+const cptArbre = (o, n) => n && isObj(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cptArbre(v, n - 1)])) : cptEmpreinte(JSON.stringify(o));
+function cptUnit(commun, la, ici, n, versions) {
+  const lis = (o, k) => isObj(o) && Object.hasOwn(o, k) ? o[k] : undefined, r = {};
+  for (const k of new Set([...Object.keys(la), ...Object.keys(ici)])) {
+    const a = lis(la, k), b = lis(ici, k), c = lis(commun, k), pareil = x => JSON.stringify(cptArbre(x, n - 1)) === JSON.stringify(c);
+    if (n > 1 && [a, b].every(x => x === undefined || isObj(x))) { const v = cptUnit(c, a || {}, b || {}, n - 1); if (a && b || Object.keys(v).length) r[k] = v; }
+    else if (a === undefined || b === undefined) { const x = a === undefined ? b : a; if (!pareil(x)) r[k] = x; }
+    else if (pareil(b)) r[k] = a;
+    else if (versions && !pareil(a)) { const s = new Set(b.map(x => JSON.stringify(x))); r[k] = b.concat(a.filter(x => !s.has(JSON.stringify(x)))).sort((x, y) => String(y.t).localeCompare(String(x.t))).slice(0, DKH_MAX); }
+    else r[k] = b;
   }
-  cptEcris("vers", vers); cptSuit.fait = true; ARTS = jsonObj(store.get("rbt-arts"));
+  return r;
+}
+// `premier` : première rencontre de cet appareil et du compte ; une valeur simple (deck choisi, pseudo) est alors celle du compte
+const cptReunit = (k, a, b, commun, premier) => { let x, y; try { x = JSON.parse(a); y = JSON.parse(b); } catch (e) { return premier ? a : b; }
+  return isObj(x) && isObj(y) ? JSON.stringify(cptUnit(commun, x, y, CPT_FOND[k] || 1, k === "rbt-dkhist")) : premier ? a : b; };
+const cptNeuf = k => { const d = cptLis("vers")[k]; return cptEmpreinte(store.get(k)) !== (d ? d[1] : 0); };   // changé ici depuis le dernier échange
+function cptCommun(k, modif, val) { const vers = cptLis("vers"); vers[k] = [modif, cptEmpreinte(val), val === null ? 0 : cptArbre(jsonObj(val), CPT_FOND[k] || 1)]; cptEcris("vers", vers); }
+async function cptPousse(k, val, modif, fin) { const r = await cptApi("PUT", `cles/${k}?si=${modif || 0}`, { v: val }, fin); cptCommun(k, r.modif, val); }
+async function cptSuit(cles = CPT_CLES) {
+  let l; try { l = await cptApi("GET", "cles"); } catch (e) { return; }
+  const la = Object.fromEntries(l.map(x => [x.id, x]));
+  for (const k of cles) {
+    const ici = store.get(k), s = la[k], d = cptLis("vers")[k], neufIci = cptNeuf(k), neufLa = !!s && (!d || d[0] !== s.modif), v = s && typeof s.v.v === "string" ? s.v.v : null;
+    try {
+      if (neufLa && (!neufIci || ici === null)) { if (v === null) localStorage.removeItem(k); else if (!stSet(k, v)) continue; cptCommun(k, s.modif, v); }
+      else if (neufIci) {
+        const u = neufLa && v !== null ? cptReunit(k, v, ici, d && d[2], !d) : ici; if (u !== ici && !stSet(k, u)) continue;
+        if (neufLa) cptCommun(k, s.modif, v);   // réuni ici : même si l'envoi rate, la prochaine réunion part de là
+        if (u !== v) await cptPousse(k, u, s && s.modif);
+      }
+    } catch (e) { if (e.code === 0 || e.code === 401) break; }   // 409 : écrit ailleurs entre-temps, le prochain passage réunit
+  }
+  cptSuit.fait = true; ARTS = jsonObj(store.get("rbt-arts"));
   if (!$("menu").hidden && MENUV === "main") menuRender("main");
 }
 async function cptVeille(fin) {
   if (!CPT || !CPT.ok || cptVeille.la) return; cptVeille.la = true;
   try {
     if (!cptSuit.fait) { if (!fin) { await cptEnvoie(); await cptSuit(); } return; }   // jamais écrire par-dessus ce qu'on n'a pas encore lu
-    const vers = cptLis("vers"); let n = 0;
-    for (const k of CPT_CLES) { const v = store.get(k); if (cptEmpreinte(v) !== (vers[k] ? vers[k][1] : 0)) { await cptPousse(k, v, vers, fin); n++; } }
-    if (n) cptEcris("vers", vers);
+    const cles = CPT_CLES.filter(cptNeuf); let relire = cles.length && !CPT.si;   // serveur 0.3.0 : toujours relire avant d'écrire
+    if (CPT.si) for (const k of cles) { const d = cptLis("vers")[k]; try { await cptPousse(k, store.get(k), d && d[0], fin); } catch (e) { if (e.code !== 409) throw e; relire = true; } }
+    if (relire) await cptSuit(cles);
     if (Object.keys(cptLis("file")).length) await cptEnvoie();
   } catch (e) {} finally { cptVeille.la = false; }
 }
 setInterval(() => { if (!document.hidden) cptVeille(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) cptVeille(true); });
-addEventListener("online", async () => { if (CPT && CPT.login && !CPT.ok && CPT.hors) { try { const r = await cptApi("GET", "moi"); if (r.login === CPT.login) { CPT = { login: r.login, ok: true }; cptRedessine(); } } catch (e) {} } cptVeille(); });
+addEventListener("online", async () => { if (CPT && CPT.login && !CPT.ok && CPT.hors) { try { const r = await cptApi("GET", "moi"); if (r.login === CPT.login) { CPT = { login: r.login, ok: true, si: r.si }; cptRedessine(); } } catch (e) {} } cptVeille(); });
 
 // ---------- connexion et déconnexion : à qui sont les données de cet appareil
 const cptToutes = [...CPT_CLES, ...CPT_ICI];
@@ -141,7 +163,7 @@ async function cptEntre(login, garde) {
 }
 async function cptSort(sur) {
   if (REC && recT) recSave(true, false);
-  await cptVeille(); const n = Object.keys(cptLis("file")).length;
+  await cptVeille(); const n = Object.keys(cptLis("file")).length + CPT_CLES.filter(cptNeuf).length;
   if (n && !sur && !confirm(I18N.t(`Pas encore envoyé à ton compte : ${n}. Te déconnecter maintenant les efface de cet appareil. Continuer ?`))) return;
   try { await cptApi("POST", "deconnexion", {}); } catch (e) { if (e.code === 0) { toast("Pas de réseau : la déconnexion n'est pas faite."); return; } }
   cptQuitte();
