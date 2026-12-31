@@ -798,3 +798,6 @@ Six variantes de la combinaison contre elle-même (300 paires chacune, m=16) : a
 
 ## [2026-12-31] ingest | Comparer 12 coups : gain contre soi-même, pas contre le niveau 10
 k=12, s=0.002 : 53,2 % ± 0,9 en duel direct (500 paires neuves), mais 58,8 % ± 1,4 contre le niveau 10 (400 paires). Mesure plus grosse en cours. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] retex | Le 61 % contre le niveau 10 était un lot chanceux
+800 paires neuves de plus : 56,4 % ± 0,9, soit 57,9 % ± 0,7 sur 1 200. Comparer 12 coups : 58,4 % ± 0,8. Les gains contre soi-même ne se retrouvent pas contre le niveau 10. Voir [réglage](pages/reglage-simulations.md).
