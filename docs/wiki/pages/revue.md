@@ -2,7 +2,7 @@
 titre: Revue de partie (« Analyser »)
 resume: l'histoire d'une partie par phases et par tours entiers, comment un tour est jugé, ce qui est mesuré, limites
 maj: 2026-12-30
-sources: riftbound/train/duo.js, riftbound/train/film.js, riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/ai/juge.rs, rust/tests/revue.rs, rust/tests/rejeu_question.rs, rust/src/outils/banc_revue.rs
+sources: riftbound/train/duo.js, riftbound/train/film.js, riftbound/train/histoire.js, riftbound/train/revue.js, riftbound/train/revue.css, riftbound/train/verif_revue.mjs, rust/src/train/revue.rs, rust/src/juge/mod.rs, rust/tests/revue.rs, rust/tests/rejeu_question.rs, rust/src/outils/banc_revue.rs
 ---
 Demande de l'utilisateur (2026-12-28) : « un mode review de game et de décision, mais graphique et explicatif ». Il s'ajoute au replay (« Revoir »), dont il se sert.
 
@@ -27,7 +27,7 @@ devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js
 - **Sur le vrai plateau** : les deux suites en texte, et la flèche du seul coup joué à cette étape. « Analyser ce coup seul » reste possible.
 
 ## Comment un tour est jugé (règle 2 : graines neuves)
-**Décision de l'utilisateur (2026-12-29)** : « le reviewer doit tout le temps être l'IA la plus haute ». Tout passe par `ai::Juge` et le réseau du niveau `LEVEL_MAX` (`reseau::plus_fort`) ; avant, la recherche du niveau 8. Un niveau de plus se branche à cet endroit, puis `PENTE_JUGE` est à remesurer.
+**Décision de l'utilisateur (2026-12-29)** : « le reviewer doit tout le temps être l'IA la plus haute ». Tout passe par `juge::Juge` et le réseau du niveau `LEVEL_MAX` (`reseau::plus_fort`) ; avant, la recherche du niveau 8. Un niveau de plus se branche à cet endroit, puis `PENTE_JUGE` est à remesurer.
 1. L'IA joue ton tour à ta place, coup par coup comme sur la table (réseau et simulations), sans connaître une carte avant de la piocher (`tour_ia`). C'est « le tour de l'IA », **qu'il batte le tien
    ou non** ; la page écrit ces coups à chacun de tes tours. Quatre autres tours (premiers coups préférés du réseau) sont essayés dans 12 mondes : « Autres suites essayées ».
 2. Ton tour et le sien sont rejoués dans **48 mondes neufs** (tes vraies pioches des deux côtés, cartes de Sehuy mélangées) : fin du tour, réponse adverse, puis deux tours de plus, joués par le

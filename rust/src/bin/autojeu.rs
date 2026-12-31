@@ -1,6 +1,6 @@
 //! `autojeu apprend|duel ...` : politique apprise de zéro contre elle-même (voir `autojeu`, `docs/wiki/pages/autojeu.md`).
-use riftbound::autojeu::{imite::imite, lecons, ppo::{apprend, duel, Reglages}};
 use riftbound::outils::commun::args::{arg, arg_ou, procs};
+use riftbound::outils::{imite::imite, lecons, ppo::{apprend, duel, Reglages}};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();

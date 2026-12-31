@@ -5,7 +5,8 @@
 //!
 //! Protocole : `rb_alloc(n)` réserve n octets (le worker y copie le texte) ; `rb_call(f, nf, a, na)` lit le nom (UTF-8)
 //! et les arguments (tableau JSON), libère ces deux tampons et renvoie l'adresse de la réponse : un octet d'état (0 :
-//! résultat, 1 : erreur Python, en texte) suivi du texte UTF-8, de longueur `rb_len()`. La réponse reste valable
+//! résultat, 1 : erreur Python, en texte, 2 : rien n'a été fait, il manque un réseau de l'IA dont le texte est l'adresse ; le worker le
+//! télécharge, le donne à `rb_reseau` et refait l'appel) suivi du texte UTF-8, de longueur `rb_len()`. La réponse reste valable
 //! jusqu'à l'appel suivant. Après un arrêt brutal (panic : instruction `unreachable`), `rb_panic` / `rb_panic_len`
 //! donnent le message.
 use std::cell::RefCell;
@@ -48,25 +49,38 @@ pub unsafe extern "C" fn rb_call(f: *mut u8, nf: usize, a: *mut u8, na: usize) -
     install_hook();
     let f = take(f, nf);
     let a = take(a, na);
+    let mut manque = None;
     let r = match crate::json::parse(&a) {
-        Ok(j) => crate::train::call(&f, j.arr()),
+        Ok(j) => {
+            manque = crate::train::besoin(&f, j.arr()).into_iter().find_map(crate::autojeu::reseau::manquant);
+            if manque.is_some() { Ok(String::new()) } else { crate::train::call(&f, j.arr()) }
+        }
         Err(e) => Err(format!("arguments illisibles : {e}")),
     };
     OUT.with(|o| {
         let mut o = o.borrow_mut();
         o.clear();
-        match r {
-            Ok(s) => {
-                o.push(0);
-                o.extend_from_slice(s.as_bytes());
-            }
-            Err(e) => {
-                o.push(1);
-                o.extend_from_slice(e.as_bytes());
-            }
-        }
+        let (etat, texte) = match (manque, r) {
+            (Some(u), _) => (2, u),
+            (None, Ok(s)) => (0, s),
+            (None, Err(e)) => (1, e),
+        };
+        o.push(etat);
+        o.extend_from_slice(texte.as_bytes());
         o.as_ptr()
     })
+}
+
+/// Réseau de l'IA téléchargé : 1 s'il est accepté, 0 si le fichier n'est pas un de ceux que ce moteur attend.
+///
+/// # Safety
+/// p (n octets) vient de `rb_alloc` ; il est libéré ici.
+#[no_mangle]
+pub unsafe extern "C" fn rb_reseau(p: *mut u8, n: usize) -> u32 {
+    install_hook();
+    // SAFETY : le worker a écrit n octets à l'adresse p (rb_alloc(n))
+    let v = unsafe { Vec::from_raw_parts(p, n, n.max(1)) };
+    crate::autojeu::reseau::recevoir(&v).is_ok() as u32
 }
 
 /// Longueur du texte de la dernière réponse (sans l'octet d'état).

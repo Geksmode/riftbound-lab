@@ -127,7 +127,7 @@ pub fn replay(game: &Json, coach: bool, capture: &[usize]) -> Result<(Vec<String
     }
     train::call("new", &args)?;
     if game.g("ai").truthy() {
-        train::ai_replay_capture(game.g("ai"), capture)?; // coups de l'IA enregistrés (table depuis le 2026-10-28)
+        train::ai_replay_capture(game.g("ai"), capture, train::regles_de(game))?; // coups de l'IA enregistrés (table depuis le 2026-10-28)
     }
     let mut v = call("step", vec![])?;
     let (mut log, mut mine): (Vec<String>, Vec<Json>) = (vec![], vec![]);

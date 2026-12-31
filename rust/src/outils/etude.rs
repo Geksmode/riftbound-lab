@@ -1,24 +1,12 @@
 //! Apprendre des simulations (2026-12-30) : pendant l'auto-jeu, une part des décisions est étudiée. Chaque option crédible est jouée jusqu'à
 //! la fin des simulations dans les mêmes mondes, et le réseau apprend la note de **toutes** les options, au lieu du seul résultat de la partie.
 //! La partie continue avec le coup tiré par la politique : l'étude ne change pas les positions rencontrées.
-use super::agent::{Alea, Joueur};
-use super::chercheur::{Chercheur, Recherche};
-use super::reseau::{probas, Passe};
+pub use crate::autojeu::agent::Etude;
+use crate::autojeu::agent::{Alea, Joueur};
+use crate::autojeu::chercheur::{Chercheur, Recherche};
+use crate::autojeu::reseau::{probas, Passe};
 use crate::game::{Agent, Decision, Game, Res, O};
 use crate::value::{Map, Value};
-
-/// Ce que les simulations ont dit d'une décision.
-#[derive(Clone, Debug)]
-pub struct Etude {
-    /// probabilités à apprendre, une par option
-    pub cible: Vec<f32>,
-    /// valeur de la position : moyenne des notes, pesées par la politique qui joue
-    pub valeur: f32,
-    /// gain par décision si on suivait les notes, mesuré sans biais : cible tirée d'une moitié des mondes, notée sur l'autre
-    pub gain: f32,
-    /// notes brutes : option, moyenne sur chaque moitié des mondes
-    pub notes: Vec<(u16, f32, f32)>,
-}
 
 /// Politique corrigée par les notes : `p * exp((note - moyenne) / chaleur)`. Une option non simulée garde la note moyenne.
 pub fn corrige(p: &[f32], notes: &[(usize, f32)], chaleur: f32) -> (Vec<f32>, f32) {

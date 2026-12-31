@@ -14,7 +14,7 @@ use std::time::Instant;
 use super::commun::partie::{demarrer_agents, jouer, nouvelle};
 use super::commun::resultats::here;
 use super::exp_search::setup;
-use super::md5::Md5;
+use crate::md5::Md5;
 use super::pool;
 use super::py::{self, PyVal};
 use crate::ai::SearchOpts;

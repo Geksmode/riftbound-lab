@@ -11,14 +11,14 @@ import { ouvrePlus } from "./robot_plus.mjs";
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
 const OUT = process.argv[2] || ".", PORT = process.argv[3] || "8771";
-const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8");
+const SRC = readFileSync(new URL("./src.html", import.meta.url), "utf8").replace(/\/\*PAGE:([\w.-]+)\*\/\n/g, (_, f) => readFileSync(new URL("./page/" + f, import.meta.url), "utf8"));
 // textes identiques en français et en anglais (mots du jeu, sigles)
 const OK = ["Sehuy", "Sehuy.", "Mulligan", "Sideboard", "Battlefield", "Battlefields", "Combat", "Showdown", "Replay", "Room", "Duel", "Normal",
   "Mode", "Volume", "Studio", "Zen", "Base", "Runes", "Rune", "Decks", "Deck", "Match", "Main Deck", "Chosen Champion", "Rune Pool",
   "Legend", "Champion", "Signature", "Unit", "Spell", "Gear", "Token", "Fury", "Calm", "Mind", "Body", "Chaos", "Order",
   "Accelerate", "Hidden", "Tank", "Backline", "Ganking", "Deflect", "Assault", "Shield", "Temporary", "Empower", "Flow", "Repeat",
   "Riftbound Observatory", "Riftbound", "Predict", "Vision", "Reaction", "Action", "BO1", "BO3", "ST", "TEMP", "EMP", "Lvl", "VS",
-  "Français", "Overnumbered", "Showcase", "Ultimate", "Promo", "K/DA", "Decks.", "Coach", "Champions", "sideboard", "best", "hidden", "Pause", "⏸ Pause", "might", "Might", "Menu", "☰ Menu", "← Menu", "Destination", "Ready", "Points", "Claude", "PeerJS", "WebRTC", "Darius", "Master Yi", "LeBlanc", "Akali",
+  "Français", "Overnumbered", "Showcase", "Ultimate", "Promo", "K/DA", "Decks.", "Coach", "Champions", "sideboard", "best", "hidden", "Pause", "⏸ Pause", "might", "Might", "Menu", "☰ Menu", "← Menu", "Destination", "Ready", "Points", "Claude", "Darius", "Master Yi", "LeBlanc", "Akali",
   "Ambush", "Legion", "Deathknell", "Equip", "Quick-Draw", "Weaponmaster", "Hunt", "Level", "Unique", "Empowered", "Stun", "Burn", "Mighty", "Buff", "Add", "XP", "Focus", "Stats"];
 const FR = /[àâçéèêëîïôûùœ«»]|\b(le|la|les|des|du|une|et|ou|ton|ta|tes|ses|pour|avec|sans|sur|sous|dans|vers|cible|carte|cartes|unité|unités|joue|déplace|pioche|tour|défausse|aucun|aucune|quelle|quel|toi|adverse|passe|termine|gratuit|oui|partie|parties|manche|donne|choisis|touche|suivant|compris|revoir|coup|coups|forte|normale|nouvelle|nouveau|jouer|retour|fin|début|aide|garder|valider|annuler|cibler|cible|cibles|jouable|principale|enregistrement|stockage|plein|choisi|vide|cacher|leçon|défi|lexique|mot|mots)\b/i;
 const b = await chromium.launch(process.env.CHROME_PATH || existsSync(LOCAL_CHROME) ? { executablePath: process.env.CHROME_PATH || LOCAL_CHROME } : {});

@@ -41,6 +41,15 @@ impl Recherche {
         Recherche { mondes: 32, ..Recherche::default() }
     }
 
+    /// Réglages d'un niveau de la table. Niveau 11 (2026-12-31) : plus d'options, plus loin, position notée à chaque tour simulé
+    /// (`docs/wiki/pages/reglage-simulations.md`).
+    pub fn du_niveau(niveau: i64) -> Recherche {
+        match niveau {
+            ..=10 => Recherche::table(),
+            _ => Recherche { options: 8, tours: 4, seuil: 0.005, avis: 0.005, moy: 1, ..Recherche::table() },
+        }
+    }
+
     /// « m=16,k=5,t=2,s=0.02,a=0.02,net=0,degats=1 », le reste comme `r`
     pub fn lire(t: &str, mut r: Recherche) -> Recherche {
         for x in t.split(',').filter(|x| !x.is_empty()) {

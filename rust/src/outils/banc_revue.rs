@@ -14,7 +14,7 @@
 //!    dans `mondes` mondes neufs, puis la partie est FINIE par deux IA du niveau le plus haut (8 mondes par coup). La différence de victoires est la vérité ;
 //!    l'écart annoncé est comparé à elle. Une ligne par tour dans le fichier de sortie.
 //!
-//! `autour` (2026-12-29) : les cartes « à craindre » (`ai::parade`) coûtent-elles ce qui est annoncé ? Pour la première carte de chaque
+//! `autour` (2026-12-29) : les cartes « à craindre » (`juge::parade`) coûtent-elles ce qui est annoncé ? Pour la première carte de chaque
 //! suite, et une carte jamais citée comme témoin, la carte est mise dans la main adverse, puis retirée, et la partie finie par deux IA
 //! du niveau le plus haut. Le fichier dit aussi si l'adversaire la tenait vraiment : la probabilité annoncée est comparée à la fréquence.
 //!
@@ -154,7 +154,7 @@ fn une(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
 
 /// L'IA la plus haute de la table, avec 8 mondes par coup au lieu de 32 (temps de calcul).
 fn fort(s: i128) -> Box<dyn Agent> {
-    Box::new(Chercheur::new(plus_fort(), s as u64, Recherche { mondes: 8, ..Recherche::table() }))
+    Box::new(Chercheur::new(plus_fort(), s as u64, Recherche { mondes: 8, ..Recherche::du_niveau(crate::ai::LEVEL_MAX) }))
 }
 
 /// Une ligne par carte : graine, tour, suite, carte, moment, baisse annoncée, probabilité, tenue, victoires avec, victoires sans.

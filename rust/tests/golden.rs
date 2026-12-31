@@ -11,7 +11,7 @@
 //! à l'IA (105 des 147), priorité rendue après une pose en réaction (31), lieu du jeton de Viktor et Lillia, might de Kennen, coût additionnel offert à
 //! une unité rejouée.
 //! Les parties de l'IA (lentes) ne tournent qu'avec `RB_GOLDEN_IA=1` ; les parties aléatoires tournent toujours.
-use riftbound::outils::md5::md5_hex;
+use riftbound::md5::md5_hex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn journal(seed: i128, a: &str, b: &str, ia: bool) -> String {
@@ -50,17 +50,17 @@ fn verifie(mode: &str) {
             .collect();
         hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    assert!(fautes.is_empty(), "parties différentes du moteur Python de référence : {fautes:?}");
-    println!("{} parties « {mode} » identiques à la référence Python", lignes.len());
+    assert!(fautes.is_empty(), "parties différentes de la référence : {fautes:?}");
+    println!("{} parties « {mode} » identiques à la référence", lignes.len());
 }
 
 #[test]
-fn parties_aleatoires_identiques_a_python() {
+fn parties_aleatoires_identiques() {
     verifie("alea");
 }
 
 #[test]
-fn parties_ia_identiques_a_python() {
+fn parties_ia_identiques() {
     if std::env::var("RB_GOLDEN_IA").is_err() {
         return;
     }

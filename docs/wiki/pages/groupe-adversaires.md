@@ -2,7 +2,7 @@
 titre: Auto-jeu : groupe d'adversaires
 resume: s'entraîner contre des adversaires variés (niveau 10, versions passées, glouton) au lieu de surtout soi-même ; réglage groupe=, mode varie du script, protocole de l'essai
 maj: 2026-12-31
-sources: rust/src/autojeu/ppo.rs, scripts/entrainer.sh, rust/tests/autojeu.rs
+sources: rust/src/outils/ppo.rs, scripts/entrainer.sh, rust/tests/autojeu.rs
 ---
 Suite de l'[auto-jeu](autojeu.md), demande de l'utilisateur (2026-12-31).
 

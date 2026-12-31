@@ -46,14 +46,27 @@ impl Alea {
     }
 }
 
+/// Ce que les simulations ont dit d'une décision.
+#[derive(Clone, Debug)]
+pub struct Etude {
+    /// probabilités à apprendre, une par option
+    pub cible: Vec<f32>,
+    /// valeur de la position : moyenne des notes, pesées par la politique qui joue
+    pub valeur: f32,
+    /// gain par décision si on suivait les notes, mesuré sans biais : cible tirée d'une moitié des mondes, notée sur l'autre
+    pub gain: f32,
+    /// notes brutes : option, moyenne sur chaque moitié des mondes
+    pub notes: Vec<(u16, f32, f32)>,
+}
+
 /// Une décision jouée : ce qui était vu, l'option prise, sa log-probabilité, la valeur estimée.
 pub struct Coup {
     pub vue: Vue,
     pub pris: u16,
     pub lp: f32,
     pub valeur: f32,
-    /// ce que les simulations en ont dit, si la décision a été étudiée (`etude`)
-    pub etude: Option<super::etude::Etude>,
+    /// ce que les simulations en ont dit, si la décision a été étudiée (`outils::etude`)
+    pub etude: Option<Etude>,
 }
 
 pub type Trace = Arc<Mutex<Vec<Coup>>>;

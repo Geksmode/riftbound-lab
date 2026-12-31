@@ -36,7 +36,7 @@ Suite de l'[auto-jeu](autojeu.md), demandée par l'utilisateur après la fermetu
 (moteur WebAssembly dans le Web Worker de la table, 8 parties par joueur, coups humains au hasard, graines 7 à 14, positions différentes d'un joueur à l'autre) : niveau 10 actuel 192 ms par vraie réflexion
 (119 réflexions, p95 496, au pire 577), combinaison sur la 10726 348 ms (110, p95 919, au pire 1 197). Attente la plus longue entre deux coups du joueur : 1,9 s et 3,0 s.
 
-**Niveau 11 : décision de l'utilisateur (2026-12-30)** : seulement une IA qui bat le niveau 10 à **65 %** (nombre de paires fixé d'avance, graines neuves). À 58,6 %, la combinaison n'est donc pas mise sur la table.
+**Niveau 11 : décision de l'utilisateur (2026-12-30)** : seulement une IA qui bat le niveau 10 à **65 %** (nombre de paires fixé d'avance, graines neuves). À 58,6 %, la combinaison n'était pas mise sur la table ; décision changée le 2026-12-31, voir plus bas.
 Suite : variantes de la combinaison contre elle-même (`net=1` : dans les simulations, chaque joueur prend son coup préféré au lieu de le tirer au hasard ; éteint par défaut).
 
 **Second tri** : la combinaison avec un réglage changé contre elle-même, m=16, 300 paires chacun (746000000, puis +10000 par ligne). **Aucun gain : ces réglages plafonnent.**
@@ -77,4 +77,4 @@ rapporterait encore 53,2 % mènerait vers 61 % (59 à 63), si ce gain se retrouv
 **Nuit du 30 au 31 décembre** (Mac de l'utilisateur, 6 235 itérations depuis la 10726 : version 16961, `v16961.bin`, SHA-256 `cbb913b6…`) : réseaux seuls contre 10726 54,0 % ± 1,4 (400, 766235000) ; mêmes simulations contre `niv10`
 59,0 % ± 2,1 (200, 766235500), puis la mesure fixée d'avance : **56,1 % ± 1,3** (400, 770000000). **Avec simulations, pas de progrès démontré** (référence 57,9 % ± 0,7) ; réseau seul, un petit progrès : [mesures](groupe-adversaires.md).
 
-**Pas fait** : decks `meta`, téléphone.
+**Niveau 11 de la table (2026-12-31, décision de l'utilisateur, sans attendre 65 %)** : version 16961 avec ces réglages et `moy=1`, « niv11 » dans les outils. Voir [niveaux](../../memoire/ia-niveaux.md). **Pas fait** : decks `meta`, téléphone.

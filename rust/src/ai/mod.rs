@@ -15,8 +15,6 @@
 pub mod choix;
 mod eval;
 pub mod humain;
-mod juge;
-mod parade;
 mod heur;
 mod recherche;
 mod niveaux;
@@ -25,8 +23,6 @@ pub mod replique;
 pub mod valeur;
 pub use eval::*;
 pub use heur::*;
-pub use juge::*;
-pub use parade::*;
 pub use recherche::*;
 pub use niveaux::*;
 pub use politique::*;
@@ -354,6 +350,17 @@ impl CfgV {
     }
 }
 
+/// Toutes les clés de `Cfg`. Un nom mal écrit était accepté et jamais lu : l'IA jouait contre elle-même et la mesure disait « aucun
+/// effet » (2026-12-30). `tests/reglages.rs` vérifie que la liste est exactement celle des clés lues par le code.
+pub const REGLAGES: [&str; 56] = [
+    "ambush", "choix", "cle2", "degats", "ev", "ev_fin", "gagne_net", "h_cle", "h_contre", "h_garde", "h_humain",
+    "h_men_mix", "h_menace", "h_mix", "h_offre", "h_ordre", "h_replan", "h_truc", "jetons", "lutte", "mull2", "mull3",
+    "mulligan", "open_ctx", "ordre2", "plan", "pol_keep", "pol_react", "pol_trick", "react_mix", "react_n",
+    "react_plan", "react_utile", "renfort", "renote", "renote_k", "rep", "rep_d", "rep_k", "rep_voit",
+    "respect_ambush", "tie_react", "turn_d", "turn_full", "turn_replan", "turn_w", "val", "vod_cles", "vod_dk",
+    "vod_lache", "vod_moteur", "vod_nu", "vod_sab", "vod_sc", "voit", "wild",
+];
+
 /// `cfg` de SearchAgent (dict Python, ordre d'insertion).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Cfg(pub Vec<(String, CfgV)>);
@@ -362,8 +369,9 @@ impl Cfg {
     pub fn new() -> Cfg {
         Cfg(vec![])
     }
-    /// `cfg[k] = v`
+    /// `cfg[k] = v` ; panique si aucun code ne lit `k` (`REGLAGES`)
     pub fn set(&mut self, k: &str, v: CfgV) {
+        assert!(REGLAGES.contains(&k), "réglage inconnu : {k:?} (liste : ai::REGLAGES)");
         match self.0.iter_mut().find(|(x, _)| x == k) {
             Some(e) => e.1 = v,
             None => self.0.push((k.to_string(), v)),
@@ -429,11 +437,11 @@ pub(super) fn idx_of(options: &[Value], v: &Value) -> usize {
         .unwrap_or_else(|| panic!("choix hors des options : {v:?} pas dans {options:?}"))
 }
 
-pub(super) fn tup(xs: &[&str]) -> Value {
+pub(crate) fn tup(xs: &[&str]) -> Value {
     Value::Tuple(xs.iter().map(|&x| x.into()).collect())
 }
 
-pub(super) fn kind_of(a: &Value) -> &str {
+pub(crate) fn kind_of(a: &Value) -> &str {
     a.list()[0].str()
 }
 

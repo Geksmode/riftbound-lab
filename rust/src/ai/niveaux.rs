@@ -5,11 +5,12 @@ use super::*;
 /// Nombre de niveaux de l'IA de recherche (1 = le plus faible, `LEVELS` = le plus fort).
 pub const LEVELS: i64 = 8;
 
-/// Niveau le plus haut de la table : 9 et 10 = joueurs appris par auto-jeu avec simulations (`autojeu::chercheur`, 2026-12-29, décisions
-/// de l'utilisateur) ; 9 bat le niveau 8 et 10 bat le 9 (deux tests séquentiels chacun, `docs/wiki/pages/autojeu.md`). Ils n'ont pas de
+/// Niveau le plus haut de la table : 9, 10 et 11 = joueurs appris par auto-jeu avec simulations (`autojeu::chercheur`, 2026-12-29, décisions
+/// de l'utilisateur) ; 9 bat le niveau 8 et 10 bat le 9 (deux tests séquentiels chacun, `docs/wiki/pages/autojeu.md`) ;
+/// 11 bat le 10, 56,1 % ± 1,3 sur 400 paires fixées d'avance (décision de l'utilisateur, 2026-12-31, `docs/wiki/pages/reglage-simulations.md`). Ils n'ont pas de
 /// réglages `SearchOpts` : `level_opts(9)` rend ceux du niveau 8. « Conseil », exercices et revue
 /// de partie sont faits par le niveau le plus haut (`juge`) : un niveau de plus se branche dans `reseau::plus_fort`.
-pub const LEVEL_MAX: i64 = 10;
+pub const LEVEL_MAX: i64 = 11;
 
 /// Niveau 1 à 8 de l'IA de la table (2026-11-24, demande de l'utilisateur : « 10 niveaux comme sur Smash » ; 9 et 10
 /// supprimés le 2026-12-10 à sa demande, sans test de plus : niv9 sans simulation contre niv8, 51,9 % ± 3,1 sur 80

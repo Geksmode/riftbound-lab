@@ -18,7 +18,7 @@ use std::time::Instant;
 use super::commun::args::{arg, arg_ou, procs};
 use super::commun::resultats::{append_result, dump_compact, here, z_score};
 use super::commun::stats::se_autour;
-use super::exp_search::{pair, pair_rows, Pair};
+use super::exp_search::{pair, pair_rows, verifier_joueurs, Pair};
 use super::pool;
 use super::py::{self, PyVal};
 
@@ -67,6 +67,7 @@ pub fn decide(xs: &[f64], m0: f64, m1: f64) -> Option<&'static str> {
 
 /// `run(seed0, va, vb, mode, procs, max_pairs)`
 pub fn run(seed0: i64, va: &str, vb: &str, mode: &str, procs: usize, max_pairs: i64) -> PyVal {
+    verifier_joueurs([va, vb]);
     let (m0, m1) = m0_m1();
     let (low, high) = bounds();
     let t0 = Instant::now();

@@ -191,7 +191,7 @@ fn niveaux_9_et_10_jouent() {
         let s = setup(77, "meta");
         let nets = ["niv9", "niv10"].map(riftbound::autojeu::reseau::charge);
         assert!(nets[0].as_ref().unwrap().w != nets[1].as_ref().unwrap().w, "mêmes poids aux niveaux 9 et 10");
-        let ag = riftbound::autojeu::ppo::joueurs(["niv9", "niv10"], 77, &s, &nets);
+        let ag = riftbound::outils::ppo::joueurs(["niv9", "niv10"], 77, &s, &nets);
         let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 77, Some(s.first), true, 3000);
         (g.winner, g.lines)
     };
@@ -200,15 +200,16 @@ fn niveaux_9_et_10_jouent() {
     assert_eq!(a, joue());
 }
 
-/// La table donne à chaque niveau appris ses propres poids (les réglages lus par le robot `verif_vs` sont les mêmes pour les deux).
+/// La table donne à chaque niveau appris ses propres poids (le nombre de mondes lu par le robot `verif_vs` est le même pour tous) et ses réglages.
 #[test]
 fn poids_du_niveau_sur_la_table() {
     use riftbound::autojeu::chercheur::Chercheur;
-    use riftbound::autojeu::reseau::{niveau10, niveau9};
-    for (niveau, net) in [(9, niveau9()), (10, niveau10())] {
+    use riftbound::autojeu::reseau::{niveau10, niveau11, niveau9};
+    for (niveau, net, tours) in [(9, niveau9(), 2), (10, niveau10(), 2), (11, niveau11(), 4)] {
         let mut a = riftbound::train::appris(niveau, 1).0;
         let c = a.as_any().unwrap().downcast_mut::<Chercheur>().unwrap();
         assert!(Arc::ptr_eq(&c.base.reseau, &net), "niveau {niveau}");
+        assert_eq!(c.r.tours, tours, "réglages du niveau {niveau}");
     }
 }
 
@@ -222,6 +223,22 @@ fn niveau_9_cherche_sur_la_table() {
 #[test]
 fn niveau_10_cherche_sur_la_table() {
     cherche_sur_la_table(10);
+}
+
+#[test]
+fn niveau_11_cherche_sur_la_table() {
+    cherche_sur_la_table(11);
+}
+
+/// Dans les outils, « niv11 » est exactement le joueur mesuré : les poids 16961 et ses réglages écrits en entier.
+#[test]
+fn niv11_des_outils() {
+    use riftbound::autojeu::chercheur::Recherche;
+    let r = Recherche::lire("m=32,k=8,s=0.005,t=4,a=0.005,moy=1", Recherche::default());
+    assert_eq!(format!("{r:?}"), format!("{:?}", Recherche::du_niveau(11)));
+    assert_eq!(format!("{:?}", Recherche::table()), format!("{:?}", Recherche::du_niveau(10)));
+    let f = concat!(env!("CARGO_MANIFEST_DIR"), "/../riftbound/engine/autojeu/v16961.bin");
+    assert!(riftbound::autojeu::reseau::charge(f).unwrap().w == riftbound::autojeu::reseau::charge("niv11").unwrap().w);
 }
 
 fn cherche_sur_la_table(niveau: i64) {
@@ -258,7 +275,7 @@ fn cherche_sur_la_table(niveau: i64) {
 #[test]
 fn etudier_ne_change_pas_la_partie() {
     use riftbound::autojeu::chercheur::Recherche;
-    use riftbound::autojeu::etude::{corrige, Etudiant};
+    use riftbound::outils::etude::{corrige, Etudiant};
     let net = riftbound::autojeu::reseau::niveau9();
     let joue = |part: f32| {
         let s = setup(901, "defaut");
@@ -318,7 +335,7 @@ fn joue_net(graine: i64, net: &Arc<Reseau>) -> (Vec<String>, Vec<u16>) {
 /// Une réserve de décisions étudiées se relit à l'identique, et réviser fait monter le gain sur les décisions apprises.
 #[test]
 fn reserve_relue_et_revisee() {
-    use riftbound::autojeu::lecons::{ecrire, gain, lire, Lecon};
+    use riftbound::outils::lecons::{ecrire, gain, lire, Lecon};
     use riftbound::autojeu::vue::Vue;
     let net = Arc::new(Reseau::neuf(4));
     let (_, tr) = joue(43, &net);
@@ -336,7 +353,7 @@ fn reserve_relue_et_revisee() {
 /// Groupe d'adversaires : parts respectées, et sans groupe exactement les tirages d'avant.
 #[test]
 fn groupe_adversaires() {
-    use riftbound::autojeu::ppo::{tire, Reglages};
+    use riftbound::outils::ppo::{tire, Reglages};
     let r = Reglages::lire(&["anciens=0.1".into(), "groupe=a/v5282.bin:0.2,glouton:0.1".into()]);
     assert_eq!(r.groupe, [("a/v5282.bin".to_string(), 0.2), ("glouton".to_string(), 0.1)]);
     let mut n = [0; 4];

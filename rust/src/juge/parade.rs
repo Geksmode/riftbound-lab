@@ -10,11 +10,12 @@
 //! alors qu'il garde sans doute ses bonnes cartes plus longtemps.
 use std::collections::BTreeMap;
 
-#[allow(unused_imports)]
-use super::juge::permis;
-use super::*;
+use super::{permis, Juge, Moment, Regles};
+use crate::ai::{counters, determinize, kind_of, set_counters, tup};
 use crate::autojeu::agent::Joueur;
-use crate::game::Zone;
+use crate::game::{Agent, Game, Res, Zone, O};
+use crate::pyrandom::PyRandom;
+use crate::value::Value;
 
 /// Essais au plus par carte et par fenêtre (une carte peut viser beaucoup de choses).
 const ESSAIS: usize = 10;

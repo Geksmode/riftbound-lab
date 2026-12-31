@@ -17,7 +17,7 @@ Supprimé, Corrigé, Sécurité), avec le numéro de PR s'il est connu. Pas de l
 
 `-k p` (patch) : corrections seulement. `-k m` (minor) : nouveautés. `-k mj` (major) : sur décision de l'utilisateur.
 
-**Ce que le tag déclenche** : `docker.yml` publie l'image `X.Y.Z` et `X.Y` ; `latest` reste le dernier build de main. La CI
+**Ce que le tag déclenche** : `docker.yml` publie les trois images (table, `relais-`, `comptes-`), `X.Y.Z` et `X.Y` ; `latest` reste le dernier build de main dont la CI est verte. La CI
 complète ne repart pas (déjà jouée sur ce commit de main). GitHub Pages ne dépend pas des versions : il suit main.
 
 **Version affichée** : page Réglages, ligne « Version » (`0.1.0 · <commit>`). `build.sh` lit le dernier titre daté de

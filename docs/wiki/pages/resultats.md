@@ -1,12 +1,13 @@
 ---
 titre: Chiffres versionnés (résultats de simulation)
 resume: chaque résultat porte la version du moteur et ses graines ; compare applique les règles de comparaison
-maj: 2026-11-24
+maj: 2026-12-30
 sources: rust/src/outils/version.rs, rust/src/outils/compare.rs, rust/src/bin/compare.rs
 ---
 - **Version du moteur** : `engine_md5()` (`rust/src/outils/version.rs`) = MD5 (10 caractères) de tous les `.rs` de `rust/src/` hors
   `src/bin/` (calculé à la compilation par `build.rs`), suivi du suffixe **`-rust`** (ex. `3f9c0a12be-rust`) depuis la bascule du
-  2026-11-24. Il change à chaque modification d'un fichier, commentaires compris : prudent. Les sessions du manager
+  2026-11-24. Depuis le 2026-12-30 il compte aussi les `.txt` de `src/` et les données de `rust/donnees.txt` (cartes, decks, réseaux). Il
+  change à chaque modification d'un fichier, commentaires compris : prudent. Les sessions du manager
   (`run_session`) écrivent la même version et restent comparables entre elles.
 - **Moteur Rust contre moteur Python** : une version sans `-rust` est celle du moteur Python supprimé (dernier état : étiquette git
   `moteur-python-final`). `compare` refuse de comparer ou de regrouper les deux : les chiffres d'avant la bascule restent lisibles

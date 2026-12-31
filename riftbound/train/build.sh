@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # Construit la table d'entraînement dans riftbound/train/build/ (page train.html + fichiers servis à côté).
 # Le moteur est le crate Rust rust/ compilé en WebAssembly (riftbound.wasm), chargé par engine.worker.js.
-# Prérequis : cargo et la cible wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown) ; une fois,
-# bash fetch_vendor.sh (PeerJS pour les duels entre amis).
+# Prérequis : cargo et la cible wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown).
 set -e
 cd "$(dirname "$0")"
 E=$(cd .. && { pwd -W 2>/dev/null || pwd; })   # dossier riftbound/ (pwd -W : chemin C:/… lisible par Python sous Git Bash)
 R=$(cd ../../rust && pwd)
 B=build
-[ -f vendor-cache/peerjs/package/dist/peerjs.min.js ] || { echo "Lance d'abord : bash fetch_vendor.sh"; exit 1; }
 # version du moteur : empreinte des sources du crate (engine_id.sh)
 ENGINE=$(bash engine_id.sh)
 # commit de la page : RB_COMMIT quand il n'y a pas de dépôt git (image Docker), sinon le HEAD
@@ -16,9 +14,14 @@ COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 (cd "$R" && RB_ENGINE="$ENGINE" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
+# réseaux de l'IA (niveaux 9 à 11, conseil, revue), téléchargés au premier usage à l'adresse que donne le moteur : reseaux/<nom>.bin?v=<md5>
+mkdir -p $B/reseaux; RESEAUX=""
+for f in $(tr -d '\r' < "$R/donnees.txt" | grep '\.bin$'); do
+  n=$(basename "$f"); cp "../../$f" $B/reseaux/; RESEAUX="$RESEAUX reseaux/$n?v=$(md5sum < "../../$f" | cut -c1-12)"
+done
 ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
 import os, re, json, sys
-sys.path.append('../../scripts')
+sys.path += ['../../scripts', '.']
 from release import derniere   # version publiée : dernier titre daté de CHANGELOG.md
 def min_css(css):
     """Minification légère du CSS : commentaires et espaces superflus, rien d'autre (chaînes et url() intactes)."""
@@ -47,7 +50,8 @@ def min_css(css):
     return ''.join(parts).strip()
 S = '../web/shared/'
 rd = lambda f: open(f).read()
-s = rd('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css'))).replace('/*CLIENT_CSS*/', min_css(rd('client.css') + rd('parties.css') + rd('revue.css')))
+from page import page   # src.html et ses morceaux (page/*.js, page/*.css)
+s = page('src.html').replace('/*BASE_CSS*/', min_css(rd('base.css'))).replace('/*DA_CSS*/', min_css(rd('da.css'))).replace('/*OBS_CSS*/', min_css(rd('observatoire.css'))).replace('/*CLIENT_CSS*/', min_css(rd('client.css') + rd('parties.css') + rd('revue.css')))
 s = s.replace('/*CLIENT_JS*/', rd('client.js') + rd('parties.js') + rd('revue.js') + rd('histoire.js') + rd('film.js') + rd('duo.js'))   # navigation, page Cartes, S'entraîner, Réglages, parties, revue
 # effets de match : socle (fx.js, fx.css) puis un module par famille (fx/<nom>.js et fx/<nom>.css), dans l'ordre alphabétique
 import glob
@@ -83,17 +87,17 @@ cp -r hd $B/hd
 cp -r alt $B/alt
 # sons de la table (banque uisfx, audio CC0 : sfx/LICENSE-AUDIO)
 cp -r sfx $B/sfx
-# PeerJS pour les duels entre amis (téléchargé par fetch_vendor.sh)
-mkdir -p $B/vendor && cp vendor-cache/peerjs/package/dist/peerjs.min.js $B/vendor/
 # plans de jeu (menu « Plans de jeu » et mulligan), chargés à la demande par la table : liste PLANS de src.html
 mkdir -p $B/plans && cp $E/gameplans/{guide_akali_chateauroux,gameplans,legendes,notes_akali_videos,notes_leblanc_videos}.md $B/plans/
 cp "$E/../docs/vault/Akali vs LeBlanc.md" $B/plans/akali-leblanc.md
 cp "$E/../docs/vault/Akali vs Yi Bladesman.md" $B/plans/akali-yi.md
 cp "$E/../docs/vault/Akali Heron (Gorica).md" $B/plans/akali-liste.md
+# « pas de comptes ici » : répond à la page quand aucun serveur de comptes n'est monté sur /api/ (serveur/README.md), au lieu d'une erreur 404
+mkdir -p $B/api && printf '{"comptes":0}\n' > $B/api/moi
 # installation et hors ligne : manifeste, icônes (logo de la page) et service worker. Son nom de cache est l'empreinte de
 # tous les fichiers construits (et de sw.js) : la moindre différence donne une nouvelle version chez le joueur.
 cp pwa/* $B/
-ENGINE="$ENGINE" COMMIT="$COMMIT" python3 - <<'P'
+ENGINE="$ENGINE" COMMIT="$COMMIT" RESEAUX="$RESEAUX" python3 - <<'P'
 import os, hashlib
 h = hashlib.sha256(open('sw.js', 'rb').read())
 for d, dirs, files in os.walk('build'):
@@ -102,6 +106,7 @@ for d, dirs, files in os.walk('build'):
         h.update(os.path.join(d, f).encode()); h.update(open(os.path.join(d, f), 'rb').read())
 commit = os.environ["COMMIT"]
 ver = "-".join(x for x in (commit, os.environ["ENGINE"]) if x)   # comme « ver » dans src.html
-open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver))
+open('build/sw.js', 'w').write(open('sw.js').read().replace('__VERSION__', h.hexdigest()[:12]).replace('__PAGE_VER__', ver)
+    .replace('__ENGINE__', os.environ["ENGINE"]).replace('__RESEAUX__', os.environ["RESEAUX"].strip()))
 P
 echo "OK : $B/train.html (moteur WebAssembly $ENGINE, $(( $(wc -c < $B/riftbound.wasm) / 1024 )) Ko, $(ls $B/atlas | wc -l) planches d'images)"

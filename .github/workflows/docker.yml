@@ -1,7 +1,9 @@
-name: Docker image of the table
+name: Docker images
 
-# Builds the table image, scans it with Trivy, and publishes it to ghcr.io from main (`latest`)
-# and from version tags (`v0.2.0` gives `0.2.0` and `0.2`).
+# Builds the images of the table, of the duel relay and of the account server, scans them with Trivy, and publishes them to ghcr.io from main
+# (`latest`, `relais`, `comptes`) and from version tags (`v0.2.0` gives `0.2.0` and `0.2`, `relais-0.2.0`, `comptes-0.2.0`...),
+# only after ci.yml is green on the same commit (docker/ci_verte.sh).
+# One package with several sets of tags: a second package would start private and docker-compose.yml could not pull it.
 # The CI fails on a fixable CRITICAL or HIGH vulnerability. The weekly run finds new vulnerabilities.
 on:
   push:
@@ -18,9 +20,18 @@ concurrency:
 
 jobs:
   image:
+    name: image (${{ matrix.image }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: table, context: ., latest: latest, prefix: "", category: trivy-image }
+          - { image: relais, context: riftbound/relais, latest: relais, prefix: relais-, category: trivy-relais }
+          - { image: comptes, context: serveur, latest: comptes, prefix: comptes-, category: trivy-comptes }
     permissions:
       contents: read
+      actions: read # result of ci.yml
       packages: write
       security-events: write
     env:
@@ -36,25 +47,27 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           # `latest` stays the last build of main: a version tag must not move it back
-          flavor: latest=false
+          flavor: |
+            latest=false
+            prefix=${{ matrix.prefix }}
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,format=long
+            type=raw,value=${{ matrix.latest }},prefix=,enable={{is_default_branch}}
+            type=sha,format=long,prefix=${{ matrix.prefix }}sha-
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
       - name: Build (image loaded locally for the scan)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           load: true
-          tags: riftbound-table:scan
+          tags: riftbound-${{ matrix.image }}:scan
           build-args: RB_COMMIT=${{ steps.commit.outputs.short }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
       - name: Trivy SARIF report (Security tab of the repository)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: riftbound-table:scan
+          image-ref: riftbound-${{ matrix.image }}:scan
           format: sarif
           output: trivy.sarif
           severity: CRITICAL,HIGH,MEDIUM
@@ -62,16 +75,21 @@ jobs:
         if: always() && hashFiles('trivy.sarif') != ''
         with:
           sarif_file: trivy.sarif
-          category: trivy-image
+          category: ${{ matrix.category }}
       - name: Trivy gate (fixable CRITICAL and HIGH vulnerabilities)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: riftbound-table:scan
+          image-ref: riftbound-${{ matrix.image }}:scan
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
           skip-setup-trivy: true
+      - name: Wait for a green CI on this commit
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: docker/ci_verte.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
       - name: Log in to GitHub Packages
         if: env.PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -83,11 +101,11 @@ jobs:
         if: env.PUBLISH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: RB_COMMIT=${{ steps.commit.outputs.short }}
-          cache-from: type=gha
+          cache-from: type=gha,scope=${{ matrix.image }}
           provenance: mode=max
           sbom: true

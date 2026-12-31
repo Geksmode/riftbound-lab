@@ -9,6 +9,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | trouver un fichier, lancer tests ou build | [pages/depot.md](pages/depot.md) |
 | comprendre les couches du code, refondre, optimiser | [pages/architecture.md](pages/architecture.md) |
 | intégrer une branche, vérifier avant de pousser | [pages/porte.md](pages/porte.md) |
+| installer ou mettre à jour le serveur (Docker, duels en ligne) | `docker/DEPLOIEMENT.md`, [pages/duel.md](pages/duel.md) |
 | publier une version, tenir le changelog | [pages/release.md](pages/release.md) |
 | modéliser une carte ou déboguer une interaction | `riftbound/engine/README.md` (moteur en Rust : `rust/src/cardsets/`), [conventions Rust](../memoire/portage-rust.md), `riftbound/engine/cardsets/GUIDE.md` (écrit pour l'ancien moteur Python), [moteur](../memoire/riftbound-engine.md), [Radiance](pages/radiance.md) |
 | travailler sur l'IA ou les plans | [recherche de l'IA générale](../memoire/riftbound-search-ai.md), [plans](../memoire/riftbound-gameplans.md), [IA tempo](../memoire/riftbound-tempo-ai.md), [valeur apprise](../memoire/ia-valeur.md), [auto-jeu](pages/autojeu.md), [réglage Texel des poids](../memoire/ia-texel.md), [banc d'erreurs de cible et de timing](../memoire/ia-banc-erreurs.md), [répartition des dégâts de combat](../memoire/ia-repartition-degats.md), [10 niveaux de la table](../memoire/ia-niveaux.md), [plans par légende](../memoire/plans-par-legende.md) (fiches `riftbound/gameplans/legendes.md`), [LeBlanc réel](../memoire/leblanc-real-play.md), [parties](../memoire/riftbound-train-games.md) |
@@ -25,6 +26,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
+- [Audit d'architecture du 30 décembre](pages/audit-architecture-2026-12-30.md) : ce qui a changé depuis le 18 décembre, six défauts, tous corrigés (version du moteur, réglages mal écrits, image Docker sans tests, moteur trop lourd, couches, `src.html` et vieilles parties)
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
@@ -35,7 +37,8 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Versions](pages/release.md) : `CHANGELOG.md`, `scripts/release.py`, tag `vX.Y.Z`, image Docker numérotée
 - [Publication de la table](pages/publication.md) : Pages, artefact, pièges
 - [Chiffres versionnés](pages/resultats.md) : version du moteur dans chaque résultat, `compare`
-- [Duel entre amis](pages/duel.md) : room avec code (PeerJS), BO1 / BO3, ce qui est testé et ce qui ne l'est pas
+- [Comptes](pages/comptes.md) : login et mot de passe sans email, serveur Docker à part, ce qui suit d'un appareil à l'autre, sécurité
+- [Duel entre amis](pages/duel.md) : room avec code, relais WebSocket sur le serveur, coupures, BO1 / BO3, ce qui est testé et ce qui ne l'est pas
 - [Match BO1 / BO3 et sideboard](pages/match.md) : règles du match, code, choix de l'IA, mode Tournoi (bilan, historique, temps de réflexion)
 - [Tutoriel « Apprendre à jouer »](pages/tutoriel.md) : partie guidée pas à pas pour débutants complets (12 leçons, 6 défis, zones surlignées, focus et priorité), lexique et mots-clés expliqués, Yi contre Darius
 - [Boucle des parties](pages/parties.md) : garder, déposer, rejouer fidèlement, analyser tes parties
@@ -58,9 +61,9 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Swarm du 22 décembre](pages/swarm-ia-2026-12-22.md) : bugs `h_menace` et jetons, réglages mulligan, réactions, évaluation (éteints), tests de force
 - [Nuit du 22 décembre](pages/nuit-2026-12-22.md) : règles tirées des matchs de pros d'après ban, mesures une par une, version retenue du niveau 8
 - [Mini-Maia](pages/mini-maia.md) : préférences des humains apprises de 134 replays posés dans le moteur, réglage `h_humain`, accord IA / humains
-- [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), **bat le niveau 8** (deux `sprt`), niveaux 9 et 10 de la table, entraînement sur son ordinateur, commandes, mesures, pièges
+- [Auto-jeu](pages/autojeu.md) : réseau qui apprend en jouant contre lui-même (imitation puis PPO, en Rust), **bat le niveau 8** (deux `sprt`), niveaux 9, 10 et 11 de la table, entraînement sur son ordinateur, commandes, mesures, pièges
 - [Apprendre des simulations](pages/apprendre-simulations.md) : le réseau apprend les notes de ses propres simulations (`etude=`), 1,8 million de décisions simulées, aucun gain démontré, même avec un réseau plus gros, piste fermée
-- [Réglage des simulations](pages/reglage-simulations.md) : 8 options, 4 tours, moins d'avis du réseau : la version 10726 bat le niveau 10 (deux `sprt` gardés), environ 3 fois plus lente ; environ 58 % contre lui, les réglages plafonnent ; pas un niveau de la table (il faut 65 % contre le niveau 10, décision de l'utilisateur)
+- [Réglage des simulations](pages/reglage-simulations.md) : 8 options, 4 tours, moins d'avis du réseau : la version 10726 bat le niveau 10 (deux `sprt` gardés), environ 3 fois plus lente ; environ 58 % contre lui, les réglages plafonnent ; niveau 11 de la table avec la version 16961
 - [Groupe d'adversaires](pages/groupe-adversaires.md) : s'entraîner contre le niveau 10, des versions passées et le glouton, plus seulement contre soi-même (à l'essai)
 - [Turnseer](pages/turnseer.md) : ce que montre l'IA annoncée surhumaine de Subversion, méthode déduite, écart avec la nôtre, plan
 - [Plan : IA par apprentissage](pages/ia-apprentissage.md) : garder la recherche, apprendre l'évaluation puis la politique ; étapes, critères d'arrêt, coûts (étape 0 faite : critère non atteint)

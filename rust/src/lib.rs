@@ -1,6 +1,9 @@
 //! Moteur Riftbound fidèle (1v1), portage en Rust du moteur Python `riftbound/engine`.
-//! Contrat et avancement : `docs/memoire/portage-rust.md`. Le moteur Python reste la référence tant que le
-//! portage n'est pas fini : même graine = même partie dans les deux moteurs.
+//! Contrat et conventions : `docs/memoire/portage-rust.md` (le moteur Python est supprimé depuis le 2026-11-24).
+//!
+//! Couches, de bas en haut ; un module n'utilise que sa couche et celles d'en dessous (`tests/couches.rs`, schéma dans
+//! `docs/wiki/pages/architecture.md`) : base, moteur, appuis, IA de recherche (`ai`), joueur appris (`autojeu`), juge de la revue (`juge`), table
+//! (`train`, `wasm`), outils.
 pub mod actions;
 pub mod agents;
 pub mod ai;
@@ -15,8 +18,10 @@ pub mod game_costs;
 pub mod game_events;
 pub mod game_turn;
 pub mod json;
+pub mod juge;
 pub mod lang;
 pub mod match_;
+pub mod md5;
 pub mod nommap;
 pub mod observateurs;
 pub mod outils;

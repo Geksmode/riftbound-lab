@@ -15,7 +15,7 @@ versions du moteur, dont Rust contre Python), l'éditeur qui bloque les cartes n
 | PreToolUse (Bash) | `scripts/hooks/porte_push.mjs` | `git push` refusé si du code a changé depuis la branche suivie (ou `origin/main`) et que la porte n'est pas verte **sur ce code**. Branche : `cible` suffit. Vers main : porte complète ici, ou CI verte sur ce commit exact (`gh run list`) ; destination illisible (variable, `--all`) = main |
 | permissions.deny | `Bash(pkill -f:*)` | interdit `pkill -f` (il tue le shell de l'agent) |
 
-- « Code » = `riftbound/**/*.{py,mjs,js,html,css,sh}`, `scripts/`, `rust/{src,tests,diff}/` et `rust/Cargo.toml` ; données, résultats, journaux et docs n'exigent rien.
+- « Code » = `riftbound/**/*.{py,mjs,js,html,css,sh}`, `scripts/`, `serveur/*.mjs`, `rust/{src,tests,diff}/`, `rust/{Cargo.toml,Cargo.lock,.cargo/config.toml,build.rs,donnees.txt}` et les données listées dans `rust/donnees.txt` (cartes, decks, réseaux du moteur) ; autres données, résultats, journaux et docs n'exigent rien.
 - Code de `riftbound/train|puzzles|replays/` : il faut `verifier.sh table` ou `tout`, entier (sans `RB_PART`, sans `RB_NAV=0`) ;
   le reste : `moteur` ou `tout`. Pour une branche, `cible` remplace les trois ([porte.md](porte.md)). Une porte allégée (`RB_FUZZ` < 200, `RB_RAND` < 30) ne compte pas.
 - État : `verifier.sh` appelle `node scripts/porte_etat.mjs ecrire …` à la fin ; il note dans `.claude/state/porte.json`
@@ -39,7 +39,7 @@ correctif, attendre l'utilisateur. Pas de troisième essai à l'aveugle.
 ## Worktrees
 - Session isolée ponctuelle : `claude -w <nom>` → `.claude/worktrees/<nom>/`, branche `worktree-<nom>`, nettoyée en sortie
   si rien n'a changé ; `claude -w <nom> --resume` pour reprendre. Préférer ça aux copies faites à la main.
-- `.worktreeinclude` recopie `riftbound/train/vendor-cache/` dans chaque nouveau worktree (pas de re-téléchargement).
+- Un nouveau worktree n'a rien à recopier (`.worktreeinclude` retiré avec PeerJS le 2026-12-30) ; pour le robot du duel : `npm ci` dans `riftbound/relais`.
 - `.claude/worktrees/` est ignoré par git. Lister / ranger : `git worktree list`, `git worktree remove <dossier>`, `git worktree prune`.
 - Sous-agent isolé : `isolation: worktree` dans l'en-tête d'un rôle de `.claude/agents/` (pas mis par défaut : les
   agents de l'[équipe](equipe.md) ne modifient rien).

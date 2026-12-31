@@ -162,9 +162,9 @@ fn tours(r: &Json, game: &Json) -> Vec<(i64, Json)> {
 /// `LEVEL_MAX` choisit lui-même, et le tour de l'IA de `replay_turn` finit toujours par « finir le tour ». Mêmes arguments, mêmes coups.
 #[test]
 fn la_revue_est_faite_par_l_ia_la_plus_haute() {
-    use riftbound::autojeu::reseau::{niveau10, plus_fort};
-    assert_eq!(riftbound::ai::LEVEL_MAX, 10);
-    assert!(std::sync::Arc::ptr_eq(&plus_fort(), &niveau10()));
+    use riftbound::autojeu::reseau::{niveau11, plus_fort};
+    assert_eq!(riftbound::ai::LEVEL_MAX, 11);
+    assert!(std::sync::Arc::ptr_eq(&plus_fort(), &niveau11()));
     let _l = seul();
     let game = partie(5104, 60);
     let r = j("replay_load", &[Json::Str(game.dump())]);
@@ -582,10 +582,10 @@ fn battlefield_ajoute_pendant_le_tour() {
     assert!(neuf > 0, "aucun coup vers un battlefield ajouté : la partie ne teste plus rien");
 }
 
-/// « Jouer autour » (`ai::parade`) : la probabilité est celle d'un tirage sans remise, comptée ici main par main.
+/// « Jouer autour » (`juge::parade`) : la probabilité est celle d'un tirage sans remise, comptée ici main par main.
 #[test]
 fn probabilite_qu_il_ait_la_carte() {
-    use riftbound::ai::Inconnues;
+    use riftbound::juge::Inconnues;
     let cartes = [("A", 2), ("B", 1), ("C", 4)].map(|(n, k)| (n.to_string(), (k, k))).into_iter().collect();
     let inc = Inconnues { cartes, main: 3, total: 7, cachees: 0, montree: None };
     let deck = ["A", "A", "B", "C", "C", "C", "C"];

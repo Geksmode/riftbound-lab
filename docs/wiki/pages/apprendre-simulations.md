@@ -2,7 +2,7 @@
 titre: Auto-jeu : apprendre des simulations
 resume: faire entrer dans le réseau ce que ses simulations trouvent (réglage etude=), méthode, réserve fixe de décisions étudiées, verdict (aucun gain démontré, réseau plus gros compris ; piste fermée), commandes
 maj: 2026-12-30
-sources: rust/src/autojeu/etude.rs, rust/src/autojeu/lecons.rs, rust/src/autojeu/ppo.rs, rust/tests/autojeu.rs
+sources: rust/src/outils/etude.rs, rust/src/outils/lecons.rs, rust/src/outils/ppo.rs, rust/tests/autojeu.rs
 ---
 Suite de l'[auto-jeu](autojeu.md). Piste choisie par l'utilisateur. `etude.rs` : pendant l'auto-jeu, une part `etude=` des décisions est étudiée ; chaque option crédible est simulée dans les mêmes
 mondes, et le réseau apprend `p * exp((note - moyenne) / chaleur)` au lieu du seul résultat de la partie. Réglages d'`autojeu apprend` : `etude=0.15 simu=m:8,k:5,t:2,s:0.01

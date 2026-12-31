@@ -10,7 +10,7 @@ global.localStorage = { getItem: () => "fr", setItem() {} }; global.location = {
 global.window = global; global.document = { documentElement: {}, addEventListener() {} };
 eval(fs.readFileSync(I18N, "utf8"));
 const tx = window.I18N.tx;
-const html = fs.readFileSync(SRC, "utf8");
+const html = fs.readFileSync(SRC, "utf8").replace(/\/\*PAGE:([\w.-]+)\*\/\n/g, (_, f) => fs.readFileSync(path.join(path.dirname(SRC), "page", f), "utf8"));
 const chunks = [];
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => !s.includes("/*I18N_JS*/") || s.length > 30);
 const body = html.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");

@@ -98,8 +98,12 @@ contre le niveau 8, 58,0 % ± 3,3 à taille fixe (100 paires). `LEVELS` reste 8 
 **2026-12-29 : niveau 10 « Maître »** (décision de l'utilisateur) : la version 5282 du même réseau, « niv10 » dans les outils. Deux `sprt` gardés contre « niv9 », 60,5 % ± 1,9 à taille
 fixe (200 paires). `LEVEL_MAX` = 10. Une partie enregistrée au niveau 9 ou 10 avant ce jour reste comptée et rejouée au niveau 8.
 
+**2026-12-31 : niveau 11 « Grand maître »** (décision de l'utilisateur : « push le niveau 11 sur les dernier poids », alors qu'il avait d'abord demandé 65 % contre le niveau 10) : version 16961, « niv11 » dans les
+outils, réglages `Recherche::du_niveau(11)` (32 mondes, 8 options, 4 tours, position notée à chaque tour simulé). Contre « niv10 » : **56,1 % ± 1,3** (400 paires fixées d'avance, 770000000) ; pas de `sprt`, rien contre un
+humain, pas essayé sur un vrai téléphone. Dessin de Sehuy : celui du niveau 10. `LEVEL_MAX` = 11, donc Conseil, exercices et revue sont faits par lui.
+
 **2026-12-29 : « Conseil », exercices et revue faits par le niveau le plus haut** (décision de l'utilisateur : « le reviewer doit tout le temps être l'IA la plus haute », puis « mets conseil niveau
-10 ») : `ai::Juge`, réseau `reseau::plus_fort`. L'ancien coach (`coach_opts`, `note_tous`, niveau 8 avec plans de légende) est supprimé. Un conseil note 40 coups au plus dans 4 mondes (et toujours le coup joué,
+10 ») : `juge::Juge`, réseau `reseau::plus_fort`. L'ancien coach (`coach_opts`, `note_tous`, niveau 8 avec plans de légende) est supprimé. Un conseil note 40 coups au plus dans 4 mondes (et toujours le coup joué,
 pour les exercices), la page en fait 8. Le meilleur est pris parmi les coups que l'IA regarderait elle-même ; un autre ne passe devant que s'il gagne au moins 3 en note et 5 erreurs types.
 Sur 38 décisions de 3 parties : même coup que l'IA 24 fois, à moins de 2 points de chances 35 fois. Dans Chromium (43 conseils, 4 parties) : 0,3 s en médiane, 1,7 s au pire ; 3 fois un coup
 qu'elle n'aurait pas regardé passe devant. Limites : « 10 valent environ 9 % » reprend la pente mesurée pour la revue, pas mesurée à part pour le conseil ; pas essayé sur un vrai téléphone.

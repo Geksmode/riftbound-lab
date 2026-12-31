@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 // Radiance) + « ? » ; une légende
 // sans deck jouable est grisée et ne se choisit pas ; panneau IA actif → la légende touchée prend son deck par défaut
 // (train.default_decks) ; chaque menu ne montre que les variantes de sa légende ; panneau Toi actif → la légende va à ton deck ; « ? » tire une légende jouable au lancement ;
-// niveau « Très fort » (2026-10-27) : bouton, réglages reçus par le moteur ; niveaux 9 « Expert » et 10 « Maître » (2026-12-29) de même ; la partie démarre avec les bonnes légendes. Ordinateur et téléphone : tout tient à l'écran (pas de défilement horizontal).
+// niveau « Très fort » (2026-10-27) : bouton, réglages reçus par le moteur ; niveaux 9 « Expert », 10 « Maître » (2026-12-29) et 11 « Grand maître » (2026-12-31) de même ; la partie démarre avec les bonnes légendes. Ordinateur et téléphone : tout tient à l'écran (pas de défilement horizontal).
 // Usage : (cd build && python3 -m http.server 8771 &) ; node verif_vs.mjs <dossier des captures> [port]
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
@@ -60,15 +60,15 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   ok(`${w} px : « ? » met l'IA au hasard`, await ev("document.querySelector('.vpad.cpu .vlg').textContent") === "Au hasard");
   if (mob) { for (let k = 0; k < 5; k++) await tap('[data-lvs="1"]'); for (let k = 0; k < 2; k++) await tap('[data-lvs="-1"]'); } else await tap('[data-lvl="8"]');
   ok(`${w} px : le bouton « Commencer » est à l'écran sans défiler`, await ev("(()=>{const r=$('bStart').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));
-  ok(`${w} px : dix niveaux, le niveau 8 « Très fort » se choisit (${await ev("$('sLvl').value")})`, await ev("document.querySelectorAll('.vpad.cpu [data-lvl]').length") === 10 && await ev("$('sLvl').value") === "8" && await ev("document.querySelector('[data-lvl=\"8\"]').getAttribute('aria-checked')") === "true" && await ev("$('sLvlName').textContent") === "Très fort");
+  ok(`${w} px : onze niveaux, le niveau 8 « Très fort » se choisit (${await ev("$('sLvl').value")})`, await ev("document.querySelectorAll('.vpad.cpu [data-lvl]').length") === 11 && await ev("$('sLvl').value") === "8" && await ev("document.querySelector('[data-lvl=\"8\"]').getAttribute('aria-checked')") === "true" && await ev("$('sLvlName').textContent") === "Très fort");
   await ev("$('sSeed').value='7'"); await tap("#bStart");
   await waitFor("!!(V && !working)");
   const lg = await ev("pyExec(JSON.stringify([{ as: 'LG', op: ['legends'] }]), 'LG')");
   ok(`${w} px : la partie démarre, toi LeBlanc, l'IA une légende jouable tirée au hasard (${lg})`, lg[0] === "LeBlanc, Deceiver" && Object.keys(dflt).includes(lg[1]));
   const lv = await ev("pyExec(JSON.stringify([{ as: 'LV', op: ['ai_cfg'] }]), 'LV')");
   ok(`${w} px : l'IA de niveau 8 a 8 mondes, un faisceau de 8, 3 mondes hors préparation du tour (${lv}), bandeau « Sehuy, niveau 8 »`, JSON.stringify(lv) === "[8,8,3]" && (await ev("$('gmeta').textContent")).includes("Sehuy, niveau 8"));
-  // niveaux 9 « Expert » et 10 « Maître » : page neuve, choisi puis partie lancée
-  for (const [n, nom] of [[9, "Expert"], [10, "Maître"]]) {
+  // niveaux 9 « Expert », 10 « Maître » et 11 « Grand maître » : page neuve, choisi puis partie lancée
+  for (const [n, nom] of [[9, "Expert"], [10, "Maître"], [11, "Grand maître"]]) {
     await pg.reload();
     await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled})()");
     await pg.click("[data-m=new]"); await waitFor("!!document.querySelector('.roster')"); await pg.waitForTimeout(400);

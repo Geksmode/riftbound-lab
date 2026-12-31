@@ -7,11 +7,16 @@
 //! la réponse adverse. Jamais appelé par l'IA qui joue : aucun effet sur ses coups.
 use std::sync::Arc;
 
-#[allow(unused_imports)]
-use super::*;
+use crate::ai::{counters, determinize, kind_of, set_counters, tup, LEVEL_MAX};
 use crate::autojeu::agent::Joueur;
 use crate::autojeu::chercheur::{Chercheur, Recherche};
 use crate::autojeu::reseau::{plus_fort, Reseau};
+use crate::game::{Agent, Agents, Decision, Game, Res, O};
+use crate::pyrandom::PyRandom;
+use crate::value::Value;
+
+mod parade;
+pub use parade::*;
 
 /// Pente d'étalonnage de la chance affichée (`etalonner`) : la chance brute du réseau du niveau 10 n'est pas assez tranchée. À remesurer si le
 /// réseau change (`valeur calib`) ; mesures : `docs/wiki/pages/revue.md`. L'ancien juge (recherche du niveau 8) avait 0,62.
@@ -158,14 +163,14 @@ impl Juge {
     /// « main » de `g`. Les fenêtres de réaction, les siennes comprises, sont jouées par le réseau seul, dans un seul monde. Elle ne connaît une
     /// pioche qu'une fois faite. Rend ses coups « main », « finir le tour » compris.
     pub fn tour_ia(&self, g: &Game, me: usize, pioches: &[O], w: i128) -> Res<Vec<Value>> {
-        let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::table());
+        let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::du_niveau(LEVEL_MAX));
         self.derouler_tour(g, me, pioches, w, &mut |c, d| ia.decide(c, d))
     }
 
     /// Le coup que l'IA la plus haute jouerait à ma décision « main » qui suit le début `debut` de mon tour, dans le monde `w` et choisi comme dans
     /// `tour_ia`. None : un coup de `debut` n'est pas permis dans ce monde, ou le tour s'y finit avant.
     pub fn coup_apres(&self, g: &Game, me: usize, pioches: &[O], debut: &[Value], w: i128) -> Res<Option<Value>> {
-        let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::table());
+        let mut ia = Chercheur::new(self.reseau.clone(), w as u64, Recherche::du_niveau(LEVEL_MAX));
         let (mut suite, mut coup) = (debut.iter(), None);
         self.derouler_tour(g, me, pioches, w, &mut |c, d| {
             if let Some(a) = suite.next() {
@@ -241,7 +246,7 @@ impl Juge {
             let toutes = d.options.as_ref().expect("décision sans options");
             let d = self.siennes(&mut c, d)?;
             let o = d.options.as_ref().unwrap();
-            let mut l = vec![Chercheur::new(self.reseau.clone(), w as u64, Recherche::table()).decide(&mut c, &d)?];
+            let mut l = vec![Chercheur::new(self.reseau.clone(), w as u64, Recherche::du_niveau(LEVEL_MAX)).decide(&mut c, &d)?];
             l.extend(self.joueur().preferes(&mut c, &d)?.into_iter().map(|(i, _)| o[i].clone()).filter(|a| *a != l[0]).collect::<Vec<_>>());
             Ok(l.iter().filter_map(|a| toutes.iter().position(|x| x == a)).take(n).collect())
         })();
@@ -258,7 +263,7 @@ impl Juge {
         let n0 = counters(g);
         let r = (|| {
             let o = d.options.as_ref().expect("décision sans options");
-            let ia = Chercheur::new(self.reseau.clone(), 0, Recherche::table());
+            let ia = Chercheur::new(self.reseau.clone(), 0, Recherche::du_niveau(LEVEL_MAX));
             let mut c = g.clone_game();
             c.agents = self.agents();
             let s = self.siennes(&mut c, d)?;

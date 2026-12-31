@@ -2,11 +2,11 @@
 //! des réglages sur les mêmes leçons. Une partie sur dix n'est jamais apprise ; le **gain** y dit si le réseau retrouve ce que les simulations
 //! avaient trouvé sur des positions nouvelles : `somme (p_après - p_avant) * note`, en chance de gagner de -1 à 1, par décision étudiée.
 //! **Il ne classe pas des joueurs** : les coups que le départ juge improbables n'y comptent pas (la 5282, plus faible, y dépasse la 10726).
-use super::agent::Alea;
+use super::pool;
 use super::ppo::{partie, Adam, Reglages};
-use super::reseau::{probas, Passe, Reseau};
-use super::vue::{Jeton, Vue, NV, NX};
-use crate::outils::pool;
+use crate::autojeu::agent::Alea;
+use crate::autojeu::reseau::{probas, Passe, Reseau};
+use crate::autojeu::vue::{Jeton, Vue, NV, NX};
 use std::io::Write;
 use std::sync::Arc;
 use std::time::Instant;

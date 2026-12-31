@@ -36,7 +36,6 @@ La table enregistrait les parties et les decks dans la base de l'artefact (capac
 ## 3. Republier la table d'entraînement
 ```bash
 cd riftbound/train
-bash fetch_vendor.sh       # une fois (PeerJS)
 bash build.sh              # compile le moteur Rust en WebAssembly -> build/train.html + build/riftbound.wasm, build/atlas, build/img, build/data
 python3 serve_csp.py &     # test local avec la politique de sécurité de claude.ai
 python3 dk2.py 1400 900    # robot Playwright : partie complète avec deux decks au hasard (adapter le port/chemins)
