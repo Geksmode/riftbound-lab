@@ -43,7 +43,8 @@ async function run(W, H, touch, lang = "") {
   const eng = async where => { if (!lang) return; const t = await ev("[...$('mbox').querySelectorAll('h3,button,.small,.mscore,.tourh,.tourl li span,.tourn span')].filter(x => !x.closest('.pdoc') && !x.closest('[hidden]')).map(x => x.innerText)");
     if (await ev("!!document.querySelector('.tourg, .tourh2')")) t.push(...await ev("[...$('mbox').querySelectorAll('.tourg > span, .toursum span, .tourh2 span, .tourc .t span, .bilsub span')].map(x => x.innerText)"));
     const f = t.filter(x => FR.test(x.replace(/deck essai/g, ""))); ok(`anglais, ${where}${f.length ? " : " + f.join(" | ").slice(0, 200) : ""}`, !f.length); };
-  const boot = async () => { await pg.goto(`http://localhost:${PORT}/train.html${lang ? "?lang=" + lang : ""}`); await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()"); };
+  // 2 s avec un seul onglet, mais jusqu'à 27 s entre deux manches quand 12 onglets jouent à la fois (mesuré le 2026-12-31, pareil sur main 0.4.0) : 30 s ne suffisaient pas toujours
+  const boot = async () => { await pg.goto(`http://localhost:${PORT}/train.html${lang ? "?lang=" + lang : ""}`, { timeout: 120000 }); await waitFor("(()=>{const x=document.querySelector('#menu .mitem[data-m=new]');return x&&!x.disabled&&!!CAT&&!CHKLATER})()"); };
   const T0 = () => ev("tourGet()");
   const setup = async () => { await ev("menuRender('main')"); await tap("[data-m=new]"); await waitFor("!!document.getElementById('bStart')"); };
   const launch = async g => {   // battlefield, premier joueur, lancement
