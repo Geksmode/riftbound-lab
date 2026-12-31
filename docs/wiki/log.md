@@ -804,3 +804,6 @@ k=12, s=0.002 : 53,2 % ± 0,9 en duel direct (500 paires neuves), mais 58,8 % ±
 
 ## [2026-12-31] ingest | Deuxième nuit d'entraînement : pas de progrès contre le niveau 10
 6 235 itérations de plus sur le Mac : 54,0 % ± 1,4 contre la 10726 (réseaux seuls), mais 56,1 % ± 1,3 contre le niveau 10 avec simulations, comme avant la nuit. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Groupe d'adversaires pour l'entraînement
+Réglage `groupe=` d'`autojeu apprend` et mode `varie` du script : l'IA ne s'entraînait jamais contre le réseau du niveau 10. Essai court à venir. Voir [groupe d'adversaires](pages/groupe-adversaires.md).

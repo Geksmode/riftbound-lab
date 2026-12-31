@@ -24,6 +24,8 @@ pub struct Reglages {
     /// part des parties jouées contre une ancienne version, une version gardée toutes les `garde` itérations
     pub anciens: f32,
     pub garde: usize,
+    /// autres adversaires fixes et leur part des parties : fichier de poids ou « glouton » ; le reste se joue contre soi-même
+    pub groupe: Vec<(String, f32)>,
     /// tous les combien mesurer contre le glouton (150 paires, toujours les mêmes) ; 0 : jamais
     pub mesure: usize,
     pub decks: String,
@@ -50,6 +52,7 @@ impl Default for Reglages {
             coupe: 0.2,
             anciens: 0.2,
             garde: 25,
+            groupe: vec![],
             mesure: 0,
             decks: "defaut".into(),
             procs: 4,
@@ -78,6 +81,17 @@ impl Reglages {
                 "coupe" => r.coupe = f(),
                 "anciens" => r.anciens = f(),
                 "garde" => r.garde = f() as usize,
+                // « groupe=v5282.bin:0.2,glouton:0.1 »
+                "groupe" => {
+                    r.groupe = v
+                        .split(',')
+                        .filter(|x| !x.is_empty())
+                        .map(|x| {
+                            let (nom, part) = x.rsplit_once(':').unwrap_or_else(|| panic!("groupe : « nom:part » attendu : {x}"));
+                            (nom.into(), part.parse().ok().filter(|p| *p > 0.0).unwrap_or_else(|| panic!("groupe : part positive attendue : {x}")))
+                        })
+                        .collect()
+                }
                 "mesure" => r.mesure = f() as usize,
                 "decks" => r.decks = v.into(),
                 "depart" => r.depart = v.into(),
@@ -90,6 +104,7 @@ impl Reglages {
                 _ => panic!("réglage inconnu : {k}"),
             }
         }
+        assert!(r.anciens + r.groupe.iter().map(|x| x.1).sum::<f32>() <= 1.0, "anciens et groupe : plus de 100 % des parties");
         assert!(r.etude == 0.0 || r.simu.mondes >= 2 && r.simu.mondes % 2 == 0 && r.chaleur > 0.0, "étude : nombre pair de mondes, chaleur positive");
         r
     }
@@ -117,14 +132,44 @@ pub fn exemples(coups: Vec<Coup>, r: f32, lambda: f32) -> Vec<Exemple> {
     out
 }
 
+/// Un adversaire qui n'apprend pas.
+#[derive(Clone)]
+pub enum Adversaire {
+    Fige(Arc<Reseau>),
+    Glouton,
+}
+
+impl Adversaire {
+    fn charge(nom: &str) -> Adversaire {
+        match nom {
+            "glouton" => Adversaire::Glouton,
+            _ => Adversaire::Fige(Arc::new(Reseau::lire(nom))),
+        }
+    }
+}
+
+/// Contre qui se joue une partie, d'après un tirage `u` entre 0 et 1 : 0 = une ancienne version, `i` = le `i`-ième du groupe, rien = soi-même.
+pub fn tire(u: f32, anciens: f32, groupe: &[(String, f32)]) -> Option<usize> {
+    let mut fin = 0.0;
+    std::iter::once(anciens).chain(groupe.iter().map(|x| x.1)).position(|part| {
+        fin += part;
+        u < fin
+    })
+}
+
 /// Une partie : (exemples des places qui apprennent, tours, résultat de la place 0).
-pub(super) fn partie(graine: u64, actuel: &Arc<Reseau>, ancien: Option<(&Arc<Reseau>, usize)>, r: &Reglages) -> (Vec<Exemple>, i64, Option<f32>, bool) {
+pub(super) fn partie(graine: u64, actuel: &Arc<Reseau>, ancien: Option<(&Adversaire, usize)>, r: &Reglages) -> (Vec<Exemple>, i64, Option<f32>, bool) {
     let s = setup(graine as i64, &r.decks);
     let traces: [Trace; 2] = Default::default();
     let ag: Vec<Box<dyn Agent>> = (0..2usize)
         .map(|i| {
             let vieux = ancien.filter(|(_, place)| *place == i);
-            let mut j = Joueur::new(vieux.map_or(actuel, |x| x.0).clone(), graine * 2 + i as u64, false);
+            let net = match vieux {
+                None => actuel,
+                Some((Adversaire::Fige(n), _)) => n,
+                Some((Adversaire::Glouton, _)) => return Box::new(crate::outils::valeur::Glouton::new(graine as i128 * 2 + i as i128, "1", 0.0)) as Box<dyn Agent>,
+            };
+            let mut j = Joueur::new(net.clone(), graine * 2 + i as u64, false);
             if vieux.is_none() {
                 j.trace = Some(traces[i].clone());
                 if r.etude > 0.0 {
@@ -255,7 +300,8 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         (0, d) => Reseau::lire(d),
         _ => Reseau::lire(&f("dernier.bin")),
     };
-    let mut anciens: Vec<Arc<Reseau>> = (0..=it).filter(|i| i % r.garde == 0).map(|i| f(&format!("v{i}.bin"))).filter(|x| std::path::Path::new(x).exists()).map(|x| Arc::new(Reseau::lire(&x))).collect();
+    let mut anciens: Vec<Adversaire> = (0..=it).filter(|i| i % r.garde == 0).map(|i| f(&format!("v{i}.bin"))).filter(|x| std::path::Path::new(x).exists()).map(|x| Adversaire::charge(&x)).collect();
+    let groupe: Vec<Adversaire> = r.groupe.iter().map(|x| Adversaire::charge(&x.0)).collect();
     if it == 0 {
         net.ecrire(&f("v0.bin")).unwrap();
         std::fs::write(f("iteration.txt"), "0").unwrap();
@@ -268,29 +314,40 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         let t1 = Instant::now();
         let actuel = Arc::new(net.clone());
         let mut alea = Alea::new(graine ^ (it as u64 + 1) << 20);
-        let taches: Vec<(u64, Option<(usize, usize)>)> = (0..r.parties)
+        let taches: Vec<(u64, Option<(usize, usize, usize)>)> = (0..r.parties)
             .map(|i| {
-                let vieux = !anciens.is_empty() && alea.reel() < r.anciens;
+                let tirage = if anciens.is_empty() && groupe.is_empty() { None } else { tire(alea.reel(), r.anciens, &r.groupe) };
+                // pas encore d'ancienne version (premières itérations) : contre soi-même
+                let qui = tirage.filter(|&q| q > 0 || !anciens.is_empty());
                 let g = graine * 1_000_000_000 + (it * r.parties + i) as u64;
                 (
                     g,
-                    vieux.then(|| {
-                    // surtout des versions récentes, parfois une très ancienne
-                    let u = alea.reel();
-                    let n = anciens.len();
-                    (n - 1 - ((u * u * n as f32) as usize).min(n - 1), alea.sous(2))
-                }))
+                    qui.map(|q| {
+                        // anciennes versions : surtout des récentes, parfois une très ancienne
+                        let k = if q == 0 {
+                            let u = alea.reel();
+                            let n = anciens.len();
+                            n - 1 - ((u * u * n as f32) as usize).min(n - 1)
+                        } else {
+                            q - 1
+                        };
+                        (q, k, alea.sous(2))
+                    }),
+                )
             })
             .collect();
-        let res = pool::map(r.procs, &taches, |&(g, v)| pool::attempt(|| partie(g, &actuel, v.map(|(a, p)| (&anciens[a], p)), r)));
-        let (mut ex, mut tours, mut errs, mut nulles, mut contre) = (vec![], 0, 0, 0, vec![]);
-        for x in res {
+        let res = pool::map(r.procs, &taches, |&(g, v)| pool::attempt(|| partie(g, &actuel, v.map(|(q, k, p)| (if q == 0 { &anciens[k] } else { &groupe[k] }, p)), r)));
+        let (mut ex, mut tours, mut errs, mut nulles) = (vec![], 0, 0, 0);
+        let mut contre: Vec<Vec<f32>> = vec![vec![]; r.groupe.len() + 1];
+        for (x, &(_, v)) in res.into_iter().zip(&taches) {
             match x {
                 Ok((e, t, c, nulle)) => {
                     nulles += nulle as usize;
                     ex.extend(e);
                     tours += t;
-                    contre.extend(c);
+                    if let (Some(c), Some((q, ..))) = (c, v) {
+                        contre[q].push((c + 1.0) / 2.0);
+                    }
                 }
                 Err(e) => {
                     errs += 1;
@@ -353,9 +410,13 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
         it += 1;
         assert!(net.w.iter().all(|x| x.is_finite()), "poids non finis à l'itération {it}");
         let k = vus as f64;
-        let g = contre.iter().map(|x| (x + 1.0) / 2.0).sum::<f32>() / contre.len().max(1) as f32;
+        let scores: Vec<String> = std::iter::once("anciens")
+            .chain(r.groupe.iter().map(|x| x.0.rsplit('/').next().unwrap().trim_end_matches(".bin")))
+            .zip(&contre)
+            .map(|(nom, c)| format!("{nom} {:.0} % ({})", 100.0 * c.iter().fold(0.0, |a, x| a + x) / c.len().max(1) as f32, c.len()))
+            .collect();
         println!(
-            "it {it} | {:.0} min | {} décisions | tours {:.1} | nulles {nulles} | entropie {:.3} | kl {:.4} | valeur expliquée {:.2} | coupés {:.2} | contre anciens {:.0} % ({}) | jeu {jeu:.1} s, total {:.1} s{}{}",
+            "it {it} | {:.0} min | {} décisions | tours {:.1} | nulles {nulles} | entropie {:.3} | kl {:.4} | valeur expliquée {:.2} | coupés {:.2} | contre {} | jeu {jeu:.1} s, total {:.1} s{}{}",
             t0.elapsed().as_secs_f64() / 60.0,
             ex.len(),
             tours as f64 / r.parties as f64,
@@ -363,15 +424,14 @@ pub fn apprend(dossier: &str, minutes: f64, graine: u64, r: &Reglages) {
             m[1] / k,
             1.0 - m[2] / k / vc as f64,
             m[3] / k,
-            100.0 * g,
-            contre.len(),
+            scores.join(", "),
             t1.elapsed().as_secs_f64(),
             if etudes.is_empty() { String::new() } else { format!(" | {} étudiées, gain {:.4}", etudes.len(), etudes.iter().sum::<f32>() / etudes.len() as f32) },
             if errs > 0 { format!(" | {errs} erreurs") } else { String::new() }
         );
         if it % r.garde == 0 {
             net.ecrire(&f(&format!("v{it}.bin"))).unwrap();
-            anciens.push(Arc::new(net.clone()));
+            anciens.push(Adversaire::Fige(Arc::new(net.clone())));
         }
         net.ecrire(&f("dernier.bin")).unwrap();
         std::fs::write(f("iteration.tmp"), it.to_string()).unwrap();

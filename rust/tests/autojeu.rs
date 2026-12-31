@@ -332,3 +332,20 @@ fn reserve_relue_et_revisee() {
     // sans changer de politique, rien à gagner
     assert_eq!(gain(&net, &net, &l, 2).0, 0.0);
 }
+
+/// Groupe d'adversaires : parts respectées, et sans groupe exactement les tirages d'avant.
+#[test]
+fn groupe_adversaires() {
+    use riftbound::autojeu::ppo::{tire, Reglages};
+    let r = Reglages::lire(&["anciens=0.1".into(), "groupe=a/v5282.bin:0.2,glouton:0.1".into()]);
+    assert_eq!(r.groupe, [("a/v5282.bin".to_string(), 0.2), ("glouton".to_string(), 0.1)]);
+    let mut n = [0; 4];
+    for i in 0..1000 {
+        n[tire((i as f32 + 0.5) / 1000.0, r.anciens, &r.groupe).map_or(3, |q| q)] += 1;
+    }
+    assert_eq!(n, [100, 200, 100, 600]); // anciens, 5282, glouton, soi-même
+    for i in 0..1000 {
+        let u = i as f32 / 1000.0;
+        assert_eq!(tire(u, 0.2, &[]).is_some(), u < 0.2);
+    }
+}

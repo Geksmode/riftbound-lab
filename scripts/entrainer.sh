@@ -3,19 +3,27 @@
 #   scripts/entrainer.sh [heures]                auto-jeu simple depuis le niveau 9 (8 heures par défaut)
 #   scripts/entrainer.sh nuit [heures]           continue l'auto-jeu depuis la version 10726, petit apprentissage
 #   scripts/entrainer.sh nuit juge               compare la dernière version à la 10726, puis au niveau 10 (nouvelles simulations)
+#   scripts/entrainer.sh varie [heures]          depuis la 10726, contre un groupe d'adversaires (elle-même, niveau 10, versions passées, glouton)
+#   scripts/entrainer.sh varie juge              compare la dernière version au réseau du niveau 10, puis au niveau 10 (nouvelles simulations)
 #   scripts/entrainer.sh simulations [heures]    apprend de ses propres simulations, depuis la version 10726
 #   scripts/entrainer.sh juge                    compare la dernière version au niveau 9 de la table, sur des graines neuves
 #   scripts/entrainer.sh simulations juge        compare la dernière version à la 10726, puis au niveau 10 (avec simulations)
 # Relancer la même commande reprend où elle en était ; Ctrl-C arrête sans rien perdre.
-# Fichiers : ~/riftbound-autojeu, ~/riftbound-nuit et ~/riftbound-simulations (autre dossier : RB_AUTOJEU). Cœurs utilisés : tous sauf un (RB_JOBS).
+# Fichiers : ~/riftbound-autojeu, ~/riftbound-nuit, ~/riftbound-varie et ~/riftbound-simulations (autre dossier : RB_AUTOJEU). Cœurs utilisés : tous sauf un (RB_JOBS).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-P=riftbound/engine/autojeu; SIMU=0; NUIT=0; GRAINE=202; JOUE=m=32
+P=riftbound/engine/autojeu; SIMU=0; NUIT=0; VARIE=0; PAIRES=400; GRAINE=202; JOUE=m=32
 [ "${1:-}" = simulations ] && { SIMU=1; shift; }
 [ "${1:-}" = nuit ] && { NUIT=1; shift; }
+[ "${1:-}" = varie ] && { VARIE=1; shift; }
 if [ $SIMU = 1 ]; then
   D="${RB_AUTOJEU:-$HOME/riftbound-simulations}"; DEPART=$P/v10726.bin; NIVEAU=niv10; BASE=740000000
   REGLAGES=(parties=1024 paquet=2048 pas=0.0003 entropie=0.007 garde=20 mesure=100 etude=0.15 simu=m:8 chaleur=0.15)
+elif [ $VARIE = 1 ]; then   # docs/wiki/pages/groupe-adversaires.md
+  D="${RB_AUTOJEU:-$HOME/riftbound-varie}"; DEPART=$P/v10726.bin; NIVEAU=niv10; BASE=780000000; GRAINE=204; PAIRES=4000
+  JOUE=m=32,k=8,s=0.005,t=4,a=0.005,moy=1
+  REGLAGES=(parties=2048 paquet=2048 pas=0.0002 entropie=0.007 garde=100 mesure=200 anciens=0.1
+    "groupe=$P/v5282.bin:0.2,$P/v1200.bin:0.05,$P/v10726.bin:0.05,glouton:0.1")
 elif [ $NUIT = 1 ]; then
   D="${RB_AUTOJEU:-$HOME/riftbound-nuit}"; DEPART=$P/v10726.bin; NIVEAU=niv10; BASE=760000000; GRAINE=203
   JOUE=m=32,k=8,s=0.005,t=4,a=0.005,moy=1   # docs/wiki/pages/reglage-simulations.md
@@ -35,10 +43,11 @@ B="$PWD/rust/target/natif/release/autojeu"
 EVEIL=(); command -v caffeinate >/dev/null && EVEIL=(caffeinate -i)   # pas de veille pendant le calcul, capot ouvert et secteur branché
 if [ "$H" = juge ]; then
   IT=$(cat "$D/iteration.txt"); cp "$D/dernier.bin" "$D/juge-$IT.bin"
-  G=$((BASE + IT * 1000))   # graines neuves à chaque version jugée
+  G=$((BASE + IT * (PAIRES + 600)))   # graines neuves à chaque version jugée
+  CONTRE=$DEPART; [ $VARIE = 0 ] || CONTRE=$P/v5282.bin   # le réseau du niveau 10
   echo "Version locale $IT, réseaux seuls puis avec simulations :"
-  ${EVEIL[@]+"${EVEIL[@]}"} "$B" duel 400 "$G" "$D/juge-$IT.bin" "$DEPART" defaut "$J"
-  ${EVEIL[@]+"${EVEIL[@]}"} "$B" duel 200 "$((G + 500))" "$D/juge-$IT.bin@$JOUE" "$NIVEAU" defaut "$J"
+  ${EVEIL[@]+"${EVEIL[@]}"} "$B" duel $PAIRES "$G" "$D/juge-$IT.bin" "$CONTRE" defaut "$J"
+  ${EVEIL[@]+"${EVEIL[@]}"} "$B" duel 200 "$((G + PAIRES + 100))" "$D/juge-$IT.bin@$JOUE" "$NIVEAU" defaut "$J"
   exit 0
 fi
 mkdir "$D/verrou" 2>/dev/null || { echo "Un entraînement utilise déjà $D. Sinon (arrêt brutal), efface le dossier $D/verrou."; exit 1; }
