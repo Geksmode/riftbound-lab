@@ -63,4 +63,9 @@ mènerait vers 62 % contre le niveau 10 (59 à 64 selon la marge), pas 65 % : il
 l'écart entre ces deux lignes ne prouve rien seul, c'est le duel direct (52,8 % ± 1,0) qui montre le gain. Temps : 52 ms par décision contre 50 (mêmes 229 positions, natif). Réglage dans le dépôt, éteint par
 défaut, pas de `sprt` ; `nuit juge` l'utilise. Il manque environ 54 % contre cette IA. Si une nuit rapporte encore 53,2 %, on arriverait vers 64 % (62 à 66 selon la marge) : 65 % possible, pas acquis.
 
+**Troisième tri, avec `moy=1` des deux côtés**, m=16, 300 paires chacun (751000000, puis +10000 par ligne) : t=6 48,3 % ± 1,2 ; m=32 contre m=16 49,3 % ± 1,2 (pas de gain visible à doubler les mondes) ;
+k=12, s=0.002 54,0 % ± 1,2, **rejoué : 53,2 % ± 0,9** (500 paires, 752000000), gain confirmé en duel direct. Mais **contre le niveau 10, m=32 : 58,8 % ± 1,4** (400 paires, 753000000), pas mieux que
+les 61,0 % ± 1,3 de k=8 (écart -2,2 ± 1,9 : on ne sait pas). Un gain contre soi-même ne se retrouve donc pas forcément contre le niveau 10 : toujours mesurer les deux. À trancher : k=8 et k=12 contre
+`niv10`, 800 paires chacun, mêmes graines (754000000). D'ici là, k=8 reste le réglage de référence, et son 61,0 % peut être un peu flatteur.
+
 **Pas fait** : decks `meta`, téléphone.

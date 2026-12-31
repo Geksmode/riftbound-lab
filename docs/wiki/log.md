@@ -795,3 +795,6 @@ Six variantes de la combinaison contre elle-même (300 paires chacune, m=16) : a
 
 ## [2026-12-31] ingest | Juger la position à chaque tour simulé : gain confirmé
 `moy=1` : 52,8 % ± 1,0 contre la nouvelle IA (500 paires neuves), 61,0 % ± 1,3 contre le niveau 10 (400 paires), temps presque inchangé. Encore sous les 65 % demandés pour un niveau 11. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Comparer 12 coups : gain contre soi-même, pas contre le niveau 10
+k=12, s=0.002 : 53,2 % ± 0,9 en duel direct (500 paires neuves), mais 58,8 % ± 1,4 contre le niveau 10 (400 paires). Mesure plus grosse en cours. Voir [réglage](pages/reglage-simulations.md).
