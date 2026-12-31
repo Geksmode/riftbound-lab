@@ -1,9 +1,9 @@
 // ------------------------------------------------------------ le film de la partie (2026-12-28) : regarder avant de lire
 // Demande de l'utilisateur : « plus approfondie, visuel, mais quand même intuitif ». La courbe (histoire.js) pilote une scène :
 //   - la partie telle qu'elle s'est jouée, un mini-plateau par fin de tour ; les unités glissent d'une position à la suivante ;
-//   - « Et si ? » sur un tour coûteux : ton tour et celui de l'IA côte à côte, dans le même tirage, jusqu'à trois tours plus loin ;
+//   - « Et si ? » sur un tour coûteux : ton tour et celui de l'IA côte à côte, avec les vraies cartes de la partie, jusqu'à trois tours plus loin ;
 //   - « En profondeur » : d'où viennent les variations, rapport de force, cartes restées en main.
-// Positions réelles : images du rejeu. Positions du « Et si ? » : un tirage typique parmi ceux du jugement (train.replay_turn, `film`) ; les
+// Positions réelles : images du rejeu. Positions du « Et si ? » : les vraies cartes de la partie (train.replay_turn, `film`) ; les
 // chiffres écrits dessous sont les moyennes de tous les tirages. Fichier inliné par build.sh, style dans revue.css.
 const RV_PAS = 1700;   // ms entre deux tours en lecture
 const flSt = st => ({ pts: st.pts, main: st.p.map(p => p.hand.length), base: st.p.map((p, i) => p.base.map(u => [u.u, u.n, i, u.m, u.x ? 1 : 0])), bfs: st.bfs.map(b => ({ c: b.c, u: b.u.map(u => [u.u, u.n, u.c, u.m, u.x ? 1 : 0]), fd: (b.fds || []).map((f, i) => [(b.fdus || [])[i] ?? null, f[1], f[0]]) })) });
@@ -114,7 +114,7 @@ function flSi(S, L) {
       <div class="fl2">${["me", "ia"].map((c, i) => `<section class="${c}"><h4><i class="rvk"></i><span>${i ? "Le tour de l'IA" : "Ton tour"}</span> <b>${rvPc(F[i].p[0])}</b></h4><div class="flp" id="flP${i}"></div><ol class="flo" id="flO${i}"></ol></section>`).join("")}</div>
       <div class="flm"><p>Avec ton tour plutôt que celui de l'IA, en moyenne :</p><div class="flxs" id="flX"></div></div>
       ${q.autres.length ? `<details class="rvx"><summary>Autres suites essayées par l'IA</summary>${q.autres.map(([s, p]) => `<div class="hintrow"><span>${s.map(x => esc(rvFin(x))).join(" → ")}</span><span class="v">${rvPc(p)}</span></div>`).join("")}<div class="small">Premier tri sur ${RV_N1} tirages : à prendre comme un ordre de grandeur.</div></details>` : ""}
-      <div class="small">Plateaux : tes vraies pioches des deux côtés, et un tirage typique des cartes de ${A} parmi ${q.n} ; après ton tour, l'IA joue les deux camps. Chiffres : moyenne des ${q.n} tirages.</div>
+      <div class="small">Plateaux : les vraies cartes de ta partie, des deux côtés ; après ton tour, l'IA joue les deux camps. Chiffres : moyenne de ${q.n} tirages des cartes de ${A}, les plateaux peuvent donc finir autrement.</div>
       <button class="flv" data-rvk="${t.coups[0][0]}">${duoPret(t) ? "Voir les deux tours coup par coup" : "Ouvrir sur le vrai plateau"}</button>`; }
   $("flPlay").textContent = RP.flt ? "Pause" : "Lecture";
   for (const b of S.querySelectorAll("[data-fle]")) b.setAttribute("aria-pressed", +b.dataset.fle === e);

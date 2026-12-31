@@ -47,10 +47,15 @@ pub(super) fn meme_coup(la: &str, note: &str) -> bool {
 const QUESTIONS_NEUVES: [(&str, i64); 6] =
     [("trigger_order", 1), ("combat_pick", 1), ("tank_ou_backline", 1), ("token_location", 1), ("promising_play", 2), ("ready_target", 2)];
 
+/// Cette question a pu recevoir une réponse que l'enregistrement ne contient pas (`question_neuve`).
+pub(super) fn peut_etre_neuve(regles: i64, sorte: &str) -> bool {
+    QUESTIONS_NEUVES.iter().any(|&(q, r)| q == sorte && regles < r)
+}
+
 /// Le rejeu pose une question neuve que l'enregistrement ne connaît pas : le coup suivant n'est pas sa réponse. Rend celle à donner.
 pub(super) fn question_neuve(regles: i64, v: &Json, mv: &Json) -> Option<i64> {
     let k = v.g("ask").g("kind").str()?;
-    if !QUESTIONS_NEUVES.iter().any(|&(q, r)| q == k && regles < r) {
+    if !peut_etre_neuve(regles, k) {
         return None;
     }
     let m = mv.arr();
@@ -103,7 +108,7 @@ pub(super) fn rang(regles: i64, i: i64) -> i64 {
     })
 }
 
-fn rang_dans(regles: i64, anciens: &[usize], i: i64) -> i64 {
+pub(super) fn rang_dans(regles: i64, anciens: &[usize], i: i64) -> i64 {
     if regles >= 2 {
         return i;
     }

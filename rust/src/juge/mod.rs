@@ -15,7 +15,10 @@ use crate::game::{Agent, Agents, Decision, Game, Res, O};
 use crate::pyrandom::PyRandom;
 use crate::value::Value;
 
+mod fidele;
 mod parade;
+pub use fidele::{Fait, Fenetre, Segment};
+use fidele::Fidele;
 pub use parade::*;
 
 /// Pente d'étalonnage de la chance affichée (`etalonner`) : la chance brute du réseau du niveau 10 n'est pas assez tranchée. À remesurer si le
@@ -52,6 +55,10 @@ pub struct Regles<'a> {
     /// dessus de mon deck, première carte piochée d'abord : mes vraies pioches (du tour, ou tout le deck pour suivre les tours d'après). Sans elles, une carte piochée puis jouée dans
     /// la vraie partie manquerait dans les mondes tirés, et mon tour serait noté sans elle.
     pub pioches: &'a [O],
+    /// ce qui a suivi chaque coup « main » de la suite dans la partie, dans l'ordre ; vide : le réseau choisit réactions et réponses
+    pub fil: &'a [Segment],
+    /// le vrai monde : cartes adverses et hasard de la partie, et l'adversaire refait ce que dit `fil`. À montrer, jamais à noter
+    pub vrai: bool,
 }
 
 /// Part de la note prise après la réponse adverse ; le reste, à la fin de mon tour.
@@ -76,9 +83,20 @@ impl Default for Juge {
 /// `a` est-il permis à `me` ici ? Tous les choix légaux sont regardés : la suite d'un humain peut sortir des listes courtes de l'IA.
 pub(super) fn permis(c: &mut Game, me: usize, a: &Value) -> Res<bool> {
     let avant = std::mem::replace(&mut c.every_choice, true);
-    let r = c.options_main(me).map(|o| o.contains(a));
+    let r = c.options_main(me).and_then(|o| propose(c, &Decision { kind: "main", player: me, options: Some(o) }, a));
     c.every_choice = avant;
     r
+}
+
+/// `a` est-il dans `d`, ou dans les combinaisons de cibles que la table y ajoute pour un humain (`cibles::expand`) ?
+fn propose(c: &mut Game, d: &Decision, a: &Value) -> Res<bool> {
+    let dans = |d: &Decision| d.options.as_ref().is_some_and(|o| o.contains(a));
+    if dans(d) || kind_of(a) != "play" {
+        return Ok(dans(d));
+    }
+    let mut d = d.clone();
+    crate::cibles::expand(c, &mut d)?;
+    Ok(dans(&d))
 }
 
 impl Juge {
@@ -89,6 +107,17 @@ impl Juge {
 
     pub(super) fn agents(&self) -> Agents {
         Agents((0..2).map(|_| Box::new(self.joueur()) as Box<dyn Agent>).collect())
+    }
+
+    /// Avant le coup « main » suivant : chacun refera ce que `s` dit de la partie ; None : le réseau décide de tout.
+    pub(super) fn suivre(&self, c: &mut Game, me: usize, s: Option<&Segment>, vrai: bool) {
+        c.agents = self.agents();
+        if let Some(s) = s {
+            c.agents.0[me] = Box::new(Fidele { base: self.joueur(), faits: s.moi.clone(), humain: true, vrai });
+            if vrai {
+                c.agents.0[1 - me] = Box::new(Fidele { base: self.joueur(), faits: s.lui.clone(), humain: false, vrai });
+            }
+        }
     }
 
     /// La partie `g` dans le monde de graine `w`, tenue par le réseau : cartes cachées tirées au hasard, `pioches` sur mon deck.
@@ -107,14 +136,16 @@ impl Juge {
     /// Le réseau joue les deux camps jusqu'à la première décision où `stop` est vrai (elle reste à prendre), ou la fin de la partie. `vu`
     /// reçoit chaque coup « main » et chaque réaction avant qu'ils soient joués.
     fn jouer(&self, c: &mut Game, stop: &dyn Fn(&Game, &Decision) -> bool, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<()> {
-        let mut j = self.joueur();
         let mut faits: (i64, Vec<Value>) = (c.turn_no, vec![]);
         for _ in 0..PAS_MAX {
             let Some(d) = c.advance(false) else { return Ok(()) };
             if stop(c, &d) {
                 return Ok(());
             }
-            let mut a = j.decide(c, &d)?;
+            let mut j = std::mem::replace(&mut c.agents.0[d.player], Box::new(self.joueur()));
+            let a = j.decide(c, &d);
+            c.agents.0[d.player] = j;
+            let mut a = a?;
             if d.kind == "main" {
                 if kind_of(&a) == "move" {
                     if faits.0 != c.turn_no {
@@ -319,7 +350,7 @@ impl Juge {
     /// Le monde de graine `w`, ma suite jouée et le tour fini : ce que juge `juger`, et d'où `banc_revue` joue la partie jusqu'au bout. Les
     /// compteurs d'objets ne sont pas rendus.
     pub fn apres_suite(&self, g: &Game, me: usize, r: Regles, seq: &[Value], w: i128, vu: &mut dyn FnMut(&mut Game, Moment) -> Res<()>) -> Res<Game> {
-        let mut c = self.monde(g, me, r.pioches, w);
+        let mut c = if r.vrai { g.clone_game() } else { self.monde(g, me, r.pioches, w) };
         let tour = c.turn_no;
         for (i, a) in seq.iter().enumerate() {
             if i > 0 {
@@ -332,11 +363,13 @@ impl Juge {
                     continue;
                 }
             }
+            self.suivre(&mut c, me, r.fil.get(i), r.vrai);
             vu(&mut c, Moment::Coup(me, a))?;
             c.apply(a);
         }
         // tour déjà fini en route : s'arrêter à la prochaine décision « main », sans jouer le tour suivant
         self.jouer(&mut c, &|c, d| d.kind == "main" && c.turn_no != tour, vu)?;
+        c.agents = self.agents();
         Ok(c)
     }
 

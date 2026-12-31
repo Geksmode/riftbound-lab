@@ -2,7 +2,8 @@
 // Demande de l'utilisateur : « on comprend rien avec les flèches, il faudrait un split screen avec le play qu'on a fait à gauche et le play que
 // l'IA aurait fait à droite ». Au premier coup d'un tour analysé où l'IA joue autrement, #duo prend la place du plateau : de chaque côté, la
 // position avant le coup en cours, ce coup seul fléché, puis la fin du tour et la réponse adverse. Tout vient du film du jugement
-// (train.replay_turn) : même tirage des deux côtés, positions et réactions relevées par le moteur, rien n'est rejoué ni déduit ici.
+// (train.replay_turn), dans le vrai monde depuis le 2026-12-31 : à gauche ta partie, réactions des deux joueurs comprises ; à droite le tour de l'IA face
+// aux mêmes cartes adverses. Positions et réactions relevées par le moteur, rien n'est rejoué ni déduit ici.
 // L'état vit dans RP, car show() et rpCtrl() réécrivent la page : RP.duo = { j : tour, i : étape, tous : listes ouvertes (téléphone) },
 // RP.duoNon = tours où l'utilisateur a demandé le plateau. Fichier inliné par build.sh, style dans revue.css.
 const DUO_PLEIN = matchMedia("(max-width: 999px)");   // téléphone et tablette : tout l'écran ; sinon la place du plateau
@@ -71,7 +72,7 @@ function duoMaj() {
       <div class="duoc">${C.map((c, x) => `<section class="${x ? "ia" : "me"}">${rvBarre({ ...c, l: "" }, x ? "ia" : "me", `<span>${x ? "Le tour de l'IA" : "Ton tour"}</span> <small>chances après ce tour</small>`)}
         <div class="duop flp" aria-hidden="true"></div><div class="duok"></div><ol class="duol"></ol><svg class="duof" aria-hidden="true"></svg></section>`).join("")}</div>
       <button id="duoTous" aria-expanded="false">Tous les coups</button>
-      ${plein ? dit : ""}<div class="duox small">${duoAussi(t)}${saute > 0 ? `<p>${saute > 1 ? `${saute} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.` : "Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage."}</p>` : ""}<p>Même tirage des cartes cachées des deux côtés : ${A} peut y réagir autrement que dans ta partie.</p><p>Trait fin : marge due aux cartes cachées.</p>${C.some(c => [...c.film[0].av, ...c.film].some(v => duoFds(v).length)) ? "<p>Œil barré : carte posée face cachée (Hidden).</p>" : ""}</div>
+      ${plein ? dit : ""}<div class="duox small">${duoAussi(t)}${saute > 0 ? `<p>${saute > 1 ? `${saute} de tes coups ne sont pas montrés : ils ne sont plus possibles dans ce tirage.` : "Un de tes coups n'est pas montré : il n'est plus possible dans ce tirage."}</p>` : ""}<p><span>${q.vr ? "À gauche, ton tour tel que tu l'as joué, réactions comprises." : "À gauche, tes coups ; les réactions et les réponses sont choisies par l'IA."}</span> <span>${`${A} a ses vraies cartes des deux côtés. L'IA joue pour ${A} face au tour de droite, et pour les deux joueurs après ton tour.`}</span></p><p>${`Les chances viennent de ${q.n} tirages de ses cartes : les plateaux peuvent finir autrement.`}</p><p>Trait fin : marge due aux cartes cachées.</p>${C.some(c => [...c.film[0].av, ...c.film].some(v => duoFds(v).length)) ? "<p>Œil barré : carte posée face cachée (Hidden).</p>" : ""}</div>
       <div class="duolu" id="duoLu" aria-live="polite"></div>`; }
   const i = S.i = Math.max(0, Math.min(L.n + 1, S.i)), E = C.map(c => duoEtape(q, c, i, L.n));
   D.querySelector('[data-duod="-1"]').disabled = !i; D.querySelector('[data-duod="1"]').disabled = i > L.n;
@@ -91,8 +92,8 @@ function duoMaj() {
   $("duoLu").innerHTML = E.map((e, x) => `<p><span>${x ? "Le tour de l'IA" : "Ton tour"}</span> : <span>${esc(e.tit)}</span>. <span>${esc(e.txt || "")}</span></p>`).join("");
   duoFleches();
 }
-// Dans la vraie partie, tu as aussi réagi pendant ce tour : ici ces choix sont ceux de l'IA (juge.rs, `jouer`)
-const duoAussi = t => t.moi && t.moi.length ? `<p class="duow">Pendant ce tour, tu as aussi réagi avec ${esc(t.moi.join(", "))}. Ici, l'IA choisit les réactions à ta place.</p>` : "";
+// Vieille partie dont les réactions n'ont pas pu être relevées (train/fil.rs) : ces choix sont ceux de l'IA
+const duoAussi = t => t.moi && t.moi.length && !(rvJugTour(t) || {}).vr ? `<p class="duow">Pendant ce tour, tu as aussi réagi avec ${esc(t.moi.join(", "))}. Ici, l'IA choisit les réactions à ta place.</p>` : "";
 
 // ---------- le coup en cours, fléché dans chaque colonne (coordonnées de mise en page : justes pendant que les unités glissent)
 function duoRect(e, sec) { let x = 0, y = 0; for (let n = e; n && n !== sec; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; }

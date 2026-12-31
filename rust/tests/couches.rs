@@ -11,7 +11,7 @@ const COUCHES: [(&str, &[&str]); 8] = [
         "moteur",
         &["actions", "cards", "cards_helpers", "cardsets", "game", "game_board", "game_costs", "game_events", "game_turn", "observateurs", "value"],
     ),
-    ("appuis", &["agents", "decks", "match_", "probe", "replay"]),
+    ("appuis", &["agents", "cibles", "decks", "match_", "probe", "replay"]),
     ("IA de recherche", &["ai", "plans", "plans_general", "plans_legendes", "vod"]),
     ("joueur appris", &["autojeu"]),
     ("juge", &["juge"]),

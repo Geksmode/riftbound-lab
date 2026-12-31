@@ -14,6 +14,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ### Corrigé
 
+- « Analyser » : « Ton tour » est maintenant celui que tu as joué, avec tes réactions, tes cibles et les vraies réponses de Sehuy ; tes chances en tiennent compte. Les analyses déjà faites sont à relancer
+- « Analyser » : après « Reprendre » sur plusieurs tours, les tours abandonnés n'apparaissent plus dans la courbe, et leurs points ne sont plus comptés
 - Table installée : la page de login d'un serveur n'est plus jamais gardée à la place des fichiers du jeu, et une mise à jour coupée par ce login ne s'installe plus à moitié
 - Duel : si le login du serveur a expiré, la page le dit au lieu de demander de vérifier la connexion
 - La page de la table a maintenant un doctype et sa langue (mode standard du navigateur)

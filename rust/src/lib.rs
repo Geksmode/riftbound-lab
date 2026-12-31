@@ -11,6 +11,7 @@ pub mod autojeu;
 pub mod cards;
 pub mod cards_helpers;
 pub mod cardsets;
+pub mod cibles;
 pub mod decks;
 pub mod game;
 pub mod game_board;

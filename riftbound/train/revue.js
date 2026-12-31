@@ -1,13 +1,14 @@
 // ------------------------------------------------------------ revue de partie : jugement d'un tour ou d'un coup, panneau du plateau
 // Depuis le 2026-12-28 l'unité est le TOUR ENTIER (demande de l'utilisateur : des enchaînements, pas des instants) ; l'histoire de la
 // partie est dans histoire.js. L'IA de la revue est toujours la plus haute de la table (LVL_MAX, décision de l'utilisateur, 2026-12-29). Un
-// tour (rvJuge, train.replay_turn) : elle joue le tour à ta place, qu'elle fasse mieux ou non ; puis les deux tours sont rejoués dans RV_NT
+// tour (rvJuge, train.replay_turn) : elle joue le tour à ta place, qu'elle fasse mieux ou non ; puis les deux tours (le tien avec tes réactions et tes
+// réponses de la partie, vr = 1 ; à défaut, vr = 0, l'IA les choisit) sont rejoués dans RV_NT
 // tirages et suivis jusqu'à trois tours plus loin. Une réponse pendant le tour de Sehuy, ou un coup demandé seul
 // (rvDecide, train.replay_judge) suit la même méthode sur un seul coup. Aucune suite n'est
 // choisie pour sa note dans ces tirages (règle 2) ; les chances sont étalonnées (`juge::PENTE_JUGE`). Sous 2 erreurs types : « on ne sait
 // pas ». Le « pourquoi » compte ce qui se passe dans ces rejeux, rien n'est inventé. Gardé dans ce navigateur (rbt-rev), par numéro de
 // décision comme les notes. Fichier inliné par build.sh, style dans revue.css.
-const REV_KEY = "rbt-rev", REV_V = 6, REV_MAX = 12, RV_K = 5, RV_N1 = 12, RV_N2 = 24, RV_NT = 48, RV_CLE = .04, RV_MIN = .02;
+const REV_KEY = "rbt-rev", REV_V = 7, REV_MAX = 12, RV_K = 5, RV_N1 = 12, RV_N2 = 24, RV_NT = 48, RV_CLE = .04, RV_MIN = .02;
 const RV_C = [["point", "points"], ["battlefield", "battlefields"], ["unité", "unités"], ["Might", "Might"], ["carte en main", "cartes en main"]];
 const RV_TIT = ["Points", "Battlefields", "Unités", "Might", "Cartes en main"], RV_POIDS = [1, 1, .35, .15, .25];
 const rvNb = (x, d = 1) => (Math.abs(x) < .05 ? 0 : x).toLocaleString(I18N.lang, { maximumFractionDigits: d });
@@ -58,7 +59,7 @@ async function rvJuge(rp, t) {
   const gr = (rp.graine = (rp.graine || 0) + 1), x = await J(T.replay_turn(t.coups[0][0], t.coups, RV_NT, gr)); if (!x) return null;
   const c = q => ({ i: 0, l: q.suite.join(", "), p: q.p, s: q.suite, a: q.adv, r: q.rien, g: q.gagne, x: q.perdu, f: q.fin, q: q.rep, tr: q.traj, film: q.film.map(e => e.pas ? { ...e, pas: e.pas.map(rvP) } : e), au: q.autour,
     pas: q.pas.map(rvP) });
-  return { tt: 1, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, mx: x.moi.mieux, ch: x.moi.change, co: x.moi.cout, autres: x.autres, adv: x.adv, alt: [] };
+  return { tt: 1, vr: x.vrai ? 1 : 0, sig: rvSig(t), eng: BUILD.engine, t: t.t, n: x.n, main: true, tour: true, me: c(x.moi), ia: x.meme ? null : c(x.ia), d: x.meme ? null : x.moi.d.p, dl: x.meme ? null : x.moi.dloin, dt: x.meme ? null : x.moi.dtraj, mx: x.moi.mieux, ch: x.moi.change, co: x.moi.cout, autres: x.autres, adv: x.adv, alt: [] };
 }
 const rvSig = t => t.coups.map(c => c[1]).join();
 // best : ton coup est le préféré ; nul : même résultat dans tous les tirages ; gap : écart net ; petit : net mais sous 2 points ; mieux : le tien passe devant ; eq : on ne sait pas
@@ -261,12 +262,12 @@ function rvEcrit(rp) {
   for (const id of ids.slice(REV_MAX)) delete all[id];
   return keyPut(REV_KEY, all);
 }
-// Un coup ou un tour qui a changé (partie reprise) n'est pas affiché. Les revues sans film (avant la version 3), aux pioches inventées (3) sans « jouer autour » (4) ou jugées par le niveau 8 (5) sont à refaire :
+// Un coup ou un tour qui a changé (partie reprise) n'est pas affiché. Les revues sans film (avant la version 3), aux pioches inventées (3) sans « jouer autour » (4) jugées par le niveau 8 (5) ou où l'IA choisissait tes réactions (6) sont à refaire :
 // rien n'en est gardé, pour ne pas mêler deux juges.
 function rvLoad(rp = RP) {
   const s = keyRead(REV_KEY)[rp.g.id] || {}, d = isObj(s.d) ? s.d : {}, tt = isObj(s.tt) ? s.tt : {}; rp.rv = {}; rp.rt = {}; rp.rvvu = new Set();
   for (const [j, r] of Object.entries(d)) { const m = rp.mv[j]; if (rp.r.mine[j] && m && m[0] === "act" && rvOk(r) && r.mi === m[1] && s.v === REV_V) { rp.rv[j] = r; if (r.main === false) rp.rvvu.add(+j); } }
-  if (s.v !== REV_V) return;   // avant : pas de film, des pioches inventées, pas de « jouer autour » ou l'ancien juge ; l'analyse est à relancer
+  if (s.v !== REV_V) return;   // avant : pas de film, des pioches inventées, pas de « jouer autour », l'ancien juge ou tes réactions choisies par l'IA ; l'analyse est à relancer
   for (const [j, r] of Object.entries(tt)) if (rp.r.mine[j] && rvOkT(r)) rp.rt[j] = r;
   for (const j of Array.isArray(s.vu) ? s.vu : []) if (Number.isInteger(j) && !d[j] && !tt[j]) rp.rvvu.add(j);
   if (Object.keys(rp.rt).length) rvFaits(rp).then(() => { if (RP === rp && V && rp.f && !rp.scan) { rpCtrl(V); drawArrows(); } }).catch(e => console.error(e));
