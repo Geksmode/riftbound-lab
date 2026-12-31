@@ -613,7 +613,7 @@ pub fn deflect_total(g: &mut Game, pid: usize, card: O, choice: &Map) -> Res<Vec
 }
 
 /// Ce sort coûtait autrement avant les règles 2 (`Game::vieille`) : [Deflect] payé par Decree of Insight ; unité déplacée ou choisie par une
-/// répétition à Sandswept Tomb ; Irelia, Graceful déplacée.
+/// répétition à Sandswept Tomb ; Irelia, Graceful déplacée par le sort ou une répétition.
 fn cout_change(g: &mut Game, pid: usize, card: O, ch: &Map) -> Res<bool> {
     if g.impl_o(card).is_some_and(|im| im.ignore_deflect) && !deflect_reqs(g, pid, ch)?.is_empty() {
         return Ok(true);
@@ -621,7 +621,9 @@ fn cout_change(g: &mut Game, pid: usize, card: O, ch: &Map) -> Res<bool> {
     let mienne = |u: u32| g.obj(u).filter(|&o| g.o(o).ctrl == pid);
     let tombe = |u: u32| mienne(u).is_some_and(|o| matches!(g.o(o).loc, Some(Loc::Bf(b)) if g.bfs[b].name == "Sandswept Tomb"));
     let avant = ch.g("tg").list().iter().filter_map(as_uid).any(tombe);
-    let irelia = as_uid(&ch.g("mover")).and_then(mienne).is_some_and(|o| g.cname(o) == "Irelia, Graceful");
+    let mut deplacees = vec![ch.g("mover")];
+    deplacees.extend(ch.g("reps").list().iter().map(|r| r.map().g("mover")));
+    let irelia = deplacees.iter().filter_map(as_uid).filter_map(mienne).any(|o| g.cname(o) == "Irelia, Graceful");
     Ok(irelia || !avant && crate::cards_helpers::objets_choisis(ch).into_iter().any(tombe))
 }
 

@@ -738,6 +738,30 @@ fn n12_cout_reduit_par_toutes_les_unites_choisies() {
     assert_eq!(e + r.len() as i64, 1);
 }
 
+/// Ce coût a changé avec les règles 2 : le rejeu d'une vieille partie s'arrête si Irelia, Graceful est déplacée par le sort ou par une répétition.
+#[test]
+fn n12_irelia_deplacee_arrete_le_rejeu_d_une_vieille_partie() {
+    let ecart = |par_le_sort: bool, par_la_repetition: bool| {
+        let mut t = Table::new(true);
+        let moi = t.moi;
+        t.g.vieille = true;
+        let irelia = t.pose("Irelia, Graceful", moi, A);
+        let autre = t.pose("Shipyard Skulker", moi, A);
+        let flip = t.en_main("Shuriken Flip", moi);
+        let depl = |oui: bool| {
+            let u = if oui { irelia } else { autre };
+            map! { tg = Value::Tuple(vec![]), mover = t.g.o(u).uid, mover_oid = t.g.o(u).oid, dest = Loc::Base }
+        };
+        let rep = depl(par_la_repetition).merged(&map! { _e = 0, _reqs = Value::Tuple(vec![]) });
+        let ch = depl(par_le_sort).merged(&map! { reps = Value::Tuple(vec![rep.into()]) });
+        play_card(&mut t.g, moi, flip, "hand", ch, false).unwrap();
+        t.g.ecart
+    };
+    assert_eq!(ecart(false, false), None);
+    assert_eq!(ecart(true, false), Some("coût du sort"));
+    assert_eq!(ecart(false, true), Some("coût du sort"), "répétition");
+}
+
 // ------------------------------------------------------------------ 13
 // 355.5, 402.2 : la cible se choisit à la mise sur la chaîne. Partie en réponse, rien d'autre n'est touché.
 /// La choisir déclenche Irelia, Blade Dancer (« When you choose a friendly unit »).
