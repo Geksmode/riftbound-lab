@@ -58,7 +58,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   ok(`${w} px : la grille des légendes s'est refermée au choix`, await ev("!document.querySelector('.vtile').offsetParent && !!$('bStart').offsetParent"));
   await tap(".vpad.cpu .vtag"); await tap('.vtile[data-leg="?"]');
   ok(`${w} px : « ? » met l'IA au hasard`, await ev("document.querySelector('.vpad.cpu .vlg').textContent") === "Au hasard");
-  if (mob) { for (let k = 0; k < 5; k++) await tap('[data-lvs="1"]'); for (let k = 0; k < 2; k++) await tap('[data-lvs="-1"]'); } else await tap('[data-lvl="8"]');
+  if (mob) { for (let k = 0; k < 5; k++) await tap('[data-lvs="1"]'); for (let k = 0; k < 3; k++) await tap('[data-lvs="-1"]'); } else await tap('[data-lvl="8"]');
   ok(`${w} px : le bouton « Commencer » est à l'écran sans défiler`, await ev("(()=>{const r=$('bStart').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));
   ok(`${w} px : onze niveaux, le niveau 8 « Très fort » se choisit (${await ev("$('sLvl').value")})`, await ev("document.querySelectorAll('.vpad.cpu [data-lvl]').length") === 11 && await ev("$('sLvl').value") === "8" && await ev("document.querySelector('[data-lvl=\"8\"]').getAttribute('aria-checked')") === "true" && await ev("$('sLvlName').textContent") === "Très fort");
   await ev("$('sSeed').value='7'"); await tap("#bStart");

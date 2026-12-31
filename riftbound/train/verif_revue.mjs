@@ -90,15 +90,19 @@ async function ecran(pg, ev, waitFor, tap, noH, T, mobile, W, H) {
 
 // En anglais, sur une partie où les deux camps jouent plus de cartes : aucun texte français, et le même contrôle à chaque étape de chaque tour
 async function anglais() {
+  const fr = new Set(), D = { fdn: 0, rea: 0, faux: [], faits: 0, couts: 0, fl: 0, reac: 0, long: 0, moi: 0 }; let n = 0, tours = 0;
+  // Deux parties, relevés ajoutés : la première a une carte cachée adverse retournée en réaction, la seconde des tours où tu as réagi. Graines
+  // choisies avec le juge du niveau 11 (2026-12-31) : à refaire si le réseau de la revue change (un relevé à 0 plus bas).
+  const partie = async (graine, fin) => {
   const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(String(e))); pg.on("dialog", d => d.accept());
   const ev = s => pg.evaluate(s), waitFor = async (s, ms = 200000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(50); } throw new Error("attente : " + s); };
   await pg.goto(`http://localhost:${PORT}/train.html?lang=en`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
-  await ev("showMenu('main')"); await ev("document.querySelector('#menu [data-m=new]').click()"); await waitFor("!!$('bStart')"); await ev("$('sSeed').value='21'; $('sFirst').value='0'; $('bStart').click()"); await waitFor("!!$('bKeep')"); await ev("$('bKeep').click()");
-  for (let i = 0; i < 120; i++) { await waitFor("!working && V && (V.dec || V.ask)"); if (await ev("V.st.t >= 8 && !!V.dec")) break; const n = await ev("REC.moves.length");
+  await ev("showMenu('main')"); await ev("document.querySelector('#menu [data-m=new]').click()"); await waitFor("!!$('bStart')"); await ev(`$('sSeed').value='${graine}'; $('sFirst').value='0'; $('bStart').click()`); await waitFor("!!$('bKeep')"); await ev("$('bKeep').click()");
+  for (let i = 0; i < 220; i++) { await waitFor("!working && V && (V.dec || V.ask)"); if (await ev(`V.st.t >= ${fin} && !!V.dec`)) break; const n = await ev("REC.moves.length");
     await ev(`(()=>{ if (V.ask) return answer(V.ask.kind === 'mulligan' ? [] : 0); const o = V.dec.options, l = o.filter(x => x.k !== 'end' && x.k !== 'pass'), c = l.length && ${i} % 4 && l[${i * 7} % l.length]; choose((c || o.find(x => x.k === 'end') || o.find(x => x.k === 'pass') || o[0]).i); })()`); await waitFor(`REC.moves.length > ${n}`); }
   await ev("REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true }; recSave(true)"); await waitFor("Object.values(JSON.parse(localStorage.getItem('rbt-games') || '{}')).some(g => g.result)");
   await ev("showMenu('games')"); await waitFor("!!document.querySelector('[data-rv]')"); await ev("document.querySelector('[data-rv]').click()"); await waitFor("!!(RP && !RP.scan && !RP.busy && RP.ft && $('rvPhases'))"); await ev("closeModal()");
-  const fr = new Set(), D = { fdn: 0, rea: 0, faux: [], faits: 0, couts: 0, fl: 0, reac: 0, long: 0, moi: 0 }, K = await ev("RP.ft.T.filter(t => duoPret(t)).map(t => [t.t, t.coups[0][0], duoPlan(rvJugTour(t)).n, !!t.moi])"); let n = 0;
+  const K = await ev("RP.ft.T.filter(t => duoPret(t)).map(t => [t.t, t.coups[0][0], duoPlan(rvJugTour(t)).n, !!t.moi])"); tours += K.length;
   const lire = () => ev(`[...document.querySelectorAll('#duo, #rvTour')].flatMap(r => { const o = [], w = document.createTreeWalker(r, 5); for (let x; (x = w.nextNode());) if (x.nodeType === 3) o.push(x.data); else for (const a of ['title', 'aria-label']) if (x.getAttribute(a)) o.push(x.getAttribute(a)); return o; }).map(x => x.trim()).filter(x => /[àâçéèêëîïôûùœ«»]|\\b(tour|coup|coups|joue|cible|base de|vers|ton|tes|ici|même|réagit|chances après|tirages?|fois|tiens|tient|unités?|déplace|plateau|fini|après)\\b/i.test(x.replace(/chances after/, '')))`);
   for (const [, k, N] of K) { await ev(`rpGo(${k})`); await waitFor("duoOn()"); const x = await lireFaits(ev, "#duo"); D.faits += x.n; if (!(x.tous && x.vus && x.nb && x.sur && x.bas && (x.prud || await ev("rvV(rvJugTour(rvTourDe(RP.k))) === 'nul'")))) D.faux.push("faits " + k + JSON.stringify(x));
     const y = await lireCout(ev); D.couts += y[0]; if (!y[1]) D.faux.push("coup qui coûte " + k);
@@ -106,7 +110,11 @@ async function anglais() {
       for (const c of l.C) { D.fl += c.fl; D.fdn += c.fdn; D.rea += c.rea; if (!c.pos || !c.fd || c.fl > c.max || !c.dit || !c.reac || c.cur.length !== 1) D.faux.push([k, i, c.pos, c.fl, c.max, c.dit, c.reac, c.cur.length].join()); } }
     D.long = Math.max(D.long, N); D.reac += await ev("document.querySelectorAll('#duo .duol .duor').length"); if (await ev("(t => !!t.moi !== /you also reacted with/.test($('duo').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement " + k);
     await ev("duoPlateau()"); if (await ev("(t => !!t.moi !== /you also reacted with/.test($('rvTour').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement du panneau " + k); D.moi += await ev("!!rvTourDe(RP.k).moi"); for (const x of await lire()) fr.add(x); await ev("RP.duoNon.clear()"); }
-  ok(`partie variée : ${K.length} tours jusqu'à ${D.long} coups, ${D.fl} flèches, ${D.reac} réactions, ${D.moi} tour(s) où tu as réagi, ${D.faits} faits comptés (« ce que ça change »), ${D.couts} coup(s) qui coûte(nt), chaque étape relue dans le film ${D.faux.slice(0, 3).join(" ; ")}`, !D.faux.length && D.faits > 0 && D.couts > 0 && D.fl > 5 && D.reac > 0 && D.moi > 0 && D.long > 1);
+    return { ctx, pg, ev, waitFor, errs, lire, K };
+  };
+  const [une, { ctx, pg, ev, waitFor, errs, lire, K }] = await Promise.all([partie(31, 13), partie(21, 10)]);
+  await une.ctx.close(); errs.push(...une.errs);
+  ok(`partie variée : ${tours} tours jusqu'à ${D.long} coups, ${D.fl} flèches, ${D.reac} réactions, ${D.moi} tour(s) où tu as réagi, ${D.faits} faits comptés (« ce que ça change »), ${D.couts} coup(s) qui coûte(nt), chaque étape relue dans le film ${D.faux.slice(0, 3).join(" ; ")}`, !D.faux.length && D.faits > 0 && D.couts > 0 && D.fl > 5 && D.reac > 0 && D.moi > 0 && D.long > 1);
   // cartes face cachée (Hidden) : la tienne avec son dessin, celle de l'adversaire de dos, entourée quand une réaction la retourne ; jouée comme un coup, elle est la source
   // de la flèche (cas fabriqué : l'IA la retourne presque toujours en réaction) ; une revue d'avant ce relevé se lit sans elles
   ok(`cartes face cachée : ${D.fdn} montrées à leur battlefield, ${D.rea} retournée(s) en réaction et entourée(s)`, D.fdn > 0 && D.rea > 0);
