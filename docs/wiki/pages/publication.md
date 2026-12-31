@@ -1,8 +1,8 @@
 ---
 titre: Publication de la table (Pages, artefact)
 resume: comment la table d'entraînement est construite et publiée, et les pièges connus
-maj: 2026-10-28
-sources: .github/workflows/ci.yml, riftbound/train/build.sh, riftbound/train/precompile.mjs, docs/REPRISE.md §3
+maj: 2026-12-30
+sources: .github/workflows/ci.yml, riftbound/train/build.sh, docs/REPRISE.md §3
 ---
 - **GitHub Pages** : `ci.yml` construit `riftbound/train/build/` (moteur Rust compilé en WebAssembly par `build.sh` (cargo) ; Pyodide retiré le 2026-11-24) et le publie depuis `main` si les tests passent. Réglage unique : Settings > Pages > Source = GitHub Actions. Sans base claude.ai, la page affiche « Partie non enregistrée ».
 - **Artefact claude.ai** (republié le 2026-10-28, demande de l'utilisateur : « une version artefact et garder la version GitHub Pages ») : https://claude.ai/artifact/5FfNwvwKnVbFY4dbQbxjwR (privé, capacité `db`). Chaque partie, avec les coups de l'IA et les erreurs marquées, s'enregistre seule dans la collection `games` ; Claude la lit avec l'outil ArtifactData (`list`, `out_dir` -> fichiers JSON), puis `rust/target/release/banc_humain <dossier>`. Publication en deux passes (255 fichiers au plus par passe) : page + moteur + images + sons « Cartes » (142 fichiers), puis les six autres ambiances sonores (126). Pas de téléchargement « Mes parties » (l'artefact refuse les téléchargements sans la capacité `downloads`). (Au 2026-10-28, avec Pyodide : `py/bytecode.json` absent sans node, chargement plus lent ; sans objet avec le wasm.) Étapes et pièges : `docs/REPRISE.md` §3. Chargement et enregistrement dans l'artefact : **non vérifiés** au 2026-10-28 ; cet artefact contient encore le moteur Pyodide d'alors, à republier pour passer au wasm (navigateur intégré non connecté à claude.ai).

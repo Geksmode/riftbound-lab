@@ -55,7 +55,7 @@ async function run(W, H, touch, lang = "") {
   const think = () => ev("REC.think");
   const concede = async () => { await ev("concedeAsk()"); await waitFor("!!document.getElementById('cYes')"); const t = await ev("$('mbox').innerText"); await tap("#cYes"); await waitFor("MATCH.cur.done && !working && V.conceded"); return t; };
 
-  await boot(); await ev(`(async()=>{ MYDECKS['essai'] = ${JSON.stringify(ESSAI)}; persist('essai'); await checkAsync(toEngine(MYDECKS['essai'])); store.set('rbt-mine','my:essai'); store.set('rbt-niv','1'); })()`);
+  await boot(); await ev(`(async()=>{ MYDECKS['essai'] = ${JSON.stringify(ESSAI)}; persist('essai'); await checkAsync(toEngine(MYDECKS['essai'])); store.set('rbt-mine','my:essai'); store.set('rbt-nivt','1'); })()`);
   if (!lang && !touch) {
     ok("méta : 45 légendes, 1 177 listes, toutes avec un deck jouable", await ev("META_PARTS.parts.length === 45 && META_PARTS.parts.reduce((a, p) => a + p[1], 0) === 1177 && tourPool().length === 45"));
     ok("tirage au poids de la méta (1 177 valeurs régulières : chaque légende sort autant que ses listes)", await ev("(() => { const n = {}; for (let i = 0; i < 1177; i++) { const d = tourDraw(() => (i + .5) / 1177); n[d.lg] = (n[d.lg] || 0) + 1; } return META_PARTS.parts.every(([l, q]) => n[l] === q); })()"));

@@ -30,6 +30,10 @@ fn recreer(game: &Json) -> Result<Json, String> {
     if game.g("ai").truthy() {
         with_w(|w| ai_replay(w, game.g("ai"), regles_de(game)))?;
     }
+    with_w(|w| {
+        w.g().vieille = regles_de(game) < 2;
+        Ok(())
+    })?;
     Ok(meta)
 }
 
@@ -64,6 +68,9 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
     let drain = |frames: &mut Vec<String>, logs: &mut Vec<Json>, v: Json, lab: String, who: &str| -> Result<Json, String> {
         let (mut v, mut lab, mut who) = (v, lab, who.to_string());
         loop {
+            if let Some(e) = ecart() {
+                return Err(e); // cette image serait déjà d'une autre partie
+            }
             if v.g("log").truthy() || !v.g("busy").truthy() {
                 let l = if who == "ia" { short_ai(&v) } else { lab.clone() };
                 push(frames, logs, &v, &l, &who);
@@ -76,9 +83,16 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
             who = "ia".into();
         }
     };
-    let mut v = drain(&mut frames, &mut logs, parse(&step()?).unwrap(), tr("Début de la partie", "Start of the game"), "jeu")?;
-    let moves = game.g("moves").arr();
-    for (mi, mv) in moves.iter().enumerate() {
+    let mut v = match drain(&mut frames, &mut logs, parse(&step()?).unwrap(), tr("Début de la partie", "Start of the game"), "jeu") {
+        Ok(v) => v,
+        Err(_) if ecart().is_some() && !frames.is_empty() => {
+            desync = Some(0); // l'IA commence, et son premier tour n'est déjà plus le même
+            Json::Null
+        }
+        Err(e) => return Err(e),
+    };
+    let moves = if desync.is_some() { &[] } else { game.g("moves").arr() };
+    'coups: for (mi, mv) in moves.iter().enumerate() {
         let ma = mv.arr();
         let k = ma.first().and_then(|x| x.str()).unwrap_or("");
         if k == "flag" {
@@ -88,21 +102,42 @@ fn replay_load_inner(game: &Json) -> Result<String, String> {
             continue;
         }
         if k == "undo" {
-            v = drain(&mut frames, &mut logs, parse(&undo()?).unwrap(), tr("Tu reprends ton dernier coup", "You take back your last move"), "moi")?;
+            match undo().and_then(|r| drain(&mut frames, &mut logs, parse(&r).unwrap(), tr("Tu reprends ton dernier coup", "You take back your last move"), "moi")) {
+                Ok(x) => v = x,
+                Err(_) => {
+                    desync = Some(mine.len());
+                    break;
+                }
+            }
             continue;
         }
-        while question_neuve(regles, &v, mv) {
-            v = drain(&mut frames, &mut logs, parse(&answer(&Json::Int(0))?).unwrap(), String::new(), "moi")?;
+        while let Some(r) = question_neuve(regles, &v, mv) {
+            match repondre_neuve(r).and_then(|r| drain(&mut frames, &mut logs, parse(&r).unwrap(), String::new(), "moi")) {
+                Ok(x) => v = x,
+                Err(_) => {
+                    desync = Some(mine.len());
+                    break 'coups;
+                }
+            }
         }
         let j = frames.len() - 1; // l'image où tu décides
-        let x = ma.get(1).cloned().unwrap_or(Json::Null);
+        let mut x = ma.get(1).cloned().unwrap_or(Json::Null);
+        if let Json::Int(i) = x {
+            if k == "act" {
+                v = coups_d_avant(regles, v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
+            }
+            x = Json::Int(rang(regles, i));
+        }
         let xi = match &x {
             Json::Int(i) => Some(*i),
             Json::Bool(b) => Some(*b as i64),
             _ => None,
         };
-        if let ("act", Some(i)) = (k, xi) {
-            v = coups_d_avant(regles, v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
+        if !meme_choix(regles, k, &v, &x, ma.get(2))? {
+            // comme « Reprendre » : un autre coup que celui que tu as joué
+            desync = Some(mine.len());
+            points.push((j, mi, ailog_len()));
+            break;
         }
         let nopts = v.g("dec").g("options").arr().len() as i64;
         if k == "act" && v.g("dec").truthy() && xi.is_some_and(|i| i < nopts && i >= -nopts) {
@@ -268,7 +303,7 @@ pub(super) fn replay_from(k: &Json) -> Result<String, String> {
 
 /// Libellé enregistré avec un coup = libellé du même coup dans la partie rejouée, dans l'une des deux langues (la partie
 /// a pu être commencée dans l'autre). Sans libellé enregistré (vieille partie), rien à comparer.
-fn meme_libelle(note: Option<&Json>, pareil: fn(&str, &str) -> bool, lab: impl Fn(&mut St) -> String) -> Result<bool, String> {
+fn meme_libelle(note: Option<&Json>, pareil: impl Fn(&str, &str) -> bool, lab: impl Fn(&mut St) -> String) -> Result<bool, String> {
     let Some(note) = note.and_then(|x| x.str()).filter(|s| !s.is_empty()) else { return Ok(true) };
     with_w(|w| {
         if pareil(&lab(w), note) {
@@ -280,6 +315,54 @@ fn meme_libelle(note: Option<&Json>, pareil: fn(&str, &str) -> bool, lab: impl F
         lang::set_en(en);
         Ok(r)
     })
+}
+
+/// Le coup (« act ») ou la réponse (« ans ») `x`, dans la position rejouée, est-il celui enregistré sous `note` ? Vrai aussi quand rien n'est à
+/// comparer : pas de texte, choix hors de la liste (l'appelant s'arrête), autre chose qu'un rang.
+fn meme_choix(regles: i64, k: &str, v: &Json, x: &Json, note: Option<&Json>) -> Result<bool, String> {
+    let ids: Vec<i64> = match x {
+        Json::Arr(l) => l.iter().map(|i| i.int().unwrap_or(-1)).collect(),
+        i => vec![i.int().unwrap_or(-1)],
+    };
+    let dans = |o: &Json| ids.iter().all(|i| (0..o.arr().len() as i64).contains(i));
+    if k == "act" && v.g("dec").truthy() && dans(v.g("dec").g("options")) {
+        return meme_libelle(note, |a, b| meme_coup_note(regles, a, b), |w| {
+            let a = w.d.as_ref().unwrap().options.as_ref().unwrap()[ids[0] as usize].clone();
+            let g = w.g();
+            if a.list()[0].str() == "act" { act_label(g, &a) } else { describe(g, &a, ME(), None) }
+        });
+    }
+    if k == "ans" && v.g("ask").truthy() && dans(v.g("ask").g("options")) {
+        // le texte de certaines options est écrit quand la question est posée : dans l'autre langue, elle est posée de nouveau
+        let ici = lang::en();
+        let posee = std::cell::Cell::new(ici);
+        let r = meme_libelle(note, |a, b| meme_reponse(regles, a, b), |w| {
+            if lang::en() != posee.get() {
+                reposer(w);
+                posee.set(lang::en());
+            }
+            let e = w.retry.as_ref().unwrap().1.clone();
+            let g = w.g();
+            let l: Vec<String> = ids.iter().map(|&i| alabel(g, &e, i as usize, &e.options[i as usize])).collect();
+            format!("{} : {}", e.kind, l.join(", "))
+        });
+        if posee.get() != ici {
+            with_w(|w| {
+                reposer(w);
+                Ok(())
+            })?;
+        }
+        return r;
+    }
+    Ok(true)
+}
+
+/// Refait l'opération qui attend une réponse, réponses déjà données et journal de l'IA compris : la même question, dans la langue du moment.
+fn reposer(w: &mut St) {
+    if let Some((op, _)) = w.retry.clone() {
+        AILOG.with(|l| l.borrow_mut().truncate(w.journal_avant));
+        let _ = run(w, op);
+    }
 }
 
 /// `resume(game)` : remet sur la table une partie enregistrée non finie, au point exact où elle s'était arrêtée :
@@ -316,6 +399,9 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
         let mut v = v;
         aii = Json::Null; // la page efface la flèche du dernier coup de l'IA quand tu joues
         loop {
+            if let Some(e) = super::ecart() {
+                return Err(e);
+            }
             log.extend(v.g("log").arr().iter().cloned());
             if v.g("ai").truthy() {
                 lastai = v.g("ai").clone();
@@ -335,15 +421,22 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
     };
     for (mi, mv) in moves.iter().enumerate() {
         let ma = mv.arr();
-        let x = ma.get(1).cloned().unwrap_or(Json::Null);
+        let mut x = ma.get(1).cloned().unwrap_or(Json::Null);
         let dernier = mi + 1 == moves.len();
-        while question_neuve(regles, &v, mv) {
-            v = match answer(&Json::Int(0)).and_then(|s| avance(parse(&s).unwrap(), &mut log, false)) {
+        while let Some(r) = question_neuve(regles, &v, mv) {
+            v = match repondre_neuve(r).and_then(|s| avance(parse(&s).unwrap(), &mut log, false)) {
                 Ok(v) => v,
                 Err(e) => return ecart(n, e),
             };
         }
-        let r = match ma.first().and_then(|x| x.str()).unwrap_or("") {
+        let k = ma.first().and_then(|x| x.str()).unwrap_or("");
+        if let Json::Int(i) = x {
+            if k == "act" {
+                v = coups_d_avant(regles, v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
+            }
+            x = Json::Int(rang(regles, i));
+        }
+        let r = match k {
             "undo" => {
                 if W.with(|w| w.borrow().hist.is_empty()) {
                     return ecart(n, "rien à reprendre".into());
@@ -353,19 +446,11 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
             }
             "act" => {
                 n += 1;
-                if let Some(i) = x.int() {
-                    v = coups_d_avant(regles, v, i, ma.get(2).and_then(|x| x.str()).filter(|l| !l.is_empty()));
-                }
                 let nopts = v.g("dec").g("options").arr().len() as i64;
                 let Some(i) = x.int().filter(|i| v.g("dec").truthy() && (0..nopts).contains(i)) else {
                     return ecart(n, "coup impossible".into());
                 };
-                let ok = meme_libelle(ma.get(2), meme_coup, |w| {
-                    let a = w.d.as_ref().unwrap().options.as_ref().unwrap()[i as usize].clone();
-                    let g = w.g();
-                    if a.list()[0].str() == "act" { act_label(g, &a) } else { describe(g, &a, 0, None) }
-                })?;
-                if !ok {
+                if !meme_choix(regles, k, &v, &x, ma.get(2))? {
                     return ecart(n, "coup différent".into());
                 }
                 stack.push(log.len());
@@ -385,13 +470,7 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
                 if !ask.truthy() || ids.iter().any(|i| !(0..no).contains(i)) {
                     return ecart(n, "réponse impossible".into());
                 }
-                let ok = meme_libelle(ma.get(2), |a, b| a == b, |w| {
-                    let e = w.retry.as_ref().unwrap().1.clone();
-                    let g = w.g();
-                    let l: Vec<String> = ids.iter().map(|&i| alabel(g, &e, i as usize, &e.options[i as usize])).collect();
-                    format!("{} : {}", e.kind, l.join(", "))
-                })?;
-                if !ok {
+                if !meme_choix(regles, k, &v, &x, ma.get(2))? {
                     return ecart(n, "question différente".into());
                 }
                 answer(&Json::Str(x.dump()))
@@ -403,6 +482,7 @@ fn reprendre_inner(game: &Json) -> Result<Json, String> {
             Err(e) => return ecart(n, e),
         };
     }
+    fin_du_rejeu();
     v.set("log", Json::Arr(vec![]));
     Ok(jo! { "meta" => meta, "v" => v, "log" => Json::Arr(log), "stack" => stack, "lastai" => lastai, "aii" => aii, "n" => n })
 }

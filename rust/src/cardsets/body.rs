@@ -25,7 +25,7 @@ use crate::cards_helpers::{
     Ici,
     ability, add_ability, cap, empower_ability, enemies, flow_cost, friends, impl_empower, impl_equip, item_by_id,
     make_token, may_pay, p_enemy_bf_v, p_enemy_v, p_friend, p_friend_bf_v, p_friend_v, p_unit_v,
-    pay_deflect, play_unit_free, repeat_cost, repeatable, tg_choices, unit_play_choices, value, when_empowered,
+    pay_deflect, play_unit_free, repeat_cost, repeatable, tg_choices, trig_target, unit_play_choices, value, when_empowered,
     AbilityArgs, Cost,
 };
 use crate::game::{Game, ItemId, Res, Zone, O};
@@ -1339,7 +1339,7 @@ fn pit_rookie() -> Impl {
 }
 
 // Poppy, Paragon — "[Deflect] When you play me, if an opponent's score is within 3 points of the Victory Score,
-// ready me and gain 3 XP." (intervening condition checked on trigger and on resolution)
+// ready me and gain 3 XP." (la condition se lit au déclenchement seulement, 383.2.a.1)
 fn poppy_cond(g: &Game, pid: usize) -> bool {
     g.victory - g.p[1 - pid].points <= 3
 }
@@ -1353,9 +1353,6 @@ fn poppy() -> Impl {
         let res = fv("res", |g_, a| {
             let it = a[0].item();
             let c = ctrl(g_, it);
-            if !poppy_cond(g_, c) {
-                return Ok(Value::None);
-            }
             if let Some(me) = src(g_, it) {
                 g_.ready_obj(me, None, None)?;
             }
@@ -3648,13 +3645,7 @@ fn akshan() -> Impl {
         let it = a[0].item();
         let Some(me) = src(g, it) else { return Ok(Value::None) };
         let c = ctrl(g, it);
-        let gs = g.gear(Some(1 - c));
-        let keys = gs.iter().map(|&x| vec![-(g.spec(x).e as f64), g.o(x).uid as f64]).collect();
-        let gs = sort_keyed(gs, keys);
-        if gs.is_empty() {
-            return Ok(Value::None);
-        }
-        let x = g.ask(c, "akshan_gear", ovals(&gs), map! { item = it })?.obj();
+        let Some(x) = g.legal(it, 0)? else { return Ok(Value::None) };
         let prev = g.o(x).ctrl;
         if let Some(at) = g.o(x).attached_to {
             let xu = g.o(x).uid;
@@ -3686,6 +3677,20 @@ fn akshan() -> Impl {
         g.need_cleanup = true;
         Ok(Value::None)
     });
+    // l'équipement ennemi se choisit à la mise sur la chaîne (355.5, 402.2)
+    let akshan_choose = || {
+        let opts = fv("_akshan_opts", |g, a| {
+            let c = ctrl(g, a[0].item());
+            let gs = g.gear(Some(1 - c));
+            let keys = gs.iter().map(|&x| vec![-(g.spec(x).e as f64), g.o(x).uid as f64]).collect();
+            Ok(sort_keyed(gs, keys).into())
+        });
+        let pred = fv("_akshan_pred", |g, a| {
+            let (it, x) = (a[0].item(), a[1].obj());
+            Ok((g.is_gear(x) && g.o(x).ctrl != ctrl(g, it)).into())
+        });
+        trig_target(opts, pred, "akshan_gear", false, true)
+    };
     Impl {
         kw: map! { Weaponmaster = 1 },
         as_played: fv("as_played", |_g, _a| Ok(maps(vec![map! { akshan = true }, Map::new()]))),
@@ -3695,7 +3700,8 @@ fn akshan() -> Impl {
         on_play: fv("on_play", move |g, a| {
             let o = a[0].obj();
             if a[1].map().g("akshan").truthy() {
-                trig(g, o, "Akshan, Mischievous", akshan_res.clone());
+                g.note_ecart(true, "Akshan, Mischievous"); // équipement choisi à la résolution
+                trig_full(g, o, "Akshan, Mischievous", akshan_res.clone(), Map::new(), false, akshan_choose(), Value::None);
             }
             Ok(Value::None)
         }),

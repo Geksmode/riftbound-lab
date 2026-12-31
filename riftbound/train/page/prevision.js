@@ -2,9 +2,9 @@
 // « Si personne ne joue plus rien : … » : calculée par le moteur (train.preview, rust/src/train/prevision.rs) sur une copie de
 // la partie, jamais ici. Deux endroits : la bulle d'un déplacement préparé vers des unités adverses, et le bandeau #pvBox
 // pendant un showdown de combat quand c'est à toi. Absente en duel, dans le tutoriel, en replay, et dans un exercice ou un
-// puzzle (elle donnerait la réponse). Réglage « Prévision de combat » (clé rbt-prev).
+// puzzle (elle donnerait la réponse). Réglage « Prévision de combat » (clé rbt-prev). Si elle a planté le moteur, elle attend ton prochain choix.
 let PV = null;   // { v: vue, i: coup préparé ou null, p: réponse du moteur (undefined : en cours) }
-const pvOn = () => SET.prev && !!T && !!V && !!V.dec && !working && !DU && !RP && !TUTO && !(bacOn() && BAC.puz !== null) && (V.winner === null || V.winner === undefined);
+const pvOn = () => SET.prev && !(MORT && MORT.fn === "preview") && !!T && !!V && !!V.dec && !working && !DU && !RP && !TUTO && !(bacOn() && BAC.puz !== null) && (V.winner === null || V.winner === undefined);
 function pvWant() {   // coup à prévoir : indice d'un déplacement, null (showdown de combat), ou undefined (rien)
   if (!pvOn()) return undefined;
   if (mode && mode.type === "move") { const o = moveOpt(), d = mode.dest; return o && d !== null && d !== "base" && V.st.bfs[+d].u.some(u => u.c !== MEP) ? o.i : undefined; }

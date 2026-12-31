@@ -488,22 +488,16 @@ fn aff_poro() -> Value {
         if ev == "damaged" && same(&info.g("obj"), o) {
             g.stats.add(&k, 1);
         } else if ev == "combat_end" && info.g("members").list().contains(&Value::Obj(o)) && g.stats.get(&k) == 0 {
+            // la condition ne se relit pas à la résolution (383.2.a.1)
             let res = Value::func("_aff_poro.res", |g, a| {
-                let it = a[0].item();
-                let k = format!(
-                    "('calm_dmg', {}, {}, {})",
-                    g.it(it).src.map(|s| s as i64).unwrap_or(-1),
-                    data(g, it, "oid").int(),
-                    g.turn_no
-                );
-                if g.stats.get(&k) == 0 {
-                    let c = ctrl(g, it);
-                    g.draw(c, 1)?;
-                }
+                let c = ctrl(g, a[0].item());
+                let blesse = format!("('calm_dmg', {}, {}, {})", g.it(a[0].item()).src.unwrap_or(0), data(g, a[0].item(), "_oid").int(), g.turn_no);
+                g.note_ecart(g.stats.get(&blesse) != 0, "Affectionate Poro");
+                g.draw(c, 1)?;
                 none()
             });
-            let (c, u, od) = (g.o(o).ctrl, uid(g, o), oid(g, o));
-            trig(g, c, "Affectionate Poro", res, map! { oid = od }, Some(u), false, Value::None, Value::None);
+            let (c, u) = (g.o(o).ctrl, uid(g, o));
+            trig(g, c, "Affectionate Poro", res, Map::new(), Some(u), false, Value::None, Value::None);
         }
         none()
     })
@@ -963,17 +957,20 @@ fn janna() -> Value {
                     es.push(u);
                 }
             }
-            if !es.is_empty() {
-                let u = g.ask_obj(c, "target", &es, map! { item = it })?.unwrap();
-                if pay_deflect(g, it, u)? {
-                    let pred = Value::func("_janna.pred", move |g, a| {
-                        let (it2, x) = (a[0].item(), a[1].obj());
-                        Ok((g.o(x).ctrl != ctrl(g, it2) && here.a(g, x)).into())
-                    });
-                    g.add_target(it, u, pred);
-                }
+            if es.is_empty() {
+                g.note_ecart(true, "Janna, Savior");
+                return Ok(false.into()); // cible obligatoire : sans elle, pas de soin non plus (402.4)
             }
-            Ok(true.into()) // le soin a lieu même sans unité ennemie
+            let u = g.ask_obj(c, "target", &es, map! { item = it })?.unwrap();
+            if !pay_deflect(g, it, u)? {
+                return Ok(false.into());
+            }
+            let pred = Value::func("_janna.pred", move |g, a| {
+                let (it2, x) = (a[0].item(), a[1].obj());
+                Ok((g.o(x).ctrl != ctrl(g, it2) && here.a(g, x)).into())
+            });
+            g.add_target(it, u, pred);
+            Ok(true.into())
         });
         let (c, u) = (g.o(o).ctrl, uid(g, o));
         trig(g, c, "Janna, Savior", res, Map::new(), Some(u), false, choose, Value::None);
@@ -1147,10 +1144,9 @@ fn has_poro(g: &mut Game, pid: usize) -> Res<bool> {
 fn herder_res() -> Value {
     Value::func("_herder_res", |g, a| {
         let it = a[0].item();
-        let c = ctrl(g, it);
-        if !has_poro(g, c)? {
-            return none();
-        }
+        let c = ctrl(g, it); // la condition ne se relit pas ici (383.2.a.1)
+        let autre = g.vieille && !has_poro(g, c)?;
+        g.note_ecart(autre, "Poro Herder");
         if let Some(me) = src_alive(g, it) {
             g.buff(Some(me), None)?;
         }
@@ -1316,14 +1312,13 @@ fn shen() -> Value {
     Value::func("_shen", |g, a| {
         let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
         if ev == "hold" && hold(g, o, info) && shen_ok(g, Some(uid(g, o)), g.o(o).ctrl, info.g("bf").int() as usize) {
+            // la condition ne se relit pas à la résolution (383.2.a.1)
             let here = Ici::de(g, o);
             let res = Value::func("_shen.res", move |g, a| {
-                let it = a[0].item();
-                let c = ctrl(g, it);
-                let src = g.it(it).src;
-                if here.unites(g, Some(c)).iter().filter(|&&x| Some(g.o(x).uid) != src).count() == 1 {
-                    g.draw(c, 1)?;
-                }
+                let c = ctrl(g, a[0].item());
+                let src = g.it(a[0].item()).src;
+                g.note_ecart(here.unites(g, Some(c)).iter().filter(|&&x| Some(g.o(x).uid) != src).count() != 1, "Shen, Scourge of Shadows");
+                g.draw(c, 1)?;
                 none()
             });
             let (c, u) = (g.o(o).ctrl, uid(g, o));
@@ -1548,7 +1543,9 @@ fn hammer_aura() -> Value {
         if g.o(src).attached_to != Some(uid(g, o)) || !g.on_board(src) || !is_bf(g.o(o).loc) {
             return Ok(0.into());
         }
-        let n = units_at(g, Some(g.o(src).ctrl), g.o(o).loc).into_iter().filter(|&u| u != o).count();
+        // « you » : le contrôleur de l'unité, à qui le texte est ajouté (718.3)
+        g.note_ecart(g.o(src).ctrl != g.o(o).ctrl, "Hand Hammer");
+        let n = units_at(g, Some(g.o(o).ctrl), g.o(o).loc).into_iter().filter(|&u| u != o).count();
         Ok(Value::Int(if n == 1 { 2 } else { 0 }))
     })
 }
@@ -1580,7 +1577,9 @@ fn shurelya_aura() -> Value {
         let (src, o) = (a[0].obj(), a[1].obj());
         let u = g.o(src).attached_to.and_then(|x| g.obj(x));
         let Some(u) = u else { return none() };
-        if !g.on_board(src) || !is_unit(g, o) || g.o(o).ctrl != g.o(src).ctrl || g.o(o).loc != g.o(u).loc {
+        g.note_ecart(g.o(src).ctrl != g.o(u).ctrl, "Shurelya's Requiem");
+        // « Your units » : celles du contrôleur de l'unité équipée (718.3)
+        if !g.on_board(src) || !is_unit(g, o) || g.o(o).ctrl != g.o(u).ctrl || g.o(o).loc != g.o(u).loc {
             return none();
         }
         Ok(map! { Ganking = 1 }.into())
@@ -1812,8 +1811,12 @@ fn arise(g: &mut Game, it: ItemId) -> Res<()> {
     for _ in 0..n {
         toks.push(play_token(g, "Sand Soldier", c, None, false)?);
     }
-    // Python : g.ready_obj(None) lèverait une exception quand le jeton n'a pas pu être joué (voir le compte rendu)
-    for t in toks.into_iter().take(2).flatten() {
+    let mut toks: Vec<O> = toks.into_iter().flatten().collect();
+    // « two of them » : au choix du joueur quand il y en a plus de deux ; l'IA garde les deux premiers
+    let choix = toks.len() > 2 && full_choices(g, Some(c));
+    for _ in 0..toks.len().min(2) {
+        let t = if choix { g.ask_obj(c, "ready_target", &toks, Map::new())?.unwrap() } else { toks[0] };
+        toks.retain(|&x| x != t);
         g.ready_obj(t, None, None)?;
     }
     Ok(())
@@ -3414,8 +3417,11 @@ pub fn register(r: &mut Registry) {
             bonus: Some(1),
             aura_might: Value::func("soul_sword_aura", |g, a| {
                 let (src, o) = (a[0].obj(), a[1].obj());
+                let (a, b) = (g.o(src).ctrl, g.o(o).ctrl);
+                g.note_ecart(g.o(src).attached_to == Some(uid(g, o)) && (g.p[a].xp >= 3) != (g.p[b].xp >= 3), "Soul Sword");
+                // l'XP du contrôleur de l'unité (718.3, 824.1.c.1)
                 Ok(Value::Int(
-                    if g.o(src).attached_to == Some(uid(g, o)) && g.on_board(src) && g.p[g.o(src).ctrl].xp >= 3 { 1 } else { 0 },
+                    if g.o(src).attached_to == Some(uid(g, o)) && g.on_board(src) && g.p[g.o(o).ctrl].xp >= 3 { 1 } else { 0 },
                 ))
             }),
             ..Impl::new("Soul Sword")

@@ -63,6 +63,10 @@ fn le_conseil_regarde_les_coups_de_l_ia() {
         assert!(l[0].g("ia").truthy() && l[0].g("gap").num() == Some(0.0), "{}", l[0].dumps(false));
         assert!((1..=5).contains(&l.iter().filter(|x| x.g("ia").truthy()).count()));
         assert!(l.iter().any(|x| x.g("i").int() == Some(i)), "coup {i} pas noté");
+        // la chance de gagner après chaque coup, dans la même unité que l'écart (10 valent 9 points)
+        let p = |x: &Json| x.g("p").num().expect("coup sans chance de gagner");
+        assert!(l.iter().all(|x| (0.0..=1.0).contains(&p(x))));
+        assert!(l.iter().filter_map(|x| x.g("gap").num().map(|g| (p(x) - p(&l[0])) * 1000.0 / 9.0 - g)).all(|e| e.abs() < 0.07));
     }
 }
 

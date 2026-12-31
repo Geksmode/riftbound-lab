@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIKI, MEM = ROOT / "docs" / "wiki", ROOT / "docs" / "memoire"
 MAX_LINES, ERR = 80, []
+MAX_ETAT = 20_000   # octets de pages/etat.md, lue à chaque session : le plus ancien va dans pages/historique.md
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 
@@ -34,6 +35,10 @@ for md in [WIKI / "index.md", WIKI / "WIKI.md", WIKI / "log.md", *sorted((WIKI /
             continue
         if not (md.parent / target).exists():
             err(f"{md.relative_to(ROOT)} : lien cassé vers {target}")
+
+n = (WIKI / "pages/etat.md").stat().st_size
+if n > MAX_ETAT:
+    err(f"docs/wiki/pages/etat.md : {n} octets (plafond {MAX_ETAT}), déplacer le plus ancien dans historique.md")
 
 mem_index = (MEM / "MEMORY.md").read_text()
 for p in sorted(MEM.glob("*.md")):

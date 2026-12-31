@@ -10,7 +10,7 @@ const RV_ZIG = .12;   // changement de sens de la courbe qui ouvre une nouvelle 
 // il envoie des unités], pts: [[camp, "c" prise | "t" tenue | "o" autre, battlefield ou null]], morts: [toi, lui], pretes, ctrl, coups: [[image, coup]] }
 const rvFaits = rp => rp.ftp || (rp.ftp = rvLire(rp));
 async function rvLire(rp) {
-  const n = rp.r.n, st = [], dec = new Map(), aMoi = new Set(rp.r.mine.map(x => x[0]));
+  const n = rp.r.n, PN = rp.r.meta.names, st = [], dec = new Map(), aMoi = new Set(rp.r.mine.map(x => x[0]));
   for (let k = 0; k < n; k++) { const f = await J(T.replay_frame(k)); st.push({ st: f.v.st }); if (aMoi.has(k) && f.v.dec) dec.set(k, { kind: f.v.dec.kind, o: f.v.dec.options }); }
   // coups repris (« Reprendre ») : comme sansReprises, mais par numéro de décision
   const garde = []; let j = -1;
@@ -63,8 +63,9 @@ const rvJugTour = (t, rp = RP) => t && rp.rt ? rp.rt[t.j] || null : null;
 
 // Courbe par tour : { t, r, g (écart net qui tient au bout de la suite), av (tes chances avec la suite de l'IA si g), ap (après ton tour) }
 const rvSuiteP = (rp = RP) => rp.ft.T.filter(t => t.qui === 0 && rvJugTour(t, rp)).map(t => { const r = rvJugTour(t, rp), g = rvTenu(r); return { t, r, av: g ? r.ia.p[0] : r.me.p[0], ap: r.me.p[0], g }; });
-// Réponses au tour de Sehuy dont l'écart est net
-const rvReacs = (t, rp = RP) => t.reac.map(([k, j]) => ({ k, r: rp.rv[j] })).filter(x => x.r && rvV(x.r) === "gap" && -x.r.d[0] >= RV_MIN);
+// Réponses au tour de Sehuy dont l'écart est net, au même seuil que les tours. `banc_revue` n'a mesuré que des tours entiers : la page le dit.
+const RV_REP = "Coût pas vérifié en parties.";
+const rvReacs = (t, rp = RP) => t.reac.map(([k, j]) => ({ k, r: rp.rv[j] })).filter(x => x.r && rvCle(x.r));
 
 // Phases : « zigzag » sur la courbe. Une phase finit là où la courbe repart d'au moins `s` dans l'autre sens ; 4 mouvements au plus, coupés ensuite pour rester lisibles (rvCoupe).
 const rvPentes = () => rvPhases(RP, false);   // sans la coupe : les grands mouvements
@@ -191,7 +192,7 @@ function rvDit(t) {
 const rvPtsHTML = t => t.pts.length ? `<div class="rvpts">${t.pts.map(([i, g, z]) => `<span class="rvpt ${i ? "op" : "me"}"><b>+1</b> <span>${z === null ? "autre effet" : g === "t" ? `tient ${esc(RP.ft.bfs[z])}` : `prend ${esc(RP.ft.bfs[z])}`}</span></span>`).join("")}</div>` : "";
 function rvLigne(t) {
   const m = t.qui === 0, moi = t.cartes[t.qui], q = rvJugTour(t), cher = q && rvPese(q);
-  const re = rvReacs(t).map(x => `<div class="rvsi"><p><span>Pendant ce tour, tu choisis : ${esc(rvFin(x.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(x.r.ia.l))}.</span></p><p>${rvPhrases(x.r).slice(0, 1).map(p => esc(p)).join("")}</p>${rvBtn(x.k, x.r)}</div>`).join("");
+  const re = rvReacs(t).map(x => `<div class="rvsi"><p><span>Pendant ce tour, tu choisis : ${esc(rvFin(x.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(x.r.ia.l))}.</span></p><p><span>${rvPhrases(x.r).slice(0, 1).map(p => esc(p)).join("")}</span> <span>${RV_REP}</span></p>${rvBtn(x.k, x.r)}</div>`).join("");
   return `<li class="rvl ${m ? "me" : "op"}${cher ? " cher" : ""}"><span class="rvln">${t.t}</span><div><div class="rvlt"><span class="rvart">${[...new Set(moi)].filter(n => ATL[n]).slice(0, 5).map(n => mini(n)).join("")}</span><p>${rvDit(t).map(x => `<span>${x}</span>`).join(" ")}</p></div>${rvPtsHTML(t)}
     ${cher ? `<div class="rvsi"><div class="rvlt">${rvArt(q.ia.l)}<p><b>À la place, l'IA :</b> ${q.ia.s.map(x => `<span>${esc(rvFin(x))}</span>`).join(" → ")}</p></div><p class="rvpq"><span>${rvQuand(q)} :</span> ${rvPhrases(q).slice(0, 2).map((p, i) => `<span>${esc(i ? p : rvMin(p))}</span>`).join(" ")} <span>${rvTient(q)}</span></p>${rvBtn(t.coups[0][0], q)}</div>` : q && rvCle(q) ? `<p class="rvpq">Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.</p>` : ""}${re}</div></li>`;
 }

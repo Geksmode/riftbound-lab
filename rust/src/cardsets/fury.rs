@@ -1636,9 +1636,8 @@ fn eclipse() -> Value {
         if a[1].str() == "move" && is_o(&a[2].map().g("obj"), o) && g.p[c].runes.len() <= 4 {
             let res = Value::func("res", |g_, a| {
                 let c = ctrl(g_, a[0].item());
-                if g_.p[c].runes.len() <= 4 {
-                    g_.draw(c, 1)?;
-                }
+                g_.note_ecart(g_.p[c].runes.len() > 4, "Eclipse Dragon");
+                g_.draw(c, 1)?; // condition lue au déclenchement (383.2.a.1)
                 Ok(Value::None)
             });
             let u = uid(g, o);
@@ -2057,10 +2056,8 @@ fn attack_trigger(name: &'static str, f: fn() -> Value) -> Value {
 fn renekton_res(here: Ici) -> Value {
     Value::func("_renekton_res", move |g, a| {
         let it = a[0].item();
-        let c = ctrl(g, it);
-        if g.p[c].runes.len() > 4 {
-            return Ok(Value::None);
-        }
+        let c = ctrl(g, it); // condition lue au déclenchement (383.2.a.1)
+        g.note_ecart(g.p[c].runes.len() > 4, "Renekton, Rage Fueled");
         for u in here.unites(g, Some(1 - c)) {
             g.deal(Some(u), 2, "ability", Some(c), None)?;
         }
@@ -3102,18 +3099,24 @@ fn gauntlets_event() -> Value {
 /// `_bramble_res(g, it)` : Red Brambleback
 fn bramble_res() -> Value {
     Value::func("_bramble_res", |g, a| {
+        if let Some(u) = g.legal(a[0].item(), 0)? {
+            g.buff(Some(u), None)?;
+        }
+        Ok(Value::None)
+    })
+}
+
+/// L'unité alliée se choisit à la mise sur la chaîne (355.5, 402.2).
+fn bramble_choose() -> Value {
+    let opts = Value::func("_bramble_opts", |g, a| {
         let c = ctrl(g, a[0].item());
         let mut keyed = vec![];
         for u in g.units(Some(c), None) {
             keyed.push(((g.o(u).buff > 0, -value(g, u)?, uid(g, u)), u));
         }
-        let us = sorted_by(keyed);
-        if !us.is_empty() {
-            let u = if us.len() > 1 { g.ask(c, "brambleback_buff", ov(&us), Map::new())?.obj() } else { us[0] };
-            g.buff(Some(u), None)?;
-        }
-        Ok(Value::None)
-    })
+        Ok(sorted_by(keyed).into())
+    });
+    trig_target(opts, p_friend_v(), "brambleback_buff", false, true)
 }
 
 /// on_event=lambda g, o, ev, info: ev == "conquer" and o in info["units"] and g.queue_trigger(...)
@@ -3122,7 +3125,8 @@ fn bramble_event() -> Value {
         let o = a[0].obj();
         if a[1].str() == "conquer" && has_o(&a[2].map().g("units"), o) {
             let (c, u) = (g.o(o).ctrl, uid(g, o));
-            qt(g, c, "Red Brambleback", bramble_res(), Map::new(), Some(u));
+            g.note_ecart(true, "Red Brambleback"); // cible choisie à la résolution
+            g.queue_trigger(c, "Red Brambleback", bramble_res(), Map::new(), Some(u), false, bramble_choose(), Value::None);
         }
         Ok(Value::None)
     })

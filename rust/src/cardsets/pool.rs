@@ -489,7 +489,7 @@ fn dw_event() -> Value {
             if locs.is_empty() {
                 return none();
             }
-            let dmg: i64 = if g.o(o).empowered { 2 } else { 1 };
+            let dmg: i64 = if g.o(o).empowered { 2 } else { 1 }; // estimation pour l'IA, relue à l'exécution
             let l1 = locs.clone();
             let opts = Value::func("opts", move |g_, a| {
                 let it = a[0].item();
@@ -506,9 +506,12 @@ fn dw_event() -> Value {
             let res = Value::func("res", |g_, a| {
                 let it = a[0].item();
                 if let Some(u) = g_.legal(it, 0)? {
-                    let d = g_.it(it).data.g("dmg").int();
+                    // « If I'm [Empowered] » : lu à l'exécution (359.3.f.2) ; partie, elle ne l'est plus (359.3.e.12)
+                    let oid = g_.it(it).data.g("_oid").int();
+                    let emp = src_obj(g_, it).is_some_and(|o| g_.on_board(o) && g_.o(o).oid == oid && g_.o(o).empowered);
                     let c = ctrl(g_, it);
-                    g_.deal(Some(u), d, "ability", Some(c), None)?;
+                    g_.note_ecart((g_.it(it).data.g("dmg").int() == 2) != emp, "Akali, Deadly Weapon");
+                    g_.deal(Some(u), if emp { 2 } else { 1 }, "ability", Some(c), None)?;
                 }
                 none()
             });
@@ -2054,6 +2057,7 @@ pub fn register(r: &mut Registry) {
         r,
         Impl {
             timing: Some("reaction"),
+            ignore_deflect: true, // 766
             preds: Value::List(vec![f("pred", |g, a| {
                 let (it, o) = (a[0].item(), a[1].obj());
                 Ok((p_enemy(g, it, o) && has_domain(g, o, "Body")).into())
@@ -2372,7 +2376,9 @@ pub fn register(r: &mut Registry) {
             kw: kw1("Assault"),
             deathknell: f("deathknell", |g, a| {
                 let c = ctrl(g, a[0].item());
-                let n = if g.tp == c && (g.stage == "beginning" || g.stage == "scoring") { 2 } else { 1 };
+                // « channel » : les effets de Hold se résolvent encore dans la Beginning Phase (315.2.b, 315.3)
+                let n = if g.tp == c && matches!(g.stage, "beginning" | "scoring" | "channel") { 2 } else { 1 };
+                g.note_ecart(n == 2 && g.stage == "channel", "LeBlanc, Fragmented");
                 g.draw(c, n)?;
                 none()
             }),

@@ -90,9 +90,8 @@ scripts Python qui ne jouent pas de parties (`scripts/wiki_lint.py`, `riftbound/
 
 - Python dont l'ordre dépend d'un `set` (à corriger côté Python avec `sorted()` avant le différentiel) :
   Bellows Breath (`max(set(u.loc ...))`, mélange de `'base'` et d'entiers, ordre dépendant de PYTHONHASHSEED).
-- Écarts de fidélité du Python lui-même (portés tels quels, à décider avec l'utilisateur) : Decree of Insight
-  n'ignore pas [Deflect] (texte : « Ignore [Deflect] while paying this spell's cost ») ; code mort dans Shuriken Flip
-  (`or True`) et Kennen (`[:0]`).
+- Écarts de fidélité du Python lui-même (portés tels quels) : code mort dans Shuriken Flip (`or True`) et Kennen
+  (`[:0]`). Decree of Insight ignore [Deflect] depuis le 2026-12-30 (`rust/tests/regles_a04.rs`).
 - Formats fixés par les cartes : coût de capacité en dict brut = `Tuple([e, reqs])`, `Impl.flow` =
   `Tuple([e, p, Tuple(domaines)])`, `Impl.repeat` = `Tuple([e, Tuple(domaines), p])`, `cost_mod` -> `Tuple([de, dp])`,
   `as_played` -> liste de dict.

@@ -82,6 +82,8 @@ pub(super) struct St {
     pub(super) conseils: i64,
     pub(super) d: Option<Decision>,
     pub(super) retry: Option<(Op, Box<Need>)>,
+    /// longueur du journal de l'IA au début de l'opération en cours (`run`)
+    pub(super) journal_avant: usize,
     pub(super) seed: Option<i64>,
     pub(super) decks: Vec<TDeck>,
     pub(super) last_ai: Option<String>,

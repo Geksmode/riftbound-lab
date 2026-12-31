@@ -187,10 +187,11 @@ fn le_cout_de_leblanc_est_une_defausse() {
     assert_eq!(g.hist.discarded[me], defaussees + 1);
 }
 
-/// « When I hold … here » (Trevor, Promoter, Shen) et « When you play me … here » (Frisky Hunter) : rien si la source est morte.
+/// « When I hold … here » (Trevor, Promoter) et « When you play me … here » (Frisky Hunter) : rien si la source est morte. Pas Shen, Scourge
+/// of Shadows : son « here » est dans la condition (383.2.a.1), pas dans l'effet (`regles_a04.rs`, 2).
 #[test]
 fn une_source_morte_n_a_plus_d_ici() {
-    for (nom, tenir) in [("Trevor Snoozebottom", true), ("Enthusiastic Promoter", true), ("Shen, Scourge of Shadows", true), ("Frisky Hunter", false)] {
+    for (nom, tenir) in [("Trevor Snoozebottom", true), ("Enthusiastic Promoter", true), ("Frisky Hunter", false)] {
         for morte in [false, true] {
             let (mut g, me) = partie();
             let o = unite(&mut g, nom, me, A);

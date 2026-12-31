@@ -229,6 +229,7 @@ function unconcede() {
 // Écran de fin : revanche (mêmes réglages, nouvelle donne), revoir la partie, chercher ses erreurs (exercices).
 function rematch() {
   if (!MATCH || working) return;
+  if (!deckArg(MATCH.mk) || !deckArg(MATCH.ok)) return setupForm("Un deck de cette partie n'est pas connu : choisis-le ici.");   // partie d'avant REC.ok, ou deck supprimé
   start({ bf: MATCH.mode === "bo1" ? store.get("rbt-bf") || "" : "", first: store.get("rbt-first") || "", lvl: MATCH.lvl, seed: "", mk: MATCH.mk, ok: MATCH.ok, mode: MATCH.mode });
 }
 async function recGame() {

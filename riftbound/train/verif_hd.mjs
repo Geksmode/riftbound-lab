@@ -38,7 +38,10 @@ async function run(mob) {
   const N = await ev("Object.keys(CARDS).filter(n => hdDe(n)).length"); await wait(`performance.getEntriesByType('resource').filter(e => /\\/hd\\//.test(e.name)).length >= ${N}`, 30000).catch(() => {});
   ok(`${T} : les cartes de la partie sont demandées d'avance (${hd.size} sur ${N})`, hd.size >= N);
   await pg.waitForTimeout(1500);
-  await ev(`(() => { const v = structuredClone(V); v.log = []; v.st.chain = [{ n: "Falling Star", c: MEP, k: "spell", tg: [] }]; show(v); })()`); await pg.waitForTimeout(330); juge("sort montré en grand", await ev(`nette("#fxLayer .fx-sorts-c")`));
+  // la carte du sort ne vit que 680 ms : figée à 330 ms et mesurée dans le même evaluate que show, pour qu'une machine chargée ne la rate pas
+  juge("sort montré en grand", await ev(`(() => { const v = structuredClone(V); v.log = []; v.st.chain = [{ n: "Falling Star", c: MEP, k: "spell", tg: [] }]; show(v);
+    for (const a of document.getAnimations()) if (a.effect.target.matches(".fx-sorts-c")) { a.pause(); a.currentTime = 330; }
+    return nette("#fxLayer .fx-sorts-c"); })()`));
   await pg.waitForTimeout(900); await ev(`showZoom(document.querySelector("#board .half.p0 .hand .card")); 0`); juge("agrandi d'une carte", await ev(`nette("#zoom .zspr")`), mob ? 1.35 : 1.15); await ev("$('zoom').hidden = true");
   await ev(`showZoom(document.querySelector("#board .bfcard")); 0`); await pg.waitForTimeout(300); juge("agrandi d'un battlefield", await ev(`nette("#zoom .lieu > span:last-child")`), mob ? 1.35 : 1.15);
   ok(`${T} : battlefield agrandi en paysage`, await ev(`(() => { const r = document.querySelector("#zoom .lieu").getBoundingClientRect(); return r.width > 300 && r.width > r.height; })()`));

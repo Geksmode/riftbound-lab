@@ -612,6 +612,19 @@ pub fn deflect_total(g: &mut Game, pid: usize, card: O, choice: &Map) -> Res<Vec
     Ok(out)
 }
 
+/// Ce sort coûtait autrement avant les règles 2 (`Game::vieille`) : [Deflect] payé par Decree of Insight ; unité déplacée ou choisie par une
+/// répétition à Sandswept Tomb ; Irelia, Graceful déplacée.
+fn cout_change(g: &mut Game, pid: usize, card: O, ch: &Map) -> Res<bool> {
+    if g.impl_o(card).is_some_and(|im| im.ignore_deflect) && !deflect_reqs(g, pid, ch)?.is_empty() {
+        return Ok(true);
+    }
+    let mienne = |u: u32| g.obj(u).filter(|&o| g.o(o).ctrl == pid);
+    let tombe = |u: u32| mienne(u).is_some_and(|o| matches!(g.o(o).loc, Some(Loc::Bf(b)) if g.bfs[b].name == "Sandswept Tomb"));
+    let avant = ch.g("tg").list().iter().filter_map(as_uid).any(tombe);
+    let irelia = as_uid(&ch.g("mover")).and_then(mienne).is_some_and(|o| g.cname(o) == "Irelia, Graceful");
+    Ok(irelia || !avant && crate::cards_helpers::objets_choisis(ch).into_iter().any(tombe))
+}
+
 /// `pay_ctx(card)` : dict(kind=, card=)
 pub fn pay_ctx(g: &Game, card: O) -> Value {
     crate::map! { kind = g.spec(card).type_.to_lowercase(), card = card }.into()
@@ -653,12 +666,29 @@ pub fn loc_allowed(g: &mut Game, pid: usize, card: O, loc: Loc) -> Res<bool> {
     Ok(true)
 }
 
+/// Last Caress : « The next unit you play this turn (even from face down) can be played to any battlefield. »
+fn locs_des_effets(g: &mut Game, pid: usize, card: O, closed_or_focus: bool, locs: &mut Vec<(Loc, Map)>) -> Res<()> {
+    for ef in g.effects_kind("aura_locs") {
+        if ef.d.g("kind").opt_str() == Some("aura_locs") && ef.d.g("pid") == Value::from(pid) {
+            let r = ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), card.into(), closed_or_focus.into()])?;
+            for l in r.list() {
+                let e = (loc_of(l).expect("emplacement attendu"), Map::new());
+                if !locs.contains(&e) {
+                    locs.push(e);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// `unit_locations(g, pid, card, src, closed_or_focus, with_extra=True)` (355.2) : [(loc, choix en plus)].
 pub fn unit_locations_extra(g: &mut Game, pid: usize, card: O, src: &str, closed_or_focus: bool) -> Res<Vec<(Loc, Map)>> {
     let im = g.impl_o(card).expect("unit_locations : carte sans Impl");
     let mut locs: Vec<(Loc, Map)> = vec![];
     if src == "facedown" {
         locs.push((g.o(card).hidden_bf.expect("carte cachée sans battlefield"), Map::new()));
+        locs_des_effets(g, pid, card, closed_or_focus, &mut locs)?;
     } else {
         if !closed_or_focus {
             locs.push((Loc::Base, Map::new()));
@@ -697,18 +727,7 @@ pub fn unit_locations_extra(g: &mut Game, pid: usize, card: O, src: &str, closed
                 }
             }
         }
-        for ef in g.effects_kind("aura_locs") {
-            // Last Caress : « The next unit you play this turn can be played to any battlefield. »
-            if ef.d.g("kind").opt_str() == Some("aura_locs") && ef.d.g("pid") == Value::from(pid) {
-                let r = ef.d.g("fn").call(g, &[Value::Int(ef.eid as i64), card.into(), closed_or_focus.into()])?;
-                for l in r.list() {
-                    let e = (loc_of(l).expect("emplacement attendu"), Map::new());
-                    if !locs.contains(&e) {
-                        locs.push(e);
-                    }
-                }
-            }
-        }
+        locs_des_effets(g, pid, card, closed_or_focus, &mut locs)?;
     }
     let mut out = vec![];
     for (l, ex) in locs {
@@ -803,7 +822,8 @@ fn card_choices_inner(
         }
         let locs = unit_locations_extra(g, pid, card, src, restricted && src != "facedown" && !timed)?;
         let extra = as_played_of(g, im, pid, card)?;
-        let acc = card_kw(g, pid, card, "Accelerate", Some(src))? && src != "facedown";
+        // face cachée comprise : seul le coût de base est ignoré (811.1.b, 356.1.b.3)
+        let acc = card_kw(g, pid, card, "Accelerate", Some(src))?;
         let accs: &[bool] = if acc { &[false, true] } else { &[false] };
         for (loc, lx) in &locs {
             for ex in &extra {
@@ -979,8 +999,12 @@ pub fn spell_variants(
         }
     }
     let (lim_p, lim_g) = if every { (usize::MAX, usize::MAX) } else { (3, 2) };
+    let toutes = second;
     for ch in &base {
         out.push(ch.clone());
+        // Heedless Resurrection : la carte choisie dépend de l'unité tuée, et le coût additionnel ne se répète pas
+        let second: Vec<Map> =
+            toutes.iter().filter(|c| c.g("pick").is_none() || c.g("kill") == ch.g("kill")).cloned().collect();
         if im.repeat.truthy() {
             // le Repeat peut aussi être payé avec un jeu en Flow
             for ch2 in second.iter().take(lim_p) {
@@ -1566,6 +1590,10 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
     let sp = g.spec(card);
     let typ = sp.type_.as_str();
     let mut paid_e = 0;
+    if g.vieille && typ == "Spell" {
+        let autre = cout_change(g, pid, card, &ch)?;
+        g.note_ecart(autre, "coût du sort");
+    }
     if !limited {
         let (e, reqs) = total_cost(g, pid, card, &ch, src)?;
         let mut what = Map::new();
@@ -1591,11 +1619,19 @@ pub fn play_card(g: &mut Game, pid: usize, card: O, src: &str, ch: Map, limited:
         g.effects
             .retain(|ef| !(ef.d.g("kind").opt_str() == Some("heron") && ef.d.g("pid") == pv) && !used.contains(&ef.eid));
     } else if ch.g("pay_power").truthy() {
+        // l'énergie de base est ignorée, pas celle des coûts additionnels (356.1.b.3)
         let c2 = dict_with(&ch, &[("ignore_energy", true.into()), ("free", false.into())]);
-        let (_, reqs) = total_cost(g, pid, card, &c2, "hand")?;
-        if !g.pay(pid, 0, &reqs, &Value::None)? {
+        let (e, reqs) = total_cost(g, pid, card, &c2, src)?;
+        let ctx = pay_ctx(g, card);
+        if g.vieille {
+            // l'énergie des coûts en plus ne se payait pas, les ressources réservées à une sorte de carte (légende de Lux) ne servaient pas
+            let (avant, ici) = (g.plan_payment(pid, 0, &reqs, &Value::None, &[])?, g.plan_payment(pid, e, &reqs, &ctx, &[])?);
+            g.note_ecart(avant != ici, "Promising Future");
+        }
+        if !g.pay(pid, e, &reqs, &ctx)? {
             return Ok(Value::None);
         }
+        paid_e = e;
     } else if ch.g("pay_cost").truthy() {
         // jeu limité qui paie un coût donné (« you may play me for 1 rune of any type ») : (énergie, reqs)
         let (e, reqs) = cost_of(&ch.g("pay_cost"));

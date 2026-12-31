@@ -63,15 +63,17 @@ await P.puisRecharge(() => P.clic("#cptNote"));
 await P.attend("!!CPT && CPT.ok && !Object.keys(cptLis('file')).length"); ok("deck de l'appareil ajouté au compte", surServeur("decks").join() === "deck-du-pc" && (await noms(P)).join() === "Deck du PC");
 await joue(P, 4); await P.ev("recSave(true)"); await P.attend("document.getElementById('saveChip').textContent.includes('Enregistrement')");
 ok("partie en cours envoyée au compte", surServeur("games").length === 1);
+await P.ev("store.set('rbt-cout', JSON.stringify({ [REC.id]: { v: 1, pc: 1 }, autre: { v: 1 } })), store.set('rbt-nivt', '7'), store.set('rbt-vit', '1')");
 await P.ev("store.set('rbt-notes', JSON.stringify({ g1: { 3: 'note du PC' } })), cptVeille()"); await P.attend("!!cptLis('vers')['rbt-notes']");
 
 // ---------- 2. le téléphone retrouve tout
-const M = await appareil(true); await deck(M, "Deck du téléphone", "LeBlanc");
+const M = await appareil(true); await deck(M, "Deck du téléphone", "LeBlanc"); await M.ev("store.set('rbt-cout', JSON.stringify({ tel: { v: 1 } })), store.set('rbt-nivt', '3')");
 await M.ecran(); await M.pg.screenshot({ path: OUT + "/compte-connexion-tel.png" });
 await M.remplit({ cptLogin: "thanh", cptPass: "pasle bon" }); await M.attend("/incorrect/.test(document.getElementById('cptErr').textContent)"); ok("mauvais mot de passe : message, rien ne change", (await noms(M)).length === 1);
 await M.puisRecharge(() => M.remplit({ cptLogin: "thanh", cptPass: "motdepasse1" })); await M.attend("CPT.ok && !Object.keys(cptLis('file')).length && cptSuit.fait");
 ok(`téléphone : decks réunis (${(await noms(M)).join(", ")})`, (await noms(M)).join() === "Deck du PC,Deck du téléphone");
 const g = await parties(M); ok("téléphone : la partie du PC est dans « Parties »", g.length === 1 && g[0][1] >= 4); ok("téléphone : les notes suivent", await M.ev("store.get('rbt-notes').includes('note du PC')"));
+const cout = T => T.ev("Object.keys(jsonObj(store.get('rbt-cout'))).length"); ok("téléphone : « Ce qui te coûte » réuni avec le sien, son niveau de tournoi reste le sien", await cout(M) === 3 && await M.ev("store.get('rbt-nivt') === '3' && store.get('rbt-vit') === null"));
 await M.ev(`showMenu('games')`); await M.attend("!!document.querySelector('#menu [data-rs], #menu [data-rp]')"); await M.ev(`resumeGame(window.__GAMES[0])`); await M.attend("!!(V && !working && META)");
 ok("téléphone : la partie commencée sur le PC se continue", await M.ev("REC && REC.moves.length >= 4")); await joue1(M);
 async function joue1(T) { const n = await T.ev("REC.moves.length"); await T.ev(`(async()=>{ if (V.ask) await answer(V.ask.kind === 'mulligan' ? [] : 0); else await choose(V.dec.options.findIndex(o => o.k === 'end' || o.k === 'pass')) })()`); await T.attend(`!working && REC.moves.length > ${n}`); await T.ev("recSave(true)"); await T.pg.waitForTimeout(1500); }
@@ -80,10 +82,15 @@ await P.recharge(); const g2 = await parties(P); ok("PC : il voit le coup joué 
 await P.ev("(async()=>{ delete MYDECKS['deck-du-telephone']; persist('deck-du-telephone'); await (await dbh()).collection('decks').doc('deck-du-telephone').delete(); })()"); await M.recharge(); ok("deck effacé sur le PC : parti du téléphone", (await noms(M)).join() === "Deck du PC");
 
 // ---------- 3. coupure du serveur : on joue, tout part au retour
-coupe = true; await M.recharge(); ok("serveur coupé : la page s'ouvre avec les decks et les parties", (await noms(M)).length === 1 && (await parties(M)).length === 1);
+const bilan = async T => { await T.ev("showMenu('bilan')"); await T.attend("!!document.querySelector('#bilCout, #bilNone, #bilBox .mcard')"); await T.pg.waitForTimeout(200); };
+coupe = true; await M.recharge(); await bilan(M); ok("serveur coupé : ouvrir le Bilan n'efface aucun résumé", await cout(M) === 3); await M.ev("showMenu('main')"); ok("serveur coupé : la page s'ouvre avec les decks et les parties", (await noms(M)).length === 1 && (await parties(M)).length === 1);
 await deck(M, "Deck hors ligne", "Kai'Sa"); await joue(M, 3); await M.ev("recSave(true)"); await M.pg.waitForTimeout(800);
 ok("serveur coupé : deck et partie en attente", await M.ev("Object.keys(cptLis('file')).length") === 2 && surServeur("decks").length === 1);
 coupe = false; await M.recharge(); await M.attend("CPT.ok && !Object.keys(cptLis('file')).length"); ok("serveur revenu : tout est parti", surServeur("decks").length === 2 && surServeur("games").length === 2);
+await bilan(M); ok("serveur là : seuls les résumés de parties effacées partent", await cout(M) === 1);
+// le serveur tombe pendant la visite, et la copie d'ici n'a pas toutes les parties : le Bilan rouvert ne prend pas les absentes pour des effacées
+coupe = true; await M.ev("(() => { const l = localGames(); for (const k of Object.keys(jsonObj(store.get('rbt-cout')))) delete l[k]; stSet(LOCAL_GAMES, JSON.stringify(l)); CPTGAMES[0] = 0; showMenu('main'); })()"); await bilan(M);
+ok("serveur coupé en cours de route : aucun résumé effacé", await cout(M) === 1); coupe = false; await M.recharge(); await M.attend("CPT.ok && cptSuit.fait");
 
 // ---------- 4. mot de passe oublié : login + code, l'autre appareil est déconnecté sans rien perdre
 const X = await appareil(false); await X.ecran(); await X.clic("[data-cpt=oubli]");
@@ -96,13 +103,38 @@ ok("PC reconnecté : ce qui attendait est parti, rien en double", surServeur("de
 
 // ---------- 5. déconnexion, puis un autre joueur sur le même navigateur
 await P.ecran(); await P.pg.screenshot({ path: OUT + "/compte-ouvert.png" }); await P.puisRecharge(() => P.clic("#cptSort")); await P.attend("!!CPT");
-ok("déconnecté : plus rien du compte sur l'appareil", (await noms(P)).length === 0 && (await parties(P)).length === 0 && await P.ev("!store.get('rbt-notes') && !store.get('compte:login')"));
+ok("déconnecté : plus rien du compte sur l'appareil", (await noms(P)).length === 0 && (await parties(P)).length === 0 && await P.ev("!store.get('rbt-notes') && !store.get('rbt-cout') && !store.get('compte:login')")); ok("déconnecté : niveau du tournoi et vitesse de Sehuy gardés", await P.ev("store.get('rbt-nivt') === '7' && store.get('rbt-vit') === '1'"));
 await deck(P, "Deck sans compte", "Vi"); await P.ecran(); await P.clic("[data-cpt=inscription]"); await P.pg.uncheck("#cptGarde"); await P.remplit({ cptLogin: "ami", cptNeuf: "motdepasse2" }); await P.attend("!!document.getElementById('cptCode')"); await P.puisRecharge(() => P.clic("#cptNote"));
 ok("autre joueur : son compte est vide, le deck de l'appareil n'y entre pas (case décochée)", (await noms(P)).length === 0 && db.prepare("SELECT count(*) n FROM documents d JOIN comptes c ON c.id = d.compte WHERE c.login = 'ami' AND col = 'decks'").get().n === 0);
 // ---------- 6. suppression du compte ; ce qui était sur l'appareil revient
 await P.ecran(); await P.clic(".cptfin summary"); await P.pg.fill("#cptMdpS", "motdepasse2"); await P.puisRecharge(() => P.clic("#cptSuppr [type=submit]")); await P.attend("!!CPT");
 ok("compte supprimé, deck de l'appareil revenu", (await noms(P)).join() === "Deck sans compte" && db.prepare("SELECT count(*) n FROM comptes").get().n === 1);
 await P.ctx.close(); await M.ctx.close(); await X.ctx.close();
+
+// ---------- 6 bis. plantage du moteur, compte connecté : le coup fautif, déjà parti au serveur, ne revient pas ; un appareil plus avancé reste protégé
+{
+  const G = () => db.prepare("SELECT corps FROM documents WHERE col = 'games' AND compte = (SELECT id FROM comptes WHERE login = 'plante')").all().map(x => JSON.parse(x.corps)), vrais = g => JSON.stringify(g.moves.filter(m => m[0] !== "hint"));
+  const libre = "!!(V && !working && document.getElementById('modal').hidden)", TOASTS = "window.__dits = [], new MutationObserver(() => { const t = document.getElementById('aiLine'); if (!t.hidden) __dits.push(t.textContent); }).observe(document.getElementById('aiLine'), { attributes: true, childList: true, characterData: true, subtree: true }), 0";
+  const coup = (T, k = "end") => T.ev(`(()=>{ if (V.ask) return void answer(V.ask.kind === 'mulligan' ? [] : 0); const o = V.dec.options; choose((o.find(x => x.k === '${k}') || o.find(x => x.k === 'pass') || o[0]).i); })()`);
+  // le tour de Sehuy dure 3 s puis plante : le coup d'avant a le temps de partir au serveur
+  const piege = T => T.ev(`(() => { const T0 = T; window.__on = true; T = new Proxy({}, { get: (_, fn) => typeof fn !== "string" || fn === "then" ? undefined : (...a) => __on && fn === "step" ? sleep(3000).then(() => recSave(true)).then(() => sleep(600)).then(() => engineCall({ fn, args: a, exec: '[["bf_ctrl",99,"me"]]' })) : T0[fn](...a) }); })()`);
+  const plante = async T => { await T.attend(libre + " && !!V.dec && V.dec.options.some(o => o.k === 'end')"); await piege(T); await coup(T); await T.attend("!!document.getElementById('mortGo')"); await T.pg.waitForTimeout(1500); await T.ev("__on = false, 0"); };
+  const A = await appareil(false); await A.ecran(); await A.clic("[data-cpt=inscription]"); await A.remplit({ cptLogin: "plante", cptNeuf: "motdepasse1" }); await A.attend("!!document.getElementById('cptCode')"); await A.puisRecharge(() => A.clic("#cptNote")); await A.attend("!!CPT && CPT.ok");
+  await joue(A, 1); await A.attend(libre + " && !!V.dec"); for (let i = 0; i < 20 && !(await A.ev("V.dec && V.dec.options.some(o => o.k === 'end')")); i++) { await coup(A, "pass"); await A.attend(libre); }
+  await A.ev("recSave(true)"); await A.pg.waitForTimeout(800); const avant = vrais(G()[0]), etat = await A.ev("JSON.stringify([V.st, V.dec])"); await A.ev(TOASTS); await plante(A);
+  ok(`plantage, compte connecté : le serveur n'a plus le coup fautif (${vrais(G()[0]).length - avant.length} caractères de trop)`, G().length === 1 && vrais(G()[0]) === avant);
+  ok(`plantage : pas de faux « avancé sur un autre appareil » (${(await A.ev("__dits")).join(" | ")})`, !(await A.ev("__dits.some(t => /autre appareil/.test(t))")));
+  await A.pg.screenshot({ path: OUT + "/compte-plantage.png" }); await A.clic("#mortMenu"); await A.recharge(); await A.attend("!!document.querySelector('#dLast [data-rs]')"); await A.clic("#dLast [data-rs]"); await A.attend(libre);
+  ok("rechargement puis « Continuer » : juste avant le coup fautif", await A.ev("JSON.stringify(REC.moves.filter(m => m[0] !== 'hint'))") === avant && await A.ev("JSON.stringify([V.st, V.dec])") === etat);
+  await coup(A, "pass"); await A.attend(libre); await A.ev("recSave(true)"); await A.pg.waitForTimeout(800); ok("la suite s'ajoute à la même partie, une seule au serveur et dans « Parties »", G().length === 1 && vrais(G()[0]).length > avant.length && (await parties(A)).length === 1);
+  // vrai second appareil : il avance de plusieurs coups, puis le premier, resté ouvert, plante
+  const B = await appareil(true); await B.ecran(); await B.puisRecharge(() => B.remplit({ cptLogin: "plante", cptPass: "motdepasse1" })); await B.attend("CPT.ok && cptSuit.fait"); await B.ev("fetchGames().then(g => resumeGame(g[0]))"); await B.attend("!!REC && " + libre);
+  for (let i = 0; i < 6; i++) { const n = await B.ev("REC.moves.length"); await coup(B); await B.attend(`REC.moves.length > ${n} && ` + libre); } await B.ev("recSave(true)"); await B.pg.waitForTimeout(1200); const loin = vrais(G()[0]);
+  await A.ev(TOASTS); for (let i = 0; i < 20 && !(await A.ev("V.dec && V.dec.options.some(o => o.k === 'end')")); i++) { await coup(A, "pass"); await A.attend(libre); } await plante(A);
+  ok(`second appareil plus avancé (${await A.ev("REC ? REC.moves.length : Object.values(localGames())[0].moves.length")} coups ici, ${G()[0].moves.length} au serveur) : sa partie n'est pas remplacée`, G().length === 1 && vrais(G()[0]) === loin);
+  ok("et l'appareil en retard le dit", await A.ev("__dits.some(t => /autre appareil/.test(t))"));
+  await A.ctx.close(); await B.ctx.close();
+}
 
 // ---------- 7. anglais, et site sans serveur de comptes (GitHub Pages)
 const E = await appareil(false, URL0 + "?lang=en"); await E.ev("showMenu('reglages')"); await E.clic("#menu [data-m=compte]"); await E.pg.waitForTimeout(300);

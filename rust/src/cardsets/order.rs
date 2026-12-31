@@ -1900,18 +1900,16 @@ pub fn register(r: &mut Registry) {
     });
 
     // Shen, Leader of the Kinkou Order — "[Shield] When I hold, if there is exactly one other unit you control here, you
-    // score 1 point." (intervening condition checked when it triggers and on resolution, rule 383.2.a.1)
+    // score 1 point." (la condition se lit au déclenchement seulement, 383.2.a.1)
     r.card(Impl {
         kw: map! { Shield = 1 },
         on_event: Value::func("_shen_event", |g, a| {
             let (o, ev, info) = (a[0].obj(), a[1].str(), a[2].map());
             if ev == "hold" && has_obj(&info.g("units"), o) && shen_ok(g, Some(o)) {
                 let res = Value::func("_shen_event.res", |g_, a_| {
-                    let it = a_[0].item();
-                    if shen_ok(g_, me(g_, it)) {
-                        let c = g_.it(it).ctrl;
-                        g_.gain_point(c, "Shen, Leader of the Kinkou Order")?;
-                    }
+                    let c = g_.it(a_[0].item()).ctrl;
+                    g_.note_ecart(!shen_ok(g_, me(g_, a_[0].item())), "Shen, Leader of the Kinkou Order");
+                    g_.gain_point(c, "Shen, Leader of the Kinkou Order")?;
                     Ok(Value::None)
                 });
                 let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
@@ -2707,17 +2705,21 @@ pub fn register(r: &mut Registry) {
             let inf = inf.map();
             if inf.g("buffed").truthy() && inf.g("ctrl").int() as usize == g.o(o).ctrl && lb_type(inf) == "Unit" {
                 let res = Value::func("_helm_event.res", |g_, a_| {
-                    let c = g_.it(a_[0].item()).ctrl;
-                    let us = g_.units(Some(c), None);
-                    let us = sorted_by(g_, us, |g, &u| Ok((g.o(u).buff > 0, -value(g, u)?, g.o(u).uid)))?;
-                    if !us.is_empty() {
-                        let t = if us.len() > 1 { g_.ask(c, "vanguard_helm", vals(&us), Map::new())?.obj() } else { us[0] };
+                    if let Some(t) = g_.legal(a_[0].item(), 0)? {
                         g_.buff(Some(t), None)?;
                     }
                     Ok(Value::None)
                 });
+                // l'unité se choisit à la mise sur la chaîne (355.5, 402.2)
+                let opts = Value::func("_helm_event.options", |g_, a_| {
+                    let c = g_.it(a_[0].item()).ctrl;
+                    let us = g_.units(Some(c), None);
+                    Ok(sorted_by(g_, us, |g, &u| Ok((g.o(u).buff > 0, -value(g, u)?, g.o(u).uid)))?.into())
+                });
                 let (c, uid) = (g.o(o).ctrl, g.o(o).uid);
-                g.queue_trigger(c, "Vanguard Helm", res, Map::new(), Some(uid), false, Value::None, Value::None);
+                g.note_ecart(true, "Vanguard Helm"); // cible choisie à la résolution
+                let choose = trig_target(opts, p_friend_v(), "vanguard_helm", false, true);
+                g.queue_trigger(c, "Vanguard Helm", res, Map::new(), Some(uid), false, choose, Value::None);
             }
             Ok(Value::None)
         }),

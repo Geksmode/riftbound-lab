@@ -74,7 +74,7 @@ function rpCtrl(v) {
   const hs = RP.hint[k], meO = hs && mine ? rpMe(hs, k) : null;
   const rows = hs ? (hs.length ? `<div class="rpmark" id="rpVerdict">${esc(rpVerdict(hs, meO))}</div>` + hs.map((x, j) => { const me = x === meO;
       return `<div class="hintrow ${j ? "" : "best"} ${me ? "mine" : ""}"><span>${esc(cap(x.label))}${me ? " <b>(ton coup)</b>" : ""}</span><span class="v">${j ? esc(gapTxt(x)) : "meilleur"}</span></div>`; }).join("")
-      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${RP.old && RP.old.has(k) ? 8 : LVL_MAX}, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. 10 valent environ 9 % de chances de gagner.</div><button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Recalculer"}</button>`
+      + `<div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${RP.old && RP.old.has(k) ? 8 : LVL_MAX}, ± erreur type : sous 2 erreurs types, deux coups ne sont pas départagés. Écart en points de chances de gagner.</div><button id="rpAn"${RP.busy ? " disabled" : ""}>${RP.busy ? "Analyse…" : "Recalculer"}</button>`
     : `<div class="small">Rien à conseiller ici (un seul coup possible).</div>`) : "";
   const end = v.winner !== null && v.winner !== undefined ? `<div class="rpend ${v.winner === 0 ? "w" : "l"}">${v.winner === 0 ? "Victoire" : v.winner === 1 ? "Défaite" : "Partie nulle"} ${v.st.pts[0]}-${v.st.pts[1]}</div>` : "";
   const gave = RP.g.result && RP.g.result.conceded && k >= n - 1 ? `<div class="rpend l">Partie concédée ${esc((RP.g.result.pts || []).join("-"))}</div>` : "";

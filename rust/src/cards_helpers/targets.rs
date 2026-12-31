@@ -1,7 +1,7 @@
 //! Valeurs des unités, ciblage et prédicats de cible.
 
 use crate::actions::{
-    deflect_reqs, full_choices, loc_of,
+    as_uid, deflect_reqs, full_choices, loc_of,
 };
 use crate::game::{Game, ItemId, Res, O};
 use crate::game_costs::{reqs_of, Req};
@@ -174,6 +174,16 @@ pub fn cap<T>(g: &Game, seq: Vec<T>, n: usize, pid: Option<usize>) -> Vec<T> {
 /// `item_by_id(g, iid)` : l'item de la chaîne de cet id.
 pub fn item_by_id(g: &Game, iid: i64) -> Option<ItemId> {
     g.chain.iter().copied().find(|&it| g.it(it).id as i64 == iid)
+}
+
+/// uids des objets choisis par ce coup (355.10) : cibles, unité déplacée (`mover`) et cibles de chaque répétition, comme `play_card`.
+pub fn objets_choisis(ch: &Map) -> Vec<u32> {
+    let mut out: Vec<u32> = ["tg", "tg2"].iter().flat_map(|k| ch.g(k).list().iter().filter_map(as_uid).collect::<Vec<_>>()).collect();
+    out.extend(as_uid(&ch.g("mover")));
+    for r in ch.g("reps").list() {
+        out.extend(objets_choisis(r.map()));
+    }
+    out
 }
 
 /// Retire les choix qui visent un objet que `pid` ne peut pas choisir (Ruin Runner, règles 355.9.b et 758), répétitions

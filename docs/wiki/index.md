@@ -24,6 +24,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 
 ## Pages du wiki
 - [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
+- [Historique](pages/historique.md) : ce qui a été fait avant le 2026-12-20, texte d'époque
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
 - [Audit d'architecture du 30 décembre](pages/audit-architecture-2026-12-30.md) : ce qui a changé depuis le 18 décembre, six défauts, tous corrigés (version du moteur, réglages mal écrits, image Docker sans tests, moteur trop lourd, couches, `src.html` et vieilles parties)
@@ -47,6 +48,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Entraînement pour le tournoi](pages/entrainement-tournoi.md) : BO3 de l'utilisateur contre l'IA, leçons pour lui et pour l'IA
 - [Version PC de la table](pages/version-pc.md) : serveur local, icône du bureau, parties et temps de réflexion rangés dans un dossier
 - [Version anglaise de la table](pages/anglais.md) : bouton English / Français, `i18n.js` (page), `lang.rs` (moteur), robot `verif_anglais.mjs`
+- [Swarm d'améliorations du 30 décembre](pages/swarm-ameliorations-2026-12-30.md) : 7 audits, 5 lots (règles, plantage, poids, revue, parcours, téléphone), décisions prises et à prendre
 - [Chasse aux bugs du 30 décembre](pages/chasse-bugs-2026-12-30.md) : 54 défauts trouvés par un essaim d'agents et corrigés (table, moteur, cartes, IA, anglais), choix faits, ce qui n'est pas couvert
 - [Porte d'intégration](pages/porte.md) : `scripts/verifier.sh`, ce qu'il vérifie, CI
 - [Jeu humain (replays Rift Atlas)](pages/jeu-humain.md) : 50 replays publics mesurés tour par tour (avancées, énergie gardée, réactions), écarts avec l'IA de niveau 8, outil `mesures`

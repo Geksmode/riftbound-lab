@@ -124,7 +124,7 @@ function sansReprises(moves) {
 // Partie d'avant les statistiques : rejouée une fois par le moteur, gardée seulement si la fin est exactement la même.
 async function statsRejeu(g) {
   if (RP || working || !T) return;
-  recKeep(); working = true;
+  recKeep(); working = true; let mort = false;
   openModal(`<h3>Statistiques de la partie</h3><div class="think"><i></i><span>Le moteur rejoue la partie…</span></div>`, false);
   let st = null;
   try {
@@ -136,9 +136,10 @@ async function statsRejeu(g) {
       st = matchStats(log, r.meta.names, typeDe);
       if (g.result.pts.some((p, i) => p < st.pt.filter(x => x[1] === i).length)) st = null;
     }
-  } catch (e) { console.error(e); }
-  try { await J(T.replay_exit()); } catch (e) {}
+  } catch (e) { console.error(e); mort = e.mort; }
+  if (!mort) try { await J(T.replay_exit()); } catch (e) {}
   working = false; closeModal(); if (V) decorate();
+  if (mort) return;   // rien de su sur cette partie : elle reste à calculer
   GDET.add(g.id); if (!st) { GNON.add(g.id); if (MENUV === "games" && !$("menu").hidden) loadGames(); return; }
   g.st = st; const db = await dbh();
   if (db) { try { await db.collection("games").doc(g.id).set(g); } catch (e) {} } else localSave(g);
