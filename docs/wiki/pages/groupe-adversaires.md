@@ -19,7 +19,8 @@ versions gardées de la même nuit : **jamais contre le réseau du niveau 10** (
 | versions gardées pendant l'entraînement / 1200 / 10726 | 10 % / 5 % / 5 % |
 | glouton (à règles, sans réseau) | 10 % |
 
-**Sur le Mac** : `scripts/entrainer.sh varie 8`, puis `scripts/entrainer.sh varie juge` (4 000 paires contre le réseau du niveau 10, puis 200 contre `niv10` avec simulations).
+**Sur le Mac** : `scripts/entrainer.sh varie 8` (départ : la 16961, le niveau 11), puis `scripts/entrainer.sh varie juge` : 4 000 paires contre le réseau du niveau 10, puis 800 contre `niv10` avec simulations,
+et le niveau 11 actuel sur les mêmes 800 comme repère. Pas encore lancé sur un Mac.
 
 **Essai court, protocole fixé avant de lancer** (4 cœurs, départ 10726, 35 min chacun, même graine 304) : le groupe contre un témoin (`anciens=0.2`, sans groupe). Critère : chacun, réseau seul, contre la 5282,
 8 000 paires, mêmes graines neuves (757000000) ; la 10726 sur les mêmes sert de repère. Aussi contre le glouton. Un essai si court peut ne rien montrer : il sert d'abord à vérifier que tout marche.
@@ -29,5 +30,16 @@ versions gardées de la même nuit : **jamais contre le réseau du niveau 10** (
 
 **Avec simulations, ce progrès disparaît** : la 5282 avec les nouveaux réglages (m=32, k=8, s=0.005, t=4, a=0.005, `moy=1`) fait 56,3 % ± 0,9 contre `niv10`, la 10726 56,4 % ± 0,9 (800 paires, mêmes graines
 754000000). Le gain contre le niveau 10 vient donc des réglages, pas des nuits. Un réseau meilleur seul ne suffit pas : **juger aussi le groupe avec simulations**.
+
+**Résultat de l'essai court (2026-12-31, règles 0.4.0) : le mode marche, aucun gain visible.** Réseaux seuls, 8 000 paires, mêmes graines (757000000) :
+
+| Version | Itérations | Contre la 5282 | Contre le glouton |
+|---|---|---|---|
+| 10726, le départ | | 57,4 % ± 0,3 | 78,2 % ± 0,3 |
+| témoin, contre elle-même | 235 | 56,9 % ± 0,3 | 77,9 % ± 0,3 |
+| groupe d'adversaires | 265 | 57,2 % ± 0,3 | 77,8 % ± 0,3 |
+
+Groupe et témoin : +0,3 ± 0,4, on ne sait pas ; ni l'un ni l'autre ne dépasse le départ en 35 min (une nuit du Mac fait plus de 6 000 itérations). Mesure avec simulations pas faite : à ± 1,3, elle ne
+pouvait pas voir un écart si petit.
 
 **Pas fait** : jouer plus souvent contre ceux qui battent l'IA ; un « chasseur » entraîné seulement à la battre ; un entraîneur qui voit les deux mains (l'IA qui joue, elle, ne les verrait pas).

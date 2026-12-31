@@ -840,3 +840,9 @@ Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4
 
 ## [2026-12-31] ingest | Comptes : deux appareils ouverts
 Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)
+
+## [2026-12-31] ingest | Niveau 11 en ligne, version 0.5.0 fusionnée
+PR 129 et 130. 57,9 % ± 1,3 contre le niveau 10 avec les règles de la 0.4.0 (400 paires) ; pente de la revue inchangée (1,20). Voir [niveaux](../memoire/ia-niveaux.md).
+
+## [2026-12-31] ingest | Groupe d'adversaires : essai court, aucun gain visible
+35 min chacun depuis la 10726 : groupe 57,2 % ± 0,3 contre le réseau du niveau 10, entraînement habituel 56,9 % ± 0,3, départ 57,4 % ± 0,3. Le mode `varie` part maintenant de la 16961. Voir [groupe d'adversaires](pages/groupe-adversaires.md).

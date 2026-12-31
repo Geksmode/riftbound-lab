@@ -99,7 +99,7 @@ contre le niveau 8, 58,0 % ± 3,3 à taille fixe (100 paires). `LEVELS` reste 8 
 fixe (200 paires). `LEVEL_MAX` = 10. Une partie enregistrée au niveau 9 ou 10 avant ce jour reste comptée et rejouée au niveau 8.
 
 **2026-12-31 : niveau 11 « Grand maître »** (décision de l'utilisateur : « push le niveau 11 sur les dernier poids », alors qu'il avait d'abord demandé 65 % contre le niveau 10) : version 16961, « niv11 » dans les
-outils, réglages `Recherche::du_niveau(11)` (32 mondes, 8 options, 4 tours, position notée à chaque tour simulé). Contre « niv10 » : **56,1 % ± 1,3** (400 paires fixées d'avance, 770000000) ; pas de `sprt`, rien contre un
+outils, réglages `Recherche::du_niveau(11)` (32 mondes, 8 options, 4 tours, position notée à chaque tour simulé). Contre « niv10 » : **57,9 % ± 1,3** avec les règles de la 0.4.0 (400 paires fixées d'avance, 771000000 ; 56,1 % ± 1,3 avant elles, 770000000) ; pas de `sprt`, rien contre un
 humain, pas essayé sur un vrai téléphone. Dessin de Sehuy : celui du niveau 10. `LEVEL_MAX` = 11, donc Conseil, exercices et revue sont faits par lui.
 
 **2026-12-29 : « Conseil », exercices et revue faits par le niveau le plus haut** (décision de l'utilisateur : « le reviewer doit tout le temps être l'IA la plus haute », puis « mets conseil niveau

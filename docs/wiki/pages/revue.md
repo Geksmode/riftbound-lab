@@ -44,7 +44,7 @@ devenue le **tour entier**, et la partie se lit comme une histoire (`histoire.js
 ## Mesuré (juge = réseau du niveau 10, 2026-12-29 ; graines neuves à chaque lot, ± erreur type par grappes de parties)
 **Chances affichées** : `valeur calib <parties> <graine0> 10` (niveau 10 contre lui-même, decks méta, chance jugée à chaque fin de tour, puis victoires réelles). Brute, elle n'est pas assez tranchée
 dans les extrêmes : logit multiplié par `PENTE_JUGE` = 1,2. Meilleure pente : 1,30, 1,30 et 1,00 sur trois lots de 120 parties (473, 474, 475000000), 1,20 sur 600 parties (477000000, celle retenue),
-1,15 sur le lot de contrôle (478000000, 600 parties : perte 0,4584 avec 1,2, 0,4596 brute). Deux lots de 120 parties ne suffisaient pas.
+1,15 sur le lot de contrôle (478000000, 600 parties : perte 0,4584 avec 1,2, 0,4596 brute). **Niveau 11 (2026-12-31, 480000000, 600 parties, règles 0.4.0) : meilleure pente 1,20, inchangée** ; perte 0,4311, 0,4337 brute. Deux lots de 120 parties ne suffisaient pas.
 
 **Un tour signalé coûte-t-il vraiment des victoires ?** `banc_revue 48 <graine0> 8 <sortie.tsv>` (≈ 6 min sur le Mac) : un joueur imparfait (niveau 6 ou 4) à la place de l'humain ; depuis chaque tour,
 ta suite et celle de l'IA jouées dans 8 mondes communs, et **la partie finie** par deux IA de niveau 10 (8 simulations par coup). Aucune partie exclue. Points de victoire perdus :
