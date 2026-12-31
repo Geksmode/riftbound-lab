@@ -20,7 +20,7 @@ use crate::actions::{attach, card_kw};
 use super::common::turn;
 use crate::cards::{Impl, Registry};
 use crate::cards_helpers::{
-    ability, all_units, friends, make_token, may_pay, p_friend_v, p_gear_v, trig_target, value, AbilityArgs, Cost,
+    ability, all_units, friends, make_token, may_pay, objets_choisis, p_friend_v, p_gear_v, trig_target, value, AbilityArgs, Cost,
 };
 use crate::game::{Game, Res, Zone, O};
 use crate::game_costs::{any_req, reqs_to_value};
@@ -417,10 +417,8 @@ fn sands() -> Value {
         if ev == "conquer" && info.g("bf").int() as usize == b && g.p[info.g("pid").int() as usize].runes.len() <= 4 {
             let res = Value::func("res", |g_, a_| {
                 let c = g_.it(a_[0].item()).ctrl;
-                if g_.p[c].runes.len() <= 4 {
-                    // intervening "if", checked again on resolution
-                    g_.draw(c, 1)?;
-                }
+                g_.note_ecart(g_.p[c].runes.len() > 4, "Protective Sands");
+                g_.draw(c, 1)?; // condition lue au déclenchement (383.2.a.1)
                 nil()
             });
             g.queue_trigger(info.g("pid").int() as usize, "Protective Sands", res, Map::new(), None, true, Value::None, may_pay(1, Value::None));
@@ -432,8 +430,8 @@ fn sands() -> Value {
 // ---------------------------------------------------------------------------------------------- Reckoner's Arena
 // "When you hold here, activate the conquer effects of units here."  Rule 383.4.g: each conquer effect of a unit
 // here is checked as if the conquer part of its condition were fulfilled and, if so, put on the chain as if it had
-// just triggered. Conquer effects of units = their on_event handlers for 'conquer' and [Hunt] ("When I conquer or
-// hold", rule 823). Only the holding player's units can be here at that point.
+// just triggered. Conquer effects of units = their on_event handlers for 'conquer', the effect text of their attached gear
+// (719.1) and [Hunt] ("When I conquer or hold", rule 823). Only the holding player's units can be here at that point.
 fn reckoner() -> Value {
     Value::func("_reckoner", |g, a| {
         let (b, ev, info) = (a[0].int() as usize, a[1].str(), a[2].map());
@@ -443,11 +441,10 @@ fn reckoner() -> Value {
                 let units = g_.units(Some(pid), here_loc(b));
                 let inf = map! { pid = pid, bf = b, units = units.clone() };
                 for &u in &units {
-                    let im = g_.impl_o(u);
-                    if let Some(im) = im {
-                        if !im.on_event.is_none() && g_.on_board(u) {
-                            im.on_event.call(g_, &[u.into(), "conquer".into(), Value::Map(inf.clone())])?;
-                        }
+                    if g_.on_board(u) {
+                        let n = g_.trigq.len();
+                        g_.emit_self(u, "conquer", inf.clone())?;
+                        g_.note_ecart(g_.trigq.len() > n && !g_.o(u).attached.is_empty(), "Reckoner's Arena");
                     }
                 }
                 g_.hunt(pid, &units)?;
@@ -607,12 +604,12 @@ fn plaza() -> Value {
         if ev == "hold" && info.g("bf").int() as usize == b {
             let pid = info.g("pid").int() as usize;
             if g.units(Some(pid), here_loc(b)).len() >= 7 {
+                // la condition ne se relit pas à la résolution (383.2.a.1)
                 let res = Value::func("res", move |g_, a_| {
                     let c = g_.it(a_[0].item()).ctrl;
-                    if g_.units(Some(c), here_loc(b)).len() >= 7 {
-                        g_.log(|| format!("P{c} wins with The Grand Plaza"));
-                        g_.win(c)?;
-                    }
+                    g_.note_ecart(g_.units(Some(c), here_loc(b)).len() < 7, "The Grand Plaza");
+                    g_.log(|| format!("P{c} wins with The Grand Plaza"));
+                    g_.win(c)?;
                     nil()
                 });
                 g.queue_trigger(pid, "The Grand Plaza", res, Map::new(), None, false, Value::None, Value::None);
@@ -924,12 +921,8 @@ fn tomb() -> Value {
         if what.g("kind").opt_str() != Some("spell") || choice.is_none() {
             return Ok(Value::List(vec![]));
         }
-        for uid in choice.map().g("tg").list() {
-            let o = match uid {
-                Value::Int(_) | Value::Bool(_) => g.obj(uid.int() as u32),
-                _ => None,
-            };
-            if let Some(o) = o {
+        for uid in objets_choisis(choice.map()) {
+            if let Some(o) = g.obj(uid) {
                 if is_type(g, o, "Unit") && g.o(o).loc == here_loc(b) && g.o(o).ctrl == pid {
                     return Ok(maps(vec![map! { rm = 1 }]));
                 }

@@ -36,6 +36,7 @@ const bfTile = (b, on) => `<button data-pbf="${esc(b)}" aria-pressed="${on}"><sp
 function prepRender() {
   const nx = MATCH.nx, P = MATCH.pick, st = MATCH.st;
   platVide(P.bf);
+  const side = nx.sideboard ? `<button id="pSide" title="Modifier le sideboard" aria-label="Modifier le sideboard">Sideboard</button>` : "";
   const score = `<div class="mscore" id="pScore">Match : ${scoreTxt(st.wins)}${MATCH.sbDone ? ` · <span class="small">${esc(MATCH.sbDone)}</span>` : ""}${nx.ai_swaps ? ` · <span class="small" id="pAiSb">${esc(nx.ai_swaps > 1 ? `Sehuy a échangé ${nx.ai_swaps} cartes` : "Sehuy a échangé 1 carte")}</span>` : ""}</div>`, manche = `Manche ${nx.game} · BO3`;
   if (P.step === "bf") {
     const gone = st.bfs[0].filter(b => !nx.allowed.includes(b));
@@ -43,8 +44,9 @@ function prepRender() {
       <div class="bfbig">${nx.allowed.map(b => bfTile(b, P.bf === b)).join("")}</div>
       ${gone.length ? `<div class="small rule" id="pGone">Déjà joué${gone.length > 1 ? "s" : ""} lors d'une manche gagnée par un joueur, retiré${gone.length > 1 ? "s" : ""} pour le reste du match (règle 486.5 ; après une nulle ils resservent, 486.5.a) : ${gone.map(esc).join(", ")}.</div>` : ""}
       <div class="small rule">Choix simultanés : Sehuy a choisi le sien sans voir le tien ; les deux sont révélés au lancement (règle 486.5).</div>
-      <div class="big"><button id="pRand">Au hasard</button><button class="main" id="pNext"${P.bf ? "" : " disabled"}>Continuer</button></div>`, prepRender);
+      <div class="big">${side}<button id="pRand">Au hasard</button><button class="main" id="pNext"${P.bf ? "" : " disabled"}>Continuer</button></div>`, prepRender);
     $("mbox").classList.add("bfpick");
+    if ($("pSide")) $("pSide").onclick = () => sbOpen();
     $("mbox").querySelectorAll("[data-pbf]").forEach(b => b.onclick = () => { P.bf = b.dataset.pbf; prepRender(); });
     $("pRand").onclick = () => { P.bf = nx.allowed[Math.floor(Math.random() * nx.allowed.length)]; prepRender(); };
     $("pNext").onclick = () => { if (P.bf) { P.step = "first"; prepRender(); } };
@@ -66,9 +68,10 @@ function prepRender() {
   tourModal(`<h3>${manche}</h3>${tourHead()}${score}
     <ol class="psteps"><li class="done">Battlefield</li><li class="on">Qui commence</li></ol><section class="prep pbfdone"><span class="pbfth">${bfThumb(P.bf)}</span><div class="grow"><div class="grp">Ton battlefield</div><div id="pBf">${esc(P.bf)}</div></div>${nx.allowed.length > 1 ? `<button id="pBack">Changer</button>` : ""}</section>
     <section class="prep"><div class="grp">Qui commence</div>${who}</section>
-    <div class="big"><button class="main" id="bLaunch"${ready ? "" : " disabled"}>Lancer la manche ${nx.game}</button></div>`, prepRender);
+    <div class="big">${side}<button class="main" id="bLaunch"${ready ? "" : " disabled"}>Lancer la manche ${nx.game}</button></div>`, prepRender);
   $("mbox").querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { P.first = +b.dataset.pf; prepRender(); });
   if ($("pBack")) $("pBack").onclick = () => { P.step = "bf"; prepRender(); };
+  if ($("pSide")) $("pSide").onclick = () => sbOpen();
   $("bLaunch").onclick = () => { if (!$("bLaunch").disabled) { closeModal(); launchGame(nx, P.bf, P.first); } };
 }
 
@@ -77,10 +80,17 @@ function prepRender() {
 let SB = null;
 // ctx : deck de départ, manche, score affiché et suite (done(deck modifié ou null, résumé)) ; par défaut le match contre l'IA.
 function sbOpen(ctx) {
-  if (!ctx) ctx = { deck: MATCH.deck, game: MATCH.nx.game, score: scoreTxt(MATCH.st.wins), done: (nd, txt) => {
-    if (nd) { MATCH.deck = nd; MATCH.mine = JSON.stringify(nd); }
-    MATCH.sb[MATCH.nx.game] = true; MATCH.sbDone = txt; matchSave(); prepRender(); } };
-  SB = { ctx, out: {}, inn: {}, champ: ctx.deck.champion, err: "" }; sbRender();
+  let x = null;
+  if (!ctx) {
+    // sbx : la liste d'avant les échanges de cette manche et ces échanges, gardés si la fenêtre se ferme ou si tu les modifies
+    if (!MATCH.sbx || MATCH.sbx.game !== MATCH.nx.game) MATCH.sbx = { game: MATCH.nx.game, deck: MATCH.deck, mine: MATCH.mine };
+    x = MATCH.sbx;
+    ctx = { deck: x.deck, x, game: x.game, score: scoreTxt(MATCH.st.wins), done: (nd, txt) => {
+      MATCH.deck = nd || x.deck; MATCH.mine = nd ? JSON.stringify(nd) : x.mine;
+      if (!nd) x.out = x.inn = x.champ = null;
+      MATCH.sb[x.game] = true; MATCH.sbDone = txt; matchSave(); prepRender(); } };
+  }
+  SB = { ctx, out: x && x.out || {}, inn: x && x.inn || {}, champ: x && x.champ || ctx.deck.champion, err: "" }; sbRender();
 }
 // aperçu du sideboard (grande carte) ; le survol ne change que lui, pas la fenêtre : un bouton sous la souris garde son clic
 function sbPrevHTML(pv) {
@@ -89,6 +99,7 @@ function sbPrevHTML(pv) {
       <div class="small sbpi"><span>${[pc.s, pc.t].filter(Boolean).join(" ")}</span>${(pc.d || []).map(x => `<i class="rune" style="background:var(--${DOMC[x]})">${GLYPH[x]}</i>`).join("")}${pc.e !== "" && pc.e !== undefined ? `<span>coût ${pc.e}${+pc.p ? " + " + pc.p : ""}</span>` : ""}${pc.mi ? `<span>Might ${pc.mi}</span>` : ""}</div>`;
 }
 function sbRender() {
+  if (SB.ctx.x) Object.assign(SB.ctx.x, { out: SB.out, inn: SB.inn, champ: SB.champ });
   const d = SB.ctx.deck, tally = xs => { const m = {}; for (const n of xs) m[n] = (m[n] || 0) + 1; return m; };
   const main = tally(d.main), side = tally(d.sideboard || []);
   const no = cnt(SB.out), ni = cnt(SB.inn);
@@ -164,6 +175,7 @@ async function launchGame(nx, bf, first) {
   recStart(META, META.bf[0], String(META.first), lvl, MATCH.mine, MATCH.opp);
   FX.debut = !bo3();   // ouverture (fx/moments.js) au premier rendu ; en BO3, la scène « vs » a déjà présenté les légendes
   REC.mk = MATCH.mk;   // ton deck : retrouve l'art de chaque exemplaire à la reprise et au replay
+  REC.ok = MATCH.ok;   // celui de Sehuy : « Revanche » après une reprise
   REC.obf = nx.ai_bf; REC.match = { id: MATCH.id, mode: MATCH.mode, game: nx.game, seed: MATCH.st.seed, ...(MATCH.tour ? { tour: MATCH.tour } : {}) };
   if (MATCH.tour) REC.think = tmsGet();
   $("gmeta").textContent = `Donne ${MATCH.st.seed}${bo3() ? " · BO3" : ""}${tourTag()} · ${PN[0]} contre ${PN[1]} · ${META.first === 0 ? "tu commences" : PN[1] + " commence"} · ${META.bf[0]} / ${META.bf[1]} · Sehuy, ${lvlName(lvl)}`;
@@ -204,6 +216,7 @@ const matchOverTxt = () => { const w = MATCH.st.wins, k = MATCH.st.winner; retur
 // Le moteur répond de façon asynchrone (worker) et la page reste utilisable pendant que l'IA réfléchit : si une autre
 // partie est lancée entre-temps (GEN change), cette boucle s'arrête sans rien dessiner.
 let GEN = 0;
+const pause = ms => sleep(SET.vit ? ms / 3 : ms);
 async function pump(v) {
   working = true;
   const gen = GEN;
@@ -213,7 +226,7 @@ async function pump(v) {
     show(v);
     for (;;) {
       while (v.busy && CONCEDING !== gen) {   // concession demandée : on s'arrête après le coup en cours
-        await sleep(v.ai ? 650 : (v.log.length ? 120 : 0));
+        await pause(v.ai ? 650 : (v.log.length ? 120 : 0));
         if (gen !== GEN) return;
         if (CONCEDING === gen) break;
         v = await thinking(J(T.step()));
@@ -223,7 +236,7 @@ async function pump(v) {
       const au = CONCEDING === gen ? null : autoStep(v);
       if (!au) break;
       // le temps de voir ce qui est sur la chaîne avant qu'elle se résolve
-      if (au === "pass") { await sleep((v.st.chain || []).length ? 1100 : 500); if (gen !== GEN) return; if (CONCEDING === gen || autoStep(v) !== au) break; }
+      if (au === "pass") { await pause((v.st.chain || []).length ? 1100 : 500); if (gen !== GEN) return; if (CONCEDING === gen || autoStep(v) !== au) break; }
       v = await thinking(autoPlay(v, au));
       if (gen !== GEN) return;
       show(v);
@@ -235,7 +248,7 @@ async function pump(v) {
     }
   } catch (err) {
     if (gen !== GEN) return;
-    // une erreur du moteur ne doit pas figer la table : on la montre et on rend la main (Reprendre reste possible)
+    // coup refusé par le moteur : on le montre et on rend la main, la partie est intacte (« Reprendre » marche). Un plantage passe par moteurMort.
     console.error(err);
     working = false;
     toast("Erreur du moteur : " + String(err.message || err).split("\n").filter(Boolean).slice(-1)[0], "flash");
@@ -266,6 +279,7 @@ function autoPlay(v, au) {
   if (au === "rune") { recMove(["ans", 0, v.ask.kind + " : " + v.ask.options[0], v.st.t]); return J(T.answer("0")); }
   const o = v.dec.options[0];
   TBASE = null;   // passé tout seul : le coup d'avant ne se reprend plus en tournoi
+  PASSE = true;
   LOGSTACK.push(LOG.length);
   SFX.play("pass");
   recMove(["act", o.i, o.label, v.st.t, "auto"]);

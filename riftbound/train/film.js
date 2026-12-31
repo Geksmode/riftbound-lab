@@ -59,33 +59,46 @@ function flTour(S, L) {
   flPose($("flP"), t.pos);
   $("flD").innerHTML = `<p class="flf">${rvDit(t).map(x => `<span>${x}</span>`).join(" ")}</p>${rvPtsHTML(t)}
     ${cher ? `<div class="flq"><p><b>Ce tour te coûte ${flPerte(q)} points de chances.</b></p>${rvBarre({ ...q.me, l: "" }, "me", "Ton tour")}${rvBarre({ ...q.ia, l: "" }, "ia", "Le tour de l'IA")}<button class="main" id="flEt">Et si tu avais joué comme l'IA ?</button></div>`
-      : re ? `<div class="flq"><p><b>Pendant ce tour, un choix te coûte ${flPerte(re.r)} points de chances.</b></p><p><span>Toi : ${esc(rvFin(re.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(re.r.ia.l))}.</span></p><p>${esc(rvPhrases(re.r)[0])}</p></div>`
-      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : celui de l'IA ne fait pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
+      : re ? `<div class="flq"><p><b>Pendant ce tour, un choix te coûte ${flPerte(re.r)} points de chances.</b> <span class="rvpq">${RV_REP}</span></p><p><span>Toi : ${esc(rvFin(re.r.me.l))}.</span> <span>L'IA : ${esc(rvFin(re.r.ia.l))}.</span></p><p>${esc(rvPhrases(re.r)[0])}</p></div>`
+      : q ? `<p class="rvpq">${rvV(q) === "best" || rvV(q) === "mieux" ? "Bon tour : celui de l'IA ne fait pas mieux." : rvCle(q) ? `Petit doute : l'IA préférait une autre suite, d'environ ${flPerte(q)} points. L'écart ne se voit plus nettement à la fin du tour ${t.t + 3}.` : rvV(q) === "eq" ? `On ne sait pas : écart de ${rvPts(q)} points entre ton tour et celui de l'IA.` : "Tour correct : pas d'écart qui compte avec l'IA."}</p>` : ""}
     ${q ? rvIaDit(q) : ""}
     <button class="flv" data-rvk="${cher ? t.coups[0][0] : re ? re.k : t.k0}">${cher && duoPret(t) ? "Voir les deux tours coup par coup" : "Ouvrir sur le vrai plateau"}</button>`;
   $("flA").innerHTML = q ? flAutour(t, q) : "";
 }
 // « Jouer autour » (2026-12-29, demande de l'utilisateur : « c'est pas des échecs […] trouver le play qui a le plus de chances de passer »). Calcul
 // du moteur (`juge::parade`) : chaque carte que l'adversaire peut encore avoir et payer, au pire moment ; probabilité exacte selon sa main.
+// Sous FL_FORT, une carte n'a montré aucun effet dans les parties de contrôle (docs/wiki/pages/jouer-autour.md) : montrée à part, jamais citée.
+const FL_FORT = .1, flCourt = c => esc(c.split(",")[0]);
+// La phrase de conclusion : la première carte du tableau, contre les deux tours. x.d : baisse contre le tien et celui de l'IA (null : pas relevée).
+function flDit(x, pm, pn) {
+  if (x.b < FL_FORT) return "Aucune carte relevée ne coûte 10 points ou plus : rien de démontré à craindre.";
+  const c = flCourt(x.n), [a, b] = [pm, pn].map((p, i) => x.d[i] === null ? null : rvPc(Math.max(0, p - x.d[i])));
+  if (b === null) return `${c} n'est relevée que contre ton tour : au pire, il tombe à ${a}. Celui de l'IA est à ${rvPc(pn)}.`;
+  if (a === null) return `${c} n'est relevée que contre le tour de l'IA : au pire, il tombe à ${b}. Le tien est à ${rvPc(pm)}.`;
+  const e = parseInt(b) - parseInt(a), s = RV_CLE * 100;   // les pourcentages affichés ; moins de 4 points d'écart ne tranche rien
+  return e >= s ? `S'il a ${c}, au pire : ${a} avec ton tour, ${b} avec celui de l'IA. Celui de l'IA garde plus de chances.` : e <= -s ? `S'il a ${c}, au pire : ${a} avec ton tour, ${b} avec celui de l'IA. Le tien garde plus de chances.` : `S'il a ${c}, au pire : ${a} avec ton tour, ${b} avec celui de l'IA. Trop proche pour les départager.`;
+}
 function flAutour(t, q) {
   const A = esc(foe()), M = q.me.au, I = q.ia && q.ia.au, C = new Map();
-  [M, I].forEach((a, i) => { if (a) for (const c of a.c) { const x = C.get(c[0]) || { c, d: [0, 0] }; if (c[4] > x.d[i]) x.d[i] = c[4]; if (c[1] > x.c[1]) x.c = c; C.set(c[0], x); } });
-  const L = [...C.values()].sort((a, b) => b.c[1] * Math.max(...b.d) - a.c[1] * Math.max(...a.d)).slice(0, 4);
+  // une ligne par carte : n nom, p probabilité qu'il l'ait, q moments (0 pendant ton tour, 1 au sien), d baisses, b la plus forte et son coup
+  [M, I].forEach((a, i) => { if (a) for (const c of a.c) { const x = C.get(c[0]) || { n: c[0], p: 0, r: c[2], tot: c[3], q: new Set(), d: [null, null], b: 0, coup: "" }; x.q.add(c[6]); x.p = Math.max(x.p, c[1]); x.d[i] = Math.max(x.d[i] || 0, c[4]); if (c[4] > x.b) { x.b = c[4]; x.coup = c[5]; } C.set(c[0], x); } });
+  const L = [...C.values()].sort((a, b) => (b.b >= FL_FORT) - (a.b >= FL_FORT) || b.p * b.b - a.p * a.b).slice(0, 4), forte = L.filter(x => x.b >= FL_FORT), faible = L.filter(x => x.b < FL_FORT);
   const lui = `<p><span>${q.adv.main > 1 ? `${A} a ${q.adv.main} cartes en main` : q.adv.main ? `${A} a 1 carte en main` : `${A} n'a plus de carte en main`}</span> <span>${t.adv > 1 ? `et ${t.adv} runes prêtes pour réagir pendant ton tour.` : t.adv ? "et 1 rune prête pour réagir pendant ton tour." : "et aucune rune prête : il ne peut presque rien faire pendant ton tour."}</span></p>`;
   if (!L.length) return `<section class="fla"><h4>Jouer autour</h4>${lui}<p>Aucune carte de son deck ne te coûte 4 points ou plus à elle seule, ni maintenant, ni à son prochain tour.</p></section>`;
   // Un tour qui ne tente rien « passe » toujours : on montre donc aussi ce qui reste si l'adversaire a la carte la plus coûteuse.
-  const P = (nom, a, p, cls, s) => { const w = a.c.reduce((m, c) => c[4] > m[4] ? c : m, ["", 0, 0, 0, 0]); return { nom, a, p, cls, s, w: w[0], pire: Math.max(0, p - w[4]) }; };
+  const P = (nom, a, p, cls, s) => { const w = a.c.reduce((m, c) => c[4] >= FL_FORT && c[4] > m[4] ? c : m, ["", 0, 0, 0, 0]); return { nom, a, p, cls, s, w: w[0], pire: Math.max(0, p - w[4]) }; };
   const X = [P("Ton tour", M, q.me.p[0], "me")]; if (I) X.push(P("Le tour de l'IA", I, q.ia.p[0], "ia"));
   const [m, n] = X, fort = n && n.a.e > m.a.e ? n : m;
   // le plus sûr des tours essayés, s'il passe nettement plus souvent que le meilleur sans coûter de chances
   const R = q.autres.map(([s, p, a]) => P("Le plus sûr", a, p, "sur", s)).filter(x => x.a.passe >= fort.a.passe + .05 && x.a.e >= fort.a.e - .03).sort((x, y) => y.a.passe - x.a.passe || y.a.e - x.a.e)[0]; if (R) X.push(R);
-  const court = c => esc(c.split(",")[0]), dit = !n || !n.w && !m.w ? "" : !n.w ? `${court(m.w)} ne gêne que ton tour : celui de l'IA y résiste.` : n.pire >= m.p ? `Même s'il a ${court(n.w)}, le tour de l'IA reste meilleur : ${rvPc(n.pire)} contre ${rvPc(m.p)}.` : n.p > m.p ? `Le tour de l'IA rapporte plus, sauf s'il a ${court(n.w)} : il tombe alors à ${rvPc(n.pire)}.` : `Ton tour craint moins ${court(n.w)} que celui de l'IA.`;
-  const bar = x => `<div class="flab ${x.cls}"><span>${x.nom}</span><i><b style="width:${(x.p * 100).toFixed(1)}%"></b><u style="width:${(x.pire * 100).toFixed(1)}%"></u></i><strong>${rvPc(x.p)}</strong></div><p class="flap">${x.w ? `<span>${rvPc(x.pire)} s'il a ${court(x.w)}.</span> ` : ""}<span>${x.a.passe >= .995 ? "Aucune carte seule ne le casse." : `Passe dans ${rvPc(x.a.passe)} des cas.`}</span></p>`;
-  const d = x => x >= .005 ? `<b class="${x >= .1 ? "fort" : ""}">−${Math.round(x * 100)}</b>` : `<b class="nul">0</b>`;
+  const dit = n ? flDit(L[0], m.p, n.p) : "";
+  const bar = x => `<div class="flab ${x.cls}"><span>${x.nom}</span><i><b style="width:${(x.p * 100).toFixed(1)}%"></b><u style="width:${(x.pire * 100).toFixed(1)}%"></u></i><strong>${rvPc(x.p)}</strong></div><p class="flap">${x.w ? `<span>Au pire, ${rvPc(x.pire)} s'il a ${flCourt(x.w)}.</span> ` : ""}<span>${x.a.passe >= .995 ? "Aucune carte seule ne le casse." : `Passe dans ${rvPc(x.a.passe)} des cas.`}</span></p>`;
+  const d = x => x === null ? `<b class="nul">–</b>` : x >= FL_FORT ? `<b class="fort">−${Math.round(x * 100)}</b>` : `<b>−${Math.min(9, Math.round(x * 100))}</b>`;
+  const lig = ({ n: c, p, r, tot, q: mo, d: x, coup }) => `<tr title="${esc(cap(rvFin(coup)))}"><td>${ATL[c] ? mini(c) : ""}</td><td><b>${flCourt(c)}</b><small><span>${mo.size > 1 ? "pendant ton tour ou au sien" : mo.has(1) ? "à son prochain tour" : "pendant ton tour"}</span> · <span>${`${r} sur ${tot} pas encore vue${r > 1 ? "s" : ""}`}</span></small></td><td>${rvPc(p)}</td><td>${d(x[0])}</td>${I ? `<td>${d(x[1])}</td>` : ""}</tr>`;
   return `<section class="fla"><h4>Jouer autour</h4>${dit ? `<p class="flad"><b>${dit}</b></p>` : ""}${lui}
     <div class="flag"><div><h5>Tes chances, et s'il a la pire carte</h5>${X.map(bar).join("")}${R ? `<p class="rvpq"><span>Le plus sûr</span> : ${R.s.map(x => `<span>${esc(cap(rvFin(x)))}</span>`).join(" → ")}</p>` : ""}</div>
-    <div><table class="flat"><thead><tr><th colspan="2">Carte à craindre</th><th>Il l'a</th><th>Ton tour</th>${I ? "<th>L'IA</th>" : ""}</tr></thead><tbody>${L.map(({ c, d: x }) => `<tr title="${esc(cap(rvFin(c[5])))}"><td>${ATL[c[0]] ? mini(c[0]) : ""}</td><td><b>${esc(c[0].split(",")[0])}</b><small><span>${c[6] ? "à son prochain tour" : "pendant ton tour"}</span> · <span>${`${c[2]} sur ${c[3]} pas encore vue${c[2] > 1 ? "s" : ""}`}</span></small></td><td>${rvPc(c[1])}</td><td>${d(x[0])}</td>${I ? `<td>${d(x[1])}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>
-    <div class="small">Un tour passe si ${A} n'a aucune carte qui te coûte 10 points de chances ou plus : ne rien tenter passe toujours, sans rien rapporter. Calcul : la taille de sa main, ses runes, les cartes déjà vues et la liste de son deck ; une seule carte à la fois, jouée au pire moment : en vrai, elle coûte souvent moins. Pour son prochain tour, c'est une estimation, pas encore confirmée.</div></section>`;
+    <div><table class="flat"><thead><tr><th colspan="2">${forte.length ? "Carte à craindre" : "Effet pas démontré"}</th><th>Il l'a</th><th>Ton tour</th>${I ? "<th>L'IA</th>" : ""}</tr></thead><tbody>${forte.map(lig).join("")}${forte.length && faible.length ? `<tr class="flno"><th colspan="${I ? 5 : 4}">Effet pas démontré</th></tr>` : ""}${faible.map(lig).join("")}</tbody></table></div></div>
+    <div class="small">Un tour passe si ${A} n'a aucune carte qui te coûte 10 points de chances ou plus : ne rien tenter passe toujours, sans rien rapporter. Calcul : la taille de sa main, ses runes, les cartes déjà vues et la liste de son deck ; une seule carte à la fois, jouée au pire moment : en vrai, elle coûte souvent moins. Sous 10 points, aucun effet n'a été vu dans les parties de contrôle. Tiret : carte pas relevée contre ce tour. Pour son prochain tour, c'est une estimation, pas encore confirmée.</div></section>`;
 }
 // Ce qui sépare les deux suites à cette étape : moyennes de tous les tirages, seulement ce qui est net
 function flEcarts(q, e) {

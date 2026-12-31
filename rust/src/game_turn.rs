@@ -650,7 +650,8 @@ impl Game {
     /// `conquer(pid, b)` (469.1, 471) : la conquête marque le battlefield (règle du dernier point) et déclenche.
     pub fn conquer(&mut self, pid: usize, b: usize) -> Res<()> {
         self.stats.add(&format!("conquer_P{pid}"), 1);
-        if self.can_score(pid, b)? {
+        let marque = self.can_score(pid, b)?;
+        if marque {
             self.bfs[b].scored.insert(pid);
             if self.p[pid].points >= self.victory - 1 {
                 if self.bfs.iter().all(|x| x.scored.contains(&pid)) {
@@ -672,6 +673,15 @@ impl Game {
             self.hist.conquered.push((uid, oid));
         }
         self.hist.conq_bf[pid].push(b);
+        if !marque {
+            // conquis sans être marqué (Forgotten Monument) : aucun effet de conquête (471.2.c)
+            if self.vieille {
+                let mut avant = self.clone_game();
+                avant.scoring_event("conquer", pid, b, &units)?;
+                self.note_ecart(avant.trigq.len() > self.trigq.len(), "Forgotten Monument");
+            }
+            return Ok(());
+        }
         self.scoring_event("conquer", pid, b, &units)
     }
 
@@ -710,7 +720,8 @@ impl Game {
         Ok(())
     }
 
-    /// `emit_self(o, ev, info)` : un évènement seulement aux capacités déclenchées de o (et de ses équipements).
+    /// `emit_self(o, ev, info)` : un évènement seulement aux capacités déclenchées de o (et de ses équipements, texte copié par
+    /// Svellsongur compris).
     pub fn emit_self(&mut self, o: O, ev: &str, info: Map) -> Res<()> {
         let infov = Value::Map(info);
         if let Some(im) = self.impl_o(o) {
@@ -727,6 +738,15 @@ impl Game {
                 }
             }
         }
+        let n0 = self.trigq.len();
+        for n in self.copied_texts(o) {
+            if let Some(ic) = self.impl_n(&n) {
+                if !ic.on_event.is_none() {
+                    ic.on_event.call(self, &[o.into(), ev.into(), infov.clone()])?;
+                }
+            }
+        }
+        self.note_ecart(self.trigq.len() > n0, "Svellsongur");
         Ok(())
     }
 
@@ -934,9 +954,13 @@ impl Game {
             return Err(GameOver);
         }
         if !self.extra_turns.is_empty() {
+            self.tour_normal.get_or_insert(self.tp);
             self.tp = self.extra_turns.remove(0).int() as usize;
         } else {
-            self.tp = 1 - self.tp;
+            // la file reprend après le dernier tour normal, pas après le tour supplémentaire (737, 738)
+            let normal = self.tour_normal.take().unwrap_or(self.tp);
+            self.note_ecart(normal != self.tp, "Time Warp");
+            self.tp = 1 - normal;
         }
         self.stage = "awaken";
         self.new_turn_bookkeeping();
@@ -997,6 +1021,7 @@ impl Game {
             tp: self.tp.clone(),
             stage: self.stage,
             extra_turns: self.extra_turns.clone(),
+            tour_normal: self.tour_normal,
             effects: self.effects.clone(),
             played: self.played.clone(),
             finalized: self.finalized.clone(),
@@ -1013,6 +1038,8 @@ impl Game {
             effects_gone: self.effects_gone.clone(),
             every_choice: self.every_choice.clone(),
             larges: self.larges,
+            vieille: false,
+            ecart: None,
             tg: None,
             rec: None,
         }

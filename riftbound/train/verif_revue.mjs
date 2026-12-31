@@ -152,6 +152,39 @@ async function baron() {
   await ctx.close();
 }
 
+// Ce que l'analyse affirme est vrai (2026-12-30). « Jouer autour » : deux cartes à baisse variable contre les deux tours, tous les cas balayés ; la phrase en
+// gras est relue dans le tableau et les chances affichés. Puis le tour indécis, et le seuil des réponses pendant le tour de Sehuy.
+async function justesse() {
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  const ev = s => pg.evaluate(s); await pg.goto(`http://localhost:${PORT}/train.html`); for (let i = 0; i < 900 && !await ev("!!CAT && !CHKLATER && !!T").catch(() => false); i++) await pg.waitForTimeout(100);
+  const r = await ev(`(() => { const faux = [], cas = {}, box = document.createElement('div'); let n = 0, faible = 0;
+    const P = [0, .05, .3, .5, .52, .6, 1], A = [null, .04, .07, .0996, .1, .12, .2, .3, .9], B = [null, .05, .11, .25];
+    const au = l => ({ p: .5, e: .4, passe: .8, c: l.filter(x => x[4] !== null) }), carte = (nom, p, d, q) => [nom, p, 2, 3, d, 'joue ' + nom, q, d >= .1 ? 1 : 0];
+    const pc = s => parseInt(s), txt = (e, s) => (e.querySelector(s) || { textContent: '' }).textContent;
+    for (const pm of P) for (const pn of P) for (const am of A) for (const an of A) for (const bm of B) for (const bn of B) for (const seul of [0, 1]) {
+      if (seul && (an !== null || bn !== null || pn !== .5)) continue;
+      const q = { me: { p: [pm, .01], au: au([carte('Defy', .3, am, 0), carte('Falling Star', .2, bm, 1)]) }, ia: seul ? null : { p: [pn, .01], au: au([carte('Defy', .3, an, 0), carte('Falling Star', .2, bn, 0)]) }, autres: [], adv: { main: 4 } };
+      box.innerHTML = flAutour({ t: 3, adv: 2 }, q); n++; const dit = txt(box, '.flad'), pb = x => { if (faux.length < 9) faux.push(x + ' : ' + JSON.stringify([pm, pn, am, an, bm, bn]) + ' « ' + dit + ' »'); };
+      const lig = [...box.querySelectorAll('.flat tr')], sep = lig.findIndex(t => /pas démontré/.test(t.textContent)), L = lig.map((t, i) => [t, i]).filter(([t]) => t.querySelector('td')).map(([t, i]) => ({ nom: t.cells[1].querySelector('b').textContent, d: [...t.cells].slice(3).map(c => c.textContent === '–' ? null : -Number(c.textContent.replace('−', '-'))), faible: sep >= 0 && i > sep }));
+      for (const x of L) { const v = x.nom === 'Defy' ? [am, an] : [bm, bn]; if (x.d.some((d, i) => d === null ? v[i] !== null : Math.abs(d - v[i] * 100) > 1)) pb('tableau'); const f = Math.max(...x.d.map(d => d || 0)) < 10; if (f !== x.faible) pb('carte sous 10 points pas rangée à part'); faible += f; }
+      // « au pire » : une baisse d'au moins 10 points seulement, et le bon chiffre
+      [...box.querySelectorAll('.flap')].forEach((e, i) => { const m = /^Au pire, (\\d+) % s'il a (.+?)\\./.exec(e.textContent), D = i ? [an, bn] : [am, bm], w = Math.max(...D.map(d => d || 0)), p = i ? pn : pm; if (w < .1 ? /s'il a/.test(e.textContent) : !m || Math.abs(+m[1] - Math.max(0, p - w) * 100) > 1) pb('au pire ' + e.textContent); });
+      if (seul || !L.length) { if (dit) pb('phrase sans rien à comparer'); continue; }
+      const p = [pm, pn].map(x => Math.round(x * 100)), reste = (x, i) => Math.max(0, p[i] - x.d[i]); let m;
+      if ((m = /^S'il a (.+), au pire : (\\d+) % avec ton tour, (\\d+) % avec celui de l'IA\\. (.+)$/.exec(dit))) { const x = L.find(l => l.nom === m[1]), [a, c] = [+m[2], +m[3]]; cas[m[4]] = (cas[m[4]] || 0) + 1;
+        if (!x || x.faible || x.d.includes(null) || Math.abs(a - reste(x, 0)) > 1 || Math.abs(c - reste(x, 1)) > 1) pb('chiffres'); if (m[4] !== (c - a >= 4 ? "Celui de l'IA garde plus de chances." : a - c >= 4 ? 'Le tien garde plus de chances.' : 'Trop proche pour les départager.')) pb('conclusion'); }
+      else if ((m = /^(.+) n'est relevée que contre (ton tour|le tour de l'IA) : au pire, il tombe à (\\d+) %\\. (?:Celui de l'IA|Le tien) est à (\\d+) %\\.$/.exec(dit))) { const x = L.find(l => l.nom === m[1]), i = m[2] === 'ton tour' ? 0 : 1; cas[m[2]] = (cas[m[2]] || 0) + 1; if (!x || x.faible || x.d[1 - i] !== null || Math.abs(+m[3] - reste(x, i)) > 1 || +m[4] !== p[1 - i]) pb('un seul tour'); }
+      else if (dit === 'Aucune carte relevée ne coûte 10 points ou plus : rien de démontré à craindre.') { cas.rien = (cas.rien || 0) + 1; if (L.some(x => !x.faible)) pb('rien à craindre'); }
+      else pb('phrase inconnue'); }
+    return { n, faible, faux, cas }; })()`);
+  ok(`jouer autour : ${r.n} combinaisons, la phrase dit toujours ce que montre le tableau (${Object.entries(r.cas).map(([k, n]) => k + " " + n).join(" ; ")}) ${r.faux.join(" || ")}`, r.n > 50000 && !r.faux.length && Object.keys(r.cas).length === 6 && r.faible > 0);
+  // les deux exemples du constat : la carte coûte plus à ton tour ; elle laisse ton tour derrière
+  const dit = await ev(`[[.52, .5, .2, .12], [.5, .6, .3, .15]].map(([a, b, c, d]) => { const x = document.createElement('div'), au = v => ({ p: .5, e: .4, passe: .8, c: [['Defy', .3, 2, 3, v, 'x', 0, 1]] }); x.innerHTML = flAutour({ t: 3, adv: 2 }, { me: { p: [a, 0], au: au(c) }, ia: { p: [b, 0], au: au(d) }, autres: [], adv: { main: 4 } }); return x.querySelector('.flad').textContent; })`);
+  ok(`les deux exemples du constat : « ${dit.join(" » ; « ")} »`, dit[0].startsWith("S'il a Defy, au pire : 32 % avec ton tour, 38 % avec celui de l'IA. Celui de l'IA") && dit[1].startsWith("S'il a Defy, au pire : 20 % avec ton tour, 45 % avec celui de l'IA. Celui de l'IA"));
+  ok("réponse pendant le tour de Sehuy : signalée à partir de 4 points, comme un tour", await ev(`[-.021, -.039, -.04, -.1].map(m => rvReacs({ reac: [[5, 0]] }, { rv: { 0: { ia: {}, d: [m, .005] } } }).length).join()`) === "0,0,1,1");
+  await ctx.close(); ok(`justesse : aucune erreur JS (${errs.join(" | ")})`, !errs.length);
+}
+
 async function run(W, H, mobile) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile });
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e))); pg.on("dialog", d => d.accept());
@@ -218,6 +251,11 @@ async function run(W, H, mobile) {
   ok(`${T} les ${h.tours} mini-plateaux montrent les unités et le score du moteur`, tous);
   const act = await ev("RP.ft.T.map((t, i) => { const q = rvJugTour(t); if (!q) return null; flVa(i); const x = document.querySelector('#flD .flia'); return !!x && x.textContent.includes('niveau ' + LVL_MAX) && (!q.ia || q.ia.s.every(s => x.textContent.includes(rvFin(s)))); }).filter(x => x !== null)");
   ok(`${T} les actions de l'IA la plus haute sont écrites à chacun de tes tours (${act.length})`, act.length === h.S && act.every(Boolean));
+  // un tour indécis (−9 ± 5) : « on ne sait pas » avec l'écart, jamais « Tour correct » ; une réponse coûteuse : son coût est dit pas vérifié
+  const ind = await ev(`(() => { const T_ = RP.ft.T, i = T_.findIndex(t => { const q = rvJugTour(t); return q && q.ia; }), q = rvJugTour(T_[i]), d = q.d, reac = T_[i].reac; T_[i].reac = []; const lu = x => { q.d = x; flVa(i); return $('flD').textContent; }, a = lu([-.09, .05]), z = lu([-.001, .0001]); q.d = d; T_[i].reac = reac;
+    const y = T_.findIndex(t => t.qui), av = T_[y].reac, rv = RP.rv[9999]; T_[y].reac = [[T_[y].k0, 9999]]; RP.rv[9999] = { ...q, tt: 0, d: [-.05, .01], df: q.dt[0], dq: q.dt[1] }; flVa(y); const re = $('flD').textContent; T_[y].reac = av; if (rv) RP.rv[9999] = rv; else delete RP.rv[9999]; flVa(0); return { a, z, re }; })()`);
+  ok(`${T} tour indécis : « On ne sait pas » avec l'écart et son incertitude`, /On ne sait pas : écart de 9 ± 5 points entre ton tour et celui de l'IA\./.test(ind.a) && !/Tour correct/.test(ind.a) && /Tour correct/.test(ind.z));
+  ok(`${T} réponse coûteuse : « coût pas vérifié en parties »`, /un choix te coûte \d+ points de chances\. Coût pas vérifié en parties\./.test(ind.re));
   const col = async i => { const r = await pg.locator("#rvPlot").boundingBox(), x = r.x + await ev(`RP.rvg.X(${i})`), y = r.y + 60; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
   await ev("$('rvPlot').scrollIntoView({ block: 'center' })"); await col(3); await pg.waitForTimeout(100); ok(`${T} toucher la courbe choisit le tour`, await ev("RP.fl.i === 3"));
   await tap('#rvScene [data-fl="1"]'); ok(`${T} ▶ passe au tour suivant`, await ev("RP.fl.i === 4"));
@@ -315,7 +353,7 @@ async function run(W, H, mobile) {
   ok(`${T} aucune erreur JS (${errs.join(" | ")})`, !errs.length);
   await ctx.close();
 }
-await Promise.all([run(1400, 900, false), run(393, 851, true), anglais(), baron()]);
+await Promise.all([justesse(), run(1400, 900, false), run(393, 851, true), anglais(), baron()]);
 await b.close();
 console.log(fails ? `${fails} ÉCHEC(S)` : "tout est OK");
 process.exit(fails ? 1 : 0);

@@ -834,7 +834,7 @@ fn buff_order(g: &mut Game, pid: usize) -> Res<Vec<O>> {
 
 // ====================================================================== jetons
 // Bomb (règle 187.12) — "[Deploy] [Deathknell][>] Deal 2 to an enemy unit here and kill all other Bombs you control
-// here." L'unité ennemie est choisie quand le Deathknell est finalisé ; sans elle, les Bombs meurent quand même.
+// here." L'unité ennemie est choisie quand le Deathknell est finalisé ; sans elle, il est retiré de la chaîne (402.4).
 fn bomb_choose() -> Value {
     bool_fn("_bomb_choose", |g, it| {
         let info = dg(g, it, "info").map().clone();
@@ -848,15 +848,18 @@ fn bomb_choose() -> Value {
         if full_choices(g, Some(c)) {
             cs.sort_by_key(|&u| g.o(u).uid);
         }
-        if !cs.is_empty() {
-            let u = g.ask_obj(c, "bomb_target", &cs, crate::map! { item = it })?.unwrap();
-            if pay_deflect(g, it, u)? {
-                let pred = pred_fn("_bomb_choose.pred", |g, it_, x| {
-                    Ok(g.o(x).ctrl != ctrl(g, it_) && g.o(x).loc == dg(g, it_, "info").map().g("loc").opt_loc())
-                });
-                g.add_target(it, u, pred);
-            }
+        if cs.is_empty() {
+            g.note_ecart(true, "Bomb");
+            return Ok(false);
         }
+        let u = g.ask_obj(c, "bomb_target", &cs, crate::map! { item = it })?.unwrap();
+        if !pay_deflect(g, it, u)? {
+            return Ok(false);
+        }
+        let pred = pred_fn("_bomb_choose.pred", |g, it_, x| {
+            Ok(g.o(x).ctrl != ctrl(g, it_) && g.o(x).loc == dg(g, it_, "info").map().g("loc").opt_loc())
+        });
+        g.add_target(it, u, pred);
         Ok(true)
     })
 }
@@ -2999,12 +3002,14 @@ fn body(r: &mut Registry) {
     });
 
     // Elnuk Herd — "[Hidden] When you play me, give another friendly unit +3 might this turn, then recycle me if I was
-    // played from face down."
+    // played from face down." (sans autre unité alliée à choisir, la capacité est retirée : pas de recyclage non plus, 402.4)
     r.card(Impl {
         hidden: true,
         on_play: on_play_fn("_elnuk_play", |g, o, ctx| {
             let fd = ctx.g("src").opt_str() == Some("facedown");
-            let hb = ctx.g("hidden_bf").opt_loc(); // 811.1.d.2 : la cible est « ici » si jouée face cachée
+            let seule = fd && friends(g, g.o(o).ctrl, false, ctx.g("hidden_bf").opt_loc())?.len() <= 1;
+            g.note_ecart(seule, "Elnuk Herd");
+            // 811.1.d.2 : la cible est « ici » si jouée face cachée
             let res = res_fn("_elnuk_res", |g, it| {
                 mod_target(g, it, 3, 0)?;
                 let m = me(g, it);
@@ -3023,20 +3028,6 @@ fn body(r: &mut Registry) {
             });
             let pred = pred_fn("_elnuk_play.pred", |g, it, u| Ok(ty(g, u) == "Unit" && g.o(u).ctrl == ctrl(g, it) && Some(g.o(u).uid) != g.it(it).src && crate::cards_helpers::hb_ok(g, it, u)));
             q(g, o, "Elnuk Herd", res, crate::map! { fd = fd, hidden_bf = ctx.g("hidden_bf") }, false, trig_target(opts, pred, "target", false, true), Value::None);
-            let oc = g.o(o).ctrl;
-            if fd && friends(g, oc, false, hb)?.len() <= 1 {
-                q0(
-                    g,
-                    o,
-                    "Elnuk Herd (recycle)",
-                    res_fn("_elnuk_play.recycle", |g, it| {
-                        if let Some(m) = me(g, it) {
-                            g.recycle_cards(ctrl(g, it), &[m])?;
-                        }
-                        Ok(())
-                    }),
-                );
-            }
             Ok(())
         }),
         ..imp("Elnuk Herd")
@@ -3630,8 +3621,9 @@ fn chaos(r: &mut Registry) {
             let choose = bool_fn("_stranger.choose", |g, it| {
                 let mut bfs: Vec<usize> = match dg(g, it, "hidden_bf").opt_loc() {
                     Some(h) => vec![h.bf().expect("carte cachée à un battlefield")],
-                    None => vec![0, 1],
+                    None => (0..g.bfs.len()).collect(), // Baron Pit compris (187.9)
                 };
+                g.note_ecart(bfs.len() > 2, "Bedeviling Stranger");
                 bfs.sort_by_key(|&b| -(g.units(None, Some(Loc::Bf(b))).len() as i64));
                 let c = ctrl(g, it);
                 let b = g.ask(c, "stranger_bf", bfs.into_iter().map(|b| Value::Loc(Loc::Bf(b))).collect(), crate::map! { item = it })?;
@@ -3690,23 +3682,25 @@ fn chaos(r: &mut Registry) {
     });
 
     // Evelynn, In Control — "[Disarm] When I hold, if you control a facedown card here, score 1 point."
-    // « here » se lit à la résolution : rentrée en base entre-temps, pas de point (la base n'a pas de carte face cachée).
+    // La carte face cachée se compte quand elle tient le battlefield (383.2.a.1), plus à la résolution.
     r.card(Impl {
         kw: crate::map! { Disarm = 1 },
         on_event: on_event_fn("Evelynn, In Control.on_event", |g, o, ev, info| {
-            if ev == "hold" && hold_me(g, o, info) {
+            let c = g.o(o).ctrl;
+            if ev != "hold" || !hold_me(g, o, info) {
+                return Ok(());
+            }
+            let cachee = move |g: &Game, l: Option<Loc>| matches!(l, Some(Loc::Bf(b)) if g.bfs[b].facedowns.iter().any(|&x| g.o(x).owner == c));
+            let ok = cachee(g, Some(Loc::Bf(info.g("bf").int() as usize)));
+            g.note_ecart(!ok, "Evelynn, In Control");
+            if ok {
                 q0(
                     g,
                     o,
                     "Evelynn, In Control",
-                    res_fn("Evelynn, In Control.res", |g, it| {
-                        let Some(m) = me(g, it) else { return Ok(()) };
-                        let c = ctrl(g, it);
-                        if let Some(Loc::Bf(b)) = g.o(m).loc {
-                            if g.bfs[b].facedowns.iter().any(|&x| g.o(x).owner == c) {
-                                g.gain_point(c, "Evelynn, In Control")?;
-                            }
-                        }
+                    res_fn("Evelynn, In Control.res", move |g, it| {
+                        g.note_ecart(!cachee(g, me(g, it).and_then(|m| g.o(m).loc)), "Evelynn, In Control");
+                        g.gain_point(ctrl(g, it), "Evelynn, In Control")?;
                         Ok(())
                     }),
                 );
@@ -5515,13 +5509,16 @@ fn battlefields(r: &mut Registry) {
     // Cosmic Vista — "When you hold here, if your Rune Deck is empty, you score 1 point."
     r.card(Impl {
         bf_event: idx_event_fn("Cosmic Vista.bf_event", |g, b, ev, info| {
-            if ev == "hold" && info.g("bf").opt_int() == Some(b as i64) {
-                let p = info.g("pid").int() as usize;
+            // la condition se lit au Hold, plus à la résolution (383.2.a.1)
+            if ev != "hold" || info.g("bf").opt_int() != Some(b as i64) {
+                return Ok(());
+            }
+            let p = info.g("pid").int() as usize;
+            g.note_ecart(!g.p[p].rune_deck.is_empty(), "Cosmic Vista");
+            if g.p[p].rune_deck.is_empty() {
                 let res = res_fn("Cosmic Vista.res", |g, it| {
-                    let c = ctrl(g, it);
-                    if g.p[c].rune_deck.is_empty() {
-                        g.gain_point(c, "Cosmic Vista")?;
-                    }
+                    g.note_ecart(!g.p[ctrl(g, it)].rune_deck.is_empty(), "Cosmic Vista");
+                    g.gain_point(ctrl(g, it), "Cosmic Vista")?;
                     Ok(())
                 });
                 g.queue_trigger(p, "Cosmic Vista", res, Map::new(), None, false, Value::None, Value::None);

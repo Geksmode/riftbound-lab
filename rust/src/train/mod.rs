@@ -35,6 +35,8 @@ thread_local! {
     pub(super) static MODE: Cell<(usize, usize, bool)> = const { Cell::new((0, 1, false)) };
     /// `W["ailog"]` : journal de l'IA (hors de l'état : « Reprendre » ne l'efface pas)
     pub(super) static AILOG: RefCell<Vec<Json>> = const { RefCell::new(vec![]) };
+    /// réponse de l'IA à une question que la partie rejouée ne posait pas (`ScriptAI`) : pas notée, le journal reste aligné sur le script
+    pub(super) static PAS_NOTEE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// adresse de `W["g"]` (`s is W.get("g")`)
     pub(super) static MAIN: Cell<usize> = const { Cell::new(0) };
     /// question ou erreur levée pendant une opération (NeedChoice, AIDesync, IndexError...)
@@ -170,14 +172,21 @@ pub fn tg_ask_pre(g: &mut Game, pid: usize, options: &[Value]) {
 /// `TGame.ask` (après) : chaque réponse de l'IA à une question de la partie réelle va dans son journal.
 pub fn tg_ask_post(g: &mut Game, pid: usize, kind: &str, options: &[Value], r: &Value) {
     let main = MAIN.with(|m| m.get()) == g as *const Game as usize;
+    if PAS_NOTEE.with(|x| x.replace(false)) {
+        return;
+    }
     if pid == AI()
         && !DUEL()
         && main
         && !options.is_empty()
         && !(options.len() == 1 && !matches!(kind, "may" | "may_target" | "order"))
     {
-        let e = enc(r, options);
-        AILOG.with(|l| l.borrow_mut().push(Json::Arr(vec!["a".into(), e, kind.into(), options.len().into()])));
+        let mut e = Json::Arr(vec!["a".into(), enc(r, options), kind.into(), options.len().into()]);
+        if g.vieille {
+            // rejeu d'avant les règles 2 : la réponse garde le rang et le nombre enregistrés
+            e = reponse_enregistree(&mut g.agents.0[pid], kind).unwrap_or(e);
+        }
+        AILOG.with(|l| l.borrow_mut().push(e));
     }
 }
 

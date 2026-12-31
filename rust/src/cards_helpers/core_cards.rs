@@ -96,7 +96,6 @@ pub fn register_core_ask_text(r: &mut Registry) {
         ("reksai_play", "Quelle carte révélée jouer ?"),
         ("rell_pick", "Quel équipement de ta main jouer et attacher ?"),
         ("rengar_target", "Quelle unité cibler ?"),
-        ("resurrect_pick", "Quelle unité de ta défausse ramener ?"),
         ("return_gear", "Quel équipement renvoyer en main ?"),
         ("return_pick", "Quelle carte renvoyer en main ?"),
         ("rites_pick", "Quelle unité de ta défausse jouer ?"),

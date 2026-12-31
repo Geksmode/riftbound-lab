@@ -2,7 +2,7 @@
 # Porte d'intégration : rien n'entre dans une branche de travail ni dans main sans passer par là.
 #
 #   scripts/verifier.sh            tout : wiki, moteur, table (+ robot navigateur si Playwright et Chromium sont là)
-#   scripts/verifier.sh moteur     wiki + tests + empreinte du jeu de l'IA + fuzz de chaque paquet + parties aléatoires
+#   scripts/verifier.sh moteur     wiki + tests + empreinte du jeu de l'IA + fuzz de chaque paquet + parties aléatoires + serveur PC
 #   scripts/verifier.sh table      construction de la table (+ robots navigateur : téléphone, Hidden, match, duel)
 #   scripts/verifier.sh cible      avant un push de BRANCHE : wiki, puis seulement ce que touchent les fichiers modifiés depuis
 #                                  origin/main (cartes, règles, IA : moteur seul ; page : table et robots choisis par scripts/robots_cibles.mjs). La CI joue tout.
@@ -111,8 +111,8 @@ nrob() {   # robots à la fois pour cette porte : les cœurs partagés entre les
 #   4 ≈ 694 s : atlas2, replay, fleches, espace, regard, multi, unclic, resonating, repeat, gold, revele
 partie() {   # partie <robot> : 1 à 4 (un `case` et non `declare -A` : macOS livre bash 3.2)
   case "$1" in
-    verif_anglais|verif_charm|verif_cibles|verif_deckimg|verif_drapeau|verif_match|verif_mulligan|verif_nashor|verif_predict|verif_riftduels|verif_effets|verif_vs|verif_partie) echo 2 ;;
-    verif_bac|verif_banish|verif_charge|verif_dash|verif_fizz|verif_flow|verif_liens|verif_neeko|verif_reactif|verif_stats|verif_tuto|verif_reprise|verif_donnees|verif_scenes|verif_sehuy|verif_reseaux|verif_comptes) echo 3 ;;
+    verif_anglais|verif_charm|verif_cibles|verif_deckimg|verif_drapeau|verif_match|verif_mulligan|verif_nashor|verif_predict|verif_riftduels|verif_effets|verif_vs|verif_partie|verif_parcours) echo 2 ;;
+    verif_bac|verif_banish|verif_bilan|verif_charge|verif_dash|verif_fizz|verif_flow|verif_liens|verif_neeko|verif_reactif|verif_stats|verif_tuto|verif_reprise|verif_donnees|verif_scenes|verif_sehuy|verif_moteur|verif_reseaux|verif_comptes) echo 3 ;;
     verif_atlas2|verif_espace|verif_fleches|verif_gold|verif_multi|verif_regard|verif_repeat|verif_replay|verif_resonating|verif_revele|verif_unclic|verif_bugs_table|verif_utiliser|verif_bugs_etat|verif_variantes|verif_telephone|verif_analyse|verif_hd|verif_arts) echo 4 ;;
     *) echo 1 ;;   # base, cout, deploy, duel, entrain, hidden, mobile, preuve, qol, showoff, son, puzzles, tournoi, rondes, accueil, et tout robot absent de cette liste
   esac
@@ -148,6 +148,7 @@ comptes() {   # serveur de comptes (serveur/) : 6 s
   node --disable-warning=ExperimentalWarning --test --test-reporter=tap "$ROOT/serveur/comptes.test.mjs" > "$LOG/comptes_tap.txt" 2>&1; local rc=$?
   grep -E "^not ok|error:" "$LOG/comptes_tap.txt"; echo "comptes : $(grep -c '^ok' "$LOG/comptes_tap.txt") tests passés, $(grep -c '^not ok' "$LOG/comptes_tap.txt") échec(s)"; return $rc
 }
+pc()     { python3 "$ROOT/riftbound/pc/test_serveur.py"; }   # serveur de la version PC, dans un dossier temporaire
 RS="$ROOT/rust"; BIN="$RS/target/release"
 # Moteur Rust (bascule du 2026-11-24 : plus de moteur Python). Les tests comprennent la non-régression contre le
 # moteur Python de référence (rust/tests/golden.rs : 312 parties aux journaux figés ; 164 refigées depuis avec le moteur Rust, après des corrections de règles).
@@ -155,11 +156,14 @@ tests()  { cd "$RS" || return 1
            # WebAssembly : même RB_ENGINE que build.sh, sinon cargo le recompile une seconde fois à l'étape table (≈ 70 s)
            # nice (calculs du moteur) : ils cèdent les cœurs aux robots des autres portes, dont certains mesurent la réactivité
            nice cargo build --release -q && RB_ENGINE="$(bash "$TR/engine_id.sh")" nice cargo build --release -q --lib --target wasm32-unknown-unknown || return 1
-           RB_GOLDEN_IA=1 nice cargo test --release -q > "$LOG/cargo.txt" 2>&1; local rc=$?
+           local t0=$SECONDS t1   # compilation des tests, puis exécution, chronométrées à part
+           RB_GOLDEN_IA=1 nice cargo test --release -q --no-run > "$LOG/cargo.txt" 2>&1 || { tail -30 "$LOG/cargo.txt"; return 1; }
+           t1=$SECONDS
+           RB_GOLDEN_IA=1 nice cargo test --release -q > "$LOG/cargo.txt" 2>&1; local rc=$? t2=$SECONDS
            grep -E "FAILED|panicked" "$LOG/cargo.txt" | head -20
            local ok ko; ok=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$4} END {print s+0}')
            ko=$(grep -E "^test result" "$LOG/cargo.txt" | awk '{s+=$6} END {print s+0}')
-           echo "cargo test : $ok tests passés, $ko échec(s) (dont 312 parties de référence identiques)"
+           echo "cargo test : $ok tests passés, $ko échec(s) (dont 312 parties de référence identiques) ; compilation des tests $((t1 - t0)) s, exécution $((t2 - t1)) s"
            [ "$rc" = 0 ] && [ "$ko" = 0 ]; }
 empreinte() { cd "$E" && nice "$BIN/empreinte"; }   # décisions de l'IA à graines fixes = empreinte.json (--maj si le jeu change exprès)
 MODULES="battlefields body calm chaos fury legends mind order radiance"   # rust/src/cardsets (ordre de register_all)
@@ -201,9 +205,9 @@ ROBOTS="anglais:verif_anglais:2400 cache:verif_replay:1200 cache:verif_fleches:9
   cache:verif_dash:600 cache:verif_hidden:900 cache:verif_cout:900 cache:verif_predict:600 cache:verif_flow:600
   cache:verif_mulligan:600 cache:verif_vs:600 cache:verif_revele:600 cache:verif_cibles:600 cache:verif_charm:600 cache:verif_resonating:600 cache:verif_drapeau:900
   cache:verif_showoff:600 cache:verif_fizz:600 cache:verif_repeat:900 cache:verif_gold:600 cache:verif_regard:900
-  cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900 cache:verif_hd:900 cache:verif_arts:600
+  cache:verif_multi:600 cache:verif_deckimg:600 cache:verif_stats:600 cache:verif_qol:900 cache:verif_entrain:900 cache:verif_bilan:900 cache:verif_atlas2:1500 cache:verif_neeko:1200 cache:verif_riftduels:900 cache:verif_effets:900 cache:verif_scenes:900 cache:verif_sehuy:900 cache:verif_hd:900 cache:verif_arts:600
   cache:verif_accueil:600 cache:verif_client:600 cache:verif_incline:600 cache:verif_unclic:900 cache:verif_utiliser:600 cache:verif_bugs_etat:900 cache:verif_bugs_table:900 cache:verif_variantes:600 cache:verif_liens:1500 cache:verif_preuve:600 cache:verif_bac:1200 cache:verif_puzzles:1200 cache:verif_sideboard_ia:600
-  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900 cache:verif_revue:900 cache:verif_reseaux:600 cache:verif_comptes:600"
+  cache:verif_partie:900 cache:verif_telephone:900 cache:verif_reprise:900 cache:verif_analyse:900 cache:verif_donnees:900 cache:verif_tournoi:900 cache:verif_rondes:900 cache:verif_parties:900 cache:verif_revue:900 cache:verif_reseaux:600 cache:verif_comptes:600 cache:verif_parcours:900 cache:verif_moteur:900"
 SEULS=""   # SEULS : robots retenus en mode cible
 havepw() { [ -f /opt/node22/lib/node_modules/playwright/index.mjs ] || (cd "$TR" && node -e "require.resolve('playwright')" >/dev/null 2>&1); }
 relais() { [ -d "$ROOT/riftbound/relais/node_modules/ws" ]; }
@@ -284,7 +288,7 @@ cible() {   # étapes et robots donnés par robots_cibles.mjs : « moteur », «
   echo "Depuis ${base:0:7} :"; echo "${liste:-aucun code modifié}"
   SEULS="$(grep -o '^verif_[a-z0-9_]*' <<<"$liste" | tr '\n' ' ')"
   for r in $SEULS; do [[ "$ROBOTS" == *":$r:"* ]] || { RES+=("ÉCHEC  $r : absent de la liste ROBOTS de verifier.sh"); ECHEC=1; }; done
-  if grep -qx moteur <<<"$liste"; then etape tests tests; parallele empreinte fuzz hasard; fi
+  if grep -qx moteur <<<"$liste"; then etape tests tests; parallele empreinte fuzz hasard pc; fi
   if grep -qx table <<<"$liste"; then
     # sans Playwright, les robots seraient sautés et la porte verte sans avoir rien ouvert
     havepw || { RES+=("ÉCHEC  robots : Playwright absent (dans riftbound/train : npm install --no-save playwright@1.63.0)"); ECHEC=1; return; }
@@ -294,9 +298,9 @@ cible() {   # étapes et robots donnés par robots_cibles.mjs : « moteur », «
 
 case "$QUOI" in
   cible)  parallele wiki comptes; cible ;;
-  moteur) parallele wiki comptes; etape tests tests; parallele empreinte fuzz hasard ;;
+  moteur) parallele wiki comptes; etape tests tests; parallele empreinte fuzz hasard pc ;;
   table)  etape table table; navig ;;
-  tout)   parallele wiki comptes; etape tests tests; parallele empreinte fuzz hasard; etape table table; navig ;;
+  tout)   parallele wiki comptes; etape tests tests; parallele empreinte fuzz hasard pc; etape table table; navig ;;
 esac
 
 echo; echo "=== Porte d'intégration ($QUOI) ==="; printf '%s\n' "${RES[@]}"

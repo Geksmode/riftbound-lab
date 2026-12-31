@@ -108,7 +108,7 @@ async function run(tag, ctxOpts, touch) {
   ok(`${tag} : « Mes parties » prévient que les plus anciennes ne se revoient plus`, /résultat seul/.test(await ev("$('gamesLimit').textContent")));
 
   // ---------- sauvegarde complète et restauration
-  await ev("localStorage.setItem('rbt-puz', JSON.stringify({ g64: { n: 2, items: [{ k: 3, gap: -5, se: 1 }], done: { 3: 1 } } })); menuRender('main')");
+  await ev("localStorage.setItem('rbt-puz', JSON.stringify({ g64: { n: 2, items: [{ k: 3, gap: -5, se: 1 }], done: { 3: 1 } } })); localStorage.setItem('rbt-cout', JSON.stringify(Object.fromEntries([['g64', 11], ['g0', 7]].map(([id, p]) => [id, { v: 6, ia: 10, eng: 'e1', at: '2026-01-01T00:00:00Z', nf: 0, n: 4, t: [[3, p]], r: [] }])))); menuRender('main')");
   await tap("#rail [data-rail=reglages]"); await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
   ok(`${tag} : vue Sauvegarde accessible depuis le menu`, await fits("#bBkSave") && await fits("#bBkOpen"));
   const [dl] = await Promise.all([pg.waitForEvent("download"), tap("#bBkSave")]);
@@ -117,7 +117,7 @@ async function run(tag, ctxOpts, touch) {
   ok(`${tag} : un seul fichier, version et date, toutes les clés rbt-*`, bk.version === 1 && bk.kind === "sauvegarde" && !!bk.date && ["rbt-decks", "rbt-dkhist", "rbt-games", "rbt-bilan", "rbt-puz", "rbt-train", "rbt-plans-test"].every(k => k in bk.data) && !("rbt-duel" in bk.data));
   // appareil différent : un deck du même nom mais différent, une partie à lui
   await ev(`(() => { localStorage.clear(); const d = ${bk.data["rbt-decks"]}['akali-heron']; const n = Object.keys(d.main)[0]; d.main[n] = d.main[n] > 1 ? d.main[n] - 1 : 2; localStorage.setItem('rbt-decks', JSON.stringify({ 'akali-heron': d }));
-    localStorage.setItem('rbt-train', 'my:akali-heron'); localSave({ id: 'ici', seed: 1, moves: [], names: ['Akali','Yi'], updated: '2026-06-01T00:00:00Z', result: { winner: 1, pts: [1,8], turn: 5 } }); })()`);
+    localStorage.setItem('rbt-train', 'my:akali-heron'); localStorage.setItem('rbt-cout', JSON.stringify({ g64: { v: 6, ia: 10, eng: 'e2', at: '2026-02-01T00:00:00Z', nf: 0, n: 5, t: [], r: [[4, 9]] } })); localSave({ id: 'ici', seed: 1, moves: [], names: ['Akali','Yi'], updated: '2026-06-01T00:00:00Z', result: { winner: 1, pts: [1,8], turn: 5 } }); })()`);
   await reload(); await tap("#rail [data-rail=reglages]"); await tap("#menu [data-m=save]"); await waitFor("!!$('bBkSave')");
   const local = (await decks())["akali-heron"];
   // fichiers refusés : rien n'est modifié
@@ -137,8 +137,11 @@ async function run(tag, ctxOpts, touch) {
   ds = await decks();
   ok(`${tag} : le deck d'ici n'est pas écrasé, celui du fichier est gardé à côté`, JSON.stringify(ds["akali-heron"]) === JSON.stringify(local) && !!ds["akali-heron-sauvegarde"] && !!ds["akali-bis"]);
   ok(`${tag} : versions, exercices, autres données suivent`, await ev("JSON.parse(localStorage.getItem('rbt-dkhist'))['akali-heron-sauvegarde'].length >= 2 && JSON.parse(localStorage.getItem('rbt-puz')).g64.done[3] === 1 && localStorage.getItem('rbt-train') === 'my:akali-heron' && JSON.parse(localStorage.getItem('rbt-plans-test'))['akali-heron-sauvegarde'] === 'plan'"));
+  // g64 est là des deux côtés : le résumé d'ici reste entier, sans rien prendre à l'autre moteur ; g0 (résultat seul) arrive avec le sien
+  ok(`${tag} : résumés de « Ce qui te coûte » restaurés, jamais mêlés`, bk.data["rbt-cout"].includes('"e1"') && await ev("(c => c.g64.eng === 'e2' && c.g64.t.length === 0 && c.g64.r[0][1] === 9 && c.g0.t[0][1] === 7 && Object.keys(c).length === 2)(JSON.parse(localStorage.getItem('rbt-cout')))"));
   ok(`${tag} : parties réunies sans mention « importée »`, await ev("Object.keys(localGames()).length === 60 && Object.values(localGames()).filter(g => g.imp).length <= 1 && !!localGames().ici && !localGames().g64.imp"));
   await ev("menuRender('bilan'); BILALL = true; bilanLoad()"); await waitFor("!!document.querySelector('#bilTot .bilrow')"); await pg.waitForTimeout(300);
+  ok(`${tag} : après passage au Bilan, les résumés des parties présentes restent`, await ev("Object.keys(JSON.parse(localStorage.getItem('rbt-cout'))).sort().join()") === "g0,g64");
   ok(`${tag} : le Bilan compte les parties restaurées (65 + celle d'ici : ${await tot()})`, (await tot()) === "40-26");
   // une deuxième fois : rien à ajouter
   await ev("menuRender('save')"); await pg.setInputFiles("#fBk", file); await waitFor("!!$('bkList')");

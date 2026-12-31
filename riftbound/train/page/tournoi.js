@@ -28,7 +28,7 @@ function tourDraw(rnd = Math.random) {   // tirage avec remise, au poids de la l
 function tourStart(mk, lvl, n) {
   if (tourOn()) return tourOpen();
   if (!tourFile()) return;   // le tournoi fini d'avant entre dans l'historique avant d'être remplacé
-  store.set("rbt-mine", mk); store.set("rbt-niv", lvl); store.set("rbt-mode", "tour"); store.set("rbt-tourn", n);
+  store.set("rbt-mine", mk); store.set("rbt-nivt", lvl); store.set("rbt-mode", "tour"); store.set("rbt-tourn", n);
   if (tourSet({ id: Date.now().toString(36) + "-t", mk, mine: deckArg(mk), deck: engineDeck(mk), lvl, n, r: [], at: new Date().toISOString() })) tourPlay();
 }
 let TOURBUSY = false;

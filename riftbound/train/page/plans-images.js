@@ -91,9 +91,17 @@ function gpAlias(t, lg) {
 }
 // cartes de « Tue d'abord », sans celles qui servent à les tuer
 const gpKill = (x, all) => { const s = gpScan(gpNoMk(x).replace(/;[\s\S]*| : une [\s\S]*| : le tir[\s\S]*/, "").replace(/\. [\s\S]*/, ""), all); return gpUniq(gpIdx(s.t.replace(/avec \u0001\d+\u0001/g, "")).map(i => s.c[i])); };
+const GP_SIDE = /([+-])(\d+) \u0001(\d+)\u0001(?:\s*\(([^)]*)\))?(?:\s*(\[[^\]]*\]))?(?=\s*[,/.])/g;
+// Ligne « Side » du guide d'Akali contre une légende, pour l'éditeur : { out, in, note : la ligne telle quelle, marques et conditions comprises }, ou null.
+async function gpSideSeed(lg) {
+  const t = (planSections(await planText(planP("akali-guide"))).find(x => x[0].toLowerCase() === lg.toLowerCase()) || [])[1], x = t && gpItems(t).o.Side; if (!x) return null;
+  const s = gpScan(x, gpAlias(t, lg).al), r = { out: {}, in: {}, note: "Guide : " + x };
+  for (const m of s.t.matchAll(GP_SIDE)) { const o = m[1] === "+" ? r.in : r.out, n = s.c[m[3]]; o[n] = (o[n] || 0) + +m[2]; }
+  return cnt(r.out) || cnt(r.in) ? r : null;
+}
 function gpSideGuide(x, al) {
   const s = gpScan(x, al), out = [], inn = [], src = [], un = y => y.replace(/\u0001(\d+)\u0001/g, (_, i) => s.raw[i]);
-  const left = s.t.replace(/([+-])(\d+) \u0001(\d+)\u0001(?:\s*\(([^)]*)\))?(?:\s*(\[[^\]]*\]))?(?=\s*[,/.])/g, (_, sg, q, i, note, mk) => {
+  const left = s.t.replace(GP_SIDE, (_, sg, q, i, note, mk) => {
     (sg === "+" ? inn : out).push(gpTile(s.c[i], { q: (sg === "+" ? "+" : "−") + q, cls: sg === "+" ? "add" : "cut", note: note && gpText(un(note), al) })); if (mk) src.push(`${s.raw[i]} ${mk}`); return ""; });
   const rest = un(left).replace(/^[\s,/.]+|[,/](?=[\s,/.]*(?:\[|$))/g, "").replace(/^[\s.]+/, "").trim();
   return !out.length && !inn.length ? gpP(x, al) : gpSwap(out, inn) + gpP([...src, rest].filter(Boolean).join(" · "), al);

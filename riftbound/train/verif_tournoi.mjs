@@ -122,7 +122,7 @@ async function run(phone) {
   await tap("#dkMenu"); if (await ev("MENUV !== 'main'")) await ev("menuRender('main')");
   await waitFor("!CHKLATER");   // decks vérifiés : le menu se redessine alors une fois, on attend avant de toucher
   const loaded = () => ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/')).length");
-  ok("aucune fiche chargée avant d'ouvrir « Plans de jeu »", await loaded() === 0);
+  ok("aucune fiche chargée avant d'ouvrir « Plans de jeu », sauf le guide d'Akali, lu par son éditeur de side", await ev("performance.getEntriesByType('resource').filter(x => x.name.includes('/plans/') && !x.name.includes('guide_akali')).length") === 0);
   await tap("#rail [data-rail=train]"); await tap("#menu [data-m=plans]"); await waitFor("!!document.querySelector('[data-plan=akali-guide]') && !!document.getElementById('planLg')");
   const legend = n => phone ? pg.selectOption("#planLg", n) : tap(`[data-gplg="${n}"]`);   // liste déroulante au téléphone, colonne d'images sur ordinateur
   await legend("Nasus, Curator of the Sands"); await waitFor("/Nasus/.test((document.querySelector('[data-plan=akali-guide] h4') || {}).textContent || '')");

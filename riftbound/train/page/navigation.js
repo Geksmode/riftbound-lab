@@ -56,6 +56,7 @@ $("menu").addEventListener("click", async e => {
 // Une destination du menu ou de la navigation (client.js)
 async function menuGo(m) {
   if (m === "new") { if (RP) await exitReplay(); hideMenu(); setupForm(); }
+  else if (m === "tour") tourOpen();
   else if (m === "trainplay") { const k = trainKey(); if (!k) return; store.set("rbt-mine", k); if (RP) await exitReplay(); hideMenu(); setupForm(); }
   else if (m === "pick") { const k = trainKey(); PICKLG = k && CAT ? deckLegend(k) : PICKLG; menuRender("pick"); }
   else if (m === "resume") { if (RP) await exitReplay(); hideMenu(); tableWake(); }
