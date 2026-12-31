@@ -19,10 +19,17 @@ async function run(mob) {
   const manque = cat.filter(([, u]) => !u || !existsSync(new URL("./" + u, import.meta.url))).map(x => x[0]);
   ok(`${T} : une image HD par carte du catalogue (${cat.length} cartes, ${fichiers} fichiers) ${manque.slice(0, 5).join(", ")}`, cat.length > 900 && !manque.length);
   // agrandissement : pixels affichés (densité comprise) / pixels de la première image du fond, une fois chargée
-  await ev(`window.nette = async q => { const o = []; for (const e of document.querySelectorAll(q)) { const c = getComputedStyle(e), u = (/url\\("?([^")]+)"?\\)/.exec(c.backgroundImage) || [])[1], r = e.getBoundingClientRect(); if (!u || !r.width) continue;
+  // Tout est relevé avant la première attente : une carte retirée pendant qu'une image se charge compte quand même.
+  await ev(`window.nette = async q => { const o = [], vus = [...document.querySelectorAll(q)].map(e => [(/url\\("?([^")]+)"?\\)/.exec(getComputedStyle(e).backgroundImage) || [])[1], e.getBoundingClientRect()]); for (const [u, r] of vus) { if (!u || !r.width) continue;
       const i = new Image(); i.src = u; try { await i.decode(); } catch (x) { o.push([u, "non chargée"]); continue; }
       // taille affichée du fond : l'image couvre l'élément (scale des animations compris dans le rectangle ; carte couchée : petit côté)
       const w = /hd\\//.test(u) || /sehuy/.test(u) ? Math.min(r.width, r.height) * devicePixelRatio : null; o.push([u.split("/").slice(-2).join("/"), w ? +(w / Math.min(i.naturalWidth, i.naturalHeight)).toFixed(2) : "vignette"]); } return o; }; 0`);
+  // Les cartes de l'ouverture et de la fin ne vivent que 1,5 et 1,8 s : une machine chargée mesurait après (« rien vu », CI du 2026-12-31).
+  // Figées à 0,5 s et mesurées dès qu'elles entrent dans la page, avant toute autre tâche. À appeler avant de les provoquer ; rend la mesure.
+  const guette = (n, haut = 0) => ev(`window.vues = new Promise(ok => { const fin = l => { o.disconnect(); ok(l); }, o = new MutationObserver(() => {
+      const G = [...document.querySelectorAll("#fxLayer .fxg")]; for (const a of G.flatMap(e => e.getAnimations())) { a.pause(); a.currentTime = 500; }
+      if (G.filter(e => e.getBoundingClientRect().height > ${haut}).length >= ${n}) fin(nette("#fxLayer .fxg")); });
+    o.observe(document.body, { childList: true, subtree: true }); setTimeout(fin, 60000, []); }); 0`);
   const juge = (n, l, max = 1.15) => ok(`${T} : ${n} (${l.slice(0, 4).map(x => x.join(" ×")).join(", ") || "rien vu"})`, l.length > 0 && l.every(x => typeof x[1] === "number" && x[1] <= max));
   const A = "'Akali, Rogue Assassin'", B = "'LeBlanc, Deceiver'";
   await pg.click("[data-m=new]"); await wait("!!document.getElementById('bStart')");
@@ -33,8 +40,8 @@ async function run(mob) {
       await ev(`FX.scene('${n}', ${d}); 0`); await pg.waitForTimeout(t); l = await ev(`nette("${q}")`);
       await pg.screenshot({ path: `${OUT}/hd-${n}-${mob ? "tel" : "ordi"}.png` }); await ev("FX.sceneStop(); 0"); await pg.waitForTimeout(400); }
     juge("scène " + n, l, max); }
-  await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await pg.click("#bStart"); await wait("document.querySelectorAll('#fxLayer .fxg').length >= 2"); await pg.waitForTimeout(500);
-  juge("ouverture, les deux légendes", await ev(`nette("#fxLayer .fxg")`)); await wait("!!document.getElementById('bKeep')"); await pg.click("#bKeep"); await wait("!!V && !working && !$('bKeep')");
+  await ev("$('sSeed').value = '4'; $('sFirst').value = '0'"); await guette(2); await pg.click("#bStart");
+  juge("ouverture, les deux légendes", await ev("vues")); await wait("!!document.getElementById('bKeep')"); await pg.click("#bKeep"); await wait("!!V && !working && !$('bKeep')");
   const N = await ev("Object.keys(CARDS).filter(n => hdDe(n)).length"); await wait(`performance.getEntriesByType('resource').filter(e => /\\/hd\\//.test(e.name)).length >= ${N}`, 30000).catch(() => {});
   ok(`${T} : les cartes de la partie sont demandées d'avance (${hd.size} sur ${N})`, hd.size >= N);
   await pg.waitForTimeout(1500);
@@ -46,7 +53,7 @@ async function run(mob) {
   await ev(`showZoom(document.querySelector("#board .bfcard")); 0`); await pg.waitForTimeout(300); juge("agrandi d'un battlefield", await ev(`nette("#zoom .lieu > span:last-child")`), mob ? 1.35 : 1.15);
   ok(`${T} : battlefield agrandi en paysage`, await ev(`(() => { const r = document.querySelector("#zoom .lieu").getBoundingClientRect(); return r.width > 300 && r.width > r.height; })()`));
   await pg.screenshot({ path: `${OUT}/hd-battlefield-${mob ? "tel" : "ordi"}.png` }); await ev("$('zoom').hidden = true");
-  await ev("concede(); 0"); await wait("[...document.querySelectorAll('#fxLayer .fxg')].some(e => e.getBoundingClientRect().height > 150)"); await pg.waitForTimeout(500); juge("fin de partie", await ev(`nette("#fxLayer .fxg")`));
+  await guette(1, 150); await ev("concede(); 0"); juge("fin de partie", await ev("vues"));
   await pg.screenshot({ path: `${OUT}/hd-fin-${mob ? "tel" : "ordi"}.png` });
   ok(`${T} : aucune erreur (${errs.slice(0, 2).join(" ; ")})`, !errs.length); await pg.context().close();
 }
