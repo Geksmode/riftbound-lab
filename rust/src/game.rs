@@ -543,6 +543,8 @@ pub struct Game {
     pub tp: usize,
     pub stage: &'static str,
     pub extra_turns: Vec<Value>,
+    /// pendant un tour supplémentaire : le joueur du dernier tour normal (737, 738)
+    pub tour_normal: Option<usize>,
     pub effects: Vec<Effect>,
     pub played: [Vec<String>; 2],
     pub finalized: [Vec<String>; 2],
@@ -564,6 +566,10 @@ pub struct Game {
     pub every_choice: bool,
     /// rejeu d'une partie d'avant le 2026-12-30 : l'IA voyait aussi les cibles du mauvais camp (`cards_helpers::tout_voir`)
     pub larges: bool,
+    /// rejeu d'une partie jouée avant les règles 2 (`train::anciennes`) : `note_ecart` surveille. Jamais dans une partie neuve ni une copie de l'IA.
+    pub vieille: bool,
+    /// carte ou règle pour laquelle l'ancien moteur aurait donné autre chose : le rejeu s'arrête là
+    pub ecart: Option<&'static str>,
     /// partie de la table d'entraînement (`train.TGame`) : journal dans la langue de la table, pioches notées, cartes
     /// vues, combats gagnés. None hors de la table et dans les copies (`clone_game`).
     pub tg: Option<Box<crate::observateurs::TableExt>>,
@@ -631,6 +637,7 @@ impl Game {
             tp: 0,
             stage: "setup",
             extra_turns: vec![],
+            tour_normal: None,
             effects: vec![],
             played: [vec![], vec![]],
             finalized: [vec![], vec![]],
@@ -647,6 +654,8 @@ impl Game {
             effects_gone: vec![],
             every_choice: false,
             larges: false,
+            vieille: false,
+            ecart: None,
             tg: None,
             rec: None,
         };
@@ -906,6 +915,13 @@ impl Game {
     /// `obj(uid)` : l'objet de cet uid **sur le plateau**, sinon None.
     pub fn obj(&self, uid: u32) -> Option<O> {
         self.board.iter().copied().find(|&o| self.o(o).uid == uid)
+    }
+
+    /// Rejeu d'une ancienne partie : ici, l'ancien moteur aurait donné `autre` chose que celui d'aujourd'hui.
+    pub fn note_ecart(&mut self, autre: bool, quoi: &'static str) {
+        if self.vieille && autre && self.ecart.is_none() {
+            self.ecart = Some(quoi);
+        }
     }
 
     pub fn on_board(&self, o: O) -> bool {

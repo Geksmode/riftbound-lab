@@ -182,6 +182,14 @@ pub fn unit_play_choices(g: &mut Game, pid: usize, c: O, src: &str, locs: Option
     Ok(out)
 }
 
+/// Façon de jouer une carte sans coût additionnel (Promising Future n'en proposait pas d'autre avant les règles 2, `train::anciennes`).
+pub fn sans_cout_en_plus(ch: &Map) -> bool {
+    // une unité a toujours la clé `acc`
+    let unite = ch.contains("acc");
+    let sienne = |k: &str| matches!(k, "loc" | "acc" | "ignore_energy" | "pay_power");
+    ["acc", "rep", "reps"].iter().all(|k| !ch.g(k).truthy()) && (!unite || ch.0.iter().all(|(k, v)| sienne(k) || !v.truthy()))
+}
+
 const COST_KEYS: [&str; 11] = ["acc", "rep", "reps", "flow", "alt", "alt_e", "alt_reqs", "kill", "xp", "free", "ignore_energy"];
 
 fn oids_of(g: &Game, tg: &Value) -> Map {
@@ -390,7 +398,7 @@ pub fn play_cost_parts(g: &Game, ch: &Map) -> Vec<String> {
         parts.push(tr("avec le coût supplémentaire", "paying the additional cost"));
     }
     if ch.g("xp").truthy() {
-        let x = py_str(g, &ch.g("xp"));
+        let x = if let Value::Bool(_) = ch.g("xp") { "3".to_string() } else { py_str(g, &ch.g("xp")) }; // comme `play_card`
         parts.push(tr(format!("en dépensant {x} XP"), format!("spending {x} XP")));
     }
     parts
@@ -481,6 +489,11 @@ pub fn choix_texte(g: &Game, ch: &Map, k: &str) -> Option<String> {
         }
         "tag" => format!("tag {}", v.opt_str()?),
         "d1" | "d2" => format!("{} → {}", tg((k == "d2") as usize).unwrap_or_else(|| "?".into()), lieu_txt(g, &v)?),
+        "dest2" => {
+            // destination de la répétition (Temptation)
+            let l = lieu_txt(g, &v)?;
+            tr(format!("répétition vers {l}"), format!("repeat to {l}"))
+        }
         "x" => tr(format!("payer {} puissance", v.opt_int()?), format!("pay {} power", v.opt_int()?)),
         "split" => {
             let l = as_seq(&v);
@@ -614,13 +627,16 @@ fn tg_name(g: &Game, u: &Value) -> String {
     }
 }
 
-/// `_choice_label(g, ch)` : libellé d'un choix pour un humain.
+/// `_choice_label(g, ch)` : libellé d'un choix pour un humain. Une clé sans texte est interne : jamais montrée (tests/libelles_questions.rs).
 pub fn choice_label(g: &Game, ch: &Map) -> String {
     let mut keys: Vec<&str> = ch.keys().collect();
     keys.sort();
     let mut parts: Vec<String> = vec![];
     for k in keys {
         let v = ch.g(k);
+        if k == "tg2" && v.list().is_empty() && ch.get("tg").is_none() {
+            continue; // [Repeat] d'un sort sans cible
+        }
         if k == "tg" || k == "tg2" {
             let names: Vec<String> = v.list().iter().map(|u| tg_name(g, u)).collect();
             let names = names.join(", ");
@@ -637,7 +653,14 @@ pub fn choice_label(g: &Game, ch: &Map) -> String {
                 }
                 None => tr("un sort", "a spell"),
             });
-        } else if k == "loc" || k == "dest" {
+        } else if k == "reps" {
+            for r in v.list() {
+                // chaque [Repeat] donné, avec ses propres choix ; nommé, car son prix n'est pas celui du [Repeat] imprimé
+                let rc = Map(r.map().0.iter().filter(|(k, _)| !k.starts_with('_') && !COST_KEYS.contains(&&**k)).cloned().collect());
+                let t = tr("Repeat donné", "granted Repeat");
+                parts.push(if rc.0.is_empty() { t } else { format!("{t} ({})", choice_label(g, &rc)) });
+            }
+        } else if k == "loc" || k == "dest" || k == "bf" {
             match v {
                 Value::Loc(Loc::Base) => parts.push(tr("à la base", "to base")),
                 Value::Loc(Loc::Bf(i)) => parts.push(g.bfs[i].name.clone()),
@@ -656,14 +679,14 @@ pub fn choice_label(g: &Game, ch: &Map) -> String {
             continue;
         } else if k == "demande" {
             parts.push(tr("choisir de nouveau", "choose again"));
-        } else if choice_uids(k).is_some() && !v.is_none() {
+        } else if choice_uids(k).is_some() && !v.is_none() && !matches!(v, Value::Bool(_)) {
             let (fr, en) = choice_uids(k).unwrap();
             let names: Vec<String> = as_seq(&v).iter().map(|x| uid_name(g, x)).collect();
             if !names.is_empty() {
                 parts.push(tr(fr, en) + " " + &names.join(", "));
             }
-        } else if !v.is_none() && !matches!(v, Value::Bool(false)) {
-            parts.push(format!("{k} = {}", py_str(g, &v)));
+        } else if let Some(t) = choix_texte(g, ch, k) {
+            parts.push(t);
         }
     }
     let s = parts.join(&tr(" ; ", "; "));

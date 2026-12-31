@@ -46,7 +46,7 @@ Aucune de ces mesures ne dit si jouer ainsi fait gagner : à tester règle par r
 
 ## Réglage `renfort` (2026-12-01, demande de l'utilisateur)
 Cause probable de l'écart : poids Texel `on_bf` = -4,6 par unité sur un battlefield ; une seconde unité sur un
-battlefield déjà tenu ne rapporte rien à l'évaluation. `renfort=x` (`ai.rs`, `extra_defenders`, désactivé par défaut) :
+battlefield déjà tenu ne rapporte rien à l'évaluation. `renfort=x` (`rust/src/ai/`, `extra_defenders`, désactivé par défaut) :
 bonus de fin de tour (recherche du tour entier, comme `open`) de x par unité en plus de la première sur un battlefield
 où l'IA a des unités et l'adversaire aucune.
 - `renfort=4`, mêmes graines que le niveau 8 (920000-920099, coup d'œil) : renforts 0,37 ± 0,02 par tour (humains

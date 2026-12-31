@@ -102,17 +102,17 @@ async function bacJudge(i) {
   const o = V.dec.options.find(x => x.i === i), v0 = V;
   openModal(`<h3>Exercice</h3><div class="think"><i></i>Analyse de ton coup (${PZ_REP} calculs)…</div>`, false);
   working = true;
-  let hs = [];
-  try { hs = await hintEval(() => T.hint(99, i)); } catch (err) { hs = []; }
+  let hs = [], pb = "";
+  try { hs = await hintEval(() => T.hint(99, i)); } catch (err) { if (err.reseau) pb = errTxt(err); }
   working = false;
   if (V !== v0) return closeModal();
   const me = hs.find(x => x.i === i), best = hs[0];
-  const verdict = !hs.length ? "Pas de verdict : un seul coup possible ici, ou le calcul a échoué."
+  const verdict = pb ? pb : !hs.length ? "Pas de verdict : un seul coup possible ici, ou le calcul a échoué."
     : !me ? "Ce coup n'a pas été évalué assez souvent pour un verdict."
     : me === best ? "Meilleur coup selon l'IA."
     : `Ton coup est à ${gapTxt(me)} du coup préféré de l'IA : ${pzLab(best.label)}.` + (!me.lose && typeof me.se === "number" && -me.gap < 2 * me.se ? " L'écart est sous 2 erreurs types : les deux coups ne sont pas départagés." : "");
   openModal(`<h3>Exercice</h3><div class="mcard"><div class="small">Ton coup : ${esc(o ? pzLab(o.label) : "")}</div><p id="bacVerdict">${esc(verdict)}</p></div>
-    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. 10 valent environ 9 % de chances de gagner.</div>
+    <div class="small" style="color:var(--ink-3)">Moyenne de ${PZ_REP} calculs de l'IA de niveau ${LVL_MAX}, ± erreur type. Écart en points de chances de gagner.</div>
     <div class="big"><button class="main" id="bacRetry">Réessayer</button><button id="bacCont">Continuer la partie</button></div>`, false);
   $("bacRetry").onclick = () => { closeModal(); bacStart(BAC.spec, BAC.puz); };
   $("bacCont").onclick = () => { closeModal(); BAC.judged = true; choose(i); };

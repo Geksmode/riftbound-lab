@@ -46,7 +46,7 @@ battlefield (« Changer » ramène à l'étape 1), tirage ou perdant de la manch
 ## Mode Tournoi (2026-12-22)
 Demande de l'utilisateur, pour s'entraîner dans les conditions de Châteauroux. Ses choix : bouton « Tournoi » à côté de BO1 et BO3, 3 à 9 rondes
 (5 par défaut), adversaires tirés selon **la méta seule** (avec remise, Akali comprise), guide consultable avant la manche 1 et entre les manches.
-- **Code** (`src.html`) : `tourStart`, `tourPlay`, `tourOpen`, `tourSync` ; clé `rbt-tour`, un seul tournoi. L'adversaire et la donne sont écrits dès le
+- **Code** (`src.html`) : `tourStart`, `tourPlay`, `tourOpen`, `tourSync` ; clé `rbt-tour`, un seul tournoi ; niveau à part `rbt-nivt`, 10 au départ. L'adversaire et la donne sont écrits dès le
   tirage : fermer la page ne les change pas. Liste figée au départ. Le moteur ne voit qu'un BO3 normal ; `match.tour` marque la partie.
 - **« Reprendre »** (demande de l'utilisateur) : le dernier coup seulement, comme contre un humain (`tourUndo`). Règle du duel : ni « Passer », ni
   « Terminer le tour », ni après une décision de l'IA ; pas deux reprises de suite, ni après un rechargement.

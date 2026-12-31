@@ -11,6 +11,7 @@ sources: riftbound/pc/serveur.py, riftbound/pc/installer.py, riftbound/pc/test_s
   utilise déjà sur claude.ai (`claude.use("db")`). Même page, même moteur ; `window.RB_PC` distingue la version PC.
 - **Temps de réflexion** : champ `tm`, un nombre par coup de `moves`, en millisecondes depuis que la table a rendu la main.
   Une pause loin du PC est comptée : écarter les valeurs extrêmes avant de conclure.
+- **Niveau** : 10 au premier lancement (2026-12-30) ; une installation d'avant passe de 8 à 10 une seule fois (`pc-niv10`), puis le choix est respecté.
 - **Mettre à jour** : `bash riftbound/train/build.sh` puis `python riftbound/pc/installer.py`. Les parties et les decks ne
   sont jamais touchés. Si `serveur.py` a changé, arrêter l'ancien serveur (PID du port 8790).
 - **Version installée (2026-12-23)** : moteur `009487737b` (niveau 8 de la [nuit du 23](nuit-2026-12-23.md)). Essayée d'abord sur une copie (`installer.py <dossier>`, serveur sur un autre

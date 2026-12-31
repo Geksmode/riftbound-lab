@@ -136,14 +136,15 @@ fn stranger_de_la_main_propose_les_deux_battlefields() {
     assert!(vu.lock().unwrap().iter().any(|(k, o)| k == "stranger_bf" && o.len() == 2));
 }
 
+/// Sans autre alliée ici, la capacité entière est retirée (402.4 à la lettre, décision de l'utilisateur du 2026-12-30) : pas de recyclage.
 #[test]
-fn elnuk_cache_sans_allie_ici_se_recycle_sans_renforcer_ailleurs() {
+fn elnuk_cache_sans_allie_ici_ne_fait_rien() {
     let (mut g, me, _) = partie();
     let loin = unite(&mut g, me, B);
     let m = g.might(loin).unwrap();
     let elnuk = joue_cachee(&mut g, me, "Elnuk Herd", chez(A));
     assert_eq!(g.might(loin).unwrap(), m);
-    assert!(!g.board.contains(&elnuk) && g.p[me].deck.contains(&elnuk), "recyclé");
+    assert!(g.board.contains(&elnuk), "pas recyclé");
 }
 
 /// Comme le joueur de la table : voit tous les choix légaux.

@@ -38,11 +38,18 @@ function splRender() {
     <div class="splcols"><div id="splOut"><div class="grp">À sortir <b>${no}</b></div>${rows("out", d.main)}</div><div id="splIn"><div class="grp">À entrer <b>${ni}</b></div>${rows("in", d.sideboard || {})}</div></div>
     <textarea id="splNote" class="dktxt splnote" placeholder="Note : ce qu'il faut garder en tête contre cette légende" maxlength="1000">${esc(SPL.note)}</textarea>
     <div class="mstat" id="splStat"></div>
-    <div class="big">${SPL.back ? `<button id="splBack">Retour au plan de jeu</button>` : ""}${saved ? `<button id="splDel">Supprimer ce plan</button>` : ""}<button class="main" id="splSave" disabled>Enregistrer le plan</button></div>`);
+    <div class="big">${SPL.back ? `<button id="splBack">Retour au plan de jeu</button>` : ""}${saved ? `<button id="splDel">Supprimer ce plan</button>` : ""}<button id="splGuide" hidden>Partir du guide</button><button class="main" id="splSave" disabled>Enregistrer le plan</button></div>`);
   $("mbox").classList.add("wide");
   $("splLg").onchange = e => splOpen(e.target.value, SPL.id, SPL.back);
   if ($("splBack")) $("splBack").onclick = $("mClose").onclick = SPL.back;
-  $("splNote").oninput = e => { SPL.note = e.target.value; splVerify(); };
+  if (SPL.note) $("splNote").style.height = $("splNote").scrollHeight + 4 + "px";   // note entière : marques et conditions du guide se lisent sans défiler
+  $("splNote").oninput = e => { SPL.note = e.target.value; $("splGuide").hidden = true; splVerify(); };
+  // plan vide, deck Akali : proposer la ligne du guide ; rien n'est enregistré, et un plan existant n'est jamais remplacé
+  if (!saved && !no && !ni && !SPL.note && /^Akali,/.test(d.legend)) { const S_ = SPL; gpSideSeed(S_.lg).then(g => {
+    if (!g || SPL !== S_ || !$("splGuide") || cnt(S_.out) || cnt(S_.in) || S_.note) return;
+    $("splGuide").hidden = false;
+    $("splGuide").onclick = () => { Object.assign(S_, g, { msg: "Rempli depuis le guide, pas encore enregistré : lis la note." }); splRender(); };
+  }).catch(() => {}); }
   $("mbox").querySelectorAll("[data-spp],[data-spm]").forEach(b => b.onclick = () => {
     const k = b.dataset.spp || b.dataset.spm, n = b.dataset.n;
     SPL[k][n] = (SPL[k][n] || 0) + (b.dataset.spp ? 1 : -1); if (SPL[k][n] <= 0) delete SPL[k][n];

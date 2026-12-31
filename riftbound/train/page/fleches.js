@@ -115,6 +115,7 @@ document.addEventListener("keydown", e => {
   if (tabNav && t && t !== document.body) return;
   if (!$("modal").hidden || !$("menu").hidden || RP || !V || V.busy || V.wait || working) return;
   if (V.winner !== null && V.winner !== undefined) return;
+  const vu = $("bSeenOk"); if (vu) { e.preventDefault(); if (t && t.blur && t !== document.body) t.blur(); return vu.click(); }   // cartes révélées : les fermer d'abord
   if (V.ask) {
     const yes = yesIdx(V.ask); if (yes < 0) return;
     e.preventDefault();

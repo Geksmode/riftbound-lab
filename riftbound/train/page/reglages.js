@@ -8,6 +8,7 @@ const SET = { cs: Math.max(70, Math.min(130, +(store.get("rbt-cs") || 100) || 10
   fx: store.get("rbt-fx") !== "0",   // effets de match : cartes qui volent, éclats, bandeaux (2026-12-24, fx.js)
   incl: store.get("rbt-incl") !== "0",   // table inclinée, ordinateur seulement (2026-12-26, incline())
   prev: store.get("rbt-prev") !== "0",   // prévision de combat (2026-12-21)
+  vit: store.get("rbt-vit") === "1",   // vitesse de Sehuy : rapide = pauses entre ses coups divisées par 3 (2026-12-30)
   one: store.get("rbt-one") !== "0", autopass: store.get("rbt-autopass") !== "0" };   // jouer en un clic une carte qui n'a qu'une façon d'être jouée (rbt-one, 2026-12-10)
 function setApply() { document.documentElement.style.setProperty("--cs", SET.cs / 100); }
 setApply();

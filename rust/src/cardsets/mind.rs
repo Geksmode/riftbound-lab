@@ -5,7 +5,7 @@
 //! `g.effects` ou des uids (comme en Python, où les copies de l'IA copient la partie mais pas les fermetures).
 use std::cmp::Ordering;
 
-use crate::actions::{full_choices, loc_allowed, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
+use crate::actions::{full_choices, pay_ctx, play_card, play_forbidden, spell_variants, total_cost};
 use super::common::combinations_idx as combinations;
 use super::common::turn;
 use super::common::mk;
@@ -15,7 +15,7 @@ use crate::cards_helpers::{
     ability, add_ability, all_units, cap, choix_de, empower_ability, enemies, flow_cost, friends, gain_control_item, hb_ok,
     impl_empower, impl_equip, item_by_id, keywords_of, make_token, may_pay, p_enemy, p_enemy_bf_v, p_enemy_v,
     p_friend, p_friend_v, p_unit_bf_v, p_unit_v, play_unit_free, remake_choices, repeat_cost, repeatable,
-    tg_choices, token_locations, trig_target, value, when_empowered, AbilityArgs, Cost,
+    tg_choices, token_locations, trig_target, unit_play_choices, sans_cout_en_plus, value, when_empowered, AbilityArgs, Cost,
 };
 use crate::game::{Game, ItemId, Res, Zone, O, R};
 use crate::game_costs::{any_req, reqs_to_value, Req};
@@ -599,13 +599,11 @@ fn mundo(g: &mut Game, a: &[Value]) -> Res<Value> {
 fn dropboarder(g: &mut Game, a: &[Value]) -> Res<Value> {
     let o = a[0].obj();
     if g.gear(Some(g.o(o).ctrl)).len() >= 2 {
+        // la condition ne se relit pas à la résolution (383.2.a.1)
         let res = f("_dropboarder.res", |g, a| {
-            let it = a[0].item();
-            let me = src_of(g, it);
-            if let Some(me) = me {
-                if g.gear(Some(itc(g, it))).len() >= 2 {
-                    g.ready_obj(me, None, None)?;
-                }
+            if let Some(me) = src_of(g, a[0].item()) {
+                g.note_ecart(g.gear(Some(itc(g, a[0].item()))).len() < 2, "Dropboarder");
+                g.ready_obj(me, None, None)?;
             }
             Ok(Value::None)
         });
@@ -945,13 +943,12 @@ fn porobot(g: &mut Game, a: &[Value]) -> Res<Value> {
     let o = a[0].obj();
     // Gear Unit (spec::UNIT_GEAR) : « other gear » ne le compte pas lui-même.
     if g.gear(Some(g.o(o).ctrl)).into_iter().filter(|&x| x != o).count() >= 3 {
+        // la condition ne se relit pas à la résolution (383.2.a.1)
         let res = f("_porobot.res", |g, a| {
-            let it = a[0].item();
-            let c = itc(g, it);
-            let me = g.it(it).src;
-            if g.gear(Some(c)).into_iter().filter(|&x| Some(g.o(x).uid) != me).count() >= 3 {
-                g.draw(c, 1)?;
-            }
+            let c = itc(g, a[0].item());
+            let me = g.it(a[0].item()).src;
+            g.note_ecart(g.gear(Some(c)).into_iter().filter(|&x| Some(g.o(x).uid) != me).count() < 3, "Patched Porobot");
+            g.draw(c, 1)?;
             Ok(Value::None)
         });
         trig0(g, o, "Patched Porobot", res);
@@ -1151,9 +1148,7 @@ fn swain(g: &mut Game, a: &[Value]) -> Res<Value> {
     if ev == "conquer" && pid_is_ctrl(g, info, o) && in_list(&info.g("units"), o) && swain_ok(g, g.o(o).ctrl) {
         let res = f("_swain.res", |g, a| {
             let c = itc(g, a[0].item());
-            if swain_ok(g, c) {
-                g.gain_point(c, "Swain, Visionary")?;
-            }
+            g.gain_point(c, "Swain, Visionary")?; // condition lue au déclenchement (383.2.a.1)
             Ok(Value::None)
         });
         trig0(g, o, "Swain, Visionary", res);
@@ -1861,38 +1856,39 @@ fn friends_damaged_first(g: &mut Game, pid: usize, hb: Option<Loc>) -> Res<Vec<O
 // Promising Future — "Each player looks at the top 5 cards of their Main Deck, chooses one, then recycles the rest.
 // Starting with the next player, each player plays those cards, ignoring Energy costs. (They must still pay Power
 // costs.)"  A chosen card that can't be played (no legal choice, Power unpayable) stays on top of its deck.
+// Seul le coût d'énergie de base est ignoré (356.1.b.2) : coûts additionnels obligatoires (356.2.a), [Accelerate] et [Repeat] (356.1.b.3)
+// restent, leur énergie comprise.
 fn pf_plays(g: &mut Game, pid: usize, c: O) -> Res<Vec<Map>> {
     let Some(im) = g.impl_o(c) else { return Ok(vec![]) };
     let t = ty(g, c);
     let chs: Vec<Map> = if t == "Unit" {
         let mut ls = vec![Loc::Base];
         ls.extend(g.bfs.iter().filter(|b| b.ctrl == Some(pid)).map(|b| Loc::Bf(b.idx)));
-        let mut permis = vec![];
-        for l in ls {
-            if loc_allowed(g, pid, c, l)? {
-                permis.push(map! { loc = l });
-            }
-        }
-        permis
+        unit_play_choices(g, pid, c, "deck", Some(ls))?
     } else if t == "Gear" {
         vec![map! { loc = Loc::Base }]
     } else {
+        let ctx = map! { hidden_bf = Value::None, card = c, src = "deck" };
         let base = if !im.choices.is_none() {
-            map_vec(&choix_de(g, &im, pid).call(g, &[pid.into(), map! { hidden_bf = Value::None, card = c }.into()])?)
+            map_vec(&choix_de(g, &im, pid).call(g, &[pid.into(), ctx.clone().into()])?)
         } else {
             vec![Map::new()]
         };
-        cap(g, base, 8, Some(pid))
+        let base = cap(g, base, 8, Some(pid));
+        spell_variants(g, pid, c, im, base, &ctx, false)?
     };
     let mut out = vec![];
+    let ctx = pay_ctx(g, c);
     for ch in chs {
         let mut ch = ch;
         ch.set("ignore_energy", true);
         ch.set("pay_power", true);
-        let mut ch2 = ch.clone();
-        ch2.set("free", false);
-        let (_, reqs) = total_cost(g, pid, c, &ch2, "hand")?;
-        if g.can_pay(pid, 0, &reqs, &Value::None)? {
+        let (e, reqs) = total_cost(g, pid, c, &ch, "deck")?;
+        let ok = g.can_pay(pid, e, &reqs, &ctx)?;
+        // avant les règles 2 : énergie des coûts en plus ignorée, ressources réservées (légende de Lux) inutilisées
+        let autre = g.vieille && sans_cout_en_plus(&ch) && g.can_pay(pid, 0, &reqs, &Value::None)? != ok;
+        g.note_ecart(autre, "Promising Future");
+        if ok {
             out.push(ch);
         }
     }
@@ -1911,7 +1907,9 @@ fn promising(g: &mut Game, a: &[Value]) -> Res<Value> {
         }
         let mut keys = vec![];
         for &x in &top {
-            keys.push((pf_plays(g, pid, x)?.is_empty(), -se(g, x), cn(g, x)));
+            let injouable = pf_plays(g, pid, x)?.is_empty();
+            g.note_ecart(injouable && ty(g, x) == "Unit", "Promising Future"); // coût obligatoire (Cruel Patron), qu'elle ne faisait pas payer
+            keys.push((injouable, -se(g, x), cn(g, x)));
         }
         let sorted = sort_keyed(top.clone(), keys);
         let c = g.ask(pid, "promising_pick", sorted.iter().map(|&x| Value::Obj(x)).collect(), Map::new())?.obj();
@@ -1930,6 +1928,7 @@ fn promising(g: &mut Game, a: &[Value]) -> Res<Value> {
             continue;
         }
         let plays = pf_plays(g, pid, c)?;
+        g.note_ecart(!plays.is_empty() && ty(g, c) == "Unit" && !plays.iter().any(sans_cout_en_plus), "Promising Future");
         if plays.is_empty() {
             continue;
         }

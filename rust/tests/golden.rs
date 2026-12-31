@@ -10,6 +10,10 @@
 //! Le 2026-12-30 : 147 parties au hasard et 8 de l'IA, chasse aux bugs (`docs/wiki/pages/chasse-bugs-2026-12-30.md`) : cibles du mauvais camp retirées
 //! à l'IA (105 des 147), priorité rendue après une pose en réaction (31), lieu du jeton de Viktor et Lillia, might de Kennen, coût additionnel offert à
 //! une unité rejouée.
+//! Le même jour, audit A-04 (`regles_a04.rs`) : 25 parties au hasard et 1 de l'IA. Promising Future propose les coûts additionnels (7028, 7083, 7085,
+//! 7152, 7153, 7170, 7174, 7239, 7290, 7292), Bomb sans ennemi ici retirée de la chaîne (7055, 7124, 7193, 7258), [Accelerate] depuis la face
+//! cachée avec Rek'Sai, Breacher (7114, 7133, 7168, 7237, 7278), Heedless Resurrection choisit sa carte à la pose (7126, 7142, 7195, 7211, 7264),
+//! Forgotten Monument sans effet de conquête (7068, 9010).
 //! Les parties de l'IA (lentes) ne tournent qu'avec `RB_GOLDEN_IA=1` ; les parties aléatoires tournent toujours.
 use riftbound::md5::md5_hex;
 use std::sync::atomic::{AtomicUsize, Ordering};

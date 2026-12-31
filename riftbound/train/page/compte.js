@@ -6,7 +6,8 @@
 // copie du compte quitte l'appareil et ce qui y était avant revient. Changer de compte recharge la page.
 //   compte:login  compte dont ce navigateur garde la copie      compte:vers  { clé : [version du serveur, empreinte de la valeur envoyée ou reçue, empreintes de ses éléments (cptArbre)] }
 //   compte:file   { "games/id" ou "decks/id" : 1 à envoyer, 0 à effacer }      invite:rbt-…  données de l'appareil mises de côté
-const CPT_CLES = ["rbt-dkhist", "rbt-bilan", "rbt-puz", "rbt-notes", "rbt-ana", "rbt-arts", "rbt-arts-ex", "rbt-sideplans", "rbt-plans", "rbt-tours", "rbt-train", "rbt-mine", "rbt-pseudo"];
+// (rbt-nivt et rbt-vit, niveau du tournoi et vitesse de Sehuy : des réglages, comme rbt-niv et les sons ; ils restent sur l'appareil, connecté ou non)
+const CPT_CLES = ["rbt-dkhist", "rbt-bilan", "rbt-cout", "rbt-puz", "rbt-notes", "rbt-ana", "rbt-arts", "rbt-arts-ex", "rbt-sideplans", "rbt-plans", "rbt-tours", "rbt-train", "rbt-mine", "rbt-pseudo"];
 // à un joueur, mais laissé sur l'appareil où c'est commencé (match, tournoi et brouillon en cours, analyses à refaire)
 const CPT_ICI = ["rbt-decks", "rbt-games", "rbt-draft", "rbt-live", "rbt-match", "rbt-tour", "rbt-tourms", "rbt-rev", "rbt-dk", "rbt-duel-deck", "rbt-planf"];
 let CPT = null, CPTVU = null, CPTCODE = null;   // CPT : { login, ok (session ouverte), si (le serveur refuse d'écrire par-dessus une version pas encore lue ; pas en 0.3.0) } ; CPTVU : vue de l'écran ; CPTCODE : code de secours à montrer
@@ -35,7 +36,7 @@ function cptBase() {
       if (c === "games" && CPTGAMES && Date.now() - CPTGAMES[0] < 60000) return { docs: [...CPTGAMES[1].values()].map(x => ({ data: () => x })) };
       let m;
       try { m = new Map((await cptApi("GET", c)).filter(x => x && x.id).map(x => [x.id, x])); }
-      catch (e) { return { docs: Object.values(cptLocal(c)).map(x => ({ data: () => x })) }; }
+      catch (e) { if (c === "games") CPTGAMES = null; return { docs: Object.values(cptLocal(c)).map(x => ({ data: () => x })) }; }
       const l = cptLocal(c); for (const [k, v] of Object.entries(cptLis("file"))) { const [col, id] = k.split("/"); if (col !== c) continue; if (v && l[id]) m.set(id, l[id]); else if (!v) m.delete(id); }
       if (c === "games") CPTGAMES = [Date.now(), m]; else stSet("rbt-decks", JSON.stringify(Object.fromEntries(m)));   // decks : la copie suit, un deck effacé ailleurs ne revient pas
       return { docs: [...m.values()].map(x => ({ data: () => x })) };

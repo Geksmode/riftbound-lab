@@ -40,7 +40,7 @@ du joueur à la fin du tour adverse, quelle qu'en soit la cause. La Might n'est 
   arrêté avant verdict.
 - Réactions lues une par une (`reactions_detail.js`) : sur 78 réactions de plus qu'au niveau 8, 31 sauvent le
   battlefield, 31 ne suffisent pas, 18 tombent hors showdown.
-- Réglage `react_utile` (`ai.rs`, `useful_reactions`, désactivé par défaut) : pas de sort de combat hors showdown (sauf
+- Réglage `react_utile` (`rust/src/ai/`, `useful_reactions`, désactivé par défaut) : pas de sort de combat hors showdown (sauf
   s'il fait piocher et qu'on n'a « pas de play », règle de l'utilisateur), ni si le combat reste perdu en Might, ni
   sans unité à soi sur le battlefield. Avec lui : 104 réactions sauvent, 55 ne suffisent pas. Victoires : test en cours.
 
@@ -58,7 +58,7 @@ du joueur à la fin du tour adverse, quelle qu'en soit la cause. La Might n'est 
 
 - **Boucle (2026-11-30)** : le test des quatre règles (graines 970000 et suivantes) s'est bloqué à 80 paires (44,4 %,
   LLR -0,94, sans verdict) : graine 970085, tour 11, l'IA `open=12` déplaçait deux unités à tour de rôle vers le même
-  battlefield, sans fin. Corrigé dans `no_repeat` (`ai.rs`) : un coup déjà joué ce tour depuis un état strictement
+  battlefield, sans fin. Corrigé dans `no_repeat` (`rust/src/ai/`) : un coup déjà joué ce tour depuis un état strictement
   identique est retiré, quelle que soit l'énergie. Test `rust/tests/boucle.rs`. La mesure « 54 parties » de la règle 4
   s'était peut-être bloquée de la même façon. Test relancé sur les graines 980000 et suivantes : en cours.
   Pourquoi le moteur permet ce va-et-vient n'est pas élucidé.
@@ -66,7 +66,7 @@ du joueur à la fin du tour adverse, quelle qu'en soit la cause. La Might n'est 
 - **Deuxième boucle (2026-11-30 au soir)** : relancé sur les graines 980000, le test s'est de nouveau bloqué après
   40 paires (48,8 %, LLR -0,07) : graine 980078. Cause (2026-12-01) : combo Jhin, Murderous Artist + Fiora, Worthy (le même que la graine 920045)
   rejoué dans chaque simulation interne jusqu'à sa limite de 600 coups ; une décision du niveau 8 durait des minutes.
-  Corrigé dans `rollout_policy` (`ai.rs`) : même déplacement borné à 3 par tour simulé. Test `rust/tests/boucle.rs`.
+  Corrigé dans `rollout_policy` (`rust/src/ai/`) : même déplacement borné à 3 par tour simulé. Test `rust/tests/boucle.rs`.
   Test de victoires relancé sur les graines 990000 et suivantes : en cours.
 
 ## Piste

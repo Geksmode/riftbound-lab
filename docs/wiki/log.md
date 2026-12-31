@@ -787,5 +787,8 @@ Demande de l'utilisateur (défaut 6 de l'audit) : 52 morceaux dans `riftbound/tr
 ## [2026-12-30] ingest | Comptes : login et mot de passe
 Demande de l'utilisateur, sans email. Serveur Docker à part (`serveur/`), code de secours pour le mot de passe oublié (sa décision). `pages/comptes.md`. (Claude)
 
+## [2026-12-31] ingest | Swarm d'améliorations
+Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4, Forgotten Monument, niveau 10 par défaut). `pages/swarm-ameliorations-2026-12-30.md` ; `etat.md` allégée, `historique.md` créée. (Claude)
+
 ## [2026-12-31] ingest | Comptes : deux appareils ouverts
 Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)

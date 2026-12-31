@@ -7,7 +7,7 @@
 // choisie pour sa note dans ces tirages (règle 2) ; les chances sont étalonnées (`juge::PENTE_JUGE`). Sous 2 erreurs types : « on ne sait
 // pas ». Le « pourquoi » compte ce qui se passe dans ces rejeux, rien n'est inventé. Gardé dans ce navigateur (rbt-rev), par numéro de
 // décision comme les notes. Fichier inliné par build.sh, style dans revue.css.
-const REV_KEY = "rbt-rev", REV_MAX = 12, RV_K = 5, RV_N1 = 12, RV_N2 = 24, RV_NT = 48, RV_CLE = .04, RV_MIN = .02;
+const REV_KEY = "rbt-rev", REV_V = 6, REV_MAX = 12, RV_K = 5, RV_N1 = 12, RV_N2 = 24, RV_NT = 48, RV_CLE = .04, RV_MIN = .02;
 const RV_C = [["point", "points"], ["battlefield", "battlefields"], ["unité", "unités"], ["Might", "Might"], ["carte en main", "cartes en main"]];
 const RV_TIT = ["Points", "Battlefields", "Unités", "Might", "Cartes en main"], RV_POIDS = [1, 1, .35, .15, .25];
 const rvNb = (x, d = 1) => (Math.abs(x) < .05 ? 0 : x).toLocaleString(I18N.lang, { maximumFractionDigits: d });
@@ -223,6 +223,8 @@ function rvReperes() {
   return o;
 }
 
+// Une étape de l'analyse (rvTaches) : un tour entier, ou une réponse
+async function rvUne(rp, x) { const r = x.reac ? await rvDecide(rp, x.k, false) : await rvJuge(rp, x.t); if (r) (x.reac ? rp.rv : rp.rt)[x.j] = r; rp.rvvu.add(x.j); }
 async function rvScan(refaire) {
   const rp = RP; if (!rp || rp.busy || rp.scan || rp.pz) return;
   rp.busy = true; await rvFaits(rp); if (RP !== rp) return;
@@ -232,7 +234,7 @@ async function rvScan(refaire) {
   for (const x of D) {
     if (S.stop || RP !== rp) break;
     S.i++; if (rp.rvvu.has(x.j)) continue;
-    try { const r = x.reac ? await rvDecide(rp, x.k, false) : await rvJuge(rp, x.t); if (r) (x.reac ? rp.rv : rp.rt)[x.j] = r; rp.rvvu.add(x.j); } catch (e) { err = e; console.error(e); break; }
+    try { await rvUne(rp, x); } catch (e) { err = e; console.error(e); break; }
     if (RP === rp) rvMaj(S);
   }
   rp.scan = null; rp.busy = false; rp.fl = undefined;   // la scène s'ouvre sur le premier tour coûteux
@@ -249,20 +251,25 @@ async function rvOne(k) {   // « Analyser ce coup »
   rp.busy = false; if (RP === rp) { rpCtrl(V); drawArrows(); }
 }
 function rvSave(rp) {
-  const all = keyRead(REV_KEY); all[rp.g.id] = { v: 6, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
+  const c = coutDe(rp), a = !c || coutGarde(rp.g.id, c), b = rvEcrit(rp);   // le résumé pour le Bilan d'abord : il pèse cent fois moins que l'analyse
+  if (!a) toast(b ? "Stockage plein : cette partie n'est pas comptée dans « Ce qui te coûte »." : "Stockage plein : ni l'analyse, ni son résumé pour le Bilan ne sont gardés.", "flash");
+  else if (!b) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
+}
+function rvEcrit(rp) {
+  const all = keyRead(REV_KEY); all[rp.g.id] = { v: REV_V, at: new Date().toISOString(), vu: [...rp.rvvu], d: rp.rv, tt: rp.rt };
   const ids = Object.keys(all).sort((x, y) => String(all[y].at || "").localeCompare(String(all[x].at || "")));
   for (const id of ids.slice(REV_MAX)) delete all[id];
-  if (!keyPut(REV_KEY, all)) toast("Analyse affichée, mais pas gardée (stockage plein ?).", "flash");
+  return keyPut(REV_KEY, all);
 }
 // Un coup ou un tour qui a changé (partie reprise) n'est pas affiché. Les revues sans film (avant la version 3), aux pioches inventées (3) sans « jouer autour » (4) ou jugées par le niveau 8 (5) sont à refaire :
 // rien n'en est gardé, pour ne pas mêler deux juges.
-function rvLoad() {
-  const s = keyRead(REV_KEY)[RP.g.id] || {}, d = isObj(s.d) ? s.d : {}, tt = isObj(s.tt) ? s.tt : {}; RP.rv = {}; RP.rt = {}; RP.rvvu = new Set();
-  for (const [j, r] of Object.entries(d)) { const m = RP.mv[j]; if (RP.r.mine[j] && m && m[0] === "act" && rvOk(r) && r.mi === m[1] && s.v === 6) { RP.rv[j] = r; if (r.main === false) RP.rvvu.add(+j); } }
-  if (s.v !== 6) return;   // avant : pas de film, des pioches inventées, pas de « jouer autour » ou l'ancien juge ; l'analyse est à relancer
-  for (const [j, r] of Object.entries(tt)) if (RP.r.mine[j] && rvOkT(r)) RP.rt[j] = r;
-  for (const j of Array.isArray(s.vu) ? s.vu : []) if (Number.isInteger(j) && !d[j] && !tt[j]) RP.rvvu.add(j);
-  const rp = RP; if (Object.keys(rp.rt).length) rvFaits(rp).then(() => { if (RP === rp && V && rp.f && !rp.scan) { rpCtrl(V); drawArrows(); } }).catch(e => console.error(e));
+function rvLoad(rp = RP) {
+  const s = keyRead(REV_KEY)[rp.g.id] || {}, d = isObj(s.d) ? s.d : {}, tt = isObj(s.tt) ? s.tt : {}; rp.rv = {}; rp.rt = {}; rp.rvvu = new Set();
+  for (const [j, r] of Object.entries(d)) { const m = rp.mv[j]; if (rp.r.mine[j] && m && m[0] === "act" && rvOk(r) && r.mi === m[1] && s.v === REV_V) { rp.rv[j] = r; if (r.main === false) rp.rvvu.add(+j); } }
+  if (s.v !== REV_V) return;   // avant : pas de film, des pioches inventées, pas de « jouer autour » ou l'ancien juge ; l'analyse est à relancer
+  for (const [j, r] of Object.entries(tt)) if (rp.r.mine[j] && rvOkT(r)) rp.rt[j] = r;
+  for (const j of Array.isArray(s.vu) ? s.vu : []) if (Number.isInteger(j) && !d[j] && !tt[j]) rp.rvvu.add(j);
+  if (Object.keys(rp.rt).length) rvFaits(rp).then(() => { if (RP === rp && V && rp.f && !rp.scan) { rpCtrl(V); drawArrows(); } }).catch(e => console.error(e));
 }
 // après la lecture des faits : un tour gardé n'est repris que si ses coups sont toujours les mêmes
 function rvTri(rp) { for (const [j, r] of Object.entries(rp.rt)) { const t = rp.ft.T.find(x => x.j === +j); if (t && rvSig(t) === r.sig && t.coups.length === r.me.pas.length) rp.rvvu.add(+j); else delete rp.rt[j]; } }
@@ -291,3 +298,85 @@ document.addEventListener("click", e => {
   const T = rvTourDe(k); if (T && RP.duoNon && T.coups[0][0] === k) RP.duoNon.delete(T.j);   // « Voir les deux tours » les rouvre
   closeModal(); rpGo(k);
 });
+
+// ------------------------------------------------------------ « Ce qui te coûte » (menu « Bilan », 2026-12-30) : les tours signalés de toutes tes
+// parties analysées. À la fin d'une analyse, un résumé court par partie est gardé à part (rbt-cout), au-delà des REV_MAX analyses complètes :
+// { v, ia, eng : juge et moteur de l'analyse, jamais mêlés | at | nf : 1 si le rejeu s'écarte de la partie, alors pas comptée | n : tours jugés |
+//   t : [[tour, points perdus]], comme affichés par l'analyse | r : pareil pour tes réponses, dont le coût n'est pas vérifié }.
+// Toujours tous les champs : une restauration complète un objet champ par champ, et mêlerait sinon deux analyses.
+const COUT_KEY = "rbt-cout", COUT_MIN = 5;   // sous COUT_MIN parties, l'erreur type ne veut encore rien dire
+let COUTJ = null, COUTL = [];   // juge montré s'il y en a plusieurs ; parties affichées qui restent à analyser
+const coutOk = c => isObj(c) && [c.v, c.ia, c.nf, c.n].every(Number.isInteger) && typeof c.eng === "string" && typeof c.at === "string" && [c.t, c.r].every(l => Array.isArray(l) && l.length < 200 && l.every(x => Array.isArray(x) && x.length === 2 && x.every(y => Number.isInteger(y) && y >= 0) && x[0] > 0));
+const rvFidele = ({ r, g }) => (r.desync === null || r.desync === undefined) && (r.same || !!(g.result && g.result.conceded && String(r.end.pts) === String(g.result.pts)));
+function coutDe(rp) {   // null : rien à garder (partie que le Bilan ne compte pas, analyse incomplète ou faite par deux moteurs)
+  if (!gameSummary(rp.g)) return null;
+  const c = { v: REV_V, ia: LVL_MAX, eng: String(BUILD.engine), at: new Date().toISOString(), nf: 0, n: 0, t: [], r: [] };
+  if (!rvFidele(rp)) return { ...c, nf: 1 };
+  if (!rp.ft) return null;
+  const D = rvTaches(rp), E = [...new Set(D.map(x => (x.reac ? rp.rv : rp.rt)[x.j]).filter(Boolean).map(r => String(r.eng)))];
+  if (E.length > 1 || D.some(x => !rp.rvvu.has(x.j))) return null;
+  const S = rvSuiteP(rp);
+  return { ...c, eng: E[0] || c.eng, n: S.length, t: S.filter(q => rvPese(q.r)).map(q => [q.t.t, flPerte(q.r)]), r: rp.ft.T.flatMap(t => rvReacs(t, rp).map(x => [t.t, flPerte(x.r)])) };
+}
+function coutGarde(id, c) {
+  const all = keyRead(COUT_KEY); if (c.nf && coutOk(all[id]) && !all[id].nf) return true;   // déjà comptée quand le moteur la rejouait encore
+  all[id] = c; return keyPut(COUT_KEY, all);
+}
+function coutPurge(gs) { const all = keyRead(COUT_KEY), la = new Set(gs.map(g => g.id)), x = Object.keys(all).filter(id => !la.has(id)); if (x.length) { for (const id of x) delete all[id]; keyPut(COUT_KEY, all); } }   // partie effacée : son résumé aussi
+const coutMoy = l => { const n = l.length, m = l.reduce((s, x) => s + x, 0) / n; return [m, n > 1 ? Math.sqrt(l.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n) : 0]; };
+// l : points perdus, partie par partie. Moyenne ± erreur type entre parties, ou « on ne sait pas » sous 2 erreurs types (règle 2)
+function coutTxt(l, sur = "") { const [m, s] = coutMoy(l); return l.length < COUT_MIN || (m > 0 && m < 2 * s) ? "on ne sait pas" : m > 0 ? `${rvNb(m)} ± ${rvNb(s)} par partie${sur}` : "aucun tour coûteux"; }
+const coutPts = n => n > 1 ? `${n} points` : `${n} point`, coutPar = n => n > 1 ? `${n} parties` : `${n} partie`;
+function coutBloc(nom, l, sur, ouvert) {   // un adversaire : son total, puis tour par tour (le tien et celui de Sehuy ensemble, pour ne pas dépendre de qui commence)
+  const som = a => a.reduce((s, x) => s + x[1], 0), P = l.map(c => som(c.t)), tot = P.reduce((s, x) => s + x, 0), k = l.reduce((s, c) => s + c.t.length, 0), R = new Map();
+  l.forEach((c, i) => { for (const [t, p] of c.t) { const r = Math.ceil(t / 2); if (!R.has(r)) R.set(r, l.map(() => 0)); R.get(r)[i] += p; } });
+  const T_ = [...R].sort((a, b) => a[0] - b[0]).map(([r, x]) => [r, x, x.reduce((s, y) => s + y, 0)]), max = Math.max(1, ...T_.map(x => x[2]));
+  return `<details class="coutd" data-k="${esc(nom)}" data-n="${l.length}" data-pts="${tot}"${ouvert ? " open" : ""}><summary><span class="bn">${esc(nom)}</span><span class="bs">${coutPar(l.length)} · ${coutPts(tot)}</span>${sur ? `<span class="bilv">${coutTxt(P)}</span>` : ""}<span class="bilsub">Tours coûteux : ${k} sur ${l.reduce((s, c) => s + c.n, 0)} jugés</span></summary>
+    ${T_.map(([r, x, p]) => `<div class="coutr" data-r="${r}" data-pts="${p}"><span>Tours ${2 * r - 1} et ${2 * r}</span><i><b style="width:${(p / max * 100).toFixed(1)}%"></b></i><span class="bs">${coutPts(p)} en ${coutPar(x.filter(Boolean).length)}</span>${sur ? `<span class="bilv">${coutTxt(x, `, sur ${l.length} parties`)}</span>` : ""}</div>`).join("")}</details>`;
+}
+// gs : les parties que le Bilan affiche ; sur : un seul niveau et une seule version de Sehuy, sinon des comptes sans verdict
+function coutHTML(gs, sur) {
+  const C = keyRead(COUT_KEY), vu = gs.filter(g => coutOk(C[g.id])), reste = gs.filter(g => !coutOk(C[g.id])), bons = vu.map(g => [g, C[g.id]]).filter(([, c]) => !c.nf && c.n), nf = vu.filter(g => C[g.id].nf).length, vide = vu.length - nf - bons.length;
+  COUTL = reste.filter(g => Array.isArray(g.moves)).sort((a, b) => String(b.updated || b.started || "").localeCompare(String(a.updated || a.started || "")));
+  const cle = c => `${c.v}|${c.ia}|${c.eng}`, J_ = compte(bons.map(([, c]) => c).sort((a, b) => b.at.localeCompare(a.at)).map(cle)), j = J_.some(x => x[0] === COUTJ) ? COUTJ : (J_[0] || [])[0], P = bons.filter(([, c]) => cle(c) === j), adv = new Map();
+  for (const [g, c] of P) { const n = String((g.names || [])[1] || "?"); adv.set(n, [...(adv.get(n) || []), c]); }
+  const som = l => l.reduce((s, c) => s + c.t.reduce((x, y) => x + y[1], 0), 0), A = [...adv].sort((a, b) => som(b[1]) - som(a[1]) || a[0].localeCompare(b[0])), rep = P.flatMap(([, c]) => c.r);
+  return `<div class="mcard" id="bilCout"><div class="t">Ce qui te coûte</div>
+    <div class="small">Points de chances perdus sur tes tours où l'IA la plus haute fait nettement mieux que toi.</div>
+    ${J_.length > 1 ? `<div class="htrow" role="group" aria-label="Version de l'analyse">${J_.map(([k, n]) => `<button data-coutj="${esc(k)}" aria-pressed="${k === j}">Analyse ${esc(k.split("|")[2].slice(0, 6))} (${n})</button>`).join("")}</div><div class="small">Deux versions du moteur ne se mêlent pas : choisis celle à regarder.</div>` : ""}
+    ${P.length ? (A.length > 1 ? coutBloc("Toutes ces parties", P.map(x => x[1]), sur, true) : "") + A.map(([n, l]) => coutBloc(n, l, sur, A.length < 2)).join("") : `<div class="small" id="coutNon">Aucune partie analysée ici pour l'instant.</div>`}
+    ${rep.length ? `<div class="small" id="coutRep">Tes réponses pendant les tours de Sehuy, à part : ${coutPts(rep.reduce((s, x) => s + x[1], 0))} en ${rep.length}. Coût pas vérifié en parties.</div>` : ""}
+    <div class="small" id="coutEtat">${[P.length ? (sur ? `± : erreur type entre parties. Sous 2 erreurs types, ou sous ${COUT_MIN} parties, on ne sait pas. L'IA peut se tromper.` : "Niveaux ou versions de Sehuy mêlés : des comptes, sans verdict.") : "", nf ? `Pas comptées, le rejeu ne finit pas comme la partie : ${nf}.` : "", vide ? `Sans tour à juger : ${vide}.` : "", reste.length - COUTL.length ? `Trop anciennes pour être analysées, le détail n'est plus gardé : ${reste.length - COUTL.length}.` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" ")}</div>
+    ${COUTL.length ? `<div class="acts"><button id="coutGo"${READY ? "" : " disabled"}>Analyser les parties pas encore vues (${COUTL.length})</button></div>` : ""}</div>`;
+}
+// Les parties pas encore vues, une à la fois, sans quitter le Bilan. Une analyse déjà commencée par ce moteur est finie, pas refaite ; l'analyse
+// complète n'est gardée que s'il reste de la place : elle ne chasse jamais une de celles que tu as ouvertes.
+async function coutLot() {
+  if (RP || working || !T || !COUTL.length) return;
+  const L = COUTL.slice(); let stop = false, n = 0, ko = 0, plein = false, mort = false, sans = "";
+  recKeep(); working = true;
+  openModal(`<h3>Ce qui te coûte</h3><div class="think"><i></i><span id="lotTxt"></span></div><div class="pzprog"><i id="lotBar" style="width:0"></i></div>
+    <div class="small">Quelques secondes à une minute par partie. Ce qui est fini est gardé.</div><div class="prow"><button id="lotStop">Arrêter</button></div>`, false);
+  $("lotStop").onclick = () => { stop = true; $("lotStop").disabled = true; };
+  for (const [i, g] of L.entries()) {
+    if (stop || plein) break;
+    const dit = f => { if (!$("lotTxt")) return; $("lotTxt").textContent = `Partie ${i + 1} sur ${L.length} : ${(g.names || []).join(" contre ")}`; $("lotBar").style.width = Math.round((i + f) / L.length * 100) + "%"; };
+    dit(0);
+    try {
+      const rp = { g, mv: rpMoves(g), r: await J(T.replay_load(JSON.stringify(g))) };
+      if (rvFidele(rp)) {
+        rvLoad(rp); await rvFaits(rp);
+        if ([...Object.values(rp.rt), ...Object.values(rp.rv)].some(r => r.eng !== BUILD.engine)) { rp.rt = {}; rp.rv = {}; rp.rvvu = new Set(); }
+        const D = rvTaches(rp);
+        for (const [k, x] of D.entries()) { if (stop) break; if (!rp.rvvu.has(x.j)) await rvUne(rp, x); dit((k + 1) / D.length); }
+        const R = keyRead(REV_KEY); if (rp.rvvu.size && (R[g.id] || Object.keys(R).length < REV_MAX)) rvEcrit(rp);
+      }
+      const c = coutDe(rp); if (c) { if (!coutGarde(g.id, c)) plein = true; else if (!c.nf) n++; }
+    } catch (e) { console.error(e); if (e.mort) { mort = true; break; } if (e.reseau) { sans = errTxt(e); stop = true; } else ko++; }   // moteur planté : le lot s'arrête, sa fenêtre laisse la place à la reprise
+    try { await J(T.replay_exit()); } catch (e) {}
+  }
+  working = false; closeModal(); if (V) decorate();
+  toast(mort ? `Le moteur s'est arrêté, l'analyse aussi. Parties analysées : ${n}.` : sans ? "Analyse impossible : " + sans : plein ? "Stockage plein : analyse arrêtée, la dernière partie n'est pas comptée." : ko ? `Parties analysées : ${n}. Rejeu impossible : ${ko}.` : `Parties analysées : ${n}.`, mort || sans || plein || ko ? "flash" : "");
+  if (MENUV === "bilan" && !$("menu").hidden) bilanLoad();
+}
+$("menu").addEventListener("click", e => { const t = e.target.closest("[data-coutj],#coutGo"); if (!t || t.disabled) return; if (t.id === "coutGo") return void coutLot(); COUTJ = t.dataset.coutj; bilanLoad(); });

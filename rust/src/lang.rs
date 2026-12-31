@@ -165,7 +165,6 @@ pub const ASK_EN: &[(&str, &str)] = &[
     ("reksai_play", "Which revealed card do you play?"),
     ("rell_pick", "Which gear from your hand do you play and attach?"),
     ("rengar_target", "Which unit do you target?"),
-    ("resurrect_pick", "Which unit from your trash do you bring back?"),
     ("return_gear", "Which gear do you return to hand?"),
     ("return_pick", "Which card do you return to hand?"),
     ("rites_pick", "Which unit from your trash do you play?"),

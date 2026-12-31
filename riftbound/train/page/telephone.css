@@ -12,6 +12,11 @@
   /* « Partie finie », « À toi » en entier : le résultat (déjà dit par la bulle de fin) et, au tutoriel, la loupe cèdent la place */
   .topbar:has(> #mTurn:not([hidden])) #gres { display: none; }
   .topbar:has(> #gtuto:not([hidden])) #bFind { display: none; }
+  /* pastille « Depuis ton dernier coup » affichée : le bouton Menu se réduit à son signe et le Journal perd son compteur, pour lire le tour et le score en entier */
+  .topbar:has(> #mTurn:not([hidden])):has(> #recapChip:not([hidden])) #bMenu { font-size: 0; min-width: 40px; }
+  .topbar:has(> #mTurn:not([hidden])):has(> #recapChip:not([hidden])) #bMenu::before { content: "☰"; font-size: 16px; }
+  .topbar:has(> #mTurn:not([hidden])):has(> #recapChip:not([hidden])) #bJournal b { display: none; }
+  @media (max-width: 359px) { .topbar:has(> #mTurn:not([hidden])):has(> #recapChip:not([hidden])) #bFind { display: none; } }   /* la recherche reste dans Menu, Cartes */
   .topbar #gtuto { padding-inline: 6px; }
   /* chaîne : rien à montrer = pas de cadre ; pleine, elle laisse voir le score adverse (colonne de gauche) */
   #stack.stackcol:not(:has(> :not(.chhead, .empty))) { display: none; }
