@@ -807,3 +807,6 @@ k=12, s=0.002 : 53,2 % ± 0,9 en duel direct (500 paires neuves), mais 58,8 % ±
 
 ## [2026-12-31] ingest | Groupe d'adversaires pour l'entraînement
 Réglage `groupe=` d'`autojeu apprend` et mode `varie` du script : l'IA ne s'entraînait jamais contre le réseau du niveau 10. Essai court à venir. Voir [groupe d'adversaires](pages/groupe-adversaires.md).
+
+## [2026-12-31] ingest | Poids de la version 16961 versés, petit progrès du réseau seul
+10726 + 6 235 itérations. Réseau seul contre celui du niveau 10 : 59,0 % ± 0,3, contre 57,4 % ± 0,3 avant la nuit (8 000 paires, mêmes graines). Voir [groupe d'adversaires](pages/groupe-adversaires.md).

@@ -24,4 +24,7 @@ versions gardées de la même nuit : **jamais contre le réseau du niveau 10** (
 **Essai court, protocole fixé avant de lancer** (4 cœurs, départ 10726, 35 min chacun, même graine 304) : le groupe contre un témoin (`anciens=0.2`, sans groupe). Critère : chacun, réseau seul, contre la 5282,
 8 000 paires, mêmes graines neuves (757000000) ; la 10726 sur les mêmes sert de repère. Aussi contre le glouton. Un essai si court peut ne rien montrer : il sert d'abord à vérifier que tout marche.
 
+**Repères, réseaux seuls** (757000000, mêmes graines) : contre la 5282 (8 000 paires), 10726 **57,4 % ± 0,3**, 16961 **59,0 % ± 0,3** ; contre le glouton (2 000 paires), 78,0 % ± 0,6 et 80,1 % ± 0,6. La nuit du
+30 au 31 décembre a donc fait un peu progresser le réseau, d'environ 1,6 point contre celui du niveau 10. Avec simulations, un écart de cette taille ne se voit pas à ± 1,3.
+
 **Pas fait** : jouer plus souvent contre ceux qui battent l'IA ; un « chasseur » entraîné seulement à la battre ; un entraîneur qui voit les deux mains (l'IA qui joue, elle, ne les verrait pas).

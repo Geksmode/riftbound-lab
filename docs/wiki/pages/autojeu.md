@@ -76,5 +76,5 @@ Akali, à remesurer.**
 ## Reste
 - Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
   nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs`.
-- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`) ; aucun code ne les lit. Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
+- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`) ; `v16961.bin` : après la nuit du 30 au 31. Aucun code ne les lit. Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
 - Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8 ; niveau 10 pas chronométré (même taille de réseau, mêmes simulations). Pas mesuré sur un téléphone.
