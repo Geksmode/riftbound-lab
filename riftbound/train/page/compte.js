@@ -13,10 +13,26 @@ const CPT_ICI = ["rbt-decks", "rbt-games", "rbt-draft", "rbt-live", "rbt-match",
 let CPT = null, CPTVU = null, CPTCODE = null;   // CPT : { login, ok (session ouverte), si (le serveur refuse d'écrire par-dessus une version pas encore lue ; pas en 0.3.0) } ; CPTVU : vue de l'écran ; CPTCODE : code de secours à montrer
 const cptLis = k => jsonObj(store.get("compte:" + k)), cptEcris = (k, o) => stSet("compte:" + k, JSON.stringify(o));
 const cptEmpreinte = s => { if (s === null) return 0; let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return s.length + ":" + h; };
-// Appel du serveur : l'objet rendu, ou une erreur avec .code (0 : pas de réseau)
+// Site entier derrière le login d'un serveur (installation maison), dont la session a fini : c'est lui qui répond, à la place de tout. On joue sur la copie
+// de l'appareil (sw.js), et un bandeau propose de se reconnecter : « ?connexion » demande la page au réseau, donc au login (sw.js). CPTPORTE : ce login bloque.
+let CPTPORTE = false;
+if (/[?&]connexion=/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete("connexion"); history.replaceState(history.state, "", u.href); }
+function cptPorte(ferme) {
+  if (ferme === CPTPORTE) return; CPTPORTE = ferme; cptRedessine();
+  if (!ferme) { if ($("porte")) $("porte").remove(); return; }
+  document.body.insertAdjacentHTML("beforeend", `<div class="newver" id="porte" role="status"><span>Le login du serveur a expiré. Tu peux continuer à jouer, rien n'est perdu.</span><button id="porteGo">Se reconnecter</button><button id="porteNo" aria-label="Fermer">✕</button></div>`);
+  $("porteNo").onclick = () => $("porte").remove();
+  $("porteGo").onclick = () => { if (DU && DU.role === "host" && !duelQuit()) return;   // la room de l'hôte ne survit pas à un rechargement
+    if (REC && recT) recSave(true, false); const u = new URL(location.href); u.searchParams.set("connexion", "1"); location.href = u.href; };
+}
+// Une redirection (nos /api/ n'en font jamais), une page HTML, ou un refus qui n'est pas celui de notre serveur (il donne toujours une « erreur »)
+const cptIntrus = (r, j) => r.type === "opaqueredirect" || (r.ok ? !j && /^text\/html/i.test(r.headers.get("content-type") || "") : (r.status === 401 || r.status === 403) && !(j && j.erreur));
+// Appel du serveur : l'objet rendu, ou une erreur avec .code (0 : pas de réseau, ou le login du serveur a répondu à sa place)
 async function cptApi(m, u, b, fin) {
   let r, j = null; const s = b === undefined ? undefined : JSON.stringify(b);
-  try { r = await fetch("api/" + u, { method: m, credentials: "same-origin", cache: "no-store", headers: m === "GET" ? {} : { "X-RB": "1", "Content-Type": "application/json" }, body: s, keepalive: !!fin && s !== undefined && s.length < 20000, ...(AbortSignal.timeout && { signal: AbortSignal.timeout(u === "moi" ? 4000 : 30000) }) }); j = await r.json(); } catch (e) {}
+  try { r = await fetch("api/" + u, { method: m, credentials: "same-origin", cache: "no-store", redirect: "manual", headers: m === "GET" ? {} : { "X-RB": "1", "Content-Type": "application/json" }, body: s, keepalive: !!fin && s !== undefined && s.length < 20000, ...(AbortSignal.timeout && { signal: AbortSignal.timeout(u === "moi" ? 4000 : 30000) }) }); j = await r.json(); } catch (e) {}
+  if (r && cptIntrus(r, j)) { cptPorte(true); throw Object.assign(new Error("porte"), { code: 0 }); }
+  if (r && j) cptPorte(false);
   if (r && r.ok && j) return j;
   if (r && r.status === 401 && j && j.erreur === "session") cptPerdu();
   throw Object.assign(new Error(j && j.erreur || "reseau"), { code: r && j ? r.status : 0, attente: j && j.attente });
@@ -142,7 +158,9 @@ async function cptVeille(fin) {
 }
 setInterval(() => { if (!document.hidden) cptVeille(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) cptVeille(true); });
-addEventListener("online", async () => { if (CPT && CPT.login && !CPT.ok && CPT.hors) { try { const r = await cptApi("GET", "moi"); if (r.login === CPT.login) { CPT = { login: r.login, ok: true, si: r.si }; cptRedessine(); } } catch (e) {} } cptVeille(); });
+async function cptRetour() { const hors = CPT && CPT.login && !CPT.ok && CPT.hors; if (hors || CPTPORTE) { try { const r = await cptApi("GET", "moi"); if (hors && r.login === CPT.login) { CPT = { login: r.login, ok: true, si: r.si }; cptRedessine(); } } catch (e) {} } cptVeille(); }
+addEventListener("online", cptRetour);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && CPTPORTE) cptRetour(); });   // reconnecté dans un autre onglet
 
 // ---------- connexion et déconnexion : à qui sont les données de cet appareil
 const cptToutes = [...CPT_CLES, ...CPT_ICI];
@@ -166,17 +184,17 @@ async function cptSort(sur) {
   if (REC && recT) recSave(true, false);
   await cptVeille(); const n = Object.keys(cptLis("file")).length + CPT_CLES.filter(cptNeuf).length;
   if (n && !sur && !confirm(I18N.t(`Pas encore envoyé à ton compte : ${n}. Te déconnecter maintenant les efface de cet appareil. Continuer ?`))) return;
-  try { await cptApi("POST", "deconnexion", {}); } catch (e) { if (e.code === 0) { toast("Pas de réseau : la déconnexion n'est pas faite."); return; } }
+  try { await cptApi("POST", "deconnexion", {}); } catch (e) { if (e.code === 0) { toast(CPTPORTE ? CPT_ERR.porte : "Pas de réseau : la déconnexion n'est pas faite."); return; } }
   cptQuitte();
 }
 function cptQuitte() { REC = null; cptVide(); cptBouge("invite:", ""); location.reload(); }
 
 // ---------- écran « Compte » (Réglages)
-const CPT_ERR = { reseau: "Le serveur ne répond pas. Réessaie dans un instant.", login: "Login : 3 à 20 lettres sans accent, chiffres, « - » ou « _ ».", mdp: "Mot de passe : 8 caractères au moins.",
+const CPT_ERR = { reseau: "Le serveur ne répond pas. Réessaie dans un instant.", porte: "Le login du serveur a expiré : reconnecte-toi au serveur d'abord.", login: "Login : 3 à 20 lettres sans accent, chiffres, « - » ou « _ ».", mdp: "Mot de passe : 8 caractères au moins.",
   pris: "Ce login est déjà pris.", identifiants: "Login ou mot de passe incorrect.", secours: "Login ou code de secours incorrect.", plein: "Le serveur n'accepte plus de nouveaux comptes.", occupe: "Le serveur est occupé. Réessaie dans un instant.",
   stockage: "Stockage plein : les données de cet appareil n'ont pas pu être mises de côté. Rien n'est modifié." };
 const cptMsg = e => e.message === "trop" ? `Trop d'essais. Réessaie dans ${Math.max(1, Math.ceil((e.attente || 60) / 60))} min.` : CPT_ERR[e.message] || "Le serveur a refusé. Réessaie dans un instant.";
-const cptRow = () => !CPT ? null : CPT.login ? [`Compte : ${esc(CPT.login)}`, CPT.ok ? "Tes decks et tes parties te suivent d'un appareil à l'autre." : CPT.hors ? "Hors ligne : tout reste sur cet appareil et partira au retour du réseau." : "Session finie : reconnecte-toi.", "Ouvrir"]
+const cptRow = () => !CPT ? null : CPT.login ? [`Compte : ${esc(CPT.login)}`, CPT.ok ? "Tes decks et tes parties te suivent d'un appareil à l'autre." : CPTPORTE ? "Login du serveur expiré : tout reste sur cet appareil et partira quand tu te seras reconnecté au serveur." : CPT.hors ? "Hors ligne : tout reste sur cet appareil et partira au retour du réseau." : "Session finie : reconnecte-toi.", "Ouvrir"]
   : ["Compte", "Un login et un mot de passe pour retrouver tes decks et tes parties sur un autre appareil. Sans email.", "Se connecter"];
 function compteHTML(back) {
   if (CPTCODE) return `<div class="menuin msub cpt">${back}<h2>Ton code de secours</h2><div class="mcard"><p>Note-le maintenant : il ne sera plus jamais affiché. Si tu oublies ton mot de passe, il faudra ton login et ce code.</p>

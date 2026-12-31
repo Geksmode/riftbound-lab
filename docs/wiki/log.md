@@ -840,3 +840,6 @@ Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4
 
 ## [2026-12-31] ingest | Comptes : deux appareils ouverts
 Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)
+
+## [2026-12-31] ingest | Retours de l'installation chez l'utilisateur
+Login du serveur expiré (caches abîmés, message, reconnexion), sauvegarde à chaud des comptes, doctype, cookie `rb_session` réservé. `pages/comptes.md`, `duel.md`, `publication.md`, `docker/DEPLOIEMENT.md`. (Claude)

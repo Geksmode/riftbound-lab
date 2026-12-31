@@ -14,7 +14,9 @@ mentir sur son adresse et contourner la limite d'essais).
 ## Au quotidien
 - **Joueur qui a perdu mot de passe et code** : `docker compose exec comptes /nodejs/bin/node /app/comptes.mjs --secours <login>` donne un nouveau code. À remettre à la bonne
   personne : ce code ouvre le compte.
-- **Sauvegarder** : `docker/DEPLOIEMENT.md`.
+- **Sauvegarder**, serveur en marche : `node comptes.mjs --sauvegarde <fichier>` (« - » : sortie standard). La copie contient les empreintes des mots de passe : droits 600,
+  à garder à l'abri. Avec Docker, et pour **restaurer** : `docker/DEPLOIEMENT.md`. Sans Docker : arrêter le serveur, retirer `comptes.sqlite-wal` et `comptes.sqlite-shm`
+  du dossier des données, y mettre la copie sous le nom `comptes.sqlite`, relancer.
 - **Mettre à jour** : même numéro de version que la table.
 
 ## Ce qui est gardé

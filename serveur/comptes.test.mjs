@@ -1,10 +1,15 @@
 // node --test serveur/comptes.test.mjs      (Node 22.13 ou plus)
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { LIMITES, application, ouvreBase, secours } from "./comptes.mjs";
+import { fileURLToPath } from "node:url";
+import { LIMITES, application, ouvreBase, sauvegarde, secours } from "./comptes.mjs";
 
-async function monte(opt = {}) {
-  const db = ouvreBase(":memory:"); let t = 1e12; const horloge = { avance: (ms) => { t += ms; } };
+async function monte({ dossier = ":memory:", ...opt } = {}) {
+  const db = ouvreBase(dossier); let t = 1e12; const horloge = { avance: (ms) => { t += ms; } };
   const s = application(db, { proxy: true, heure: () => t, ...opt }); await new Promise((r) => s.listen(0, "127.0.0.1", r));
   const u = `http://127.0.0.1:${s.address().port}`;
   // un navigateur : garde son cookie
@@ -120,4 +125,34 @@ test("session : prolongée quand elle sert, périmée après 90 jours sans visit
   const { joueur, fin, horloge } = await monte(), a = joueur(); await a("POST", "/api/inscription", A);
   horloge.avance(80 * 86400e3); assert.equal((await a("GET", "/api/moi")).login, "thanh"); horloge.avance(80 * 86400e3); assert.equal((await a("GET", "/api/moi")).login, "thanh");
   horloge.avance(91 * 86400e3); assert.equal((await a("GET", "/api/moi")).login, null); fin();
+});
+
+test("sauvegarde pendant que le serveur écrit : complète, d'un seul instant, relue par un serveur neuf", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "rb-sauve-")), dossier = join(dir, "donnees"), { joueur, fin, db } = await monte({ dossier }), a = joueur();
+  const commande = (...args) => new Promise((ok) => execFile(process.execPath, ["--disable-warning=ExperimentalWarning", fileURLToPath(new URL("./comptes.mjs", import.meta.url)), ...args],
+    { env: { ...process.env, RB_DONNEES: dossier, RB_PORT: "0" }, encoding: "buffer", maxBuffer: 1e9, timeout: 20e3 }, (e, out, err) => ok({ code: e ? e.code ?? "arrêté" : 0, out, err: String(err) })));
+  try {
+    await a("POST", "/api/inscription", A); await a("PUT", "/api/decks/avant", { id: "avant", name: "Épée" });
+    const id = db.prepare("SELECT id FROM comptes").get().id, ecrit = db.prepare("INSERT OR REPLACE INTO documents VALUES (?, 'games', ?, ?, 1, 1, 0)");
+    for (let i = 0; i < 300; i++) ecrit.run(id, "lourd" + i, JSON.stringify({ t: "x".repeat(200000) })); // 60 Mo : la copie dure assez pour être dérangée
+    // deux documents changés dans la même transaction, sans arrêt : une copie prise entre les deux se verrait
+    let n = 0; const paire = () => { n++; db.exec("BEGIN"); for (const x of ["p1", "p2"]) ecrit.run(id, x, `{"n":${n}}`); db.exec("COMMIT"); };
+    const pendant = async (p) => { let la = true; p.finally(() => { la = false; }); const n0 = n; while (la) { paire(); await new Promise((r) => setTimeout(r, 1)); } return [await p, n - n0]; };
+    paire(); const f = join(dir, "copie.sqlite"), [r, ecritures] = await pendant(commande("--sauvegarde", f));
+    assert.equal(r.code, 0, r.err); assert.match(r.err, /1 compte\(s\)/); assert.ok(ecritures > 5, `${ecritures} écritures pendant la sauvegarde`);
+    if (process.platform !== "win32") assert.equal(statSync(f).mode & 0o777, 0o600, "lisible par son seul propriétaire");
+    const relit = async (fichier) => {   // restauration : la copie devient la base d'un serveur neuf
+      const neuf = mkdtempSync(join(dir, "neuf-")); copyFileSync(fichier, join(neuf, "comptes.sqlite")); const s = await monte({ dossier: neuf }), j = s.joueur();
+      assert.equal(s.db.prepare("PRAGMA integrity_check").get().integrity_check, "ok"); assert.equal((await j("POST", "/api/connexion", A)).login, "thanh"); assert.deepEqual((await j("GET", "/api/decks")).l, [{ id: "avant", name: "Épée" }]);
+      const g = Object.fromEntries(s.db.prepare("SELECT id, corps FROM documents WHERE col = 'games'").all().map((x) => [x.id, JSON.parse(x.corps)])); s.fin();
+      assert.equal(Object.keys(g).length, 302); assert.ok(Object.values(g).every((x) => x.n || x.t.length === 200000)); assert.equal(g.p1.n, g.p2.n, "un seul instant"); assert.ok(g.p1.n >= 1 && g.p1.n <= n);
+    };
+    await relit(f);
+    // sortie standard : la même chose, sans rien laisser dans le dossier des données
+    const [o] = await pendant(commande("--sauvegarde", "-")), g = join(dir, "sortie.sqlite"); assert.equal(o.code, 0, o.err); writeFileSync(g, o.out); await relit(g);
+    assert.deepEqual(readdirSync(dossier).filter((x) => !x.startsWith("comptes.sqlite")), []);
+    // refus : jamais par-dessus un fichier, ni sans nom, ni d'une base absente (et rien n'est créé)
+    const avant = statSync(f).size; assert.equal((await commande("--sauvegarde", f)).code, 1); assert.equal(statSync(f).size, avant); assert.equal((await commande("--sauvegarde")).code, 1);
+    mkdirSync(join(dir, "vide")); assert.throws(() => sauvegarde(join(dir, "vide"), join(dir, "x")), /pas de base/); assert.deepEqual(readdirSync(join(dir, "vide")), []);
+  } finally { fin(); rmSync(dir, { recursive: true, force: true }); }
 });

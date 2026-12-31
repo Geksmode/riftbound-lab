@@ -26,7 +26,9 @@ function relaisLien(premier, on) {
   let essais = 0, connu = false, coupure = 0, minuteur = null;   // connu : déjà entré une fois
   const finir = () => { L.fini = true; clearTimeout(minuteur); clearInterval(coeur); removeEventListener("online", L.reveille); document.removeEventListener("visibilitychange", visible); };
   const ami = la => { const avant = L.open; L.open = la; if (la || avant) on.ami(la); };
+  let demande = false;   // refusé avant d'entrer : le login du serveur a peut-être expiré ; si c'est lui, son bandeau s'affiche (compte.js)
   const perdu = code => {
+    if (!(code >= 4000) && !demande && relaisURL().includes(`//${location.host}/`)) { demande = true; cptApi("GET", "moi").catch(() => {}); }
     if (L.entre) coupure = Date.now();
     L.ws = null; L.entre = false; ami(false);
     if (L.fini) return;
@@ -49,7 +51,7 @@ function relaisLien(premier, on) {
       ws.vu = Date.now();
       let m; try { m = JSON.parse(e.data[0] === "=" ? e.data.slice(1) : e.data); } catch (x) { return; }
       if (e.data[0] === "=") return on.recu(m);
-      if (m.r === "ok") { const premiere = !connu; L.entre = connu = true; essais = 0; on.entre(premiere); if (m.ami) ami(true); }
+      if (m.r === "ok") { const premiere = !connu; L.entre = connu = true; essais = 0; demande = false; on.entre(premiere); if (m.ami) ami(true); }
       else if (m.r === "ami") ami(!!m.la);
     };
   }
@@ -208,7 +210,7 @@ function hostRoom(tries) {
     },
   });
 }
-const duelFinTxt = (code, room) => code === 0 ? "Le serveur des duels ne répond pas. Vérifie ta connexion et recommence."
+const duelFinTxt = (code, room) => code === 0 ? CPTPORTE ? "Le login du serveur a expiré : reconnecte-toi au serveur, puis recommence." : "Le serveur des duels ne répond pas. Vérifie ta connexion et recommence."
   : code === RFIN.INTROUVABLE ? `Room ${room} introuvable : vérifie le code ; l'hôte doit garder sa page ouverte.`
   : code === RFIN.OCCUPEE ? "Cette room est déjà occupée." : code === RFIN.FERMEE ? "La room est fermée : l'hôte n'est pas revenu."
   : code === RFIN.REMPLACE ? "Ce duel continue dans un autre onglet."

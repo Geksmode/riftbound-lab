@@ -61,6 +61,11 @@ Le HTTPS est fait par le proxy déjà en place ; il doit envoyer tout le site ve
    `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` et `client_max_body_size 4m;`). Sans elle, tous les joueurs partagent la même limite
    d'essais de mot de passe. Le proxy doit joindre `entree` par une adresse privée (même machine ou réseau interne).
 
+**Tout le site est derrière le login du serveur ?** (Authelia, page de connexion maison…)
+- Le nom de cookie `rb_session` est réservé au login du serveur ; celui des comptes de la table est `__Host-rb`. Ne jamais donner l'un à l'autre.
+- Sa session finie, la table installée continue sur sa copie locale et propose « Se reconnecter ». Pour qu'elle reconnaisse ce login, il doit répondre par une
+  redirection, par une page `text/html`, ou par un code 401 ou 403 ; jamais par un 200 en JSON.
+
 **La table tourne déjà seule sur le serveur ?** Deux façons de faire :
 - remplacer ce conteneur par ce compose, et diriger le proxy vers `entree` ;
 - ou garder la table telle quelle, ajouter `relais` et `comptes`, et router `/ws` vers `relais:8081` et `/api/` vers `comptes:8081` dans le proxy (sans `entree`).
@@ -103,8 +108,36 @@ cd riftbound/train && RB_URL=https://rift-observatory.public.bruhie.re/ node ver
 
 ## Sauvegarder les comptes
 
-Le volume `comptes` est la seule chose à garder. `docker compose stop comptes`, copier le volume (`docker volume inspect riftbound_comptes`), puis
-`docker compose start comptes`. Une copie faite pendant que le service tourne peut être abîmée. `docker compose down -v` **efface tous les comptes**.
+Le volume `comptes` est la seule chose à garder. `docker compose down -v` **efface tous les comptes**. La sauvegarde se fait sans arrêter le service (image
+`comptes` plus récente que 0.5.0) :
+
+```bash
+(umask 077; set -C; docker compose exec -T comptes /nodejs/bin/node /app/comptes.mjs --sauvegarde - > "comptes-$(date +%F-%H%M%S).sqlite")
+```
+
+- La copie est complète et relue avant d'être envoyée. Elle est bonne si la commande finit par « Sauvegarde faite et relue » (code 0) ; sinon, jeter le fichier.
+- **Fichier sensible** : il contient les logins, les empreintes des mots de passe et des codes de secours, et toutes les données des joueurs. `umask 077` le
+  réserve à ton utilisateur ; garde ce droit quand tu le déplaces, et chiffre-le s'il quitte la machine.
+- Ne pas copier le volume à la main pendant que le service tourne : la copie peut être abîmée ou incomplète. Il faut, dans le volume, autant de place libre que la base.
+- `--sauvegarde <fichier>` écrit un fichier (droits 600, jamais par-dessus un autre) au lieu de la sortie standard : utile sans Docker.
+
+### Restaurer
+
+La base en place est remplacée. **Tout ce qui a été enregistré depuis la copie est perdu** : comptes, mots de passe changés, decks, parties, notes et plans, **y compris sur
+les appareils des joueurs**, qui prennent pour des effacements ce qui manque au serveur. Fais donc d'abord une sauvegarde de l'état actuel (commande du dessus, service en
+marche : le nom porte l'heure, aucune copie n'est écrasée), et vérifie deux fois le nom du fichier à remettre.
+
+```bash
+docker compose stop comptes
+```
+```bash
+docker run --rm -i -v riftbound_comptes:/donnees alpine sh -c 'cd /donnees && cat > neuf && [ -s neuf ] && chown 65532:65532 neuf && chmod 600 neuf && rm -f comptes.sqlite-wal comptes.sqlite-shm && mv neuf comptes.sqlite' < comptes-AAAA-MM-JJ-HHMMSS.sqlite
+```
+```bash
+docker compose start comptes
+```
+
+Puis se connecter sur la table avec un compte de la copie. Volume d'un autre nom : `docker volume ls`.
 
 ## Mettre à jour
 
