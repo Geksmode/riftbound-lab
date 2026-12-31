@@ -846,3 +846,6 @@ Réactions, cibles et réponses de Sehuy reprises de la partie, au lieu de choix
 
 ## [2026-12-31] ingest | Retours de l'installation chez l'utilisateur
 Login du serveur expiré (caches abîmés, message, reconnexion), sauvegarde à chaud des comptes, doctype, cookie `rb_session` réservé. `pages/comptes.md`, `duel.md`, `publication.md`, `docker/DEPLOIEMENT.md`. (Claude)
+
+## [2026-12-31] ingest | Versions 0.5.0 et 0.5.1 ; robot `verif_hd` fiabilisé
+Tags `v0.5.0` et `v0.5.1`, releases, site et images Docker. `verif_hd` mesurait les cartes de l'ouverture et de la fin après une attente fixe, parfois une fois retirées (CI de main rouge) : il les fige dès leur entrée dans la page. (Claude)
