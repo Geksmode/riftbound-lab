@@ -7,11 +7,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.5.0] - 2026-12-31
+
 ### Ajouté
 
-- Niveau 11 « Grand maître » : l'IA entraînée deux nuits de plus, qui réfléchit plus loin et bat le niveau 10 entre IA (56 parties sur 100). Elle met plus de temps à jouer. Conseil, revue de partie et exercices sont maintenant faits par elle
+- Niveau 11 « Grand maître » : l'IA entraînée deux nuits de plus, qui réfléchit plus loin et bat le niveau 10 entre IA (58 parties sur 100). Elle met plus de temps à jouer. Conseil, revue de partie et exercices sont maintenant faits par elle
 - Outils `autojeu etudie`, `revise`, `examine` et réglage `etude=` : l'IA apprend des notes de ses simulations (à l'essai, sans gain démontré, rien ne change sur la table)
-- Outil `autojeu` : réglage `moy=` des simulations, qui juge la position à chaque tour simulé et fait la moyenne (éteint par défaut, rien ne change sur la table)
+- Outil `autojeu` : réglage `moy=` des simulations, qui juge la position à chaque tour simulé et fait la moyenne (utilisé par le niveau 11)
 - Outil `autojeu apprend` : réglage `groupe=` et `scripts/entrainer.sh varie`, l'IA s'entraîne aussi contre d'autres adversaires qu'elle-même (à l'essai, rien ne change sur la table)
 
 ## [0.4.0] - 2026-12-31
@@ -130,7 +132,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.0...main
+[0.5.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.1.0...v0.2.0
