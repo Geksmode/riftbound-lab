@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.5.2] - 2026-12-31
+
 ### Corrigé
 
 - Ouverture d'une partie : les deux légendes sont de nouveau en grand, face à face, avant la main de départ (elles étaient minuscules et cachées derrière)
@@ -151,7 +153,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.1...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.2...main
+[0.5.2]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...v0.4.0
