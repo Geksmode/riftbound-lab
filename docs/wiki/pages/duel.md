@@ -1,7 +1,7 @@
 ---
 titre: Duel entre amis (room avec code, relais WebSocket)
 resume: comment deux joueurs se retrouvent par un code, le relais du serveur, ce qui se passe après une coupure, ce qui est testé et ce qui ne l'est pas
-maj: 2026-12-30
+maj: 2026-12-31
 sources: riftbound/relais/serveur.mjs, riftbound/train/src.html (« duel entre amis »), rust/src/train.rs (duel_new, match_duel_next), docker-compose.yml
 ---
 **Décidé avec l'utilisateur (2026-12-30)** : le jeu en ligne passe par un serveur WebSocket sur https://rift-observatory.public.bruhie.re/,
@@ -20,6 +20,8 @@ notice pour l'agent qui l'installe : [`docker/DEPLOIEMENT.md`](../../../docker/D
 `resume` avec tous ses coups, et l'invité compare (`duelRattrape`) : coups de l'hôte manqués joués, coups à lui perdus renvoyés, choix de
 préparation renvoyés ; il ne refait toute la partie que si les deux ne se suivent pas (rechargement). `DU.conn` n'existe chez l'invité
 qu'une fois à jour : avant, ses coups sont refusés.
+
+**Login du serveur expiré** : le relais ne répond plus ; la page demande `/api/moi`, et si c'est ce login qui répond, le duel le dit et le bandeau s'affiche ([comptes](comptes.md)).
 
 **Vérifié (2026-12-30)** : `riftbound/relais/test.mjs` ; `verif_duel.mjs` avec le relais local, puis à travers la pile Docker (Caddy, page,
 relais, CSP réelle, relais redémarré) : mauvais code, hôte absent quand l'invité rejoint, manche 1 entière, sideboard pendant une coupure,

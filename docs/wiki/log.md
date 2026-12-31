@@ -843,3 +843,6 @@ Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, app
 
 ## [2026-12-31] ingest | « Analyser » rejoue ton vrai tour
 Réactions, cibles et réponses de Sehuy reprises de la partie, au lieu de choix de l'IA dans un tirage au hasard ; combinaisons de cibles refusées par le juge corrigées. `pages/revue.md`. (Claude)
+
+## [2026-12-31] ingest | Retours de l'installation chez l'utilisateur
+Login du serveur expiré (caches abîmés, message, reconnexion), sauvegarde à chaud des comptes, doctype, cookie `rb_session` réservé. `pages/comptes.md`, `duel.md`, `publication.md`, `docker/DEPLOIEMENT.md`. (Claude)

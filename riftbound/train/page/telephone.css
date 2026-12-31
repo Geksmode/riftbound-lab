@@ -1,7 +1,7 @@
 /* ---------------------------------------------------- téléphone (mission « telephone », 2026-12-21) */
 .mturn, .dkft, .dksheet { display: none; }
 .newver { position: fixed; z-index: 90; left: 50%; top: 8px; translate: -50% 0; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 6px 10px; font-size: 13px; background: var(--chrome-2); border: 1px solid var(--brass); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
-.newver button { min-height: 40px; min-width: 40px; }
+.newver button { min-height: 40px; min-width: 40px; flex: none; white-space: nowrap; }
 @media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
   /* tour, joueur actif et score, à la place du logo */
   .topbar:has(> #mTurn:not([hidden])) h1 { display: none; }
