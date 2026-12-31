@@ -45,18 +45,18 @@ fn partie(niveau: i64, n: usize) -> Json {
 /// Un seul test : `demandes` est commun à tout le programme.
 #[test]
 fn chaque_appel_annonce_ses_reseaux() {
-    // la partie seule : rien jusqu'au niveau 8, un réseau chacun aux niveaux 9 et 10
-    for (niveau, masque) in [(1, 0u8), (6, 0), (9, 1), (10, 2)] {
+    // la partie seule : rien jusqu'au niveau 8, un réseau chacun aux niveaux 9, 10 et 11
+    for (niveau, masque) in [(1, 0u8), (6, 0), (9, 1), (10, 2), (11, 4)] {
         assert_eq!(c("new", &format!("[7,null,0,{niveau},null,null,null]")).1, masque, "niveau {niveau}");
     }
     assert_eq!(c("new", "[7,null,0,null,null,null,null]").1, 0, "niveau par défaut");
     c("tuto", "[]");
-    for niveau in [6, 9, 10] {
-        let masque = [0u8, 1, 2][(niveau - 8i64).max(0) as usize];
+    for niveau in [6, 9, 10, 11] {
+        let masque = [0u8, 1, 2, 4][(niveau - 8i64).max(0) as usize];
         let g = partie(niveau, 6);
         let g = Json::Arr(vec![g]).dumps(false);
-        // la partie en cours, conseil compris (toujours le niveau 10)
-        assert_eq!(c("hint", "[99,null]").1, 2, "conseil");
+        // la partie en cours, conseil compris (toujours le niveau 11)
+        assert_eq!(c("hint", "[99,null]").1, 4, "conseil");
         c("undo", "[]");
         assert_eq!(c("resume", &g).1, masque, "reprise, niveau {niveau}");
         let r = c("replay_load", &g);
@@ -70,9 +70,9 @@ fn chaque_appel_annonce_ses_reseaux() {
                 continue;
             }
             vus += 1;
-            assert_eq!(c("replay_ia", &format!("[{k},3]")).1, 2);
-            assert_eq!(c("replay_hint", &format!("[{k},99,null]")).1, 2);
-            assert_eq!(c("replay_judge", &format!("[{k},[0,1],2,1]")).1, 2);
+            assert_eq!(c("replay_ia", &format!("[{k},3]")).1, 4);
+            assert_eq!(c("replay_hint", &format!("[{k},99,null]")).1, 4);
+            assert_eq!(c("replay_judge", &format!("[{k},[0,1],2,1]")).1, 4);
             c("replay_turn", &format!("[{k},[[{k},0]],2,1]"));
             c("replay_from", &format!("[{k}]"));
         }

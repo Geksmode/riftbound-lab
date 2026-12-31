@@ -43,10 +43,10 @@ document.addEventListener("click", e => { if (!$("recapPop").hidden && !e.target
 
 // Réflexion longue de l'IA (niveaux Fort et Très fort : jusqu'à plusieurs dizaines de secondes) : après 2 s, les secondes écoulées
 // s'affichent à côté de « … joue », pour qu'on voie que la table n'est pas figée.
-// Niveaux de l'IA, 1 (le plus faible) à 10 (le plus fort ; les anciens 9 et 10 supprimés le 2026-12-10, pas plus forts que 8 ; 9 « Expert »
+// Niveaux de l'IA, 1 (le plus faible) à 11 (le plus fort, « Grand maître », 2026-12-31 ; les anciens 9 et 10 supprimés le 2026-12-10, pas plus forts que 8 ; 9 « Expert »
 // et 10 « Maître » ajoutés le 2026-12-29, politiques apprises par auto-jeu ; les parties d'avant marquées 9 ou 10 sont comptées avec le 8, `lvlOf`) :
 // réglages dans le moteur (ai::level_opts). « lvs: 10 » reste le nom du format (échelle d'avant 2026-12-10). Les parties
 // enregistrées avant le 2026-11-24 (sans lvs) portent 1, 3 ou 6 (Normal, Fort, Très fort) = niveaux 6, 7, 8.
-const LVL_NAMES = [, "Débutant", "Novice", "Facile", "Apprenti", "Moyen", "Normal", "Fort", "Très fort", "Expert", "Maître"], LVL_MAX = LVL_NAMES.length - 1;   // la revue de partie est faite par le plus haut
+const LVL_NAMES = [, "Débutant", "Novice", "Facile", "Apprenti", "Moyen", "Normal", "Fort", "Très fort", "Expert", "Maître", "Grand maître"], LVL_MAX = LVL_NAMES.length - 1;   // la revue de partie est faite par le plus haut
 // Un 9 ou un 10 d'avant le 2026-12-29 est l'ancienne IA de recherche, pas le joueur appris : compté avec le 8.
 const lvlOf = g => g.lvs === 10 ? (+g.level >= 9 && String(g.started || "") < "2026-12-29" ? 8 : +g.level) : +g.level === 0 ? 0 : ({ 3: 7, 6: 8 })[+g.level] || 6;

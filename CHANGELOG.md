@@ -7,6 +7,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Ajouté
+
+- Niveau 11 « Grand maître » : l'IA entraînée deux nuits de plus, qui réfléchit plus loin et bat le niveau 10 entre IA (56 parties sur 100). Elle met plus de temps à jouer. Conseil, revue de partie et exercices sont maintenant faits par elle
+- Outils `autojeu etudie`, `revise`, `examine` et réglage `etude=` : l'IA apprend des notes de ses simulations (à l'essai, sans gain démontré, rien ne change sur la table)
+- Outil `autojeu` : réglage `moy=` des simulations, qui juge la position à chaque tour simulé et fait la moyenne (éteint par défaut, rien ne change sur la table)
+- Outil `autojeu apprend` : réglage `groupe=` et `scripts/entrainer.sh varie`, l'IA s'entraîne aussi contre d'autres adversaires qu'elle-même (à l'essai, rien ne change sur la table)
+
 ## [0.4.0] - 2026-12-31
 
 ### Ajouté

@@ -129,10 +129,10 @@ for (const [w, h, mob, lang] of [[1400, 900, false, "fr"], [393, 851, true, "en"
 // ---------- 2. réseaux de l'IA qui traînent ou manquent
 await etape("réseaux", async () => {
   vus = []; const ctx = await b.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" }), P = await onglet(ctx), { ev, waitFor, pg } = P;
-  await P.lance(32, 10); await waitFor("!!(REC && REC.match.seed === 32 && V && V.ask)");
+  await P.lance(32, 11); await waitFor("!!(REC && REC.match.seed === 32 && V && V.ask)");
   await ev("answer([])"); await P.idle(); await P.jouer(1); for (let i = 0; i < 12 && !(await ev("!!V.dec && V.dec.options.length > 1")); i++) await P.jouer(1);
   await ev(`pyExec(${PANNE}).catch(() => {}); 0`); await waitFor("!!$('mortGo')"); await pg.click("#mortGo"); await P.idle();
-  await ev("$('bHint').click()"); await waitFor("document.querySelectorAll('#hpop .hintrow').length > 0"); ok(`niveau 10 après un plantage : la partie et Conseil reprennent, le réseau n'est pas redemandé (${vus.length} demande)`, vus.length === 1 && await ev("REC.level === 10 && !!V.dec"));
+  await ev("$('bHint').click()"); await waitFor("document.querySelectorAll('#hpop .hintrow').length > 0"); ok(`niveau 11 après un plantage : la partie et Conseil reprennent, le réseau n'est pas redemandé (${vus.length} demande)`, vus.length === 1 && await ev("REC.level === 11 && !!V.dec"));
   await ctx.close();
   // Conseil demandé trop tôt au niveau 1 : le coup joué ensuite n'attend pas derrière lui
   reseaux = "retenus"; retenus = []; const c1 = await b.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" }), H = await onglet(c1);

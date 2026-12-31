@@ -154,7 +154,7 @@ fn une(graine: i64, mondes: usize) -> Result<Vec<String>, String> {
 
 /// L'IA la plus haute de la table, avec 8 mondes par coup au lieu de 32 (temps de calcul).
 fn fort(s: i128) -> Box<dyn Agent> {
-    Box::new(Chercheur::new(plus_fort(), s as u64, Recherche { mondes: 8, ..Recherche::table() }))
+    Box::new(Chercheur::new(plus_fort(), s as u64, Recherche { mondes: 8, ..Recherche::du_niveau(crate::ai::LEVEL_MAX) }))
 }
 
 /// Une ligne par carte : graine, tour, suite, carte, moment, baisse annoncée, probabilité, tenue, victoires avec, victoires sans.

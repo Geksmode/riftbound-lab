@@ -162,9 +162,9 @@ fn tours(r: &Json, game: &Json) -> Vec<(i64, Json)> {
 /// `LEVEL_MAX` choisit lui-même, et le tour de l'IA de `replay_turn` finit toujours par « finir le tour ». Mêmes arguments, mêmes coups.
 #[test]
 fn la_revue_est_faite_par_l_ia_la_plus_haute() {
-    use riftbound::autojeu::reseau::{niveau10, plus_fort};
-    assert_eq!(riftbound::ai::LEVEL_MAX, 10);
-    assert!(std::sync::Arc::ptr_eq(&plus_fort(), &niveau10()));
+    use riftbound::autojeu::reseau::{niveau11, plus_fort};
+    assert_eq!(riftbound::ai::LEVEL_MAX, 11);
+    assert!(std::sync::Arc::ptr_eq(&plus_fort(), &niveau11()));
     let _l = seul();
     let game = partie(5104, 60);
     let r = j("replay_load", &[Json::Str(game.dump())]);

@@ -17,7 +17,7 @@ const ENGQ = new Map();
 function engineCall(msg) {
   return new Promise((res, rej) => { const id = ++ENGN; ENGQ.set(id, { res, rej, fn: msg.fn }); ENGW.postMessage(Object.assign({ id }, msg)); });
 }
-// Réseau de l'IA en route (niveaux 9 et 10, conseil, revue ; une fois par appareil) : dit pourquoi on attend, jusqu'à la fin du téléchargement.
+// Réseau de l'IA en route (niveaux 9 à 11, conseil, revue ; une fois par appareil) : dit pourquoi on attend, jusqu'à la fin du téléchargement.
 function netCharge(on) {
   if (on) { toast("Téléchargement de l'IA (4 Mo), une seule fois…"); clearTimeout(toastT); TOASTNET = true; }
   else if (TOASTNET) toast("");

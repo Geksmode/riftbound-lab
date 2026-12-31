@@ -200,15 +200,16 @@ fn niveaux_9_et_10_jouent() {
     assert_eq!(a, joue());
 }
 
-/// La table donne à chaque niveau appris ses propres poids (les réglages lus par le robot `verif_vs` sont les mêmes pour les deux).
+/// La table donne à chaque niveau appris ses propres poids (le nombre de mondes lu par le robot `verif_vs` est le même pour tous) et ses réglages.
 #[test]
 fn poids_du_niveau_sur_la_table() {
     use riftbound::autojeu::chercheur::Chercheur;
-    use riftbound::autojeu::reseau::{niveau10, niveau9};
-    for (niveau, net) in [(9, niveau9()), (10, niveau10())] {
+    use riftbound::autojeu::reseau::{niveau10, niveau11, niveau9};
+    for (niveau, net, tours) in [(9, niveau9(), 2), (10, niveau10(), 2), (11, niveau11(), 4)] {
         let mut a = riftbound::train::appris(niveau, 1).0;
         let c = a.as_any().unwrap().downcast_mut::<Chercheur>().unwrap();
         assert!(Arc::ptr_eq(&c.base.reseau, &net), "niveau {niveau}");
+        assert_eq!(c.r.tours, tours, "réglages du niveau {niveau}");
     }
 }
 
@@ -222,6 +223,22 @@ fn niveau_9_cherche_sur_la_table() {
 #[test]
 fn niveau_10_cherche_sur_la_table() {
     cherche_sur_la_table(10);
+}
+
+#[test]
+fn niveau_11_cherche_sur_la_table() {
+    cherche_sur_la_table(11);
+}
+
+/// Dans les outils, « niv11 » est exactement le joueur mesuré : les poids 16961 et ses réglages écrits en entier.
+#[test]
+fn niv11_des_outils() {
+    use riftbound::autojeu::chercheur::Recherche;
+    let r = Recherche::lire("m=32,k=8,s=0.005,t=4,a=0.005,moy=1", Recherche::default());
+    assert_eq!(format!("{r:?}"), format!("{:?}", Recherche::du_niveau(11)));
+    assert_eq!(format!("{:?}", Recherche::table()), format!("{:?}", Recherche::du_niveau(10)));
+    let f = concat!(env!("CARGO_MANIFEST_DIR"), "/../riftbound/engine/autojeu/v16961.bin");
+    assert!(riftbound::autojeu::reseau::charge(f).unwrap().w == riftbound::autojeu::reseau::charge("niv11").unwrap().w);
 }
 
 fn cherche_sur_la_table(niveau: i64) {
@@ -252,4 +269,100 @@ fn cherche_sur_la_table(niveau: i64) {
     let choix = coups.windows(2).filter(|w| w[1][3].int() > Some(1)).collect::<Vec<_>>();
     assert!(choix.len() >= 5, "{} vrais choix", choix.len());
     assert!(choix.iter().all(|w| etat(w[0]) != etat(w[1])), "un choix sans tirage : il ne cherche pas");
+}
+
+/// Étudier des décisions ne change ni la partie ni les positions rencontrées ; la cible est une loi de probabilité, tournée vers les options bien notées.
+#[test]
+fn etudier_ne_change_pas_la_partie() {
+    use riftbound::autojeu::chercheur::Recherche;
+    use riftbound::outils::etude::{corrige, Etudiant};
+    let net = riftbound::autojeu::reseau::niveau9();
+    let joue = |part: f32| {
+        let s = setup(901, "defaut");
+        let tr: [Trace; 2] = Default::default();
+        let ag = (0..2)
+            .map(|i| {
+                let mut j = Joueur::new(net.clone(), 1802 + i as u64, false);
+                j.trace = Some(tr[i].clone());
+                let r = Recherche { mondes: 2, options: 3, tours: 1, seuil: 0.05, avis: 0.0, ..Recherche::default() };
+                Box::new(Etudiant::new(j, 1802 + i as u64, r, part, 0.15)) as Box<dyn Agent>
+            })
+            .collect();
+        let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, 901, Some(s.first), true, 1500);
+        let mut coups = vec![];
+        for t in &tr {
+            for c in t.lock().unwrap().iter() {
+                if let Some(e) = &c.etude {
+                    assert_eq!(e.cible.len(), c.vue.fins.len());
+                    assert!((e.cible.iter().sum::<f32>() - 1.0).abs() < 1e-4 && e.valeur.abs() <= 1.0 && c.valeur == e.valeur);
+                }
+                coups.push((c.pris, c.lp.to_bits(), c.etude.as_ref().map(|e| e.valeur.to_bits())));
+            }
+        }
+        (g.lines, coups)
+    };
+    let (sans, avec, encore) = (joue(0.0), joue(1.0), joue(1.0));
+    assert_eq!(avec, encore, "même graine, études différentes");
+    assert_eq!(sans.0, avec.0, "étudier a changé la partie");
+    let (vrai, tr) = joue_net(901, &net);
+    assert_eq!(vrai, sans.0, "l'étudiant ne joue pas comme le joueur");
+    assert_eq!(tr, sans.1.iter().map(|c| c.0).collect::<Vec<_>>());
+    let nu = |x: &[(u16, u32, Option<u32>)]| x.iter().map(|c| (c.0, c.1)).collect::<Vec<_>>();
+    assert_eq!(nu(&sans.1), nu(&avec.1));
+    assert!(sans.1.iter().all(|c| c.2.is_none()) && avec.1.iter().filter(|c| c.2.is_some()).count() > 10);
+
+    let p = [0.5, 0.3, 0.2];
+    let (c, v) = corrige(&p, &[(0, -0.2), (1, 0.4)], 0.2);
+    assert!((v - 0.025).abs() < 1e-5, "moyenne pesée par la politique : {v}");
+    assert!(c[1] > p[1] && c[0] < p[0] && (c.iter().sum::<f32>() - 1.0).abs() < 1e-5);
+}
+
+/// La même partie jouée par `Joueur` lui-même : (journal, options prises).
+fn joue_net(graine: i64, net: &Arc<Reseau>) -> (Vec<String>, Vec<u16>) {
+    let s = setup(graine, "defaut");
+    let tr: [Trace; 2] = Default::default();
+    let ag = (0..2)
+        .map(|i| {
+            let mut j = Joueur::new(net.clone(), graine as u64 * 2 + i as u64, false);
+            j.trace = Some(tr[i].clone());
+            Box::new(j) as Box<dyn Agent>
+        })
+        .collect();
+    let g = play_game(&[s.decks[0].list(), s.decks[1].list()], ag, graine as i128, Some(s.first), true, 1500);
+    (g.lines, tr.iter().flat_map(|t| t.lock().unwrap().iter().map(|c| c.pris).collect::<Vec<_>>()).collect())
+}
+
+/// Une réserve de décisions étudiées se relit à l'identique, et réviser fait monter le gain sur les décisions apprises.
+#[test]
+fn reserve_relue_et_revisee() {
+    use riftbound::outils::lecons::{ecrire, gain, lire, Lecon};
+    use riftbound::autojeu::vue::Vue;
+    let net = Arc::new(Reseau::neuf(4));
+    let (_, tr) = joue(43, &net);
+    let vues: Vec<Vue> = tr[0].lock().unwrap().iter().map(|c| c.vue.clone()).take(30).collect();
+    let l: Vec<Lecon> = vues.into_iter().enumerate().map(|(i, vue)| Lecon { partie: i as u64, cible: 0.25, notes: if i % 2 == 0 { vec![(0, 0.5, 0.1), (1, -0.25, 0.0)] } else { vec![] }, vue }).collect();
+    let mut b = vec![];
+    l.iter().for_each(|x| ecrire(x, &mut b));
+    assert_eq!(format!("{:?}", lire(&b)), format!("{l:?}"));
+    // une fin coupée (arrêt brutal) est ignorée
+    assert_eq!(lire(&b[..b.len() - 3]).len(), l.len() - 1);
+    // sans changer de politique, rien à gagner
+    assert_eq!(gain(&net, &net, &l, 2).0, 0.0);
+}
+
+/// Groupe d'adversaires : parts respectées, et sans groupe exactement les tirages d'avant.
+#[test]
+fn groupe_adversaires() {
+    use riftbound::outils::ppo::{tire, Reglages};
+    let r = Reglages::lire(&["anciens=0.1".into(), "groupe=a/v5282.bin:0.2,glouton:0.1".into()]);
+    assert_eq!(r.groupe, [("a/v5282.bin".to_string(), 0.2), ("glouton".to_string(), 0.1)]);
+    let mut n = [0; 4];
+    for i in 0..1000 {
+        n[tire((i as f32 + 0.5) / 1000.0, r.anciens, &r.groupe).map_or(3, |q| q)] += 1;
+    }
+    assert_eq!(n, [100, 200, 100, 600]); // anciens, 5282, glouton, soi-même
+    for i in 0..1000 {
+        let u = i as f32 / 1000.0;
+        assert_eq!(tire(u, 0.2, &[]).is_some(), u < 0.2);
+    }
 }

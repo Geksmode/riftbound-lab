@@ -95,8 +95,8 @@ fn agent(game: &Json, ver: &str) -> Box<dyn crate::game::Agent> {
         let o = SearchOpts { samples: lo.samples, search: Some("turn".into()), horizon: lo.horizon, cfg, ..Default::default() };
         return Box::new(plan_agent(seed, Some(pl), Some(op), o));
     }
-    if matches!(nm, "niv9" | "niv10") {
-        return train::appris(if nm == "niv10" { 10 } else { 9 }, seed as u64).0;
+    if let Some(niveau) = crate::autojeu::reseau::niveau_nomme(nm) {
+        return train::appris(niveau, seed as u64).0;
     }
     let (sm, n, ex, h, cfg) = version(ver);
     Box::new(plan_agent(seed, Some(pl), Some(op), SearchOpts { samples: n, search: Some(sm), sh_extra: Some(ex), horizon: h, cfg, ..Default::default() }))

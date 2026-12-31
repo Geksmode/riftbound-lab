@@ -80,11 +80,11 @@ ok(`moteur sans les réseaux (${mo.toFixed(1)} Mo, 21,3 avant)`, mo < 14);
 await partie(T, 8); await T.waitFor(PRET); await joue(T, 4);
 ok("niveau 8 : plusieurs tours joués, toujours aucun réseau", !vus.some(x => x.endsWith(".bin")) && await T.ev("V.st.t >= 2"));
 
-// ---------- 2. conseil pendant une partie de niveau 8 : le réseau du niveau 10, une seule fois
+// ---------- 2. conseil pendant une partie de niveau 8 : le réseau du niveau 11, une seule fois
 const n1 = await T.ev("J(T.hint(99)).then(l => l.length)");
-ok(`conseil : le réseau du niveau 10 arrive (${n1} coups notés)`, n1 >= 1 && combien("v5282.bin") === 1 && !combien("v1200.bin"));
+ok(`conseil : le réseau du niveau 11 arrive (${n1} coups notés)`, n1 >= 1 && combien("v16961.bin") === 1 && !combien("v1200.bin"));
 await T.ev("J(T.hint(99))");
-ok("second conseil : rien à télécharger", combien("v5282.bin") === 1);
+ok("second conseil : rien à télécharger", combien("v16961.bin") === 1);
 
 // ---------- 3. niveau 9 sur une connexion lente : le message, puis la partie ; les appels restent dans l'ordre
 lent = 2500;
@@ -115,16 +115,16 @@ async function maj(v) {
   await T.pg.reload(); await T.waitFor(`window.VERSION_DU_ROBOT === ${v}`); await T.waitFor(MENU);
 }
 publie(moteur, 2); await maj(2);
-ok("publication sans changement du moteur : ni moteur ni réseau retéléchargés", combien("riftbound.wasm") === w0 && combien("v5282.bin") === 1 && combien("v1200.bin") === 1);
+ok("publication sans changement du moteur : ni moteur ni réseau retéléchargés", combien("riftbound.wasm") === w0 && combien("v16961.bin") === 1 && combien("v1200.bin") === 1);
 panne = true; await T.ctx.setOffline(true); await T.pg.reload(); await T.waitFor(MENU, 60000);
-await partie(T, 10); await T.waitFor(PRET); await joue(T, 3);
-ok("hors ligne : niveau 10 joué, son réseau est gardé", await T.ev("REC.level == 10 && V.st.t >= 2"));
+await partie(T, 11); await T.waitFor(PRET); await joue(T, 3);
+ok("hors ligne : niveau 11 joué, son réseau est gardé", await T.ev("REC.level == 11 && V.st.t >= 2"));
 panne = false; await T.ctx.setOffline(false);
 
 // ---------- 5. publication avec un autre moteur : le nouveau est pris, l'ancien effacé, les réseaux gardés
 publie("moteurneuf", 3); await maj(3);
 const c3 = await cache();
-ok(`publication d'un nouveau moteur : un seul moteur gardé (${c3.join(", ")})`, c3.includes("riftbound.wasm?v=moteurneuf") && c3.filter(x => x.startsWith("riftbound")).length === 1 && c3.length === 3 && combien("riftbound.wasm") > w0 && combien("v5282.bin") === 1);
+ok(`publication d'un nouveau moteur : un seul moteur gardé (${c3.join(", ")})`, c3.includes("riftbound.wasm?v=moteurneuf") && c3.filter(x => x.startsWith("riftbound")).length === 1 && c3.length === 3 && combien("riftbound.wasm") > w0 && combien("v16961.bin") === 1);
 // une mauvaise copie dans le cache du service worker (page de connexion d'un wifi) : réseau et moteur sont redemandés
 await T.ev("caches.open('riftbound-lab-moteur').then(async c => { for (const r of await c.keys()) await c.put(r, new Response('<html>connexion wifi</html>', { headers: { 'Content-Type': 'text/html' } })); })");
 await T.pg.reload(); await T.waitFor(MENU);
@@ -134,12 +134,12 @@ writeFileSync(join(dir, "train.html"), page); writeFileSync(join(dir, "sw.js"), 
 
 // ---------- 6. panne pendant le téléchargement : elle se dit, et un second essai marche (téléphone simulé, sans service worker)
 const P = await open("block", true); panne = true;
-await partie(P, 10); await P.waitFor("/n'a pas pu se télécharger/.test(document.getElementById('mbox').textContent)", 30000).catch(() => {});
+await partie(P, 11); await P.waitFor("/n'a pas pu se télécharger/.test(document.getElementById('mbox').textContent)", 30000).catch(() => {});
 ok("panne : le message dit quoi faire", await P.ev("/niveaux 1 à 8 jouent sans elle/.test(document.getElementById('mbox').textContent)") && !(await P.ev(TOAST)));
 await P.pg.screenshot({ path: OUT + "/reseaux-panne.png" });
 panne = false;
 await P.pg.click("#bStart"); await P.waitFor(PRET); await joue(P, 3);
-ok("connexion revenue : « Commencer » lance la partie de niveau 10", await P.ev("REC.level == 10 && V.st.t >= 2"));
+ok("connexion revenue : « Commencer » lance la partie de niveau 11", await P.ev("REC.level == 11 && V.st.t >= 2"));
 // fichier d'une autre version : refusé, la page le dit
 await P.pg.reload(); await P.waitFor(MENU);
 const bon = readFileSync(join(dir, "reseaux/v1200.bin")); writeFileSync(join(dir, "reseaux/v1200.bin"), bon.subarray(0, bon.length - 4));

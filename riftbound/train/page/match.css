@@ -34,7 +34,7 @@
 .vpad.p1 .vtag { color: var(--akali); } .vpad.cpu .vtag { color: var(--leblanc); }
 .vlg { font: 400 24px/1.05 var(--f-display, serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vpad select { min-height: 36px; font-size: 12.5px; width: 100%; min-width: 0; }
-.vlvl { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.vlvl { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; color: var(--ink-2); }
 .vlvl > span { grid-column: 1 / -1; }
 .vlvl [data-lvs] { display: none; }
 .vlvl button { min-width: 0; min-height: 32px; padding: 2px 0; font-size: 12px; white-space: nowrap; }

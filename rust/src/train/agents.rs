@@ -207,15 +207,15 @@ pub(super) fn reponse_enregistree(a: &mut Box<dyn Agent>, kind: &str) -> Option<
     s.suivant().filter(|e| e.arr().get(2).and_then(|x| x.str()) == Some(kind)).cloned()
 }
 
-/// L'IA de niveau 9 ou 10 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
+/// L'IA de niveau 9, 10 ou 11 et ce que le robot `verif_vs` en lit ([mondes, rien, rien]).
 pub fn appris(niveau: i64, graine: u64) -> (Box<dyn Agent>, Json) {
     use crate::autojeu::reseau::{du_niveau, livre};
-    let r = Recherche::table();
+    let r = Recherche::du_niveau(niveau);
     let meta = Json::Arr(vec![Json::Int(r.mondes as i64), Json::Null, Json::Null]);
     (Box::new(Chercheur::new(livre(du_niveau(niveau).unwrap_or(0)), graine, r)), meta)
 }
 
-/// Réglages lus sur l'IA réellement en jeu (robot `verif_vs`) : le niveau 9 ou 10 remplacé en route par un autre joueur se verrait.
+/// Réglages lus sur l'IA réellement en jeu (robot `verif_vs`) : le niveau 9, 10 ou 11 remplacé en route par un autre joueur se verrait.
 pub fn reglages_en_jeu(g: &mut Game) -> Json {
     for a in g.agents.0.iter_mut() {
         if let Some(c) = joueur_appris(a) {
@@ -228,7 +228,7 @@ pub fn reglages_en_jeu(g: &mut Game) -> Json {
     Json::Null
 }
 
-/// Joueur appris (niveaux 9 et 10), lui-même ou derrière `ScriptAI`.
+/// Joueur appris (niveaux 9 à 11), lui-même ou derrière `ScriptAI`.
 fn joueur_appris(a: &mut Box<dyn Agent>) -> Option<&mut Chercheur> {
     let x = a.as_any()?;
     if x.is::<ScriptAI>() {

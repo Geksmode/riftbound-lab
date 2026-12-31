@@ -38,7 +38,7 @@ function bacForm(spec) {
     const runes = ex => BAC_DOMS.map(d => { const n = (p.runes || []).filter(r => r[0] === d && !!r[1] === ex).length; return n ? d + " " + n : ""; }).filter(Boolean).join(", ");
     const zone = z => z.startsWith("bf") ? ((p.bfs || [])[+z.slice(2)] || []) : (p[z] || []);
     return `<fieldset class="bacside"><legend>Joueur ${k + 1}</legend>
-      <label>Joué par <select id="bacAi${k}">${opt("", "Humain", ai === null || ai === undefined)}${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(l => opt(l, "IA niveau " + l, +ai === l)).join("")}</select></label>
+      <label>Joué par <select id="bacAi${k}">${opt("", "Humain", ai === null || ai === undefined)}${LVL_NAMES.slice(1).map((_, i) => i + 1).map(l => opt(l, "IA niveau " + l, +ai === l)).join("")}</select></label>
       <label>Deck <select id="bacDk${k}">${lst.map(([t, v], i) => opt(v, t, dk ? v === dk : i === k)).join("")}</select></label>
       ${BAC_ZONES.map(([z, t]) => `<label>${t}<textarea id="bac_${z}${k}" rows="2" placeholder="${esc(window.I18N ? I18N.t("un nom par ligne, « 2 Nom » pour deux") : "un nom par ligne, « 2 Nom » pour deux")}">${esc(bacTxt(zone(z)))}</textarea></label>`).join("")}
       <label>Runes prêtes <input id="bacRr${k}" value="${esc(runes(false))}" placeholder="ex. Fury 3, Body 2"></label>

@@ -1,4 +1,5 @@
 riftbound/cards/cards_unique.csv
 riftbound/decks/decks.json
 riftbound/engine/autojeu/v1200.bin
+riftbound/engine/autojeu/v16961.bin
 riftbound/engine/autojeu/v5282.bin

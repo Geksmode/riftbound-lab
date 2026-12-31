@@ -8,7 +8,7 @@
 //                   { id, pret: true }                        répond quand le réseau du conseil est là, sans faire attendre les messages suivants
 //   worker → page : { ready: true } | { fatal: message } | { id, r } | { id, err } | { reseau: true / false } (début, fin d'un téléchargement)
 //                   err avec mort : le moteur a planté, un moteur neuf et vide prend la suite ; err avec reseau : réseau pas téléchargé
-// Réseaux de l'IA (niveaux 9 et 10, conseil, revue ; 4 Mo chacun) : pas dans le module. Quand il en manque un pour un appel, le moteur
+// Réseaux de l'IA (niveaux 9 à 11, conseil, revue ; 4 Mo chacun) : pas dans le module. Quand il en manque un pour un appel, le moteur
 // rend son adresse sans avoir rien fait ; on le télécharge, on le lui donne et on refait l'appel (rust/src/wasm.rs).
 // Les messages sont traités un par un, dans l'ordre d'arrivée, téléchargement compris : même graine = même partie. L'état de la partie et le
 // hasard restent dans le module entre deux appels.

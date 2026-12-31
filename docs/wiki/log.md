@@ -738,6 +738,9 @@ Demande de l'utilisateur (« on comprend rien avec les flèches, il faudrait un 
 ## [2026-12-30] decision | Revue : ce que ça change, le coup qui coûte, des chiffres plus honnêtes
 Suite de l'écran partagé. Faits comptés par tirage, coup désigné puis confirmé sur des mondes neufs, limites dites sous le verdict. Corrigé : les chances affichées comptent ta vraie pioche suivante. Mesures et contrôle : [revue](pages/revue.md). (Claude)
 
+## [2026-12-30] decision | Auto-jeu : apprendre des simulations
+Piste choisie par l'utilisateur. `etude.rs` et réglage `etude=` d'`autojeu apprend`, éteint par défaut ; gain de force pas encore mesuré. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
 ## [2026-12-30] ingest | Auto-jeu : la version 10726, essai avec un apprentissage plus petit
 Bat le niveau 10 réseaux seuls (55,5 % ± 1,1, 600 paires), pas démontré avec simulations (51,7 % ± 1,1, 600 paires) : pas de `sprt`, la table garde la 5282. Poids gardés dans le dépôt, à la demande de
 l'utilisateur. Détail : `pages/autojeu.md`.
@@ -748,8 +751,17 @@ Mêmes fichiers déjà verts sur la branche : main reconstruit la table et publi
 ## [2026-12-30] decision | L'IA choisit qui reçoit ses dégâts de combat
 Erreur vue par l'utilisateur : elle tuait dans l'ordre d'arrivée en jeu. Réglage `degats`, niveaux 1 à 10. Poussé sur main avant la fin des tests de force, à sa demande. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
 
+## [2026-12-30] mesure | Apprendre des simulations : premier essai sans gain visible
+Trois réglages et un témoin, 12 minutes chacun depuis la 10726 : 49,7 à 50,6 % ± 0,6 réseaux seuls, aucun ne se détache. Outil `lecons.rs` pour comparer les réglages sur une réserve fixe. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] mesure | Réserve de 665 000 décisions simulées : le réseau n'en retient presque rien
+Environ 1 % du gain possible sur des parties jamais apprises, quel que soit le réglage ; duels à 50,0 et 50,3 % ± 0,3 (2 000 paires neuves). Le gain sur la réserve ne classe pas des joueurs. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
 ## [2026-12-30] decision | Répartition des dégâts gardée à tous les niveaux
 « On garde tout » (utilisateur). Niveau 10 : deux tests de non-infériorité disent « garde » ; niveau 8 : un seul, « garde » aussi, sans confirmation. Détail : `docs/memoire/ia-repartition-degats.md`. (Claude)
+
+## [2026-12-30] mesure | Apprendre des simulations : aucun gain démontré avec le réseau actuel
+1,8 million de décisions simulées : 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves, réseaux seuls) ; 2,7 fois plus de leçons n'ajoutent que 20 à 40 % d'un gain minuscule. Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
 
 ## [2026-12-30] decision | Cartes face cachée bien visibles, dans la revue et sur la table
 Demandes de l'utilisateur : « on voit pas bien les moves avec les hidden cartes », puis « trop petit ». Détail : `pages/revue.md` (écran partagé), `pages/design.md` (plateau). (Claude)
@@ -786,6 +798,42 @@ Demande de l'utilisateur (défaut 6 de l'audit) : 52 morceaux dans `riftbound/tr
 
 ## [2026-12-30] ingest | Comptes : login et mot de passe
 Demande de l'utilisateur, sans email. Serveur Docker à part (`serveur/`), code de secours pour le mot de passe oublié (sa décision). `pages/comptes.md`. (Claude)
+
+## [2026-12-30] decision | Piste « apprendre des simulations » fermée
+Un réseau 2,3 fois plus gros ne retient pas plus que l'actuel (1,3 à 1,5 % du gain possible, seuil fixé d'avance 4,6 %) ; 50,1 % ± 0,1 contre la 10726 (12 000 paires neuves). Voir [apprendre des simulations](pages/apprendre-simulations.md). (Claude)
+
+## [2026-12-30] ingest | Réglage des simulations : niveau 10 battu
+Onze mesures sur un réseau figé (10726). La combinaison k=8, s=0.005, t=4, a=0.005 : 55,5 % ± 0,8 contre les réglages de la table (800 paires neuves), deux `sprt` gardés contre le niveau 10, environ 3 fois plus lente. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-30] decision | Niveau 11 : 65 % contre le niveau 10
+L'utilisateur veut une marche nette : la combinaison (58,6 % ± 1,3) ne devient pas un niveau ; la recherche continue. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-30] ingest | Second tri des simulations : aucun gain
+Six variantes de la combinaison contre elle-même (300 paires chacune, m=16) : aucune ne fait mieux, simuler 8 tours fait nettement moins bien. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-30] ingest | Ce que la dernière nuit d'entraînement a apporté
+10726 contre 5282 avec les mêmes nouveaux réglages : 53,2 % ± 1,4 (300 paires). Mode `nuit` ajouté à `scripts/entrainer.sh` pour continuer depuis la 10726. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Juger la position à chaque tour simulé : gain confirmé
+`moy=1` : 52,8 % ± 1,0 contre la nouvelle IA (500 paires neuves), 61,0 % ± 1,3 contre le niveau 10 (400 paires), temps presque inchangé. Encore sous les 65 % demandés pour un niveau 11. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Comparer 12 coups : gain contre soi-même, pas contre le niveau 10
+k=12, s=0.002 : 53,2 % ± 0,9 en duel direct (500 paires neuves), mais 58,8 % ± 1,4 contre le niveau 10 (400 paires). Mesure plus grosse en cours. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] retex | Le 61 % contre le niveau 10 était un lot chanceux
+800 paires neuves de plus : 56,4 % ± 0,9, soit 57,9 % ± 0,7 sur 1 200. Comparer 12 coups : 58,4 % ± 0,8. Les gains contre soi-même ne se retrouvent pas contre le niveau 10. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Deuxième nuit d'entraînement : pas de progrès contre le niveau 10
+6 235 itérations de plus sur le Mac : 54,0 % ± 1,4 contre la 10726 (réseaux seuls), mais 56,1 % ± 1,3 contre le niveau 10 avec simulations, comme avant la nuit. Voir [réglage](pages/reglage-simulations.md).
+
+## [2026-12-31] ingest | Groupe d'adversaires pour l'entraînement
+Réglage `groupe=` d'`autojeu apprend` et mode `varie` du script : l'IA ne s'entraînait jamais contre le réseau du niveau 10. Essai court à venir. Voir [groupe d'adversaires](pages/groupe-adversaires.md).
+
+## [2026-12-31] ingest | Poids de la version 16961 versés, petit progrès du réseau seul
+10726 + 6 235 itérations. Réseau seul contre celui du niveau 10 : 59,0 % ± 0,3, contre 57,4 % ± 0,3 avant la nuit (8 000 paires, mêmes graines). Voir [groupe d'adversaires](pages/groupe-adversaires.md).
+
+## [2026-12-31] decision | Niveau 11 « Grand maître »
+Demande de l'utilisateur : la version 16961 devient le niveau 11 sans attendre les 65 %. 56,1 % ± 1,3 contre le niveau 10 (400 paires). Voir [niveaux](../memoire/ia-niveaux.md).
 
 ## [2026-12-31] ingest | Swarm d'améliorations
 Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4, Forgotten Monument, niveau 10 par défaut). `pages/swarm-ameliorations-2026-12-30.md` ; `etat.md` allégée, `historique.md` créée. (Claude)

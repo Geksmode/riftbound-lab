@@ -16,7 +16,7 @@ rien n'est mesuré contre un humain. **C'est le niveau 9 « Expert » de la tabl
 - `reseau.rs` : environ 1 million de poids ; une note par option, une valeur de -1 à 1. Calcul et gradient à la main, sans dépendance.
 - `agent.rs` : la politique seule. `chercheur.rs` : les options préférées départagées en jouant la suite, politique des deux côtés, dans des mondes tirés au hasard.
 - Sur la table : `train::appris`, poids inclus dans les outils, téléchargés au premier usage sur la table (`reseau::LIVRES`, 4 Mo chacun, depuis le 2026-12-30). Dans les outils : « niv9 », « niv10 ».
-- `rust/src/outils/imite.rs` : départ appris sur les coups d'une autre IA. `rust/src/outils/ppo.rs` : l'auto-jeu ; seule récompense, gagner.
+- `rust/src/outils/imite.rs` : départ appris sur les coups d'une autre IA. `rust/src/outils/ppo.rs` : l'auto-jeu ; seule récompense, gagner. `rust/src/outils/etude.rs` : [apprendre des simulations](apprendre-simulations.md).
 
 ## Commandes
 Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTFLAGS="-C target-cpu=native" CARGO_TARGET_DIR=<dossier> cargo build --release --bin autojeu`.
@@ -25,7 +25,7 @@ Compiler à part avec les instructions du processeur (gain non mesuré) : `RUSTF
 3. `autojeu duel <paires> <graine0> <A> <B>` ; joueurs : `x.bin`, `x.bin@m=16,k=5,t=2` (avec simulations), `glouton`, `hasard`, `niv8`. Graines sous 1 000 000 000.
 
 **Continuer l'entraînement sur son ordinateur** : `scripts/entrainer.sh 8` (heures) part de la version 1200, prend tous les cœurs sauf un, reprend si on le relance ;
-`scripts/entrainer.sh juge` compare au niveau 9. Un coup d'œil, pas un `sprt` : garder la meilleure de plusieurs versions jugées surestime. Essayé sous Linux et sur le Mac (M5 Pro).
+`scripts/entrainer.sh juge` compare au niveau 9. **`scripts/entrainer.sh nuit 8`** continue depuis la 10726 (réglages de la nuit du 29 au 30), `nuit juge` la compare au niveau 10. Un coup d'œil, pas un `sprt` : garder la meilleure de plusieurs versions jugées surestime. Essayé sous Linux et sur le Mac (M5 Pro) ; mode `nuit` compris (nuit du 30 au 31 décembre : [résultats](reglage-simulations.md)).
 
 ## Mesures du 2026-12-29 (decks `defaut`, paires appariées, graines neuves à chaque ligne sauf mention)
 Imitation du glouton, environ 1 million de décisions, puis auto-jeu : 519 itérations de 512 parties, puis des itérations de 1 024 parties (≈ 12 000 décisions/s, 4 cœurs).
@@ -76,5 +76,5 @@ Akali, à remesurer.**
 ## Reste
 - Poids livrés : `riftbound/engine/autojeu/v1200.bin` (3,7 Mo, 1 200 itérations, 83 millions de décisions). Rangés par nom de carte : une extension ne les perd pas, une carte
   nouvelle part de ses attributs (test `poids_suivent_les_noms`). De nouveaux poids = un nouveau nom de fichier dans `reseau.rs` (`LIVRES`) et `rust/donnees.txt`.
-- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`) ; aucun code ne les lit. Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
+- `riftbound/engine/autojeu/v5282.bin` : poids de la version 5282 (niveau 10). `v10726.bin` : ceux de l'essai du 2026-12-30, gardés pour un prochain départ (`depart=`). Suite possible : continuer l'entraînement (`entrainer.sh juge` compare encore au niveau 9), remesurer Akali contre LeBlanc.
 - Temps dans Chromium (une partie, coups au hasard, graine 7) : au pire 0,44 s par coup, contre 1,8 s pour le niveau 8 ; niveau 10 pas chronométré (même taille de réseau, mêmes simulations). Pas mesuré sur un téléphone.

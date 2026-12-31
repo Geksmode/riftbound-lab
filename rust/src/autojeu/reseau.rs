@@ -113,21 +113,23 @@ macro_rules! livre {
     };
 }
 
-/// Réseaux des niveaux 9 (version 1200 du 2026-12-29) et 10 (version 5282, 4 082 itérations de plus sur le Mac de l'utilisateur, même jour). De
+/// Réseaux des niveaux 9 (version 1200 du 2026-12-29), 10 (version 5282, 4 082 itérations de plus sur le Mac de l'utilisateur, même jour) et 11
+/// (version 16961, deux nuits de plus, 2026-12-31). De
 /// nouveaux poids = un nouveau nom de fichier, ici et dans `rust/donnees.txt`. Dans les outils ils sont inclus dans le programme. Sur la table, non
 /// (2026-12-30 : 8 Mo téléchargés même pour jouer au niveau 1) : le worker va chercher celui que le moteur réclame (`manquant`, `recevoir`).
-pub static LIVRES: [Livre; 2] = [
+pub static LIVRES: [Livre; 3] = [
     livre!("v1200", "RB_MD5_V1200", include_bytes!("../../../riftbound/engine/autojeu/v1200.bin")),
     livre!("v5282", "RB_MD5_V5282", include_bytes!("../../../riftbound/engine/autojeu/v5282.bin")),
+    livre!("v16961", "RB_MD5_V16961", include_bytes!("../../../riftbound/engine/autojeu/v16961.bin")),
 ];
 
-static PRETS: [OnceLock<Arc<Reseau>>; 2] = [const { OnceLock::new() }; 2];
+static PRETS: [OnceLock<Arc<Reseau>>; 3] = [const { OnceLock::new() }; 3];
 /// Réseaux demandés depuis le début, un bit par réseau : pour `tests/reseaux.rs`, qui vérifie que `train::besoin` n'en oublie aucun.
 static DEMANDES: AtomicU8 = AtomicU8::new(0);
 
 /// Indice dans `LIVRES` du réseau d'un niveau de la table ; None : ce niveau n'en a pas.
 pub fn du_niveau(niveau: i64) -> Option<usize> {
-    (niveau > crate::ai::LEVELS).then_some((niveau >= 10) as usize)
+    (niveau > crate::ai::LEVELS).then(|| ((niveau - 9) as usize).min(LIVRES.len() - 1))
 }
 
 /// Le réseau `i` de `LIVRES`.
@@ -169,27 +171,40 @@ pub fn niveau10() -> Arc<Reseau> {
     livre(1)
 }
 
+/// Le réseau du niveau 11.
+pub fn niveau11() -> Arc<Reseau> {
+    livre(2)
+}
+
 /// Le réseau de l'IA la plus haute de la table (`ai::LEVEL_MAX`) : celle qui fait la revue de partie, décision de l'utilisateur (2026-12-29).
 pub fn plus_fort() -> Arc<Reseau> {
     match crate::ai::LEVEL_MAX {
-        10 => niveau10(),
+        11 => niveau11(),
         n => panic!("niveau {n} : ajouter son réseau ici, puis remesurer `juge::PENTE_JUGE`"),
     }
 }
 
-/// Joueur appris nommé « x.bin », « x.bin@réglages », « niv9 » ou « niv10 » : le fichier de poids.
+/// Joueur appris nommé « x.bin », « x.bin@réglages », « niv9 », « niv10 » ou « niv11 » : le fichier de poids.
 pub fn fichier(nom: &str) -> Option<&str> {
-    nom.split('@').next().filter(|f| f.ends_with(".bin") || matches!(*f, "niv9" | "niv10"))
+    nom.split('@').next().filter(|f| f.ends_with(".bin") || niveau_nomme(f).is_some())
+}
+
+/// Niveau de la table d'un joueur appris nommé « niv9 », « niv10 » ou « niv11 ».
+pub fn niveau_nomme(nom: &str) -> Option<i64> {
+    match nom {
+        "niv9" => Some(9),
+        "niv10" => Some(10),
+        "niv11" => Some(11),
+        _ => None,
+    }
 }
 
 /// Poids d'un joueur nommé ainsi, lus une seule fois ; None pour une autre IA.
 pub fn charge(nom: &str) -> Option<Arc<Reseau>> {
     static LUS: Mutex<BTreeMap<String, Arc<Reseau>>> = Mutex::new(BTreeMap::new());
     let f = fichier(nom)?;
-    match f {
-        "niv9" => return Some(niveau9()),
-        "niv10" => return Some(niveau10()),
-        _ => {}
+    if let Some(i) = niveau_nomme(f).and_then(du_niveau) {
+        return Some(livre(i));
     }
     Some(LUS.lock().unwrap().entry(f.to_string()).or_insert_with(|| Arc::new(Reseau::lire(f))).clone())
 }

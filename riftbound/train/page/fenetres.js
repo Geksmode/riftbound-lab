@@ -92,12 +92,12 @@ async function setupForm(msg) {
   const pad = (who, lbl) => `<div class="vpad ${who}" data-side="${who}" role="button" tabindex="0" aria-expanded="false" aria-label="Choisir pour ${who === "p1" ? "toi" : "Sehuy"}">
       <div class="vpart"></div><div class="vqui"><div class="vtag">${lbl}</div><div class="vlg"></div><div class="vch">Changer de légende</div></div><div class="vpinfo">
       <select id="${who === "p1" ? "sMine" : "sOpp"}" aria-label="${who === "p1" ? "Ton deck (variantes de la légende)" : "Deck de Sehuy (variantes de la légende)"}">${legendOptions(deckLegend(who === "p1" ? mk : ok), who === "p1" ? mk : ok)}</select>
-      ${who === "cpu" ? `<img class="sehuy" id="sTete" src="${tete(6, "scene")}" width="600" height="240" alt=""><div class="vlvl" role="radiogroup" aria-label="Niveau de Sehuy"><button data-lvs="-1" aria-label="Niveau plus faible">−</button><span>Niv. <b id="sLvlNo"></b> <b id="sLvlName"></b></span>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button role="radio" data-lvl="${n}" aria-label="Niveau ${n}">${n}</button>`).join("")}<button data-lvs="1" aria-label="Niveau plus fort">+</button></div>` : ""}<div class="small vdk"></div></div></div>`;
+      ${who === "cpu" ? `<img class="sehuy" id="sTete" src="${tete(6, "scene")}" width="600" height="240" alt=""><div class="vlvl" role="radiogroup" aria-label="Niveau de Sehuy"><button data-lvs="-1" aria-label="Niveau plus faible">−</button><span>Niv. <b id="sLvlNo"></b> <b id="sLvlName"></b></span>${LVL_NAMES.slice(1).map((_, i) => i + 1).map(n => `<button role="radio" data-lvl="${n}" aria-label="Niveau ${n}">${n}</button>`).join("")}<button data-lvs="1" aria-label="Niveau plus fort">+</button></div>` : ""}<div class="small vdk"></div></div></div>`;
   openModal(`<h3>Affronter Sehuy</h3>${msg ? `<div class="small flash">${esc(msg)}</div>` : ""}<div class="setup vs">
     <div class="vpads">${pad("p1", "Toi")}${pad("cpu", "Sehuy")}</div>
     <div class="vchoix"><div class="vchh"><b id="vChT"></b><button id="vChX">Fermer</button></div><div class="roster" role="group" aria-label="Légendes">${tiles}</div></div>
     <div class="vlance">
-    <input type="hidden" id="sLvl" value="${+last("niv") > 10 ? "10" : LVL_NAMES[+last("niv")] ? last("niv") : ({ 3: "7", 6: "8" })[last("lvl")] || "6"}">
+    <input type="hidden" id="sLvl" value="${+last("niv") > LVL_MAX ? LVL_MAX : LVL_NAMES[+last("niv")] ? last("niv") : ({ 3: "7", 6: "8" })[last("lvl")] || "6"}">
     <div class="seg s3" role="radiogroup" aria-label="Mode de match"><span class="segl">Mode</span>
       <button role="radio" id="sBo1" data-mode="bo1" aria-checked="${lm === "bo1"}">BO1<small>une manche</small></button>
       <button role="radio" id="sBo3" data-mode="bo3" aria-checked="${lm === "bo3"}">BO3<small>2 manches gagnantes</small></button>
@@ -139,7 +139,7 @@ async function setupForm(msg) {
   const setLvl = v => { $("sLvl").value = NIV[nk()] = v; if ($("sLvlName")) { $("sLvlNo").textContent = v; $("sLvlName").textContent = LVL_NAMES[+v]; $("sTete").src = tete(v, "scene"); } for (const b of document.querySelectorAll("[data-lvl]")) b.setAttribute("aria-checked", b.dataset.lvl === v); };
   for (const b of document.querySelectorAll("[data-lvl]")) b.onclick = e => { e.stopPropagation(); setLvl(b.dataset.lvl); };
   // téléphone : « − » et « + » à la place des dix boutons (ils ne tiennent pas sur une rangée)
-  for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(10, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
+  for (const b of document.querySelectorAll("[data-lvs]")) b.onclick = e => { e.stopPropagation(); setLvl(String(Math.min(LVL_MAX, Math.max(1, +$("sLvl").value + +b.dataset.lvs)))); };
   const setSide = s => { if (MODE === "tour") s = "p1"; SIDE = s; for (const x of document.querySelectorAll(".vpad")) x.classList.toggle("act", x.dataset.side === s); };
   // la grille des légendes s'ouvre pour un camp (elle prend la place du mode et de « Commencer »), se ferme au choix
   const V_ = $("mbox").querySelector(".vs");

@@ -14,7 +14,7 @@ COMMIT=${RB_COMMIT:-$(git rev-parse --short=12 HEAD 2>/dev/null || true)}
 (cd "$R" && RB_ENGINE="$ENGINE" cargo build --release --lib --target wasm32-unknown-unknown --quiet)
 rm -rf $B && mkdir -p $B/img $B/atlas
 cp "$R/target/wasm32-unknown-unknown/release/riftbound.wasm" $B/
-# réseaux de l'IA (niveaux 9 et 10, conseil, revue), téléchargés au premier usage à l'adresse que donne le moteur : reseaux/<nom>.bin?v=<md5>
+# réseaux de l'IA (niveaux 9 à 11, conseil, revue), téléchargés au premier usage à l'adresse que donne le moteur : reseaux/<nom>.bin?v=<md5>
 mkdir -p $B/reseaux; RESEAUX=""
 for f in $(tr -d '\r' < "$R/donnees.txt" | grep '\.bin$'); do
   n=$(basename "$f"); cp "../../$f" $B/reseaux/; RESEAUX="$RESEAUX reseaux/$n?v=$(md5sum < "../../$f" | cut -c1-12)"
