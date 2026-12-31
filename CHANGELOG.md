@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+## [0.5.1] - 2026-12-31
+
 ### Ajouté
 
 - Site derrière le login d'un serveur : quand ce login expire, un bandeau le dit et propose « Se reconnecter », et tu continues à jouer sur la copie de l'appareil
@@ -145,7 +147,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Duel : la page et le moteur refusent les messages falsifiés de l'autre joueur #110
 - Un tournoi lu dans une sauvegarde restaurée est contrôlé avant affichage #112
 
-[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.0...main
+[non publié]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.1...main
+[0.5.1]: https://github.com/Geksmode/riftbound-lab/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Geksmode/riftbound-lab/compare/v0.2.0...v0.3.0
