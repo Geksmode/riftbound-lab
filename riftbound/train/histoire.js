@@ -13,11 +13,15 @@ async function rvLire(rp) {
   const n = rp.r.n, PN = rp.r.meta.names, st = [], dec = new Map(), aMoi = new Set(rp.r.mine.map(x => x[0]));
   for (let k = 0; k < n; k++) { const f = await J(T.replay_frame(k)); st.push({ st: f.v.st }); if (aMoi.has(k) && f.v.dec) dec.set(k, { kind: f.v.dec.kind, o: f.v.dec.options }); }
   // coups repris (« Reprendre ») : comme sansReprises, mais par numéro de décision
-  const garde = []; let j = -1;
-  for (const m of rp.g.moves || []) { if (m[0] === "undo") { let q = garde.length - 1; while (q > 0 && garde[q][1] !== "act") q--; if (q >= 0) garde.length = q; } else if (m[0] === "act" || m[0] === "ans") garde.push([++j, m[0], m[1]]); }
+  // hors : ce qui a été joué puis repris, de l'image du premier coup repris (exclue) à celle de la décision rejouée. La partie n'est pas passée par là.
+  const garde = [], hors = []; let j = -1, de = null;
+  for (const m of rp.g.moves || []) { if (m[0] === "undo") { let q = garde.length - 1; while (q > 0 && garde[q][1] !== "act") q--; if (q >= 0) { de = Math.min(de ?? n, (rp.r.mine[garde[q][0]] || [n])[0]); garde.length = q; } }
+    else if (m[0] === "act" || m[0] === "ans") { garde.push([++j, m[0], m[1]]); if (de !== null) hors.push([de, (rp.r.mine[j] || [n])[0]]); de = null; } }
+  if (de !== null) hors.push([de, n]);
   const ordre = PN[1].length > PN[0].length ? [1, 0] : [0, 1], qui = s => ordre.find(i => s.startsWith(PN[i] + " ")), Tt = [];
   let c = null, m;
   for (const [, txt, k] of rp.r.log) {
+    if (hors.some(([a, b]) => k > a && k <= b)) continue;
     const s = txt.trim();
     if ((m = /^(?:Tour|Turn) (\d+), /.exec(s))) { if (c) c.k1 = Math.max(c.k0, k - 1); c = { t: +m[1], qui: st[k].st.tp, k0: k, k1: n - 1, cartes: [[], []], va: [[], []], pts: [], morts: [0, 0], coups: [], reac: [], comb: new Set() }; Tt.push(c); continue; }
     if (!c) continue;

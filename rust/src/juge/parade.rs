@@ -10,10 +10,9 @@
 //! alors qu'il garde sans doute ses bonnes cartes plus longtemps.
 use std::collections::BTreeMap;
 
-use super::{permis, Juge, Moment, Regles};
+use super::{permis, Juge, Moment, Regles, Segment};
 use crate::ai::{counters, determinize, kind_of, set_counters, tup};
-use crate::autojeu::agent::Joueur;
-use crate::game::{Agent, Game, Res, Zone, O};
+use crate::game::{Game, Res, Zone, O};
 use crate::pyrandom::PyRandom;
 use crate::value::Value;
 
@@ -150,7 +149,7 @@ impl Juge {
         if fin.winner.is_some() || fin.tp != opp || fin.p[opp].hand.is_empty() {
             return Ok(out);
         }
-        let regles = Regles { principale: true, tours: 0, pioches: &[] };
+        let regles = Regles { principale: true, ..Default::default() };
         let mut noms: BTreeMap<String, O> = BTreeMap::new();
         for &o in fin.p[opp].hand.iter().chain(&fin.p[opp].deck) {
             noms.entry(fin.cname(o).to_string()).or_insert(o);
@@ -201,15 +200,15 @@ impl Juge {
     }
 
     /// Ma suite `seq` sans réaction adverse, dans le monde `w`, et le pire usage de chaque carte adverse possible : (fin de mon tour sans
-    /// réaction, nom → coup). Les compteurs d'objets sont rendus.
-    pub fn parades(&self, g: &Game, me: usize, pioches: &[O], seq: &[Value], w: i128) -> Res<(Game, BTreeMap<String, Coup>)> {
+    /// réaction, nom → coup). `fil` : mes réactions et réponses de la partie (`Regles::fil`). Les compteurs d'objets sont rendus.
+    pub fn parades(&self, g: &Game, me: usize, pioches: &[O], seq: &[Value], fil: &[Segment], w: i128) -> Res<(Game, BTreeMap<String, Coup>)> {
         let n0 = counters(g);
-        let r = self.parades_monde(g, me, pioches, seq, w);
+        let r = self.parades_monde(g, me, pioches, seq, fil, w);
         set_counters(g, n0);
         r
     }
 
-    fn parades_monde(&self, g: &Game, me: usize, pioches: &[O], seq: &[Value], w: i128) -> Res<(Game, BTreeMap<String, Coup>)> {
+    fn parades_monde(&self, g: &Game, me: usize, pioches: &[O], seq: &[Value], fil: &[Segment], w: i128) -> Res<(Game, BTreeMap<String, Coup>)> {
         let pose = |g: &Game| {
             let mut c = g.clone_game();
             c.agents = self.agents();
@@ -219,8 +218,9 @@ impl Juge {
         let mut c = self.monde(g, me, pioches, w);
         let tour = c.turn_no;
         let mut fenetres: Vec<(Game, usize, bool)> = vec![];
+        self.suivre(&mut c, me, fil.first(), false);
         c.apply(&seq[0]);
-        self.derouler(&mut c, me, tour, &seq[1..], 0, Some(&mut fenetres))?;
+        self.derouler(&mut c, me, tour, seq, fil, 1, Some(&mut fenetres))?;
         let mut pires: BTreeMap<String, Coup> = BTreeMap::new();
         for (f, i, prio) in fenetres {
             // une carte de chaque nom dans sa main, pour demander au moteur ce qui est jouable et payable ici
@@ -257,8 +257,9 @@ impl Juge {
                     continue; // main vide : il n'a rien à jouer
                 }
                 let texte = crate::replay::describe(&mut b, &a, opp, None);
+                b.agents = crate::game::Agents(f.agents.0.clone()); // mes décisions de la partie qui restent à refaire
                 b.apply(&a);
-                self.derouler(&mut b, me, tour, &seq[1..], i, None)?;
+                self.derouler(&mut b, me, tour, seq, fil, i, None)?;
                 let avec = self.chance(&mut b, me)?;
                 if pires.get(&nom).is_none_or(|p| avec < p.avec) {
                     pires.insert(nom, Coup { avec, texte, fin: b });
@@ -268,44 +269,49 @@ impl Juge {
         Ok((c, pires))
     }
 
-    /// Joue la suite à partir de son coup `i` : l'adversaire passe toujours, mes propres réactions sont celles du réseau. S'arrête à la phase
+    /// Joue la suite à partir de son coup `i` : l'adversaire passe toujours, mes propres réactions sont celles de la partie (`fil`), sinon du réseau. S'arrête à la phase
     /// principale du tour suivant. `fen` reçoit chaque fenêtre adverse : (partie, prochain coup de la suite, priorité ou focus).
-    fn derouler(&self, c: &mut Game, me: usize, tour: i64, seq: &[Value], mut i: usize, mut fen: Option<&mut Vec<(Game, usize, bool)>>) -> Res<()> {
-        let mut j = Joueur::new(self.reseau.clone(), 0, true);
+    #[allow(clippy::too_many_arguments)]
+    fn derouler(&self, c: &mut Game, me: usize, tour: i64, seq: &[Value], fil: &[Segment], mut i: usize, mut fen: Option<&mut Vec<(Game, usize, bool)>>) -> Res<()> {
         for _ in 0..600 {
-            let Some(d) = c.advance(false) else { return Ok(()) };
+            let Some(d) = c.advance(false) else { break };
             if d.kind == "main" {
                 if d.player != me || c.turn_no != tour {
-                    return Ok(());
+                    break;
                 }
+                self.suivre(c, me, None, false);
                 let mut a = tup(&["end"]);
                 while i < seq.len() {
                     i += 1;
                     if permis(c, me, &seq[i - 1])? {
                         a = seq[i - 1].clone();
+                        self.suivre(c, me, fil.get(i - 1), false);
                         break;
                     }
                 }
                 c.apply(&a);
             } else if d.player == me {
-                let a = j.decide(c, &d)?;
-                c.apply(&a);
+                let mut j = std::mem::replace(&mut c.agents.0[me], Box::new(self.joueur()));
+                let a = j.decide(c, &d);
+                c.agents.0[me] = j;
+                c.apply(&a?);
             } else {
                 if let Some(f) = fen.as_deref_mut().filter(|_| c.turn_no == tour) {
                     let mut x = c.clone_game();
-                    x.agents = self.agents();
+                    x.agents = crate::game::Agents(c.agents.0.clone());
                     f.push((x, i, d.kind == "priority"));
                 }
                 c.apply(&tup(&["pass"]));
             }
         }
+        c.agents = self.agents();
         Ok(())
     }
 
     /// Chance (0 à 1, non étalonnée) d'une position où mon tour vient de finir, réponse adverse comprise : même barème que `juger`.
     pub fn chance_apres(&self, c: Game, me: usize) -> Res<f64> {
         let n0 = counters(&c);
-        let r = Regles { principale: true, tours: 0, pioches: &[] };
+        let r = Regles { principale: true, ..Default::default() };
         let copie = {
             let mut x = c.clone_game();
             x.agents = self.agents();

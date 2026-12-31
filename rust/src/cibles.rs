@@ -1,11 +1,14 @@
-//! Cibles pour l'humain (`expand`).
-#[allow(unused_imports)]
-use super::*;
+//! Cibles pour l'humain (`expand`) : la table les propose, le juge les accepte (`juge::permis`).
+use std::collections::BTreeSet;
+
 use crate::cards_helpers::{cibles_legales, fake_item};
+use crate::game::{Decision, Game, Res, O};
+use crate::replay::find;
+use crate::value::Value;
 
 // ------------------------------------------------------------------ cibles pour l'humain
 /// clé d'une action (`repr(a[:3] + (sorted(a[3].items()),))`)
-pub(super) fn akey(g: &Game, a: &Value) -> String {
+fn akey(g: &Game, a: &Value) -> String {
     let l = a.list();
     if l.len() > 3 {
         if let Value::Map(m) = &l[3] {
@@ -22,7 +25,7 @@ pub(super) fn akey(g: &Game, a: &Value) -> String {
 
 /// `_expand(g, d)` : pour le joueur humain, toutes les combinaisons de cibles légales (prédicats de la carte, Deflect
 /// payé), et toutes les variantes des sorts « cible puis déplacement ».
-pub(super) fn expand(g: &mut Game, d: &mut Decision) -> Res<()> {
+pub fn expand(g: &mut Game, d: &mut Decision) -> Res<()> {
     let pid = d.player;
     let mut opts = d.options.clone().unwrap();
     let mut seen: BTreeSet<String> = opts.iter().map(|a| akey(g, a)).collect();

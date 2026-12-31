@@ -281,7 +281,7 @@ pub fn call(f: &str, a: &[Json]) -> Result<String, String> {
         "replay_hint" => replay_hint(&arg(a, 0), &arg(a, 1), &arg(a, 2)),
         "replay_judge" => revue::replay_judge(&arg(a, 0), &arg(a, 1), &arg(a, 2), &arg(a, 3)),
         "replay_ia" => revue::replay_ia(&arg(a, 0), &arg(a, 1)),
-        "replay_turn" => revue::replay_turn(&arg(a, 0), &arg(a, 1), &arg(a, 2), &arg(a, 3)),
+        "replay_turn" => revue::replay_turn(&arg(a, 0), &arg(a, 1), &arg(a, 2), &arg(a, 3), &arg(a, 4)),
         "replay_exit" => Ok(replay_exit()),
         "replay_from" => replay_from(&arg(a, 0)),
         "resume" => reprendre(&arg(a, 0)),
@@ -340,13 +340,13 @@ mod agents;
 mod anciennes;
 mod paquets;
 mod etat;
+mod fil;
 mod modes;
 mod editeur;
 mod partie;
 mod revoir;
 pub mod revue;
 mod libelles;
-mod cibles;
 mod bac;
 mod prevision;
 pub use agents::*;
@@ -358,5 +358,5 @@ pub use editeur::*;
 pub use partie::*;
 use revoir::*;
 use libelles::*;
-use cibles::*;
+use crate::cibles::expand;
 use bac::*;

@@ -31,11 +31,10 @@ const lireDuo = ev => ev(`(()=>{ const q = rvJugTour(rvTourDe(RP.k)), P = duoPla
         fl: s.querySelectorAll('.duog').length, max: !p ? 0 : p.k === 'move' ? p.us.length : new Set([...(p.t1 || []), ...(p.t2 || [])]).size + 1, cur: [...s.querySelectorAll('[aria-current="step"]')].map(x => x.querySelector('button').textContent), txt: s.querySelector('.duok').textContent, dit: i >= m || s.querySelector('.duok').textContent.includes(cap(f.coups[i])),
         reac: i >= m || f.reac.filter(r => r[0] === i).every(r => s.querySelector('.duok').textContent.includes(r[2])), nb: s.querySelectorAll('.duol button').length, vue: vis(s.querySelector('.duop')) && (i >= m || vis(s.querySelector('.duok p'))) } }) } })()`);
 // « Ce que ça change » et la prudence sous le verdict, dans `ou` (#duo ou #rvTour) : au plus trois faits dans le sens du verdict et un contraire, tous
-// au-delà de la moitié des tirages ; un fait vrai dans tous les tirages d'un côté et aucun de l'autre se voit aussi dans le film montré.
+// au-delà de la moitié des tirages. Le lien entre ces faits et un tirage est vérifié dans rust/tests/revue.rs : le film, lui, est celui de la vraie partie.
 const lireFaits = (ev, ou) => ev(`(() => { const D = document.querySelector('${ou}'), q = rvJugTour(rvTourDe(RP.k)), n = q.n, en = I18N.lang === 'en', L = [...D.querySelectorAll('.rvcc p')], bon = f => (f[5] > f[6]) === ((f[1] === 'b') === (f[2] === 0)), net = q.ch.filter(f => Math.abs(f[5] - f[6]) * 2 > n), sens = q.d[0] > 0, pour = net.filter(f => bon(f) === sens).length;
     const vus = L.map(p => { const t = p.textContent, f = q.ch.find(f => t.includes(f[1] === 'b' ? (RP.ft.bfs[f[4]] || f[3]) : f[3]) && t.includes(en ? ' ' + f[5] + ' times with your turn, ' + f[6] + ' times with the AI' : ' ' + f[5] + ' fois avec ton tour, ' + f[6] + ' fois avec celui de l')); return f && { f, inv: !!p.querySelector('i') }; });
-    const film = (c, f) => { const v = c.film[f[0]]; return f[1] === 'b' ? (v.bfs[f[4]] || {}).c === f[2] : !v.bfs.flatMap(b => b.u).concat(v.base.flat()).some(u => u[1] === f[3] && u[2] === f[2]); };
-    return { n: L.length, tous: net.length === q.ch.length, vus: vus.every(x => x && x.inv === (bon(x.f) !== sens)), nb: L.length === Math.min(3, pour) + (net.length > pour ? 1 : 0), sur: vus.every(x => !x || x.f[1] === 'u' && x.f[4] > 1 || Math.abs(x.f[5] - x.f[6]) < n || (film(q.me, x.f) === (x.f[5] === n) && film(q.ia, x.f) === (x.f[6] === n))),
+    return { n: L.length, tous: net.length === q.ch.length, vus: vus.every(x => x && x.inv === (bon(x.f) !== sens)), nb: L.length === Math.min(3, pour) + (net.length > pour ? 1 : 0),
       bas: [...D.querySelectorAll('.rvcc, .rvpr')].every(x => x.getBoundingClientRect().bottom <= innerHeight), prud: D.querySelectorAll('.rvpr').length === 1 && D.querySelector('.rvpr').textContent.includes(q.mx[0] ? ' ' + q.mx[0] + (en ? ' draw' : ' tirage') : (en ? 'none of the ' : 'aucun des ') + n) && /Juste en moyenne ; sur un tour précis, l'erreur peut dépasser 10 points|Right on average; on a given turn, the error can exceed 10 points/.test(D.textContent) === rvPese(q), txt: L.map(p => p.textContent).join(' | ') }; })()`);
 // « Le coup qui coûte » : dit et marqué sur sa seule ligne, à gauche ; rien quand le moteur se tait. Rend [dit ?, juste ?].
 const lireCout = ev => ev(`(() => { const D = $('duo'), q = rvJugTour(rvTourDe(RP.k)), c = q.co, l = [...D.querySelectorAll('.duol .rvcm')], s = D.querySelector('.rvco'); if (!c) return [0, !l.length && !s && !D.querySelector('.rvcm')];
@@ -48,7 +47,7 @@ async function ecran(pg, ev, waitFor, tap, noH, T, mobile, W, H) {
   ok(`${T} écran partagé : ouvert sur le premier coup différent (coup ${x.i + 1})`, x.sep >= 0 && x.i === x.sep && x.tit === `Coup ${x.i + 1}`);
   ok(`${T} écran partagé : plateau caché, ni cliquable ni lu ; coups annoncés`, x.live && await ev(`(${mobile} ? document.querySelector('.shell') : $('board')).inert && getComputedStyle($('board')).visibility === 'hidden' && !document.querySelector('#arrowsG').children.length`));
   ok(`${T} écran partagé : verdict, chances avec leur marge et « après ce tour » de chaque côté, sans doublon dans le panneau`, await ev("(q => $('duo').textContent.includes(rvVerdict(q)) && document.querySelectorAll('#duo .rvbf u').length === 2 && document.querySelectorAll('#duo .rvb small').length === 2 && [q.me, q.ia].every((c, i) => document.querySelectorAll('#duo .rvbt strong')[i].textContent === rvPc(c.p[0])) && !document.querySelector('#rvTour .rvb, #rvTour .rvpas') && !!document.querySelector('#rvTour .rvp') && document.querySelectorAll('#rvTour .rvtj').length === 3)(rvJugTour(rvTourDe(RP.k)))"));
-  const fa = await lireFaits(ev, "#duo"); ok(`${T} ce que ça change : ${fa.n} fait(s) comptés, vrais dans le film, contraire marqué${mobile ? "" : ", lus sans défiler"} (${fa.txt})`, fa.tous && fa.vus && fa.nb && fa.sur && (mobile || fa.bas) && await ev("!document.querySelector('#rvTour .rvcc, #rvTour .rvpr')"));
+  const fa = await lireFaits(ev, "#duo"); ok(`${T} ce que ça change : ${fa.n} fait(s) comptés, contraire marqué${mobile ? "" : ", lus sans défiler"} (${fa.txt})`, fa.tous && fa.vus && fa.nb && (mobile || fa.bas) && await ev("!document.querySelector('#rvTour .rvcc, #rvTour .rvpr')"));
   ok(`${T} sous le verdict : nombre de tirages où ton tour fait mieux, et ce que vaut l'annonce`, fa.prud && await ev("/ ± .* points/.test(document.querySelector('.duov').textContent) && /marge due aux cartes cachées/.test($('duo').textContent)"));
   const co = await lireCout(ev); ok(`${T} le coup qui coûte : ${co[0] ? "dit et marqué sur sa ligne" : "rien à dire, rien d'affiché"}`, co[1]);
   await pg.screenshot({ path: `${OUT}/revue-duo-${W}.png` });
@@ -104,12 +103,12 @@ async function anglais() {
   await ev("showMenu('games')"); await waitFor("!!document.querySelector('[data-rv]')"); await ev("document.querySelector('[data-rv]').click()"); await waitFor("!!(RP && !RP.scan && !RP.busy && RP.ft && $('rvPhases'))"); await ev("closeModal()");
   const K = await ev("RP.ft.T.filter(t => duoPret(t)).map(t => [t.t, t.coups[0][0], duoPlan(rvJugTour(t)).n, !!t.moi])"); tours += K.length;
   const lire = () => ev(`[...document.querySelectorAll('#duo, #rvTour')].flatMap(r => { const o = [], w = document.createTreeWalker(r, 5); for (let x; (x = w.nextNode());) if (x.nodeType === 3) o.push(x.data); else for (const a of ['title', 'aria-label']) if (x.getAttribute(a)) o.push(x.getAttribute(a)); return o; }).map(x => x.trim()).filter(x => /[àâçéèêëîïôûùœ«»]|\\b(tour|coup|coups|joue|cible|base de|vers|ton|tes|ici|même|réagit|chances après|tirages?|fois|tiens|tient|unités?|déplace|plateau|fini|après)\\b/i.test(x.replace(/chances after/, '')))`);
-  for (const [, k, N] of K) { await ev(`rpGo(${k})`); await waitFor("duoOn()"); const x = await lireFaits(ev, "#duo"); D.faits += x.n; if (!(x.tous && x.vus && x.nb && x.sur && x.bas && (x.prud || await ev("rvV(rvJugTour(rvTourDe(RP.k))) === 'nul'")))) D.faux.push("faits " + k + JSON.stringify(x));
+  for (const [, k, N] of K) { await ev(`rpGo(${k})`); await waitFor("duoOn()"); const x = await lireFaits(ev, "#duo"); D.faits += x.n; if (!(x.tous && x.vus && x.nb && x.bas && (x.prud || await ev("rvV(rvJugTour(rvTourDe(RP.k))) === 'nul'")))) D.faux.push("faits " + k + JSON.stringify(x));
     const y = await lireCout(ev); D.couts += y[0]; if (!y[1]) D.faux.push("coup qui coûte " + k);
     for (let i = 0; i <= N + 1; i++) { await ev(`duoVa(${i})`); n++; for (const x of await lire()) fr.add(x); await pg.waitForTimeout(560); const l = await lireDuo(ev);
       for (const c of l.C) { D.fl += c.fl; D.fdn += c.fdn; D.rea += c.rea; if (!c.pos || !c.fd || c.fl > c.max || !c.dit || !c.reac || c.cur.length !== 1) D.faux.push([k, i, c.pos, c.fl, c.max, c.dit, c.reac, c.cur.length].join()); } }
-    D.long = Math.max(D.long, N); D.reac += await ev("document.querySelectorAll('#duo .duol .duor').length"); if (await ev("(t => !!t.moi !== /you also reacted with/.test($('duo').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement " + k);
-    await ev("duoPlateau()"); if (await ev("(t => !!t.moi !== /you also reacted with/.test($('rvTour').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement du panneau " + k); D.moi += await ev("!!rvTourDe(RP.k).moi"); for (const x of await lire()) fr.add(x); await ev("RP.duoNon.clear()"); }
+    D.long = Math.max(D.long, N); D.reac += await ev("document.querySelectorAll('#duo .duol .duor').length"); if (await ev("(t => (!!t.moi && !rvJugTour(t).vr) !== /you also reacted with/.test($('duo').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement " + k);
+    await ev("duoPlateau()"); if (await ev("(t => (!!t.moi && !rvJugTour(t).vr) !== /you also reacted with/.test($('rvTour').textContent))(rvTourDe(RP.k))")) D.faux.push("avertissement du panneau " + k); D.moi += await ev("!!rvTourDe(RP.k).moi"); for (const x of await lire()) fr.add(x); await ev("RP.duoNon.clear()"); }
     return { ctx, pg, ev, waitFor, errs, lire, K };
   };
   const [une, { ctx, pg, ev, waitFor, errs, lire, K }] = await Promise.all([partie(31, 13), partie(21, 10)]);
@@ -154,8 +153,8 @@ async function baron() {
   await pg.evaluate(async g => { await startReplay({ ...g, id: "baron" }); await rvScan(); closeModal(); }, JSON.parse(readFileSync(new URL("../../rust/tests/data/battlefield_ajoute.json", import.meta.url), "utf8")));
   const k = await ev("(t => t && t.coups[0][0])(RP.ft.T.find(t => { const q = duoPret(t); return q && q.ia.film[0].av[0].bfs.length === 2 && q.ia.film[0].bfs.length === 3; }))"), nb = new Set(); let bon = Number.isInteger(k), n = 0;
   if (bon) { await ev(`rpGo(${k})`); await waitFor("duoOn()"); for (let i = 0, N = await ev("duoPlan(RP.duo.q).n"); i <= N + 1; i++) { await ev(`duoVa(${i})`); await pg.waitForTimeout(600); const l = await lireDuo(ev); n++; bon &&= l.w && l.C.every(c => c.pos && c.fl <= c.max && c.dit) && await ev("[...document.querySelectorAll('.duop .vgn')].every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().right <= x.closest('.vgz').getBoundingClientRect().right + 1)"); nb.add(await ev("document.querySelectorAll('#duo section.ia .vgz').length")); } await pg.screenshot({ path: `${OUT}/revue-duo-baron.png` }); }
-  const F = { n: 0, ko: [] }; for (const k of await ev("RP.ft.T.filter(t => duoPret(t)).map(t => t.coups[0][0])")) { await ev(`rpGo(${k})`); await waitFor(`duoOn() && RP.k === ${k}`); const x = await lireFaits(ev, "#duo"); F.n += x.n; if (!(await lireCout(ev))[1]) F.ko.push("coup qui coûte " + k); if (!(x.tous && x.vus && x.nb && x.sur && (x.prud || await ev("rvV(rvJugTour(rvTourDe(RP.k))) === 'nul'")) && await ev("$('duo').scrollWidth <= $('duo').clientWidth + 1"))) F.ko.push(k + JSON.stringify(x)); }
-  ok(`téléphone : ce que ça change, ${F.n} faits comptés, relus dans le film ${F.ko.join(" ; ")}`, F.n > 0 && !F.ko.length);
+  const F = { n: 0, ko: [] }; for (const k of await ev("RP.ft.T.filter(t => duoPret(t)).map(t => t.coups[0][0])")) { await ev(`rpGo(${k})`); await waitFor(`duoOn() && RP.k === ${k}`); const x = await lireFaits(ev, "#duo"); F.n += x.n; if (!(await lireCout(ev))[1]) F.ko.push("coup qui coûte " + k); if (!(x.tous && x.vus && x.nb && (x.prud || await ev("rvV(rvJugTour(rvTourDe(RP.k))) === 'nul'")) && await ev("$('duo').scrollWidth <= $('duo').clientWidth + 1"))) F.ko.push(k + JSON.stringify(x)); }
+  ok(`téléphone : ce que ça change, ${F.n} faits comptés ${F.ko.join(" ; ")}`, F.n > 0 && !F.ko.length);
   ok(`battlefield ajouté en route (Baron Nashor) : ${[...nb].join(" puis ")} colonnes, ${n} étapes justes, noms dans leur case ${errs.join(" | ")}`, bon && [...nb].join() === "2,3" && !errs.length);
   await ctx.close();
 }
@@ -361,7 +360,42 @@ async function run(W, H, mobile) {
   ok(`${T} aucune erreur JS (${errs.join(" | ")})`, !errs.length);
   await ctx.close();
 }
-await Promise.all([justesse(), run(1400, 900, false), run(393, 851, true), anglais(), baron()]);
+// La partie de l'utilisateur (2026-12-31 : « il ne fait pas du tout le tour que je fais ») : à gauche, chaque position est celle de la partie, chacune de
+// mes réactions y est, aucune phrase ne dit que l'IA les choisit, et le dernier tour gagne.
+async function monTour() {
+  const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  const ev = s => pg.evaluate(s), waitFor = async (s, ms = 200000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(50); } throw new Error("attente : " + s); };
+  await pg.goto(`http://localhost:${PORT}/train.html`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
+  await pg.evaluate(async g => { await startReplay({ ...g, id: "montour" }); await rvScan(); closeModal(); }, JSON.parse(readFileSync(new URL("../../rust/tests/data/tour_fidele.json", import.meta.url), "utf8")));
+  const x = await ev(`(async () => { const z = p => JSON.stringify([p.pts, p.bfs.map(b => [b.c, b.u.map(u => [u[0], u[3]]).sort()]), p.base.map(l => l.map(u => [u[0], u[3]]).sort())]), o = { tours: 0, pos: 0, reac: 0, ko: [] };
+    for (const t of RP.ft.T.filter(t => rvJugTour(t))) { const q = rvJugTour(t), f = q.me.film[0]; o.tours++; if (!q.vr || f.av.length !== t.coups.length) o.ko.push("tour " + t.t);
+      for (let i = 0; i < t.coups.length; i++) { o.pos++; if (z(f.av[i]) !== z(flSt(JSON.parse(await T.replay_frame(t.coups[i][0])).v.st))) o.ko.push("position " + t.coups[i][0]); }
+      const m = f.reac.filter(r => !r[1]).length; o.reac += m; if (m !== (t.moi || []).length) o.ko.push("réactions du tour " + t.t); } return o; })()`);
+  ok(`ma partie : ${x.tours} tours, ${x.pos} positions et ${x.reac} réactions identiques à gauche ${x.ko.join(", ")}`, x.tours === 7 && x.pos > 20 && x.reac === 5 && !x.ko.length);
+  const D = await ev("RP.ft.T.filter(t => duoPret(t)).map(t => t.coups[0][0])"); let txt = true;
+  for (const k of D) { await ev(`rpGo(${k})`); await waitFor(`duoOn() && RP.k === ${k}`); txt &&= await ev("/ton tour tel que tu l'as joué, réactions comprises/.test($('duo').textContent) && !document.querySelector('#duo .duow') && !/pas montré/.test($('duo').textContent)"); }
+  await ev("duoVa(duoN(RP.duo.q.me) - 1)"); await pg.waitForTimeout(600); await pg.screenshot({ path: `${OUT}/revue-duo-montour.png` }); await ev("duoVa(duoPlan(RP.duo.q).n)"); await pg.waitForTimeout(600); await pg.screenshot({ path: `${OUT}/revue-duo-montour-fin.png` });
+  ok(`ma partie : ${D.length} écrans partagés, textes justes ; le dernier tour gagne ${errs.join(" | ")}`, D.length > 2 && txt && await ev("/Tu gagnes la partie/.test(document.querySelector('#duo section.me .duok').textContent) && RP.duo.q.me.p[0] > .7") && !errs.length);
+  await ctx.close();
+}
+// Plusieurs tours repris (« Reprendre », 2026-12-31 : « comment c'est possible d'avoir ce type de graphique ? ») : les tours abandonnés ne sont ni dans la
+// frise, ni dans la courbe, ni dans les points. Jouée ici jusqu'au tour 6, reprise jusqu'au tour 3, rejouée.
+async function reprise() {
+  const ctx = await b.newContext({ viewport: { width: 1400, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  const ev = s => pg.evaluate(s), waitFor = async (s, ms = 200000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(50); } throw new Error("attente : " + s); };
+  await pg.goto(`http://localhost:${PORT}/train.html`); await waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
+  await ev("showMenu('main')"); await ev("document.querySelector('#menu [data-m=new]').click()"); await waitFor("!!$('bStart')"); await ev("$('sSeed').value='21'; $('sFirst').value='0'; $('bStart').click()"); await waitFor("!!$('bKeep')"); await ev("$('bKeep').click()");
+  const joue = async fin => { for (let i = 0; i < 150; i++) { await waitFor("!working && V && (V.dec || V.ask)"); if (await ev(`V.st.t >= ${fin} && !!V.dec && V.dec.kind === 'main'`)) return; const n = await ev("REC.moves.length");
+    await ev(`(()=>{ if (V.ask) return answer(V.ask.kind === 'mulligan' ? [] : 0); const o = V.dec.options, l = o.filter(x => x.k !== 'end' && x.k !== 'pass'); choose(((${i} % 3 && l[0]) || o.find(x => x.k === 'end') || o.find(x => x.k === 'pass') || o[0]).i); })()`); await waitFor(`REC.moves.length > ${n}`); } };
+  await joue(6); const haut = await ev("V.st.t");
+  for (let i = 0; i < 40 && await ev("V.st.t") > 3; i++) { await waitFor("!working"); const n = await ev("REC.moves.length"); await ev("$('bUndo').click()"); await waitFor(`REC.moves.length > ${n} && !working`); }
+  const bas = await ev("V.st.t"); await joue(8); await ev("REC.result = { winner: 1, pts: V.st.pts, turn: V.st.t, conceded: true }; recSave(true)");
+  const x = await ev(`(async () => { await startReplay({ ...JSON.parse(JSON.stringify(REC)), id: "reprise" }); await rvOpen(); const f = RP.ft, n = i => f.T.flatMap(t => t.pts).filter(p => p[0] === i).length;
+    return { tours: f.T.map(t => t.t), pts: [n(0), n(1)], fin: f.fin, ordre: f.T.every(t => t.k0 <= t.k1 && t.coups.every(c => c[0] >= t.k0 && c[0] <= t.k1)) }; })()`);
+  ok(`tours repris (du ${haut} au ${bas}) : la frise dit ${x.tours.join(" ")}, points ${x.pts.join("-")} pour un score de ${x.fin.join("-")} ${errs.join(" | ")}`, haut > bas && x.tours.every((t, i) => t === i + 1) && x.pts.join() === x.fin.join() && x.pts[0] + x.pts[1] > 0 && x.ordre && !errs.length);
+  await ctx.close();
+}
+await Promise.all([justesse(), monTour(), reprise(), run(1400, 900, false), run(393, 851, true), anglais(), baron()]);
 await b.close();
 console.log(fails ? `${fails} ÉCHEC(S)` : "tout est OK");
 process.exit(fails ? 1 : 0);

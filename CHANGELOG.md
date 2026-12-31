@@ -7,6 +7,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Corrigé
+
+- « Analyser » : « Ton tour » est maintenant celui que tu as joué, avec tes réactions, tes cibles et les vraies réponses de Sehuy ; tes chances en tiennent compte. Les analyses déjà faites sont à relancer
+- « Analyser » : après « Reprendre » sur plusieurs tours, les tours abandonnés n'apparaissent plus dans la courbe, et leurs points ne sont plus comptés
+
 ## [0.5.0] - 2026-12-31
 
 ### Ajouté

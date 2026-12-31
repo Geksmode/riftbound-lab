@@ -44,7 +44,7 @@ fn j(f: &str, a: &[Json]) -> Result<Json, String> {
 
 /// Une partie jouée par `ag` à la place de l'humain, au format enregistré par la page.
 fn partie(graine: i64, a: &str, b: &str, ag: &mut SearchAgent) -> Result<Json, String> {
-    j("new", &[Json::Int(graine), Json::Null, Json::Null, Json::Int(6), a.into(), b.into(), Json::Null])?;
+    let meta = j("new", &[Json::Int(graine), Json::Null, Json::Null, Json::Int(6), a.into(), b.into(), Json::Null])?;
     let mut moves = vec![];
     let mut v = j("step", &[])?;
     for _ in 0..400 {
@@ -70,7 +70,8 @@ fn partie(graine: i64, a: &str, b: &str, ag: &mut SearchAgent) -> Result<Json, S
     }
     let ai = j("ai_script", &[])?;
     parse(&format!(
-        r#"{{"seed": {graine}, "level": 6, "lvs": 10, "mine": {}, "opp": {}, "moves": {}, "ai": {}, "result": {{"winner": {}, "pts": {}}}}}"#,
+        r#"{{"seed": {graine}, "level": 6, "lvs": 10, "regles": {}, "mine": {}, "opp": {}, "moves": {}, "ai": {}, "result": {{"winner": {}, "pts": {}}}}}"#,
+        meta.g("regles").dumps(false),
         Json::from(a).dumps(false),
         Json::from(b).dumps(false),
         Json::Arr(moves).dumps(false),

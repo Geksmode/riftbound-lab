@@ -383,7 +383,7 @@ fn un_tour_entier() {
 
 /// « Ce que ça change » (`change`) : dans deux mondes, un fait doit y être vrai avec une suite et faux avec l'autre, donc se relire dans le monde
 /// montré par le film : battlefield tenu, unité du début du tour (uid) absente du plateau. Et rien de ce qui se voit au film avec un écart de 2
-/// n'est inventé. `mieux` : mondes où ta suite passe devant, puis à égalité.
+/// n'est inventé. Le film demandé est celui d'un des deux mondes (`tirage`), pas celui de la vraie partie. `mieux` : mondes où ta suite passe devant, puis à égalité.
 #[test]
 fn ce_que_ca_change_se_relit_dans_le_film() {
     let _l = seul();
@@ -391,7 +391,7 @@ fn ce_que_ca_change_se_relit_dans_le_film() {
     let r = j("replay_load", &[Json::Str(game.dump())]);
     let (mut bfs, mut unites, mut tard) = (0, 0, 0);
     for (k, coups) in tours(&r, &game).iter().take(10) {
-        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1)]);
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1), Json::Int(0)]);
         let (moi, ia) = (x.g("moi"), x.g("ia"));
         if x.g("meme").truthy() {
             assert!(moi.g("change").is_null() && moi.g("mieux").is_null());
@@ -438,7 +438,7 @@ fn coups_ajoutes_par_l_ia_et_cibles_a_toi() {
     let r = j("replay_load", &[Json::Str(game.dump())]);
     for (k, coups) in &tours(&r, &game) {
         let l = coups.arr();
-        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1)]);
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(2), Json::Int(1), Json::Int(0)]);
         for c in [x.g("moi"), x.g("ia")] {
             let no = rangs(c);
             assert_eq!(no.len(), c.g("film").arr()[0].g("pas").arr().len());
@@ -454,7 +454,7 @@ fn coups_ajoutes_par_l_ia_et_cibles_a_toi() {
         if l.len() < 2 {
             continue;
         }
-        let x = j("replay_turn", &[Json::Int(*k), Json::Arr(l[..l.len() - 1].to_vec()), Json::Int(2), Json::Int(1)]);
+        let x = j("replay_turn", &[Json::Int(*k), Json::Arr(l[..l.len() - 1].to_vec()), Json::Int(2), Json::Int(1), Json::Int(0)]);
         let no = rangs(x.g("moi"));
         let n = no.iter().filter(|&&i| i >= 0).count();
         assert!(n < no.len() && no[n..].iter().all(|&i| i == -1) && no[..n].iter().all(|&i| i >= 0), "{no:?}");
@@ -637,4 +637,83 @@ fn jouer_autour_des_cartes_payables() {
         }
     }
     assert!(vus > 0, "aucune réaction trouvée");
+}
+
+/// Ce que j'ai vraiment fait à chacun de mes tours, coups repris (« Reprendre ») exclus : (première image, [[image, coup], …], par coup « main » mes
+/// réactions autres que passer).
+fn tours_gardes(r: &Json, game: &Json) -> Vec<(i64, Json, Vec<Vec<String>>)> {
+    let (mut garde, mut n): (Vec<(usize, bool, Json)>, usize) = (vec![], 0);
+    for m in game.g("moves").arr() {
+        match m.arr()[0].str() {
+            Some("undo") => {
+                let q = garde.iter().rposition(|x| x.1).unwrap();
+                garde.truncate(q);
+            }
+            Some(t @ ("act" | "ans")) => {
+                garde.push((n, t == "act", m.arr()[1].clone()));
+                n += 1;
+            }
+            _ => {}
+        }
+    }
+    let mut out: Vec<(i64, i64, Vec<Json>, Vec<Vec<String>>)> = vec![];
+    for (d, _, i) in garde.iter().filter(|x| x.1) {
+        let k = r.g("mine").arr()[*d].arr()[0].int().unwrap();
+        let f = j("replay_frame", &[Json::Int(k)]);
+        let v = f.g("v");
+        if v.g("st").g("tp").int() != Some(0) {
+            continue;
+        }
+        let (t, o) = (v.g("st").g("t").int().unwrap(), &v.g("dec").g("options").arr()[i.int().unwrap() as usize]);
+        if v.g("dec").g("kind").str() == Some("main") {
+            if out.last().is_none_or(|x| x.0 != t) {
+                out.push((t, k, vec![], vec![]));
+            }
+            let x = out.last_mut().unwrap();
+            x.2.push(Json::Arr(vec![k.into(), i.clone()]));
+            x.3.push(vec![]);
+        } else if o.g("k").str() != Some("pass") && out.last().is_some_and(|x| x.0 == t) {
+            out.last_mut().unwrap().3.last_mut().unwrap().push(o.g("label").str().unwrap().to_string());
+        }
+    }
+    out.into_iter().map(|(_, k, c, re)| (k, Json::Arr(c), re)).collect()
+}
+
+/// « Ton tour » est celui de la partie (2026-12-31, partie de l'utilisateur : « il ne fait pas du tout le tour que je fais ») : mêmes coups, mes
+/// réactions, mes réponses (cibles, runes) et celles de l'adversaire. La position avant chaque coup est celle du rejeu. Le dernier tour gagne 8 à 6 ;
+/// il était montré perdu, et noté 23 %, parce que l'IA choisissait mes réactions et que les cartes adverses étaient tirées au hasard.
+#[test]
+fn ton_tour_est_celui_de_la_partie() {
+    let _l = seul();
+    let game = parse(include_str!("data/tour_fidele.json")).unwrap();
+    let r = j("replay_load", &[Json::Str(game.dump())]);
+    assert!(r.g("desync").is_null() && r.g("same").truthy());
+    let ts = tours_gardes(&r, &game);
+    assert_eq!(ts.len(), 7);
+    let mut reac = 0;
+    for (n, (k, coups, reactions)) in ts.iter().enumerate() {
+        let x = j("replay_turn", &[Json::Int(*k), coups.clone(), Json::Int(12), Json::Int(1)]);
+        let (moi, f) = (x.g("moi"), &x.g("moi").g("film").arr()[0]);
+        let no: Vec<i64> = f.g("no").arr().iter().map(|i| i.int().unwrap()).collect();
+        assert_eq!(no, (0..coups.arr().len() as i64).collect::<Vec<_>>(), "image {k} : tous mes coups, et rien d'autre");
+        for (v, c) in f.g("av").arr().iter().zip(coups.arr()) {
+            let i = c.arr()[0].int().unwrap();
+            assert_eq!(position(v), position_reelle(i), "image {i}");
+        }
+        for (c, l) in reactions.iter().enumerate() {
+            let vus: Vec<&str> = f.g("reac").arr().iter().map(|r| r.arr()).filter(|r| r[1].int() == Some(0) && r[0].int() == Some(c as i64)).map(|r| r[2].str().unwrap()).collect();
+            assert_eq!(vus.len(), l.len(), "image {k}, coup {c} : {vus:?} au lieu de {l:?}");
+            for (a, b) in vus.iter().zip(l) {
+                let carte = |s: &str| s.split(" (").next().unwrap().to_string();
+                assert!(carte(a) == carte(b) || b.starts_with("Retreat : Akali") && a.starts_with("active Akali"), "{a} au lieu de {b}");
+            }
+            reac += l.len();
+        }
+        if n + 1 == ts.len() {
+            assert_eq!((f.g("fin").int(), f.g("pts").dumps(false)), (Some(0), "[8, 6]".to_string()));
+            println!("dernier tour : {}", moi.g("p").dumps(false));
+        }
+    }
+    assert_eq!(reac, 5, "mes réactions : deux Retreat, En Garde, deux Defy");
+    j("replay_exit", &[]);
 }

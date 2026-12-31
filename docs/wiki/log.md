@@ -840,3 +840,6 @@ Sept audits, cinq lots relus et notés, trois décisions de l'utilisateur (402.4
 
 ## [2026-12-31] ingest | Comptes : deux appareils ouverts
 Perte de données de la 0.3.0 corrigée : réunion à trois (commun, compte, appareil) et écriture refusée par-dessus une version pas lue. `pages/comptes.md`. (Claude)
+
+## [2026-12-31] ingest | « Analyser » rejoue ton vrai tour
+Réactions, cibles et réponses de Sehuy reprises de la partie, au lieu de choix de l'IA dans un tirage au hasard ; combinaisons de cibles refusées par le juge corrigées. `pages/revue.md`. (Claude)
