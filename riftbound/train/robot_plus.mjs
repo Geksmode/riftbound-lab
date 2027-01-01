@@ -6,3 +6,6 @@ export async function ouvrePlus(pg, sel, doigt) {
   if (!s) return;
   await s.scrollIntoViewIfNeeded(); await (doigt ? s.tap() : s.click()); await pg.waitForTimeout(80);
 }
+// Main de l'adversaire révélée par mon effet (Scuttle Crab…) : la partie attend « Continuer », sans limite de temps. Un robot qui joue
+// des parties entières appelle passeMain(contexte) pour la fermer comme un joueur ; window.GARDE_MAIN = true la laisse ouverte.
+export const passeMain = ctx => ctx.addInitScript(() => { setInterval(() => { const k = document.getElementById("bMainVue"); if (k && !window.GARDE_MAIN) k.click(); }, 100); });

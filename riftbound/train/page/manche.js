@@ -217,6 +217,17 @@ const matchOverTxt = () => { const w = MATCH.st.wins, k = MATCH.st.winner; retur
 // partie est lancée entre-temps (GEN change), cette boucle s'arrête sans rien dessiner.
 let GEN = 0;
 const pause = ms => sleep(SET.vit ? ms / 3 : ms);
+// Main adverse révélée par mon effet : rien n'avance tant que je n'ai pas touché « Continuer » (working reste vrai, les coups d'un
+// ami en duel attendent aussi). Une autre partie lancée ou une concession demandée lève l'attente.
+async function voirMain(v, gen) {
+  if (CONCEDING === gen || !mainAVoir(v)) return;
+  MAINOUV = gen; MAINOUVT = Date.now();
+  renderCtrl(v); decorate();
+  while (MAINOUV === gen && gen === GEN && CONCEDING !== gen) await sleep(40);
+  if (gen !== GEN) return;
+  MAINOUV = -1; MAINVUE = mainRev(v);
+  renderCtrl(v); decorate();
+}
 async function pump(v) {
   working = true;
   const gen = GEN;
@@ -224,6 +235,8 @@ async function pump(v) {
     v = await v;   // pump(J(T.step())) : la réponse du worker arrive plus tard
     if (gen !== GEN) return;
     show(v);
+    await voirMain(v, gen);
+    if (gen !== GEN) return;
     for (;;) {
       while (v.busy && CONCEDING !== gen) {   // concession demandée : on s'arrête après le coup en cours
         await pause(v.ai ? 650 : (v.log.length ? 120 : 0));
@@ -232,6 +245,8 @@ async function pump(v) {
         v = await thinking(J(T.step()));
         if (gen !== GEN) return;
         show(v);
+        await voirMain(v, gen);
+        if (gen !== GEN) return;
       }
       const au = CONCEDING === gen ? null : autoStep(v);
       if (!au) break;
@@ -240,6 +255,8 @@ async function pump(v) {
       v = await thinking(autoPlay(v, au));
       if (gen !== GEN) return;
       show(v);
+      await voirMain(v, gen);
+      if (gen !== GEN) return;
     }
     if (TBASE && strict() && v.dec && !v.ask) {
       const a = await TBASE, b = await J(T.flag());

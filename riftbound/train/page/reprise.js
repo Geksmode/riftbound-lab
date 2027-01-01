@@ -71,7 +71,7 @@ async function resumeGame(g, msg) {
   if (DU) { toast("Quitte d'abord le duel en cours.", "flash"); return; }
   if (RP) await exitReplay();
   if (onTable(g.id)) { hideMenu(); tableWake(); return; }
-  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  if (working) { toast(prisTxt(), "flash"); return; }
   const kept = recKeep();
   openModal(`<h3>Reprise de la partie</h3><div class="think"><i></i>Le moteur rejoue la partie coup par coup…</div>`, false);
   GEN++; working = true;
@@ -100,7 +100,7 @@ async function matchResume(id, again) {   // again : manche de tournoi relancée
   const m = matchAll()[id]; if (!m || !T) return;
   if (DU) { toast("Quitte d'abord le duel en cours.", "flash"); return; }
   if (RP) await exitReplay();
-  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  if (working) { toast(prisTxt(), "flash"); return; }
   if (MATCH && MATCH.id === id && V) { hideMenu(); if (MATCH.cur && MATCH.cur.done) matchPrep(); return; }
   let g = null;
   if (!m.cur.done) {   // page fermée avant que la fin de la manche entre dans le score : son résultat est dans la partie

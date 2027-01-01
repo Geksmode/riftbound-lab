@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { passeMain } from "./robot_plus.mjs";
 // Playwright : celui de l'environnement cloud Claude, sinon le paquet npm « playwright » (CI).
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
@@ -16,6 +17,7 @@ async function run(W, H, mobile, SEED) {
   const tag = `${W}`;
   console.log(`\n=== ${W}×${H} ${mobile ? "(téléphone, toucher)" : "(ordinateur, souris)"} ===`);
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile });
+  await passeMain(ctx);
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const tap = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };

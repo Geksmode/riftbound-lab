@@ -113,6 +113,7 @@ document.addEventListener("keydown", e => {
   const t = e.target;
   if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
   if (tabNav && t && t !== document.body) return;
+  if ($("modal").hidden && $("menu").hidden && $("bMainVue")) { e.preventDefault(); if (t && t.blur && t !== document.body) t.blur(); return mainSuite(); }
   if (!$("modal").hidden || !$("menu").hidden || RP || !V || V.busy || V.wait || working) return;
   if (V.winner !== null && V.winner !== undefined) return;
   const vu = $("bSeenOk"); if (vu) { e.preventDefault(); if (t && t.blur && t !== document.body) t.blur(); return vu.click(); }   // cartes révélées : les fermer d'abord

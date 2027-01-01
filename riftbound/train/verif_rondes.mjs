@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { passeMain } from "./robot_plus.mjs";
 // Robot du mode Tournoi (2026-12-22) : 3 à 9 BO3 à la suite, sans « Conseil », « Reprendre » limité au dernier coup, adversaires tirés selon la méta,
 // guide avant et entre les manches ; temps de réflexion, bilan et historique des tournois (2026-12-29). Ordinateur 1400×900, téléphones 393×851 et 375×667 (toucher simulé), puis anglais.
 // Les manches finissent par « Concéder » (vrai bouton) ; une ronde gagnée est obtenue en injectant le résultat.
@@ -31,6 +32,7 @@ ok(`guide : 18 plans de side possibles avec la liste et 1 pour 1 (${G.length})${
 async function run(W, H, touch, lang = "") {
   const tag = `${W}${lang}`, ok = (n, v) => okAll(`[${tag}] ${n}`, v); console.log(`\n=== ${W}×${H} ${touch ? "(téléphone, toucher simulé)" : "(ordinateur, souris)"} ${lang} ===`);
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: touch, hasTouch: touch });
+  await passeMain(ctx);
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   // hasard figé : mêmes adversaires et mêmes donnes à chaque passage du robot
   await pg.addInitScript(s => { let x = s; Math.random = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; }, W + H + lang.length);

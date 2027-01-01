@@ -849,3 +849,6 @@ Login du serveur expiré (caches abîmés, message, reconnexion), sauvegarde à 
 
 ## [2026-12-31] ingest | Versions 0.5.0 et 0.5.1 ; robot `verif_hd` fiabilisé
 Tags `v0.5.0` et `v0.5.1`, releases, site et images Docker. `verif_hd` mesurait les cartes de l'ouverture et de la fin après une attente fixe, parfois une fois retirées (CI de main rouge) : il les fige dès leur entrée dans la page. (Claude)
+
+## [2027-01-02] decision | Main adverse révélée par mon effet : la partie attend « Continuer »
+Demande de l'utilisateur (Scuttle Crab). Le moteur recache la main au coup suivant et Sehuy jouait environ 0,2 s après. L'attente est dans la page (`voirMain`, appelée par `pump`), pas une question du moteur : rien n'est enregistré, les anciennes parties se rejouent. Même affichage pour les 7 cartes qui passent par `reveal_hand` ; aucune attente si une question porte déjà sur cette main, ni quand c'est ma main qui est révélée. Une carte nouvelle qui pose une telle question : ajouter son `kind` à `CHOIX_MAIN` (`page/bulles.js`). Un robot qui joue des parties entières ferme la bulle avec `passeMain` (`robot_plus.mjs`).

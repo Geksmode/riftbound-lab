@@ -35,7 +35,7 @@ let TOURBUSY = false;
 async function tourPlay() {   // lance ou continue la ronde en cours ; un double appui ne tire qu'un adversaire
   const t = tourOn(); if (!t || TOURBUSY) return;
   if (DU) { toast("Quitte d'abord le duel en cours.", "flash"); return; }
-  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  if (working) { toast(prisTxt(), "flash"); return; }
   TOURBUSY = true;
   try {
     await loadCatalog();
@@ -131,7 +131,7 @@ async function tourGames(t) {
     x.innerHTML = `<button data-tgo="rp">Revoir</button>${x.hasAttribute("data-lost") ? `<button data-tgo="pz">Trouver mes erreurs</button>` : ""}`;
     x.onclick = async e => {
       const b = e.target.closest("[data-tgo]"); if (!b) return;
-      if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+      if (working) { toast(prisTxt(), "flash"); return; }
       if (b.dataset.tgo === "pz") { closeModal(); showMenu("puz"); return pzScan(g); }
       await startReplay(g); if (RP && RP.g === g) RP.tour = t.id;   // « Quitter » ramène à ce tournoi
     };

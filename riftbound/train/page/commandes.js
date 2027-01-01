@@ -3,7 +3,7 @@ let EXB = null;   // replay d'origine, gardé pour le retour (une partie ouverte
 function exChip() { $("gex").hidden = !(REC && REC.ex && !RP && !DU); }
 $("gex").onclick = async () => {
   if (!REC || !REC.ex) return;
-  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  if (working) { toast(prisTxt(), "flash"); return; }
   const x = REC.ex, g = EXB && EXB.id === x.gid ? EXB : ((await fetchGames()) || []).find(y => y.id === x.gid);
   if (!g) { toast("La partie d'origine n'est plus dans « Mes parties ».", "flash"); return; }
   recKeep();
@@ -74,6 +74,10 @@ function renderCtrl(v) {
     else if (bo3()) { const mw = MATCH.st.winner === 0; I.innerHTML += `<span class="tn">${matchOverTxt()}</span>`; $("gres").className = "res " + (mw ? "w" : "l"); $("gres").textContent = matchOverTxt(); if (MATCH.tour) { M.textContent = "Voir le tournoi"; M.onclick = () => tourOpen(); } else { M.textContent = "Nouveau match"; M.onclick = () => setupForm(); } }
     else { M.textContent = "Nouvelle partie"; M.onclick = () => setupForm(); }
     return;
+  }
+  if (mainOuverte()) {   // main adverse révélée par mon effet : la partie attend « Continuer », dans la bulle
+    I.innerHTML = `<b class="me">À toi</b><span class="tn">main révélée</span>`;
+    M.textContent = "Regarde sa main"; M.disabled = true; return;
   }
   if (v.busy) {
     I.innerHTML = `<span class="think"><i></i>${esc(foe())} joue…<span id="thinkSec"></span></span><span class="tn">tour ${v.st.t}</span>`;

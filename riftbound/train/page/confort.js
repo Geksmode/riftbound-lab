@@ -104,6 +104,7 @@ document.addEventListener("keydown", e => {
   if (!$("menu").hidden || !$("deckView").hidden) return;
   const k = e.key.toLowerCase();
   if (k === "j") return journal(!$("drawer").classList.contains("open"));
+  if (e.key === "Enter" && $("bMainVue") && !(tabNav && t && t !== document.body)) { e.preventDefault(); if (t && t.blur && t !== document.body) t.blur(); return mainSuite(); }
   if (RP || !V || working) return;
   if (k === "c") { const b = $("bHint"); if (!b.hidden && !b.disabled) b.click(); return; }
   if (tabNav && t && t !== document.body) return;   // élément atteint par Tab : Entrée l'active déjà

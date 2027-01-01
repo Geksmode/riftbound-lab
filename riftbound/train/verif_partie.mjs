@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { passeMain } from "./robot_plus.mjs";
 // Robot du confort en partie (2026-12-21), ordinateur (1400x900, souris) et téléphone (393x851, toucher simulé) :
 // message hors écran sans plateau, récapitulatif « Depuis ton dernier coup » (cartes consultables), « Passer » joué tout seul
 // quand c'est le seul coup (et pas quand le réglage est coupé), « Reprendre » qui revient au dernier vrai choix, runes
@@ -14,6 +15,7 @@ let fails = 0; const ok = (n, v) => { if (!v) fails++; console.log((v ? "OK   " 
 
 async function session(w, h, mob) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob });
+  await passeMain(ctx);
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(80); } throw new Error("attente : " + s); };

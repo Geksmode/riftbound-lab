@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
+import { passeMain } from "./robot_plus.mjs";
 // Playwright : celui de l'environnement cloud Claude, sinon le paquet npm « playwright » (CI).
 const LOCAL_PW = "/opt/node22/lib/node_modules/playwright/index.mjs", LOCAL_CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const { chromium } = await import(process.env.PW_MODULE || (existsSync(LOCAL_PW) ? LOCAL_PW : "playwright"));
@@ -29,6 +30,7 @@ const ok = (n, v) => { console.log((v ? "OK   " : "ÉCHEC") + " " + n); if (!v) 
 
 async function page(W, H, mobile, name) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile });
+  await passeMain(ctx);
   const pg = await ctx.newPage(); const P = { pg, name, mobile, errs: [] };
   // scènes de match affichées, avec leur texte
   await pg.addInitScript(() => { window.SCENES = []; new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.classList && n.classList.contains("fxscene")) window.SCENES.push([n.className.split("fx-sc-")[1].split(" ")[0], n.textContent.replace(/\s+/g, " ")]); }))).observe(document, { childList: true, subtree: true }); });
@@ -285,6 +287,27 @@ try {
   }
   ok("ces coupures n'ont jamais obligé à rejouer toute la partie", await refaites(G) === 0);
   await play(12, "manche 2 (après les coupures)");
+  // ---------- (i) main révélée par l'effet de l'hôte (Scuttle Crab) : elle reste chez lui jusqu'à « Continuer », même si l'ami joue
+  {
+    const TROIS = ["Discipline", "Watchful Sentry", "Falling Star"];
+    await main(G); await H.ev("window.GARDE_MAIN = true; 0");
+    for (const [P, lui, moi] of [[H, "op", "me"], [G, "me", "op"]]) {   // même position posée dans les deux moteurs
+      await P.ev(`pyExec(${JSON.stringify(JSON.stringify([["hand_clear", lui], ...TROIS.map(n => ["card", lui, n, "hand"]), ["board", moi, "Scuttle Crab", "base", true], ["kill_units", moi], ["d_none"]]))})`);
+    }
+    await Promise.all([H, G].map(P => P.ev("void pump(J(T.step())); 0")));
+    for (let i = 0; i < 20 && !await H.ev("mainOuverte()"); i++) {   // chacun passe la priorité jusqu'à la résolution
+      for (const P of [H, G]) if (await P.ev("!!(V && !working && V.dec && (V.st.chain || []).length)")) await P.ev(PASSE);
+      await H.pg.waitForTimeout(250);
+    }
+    const vues = await H.ev("[...document.querySelectorAll('#fbar .seenc .card')].map(c => c.dataset.card).sort()"), n0 = await H.ev("DU.game.inputs.length");
+    ok(`main révélée en duel : montrée à l'hôte (${vues}), pas d'attente chez l'ami`, JSON.stringify(vues) === JSON.stringify([...TROIS].sort()) && await G.ev("!mainOuverte()"));
+    await G.waitFor("!!(V && !working && V.dec)", 20000); await G.ev(PASSE); await H.pg.waitForTimeout(1500);
+    ok("main révélée en duel : l'ami joue, la main reste affichée et son coup attend", await H.ev("mainOuverte()") && await H.ev("DU.game.inputs.length") === n0 && await G.ev("DU.game.inputs.length") > n0);
+    await H.shot("i-main-revelee"); await H.tap("#bMainVue");
+    const [hi, gi] = await settled();
+    ok("main révélée en duel : « Continuer », le coup de l'ami est joué, même état des deux côtés", same(hi, gi) && hi.n > n0);
+    await H.ev("window.GARDE_MAIN = false; 0");
+  }
   // ---------- (h) chasse aux bugs du 2026-12-30 : 41 lancer une partie contre l'IA, 44 message
   const [, gq] = await settled();
   // 41 : la même question que « Quitter le duel » ; « Annuler » garde le duel

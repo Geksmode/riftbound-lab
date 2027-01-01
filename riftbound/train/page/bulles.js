@@ -188,6 +188,29 @@ function seenHTML() {
   return V.seen.map(s => `<span class="ft">${esc(s.t)}</span><div class="mull seen${s.cards.length > 2 ? " pk" : ""}">${s.cards.map(n => `<div class="seenc">${card(n, { raw: true, cost: true, ex: exVue(n) })}</div>`).join("")}</div>`).join("")
     + `<div class="prow"><button class="go" id="bSeenOk">OK</button></div>`;
 }
+// Main de l'adversaire révélée par MON effet (Scuttle Crab, Sabotage, Ashe… 424) : la partie attend « Continuer » (2027-01-02).
+// Le moteur la recache au coup suivant, et Sehuy jouait 0,2 s après. L'attente est dans pump (voirMain) : rien n'est envoyé au
+// moteur ni enregistré. Ma main révélée par l'adversaire (p[MEP].rv) n'arrête rien.
+let MAINOUV = -1;     // GEN de la partie qui attend « Continuer », sinon -1
+let MAINOUVT = 0;     // ouverture de la bulle : un double appui sur « Passer » ne la ferme pas
+let MAINVUE = [];     // cartes de la main révélée déjà vues : la même révélation ne s'arrête qu'une fois
+const CHOIX_MAIN = new Set(["sabotage", "decree_strength", "skewer_pick", "investigator_pick", "mindsplitter_pick", "ashe_pick"]);   // la question porte sur cette main : elle attend déjà
+const mainOuverte = () => MAINOUV === GEN;
+const mainRev = v => v.st.p[OPP()].rv ? v.st.p[OPP()].hand.map(c => c[1]).filter(n => n !== "?") : [];
+function mainAVoir(v) {
+  const h = mainRev(v), vues = MAINVUE.slice();
+  if (!h.length || (v.ask && CHOIX_MAIN.has(v.ask.kind))) { MAINVUE = h; return false; }
+  if (v.winner !== null && v.winner !== undefined) return false;
+  return h.some(n => { const i = vues.indexOf(n); if (i >= 0) vues.splice(i, 1); return i < 0; });
+}
+function mainHTML() {
+  const h = mainRev(V);
+  return `<span class="ft">Ton effet révèle la main de ${esc(foe())} (${h.length}).</span><div class="mull seen${h.length > 2 ? " pk" : ""}">${h.map(n => `<div class="seenc">${card(n, { raw: true, cost: true, ex: "x" })}</div>`).join("")}</div>
+    <div class="prow"><button class="go" id="bMainVue">Continuer</button></div>`;
+}
+function mainSuite() { if (mainOuverte() && Date.now() - MAINOUVT >= DBL) { SFX.play("click"); MAINOUV = -1; } }
+// La partie est arrêtée (working) : pourquoi, pour les écrans qui refusent d'agir pendant ce temps.
+const prisTxt = () => mainOuverte() ? "Regarde d'abord la main révélée, puis « Continuer »." : "Sehuy réfléchit encore : réessaie dans un instant.";
 // Concéder (règles 650 et 651 : à tout moment, l'autre joueur gagne). Contre l'IA seulement ; le moteur n'est pas touché :
 // la page enregistre la défaite (points réels, conceded). « Reprendre » remet la partie en cours.
 let CONCEDED = null;   // vue et longueur du journal avant la concession
@@ -252,6 +275,7 @@ function fbarHTML() {
     }
     return head + `<div class="prow">${MATCH ? `<button class="go" id="bRematch">Revanche</button>` : ""}${endMore()}<button class="${MATCH ? "" : "go"}" id="bAgain">Nouvelle partie</button><button id="bSame">Rejouer la même donne</button></div>`;
   }
+  if (mainOuverte() && V && !RP) return mainHTML();
   if (!mode && !working && V && V.seen && V.seen.length && SEENX !== JSON.stringify(V.seen)) return seenHTML();
   if (!mode || working) return "";
   if (mode.type === "ask") return askHTML();
@@ -331,6 +355,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "bNextGame") return DU ? duelNextGame() : matchPrep();
   if (b.id === "bDuelMenu") return duelOut();
   if (b.id === "bSame") { setupForm().then(() => { if ($("sSeed")) $("sSeed").value = MATCH ? MATCH.st.seed : META.seed; }); return; }
+  if (b.id === "bMainVue") return mainSuite();
   if (b.id === "bSeenOk") { SEENX = JSON.stringify(V.seen); return decorate(); }
   if (b.id === "bKeep") return answer([...mode.mull]);
   if (b.id === "bPlan") return planVsOpen();

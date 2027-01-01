@@ -6,7 +6,7 @@
 let RP = null;
 async function startReplay(g, pz) {
   if (RP) return;
-  if (working) { toast("Sehuy réfléchit encore : réessaie dans un instant.", "flash"); return; }
+  if (working) { toast(prisTxt(), "flash"); return; }
   recKeep();   // avant le rejeu : ensuite, le journal de l'IA du moteur est celui de la partie revue
   BAC = null;   // une position du bac à sable ne reprend pas après le replay
   const from = $("menu").hidden ? null : MENUV;   // ouvert depuis « Mes parties » : « Quitter » y ramène

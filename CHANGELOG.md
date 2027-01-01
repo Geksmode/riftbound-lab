@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Corrigé
+
+- Quand ton effet révèle la main de l'adversaire (Scuttle Crab, et aussi Sabotage, Decree of Strength, Mindsplitter, Insightful Investigator, Bone Skewer et Ashe, Focused quand il n'y a rien à y choisir), elle reste affichée en grand jusqu'à ce que tu touches « Continuer » : Sehuy n'enchaîne plus avant que tu l'aies lue
+
 ## [0.5.2] - 2026-12-31
 
 ### Corrigé
