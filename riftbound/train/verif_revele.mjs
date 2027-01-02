@@ -114,6 +114,10 @@ const shownIn = P => P.ev("document.querySelectorAll('#board .hand.top .card:not
 async function telephone() {
   const P = await page({ w: 375, h: 667, doigt: true, lang: "?lang=en" }), { ev, att, p } = P, DIX = [...TROIS, ...TROIS, ...TROIS, "Sabotage"];
   await P.debut(4); await P.crabe("me", DIX); await att("mainOuverte()", 30000); await p.waitForTimeout(600);
+  // les illustrations arrivent vraiment : une main révélée aux cartes vides ne se lit pas
+  const img = await ev(`(async () => { const t0 = performance.now(), us = [...new Set([...document.querySelectorAll('#fbar .seenc .card')].map(c => (getComputedStyle(c).backgroundImage.match(/url\\("([^"]+)"\\)/) || [])[1]))];
+    const r = await Promise.all(us.map(u => u ? new Promise(k => { const i = new Image(); i.onload = () => k(i.naturalWidth > 50); i.onerror = () => k(false); i.src = u; }) : false)); return { n: us.length, ok: r.every(Boolean), ms: Math.round(performance.now() - t0) }; })()`);
+  ok(`téléphone : les ${img.n} illustrations de la main sont chargées (${img.ms} ms)`, img.n === 4 && img.ok); await p.waitForTimeout(200);
   const g = await ev("(()=>{ const r = $('fbar').getBoundingClientRect(), k = $('bMainVue').getBoundingClientRect(), c = [...document.querySelectorAll('#fbar .seenc .card')].map(x => x.getBoundingClientRect()); return { bulle: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, cartes: c.every(x => x.top >= r.top && x.bottom <= k.top + 1), n: c.length, h: Math.round(k.height), dessus: document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2) === $('bMainVue'), t: $('fbar').innerText.replace(/\\s*\\n\\s*/g, ' | ') }; })()");
   await p.screenshot({ path: OUT + "/revele-attente-tel.png" });
   ok(`téléphone 375 × 667, 10 cartes, anglais : tout tient à l'écran (${JSON.stringify(g)})`, g.bulle && g.cartes && g.n === 10 && g.dessus && /^Your effect reveals Sehuy's hand \(10\)\./.test(g.t) && /Continue/.test(g.t));
