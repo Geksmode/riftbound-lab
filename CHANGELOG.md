@@ -7,9 +7,25 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 
 ## [Non publié]
 
+### Ajouté
+
+- Téléphone : l'énergie et la puissance flottantes s'affichent à côté de tes runes (elles étaient masquées)
+- Téléphone : appui long sur une carte pour la lire sans la jouer ; « Toutes » envoie toutes les unités prêtes ensemble ; « ▾ Plateau » replie une question pour regarder la table
+
+### Modifié
+
+- Téléphone : toucher une carte allume ses zones et ses cibles, toucher l'une d'elles joue le coup (un sort à une cible passe de 4 touchers à 2). Les choix tiennent en bas de l'écran, sans couvrir la base, les runes ni les battlefields
+- Téléphone : à partir de trois unités d'un camp, un battlefield les montre toutes entières, sur deux rangées ; une unité épuisée y est assombrie au lieu d'être couchée
+- Rune à recycler : les runes se choisissent en images, sans texte, et en toucher une (dans la bulle ou sur la table) paie tout de suite, sur ordinateur aussi
+- Téléphone : une question oui / non montre le texte de la carte. Payer une rune ne dessine plus de flèches
+- Texte des cartes : à gauche de l'image et plus dessous (survol, fiche, page Cartes, téléphone), une capacité par ligne, avec des icônes pour l'énergie, les runes, la Might, Action, Reaction et les autres mots-clés ; seuls les mots-clés de la carte sont expliqués
+
 ### Corrigé
 
 - Quand ton effet révèle la main de l'adversaire (Scuttle Crab, et aussi Sabotage, Decree of Strength, Mindsplitter, Insightful Investigator, Bone Skewer et Ashe, Focused quand il n'y a rien à y choisir), elle reste affichée en grand jusqu'à ce que tu touches « Continuer » : Sehuy n'enchaîne plus avant que tu l'aies lue
+- Téléphone : impossible d'envoyer plusieurs unités sur un même battlefield, l'encart couvrait la base
+- Téléphone : glisser une carte ne laisse plus d'image fantôme avec un deuxième doigt, ne se coupe plus en chemin, et un toucher qui tremble compte comme un toucher ; « retour » annule la sélection au lieu d'ouvrir le menu
+- Téléphone : « Garder ma main » et « Terminer le tour » tiennent à l'écran, deck et défausse adverses ne sont plus coupés
 
 ## [0.5.2] - 2026-12-31
 

@@ -36,7 +36,7 @@ async function cas(lab, tel, en) {
     await ev("(async()=>{ await pump(J(T.step())) })()"); await libre(); await pg.waitForTimeout(200);
   };
   const uid = async k => { const u = String(await ev(`pyGet('${k}')`)); return String(await ev(`ALIAS["${u}"] ?? "${u}"`)); };
-  const menu = () => ev("$('pop').hidden ? [] : [...$('pop').querySelectorAll('button')].map(x => x.textContent)");
+  const menu = () => ev("$('pop').hidden ? [] : [...$('pop').querySelectorAll('button:not([data-x])')].map(x => x.textContent)");
   const bulle = () => ev("[...document.querySelectorAll('#fbar .prow button')].map(x => x.textContent)");
   const passe = async () => { for (let i = 0; i < 12; i++) {
     if (await ev("!!V.ask")) { await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()"); await libre(); continue; }
@@ -62,8 +62,8 @@ async function cas(lab, tel, en) {
     const [ux, uy] = [await uid(x), await uid(y)];
     await tap(dansMain(await uid("M"))); await tap("#pop button[data-tg]");
     const t = await ev("document.querySelector('#fbar .ft').textContent");
-    for (const u of [ux, uy]) await tap(tel ? `#fbar .pick-strip [data-pk="u:${u}"]` : `#board .zone [data-uid="${u}"]`);
-    await tap("#fOk"); await libre(); const reste = await bulle(); await passe();
+    for (const u of [ux, uy]) await tap(`#board .zone [data-uid="${u}"]`);
+    if (!tel) await tap("#fOk"); await libre(); const reste = await bulle(); await passe();
     ok(`${lab} : Deathgrip, la première touchée (${x}) meurt et l'autre reste (${JSON.stringify(t)}${reste.length ? ", " + JSON.stringify(reste) : ""})`, !(await val(["on_board", +ux])) && await val(["on_board", +uy]) && /ordre|order/.test(t));
   }
   // 4. Disposal Order : mode puis cartes

@@ -1,7 +1,7 @@
 ---
 titre: Design de la table (« Observatory », aquarelle)
 resume: décisions visuelles de l'utilisateur, fichiers de style, règles des boutons, décors des battlefields, ce qui est vérifié
-maj: 2026-12-30
+maj: 2027-01-02
 sources: riftbound/train/observatoire.css, riftbound/train/aquarelle.py, riftbound/train/decors.py, riftbound/train/verif_accueil.mjs, riftbound/train/src.html
 ---
 ## Direction artistique : nuit marine et or, matière d'aquarelle (2026-12-25)
@@ -56,11 +56,11 @@ Images `lavis-*.webp` étirées à la taille du bouton : leur bord est peu ondul
   Nouvelle extension : `python3 riftbound/train/decors.py` ajoute les manquantes ; `--verifier` dit ce qui manque.
 - Artefact claude.ai : 77 fichiers de plus à publier (`decors/`), voir [publication](publication.md).
 
-## Menu au téléphone (2026-12-22)
-Demande de l'utilisateur : aucun défilement dans le menu. Son téléphone affiche environ 329 × 685 px (affichage agrandi) : le menu y
-dépassait de 17 px en largeur et de 37 px en hauteur (207 avec un deck choisi). Deux paliers dans `observatoire.css` : moins de
-360 px de large, et moins de 800 px de haut (avec un deck, titre sur une ligne). Boutons toujours ≥ 44 px. Reste un défilement
-vertical sur les écrans plus petits (320 × 640 en français) et en paysage.
+## Texte d'une carte (2027-01-02)
+Décision de l'utilisateur : **le texte est à gauche de l'image, jamais en bas**, « clair et précis », avec des icônes ; une capacité par ligne, mot pour mot.
+Un seul rendu (`page/texte-carte.js`) pour l'agrandi, la fiche, la page Cartes, les questions. Battlefield au téléphone : texte au-dessus (image en paysage).
+## Téléphone
+Menu sans défilement, table jouable au doigt, règles des encarts : [téléphone](telephone.md).
 
 ## Vérifié, et pas
 Robot `verif_accueil.mjs` : menu en français et en anglais sur huit tailles d'écran (329 × 685 et 320 × 640 compris), avec et sans deck, chaque lien ; les 76 décors ;

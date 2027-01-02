@@ -81,7 +81,7 @@ await tapSel(`#board [data-uid="${pr}"]`);
 await tapSel("#pop button[data-tg]");
 const pk = await ev(`!!document.querySelector('#fbar .pick-strip [data-pk="u:${foe}"]')`);
 if (pk) await tapSel(`#fbar .pick-strip [data-pk="u:${foe}"]`); else await tapSel(`#board [data-uid="${foe}"]`);
-await tapSel("#fOk");
+if (await ev("!!document.getElementById('fOk')")) await tapSel("#fOk");   // téléphone : la cible touchée suffit
 const bub = await ev(BUBBLE);
 ok(`Primordial Roar, cible choisie : la bulle montre les unités à montrer en images et « Sans Show Off » (${JSON.stringify(bub)})`,
   bub.cards.includes("Playful Phantom") && bub.text.some(t => /Sans Show Off/.test(t)));

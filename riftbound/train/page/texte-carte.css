@@ -1,0 +1,30 @@
+/* ---------- texte d'une carte (texte-carte.js) : à gauche de l'image, icônes */
+.ie, .ir, .im { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; white-space: nowrap; font-style: normal; }
+.ie { justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; box-sizing: border-box; border-radius: .75em; background: var(--clair); color: var(--encre); font: 700 .92em/1 var(--f-body); }
+.ir i { width: 1.5em; height: 1.5em; border-radius: 50%; background: 50% 25% / 173% auto no-repeat; box-shadow: 0 0 0 1px rgba(237,235,250,.5); }
+.ir i.tous { background: conic-gradient(var(--fury) 0 16.6%, var(--order) 0 33.3%, var(--calm) 0 50%, var(--mind) 0 66.6%, var(--chaos) 0 83.3%, var(--body) 0); }
+.im { font-weight: 700; color: var(--moon); } .im svg { width: 1.05em; height: 1.05em; } .ix { white-space: nowrap; } .ix svg { width: 1.15em; height: 1.15em; margin-right: 3px; vertical-align: -.2em; }
+.kwd { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px 1px; border-radius: 2px; font-weight: 600; font-size: .93em; line-height: 1.45; vertical-align: -.1em; color: var(--encre); background: var(--clair); white-space: nowrap; }
+.kwd svg { width: .95em; height: .95em; }
+.cst { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 14px; color: var(--moon-2); } .cst > span { display: inline-flex; align-items: center; gap: 4px; } .cst > .im, .cst .ie { font-size: 16px; }
+.cst .cty1 svg { width: 15px; height: 15px; } .cd1 .ir { font-size: 11px; }
+.zoom .zt p, .csheet .zt p, .efx p { margin: 0; } .zoom .zt p + p, .csheet .zt p + p, .efx p + p { margin-top: 7px; }
+.zoom .zt, .csheet .zt { white-space: normal; font-size: 15px; line-height: 1.5; color: var(--moon); } .zt .rap, .efx .rap { font-style: normal; color: var(--moon-2); font-size: .92em; }
+.zoom .zhd, .csheet .ctx1 { min-width: 0; } .zoom .zhd { gap: 8px; } .zoom h4 { font-size: 21px; line-height: 1.1; }
+/* texte à gauche, image à droite */
+.zoom { width: 540px; flex-direction: row-reverse; align-items: flex-start; gap: 16px; padding: 14px; } .zoom[hidden] { display: none; }
+.zoom > .zcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; } .zoom > .zspr { flex: none; width: 230px; }
+.zoom .zkw .gl { display: block; font-size: 13px; line-height: 1.4; } .zkw .gl b svg { width: 1em; height: 1em; vertical-align: -.12em; margin-right: 4px; } .zoom .zkw .gl b { margin-right: 6px; }
+.zoom.wg:not([hidden]) { width: 540px; display: flex; }
+.zoom:has(> .lieu) { width: 660px; } .zoom > .zspr.lieu { width: 360px; }
+.csheet { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); } .csheet .csimg { grid-column: 2; grid-row: 1; } .csheet h3 { font-size: 26px; } .csheet .ctx1 { grid-column: 1; grid-row: 1; } .csheet > .arts { grid-column: 1 / -1; }
+.csheet:has(.lieu) { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); }
+.efx2 { display: flex; gap: 10px; align-items: flex-start; text-align: left; } .efx2 .efx { flex: 1; font-size: 13.5px; line-height: 1.45; } .efx2 .card { --cw: 62px; --chh: 87px; width: 62px; height: 87px; flex: none; }
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  /* téléphone : l'image flotte à droite, le texte la longe puis prend toute la largeur */
+  .zoom:not([hidden]), .zoom.wg:not([hidden]) { display: block; width: auto; padding: 12px; max-height: calc(100dvh - 16px); } .zoom > .zspr { float: right; width: 36%; max-width: 190px; margin: 0 0 8px 12px; } .zoom .zt { font-size: 14.5px; }
+  .zoom > .zcol, .zoom .zhd { display: block; } .zoom .zhd > * + * { margin-top: 7px; } .zoom .zkw { display: block; margin-top: 10px; } .zoom .zkw .gl + .gl { margin-top: 5px; }
+  .zoom:has(> .lieu):not([hidden]) { display: flex; width: auto; flex-direction: column-reverse; align-items: stretch; } .zoom > .zspr.lieu { float: none; width: 100%; max-width: none; margin: 0; }
+  .csheet { grid-template-columns: minmax(0, 1fr) 36%; gap: 12px; } .csheet .csimg { max-width: none; margin: 0; }
+  .csheet:has(.lieu) { grid-template-columns: minmax(0, 1fr); } .csheet:has(.lieu) .csimg { grid-column: 1; grid-row: 2; }
+}

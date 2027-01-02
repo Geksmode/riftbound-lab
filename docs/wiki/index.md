@@ -16,14 +16,14 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 | analyser les parties de l'utilisateur | [pages/parties.md](pages/parties.md), [revue graphique](pages/revue.md) |
 | comparer ou regrouper des résultats, garder un réglage de l'IA | [pages/resultats.md](pages/resultats.md), [test séquentiel](../memoire/ia-sprt.md), [réalisme](../memoire/ia-realisme.md) |
 | lancer une simulation ou un retex | [méthode retex](../memoire/retex-method.md), [manager](../memoire/riftbound-manager.md) |
-| toucher la table, le menu, l'éditeur de deck | [table](../memoire/riftbound-training-table.md), [éditeur](../memoire/riftbound-deckbuilder.md), [client](pages/client.md), [design](pages/design.md), [effets et scènes](pages/effets.md), [Sehuy](pages/sehuy.md), [publication](pages/publication.md), [tutoriel](pages/tutoriel.md), [version anglaise](pages/anglais.md) |
+| toucher la table, le menu, l'éditeur de deck | [table](../memoire/riftbound-training-table.md), [éditeur](../memoire/riftbound-deckbuilder.md), [client](pages/client.md), [design](pages/design.md), [téléphone](pages/telephone.md), [effets et scènes](pages/effets.md), [Sehuy](pages/sehuy.md), [publication](pages/publication.md), [tutoriel](pages/tutoriel.md), [version anglaise](pages/anglais.md) |
 | coordonner des agents | [pages/equipe.md](pages/equipe.md), `docs/MISSIONS.md` |
 | comprendre un hook qui bloque, contrat de tâche, worktrees | [pages/harness.md](pages/harness.md) |
 | connaître le jeu, les règles, la méta | `docs/vault/Riftbound - Accueil.md` (index du vault), `riftbound/rules/` |
 | reprendre le compte, la routine, les artefacts | `docs/REPRISE.md` (§2 artefacts, §3 publication, §4 routine) |
 
 ## Pages du wiki
-- [État du travail](pages/etat.md) : fait, en cours, à faire (2026-12-30)
+- [État du travail](pages/etat.md) : fait, en cours, à faire (2027-01-02)
 - [Historique](pages/historique.md) : ce qui a été fait avant le 2026-12-20, texte d'époque
 - [Carte du dépôt et commandes](pages/depot.md) : dossiers, tests, build
 - [Architecture](pages/architecture.md) : couches du code et leur règle, refonte du 2026-12-18 et accélération du 2026-12-30 (fait, mesuré, restant), où ranger un nouveau code
@@ -31,6 +31,7 @@ Point d'entrée de toute session. Conventions : [WIKI.md](WIKI.md). Journal : [l
 - [Équipe d'agents](pages/equipe.md) : qui fait quoi, protocole commun, délégation
 - [Garde-fous automatiques](pages/harness.md) : hooks (push, démarrage), contrat de tâche, escalade, worktrees
 - [Design de la table](pages/design.md) : décisions visuelles de l'utilisateur, boutons, décors des battlefields, robot de l'accueil
+- [Téléphone](pages/telephone.md) : jouer au doigt (carte puis cible, appui long, rien ne couvre la base), place des encarts, menu sans défilement, robots
 - [Client](pages/client.md) : navigation commune, page Cartes, S'entraîner, Réglages, comment ajouter un écran, ce qui n'existe pas (amis en ligne)
 - [Effets et scènes de match](pages/effets.md) : animations du plateau, scènes de tournoi, BO3 et duel, sons, règle « pas slopesque »
 - [Sehuy, l'adversaire](pages/sehuy.md) : l'ours qui incarne l'IA adverse, ses dessins, ses niveaux, où le mot « IA » reste

@@ -150,9 +150,10 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   const u = String(await ev("pyGet('U')"));
   await tap(`#board .zbase [data-uid="${u}"]`);
   ok(`${T} un toucher : déplacement préparé, destinations allumées, pas de menu`, await ev("!!mode && mode.type === 'move' && $('pop').hidden && !!document.querySelector('#board .drop-ok')"));
-  await tap("#fRead"); ok(`${T} « Lire la carte » reste possible`, await ev("!$('zoom').hidden && !!mode")); await ev("$('zoom').hidden = true");
+  // téléphone : la carte se lit d'un appui long (verif_doigt), et la destination touchée envoie la seule unité possible
+  if (await ev("!!document.getElementById('fRead')")) { await tap("#fRead"); ok(`${T} « Lire la carte » reste possible`, await ev("!$('zoom').hidden && !!mode")); await ev("$('zoom').hidden = true"); }
   await ev("document.querySelector('#board .bf.drop-ok').click()");
-  await tap("#fOk"); await idle();
+  if (await ev("!working && !!document.getElementById('fOk')")) await tap("#fOk"); await idle();
   ok(`${T} déplacement lancé : l'unité est sur un champ de bataille`, await ev(`V.st.bfs.some(b => b.u.some(x => String(x.u) === '${u}'))`));
 
   // ---------- runes : identiques sans question, différentes groupées

@@ -83,11 +83,10 @@ const lit = "[...document.querySelectorAll('#board .drop-ok')].length";
   const GO = String(await P.pyGet("GO"));
   await P.ev("(async()=>{ await pump(J(T.act(V.dec.options.findIndex(o => o.k === 'play' && /Staunch Survivor/.test(o.label))))) })()");
   await P.waitFor("!!(V && !working && V.ask && V.ask.kind === 'pay_gold')");
-  await P.tap(`#board [data-uid="${GO}"]`);
-  const val = await P.ev("$('fOk') ? $('fOk').textContent : ''");
-  ok(`11 : Gold touché : le bouton dit « Valider » (${val})`, val === "Valider");
   await P.pg.keyboard.press("Escape"); await P.pg.waitForTimeout(300);
-  ok("7 : paiement : Échap retire le choix, la question reste", await P.ev("!!(mode && mode.type === 'ask' && mode.pick === null && !$('fbar').hidden)"));
+  ok("7 : paiement : Échap ne répond pas, la question reste", await P.ev("!!(mode && mode.type === 'ask' && mode.pick === null && !$('fbar').hidden)"));
+  await P.tap(`#board [data-uid="${GO}"]`); await P.waitFor("!!(V && !working)");
+  ok("11 : Gold touché : il paie tout de suite", await P.ev(`!(V.ask && V.ask.kind === 'pay_gold') && !V.st.p[MEP].base.concat(V.st.p[MEP].gear).some(x => String(x.u) === '${GO}')`));
 }
 
 // ---------- 3 : un combat joué, récapitulatif dans les deux langues

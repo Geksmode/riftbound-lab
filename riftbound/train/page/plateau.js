@@ -75,6 +75,7 @@ function rowHTML(st, pid, srcs) {
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(foe())}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
 // illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
 const decor = (n, a) => { const h = altDe(n, a); return h ? h.replace(".webp", "-d.webp") : "decors/" + nomFichier(n) + ".webp"; };
+const tuiles = n => n > 2 ? " tuiles" : "";   // téléphone : dès 3 cartes d'un camp, deux rangées de tuiles au lieu d'une rangée qui se chevauche (telephone.css)
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i, bex = i === MEP ? undefined : "x", ba = artEx(b.n, bex);   // battlefields : celui du joueur 0, puis du joueur 1
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -97,10 +98,10 @@ function bfHTML(st, i, srcs) {
   const sums = SET.might
     ? [[uT, "top", OPP()], [uB, "bot", MEP]].map(([us, cl, pid]) => `<span class="bfsum ${cl} c${vp(pid)}${us.length ? "" : " z"}" data-sum="${sumM(us)}" title="Might totale : ${esc(PN[pid])}" aria-label="Might totale : ${esc(PN[pid])}"><i>Might</i>${sumM(us)}</span>`).join("") : "";
   return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}" style="--art:url('${decor(b.n, ba)}')">
-    <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
+    <div class="side top${tuiles(nT)}" style="--tc:${Math.max(3, Math.ceil(nT / 2))};--tl:${nT > 3 ? 2 : 1};--n:${nT};--nx:${xT}">${top}</div>
     <div class="mid"><div class="bfcard" data-card="${esc(b.n)}"${exAttr(bex)} tabindex="0" style="${imgDe(b.n, ba) ? art(b.n, ba) : ""}">${!imgDe(b.n, ba) && ATL[b.n] ? `<span class="bfrot" style="${art(b.n, ba)}"></span>` : ""}</div>
       <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${ctrl}</div>
-    <div class="side" style="--n:${nB};--nx:${xB}">${bot}</div>${sums}
+    <div class="side${tuiles(nB)}" style="--tc:${Math.max(3, Math.ceil(nB / 2))};--tl:${nB > 3 ? 2 : 1};--n:${nB};--nx:${xB}">${bot}</div>${sums}
   </div>`;
 }
 const TRIG_PREFIX = /^(Deathknell|Temporary|Quick-Draw|Reflet de|Legion|Hunt|Vision|Ambush) /;
@@ -195,16 +196,14 @@ const heldGear = el => el.matches(".slot.geared > .card:not(.behind)") ? [...el.
 function zoomGear(el) {
   const gs = heldGear(el); if (!gs.length) return "";
   return `<div class="zgear"><div class="zgh">Équipements (${gs.length})</div>${gs.map(x => { const n = x.dataset.card, c = CARDS[n] || {};
-    return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>`; }).join("")}</div>`;
+    return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${cardText(c.tx, true)}</div></div>`; }).join("")}</div>`;
 }
 function showZoom(el) {
   const n = el.dataset.card; if (!n) return;
   const a = artEx(n, el.dataset.ex);
   zoomOf = el;
   const c = CARDS[n] || {};
-  const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
-  const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${agrandi(n, a)}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}${zoomGear(el)}`;
+  Z.innerHTML = `${agrandi(n, a)}<div class="zcol">${carteTxt(n, c)}${zoomGear(el)}</div>`;   // le texte à gauche, l'image à droite (texte-carte.js)
   Z.classList.toggle("wg", heldGear(el).length > 0);
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = Z.offsetWidth, h = Z.offsetHeight;

@@ -106,7 +106,7 @@ function toast(msg, cls = "") {
   const t = $("aiLine"); clearTimeout(toastT); TOASTNET = false;
   if (!msg) { t.hidden = true; return; }
   t.className = "toast " + cls; t.textContent = msg; t.hidden = false; placeFloat();
-  toastT = setTimeout(() => { t.hidden = true; }, cls === "flash" ? 2600 : 5000);
+  toastT = setTimeout(() => { t.hidden = true; }, cls === "flash" || MOBILE.matches ? 2600 : 5000);
 }
 
 /* lavis des deux coins de la table : couleurs des domaines des légendes en jeu (observatoire.css, --moi-* et --lui-*) */

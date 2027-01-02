@@ -24,6 +24,11 @@ addEventListener("popstate", async e => {
     histGuard(); return;
   }
   if (!$("menu").hidden) { if (MENUV !== "main") menuRender(parentOf(MENUV)); else history.back(); return; }
+  // téléphone : « retour » ferme d'abord ce qui est ouvert sur la table (carte agrandie, main ou base en grand, sélection)
+  if (MOBILE.matches && $("deckView").hidden && !RP && (!Z.hidden || HANDOPEN || BASEOPEN !== null || sel !== null || (mode && mode.type !== "ask" && !(mode.multi && !mode.P.length)))) {
+    if (!Z.hidden) Z.hidden = true; else if (sel !== null || (mode && mode.type !== "ask" && !(mode.multi && !mode.P.length))) { if (mode && mode.ans) unpick(); else { reset(); decorate(); } } else { setHandOpen(false); setBaseOpen(null); }
+    histGuard(); return;
+  }
   if (!$("deckView").hidden) { $("dkMenu").click(); if (!$("deckView").hidden) histGuard(); return; }
   if (RP) { await exitReplay(); if ($("menu").hidden) histGuard(); return; }
   showMenu();
@@ -36,7 +41,7 @@ function floatHTML(p) {
   if (!p.pe && !pp.length) return "";
   const pw = pp.map(([d, n]) => `<span class="fl-p"><i class="rune" style="background:var(--${DOMC[d] || "ink-2"})">${GLYPH[d] || "★"}</i>${n}</span>`).join("");
   return `<div class="floatpool" title="Rune Pool : ressources gagnées et pas encore dépensées. L'énergie d'une rune épuisée avant d'être recyclée reste utilisable jusqu'à la fin du tour.">
-    ${p.pe ? `<span class="fl-e"><b>${p.pe}</b> énergie flottante</span>` : ""}${pw ? `<span class="fl-pw">puissance flottante ${pw}</span>` : ""}</div>`;
+    ${p.pe ? `<span class="fl-e"><b>${p.pe}</b> <span class="fl-l">énergie flottante</span><span class="fl-c">Énergie</span></span>` : ""}${pw ? `<span class="fl-pw"><span class="fl-l">puissance flottante</span>${pw}</span>` : ""}</div>`;   // fl-l : libellé long (ordinateur), fl-c : court (téléphone)
 }
 function renderTrack(st) {
   const col = pid => { const xs = []; for (let k = 0; k <= st.v; k++) xs.push(k); if (pid === MEP) xs.reverse();

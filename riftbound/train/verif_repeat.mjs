@@ -32,9 +32,9 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
     if (await ev("document.querySelector('#board .half.p0 .hand').classList.contains('open')")) { const b2 = await el.boundingBox(); await pg.touchscreen.tap(b2.x + b2.width / 2, b2.y + b2.height / 2); await pg.waitForTimeout(250); } }
   else await tap(`#board [data-uid="${br}"]`);
   await tap("#pop button[data-tg]");                              // « Cibler »
-  if (mob) await tap(`#fbar .pick-strip [data-pk="u:${po}"]`);     // téléphone : la cible dans la bulle
+  if (mob) await tap(`#board [data-uid="${po}"]`);                 // téléphone : la cible sur le plateau, sans « Valider »
   else await tap(`#board [data-uid="${po}"]`);
-  await tap("#fOk");                                               // « Valider la cible »
+  if (!mob) await tap("#fOk");                                               // « Valider la cible »
   const list = await ev("[...document.querySelectorAll('#fbar button[data-i]')].map(b => b.textContent)");
   ok(`${w} px : après la cible, Sans Repeat / Avec Repeat → cible / Avec Repeat ×2 (${list.length} lignes : ${JSON.stringify(list.slice(0, 4))}…)`,
     list.some(t => t === "Sans Repeat") && list.some(t => /^Avec Repeat \(coût total .*\) → Scuttle Crab$/.test(t))

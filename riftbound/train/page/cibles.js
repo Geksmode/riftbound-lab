@@ -44,8 +44,12 @@ function startTarget(cands, P = [], direct = false) {
   if (!P.length && bfFirst(cands)) { mode = { type: "bf", src, cands, direct }; return decorate(); }
   mode = { type: "target", src, cands, P: [], skip: false, M: null, D: null, X: null, direct };
   P.forEach(u => addTarget(u, true));
+  if (P.length && MOBILE.matches && complet()) return run(exactT());
   decorate();
 }
+// Téléphone : la dernière cible (ou la destination) touchée joue le coup, sans « Valider » : « Reprendre » l'annule (2027-01-02).
+const complet = () => mvMode() ? tPhase() === "done" && exactT().length > 0 : !exhPhase() && !targetable().size && exactT().length > 0;
+function destTap(z) { mode.D = z; if (MOBILE.matches && complet()) return run(exactT()); decorate(); }
 // Vrai choix de battlefield : une même cible existe avec plusieurs battlefields (sinon le battlefield découle de la cible).
 function bfFirst(cands) {
   if (!cands.every(o => o.bfc && hasT(o))) return false;
@@ -61,7 +65,7 @@ function addTarget(u, quiet) {
   mode.P.push(u);
   if (quiet) return;
   SFX.play("target");
-  if (mode.direct && !mvMode() && !exhPhase() && !targetable().size && exactT().length) return run(exactT());
+  if ((mode.direct && !mvMode() || MOBILE.matches) && complet()) return run(exactT());
   decorate();
 }
 // Équipement attaché : seule une bande dépasse de l'unité. Toucher l'unité (ou y lâcher la carte) choisit donc son équipement
@@ -86,7 +90,9 @@ function pickInfo(uid) {
 }
 function pickStrip(items, always) {   // items : [{key, uid?, label?, on}] ; always : aussi sur ordinateur (d'office pour un équipement attaché)
   always = always || items.some(it => it.uid !== undefined && pickInfo(it.uid).held);
-  if ((!MOBILE.matches && !always) || !items.length) return "";
+  // téléphone : on touche la carte sur le plateau ; la liste ne sert que pour une carte qu'on n'y voit pas bien (base serrée, hors du plateau)
+  const loin = it => { if (it.uid === undefined) return false; const el = srcEl(it.uid); return !el || !!el.closest(".hand, .zone.legend") || baseDense(el.closest(".zbase")); };
+  if (!items.length || !always && !(MOBILE.matches && items.some(loin))) return "";
   return `<div class="pick-strip">${items.map(it => {
     if (it.uid === undefined) return `<button class="pk zonepk ${it.on ? "on" : ""}" data-pk="${esc(it.key)}">${esc(it.label)}</button>`;
     const inf = pickInfo(it.uid);
@@ -105,7 +111,7 @@ function targetTap(uid, zone) {   // même logique que toucher la carte ou la zo
   const ph = tPhase(), drop = id => { mode.P.splice(mode.P.lastIndexOf(id), 1); mode.M = mode.D = mode.X = null; mode.skip = false; decorate(); };
   if (uid && mode.M !== null && uid === mode.M) { mode.M = mode.D = null; return decorate(); }
   if (ph === "mover" && uid && moverSet().has(uid)) { mode.M = uid; return decorate(); }
-  if ((ph === "dest" || ph === "done") && zone && destSet().has(zone)) { mode.D = zone; return decorate(); }
+  if ((ph === "dest" || ph === "done") && zone && destSet().has(zone)) return destTap(zone);
   if (uid && ph === "t1" && mode.P.includes(uid)) return drop(uid);
   if (uid && ph === "t1" && targetable().has(uid)) return addTarget(uid);
   if (uid && mode.P.includes(uid)) return drop(uid);
@@ -143,6 +149,18 @@ function startMove(u, dest = null) {
   if (mode && mode.type === "move") { if (!mode.units.includes(u)) mode.units.push(u); if (dest !== null) mode.dest = dest; }
   else mode = { type: "move", units: [u], dest };
   sel = null; decorate();
+}
+// Autres unités qui peuvent partir avec celles déjà choisies (vers la destination choisie, s'il y en a une).
+const ajoutables = () => [...new Set(V.dec.options.filter(o => o.k === "move").flatMap(o => o.us.map(String)))].filter(u => !mode.units.includes(u) && (z => mode.dest === null ? z.size > 0 : z.has(mode.dest))(moveDests([...mode.units, u])));
+function moveAll() { for (let a = ajoutables(); a.length; a = ajoutables()) mode.units.push(a[0]); SFX.play("tick"); decorate(); }
+// Téléphone : destination touchée. Seule unité possible et personne en face : elle part. Sinon la barre demande de lancer ; retoucher la destination lance aussi
+// (pas un double toucher, et jamais un combat : son bouton seulement). prudent : on a touché une de ses unités dans la zone, rien ne part tout seul.
+let destT = 0;
+function moveTap(z, prudent) {
+  const again = mode.dest === z && Date.now() - destT > 500; if (mode.dest !== z) destT = Date.now(); mode.dest = z; SFX.play("target");
+  const o = moveOpt(), libre = z === "base" || !V.st.bfs[+z].u.some(u => u.c !== MEP);
+  if (o && libre && (again || !prudent && !ajoutables().length)) return choose(o.i);
+  decorate();
 }
 const canMove = u => optsFor(u).some(o => o.k === "move");
 // « Déplacer » est tout ce que sait faire cette unité : la toucher allume directement ses destinations (la carte se lit

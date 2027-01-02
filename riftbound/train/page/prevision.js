@@ -44,12 +44,12 @@ function pvHTML() {
   if (p.fd) L.push(`<span class="pvd">Il y a une carte cachée adverse ici.</span>`);
   return `<div class="pv" data-sure="${p.sure ? 1 : 0}"><span class="pvt">Si personne ne joue plus rien</span> ${L.join(" ")}</div>`;
 }
-function pvBox() {   // bandeau du showdown, au-dessus de la chaîne (ordinateur) ou entre les battlefields et ta rangée (téléphone)
+function pvBox() {   // bandeau du showdown, au-dessus de la chaîne (ordinateur) ou juste au-dessus des battlefields (téléphone ; deux lignes, toucher pour tout lire)
   let b = $("pvBox"); const h = PV && PV.i === null && pvWant() === null ? pvHTML() : "";
   if (!h) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement("div"); b.id = "pvBox"; $("stack").before(b); }
+  if (!b) { b = document.createElement("div"); b.id = "pvBox"; b.onclick = () => b.classList.toggle("tout"); $("stack").before(b); }
   if (b.innerHTML !== h) b.innerHTML = h;
-  if (MOBILE.matches) { const r = document.querySelector("#board .bfrow"); if (r) b.style.top = Math.round(r.getBoundingClientRect().bottom + 2) + "px"; } else b.style.top = "";
+  if (MOBILE.matches) { const r = document.querySelector("#board .bfrow"); if (r) { b.style.top = "auto"; b.style.bottom = Math.round(innerHeight - r.getBoundingClientRect().top + 2) + "px"; } } else b.style.top = b.style.bottom = "";   // au-dessus des battlefields, côté adverse : tes runes restent visibles
 }
 addEventListener("resize", () => { if ($("pvBox")) pvBox(); });
 // La bulle se pose entre les deux battlefields (là où il n'y a pas d'unités) ; le message de LeBlanc juste au-dessus.

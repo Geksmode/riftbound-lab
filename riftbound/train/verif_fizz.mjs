@@ -78,9 +78,11 @@ for (const phone of [true, false]) {
     if (phone && pk) await tapSel(`#fbar .pick-strip [data-pk="u:${u}"]`); else await tapSel(`#board [data-uid="${u}"]`);
   }
   await pg.screenshot({ path: OUT + `/fizz-cibles-${phone ? "tel" : "pc"}.png` });
-  const okEn = await ev("!document.getElementById('fOk').disabled");
-  ok(`${tag} : deux cibles touchées, « Valider la cible » actif`, okEn);
-  await tapSel("#fOk");
+  if (!phone) {   // téléphone : la deuxième cible touchée lance le sort
+    const okEn = await ev("!document.getElementById('fOk').disabled");
+    ok(`${tag} : deux cibles touchées, « Valider la cible » actif`, okEn);
+    await tapSel("#fOk");
+  }
   await settle();
   await py(JSON.stringify([{ as: "R", op: ["list", ["might", +A], ["might", +B], ["deck_has", "me", "Switcheroo"]] }]));
   const r = JSON.parse(await ev("pyGet('R').then(JSON.stringify)"));

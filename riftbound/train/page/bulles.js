@@ -3,8 +3,8 @@
 const abName = o => o.label.split(/ ?: /)[0];
 const ouJouer = o => o.loc === null || o.loc === undefined ? "Jouer" : `Jouer → ${locName(o.loc)}`;   // un sort ne se joue nulle part
 let popLists = {};   // menu de la carte → variantes à choisir dans la bulle ([Show Off])
-function popHTML() {
-  popLists = {};
+function popHTML(sel0 = sel) {
+  const sel = sel0; popLists = {};
   const ops = optsFor(sel).filter(o => o.k !== "move" || false);
   const name = (srcEl(sel) || {}).dataset ? srcEl(sel).dataset.card : "";
   let h = `<div class="pt">${esc(name || "Carte")}</div>`;
@@ -46,12 +46,13 @@ function popHTML() {
   }
   if (canMove(sel)) h += `<button data-mv="1">Déplacer… (puis choisir la destination)</button>`;
   h += `<button data-read="1">Lire la carte</button>`;
-  return h;
+  return h + (MOBILE.matches ? `<button data-x="1" aria-label="Annuler">✕</button>` : "");
 }
 function placePop() {
   const P = $("pop"), el = srcEl(sel);
   if (!el) { P.hidden = true; return; }
   P.hidden = false;
+  if (MOBILE.matches) { P.style.left = P.style.top = ""; return; }   // téléphone : une ligne à la place de la barre de commande (telephone.css)
   const r = el.getBoundingClientRect(), w = P.offsetWidth, h = P.offsetHeight;
   let x = r.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(innerWidth - w - 8, x));
   let y = r.top - h - 10; if (y < 8) y = Math.min(innerHeight - h - 8, r.bottom + 10);
@@ -59,13 +60,16 @@ function placePop() {
 }
 $("pop").addEventListener("click", e => {
   e.stopPropagation();
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (b) popClick(b);
+});
+function popClick(b) {
+  if (b.dataset.x) { sel = null; return decorate(); }
   if (b.dataset.i) { $("pop").hidden = true; return choose(+b.dataset.i); }
   if (b.dataset.tg) { const k = b.dataset.tg; const xs = optsFor(sel).filter(o => needs(o) && (o.k === "act" ? abName(o) === k : k === "Jouer")); return startTarget(xs, [], xs.every(o => o.k === "act")); }
   if (b.dataset.mv) return startMove(sel);
   if (b.dataset.sl) { $("pop").hidden = true; mode = { type: "list", cands: popLists[b.dataset.sl] }; return decorate(); }
   if (b.dataset.read) { const el = srcEl(sel); if (el) showZoom(el); }
-});
+}
 
 // ---------- bulle de décision au milieu du plateau (cibles, déplacement, précision, choix pendant un effet)
 const nm = s => String(s).replace(/ #\d+.*$| adverse.*$| \(.*\)$/, "");
@@ -102,25 +106,44 @@ function askHTML() {
       <div class="prow">${loose.map(i => `<button data-a="${i}">${esc(["None", "aucun", "none"].includes(a.options[i]) ? "Ne rien jouer" : cap(a.options[i]))}</button>`).join("")}</div>`;
   }
   if (a.kind === "pay_rune" || a.kind === "pay_gold") {
-    // options au même libellé = runes équivalentes (même domaine, même état) : un seul bouton ; toucher une rune reste possible
-    const gr = new Map(); a.options.forEach((o, i) => { if (!gr.has(o)) gr.set(o, []); gr.get(o).push(i); });
-    const p = mode.pick;
-    return `<span class="ft">${whoT}${esc(a.title)}${p !== null ? ` <b>${esc(a.options[p])}</b>` : ""}</span><div class="prow col payg">${[...gr].map(([o, is]) => `<button class="go" data-a="${is[0]}">${esc(cap(o))}${is.length > 1 ? ` (×${is.length})` : ""}</button>`).join("")}${p !== null ? `<button class="go" id="fOk">${a.kind === "pay_gold" ? "Valider" : "Valider la rune touchée"}</button>` : ""}</div>`;
+    return payHTML(a);
   }
-  if (a.kind === "may") return `<span class="ft">${who}Utiliser cet effet ?</span><div class="prow"><button class="go" data-a="0">Oui</button><button data-a="1">Non</button></div>`;
+  if (a.kind === "may") return `<span class="ft">${who}Utiliser cet effet ?</span>${MOBILE.matches ? effetTxt(a.item) : ""}<div class="prow"><button class="go" data-a="0">Oui</button><button data-a="1">Non</button></div>`;
   const pickable = (a.uids || []).some(u => u !== null) || (a.zs || []).some(z => z !== null);
   const loose = a.options.map((o, i) => i).filter(i => !((a.uids || [])[i] !== null && (a.uids || [])[i] !== undefined) && !((a.zs || [])[i] !== null && (a.zs || [])[i] !== undefined));
   if (pickable) {
     const p = mode.pick;
     const items = a.options.map((o, i) => (a.uids || [])[i] !== null && (a.uids || [])[i] !== undefined ? { key: "a:" + i, uid: String(a.uids[i]), on: p === i }
       : (a.zs || [])[i] !== null && (a.zs || [])[i] !== undefined ? { key: "a:" + i, label: cap(a.options[i]), on: p === i } : null).filter(Boolean);
-    return `<span class="ft">${whoT}${esc(a.title)}${p !== null ? ` <b>${esc(a.options[p])}</b>` : " Touche une carte ou une zone en surbrillance."}</span>
+    // téléphone : la question seule, sans le rappel de règle entre parenthèses (il reste sur ordinateur)
+    return `<span class="ft">${whoT}${esc(MOBILE.matches ? a.title.replace(/\s*\((règle|rule) [^)]*\)/, "") : a.title)}${p !== null ? ` <b>${esc(a.options[p])}</b>` : " Touche une carte ou une zone en surbrillance."}</span>
       ${pickStrip(items)}
-      <div class="prow"><button class="go" id="fOk" ${p !== null ? "" : "disabled"}>Valider</button>${loose.map(i => `<button data-a="${i}">${esc(cap(a.options[i]))}</button>`).join("")}</div>`;
+      <div class="prow">${MOBILE.matches && p === null ? "" : `<button class="go" id="fOk" ${p !== null ? "" : "disabled"}>Valider</button>`}${loose.map(i => `<button data-a="${i}">${esc(cap(a.options[i]))}</button>`).join("")}</div>`;
   }
   const asCards = a.options.every(o => CARDS[nm(o)] || IMG[nm(o)]);
   if (asCards) return `<span class="ft">${whoT}${esc(a.title)}</span><div class="mull pick">${a.options.map((o, i) => `<button data-a="${i}" title="${esc(o)}">${card(nm(o), { raw: true, cost: true, ex: exSans(nm(o)) })}</button>`).join("")}</div>`;
   return `<span class="ft">${whoT}${esc(a.title)}</span><div class="prow">${a.options.map((o, i) => `<button class="go" data-a="${i}">${esc(cap(o))}</button>`).join("")}</div>`;
+}
+// Payer la puissance (demande de l'utilisateur, 2027-01-02 : « arrêter de demander en texte quelle rune recycler ») : les runes en
+// images, comme sur le plateau (épuisée = couchée et assombrie), une seule par sorte avec son nombre ; en toucher une paie.
+// Toucher la rune ou le Gold sur le plateau fait pareil. Le libellé du moteur reste pour la souris et les lecteurs d'écran.
+function payHTML(a) {
+  const P = V.st.p[MEP], gr = new Map(); a.options.forEach((o, i) => { if (!gr.has(o)) gr.set(o, []); gr.get(o).push(i); });
+  const face = (o, i) => {
+    const u = (a.uids || [])[i], k = u === null || u === undefined ? -1 : (P.runeu || []).map(String).indexOf(String(u));
+    if (k >= 0) {
+      const r = P.runes[k], d = RUNE[r.slice(0, 2)] || "", rn = d + " Rune", ex = exU(String(u), rn, MEP), img = IMG[rn] || ATL[rn];
+      return `<span class="runeslot ${r.endsWith("x") ? "x" : ""}">${img ? `<span class="rune img" style="${art(rn, artEx(rn, ex))}"></span>` : `<span class="rune" style="background:var(--${DOMC[d] || "ink-3"})">${GLYPH[d] || "?"}</span>`}</span>`;
+    }
+    const el = u === null || u === undefined ? null : srcEl(u);
+    return el && el.dataset.card ? card(el.dataset.card, { raw: true }) : esc(cap(o));   // un Gold : sa carte ; plusieurs paiements à la fois : pas d'image, le texte
+  };
+  return `<span class="ft">${a.kind === "pay_gold" ? "Payer" : "Recycler"}</span><div class="prow payg">${[...gr].map(([o, is]) => `<button class="pk" data-a="${is[0]}" title="${esc(cap(o))}" aria-label="${esc(cap(o))}">${face(o, is[0])}${is.length > 1 ? `<b class="pn">×${is.length}</b>` : ""}</button>`).join("")}</div>`;
+}
+// Texte de la carte sous une question oui / non : on sait à quoi on répond.
+function effetTxt(n) {
+  const k = n && cardFor(n), t = k && (CARDS[k] || {}).tx;
+  return t ? `<div class="efx2"><div class="efx">${cardText(t, true)}</div>${(CARDS[k] || {}).t === "Battlefield" ? "" : card(k, { raw: true })}</div>` : "";
 }
 // Libellé court d'un coup quand plusieurs variantes existent : Accelerate / Normal, Repeat, zone…
 function variantLabel(o, cands) {
@@ -166,7 +189,7 @@ function multiMode(a) {
     skip: false, M: null, D: null, X: null, ans: a.item || "Choix", multi: true, a, loose: cands.filter(o => !hasT(o)) };
 }
 const pickI = i => mode && mode.ans ? answer(i) : choose(i);
-function unpick() { if (mode && mode.back) mode = mode.back; else reset(); decorate(); }
+function unpick() { if (mode && mode.multi) mode.P = []; else if (mode && mode.back) mode = mode.back; else reset(); decorate(); }
 // Bulle du [Show Off] : une image par carte montrable (touchée = jouée en la montrant), puis « Sans Show Off ». Les
 // autres façons de jouer (zone, Accelerate…) sont écrites sous chaque carte.
 function showHTML() {
@@ -302,13 +325,18 @@ function fbarHTML() {
   if (mode.type === "target") {
     const max = Math.max(...mode.cands.map(o => o.t1.length)), ok = exactT().length > 0;
     return `<span class="ft">${mode.multi ? esc(mode.a.title) + " " : mode.ans ? `<b>${esc(mode.ans)}</b> · ` : ""}Cibles ${mode.P.length}/${max} : ${mode.P.length < max ? "touche une carte en surbrillance" : "valide"}${max > 1 && ordreCompte() ? ", dans l'ordre du texte de la carte" : ""}${mode.P.length ? " (retouche une cible pour l'enlever)" : ""}</span>
-      ${pickStrip(targetItems(), !!mode.ans)}
-      <div class="prow">${mode.direct && max === 1 ? "" : `<button class="go" id="fOk" ${ok ? "" : "disabled"}>Valider la cible</button>`}${(mode.loose || []).map(o => `<button data-i="${o.i}">${esc(mode.multi ? "Aucune cible" : cap(o.label))}</button>`).join("")}${mode.multi ? (mode.P.length ? `<button id="fNo">Effacer</button>` : "") : `<button id="fNo">${mode.ans ? "Retour" : "Annuler"}</button>`}</div>`;
+      ${pickStrip(targetItems(), !!mode.ans && !MOBILE.matches)}
+      <div class="prow">${(mode.direct || MOBILE.matches) && max === 1 && tPhase() !== "exh" ? "" : `<button class="go" id="fOk" ${ok ? "" : "disabled"}>Valider la cible</button>`}${(mode.loose || []).map(o => `<button data-i="${o.i}">${esc(mode.multi ? "Aucune cible" : cap(o.label))}</button>`).join("")}${mode.multi ? (mode.P.length ? `<button id="fNo">Effacer</button>` : "") : `<button id="fNo">${mode.ans ? "Retour" : "Annuler"}</button>`}</div>`;
   }
   if (mode.type === "move") {
     const o = moveOpt(), d = mode.dest;
     const enemy = d !== null && d !== "base" && V.st.bfs[+d].u.some(u => u.c !== MEP);
     const txt = `${mode.units.length} unité${mode.units.length > 1 ? "s" : ""} → ${d === null ? "touche la destination" : locName(d)}`;
+    if (MOBILE.matches) {
+      const seul = mode.units.length === 1 && !moveOnly(mode.units[0]) ? mode.units[0] : null, plus = ajoutables().length;
+      return `${enemy && o ? `<div id="pvMove">${pvHTML()}</div>` : ""}<span class="ft">${mode.units.length} unité${mode.units.length > 1 ? "s" : ""} → ${d === null ? "touche la destination" : esc(locName(d))}</span>
+        <div class="prow">${seul !== null ? `<button id="fActs">Actions</button>` : ""}${plus ? `<button id="fAll">Toutes (${mode.units.length + plus})</button>` : ""}${d !== null ? `<button class="${enemy ? "fight" : "go"}" id="fOk" ${o ? "" : "disabled"}>${enemy ? "⚔ Combat" : "Lancer"}</button>` : ""}<button id="fNo" aria-label="Annuler">✕</button></div>`;
+    }
     const why = d !== null && !o ? `<span class="ft flash">Ces unités ne peuvent pas partir ensemble vers cette zone.</span>` : "";
     return `<span class="ft">${esc(txt)}. Touche d'autres unités pour les ajouter.</span>${why}${enemy && o ? `<div id="pvMove">${pvHTML()}</div>` : ""}
       <div class="prow"><button class="${enemy ? "fight" : "go"}" id="fOk" ${o ? "" : "disabled"}>${enemy ? "⚔ Lancer le combat" : "Lancer le déplacement"}</button><button id="fRead">Lire la carte</button><button id="fNo">Annuler</button></div>`;
@@ -340,17 +368,21 @@ $("fbar").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.pk && mode) {
     const [k, v] = [b.dataset.pk.slice(0, 1), b.dataset.pk.slice(2)];
-    if (k === "a" && mode.type === "ask") { const i = +v; mode.pick = mode.pick === i ? null : i; return decorate(); }
+    if (k === "a" && mode.type === "ask") { const i = +v; if (MOBILE.matches) return answer(i); mode.pick = mode.pick === i ? null : i; return decorate(); }
     if (k === "x" && mode.type === "target") { SFX.play(mode.X === v ? "untick" : "target"); mode.X = mode.X === v ? null : v; return decorate(); }
     if (mode.type === "target") return targetTap(k === "u" ? v : null, k === "z" ? v : null);
     return;
   }
+  if (b.id === "fPli") { PLIE = PLIE === V ? null : V; return decorate(); }
+  if (b.id === "fUndo") return $("bUndo").click();
   if (b.id === "bAgain") return setupForm();
   if (b.id === "bRematch") return rematch();
   if (b.id === "bTour") return tourOpen();
   if (b.id === "bAnalyse") return working ? null : recGame().then(g => rvPartie(g));
   if (b.id === "bReview") return working ? null : recGame().then(g => startReplay(g));
   if (b.id === "bMistakes") return working ? null : recGame().then(g => { showMenu("puz"); pzScan(g); });
+  if (b.id === "fAll" && mode && mode.type === "move") return moveAll();
+  if (b.id === "fActs" && mode && mode.type === "move") { sel = mode.units[0]; mode = null; return decorate(); }   // ses autres actions, à la place de la barre
   if (b.id === "fRead" && mode && mode.type === "move") { const el = srcEl(mode.units[mode.units.length - 1]); if (el) showZoom(el); return; }
   if (b.id === "bNextGame") return DU ? duelNextGame() : matchPrep();
   if (b.id === "bDuelMenu") return duelOut();
