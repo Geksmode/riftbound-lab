@@ -63,11 +63,12 @@ async function partie(mob) {
     await tapSel('#fbar button[data-bf="1"]');
     const tg = await tgs();
     ok(`${T0} : battlefield 1 choisi, seules les unités qui n'y sont pas sont ciblables (${tg})`, tg === JSON.stringify([A, C].sort()));
-    await tapSel(`#fbar .pick-strip [data-pk="u:${unit}"]`);
+    await tapSel(`#board [data-uid="${unit}"]`);
   }
   await pg.screenshot({ path: OUT + `/resonating-${mob ? "tel-2" : "ordi"}.png` });
   await py(JSON.stringify([{ as: "M0", op: ["might", +unit] }]));
-  await tapSel("#fOk"); await pg.waitForTimeout(600); await waitFor("!!(V && !working)");
+  if (await ev("!!document.getElementById('fOk')")) await tapSel("#fOk");   // téléphone : la cible touchée suffit
+  await pg.waitForTimeout(600); await waitFor("!!(V && !working)");
   for (let i = 0; i < 20; i++) { if (await ev("!!V.ask")) { await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()"); await waitFor("!!(V && !working)"); } else if (await ev("!!(V.dec && V.dec.kind !== 'main' && V.dec.options.some(o => o.k === 'pass'))")) { await ev("(async()=>{ await pump(J(T.act(V.dec.options.findIndex(o => o.k === 'pass')))) })()"); await waitFor("!!(V && !working)"); } else break; }
   await py(JSON.stringify([{ as: "R", op: ["list", ["in_trash", "me", +rsu], ["loc", +unit], ["might", +unit]] }]));
   const r = await ev("pyGet('R').then(JSON.stringify)"), m0 = await ev("pyGet('M0')");

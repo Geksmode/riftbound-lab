@@ -109,6 +109,8 @@ details.diag pre { white-space: pre-wrap; word-break: break-word; max-height: 22
 .floatpool .fl-pw { background: #1d2333; border: 1px solid var(--line); color: var(--ink); }
 .floatpool .fl-p { display: inline-flex; align-items: center; gap: 2px; }
 .floatpool .rune { width: 14px; height: 14px; font-size: 9px; }
+.floatpool .fl-c { display: none; }
+.runeslot.x .rune.drop-ok { box-shadow: 0 0 0 3px var(--brass), 0 0 16px rgba(214,178,94,.95) !important; }   /* épuisée, mais à recycler : allumée comme les autres */
 .prompt { position: fixed; z-index: 47; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(520px, calc(100vw - 24px)); background: rgba(16,19,30,.96); border: 1px solid var(--brass); border-radius: 14px; padding: 10px 14px; box-shadow: 0 12px 34px rgba(0,0,0,.7); text-align: center; }
 .prompt .ft { font-size: 13.5px; line-height: 1.35; }
 .prompt .ft.big { font-family: var(--f-display); font-size: 24px; }

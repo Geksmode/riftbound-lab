@@ -34,6 +34,7 @@ function drawArrows(px, py) {
         else destSet().forEach(z => { const zt = zoneEl(z); if (zt) h += arrow(centre(me), centre(zt), 0, true); });
       }
     }
+  } else if (mode && mode.type === "ask" && /^pay_/.test(mode.a.kind || "")) {   // paiement : rien n'est visé, pas de flèche
   } else if (mode && mode.type === "ask") {
     const fromEl = (mode.a.src !== null && mode.a.src !== undefined && srcEl(mode.a.src)) || document.querySelector("#stack .sitem .card");
     const p0 = fromEl && (fromEl.closest("#stack") ? chainStart(fromEl) : centre(fromEl));

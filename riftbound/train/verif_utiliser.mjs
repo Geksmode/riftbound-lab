@@ -41,7 +41,7 @@ async function cas(lab, tel, en) {
   ok(`${lab} : showdown, Retreat vise les deux alliés (${cibles})`, cibles.length === 2 && cibles.includes(A) && cibles.includes(B));
   const leg = await ev(`String(${act}[0].src)`);
   await tap(`#board [data-uid="${leg}"]`);
-  const pop = await ev("$('pop').hidden ? [] : [...$('pop').querySelectorAll('button')].map(x => x.textContent)");
+  const pop = await ev("$('pop').hidden ? [] : [...$('pop').querySelectorAll('button:not([data-x])')].map(x => x.textContent)");
   ok(`${lab} : une seule ligne pour la capacité (${JSON.stringify(pop)})`, JSON.stringify(pop) === JSON.stringify(en ? ["Use", "Read the card"] : ["Utiliser", "Lire la carte"]));
   await pg.screenshot({ path: `${OUT}/utiliser-menu-${lab}.png` });
   await tap("#pop button[data-tg]");
@@ -49,7 +49,7 @@ async function cas(lab, tel, en) {
   ok(`${lab} : les deux alliés s'allument (${vus})`, vus === [A, B].sort().join());
   ok(`${lab} : pas de bouton « Valider », seulement « Annuler »`, await ev("!document.querySelector('#fbar #fOk') && !!document.querySelector('#fbar #fNo')"));
   await pg.screenshot({ path: `${OUT}/utiliser-cible-${lab}.png` });
-  await tap(tel ? `#fbar .pick-strip [data-pk="u:${B}"]` : `#board .bf [data-uid="${B}"]`); await libre();
+  await tap(`#board .bf [data-uid="${B}"]`); await libre();
   ok(`${lab} : toucher la cible lance la capacité, sans « Valider »`, await ev("!mode || mode.type !== 'target'") && await ev(`${act}.length`) === 0);
   for (let i = 0; i < 10 && await ev("!!(V.dec && V.st.chain && V.st.chain.length && V.dec.options.some(o => o.k === 'pass'))"); i++) { await ev("(async()=>{ await pump(J(T.act(V.dec.options.find(o => o.k === 'pass').i))) })()"); await libre(); }
   await ev(`pyExec(${JSON.stringify(JSON.stringify([{ as: "L", op: ["loc", +B] }]))})`);

@@ -8,4 +8,10 @@
 .rchip { flex: 0 1 auto; min-width: 0; min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .topbar .rchip:not([hidden]) { display: inline-block; }
 .recappop { position: fixed; left: 8px; right: 8px; top: 48px; max-width: none; width: auto; max-height: 55vh; overflow-y: auto; z-index: 46; }
-.prompt .prow.payg { flex-wrap: wrap; }
+.prompt .prow.payg { flex-wrap: wrap; align-items: center; }
+.payg button { position: relative; display: grid; place-items: center; min-width: 62px; min-height: 62px; padding: 4px 6px; border: 0; background: none; }
+.payg .rune, .payg .runeslot { width: 54px; height: 76px; } .payg .runeslot { position: relative; display: block; } .payg .runeslot.x { width: 76px; height: 54px; }
+.prompt .payg .runeslot .rune { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); opacity: 1; filter: none; } .prompt .payg .runeslot.x .rune { transform: translate(-50%, -50%) rotate(90deg); filter: brightness(.7) saturate(.65); opacity: 1; }
+.payg .card { --cw: 54px; --chh: 76px; width: 54px; height: 76px; pointer-events: none; }
+.payg button:hover .rune, .payg button:hover .card { box-shadow: 0 0 0 3px var(--clair); }
+.payg .pn { position: absolute; right: 0; top: 0; z-index: 2; padding: 0 5px; border-radius: 3px; background: var(--clair); color: var(--encre); font: 600 13px/18px var(--f-body); }

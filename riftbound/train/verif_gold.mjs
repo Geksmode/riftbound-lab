@@ -61,10 +61,10 @@ for (const useGold of [true, false]) {
   ok(`les 3 runes sont en surbrillance (halo doré visible) : ${JSON.stringify(halo)}`, halo.every(Boolean));
   if (useGold) await pg.screenshot({ path: OUT + "/gold-choix.png" });
   const pick = useGold ? go : ru[2], pi = a.uids.indexOf(pick);   // la 3e rune : pas celle que le moteur aurait prise
-  await pg.click(`#board [data-uid="${pick}"]`); await pg.waitForTimeout(250);
-  const ft = await ev("document.querySelector('#fbar .ft') ? document.querySelector('#fbar .ft').innerText : ''");
-  ok(`clic sur ${useGold ? "le Gold" : "la 3e rune"} : le choix est affiché (${JSON.stringify(ft)})`, ft.includes(a.options[pi]));
-  await pg.click("#fOk"); await pg.waitForTimeout(400); await waitFor("!!(V && !working)");
+  // (2027-01-02, demande de l'utilisateur) les choix sont des images, plus du texte ; toucher la rune ou le Gold paie tout de suite
+  const im = await ev("[...document.querySelectorAll('#fbar .payg button')].map(b => ({ t: b.textContent.trim(), img: !!b.querySelector('.rune, .card'), l: b.title }))");
+  ok(`choix en images, sans phrase (${JSON.stringify(im)})`, im.length >= 2 && im.every(x => x.img && !/ecycl|Gold/i.test(x.t) && x.l) && im.some(x => x.l.toLowerCase() === a.options[pi].toLowerCase()));
+  await pg.click(`#board [data-uid="${pick}"]`); await pg.waitForTimeout(400); await waitFor("!!(V && !working)");
   const r = await state();
   await py(JSON.stringify([{ as: "RU2", op: ["rune_uids", "me"] }]));
   const ru2 = JSON.parse(await ev("pyGet('RU2').then(JSON.stringify)")).map(String);
@@ -86,8 +86,7 @@ await fresh(false);
   const lit = await ev("[...document.querySelectorAll('#board [data-drop]')].filter(z => z.classList.contains('drop-ok') || z.classList.contains('drop-hover')).length");
   ok(`les 3 runes en surbrillance, aucun battlefield (${JSON.stringify(halo)}, ${lit})`, halo.every(Boolean) && lit === 0);
   await pg.screenshot({ path: OUT + "/rune-choix.png" });
-  await pg.click(`#board [data-uid="${ru[1]}"]`); await pg.waitForTimeout(250);
-  await pg.click("#fOk"); await pg.waitForTimeout(400); await waitFor("!!(V && !working)");
+  await pg.click(`#board [data-uid="${ru[1]}"]`); await pg.waitForTimeout(400); await waitFor("!!(V && !working)");
   const r = await state();
   await py(JSON.stringify([{ as: "RU2", op: ["rune_uids", "me"] }]));
   const ru2 = JSON.parse(await ev("pyGet('RU2').then(JSON.stringify)")).map(String);

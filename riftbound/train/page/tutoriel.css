@@ -62,7 +62,7 @@
 .zoom .zgh { font-weight: 600; font-size: 13px; }
 .zoom .zgi { display: grid; grid-template: auto 1fr / 78px minmax(0, 1fr); gap: 3px 10px; align-items: start; }
 .zoom .zgi > .zspr { width: 78px; border-radius: 4px; grid-row: 1 / span 2; }
-.zoom .zgi b { font-size: 13.5px; line-height: 1.25; } .zoom .zgi b i { font-style: normal; color: var(--gold); white-space: nowrap; }
+.zoom .zgi > b { font-size: 13.5px; line-height: 1.25; } .zoom .zgi > b i { font-style: normal; color: var(--gold); white-space: nowrap; }
 .zoom .zgi .zt { font-size: 12px; line-height: 1.35; }
 @media (min-width: 821px) {
   .zoom.wg:not([hidden]) { width: 520px; display: grid; grid-template: auto auto 1fr / 228px minmax(0, 1fr); gap: 6px 16px; align-content: start; }

@@ -42,7 +42,7 @@ async function run1(W, H, mobile, found) {
   const tap = async sel => { await ouvrePlus(pg, sel, mobile); await pg.locator(sel).first().scrollIntoViewIfNeeded(); return mobile ? pg.tap(sel) : pg.click(sel); };
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(150); } throw new Error("attente : " + s); };
   let names = null;
-  const MEMES = new Set(["Observatory", "Puzzles", "Navigation"]);   // même mot dans les deux langues (menu)
+  const MEMES = new Set(["Observatory", "Puzzles", "Navigation", "exhaust"]);   // même mot dans les deux langues (menu ; « exhaust » : texte de la carte, à côté de son icône)
   // textes visibles de la page (nœuds texte, attributs) restés en français. « Analyse » n'est permis que sur le bouton « Analyser » d'une partie
   // (.ganal), dont c'est la traduction ; ailleurs c'est le nom français.
   async function scan(where) {

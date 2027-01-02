@@ -44,6 +44,7 @@ async function play(T, turn, max = 60) {
       const before = await T.ev("LOGSTACK.length");
       await T.press(`#board .half.p0 .hand [data-uid="${uid}"]`); await T.pg.waitForTimeout(250);
       if (await T.ev(`LOGSTACK.length === ${before} && !document.getElementById('pop').hidden && !!document.querySelector('#pop [data-i]')`)) await T.press("#pop [data-i]");
+      if (await T.ev("!document.getElementById('pop').hidden && !!document.querySelector('#pop [data-x]')")) await T.press("#pop [data-x]");   // téléphone : la ligne de la carte remplace le gros bouton, ✕ le rend
       await T.ev("(()=>{ if (mode) { mode = null; sel = null; decorate(); } })()");
       continue;
     }

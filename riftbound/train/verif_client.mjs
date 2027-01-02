@@ -57,6 +57,12 @@ await A.pg.selectOption("#cType", "Spell"); await A.pg.selectOption("#cCost", "2
 ok("type, coût et extension ensemble", await n() > 0 && await n() === await cat("c.t === 'Spell' && c.e !== '' && +c.e === 2 && c.set === 'RAD'"));
 await A.pg.fill("#cQ", "zzzz"); ok("recherche sans réponse : proposée à effacer", await n() === 0 && await A.ev("!!document.querySelector('[data-cfx]') && $('cSide').innerHTML === ''"));
 await A.pg.click("[data-cfx]"); ok("filtres effacés", await n() === await cat("true"));
+// texte des cartes (2027-01-02) : à gauche de l'image, en icônes, et pas un mot de perdu sur tout le catalogue
+{ const r = await A.ev(`(() => { const d = document.createElement('div'), nu = s => s.toLowerCase().replace(/[^a-z0-9+'-]/g, '').replace(/and/g, ''), bad = []; let n = 0, ic = 0;
+    for (const c of CAT.cards) { if (!c.tx) continue; n++; d.innerHTML = cardText(c.tx); for (const x of d.querySelectorAll('[role=img]')) { ic++; x.replaceWith(' ' + x.getAttribute('aria-label') + ' '); } for (const x of d.querySelectorAll('.im')) x.append(' might');
+      if (nu(c.tx.replace(/\\[>+\\]/g, '')) !== nu(d.textContent.replace(/›/g, '')) || !cardText(c.tx, true).replace(/<[^>]+>/g, '').trim()) bad.push(c.n); } return { n, ic, bad: bad.slice(0, 5), k: bad.length }; })()`);
+  ok("texte des cartes : " + r.n + " cartes, " + r.ic + " icônes, aucun mot perdu (" + r.bad.join(", ") + ")", r.n > 900 && r.ic > 500 && r.k === 0);
+  ok("page Cartes : le texte est à gauche de l'image, pas dessous", await A.ev("(() => { const t = $('cSide').querySelector('.ctxt').getBoundingClientRect(), i = $('cSide').querySelector('.cbig').getBoundingClientRect(); return t.right <= i.left + 1 && Math.abs(t.top - i.top) < 40; })()")); }
 await A.pg.fill("#cQ", "called shot"); ok("recherche : Called Shot choisie, texte, mots-clés et ban", await A.ev("CF.sel === 'Called Shot' && /^Called Shot/.test($('cSide').querySelector('h2').textContent) && [...document.querySelectorAll('.crule .kwd')].map(x => x.textContent).join() === 'Action,Repeat' && document.querySelectorAll('.crule p').length === 3 && !!document.querySelector('.cban')"));
 await A.pg.waitForTimeout(700); await A.pg.screenshot({ path: `${OUT}/cartes-recherche.png` });
 await A.pg.fill("#cQ", ""); await A.pg.click("#cGrid .ccard >> nth=0"); const c0 = await A.ev("cardsIdx()");

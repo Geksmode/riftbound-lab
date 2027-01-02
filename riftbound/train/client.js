@@ -134,20 +134,14 @@ function cardsPick(i, focus) {
   CF.sel = c.n; const el = cardEl(c.n); el.classList.add("on"); el.tabIndex = 0; if (focus) el.focus({ preventScroll: true });
   cardsShow(); cardsSide();
 }
-// Texte d'une carte : une capacité par ligne, mots-clés en étiquettes, rappels de règle entre parenthèses en retrait.
-function cardText(tx) {
-  return esc(tx || "").replace(/([.!]\)?|\)) (?=\[[A-Z])/g, "$1\n").replace(/([.!]\)) (?=[A-Z])/g, "$1\n").split("\n").map(l =>
-    `<p>${l.replace(/\[&gt;&gt;\]|\[&gt;\]/g, "›").replace(/\[([A-Z][^\]]*)\]/g, `<b class="kwd">$1</b>`).replace(/\([^()]*\)/g, m => `<i>${m}</i>`)}</p>`).join("");
-}
 function cardsSide() {
   const S = $("cSide"), c = CF.sel && CAT.by[CF.sel]; if (!S || !LARGE.matches) return;
   if (!c) { S.innerHTML = ""; return; }
-  const has = v => v !== "" && v !== undefined && v !== null, i = CF.res.findIndex(x => x.n === c.n), bf = c.t === "Battlefield", ks = glossFor(c.tx);
-  const cost = bf || c.t === "Legend" || !has(c.e) ? "" : `<div class="small">coût ${esc(c.e)}${+c.p ? " + " + esc(c.p) + " power" : ""}${has(c.mi) ? " · might " + esc(c.mi) : ""}</div>`;
+  const i = CF.res.findIndex(x => x.n === c.n), bf = c.t === "Battlefield", ks = motsCles(c.tx);
   S.innerHTML = `<div class="cbig${bf ? " large" : ""}" style="${bf ? `background-image:url('${decor(c.n)}')` : artHD(c.n)}" role="img" aria-label="${esc(c.n)}"></div>
-    <div class="ctxt"><h2>${esc(c.n)}</h2><div class="cty">${(c.d || []).filter(d => DOMC[d]).map(d => `<i style="--c:var(--p-${DOMC[d]})"></i>`).join("")}<span>${esc([c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : ""))}</span> <span>${esc(SETN[c.set] || c.set)}</span></div>${cost}
+    <div class="ctxt"><h2>${esc(c.n)}</h2><div class="cty"><span>${esc(SETN[c.set] || c.set)}</span></div>${cardStats(c)}
       ${c.ban ? `<div class="cban">Bannie en Standard.</div>` : ""}${c.m ? "" : `<div class="cban">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>`}
-      <div class="crule">${cardText(c.tx)}</div>${artsHTML(c.n)}${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>
+      <div class="crule">${cardText(c.tx, true)}</div>${artsHTML(c.n)}${ks.length ? `<div class="zkw">${ks.map(k => glossRow(k, true)).join("")}</div>` : ""}</div>
     <div class="cnav"><button data-cnav="-1" aria-label="Carte précédente"${i > 0 ? "" : " disabled"}>←</button><span>${i + 1} sur ${CF.res.length}</span><button data-cnav="1" aria-label="Carte suivante"${i < CF.res.length - 1 ? "" : " disabled"}>→</button></div>`;
 }
 // art changé (artChoisir) : la case de la feuille et le panneau de droite, sans perdre la place dans la liste
