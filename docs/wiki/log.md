@@ -849,3 +849,6 @@ Login du serveur expiré (caches abîmés, message, reconnexion), sauvegarde à 
 
 ## [2026-12-31] ingest | Versions 0.5.0 et 0.5.1 ; robot `verif_hd` fiabilisé
 Tags `v0.5.0` et `v0.5.1`, releases, site et images Docker. `verif_hd` mesurait les cartes de l'ouverture et de la fin après une attente fixe, parfois une fois retirées (CI de main rouge) : il les fige dès leur entrée dans la page. (Claude)
+
+## [2027-01-02] ingest | Jouer au doigt
+Retour de l'utilisateur : envoi de plusieurs unités, sélection et énergie flottante au téléphone. Cinq agents, corrections, robot `verif_doigt`. `pages/telephone.md`. (Claude)

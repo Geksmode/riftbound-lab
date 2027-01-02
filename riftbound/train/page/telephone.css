@@ -90,3 +90,68 @@
   .deckview.dknocat .dkbody { grid-template-columns: minmax(0, 1fr); }
   .dkdeck { border-left: 1px solid var(--line); border-top: 0; }
 }
+
+/* ---------------------------------------------------- ergonomie au doigt (2027-01-02, retour de l'utilisateur : « rien qui va ») */
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  .boardwrap, .ctrlcol, .topbar, #fbar, #pop { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .ctrlcol, .topbar, #pop, #fbar button { touch-action: manipulation; }
+  /* glisser en cours : la main ou la base ouverte en grand s'efface, pour voir et viser ce qu'elle couvre */
+  body.glisse :is(.half.p0 .hand.open, .zbase.open, .bhead) { opacity: 0; pointer-events: none; }
+  .ghost .gn { position: absolute; left: -8px; top: -8px; padding: 2px 7px; border-radius: 3px; background: var(--clair); color: var(--encre); font: 600 15px/1.3 var(--f-body); }
+  /* battlefield chargé : toutes les unités entières, sur deux rangées ; épuisée = assombrie au lieu d'être couchée */
+  .bf .side.tuiles { flex-wrap: wrap; align-content: center; gap: 2px; }
+  .bf .side.tuiles > .slot, .bf .side.tuiles > .slot.x { --cw: calc((100cqw - 2px * var(--tc)) / var(--tc)); --chh: min(calc((100cqh - 4px) / var(--tl, 2)), var(--cw) * 1.4); width: var(--cw); height: var(--chh); margin: 0 !important; }
+  .bf .side.tuiles > .slot > .card:not(.behind) { background-size: cover; background-position: center 18% !important; }
+  .bf .side.tuiles > .slot.x > .card:not(.behind) { position: relative; left: 0; top: 0; transform: none !important; }
+  .bf .side.tuiles > .slot.x > .card:not(.behind)::before { content: ""; position: absolute; inset: 0; background: rgba(8,12,34,.62); }
+  .bf .side.tuiles > .slot > .card.behind { left: calc((var(--gk) - 1) * 12px - 2px); top: auto; bottom: -2px; width: 18px; height: 18px; border-radius: 9px; z-index: 3; transform: none; filter: none; }
+  .bf .side.tuiles .dupn { left: 50%; transform: translateX(-50%); }
+  .bf .side.tuiles .role { top: -2px; left: -2px; transform: none; }
+  /* chiffres et étiquettes lisibles */
+  .mt, .dmg { font-size: 12px; } .tags b { font-size: 9px; } .res-line, .counts { font-size: 10.5px; }
+  .half.p0 .hand > .card:not(.can) { filter: brightness(.6) saturate(.6); }   /* pas jouable maintenant */
+  .bf.c0 .bname { color: var(--akali); } .bf.c1 .bname { color: var(--leblanc); }   /* qui contrôle, même pendant un showdown */
+  .bfrow.n3 .bf .bname { white-space: normal; line-height: 1.05; font-size: 11px; }
+  .half.p1 .zone.pile .who:has(.sehuy) { display: none; }   /* déjà dans la barre du haut ; son deck et sa défausse étaient coupés */
+  /* sélection, ciblage, déplacement : une ligne à la place de la barre de commande ; prévision et images au-dessus, sur ta main */
+  #pop, #fbar.ligne { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto; max-width: none; min-height: calc(62px + env(safe-area-inset-bottom, 0px)); max-height: none; z-index: 47; box-sizing: border-box;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border: 0 !important; border-top: 1px solid var(--gold) !important; border-radius: 0 !important; box-shadow: none !important; animation: none; overflow: visible; }
+  #pop { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; padding-right: 58px; }
+  #pop[hidden] { display: none; }
+  #pop .pt { display: none; } #pop .pg { flex: none; margin: 0; } #pop button { flex: none; max-width: 46vw; min-height: 46px; font-size: 13px; line-height: 1.15; text-align: center; }
+  #pop button[data-x] { position: fixed; right: 0; bottom: env(safe-area-inset-bottom, 0px); width: 52px; height: 60px; border-radius: 0; background: var(--deep) !important; }
+  #pop [data-mv] { display: none; }
+  #fbar.ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; } #fbar.ligne[hidden] { display: none; }
+  #fbar.ligne .ft { text-align: left; font-size: 13px; line-height: 1.2; } #fbar.ligne .prow { flex-wrap: nowrap; gap: 6px; margin: 0; }
+  #fbar.ligne .prow button { min-height: 46px; min-width: 46px; padding: 4px 10px; font-size: 14px; line-height: 1.1; }
+  #fbar.ligne :is(.pick-strip, .steps, #pvMove, .prow.col) { grid-column: 1 / -1; } #fbar.ligne :is(.pick-strip, #pvMove) { order: -1; }
+  #fbar.ligne #pvMove .pv { max-width: none; max-height: 96px; overflow-y: auto; font-size: 12px; line-height: 1.35; padding: 5px 9px; }
+  #fbar .efx { text-align: left; max-height: 7.5em; overflow-y: auto; }
+  /* questions du moteur : un tiroir à la place de la barre et de ta main ; base, runes et battlefields restent visibles */
+  #fbar.tiroir { left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto; max-width: none; max-height: 42dvh; box-sizing: border-box; display: block; text-align: left; animation: none;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border: 0 !important; border-top: 1px solid var(--gold) !important; border-radius: 0 !important; box-shadow: none !important; }
+  #fbar.tiroir[hidden] { display: none; }
+  #fbar.tiroir .ft { font-size: 13px; line-height: 1.25; } #fbar.tiroir .prow { gap: 6px; } #fbar.tiroir .prow:empty { display: none; }
+  #fbar.tiroir .prow button { flex: 1 1 auto; max-width: 100%; padding: 4px 10px; } #fbar.tiroir .prow.col { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+  /* payer : les runes en images, sur la ligne de la barre de commande */
+  #fbar.ligne:has(.payg) { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; } #fbar.ligne .payg { grid-column: 1; grid-row: 2; justify-content: safe center; gap: 2px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } #fbar.ligne .payg button { flex: none; min-width: 44px; min-height: 52px; padding: 0 3px; }
+  #fbar.ligne:has(.payg) .ft { grid-column: 1; grid-row: 1; text-align: center; font-size: 12px; } #fbar.ligne:has(.payg) #fUndo { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .payg .rune, .payg .runeslot { width: 35px; height: 49px; } .payg .runeslot.x { width: 49px; height: 35px; } .payg .card { --cw: 35px; --chh: 49px; width: 35px; height: 49px; } #fbar.ligne #fUndo { min-height: 46px; min-width: 46px; }
+  #fbar.tiroir .tirb { float: right; display: flex; gap: 6px; margin: -2px 0 4px 8px; }
+  #fbar.tiroir .tirb button { min-height: 36px; min-width: 40px; padding: 4px 10px; font-size: 13px; background: var(--relief) !important; }
+  #fbar.tiroir .ft { display: block; } #fbar.tiroir > :is(.prow, .mull, .pick-strip) { clear: both; margin-top: 8px; }
+  #fbar.tiroir.plie > :not(.tirb) { display: none; } #fbar.tiroir.plie .tirb { float: none; margin: 0; } #fbar.tiroir.plie #fPli { flex: 1; min-height: 46px; }
+  .pick-strip:has(.zonepk):not(:has(.card)) { flex-wrap: wrap; } .pick-strip .pk .pkn { white-space: normal; }
+  .prompt .mull.pick.show button .card { --cw: 78px; --chh: 109px; width: 78px; height: 109px; }
+  #pvBox { pointer-events: auto; } #pvBox .pvt { display: inline; } #pvBox:not(.tout) .pv { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 0; border-bottom: 5px solid transparent; background-clip: border-box; max-height: calc(2.7em + 10px); box-sizing: border-box; }
+  .main > .ctrlcol .endbtn { white-space: nowrap; } .hpop { max-height: 46dvh; overflow-y: auto; }
+}
+@media (max-width: 359px) { .main > .ctrlcol .endbtn { font-size: 16px !important; padding-inline: 4px; } }
+/* paysage : la même barre, dans la colonne des commandes ; une question reste à gauche, au-dessus de ta main */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) {
+  #pop, #fbar.ligne { left: auto !important; right: 0 !important; width: var(--lcol); max-height: calc(100dvh - 120px); border-left: 1px solid var(--gold) !important; }
+  #pop { flex-direction: column; align-items: stretch; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; padding-right: 8px; } #pop button { max-width: none; }
+  #pop button[data-x] { position: static; width: auto; height: auto; }
+  #fbar.ligne { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } #fbar.ligne .prow { flex-wrap: wrap; } #fbar.ligne .prow button { flex: 1 1 auto; }
+  #fbar.tiroir { right: var(--lcol) !important; max-height: 58dvh; }
+}

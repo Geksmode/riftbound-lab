@@ -39,20 +39,21 @@ const sfu = String(await ev(`ALIAS["${sf}"] ?? "${sf}"`));
 await tapSel(`#board [data-uid="${sf}"]`);
 const pop = await ev("$('pop').hidden ? '' : $('pop').innerText");
 ok(`Shuriken Flip touchée : « Cibler » proposé (${JSON.stringify(pop.replace(/\n/g, " | "))})`, /Cibler/.test(pop));
+// téléphone (2027-01-02) : tout se touche sur le plateau, que la bulle d'une ligne ne couvre pas
+const allume = u => ev(`(() => { const e = document.querySelector('#board [data-uid="${u}"]'), r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.classList.contains('drop-ok') && (q === e || e.contains(q)); })()`);
+ok("carte touchée : l'ennemi est allumé et touchable, sans passer par « Cibler »", await allume(foe));
 await tapSel("#pop button[data-tg]");
 let st = await strip();
-ok(`étape 1 : la bulle liste les ennemis en grandes cartes (${st.join(" ; ")})`, st.some(x => /Watchful Sentry \/ adverse/.test(x)));
+ok(`étape 1 : l'ennemi se touche sur le plateau, pas de liste en plus (${st.join(" ; ")})`, st.length === 0 && await allume(foe));
 await pg.screenshot({ path: OUT + "/cibles-etape1.png" });
-await tapSel(`#fbar .pick-strip [data-pk="u:${foe}"]`);
-st = await strip();
-ok(`étape 2 : l'allié à déplacer se choisit dans la liste, base comprise (${st.join(" ; ")})`, st.some(x => /Stellacorn Herder \/ à toi · base/.test(x)));
+await tapSel(`#board [data-uid="${foe}"]`);
+ok("étape 2 : l'allié à déplacer se touche dans la base, rien ne le cache", await allume(ally));
 await pg.screenshot({ path: OUT + "/cibles-etape2.png" });
-await tapSel(`#fbar .pick-strip [data-pk="u:${ally}"]`);
-st = await strip();
-ok(`étape 3 : les destinations sont des boutons (${st.join(" ; ")})`, st.length > 0);
-await tapSel("#fbar .pick-strip .zonepk");
-ok("tout est choisi : « Valider » actif", await ev("!!document.querySelector('#fOk') && !document.querySelector('#fOk').disabled"));
-await tapSel("#fOk"); await pg.waitForTimeout(600); await waitFor("!!(V && !working)");
+await tapSel(`#board [data-uid="${ally}"]`);
+const zs = await ev("[...document.querySelectorAll('#board .bf.drop-ok')].map(x => x.dataset.drop)");
+ok(`étape 3 : les destinations sont allumées (${zs})`, zs.length > 0);
+await tapSel(`#board .bf[data-drop="${zs[0]}"] .mid`);   // la destination touchée lance le sort
+await pg.waitForTimeout(600); await waitFor("!!(V && !working)");
 for (let i = 0; i < 20; i++) { if (await ev("!!V.ask")) { await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()"); await waitFor("!!(V && !working)"); } else if (await ev("!!(V.dec && V.dec.kind !== 'main' && V.dec.options.some(o => o.k === 'pass'))")) { await ev("(async()=>{ await pump(J(T.act(V.dec.options.findIndex(o => o.k === 'pass')))) })()"); await waitFor("!!(V && !working)"); } else break; }
 await py(JSON.stringify([{ as: "R", op: ["list", ["in_trash", "me", +sfu], ["loc", +ally]] }]));   // [Shuriken Flip à la défausse ?, lieu de l'allié]
 const r = await ev("pyGet('R').then(JSON.stringify)");
@@ -89,6 +90,7 @@ async function gearCase(pg, tap, lab) {
   await pg.screenshot({ path: `${OUT}/equip-agrandi-${lab}.png` });
   await ev("$('zoom').hidden = true");
   // Brittle Steel n° 1 : les trois équipements attachés sont proposés ; toucher l'unité à un seul équipement le choisit
+  const valide = async () => { if (!tap) await pg.locator("#fOk").click(); };   // téléphone : la cible touchée lance le sort
   const open = async b => { const c = pg.locator(`#board .hand [data-uid="${b}"]`); if (tap) await c.tap(); else await c.click(); await pg.waitForTimeout(250); const t = pg.locator("#pop button[data-tg]"); if (tap) await t.tap(); else await t.click(); await pg.waitForTimeout(250); };
   await open(b1);
   const lit = await ev(`${JSON.stringify([g1, g2, g3])}.map(u => { const x = document.querySelector('#board [data-uid="' + u + '"]'); return !!x && x.classList.contains('drop-ok'); })`), st = await strip();
@@ -103,8 +105,8 @@ async function gearCase(pg, tap, lab) {
     await pg.click("#fNo"); await pg.waitForTimeout(200); await open(b1);
   }
   const c1 = pg.locator(`#board [data-uid="${u1}"]`); if (tap) await c1.tap(); else await c1.click(); await pg.waitForTimeout(250);
-  ok(`${lab} : toucher l'unité à un seul équipement choisit cet équipement`, await ev(`mode && mode.P.join() === "${g3}"`));
-  if (tap) await pg.locator("#fOk").tap(); else await pg.locator("#fOk").click();
+  if (!tap) ok(`${lab} : toucher l'unité à un seul équipement choisit cet équipement`, await ev(`mode && mode.P.join() === "${g3}"`));
+  await valide();
   await pg.waitForTimeout(500); await idle(); await settle();
   await py([{ as: "R", op: ["list", ["on_board", { v: "G3" }], ["on_board", { v: "U1" }], ["on_board", { v: "G1" }], ["on_board", { v: "G2" }]] }]);
   let r = await ev("pyGet('R').then(JSON.stringify)");
@@ -114,8 +116,8 @@ async function gearCase(pg, tap, lab) {
   if (tap) await pg.locator(`#fbar .pick-strip [data-pk="u:${g1}"]`).tap();
   else { const [x, y] = await ev(`centre(srcEl("${g1}"))`); await pg.mouse.click(x, y); }
   await pg.waitForTimeout(250);
-  ok(`${lab} : Soul Sword choisie parmi les deux équipements de la même unité`, await ev(`mode && mode.P.join() === "${g1}"`));
-  if (tap) await pg.locator("#fOk").tap(); else await pg.locator("#fOk").click();
+  if (!tap) ok(`${lab} : Soul Sword choisie parmi les deux équipements de la même unité`, await ev(`mode && mode.P.join() === "${g1}"`));
+  await valide();
   await pg.waitForTimeout(500); await idle(); await settle();
   await py([{ as: "R", op: ["list", ["on_board", { v: "G1" }], ["on_board", { v: "G2" }], ["on_board", { v: "U2" }]] }]);
   r = await ev("pyGet('R').then(JSON.stringify)");

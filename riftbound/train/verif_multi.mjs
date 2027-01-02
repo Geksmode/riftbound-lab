@@ -69,14 +69,16 @@ for (const phone of [true, false]) {
   await waitFor("!!(V && !working)");
   const bub = await ev("({ multi: !!(mode && mode.multi), text: [...document.querySelectorAll('#fbar .prow button')].map(b => b.textContent), strip: [...document.querySelectorAll('#fbar .pick-strip [data-pk]')].length, hl: [...document.querySelectorAll('#board .drop-ok')].map(x => x.dataset.uid) })");
   ok(`${tag} : Bilgewater Tracker demande ses cibles en touchant les cartes, pas en liste de combinaisons (${JSON.stringify(bub)})`,
-    bub.multi && !bub.text.some(t => /,/.test(t)) && bub.text.some(t => /Aucune cible/.test(t)) && [A, B, C].every(u => bub.hl.includes(u)) && bub.strip >= 3);
+    bub.multi && !bub.text.some(t => /,/.test(t)) && bub.text.some(t => /Aucune cible/.test(t)) && [A, B, C].every(u => bub.hl.includes(u)) && (phone || bub.strip >= 3));
   await pg.screenshot({ path: OUT + `/multi-cibles-${phone ? "tel" : "pc"}.png` });
   for (const u of [A, C]) {
-    if (phone) await tapSel(`#fbar .pick-strip [data-pk="u:${u}"]`); else await tapSel(`#board [data-uid="${u}"]`);
+    await tapSel(`#board [data-uid="${u}"]`);
   }
-  const st = await ev("({ P: mode.P.slice(), ok: !document.getElementById('fOk').disabled })");
-  ok(`${tag} : deux unités touchées, « Valider la cible » actif (${JSON.stringify(st)})`, st.ok && st.P.length === 2);
-  await tapSel("#fOk");
+  if (!phone) {   // téléphone : la dernière unité permise répond, sans « Valider »
+    const st = await ev("({ P: mode.P.slice(), ok: !document.getElementById('fOk').disabled })");
+    ok(`${tag} : deux unités touchées, « Valider la cible » actif (${JSON.stringify(st)})`, st.ok && st.P.length === 2);
+    await tapSel("#fOk");
+  }
   await settle();
   await py(JSON.stringify([{ as: "R", op: ["list", ["damage", +A], ["damage", +B], ["damage", +C]] }]));
   { const rr = JSON.parse(await ev("pyGet('R').then(JSON.stringify)")).map(x => x === null ? "mort" : x); await py(JSON.stringify([["set", "R", rr]])); }

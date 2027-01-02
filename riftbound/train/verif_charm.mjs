@@ -50,10 +50,9 @@ async function partie(mob, destBtn, destLoc) {
     ok(`${T0} : lâché sur le battlefield 1, l'unité qui s'y trouve reste ciblable (${tg})`, !!tg && JSON.parse(tg || "[]").includes(foe));
     await tapSel(`#board [data-uid="${foe}"]`);
   } else {
-    await tapSel(`#board [data-uid="${ch}"]`); await tapSel("#pop button[data-tg]");
-    await tapSel(`#fbar .pick-strip [data-pk="u:${foe}"]`);
+    await tapSel(`#board [data-uid="${ch}"]`); await tapSel(`#board [data-uid="${foe}"]`);   // téléphone : la carte, puis la cible sur le plateau, sans « Valider »
   }
-  await tapSel("#fOk");
+  if (!mob) await tapSel("#fOk");
   const q = await fbar();
   ok(`${T0} : après la cible, la bulle demande où elle va (${JSON.stringify(q)})`, /où va la cible/.test(q) && /Base/.test(q) && /Forgotten Monument/.test(q));
   await pg.screenshot({ path: OUT + `/charm-${mob ? "tel" : "ordi"}.png` });

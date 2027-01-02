@@ -75,6 +75,7 @@ function rowHTML(st, pid, srcs) {
 const bheadHTML = (pid, n) => `<div class="bhead" data-bz="${pid}"><b>${pid === MEP ? "Ta base" : "Base de " + esc(foe())}</b><span class="bn">${n}</span><button data-bclose="1">Fermer</button></div>`;
 // illustration d'un battlefield (decors/, produits par decors.py : même règle de nom)
 const decor = (n, a) => { const h = altDe(n, a); return h ? h.replace(".webp", "-d.webp") : "decors/" + nomFichier(n) + ".webp"; };
+const tuiles = n => n > 2 ? " tuiles" : "";   // téléphone : dès 3 cartes d'un camp, deux rangées de tuiles au lieu d'une rangée qui se chevauche (telephone.css)
 function bfHTML(st, i, srcs) {
   const b = st.bfs[i], sd = st.sd && st.sd.bf === i, bex = i === MEP ? undefined : "x", ba = artEx(b.n, bex);   // battlefields : celui du joueur 0, puis du joueur 1
   // équipements posés sur ce champ de bataille ([Deploy], règle 830), du côté de leur contrôleur, après les unités
@@ -97,10 +98,10 @@ function bfHTML(st, i, srcs) {
   const sums = SET.might
     ? [[uT, "top", OPP()], [uB, "bot", MEP]].map(([us, cl, pid]) => `<span class="bfsum ${cl} c${vp(pid)}${us.length ? "" : " z"}" data-sum="${sumM(us)}" title="Might totale : ${esc(PN[pid])}" aria-label="Might totale : ${esc(PN[pid])}"><i>Might</i>${sumM(us)}</span>`).join("") : "";
   return `<div class="bf ${b.c === 0 || b.c === 1 ? "c" + vp(b.c) : ""} ${sd ? "sd" + (st.sd.combat ? " cbt" : "") : ""}" data-drop="${i}" style="--art:url('${decor(b.n, ba)}')">
-    <div class="side top" style="--n:${nT};--nx:${xT}">${top}</div>
+    <div class="side top${tuiles(nT)}" style="--tc:${Math.max(3, Math.ceil(nT / 2))};--tl:${nT > 3 ? 2 : 1};--n:${nT};--nx:${xT}">${top}</div>
     <div class="mid"><div class="bfcard" data-card="${esc(b.n)}"${exAttr(bex)} tabindex="0" style="${imgDe(b.n, ba) ? art(b.n, ba) : ""}">${!imgDe(b.n, ba) && ATL[b.n] ? `<span class="bfrot" style="${art(b.n, ba)}"></span>` : ""}</div>
       <span class="bname">${esc(b.n)}</span>${sd ? `<span class="sdtag${st.sd.combat ? " cb" : ""}">${st.sd.combat ? ICO.sword + "Combat" : "Showdown"}</span>` : ""}${ctrl}</div>
-    <div class="side" style="--n:${nB};--nx:${xB}">${bot}</div>${sums}
+    <div class="side${tuiles(nB)}" style="--tc:${Math.max(3, Math.ceil(nB / 2))};--tl:${nB > 3 ? 2 : 1};--n:${nB};--nx:${xB}">${bot}</div>${sums}
   </div>`;
 }
 const TRIG_PREFIX = /^(Deathknell|Temporary|Quick-Draw|Reflet de|Legion|Hunt|Vision|Ambush) /;

@@ -88,9 +88,10 @@ function openKeys() {
 $("bFind").onclick = () => openFind();
 let lastPT = "mouse";
 document.addEventListener("pointerdown", e => { lastPT = e.pointerType || "mouse"; }, true);
-// Clic droit sur une carte : sa fiche en grand. Pas au doigt (un appui long sert déjà à glisser la carte).
+// Clic droit sur une carte : sa fiche en grand. Au doigt : voir « appui long », toucher.js.
 document.addEventListener("contextmenu", e => {
-  if ((e.pointerType || lastPT) !== "mouse" || (drag && drag.on)) return;
+  if ((e.pointerType || lastPT) !== "mouse") { if (e.target.closest && e.target.closest("#board, #stack, #fbar")) e.preventDefault(); return; }   // au doigt : l'appui long ouvre l'agrandi (toucher.js), pas le menu du navigateur
+  if (drag && drag.on) return;
   const el = e.target.closest && e.target.closest("[data-card]"); if (!el || !el.dataset.card) return;
   e.preventDefault();
   if (!openCard(el.dataset.card, el.dataset.ex)) showZoom(el);   // une fenêtre est déjà ouverte : l'agrandi habituel
