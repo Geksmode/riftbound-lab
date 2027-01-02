@@ -11,7 +11,7 @@ function card(name, o = {}) {
   if (o.ty && !o.back) extra += tyHTML(name);
   if (o.cls === "fdc") extra += `<span class="oeil" aria-hidden="true">${FL_OEIL}</span>`;
   if (o.role) extra += `<span class="role ${o.role}" title="${o.role === "atk" ? "Attaquant" : "Défenseur"}" aria-label="${o.role === "atk" ? "Attaquant" : "Défenseur"}">${ICO[o.role === "atk" ? "sword" : "shield"]}</span>`;
-  if (o.tags && o.tags.length) extra += `<span class="tags">${o.tags.map(t => `<b>${t}</b>`).join("")}</span>`;
+  if (o.tags && o.tags.length) extra += `<span class="tags">${o.tags.map(tagHTML).join("")}</span>`;
   // équipement attaché : cartes réelles posées derrière l'unité, décalées vers la gauche (une bande par équipement)
   let behind = "";
   if (o.gear && o.gear.length) behind = o.gear.map((g, i) => card(g, { raw: true, ex: (o.gex || [])[i], uid: (o.gu || [])[i], cls: "behind" + (o.x ? " x" : ""), p: o.p, style: `--gk:${o.gear.length - i};` })).join("");
@@ -132,7 +132,8 @@ function mTurn(v) {
   const over = v.winner !== null && v.winner !== undefined, mine = v.st.tp === MEP;
   E.hidden = false;
   E.classList.toggle("opp", !over && !mine);
-  E.innerHTML = `<b>${over ? "Partie finie" : mine ? "À toi" : "Tour adverse"}</b><span>Tour ${v.st.t} · ${v.st.pts[MEP]}-${v.st.pts[OPP()]}</span>`;
+  const ph = !over && v.dec && v.dec.kind === "priority" ? "Réaction" : !over && v.st.sd ? "Showdown" : `Tour ${v.st.t}`;   // ce que la colonne de droite dit sur ordinateur
+  E.innerHTML = `<b>${over ? "Partie finie" : mine ? "À toi" : "Tour adverse"}</b><span>${ph} · ${v.st.pts[MEP]}-${v.st.pts[OPP()]}</span>${!DU && !RP && bo3() && MATCH.st ? `<span>Manches ${MATCH.st.wins[0]}-${MATCH.st.wins[1]}</span>` : ""}`;
   requestAnimationFrame(() => landScroll(v));
 }
 addEventListener("resize", () => { landKey = ""; });
@@ -195,15 +196,15 @@ let zoomOf = null;   // carte dont l'agrandi est affiché
 const heldGear = el => el.matches(".slot.geared > .card:not(.behind)") ? [...el.parentNode.querySelectorAll(":scope > .behind")] : [];
 function zoomGear(el) {
   const gs = heldGear(el); if (!gs.length) return "";
-  return `<div class="zgear"><div class="zgh">Équipements (${gs.length})</div>${gs.map(x => { const n = x.dataset.card, c = CARDS[n] || {};
+  return `<div class="zgear"><div class="zgh">Équipements (${gs.length})</div>${gs.map(x => { const n = x.dataset.card, c = CARDS[n] || (CAT && CAT.by[n]) || {};
     return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${cardText(c.tx, true)}</div></div>`; }).join("")}</div>`;
 }
 function showZoom(el) {
   const n = el.dataset.card; if (!n) return;
   const a = artEx(n, el.dataset.ex);
   zoomOf = el;
-  const c = CARDS[n] || {};
-  Z.innerHTML = `${agrandi(n, a)}<div class="zcol">${carteTxt(n, c)}${zoomGear(el)}</div>`;   // le texte à gauche, l'image à droite (texte-carte.js)
+  const c = CARDS[n] || (CAT && CAT.by[n]) || {};   // éditeur, page Cartes : pas encore de partie
+  Z.innerHTML = `${agrandi(n, a)}<div class="zcol">${carteTxt(n, c).replace(`<div class="zt">`, () => etatsHTML(el) + `<div class="zt">`)}${zoomGear(el)}</div>`;   // le texte à gauche, l'image à droite (texte-carte.js)
   Z.classList.toggle("wg", heldGear(el).length > 0);
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = Z.offsetWidth, h = Z.offsetHeight;

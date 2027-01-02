@@ -19,7 +19,7 @@ const exPile = (pid, z, i, n) => exU(((V.st.p[pid][z] || [])[i] || [])[0], n, pi
 function openTrash(pid) {
   if (!V) return;
   const t = V.st.p[pid].trash;
-  openModal(`<h3>Défausse ${pid ? "de " + esc(foe()) + " (" + esc(PN[1]) + ")" : "à toi"} (${t.length})</h3>${t.length ? `<div class="tgrid">${t.map((n, i) => card(n, { raw: true, ex: exPile(pid, "trashu", i, n) })).reverse().join("")}</div><div class="small">La plus récente en premier. Touche une carte pour la lire.</div>` : `<div class="small">Vide.</div>`}`);
+  openModal(`<h3>${pid ? "Défausse de " + esc(foe()) + " (" + esc(PN[1]) + ")" : "Ta défausse"} (${t.length})</h3>${t.length ? `<div class="tgrid">${t.map((n, i) => card(n, { raw: true, ex: exPile(pid, "trashu", i, n) })).reverse().join("")}</div><div class="small">La plus récente en premier. Touche une carte pour la lire.</div>` : `<div class="small">Vide.</div>`}`);
 }
 
 // Banishment (108.6) : zone publique, une par joueur. Les cartes que tu peux encore jouer (Runeblade Anvil, Akali,
@@ -28,7 +28,7 @@ function openBanish(pid) {
   if (!V) return;
   const t = V.st.p[pid].ban || [], srcs = new Set(V.dec ? V.dec.options.filter(o => o.k === "play").map(o => S(o.src)) : []);
   const ok = new Set(pid === MEP ? (V.st.p[MEP].banu || []).filter(([uid]) => srcs.has(S(uid))).map(([, n]) => n) : []);
-  openModal(`<h3>Cartes bannies ${pid ? "de " + esc(foe()) + " (" + esc(PN[1]) + ")" : "à toi"} (${t.length})</h3>${t.length ? `<div class="tgrid">${t.map((n, i) => card(n, { raw: true, tags: ok.has(n) ? ["JOUABLE"] : [], ex: exPile(pid, "banu", i, n) })).reverse().join("")}</div><div class="small">La plus récente en premier. Zone publique (règle 108.6.e). Une carte « JOUABLE » se joue depuis le bout de ta main, en payant son coût.</div>` : `<div class="small">Vide.</div>`}`);
+  openModal(`<h3>${pid ? "Cartes bannies de " + esc(foe()) + " (" + esc(PN[1]) + ")" : "Tes cartes bannies"} (${t.length})</h3>${t.length ? `<div class="tgrid">${t.map((n, i) => card(n, { raw: true, tags: ok.has(n) ? ["JOUABLE"] : [], ex: exPile(pid, "banu", i, n) })).reverse().join("")}</div><div class="small">La plus récente en premier. Zone publique (règle 108.6.e). Une carte « JOUABLE » se joue depuis le bout de ta main, en payant son coût.</div>` : `<div class="small">Vide.</div>`}`);
 }
 
 function deckOptions(selKey) {
@@ -165,7 +165,7 @@ async function setupForm(msg) {
       const P = document.querySelector(".vpad." + who);
       P.classList.toggle("rnd", rnd);
       const va = who === "cpu" ? "" : undefined;   // Sehuy : dessin d'origine, et le cadrage de ce dessin
-      P.querySelector(".vpart").setAttribute("style", rnd ? "" : artHD(lg, va) + visage(lg, va));
+      P.querySelector(".vpart").setAttribute("style", rnd ? "" : (imgDe(lg, va) ? artHD(lg, va) : hdDe(lg, va) ? `background-image:url('${hdDe(lg, va)}');` : "") + visage(lg, va));   // pas la planche dessous : ce cadrage en montrerait 60 cartes
       P.querySelector(".vpart").textContent = rnd ? "?" : "";
       P.querySelector(".vlg").textContent = rnd ? "Au hasard" : tname(lg || "");
       P.querySelector("select").disabled = rnd; P.querySelector("select").hidden = who === "cpu" && MODE === "tour";

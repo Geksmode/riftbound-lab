@@ -16,7 +16,7 @@ const gapNum = x => x.lose || typeof x.gap !== "number" ? -1000 : x.gap;
 // « -11.2 ± 1.6 » en points de chances (moyenne ± erreur type), ou « perd la partie » quand la majorité des calculs le disent. L'unité interne ne
 // change pas (seuils, exercices gardés) : 10 y valent 9 points de chances, convertis ici quand le calcul n'a pas donné l'écart en chances (pt).
 const gapPts = x => x * .9;
-const gapTxt = x => { if (x.lose) return "perd la partie"; const p = typeof x.pt === "number", se = p ? x.pse : x.se; return `${(p ? x.pt * 100 : gapPts(x.gap)).toFixed(1)}${typeof se === "number" ? " ± " + (p ? se * 100 : gapPts(se)).toFixed(1) : ""}`; };
+const gapTxt = x => { if (x.lose) return "perd la partie"; const p = typeof x.pt === "number", se = p ? x.pse : x.se; return `${(p ? x.pt * 100 : gapPts(x.gap)).toFixed(1).replace(/^-0\.0$/, "0.0")}${typeof se === "number" ? " ± " + (p ? se * 100 : gapPts(se)).toFixed(1) : ""}`; };
 const pzWorse = o => !!o && o.gap < 0 && -o.gap > PZ_OK && (typeof o.se !== "number" || -o.gap >= 2 * o.se);
 // i : coup joué, toujours noté même si l'IA ne le regarderait pas
 const pzEval = (k, i = null) => hintEval(() => T.replay_hint(k, 99, i)).catch(e => { if (e.reseau || e.mort) throw e; return []; });
@@ -171,7 +171,8 @@ function pzBar(v) {
   bar.classList.add("pzbar"); bar.classList.remove("fold");
   const warn = RP.warn.length ? `<div class="small rpwarn">${esc(RP.warn.join(" · "))}</div>` : "";
   if (live) {
-    bar.innerHTML = `<div class="rplab moi" id="pzAsk"><b>Exercice.</b> Joue le coup que tu ferais ici. Il sera noté sans être joué.</div>
+    if (MOBILE.matches && !LAND.matches) bar.innerHTML = `<div id="pzAsk"><b>Exercice.</b> <span>Joue ton coup.</span></div><div class="pzacts"><button data-pz="show">Réponse</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div>${warn}`;
+    else bar.innerHTML = `<div class="rplab moi" id="pzAsk"><b>Exercice.</b> Joue le coup que tu ferais ici. Il sera noté sans être joué.</div>
       <div class="small">Dans la partie, ton coup était à ${esc(gapTxt(it))} du coup préféré de l'IA.</div>${warn}
       <div class="pzacts"><button data-pz="show">Voir la réponse</button><button data-pz="quit" id="rpQuitPz">Quitter</button></div>`;
     return rpPlace();

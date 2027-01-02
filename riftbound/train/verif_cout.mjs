@@ -41,10 +41,12 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
     if (await ev("document.querySelector('#board .half.p0 .hand').classList.contains('open')")) { const b2 = await el.boundingBox(); await pg.touchscreen.tap(b2.x + b2.width / 2, b2.y + b2.height / 2); } }
   else await el.click();
   await pg.waitForTimeout(300);
-  const pop = await ev("$('pop').hidden ? '' : $('pop').innerText");
+  const P = mob ? "fbar" : "pop";   // téléphone : toucher la base allumée, puis la façon de payer
+  if (mob) { const z = await pg.locator("#board .half.p0 .zbase").boundingBox(); await pg.touchscreen.tap(z.x + 12, z.y + z.height / 2); await pg.waitForTimeout(300); }
+  const pop = await ev(`$('${P}').hidden ? '' : $('${P}').innerText`);
   ok(`${w} px : le menu propose sans coût / en détruisant l'unité / en détruisant le gear (${JSON.stringify(pop.replace(/\n/g, " | "))})`,
     /Sans coût supplémentaire/.test(pop) && /détruisant Shipyard Skulker/.test(pop) && /détruisant Seal of Discord/.test(pop));
-  await ev("(()=>{ const b = [...document.querySelectorAll('#pop button[data-i]')].find(b => /Seal of Discord/.test(b.textContent)); if (b) b.click(); })()");
+  await ev("(()=>{ const b = [...document.querySelectorAll('#pop button[data-i], #fbar button[data-i]')].find(b => /Seal of Discord/.test(b.textContent)); if (b) b.click(); })()");
   await pg.waitForTimeout(500); await waitFor("!!(V && !working)");
   for (let i = 0; i < 12; i++) {
     if (await ev("!!V.ask")) { await ev("(async()=>{ const k = V.ask.options.findIndex(o => /Mournful Witness/.test(o)); await pump(J(T.answer(JSON.stringify(Math.max(0, k))))) })()"); await waitFor("!!(V && !working)"); continue; }

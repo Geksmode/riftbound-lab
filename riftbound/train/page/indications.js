@@ -20,9 +20,23 @@ const ICO = (() => {
     eye: sv('<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.600"/>'),
     gear: sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>'),
     action: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', true),
+    stun: sv('<path d="M12 3a9 9 0 1 0 9 9c0-3.500-2.500-6-6-6s-5.500 2.500-5.500 5 2 4 4 4 3-1.300 3-3"/>'),
+    temp: sv('<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/>'),
+    emp: sv('<path d="m6 12 6-6 6 6M6 19l6-6 6 6"/>'),
+    copie: sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>'),
+    exh: sv('<path d="M19 12a7 7 0 1 1-2.500-5.400M17 2v5h-5"/>'),
     react: sv('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
   };
 })();
+// États d'une carte en jeu : en lettres sur ordinateur, en icônes au téléphone (mobile.css), en toutes lettres dans l'agrandi.
+const TAGS = { ST: ["stun", "Étourdie"], TEMP: ["temp", "Temporaire"], EMP: ["emp", "Empowered"], COPIE: ["copie", "Copie"], JETON: [null, "Jeton"] };
+const tagHTML = t => { const g = TAGS[t]; return g ? `<b data-t="${t}" title="${g[1]}"><span>${t}</span>${g[0] ? ICO[g[0]] : ""}</b>` : `<b>${t}</b>`; };
+function etatsHTML(el) {   // ligne d'états de l'agrandi, lue sur la carte du plateau
+  const L = [...el.querySelectorAll(":scope > .tags b")].map(b => { const g = TAGS[b.dataset.t]; return g ? [g[0], g[1]] : /^\+\d+$/.test(b.textContent) ? ["emp", b.textContent + " Might (Buff)"] : null; }).filter(Boolean);
+  const d = el.querySelector(":scope > .dmg"); if (d) L.unshift(["spell", `${d.textContent} dégât${+d.textContent > 1 ? "s" : ""}`]);
+  if (el.parentNode && el.parentNode.matches(".slot.x")) L.unshift(["exh", "Épuisée"]);
+  return L.length ? `<div class="zet">${L.map(([i, t]) => `<span>${i ? ICO[i] : ""}<span>${esc(t)}</span></span>`).join("")}</div>` : "";
+}
 const TYL = { unit: "Unité", champ: "Champion", spell: "Sort", gear: "Équipement", action: "Action", react: "Reaction" };
 // type et timing d'une carte, d'après le catalogue ; « [Action][>] » est une capacité, pas le timing de la carte (cf. whyNot)
 function tyOf(n) {

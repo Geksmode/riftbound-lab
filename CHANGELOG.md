@@ -20,8 +20,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Téléphone : une question oui / non montre le texte de la carte. Payer une rune ne dessine plus de flèches
 - Texte des cartes : à gauche de l'image et plus dessous (survol, fiche, page Cartes, téléphone), une capacité par ligne, avec des icônes pour l'énergie, les runes, la Might, Action, Reaction et les autres mots-clés ; seuls les mots-clés de la carte sont expliqués
 
+- Téléphone : une carte épuisée est droite, voilée, avec une flèche tournante, partout (avant : couchée, avec ses chiffres de côté) ; étourdie, temporaire, Empowered et copie en icônes, écrites en toutes lettres dans l'agrandi ; total de Might dans la bande du battlefield
+- Téléphone : plus de boutons « Jouer → … » en double, toucher la zone allumée suffit ; la barre du haut dit « Réaction », « Showdown » et le score du BO3
+- Téléphone couché : tout le plateau tient à l'écran, sans défiler
+
 ### Corrigé
 
+- Téléphone : dès trois unités sur un battlefield, presque toutes les cartes montraient des morceaux d'autres cartes (Vilemaw et 1 047 autres)
+- Téléphone : les exercices sont de nouveau jouables et le replay ne cache plus ta main ; le coach du tutoriel ne couvre plus ce qu'il montre
+- Téléphone : choix hors de l'écran (Accelerate, Meditation, Predict), retour à la base avec une base pleine, agrandi d'une unité équipée coupé en bas
+- Téléphone : cartes de la main, compteurs, chaîne et noms de battlefields rognés ; main de départ lisible ; cartes qui volent ou qu'on glisse écrasées
+- Téléphone, decks : noms entiers dans la liste, battlefields de l'éditeur qui montraient une planche entière, agrandi sans texte avant une partie, croix des fenêtres toujours à l'écran
 - Téléphone : impossible d'envoyer plusieurs unités sur un même battlefield, l'encart couvrait la base
 - Téléphone : glisser une carte ne laisse plus d'image fantôme avec un deuxième doigt, ne se coupe plus en chemin, et un toucher qui tremble compte comme un toucher ; « retour » annule la sélection au lieu d'ouvrir le menu
 - Téléphone : « Garder ma main » et « Terminer le tour » tiennent à l'écran, deck et défausse adverses ne sont plus coupés

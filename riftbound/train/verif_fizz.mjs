@@ -59,7 +59,7 @@ for (const phone of [true, false]) {
   const fz = String(await ev("pyGet('FZ')")), A = String(await ev("pyGet('A')")), B = String(await ev("pyGet('B')"));
   const tag = phone ? "téléphone" : "ordinateur";
   await tapSel(`#board [data-uid="${fz}"]`);
-  await tapText("#pop button[data-i]", /base/i);
+  if (phone) await tapSel('#board .half.p0 .zbase'); else await tapText("#pop button[data-i]", /base/i);   // téléphone : la zone allumée
   for (let i = 0; i < 30 && !(await ev("!!(V.ask && V.ask.kind === 'fizz_pick')")); i++) {
     await waitFor("!!(V && !working)");
     if (await ev("!!V.ask")) await ev("(async()=>{ await pump(J(T.answer(JSON.stringify(0)))) })()");

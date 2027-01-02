@@ -39,9 +39,9 @@ addEventListener("popstate", async e => {
 function floatHTML(p) {
   const pp = Object.entries(p.pp || {}).filter(([, n]) => n > 0);
   if (!p.pe && !pp.length) return "";
-  const pw = pp.map(([d, n]) => `<span class="fl-p"><i class="rune" style="background:var(--${DOMC[d] || "ink-2"})">${GLYPH[d] || "★"}</i>${n}</span>`).join("");
+  const pw = pp.map(([d, n]) => `<span class="fl-p"><b>${n}</b>${icR(DOMC[d] ? d : null, 1, `${n} ${DOMC[d] ? d : "any"} power`)}</span>`).join("");
   return `<div class="floatpool" title="Rune Pool : ressources gagnées et pas encore dépensées. L'énergie d'une rune épuisée avant d'être recyclée reste utilisable jusqu'à la fin du tour.">
-    ${p.pe ? `<span class="fl-e"><b>${p.pe}</b> <span class="fl-l">énergie flottante</span><span class="fl-c">Énergie</span></span>` : ""}${pw ? `<span class="fl-pw"><span class="fl-l">puissance flottante</span>${pw}</span>` : ""}</div>`;   // fl-l : libellé long (ordinateur), fl-c : court (téléphone)
+    ${p.pe ? `<span class="fl-e"><b>${p.pe}</b> <span class="fl-l">énergie flottante</span><span class="fl-c">Énergie</span></span>` : ""}${pw ? `<span class="fl-pw"><span class="fl-l">puissance flottante</span><span class="fl-c">Puissance</span>${pw}</span>` : ""}</div>`;   // fl-l : libellé long (ordinateur), fl-c : court (téléphone)
 }
 function renderTrack(st) {
   const col = pid => { const xs = []; for (let k = 0; k <= st.v; k++) xs.push(k); if (pid === MEP) xs.reverse();

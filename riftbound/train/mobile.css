@@ -1,0 +1,137 @@
+/* Téléphone : plateau (2027-01-02, deuxième passe). Posé après observatoire.css par build.sh, pour passer devant ses « !important ». Règles : docs/wiki/pages/telephone.md */
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  /* mains : rien de rogné */
+  .half.p0 .hand:not(.open) { padding-inline: 6px; }
+  .half.p1 .hand.top .card { --rot: 0deg !important; --lift: 0px !important; }
+  .half.p1 .hand.top .card :is(.ty, .cost) { display: none; }
+  /* piles : compteurs dans la zone, dos de carte sur le deck */
+  .zone.pile .piles { padding: 0 3px 3px 0; }
+  .zone.pile .pl { width: 24px; height: 33px; }
+  .zone.pile .pl span { right: -3px; bottom: -3px; font-size: 12px; min-width: 16px; padding: 0 2px; }
+  .pl.deck:not(.known) { border-width: 1.5px; }
+  .pl.deck:not(.known)::after { content: ""; position: absolute; left: 15%; right: 15%; top: 6px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13a8 8 0 0 1 6.500-7.860V13zM13.500 5.140A8 8 0 0 1 20 13h-6.500zM3 14.500h18V16H3zM5 17.500h14V21H5z' fill='%236F78B4'/%3E%3C/svg%3E") center / contain no-repeat; }
+  /* Might totale : dans la bande du battlefield, jamais sur une unité (le contrôle reste dit par la couleur du nom et du contour) */
+  .bf .mid .ctrl { display: none; }
+  .bf .mid { padding-right: 50px; }
+  .bf .bfsum { top: 50% !important; bottom: auto !important; left: auto !important; right: 3px; translate: 0 -50%; border: 0 !important; background: none !important; padding: 0 2px; font-size: 18px !important; line-height: 20px; min-width: 20px; justify-content: center; }
+  .bf .bfsum.top { right: 27px; }
+  .bf .bfsum.c0 { color: var(--akali); } .bf .bfsum.c1 { color: var(--leblanc); } .bf .bfsum.z { color: var(--moon-3); }
+  /* épuisée : une seule règle partout (base, légende, battlefield) : droite, voilée, flèche tournante ; les runes restent couchées */
+  .board .slot.x { width: var(--cw); height: var(--chh); }
+  .board .slot.x > .card:not(.behind) { position: relative; left: 0; top: 0; transform: none !important; }
+  .board :not(.tuiles) > .slot.x > .card.behind.x { transform: translate(calc(-50% - var(--gk) * 16px), -50%) !important; }
+  .board .slot.x > .card:not(.behind)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M19 12a7 7 0 1 1-2.5-5.4M17 2v5h-5'/%3E%3C/svg%3E") center / min(45%, 30px) no-repeat, rgba(8,12,34,.5); }
+  .board .bf .side, .board .zrow > .zone:nth-child(3) { --nx: 0 !important; }
+  .runeslot.x .rune.img { opacity: .7; filter: saturate(.5) brightness(.85); }
+  /* tuiles : rôle en haut à gauche, dégâts en haut à droite, mots au centre, équipements en bas à gauche, Might en bas à droite */
+  /* états en icônes : les mots (JETON, TEMP, COPIE) cachaient la carte ; l'agrandi les écrit en toutes lettres */
+  .tags b[data-t] span, .tags b[data-t="JETON"] { display: none; } .tags b svg { display: block; width: 11px; height: 11px; }
+  .tags { left: -3px; top: 14px; gap: 1px; } .tags b { min-width: 16px; height: 16px; box-sizing: border-box; display: grid; place-items: center; padding: 0 2px; line-height: 1; }
+  .bf .side.tuiles .tags { top: 15px; left: -2px; flex-flow: column wrap; max-height: calc(100% - 17px); pointer-events: none; }
+  .bf .side.tuiles .role { width: 15px; height: 15px; } .bf .side.tuiles .role svg { width: 9px; height: 9px; }
+  .bf .side.tuiles > .slot > .card.behind { left: calc((var(--gk) - 1) * 7px - 2px); width: 16px; height: 16px; }
+  /* lisibilité : 11 px à l'écran au moins (plateau réduit à 0,91 sur 329 px) */
+  .tags b, .dupn, .cost, .mt, .dmg, .res-line, .score small { font-size: 12px !important; }
+  .res-line { gap: 3px; }
+  .half.p0 .zone.legend, .half.p1 .zone.legend { --cw: calc(44px * var(--lf)); --chh: calc(62px * var(--lf)); }
+  /* le compteur grossi prend 160 px : les runes se serrent d'autant */
+  .board .zrow > .zone:nth-child(2) > .runeslot ~ .runeslot { margin-left: min(3px, calc((100cqw - 162px - (var(--n) - var(--nx, 0)) * var(--rw) - var(--nx, 0) * var(--rh)) / max(1, var(--n) - 1))); }
+  .bf.cbt .mid .sdtag { font-size: 0 !important; gap: 0; padding: 3px 4px; } .bf.cbt .mid .sdtag svg { width: 13px; height: 13px; }
+  /* base serrée (5 cartes et plus, fermée) : la Might seule, le reste se lit base ouverte */
+  .zone.zbase:not(.open):has(> .slot:nth-child(5)) :is(.tags, .dupn) { display: none; }
+  .bf .side:not(.tuiles) > .slot > .card .role { top: 2px; }
+  /* chaîne : deux éléments visibles, rien de rogné ; elle dit déjà ce que Sehuy vient de jouer, le message et la prévision ne la couvrent plus */
+  .main > .ctrlcol .stackcol { max-height: 112px !important; padding: 4px !important; gap: 3px; background: var(--deep) !important; }
+  #stack .sitem, #stack .chrow { justify-content: flex-start !important; text-align: left; width: 100%; box-sizing: border-box; }
+  #stack .chhead:not(.recap), #stack .chfoot, #stack .sitem .chk { display: none; }
+  .main > .ctrlcol .stackcol .sitem { padding: 2px 4px; } .main > .ctrlcol .stackcol .sitem .card { --cw: 32px; --chh: 45px; width: 32px !important; height: 45px !important; } .main > .ctrlcol .stackcol .sitem .card .ty { display: none; }
+  body:has(#stack .sitem) :is(.toast:not(.flash), #pvBox) { display: none; }
+  /* main révélée : dit, des deux côtés */
+  .hand.rv .who-hand { display: block; position: absolute; left: 4px; top: 0; z-index: 3; font-size: 11px; }
+  .bfrow .bf .mid .bname { white-space: normal; line-height: 1.08; max-height: 2.3em; padding-bottom: 1px; }
+  body:not(.tplateau):has(#fbar .mull.mm) #board { visibility: hidden; }   /* main de départ : le plateau ne transparaît plus sous le texte */
+  #bJClose { min-width: 44px; min-height: 44px; } .zone.pile .pl::before { content: ""; position: absolute; inset: -12px -2px; }
+  /* Rune Pool : chiffres et symboles, sans chevaucher les runes */
+  .zrunes > .floatpool .fl-pw .fl-c { display: none; } .floatpool .ir i { width: 15px; height: 15px; }
+  #fbar.tiroir > .ft::first-letter { text-transform: uppercase; } #fbar.tiroir .mull.seen:not(.pk) .card { --cw: 84px; --chh: 117px; width: 84px; height: 117px; }
+  .mturn:not([hidden]) { flex-shrink: 0; }
+}
+@media (max-width: 359px) {
+  .topbar:has(> #mTurn:not([hidden])) #bFind { display: none; }   /* la recherche reste dans Menu, Cartes */
+  .topbar:has(> #gtuto:not([hidden])) #bMenu { font-size: 0; min-width: 40px; } .topbar:has(> #gtuto:not([hidden])) #bMenu::before { content: "☰"; font-size: 16px; } .topbar:has(> #gtuto:not([hidden])) #bJournal b { display: none; }
+  .main > .ctrlcol .endbtn:disabled { font-size: 14px !important; }
+}
+
+/* ---------- menus, éditeur, fenêtres (2027-01-02) */
+.dkimg.lieu { background-size: cover; background-position: center; } :is(.dkc, .dkv) .dkln { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 3px; font: 400 13px/1.05 var(--f-display); color: var(--moon); background: rgba(9,14,42,.88); }
+@media (max-width: 760px) and (orientation: portrait) {
+  .deckview.dknocat .dkbody:has(.dkdeck.open) { grid-template-rows: minmax(0, 1fr); }   /* catalogue masqué : le deck prend toute la hauteur */
+}
+@media (max-width: 600px) {
+  /* liste du deck : le nom entier, les boutons sur une deuxième ligne */
+  .dkdeck .dkr:has([data-tside], [data-tmain]) { flex-wrap: wrap; row-gap: 0; } .dkdeck .dkr:has([data-tside], [data-tmain]) .nm { flex: 1 1 60%; white-space: normal; }
+  .dkdeck .dkr:has([data-tside], [data-tmain])::after { content: ""; flex-basis: 100%; height: 0; order: 1; } .dkdeck .dkr:has([data-tside], [data-tmain]) button { order: 2; }
+  .dkdeck .dkr .e + button:is([data-tside], [data-tmain], [data-champ]) { margin-left: auto; }
+  /* la croix d'une fenêtre reste à l'écran et ne couvre ni un titre ni une carte */
+  .mbox:not(.bfpick) > .mclose { order: -1; position: sticky; top: 0; align-self: flex-end; flex: none; margin: -8px -8px -44px 0; z-index: 6; background: var(--deep) !important; } .mbox:has(#planSel) > .mclose { margin-bottom: 4px; } .mbox > .csheet .csimg { margin-top: 42px; }
+  .vlvl button, #bOpenDecks { min-height: 44px; } .dkcat > .small { white-space: normal; } .rs { font-size: 11px; }
+}
+/* iOS agrandit la page quand on touche un champ de moins de 16 px */
+@media (pointer: coarse) { .menu :is(select:not(.vs select), input:not([type=checkbox], [type=range])), .deckview :is(select, input:not([type=checkbox], [type=range])), .mbox :is(select:not(.vs select), textarea, input:not([type=checkbox], [type=range])) { font-size: 16px !important; } }
+
+/* ---------- replay, exercices, tutoriel, sideboard (2027-01-02) */
+@media (max-width: 820px) and (orientation: portrait) {
+  .rpbar.haut { left: 4px; right: 4px; max-height: none; min-height: 44px; display: flex; flex-flow: row nowrap; align-items: center; gap: 6px; padding: 2px 6px !important; border-radius: 3px; box-shadow: none; }
+  .rpbar.haut > :not(.rpfold, .rpnav, #pzAsk, .pzacts, .rpwarn, #rpQuit), .rpbar.haut > .rpjump, .rpbar.haut .rpnav button:is(:first-child, :last-child) { display: none !important; }
+  .rpbar.haut #rpQuit { display: block; order: 3; flex: none; max-width: 70px; min-height: 40px; padding: 2px 6px; font-size: 12px; line-height: 1.1; }
+  .rpbar.haut .rpfold { order: 2; flex: none; max-width: 76px; min-height: 40px; padding: 2px 4px; font-size: 12px; line-height: 1.1; color: var(--gold); } .rpbar.haut .rpnav { flex: 1; margin: 0; display: flex; } .rpbar.haut .rpnav button { flex: 1; } .rpbar.haut .rpnav button { min-width: 0; padding-inline: 0; }
+  .rpbar.haut #pzAsk { flex: 1; font-size: 13.5px; line-height: 1.2; } .rpbar.haut .pzacts { flex: none; flex-wrap: nowrap; } .rpbar.haut .pzacts button { min-height: 40px; padding: 4px 10px; } .rpbar.haut .rpwarn { display: none; }
+  /* coach du tutoriel : ne couvre ni les battlefields qu'il montre, ni les cartes de la main de départ */
+  body.tplateau .coach { top: auto; bottom: 74px; }
+  body.mainde:has(.coach:not([hidden])) #fbar { padding-top: calc(var(--coach, 30dvh) + 16px); justify-content: flex-start; }   /* --coach : sa hauteur, posée par tutoriel-partie.js */
+}
+@media (max-width: 820px) { .bfpick .big { background: var(--night); padding: 8px 0; z-index: 3; } .mbox > h3 { min-height: 36px; } .tintro { padding-top: 40px; } }
+@media (max-width: 420px) { .sbr .nm { white-space: normal; line-height: 1.15; } }
+
+/* ---------- téléphone couché : tout le plateau à l'écran, sans défiler (base et runes étaient hors écran, 2027-01-02) */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) {
+  :root { --lcol: 152px; --lhand: 66px; }
+  .boardwrap { overflow: hidden; }
+  .boardwrap .boardgrid { height: 100%; }
+  .boardwrap .board { height: 100%; gap: 2px; padding: 2px; box-sizing: border-box; }
+  .board .half.p0, .board .half.p1 { grid-template-columns: 50px minmax(0, 1fr) minmax(0, 36%) auto; gap: 3px; padding: 1px; }
+  .board .half.p0 { grid-template-rows: 64px; grid-template-areas: "pile base runes leg"; }
+  .board .half.p1 { grid-template-rows: 50px; grid-template-areas: "pile base runes leg"; }
+  .board .half.p1 > .hand.top { position: absolute; left: 62px; top: 0; z-index: 2; height: 14px; overflow: hidden; pointer-events: none; }
+  .board .half.p1 > .hand.top .card { width: 14px; height: 20px; --cw: 14px; --chh: 20px; }
+  .board .zrow > .zone.pile { padding: 1px; gap: 1px; justify-content: center; }
+  .board .zone.pile .score { font-size: 13px; line-height: 1; padding: 0; }
+  .board .zone.pile .pl { width: 17px; height: 24px; }
+  .board .zrow > .zone:nth-child(2) { flex-wrap: wrap; align-content: center; row-gap: 2px; --rw: 20px; --rh: 28px; }
+  .board .zrow > .zone:nth-child(2) > .runeslot ~ .runeslot { margin-left: min(2px, calc((100cqw - 3px - var(--n) * var(--rw) - var(--nx, 0) * (var(--rh) - var(--rw))) / max(1, var(--n) - 1))) !important; }
+  .board .zrow > .zone:nth-child(2) > .res-line { flex-basis: 100%; margin: 0; text-align: center; }
+  .board .half.p0 .zone:is(.zbase, .legend) { --cw: 42px; --chh: 59px; }
+  .board .half.p1 .zone:nth-child(3), .board .half.p1 .zone.legend { --cw: 33px; --chh: 46px; }
+  .board .zone.legend { --cw: 32px; --chh: 45px; }
+  .board .half.p0 .zone.legend { --cw: 38px; --chh: 53px; }
+  .board .bfrow { flex: 1 1 0; height: auto; min-height: 0; }
+  .board .bf { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .board .bf .mid { padding-block: 1px; min-height: 0; }
+  .board .bfcard { width: 30px; height: 17px; }
+  .board .bf .side { padding: 1px; }
+  .board .bf .side > .slot { --chh: clamp(36px, calc(100cqh - 2px), 104px); }
+  .board .half.p0 .hand:not(.open) { height: var(--lhand); }
+  .p0 .hand:not(.open) .card { --cw: 44px; --chh: 62px; width: 44px; height: 62px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) {
+  .zoom:has(> .lieu):not([hidden]) { flex-direction: row-reverse; align-items: flex-start; width: calc(100vw - var(--lcol) - 16px); box-sizing: border-box; }
+  .zoom > .zspr.lieu { flex: 0 0 60%; width: 60%; }
+}
+@media (max-width: 999px) and (max-height: 520px) {
+  .menu.accueil .accin { width: calc(100% - var(--rail)); box-sizing: border-box; } .crail { justify-content: safe center; gap: 0 !important; padding-block: 2px !important; } .crail button:not(.rhome) { min-height: 44px !important; } .crail .rhome { display: none !important; } .crail .rami { margin-top: 0; }
+}
+/* encoche, barres du système, texte agrandi par le téléphone */
+@media (max-width: 820px) and (orientation: portrait) { .topbar { height: calc(44px + env(safe-area-inset-top, 0px)); padding-top: calc(4px + env(safe-area-inset-top, 0px)); } .main > .ctrlcol .endbtn { min-width: 0; overflow: hidden; } .accjouer { flex-wrap: wrap; } }
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) { .shell > .main { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); box-sizing: border-box; } .half.p0 .hand { left: env(safe-area-inset-left, 0px); right: calc(var(--lcol) + env(safe-area-inset-right, 0px)); } }
+@media (max-width: 999px) { .mbox { max-height: calc(100dvh - 32px); } }
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) { .zrunes:has(> .floatpool) > .res-line > :last-child, .pl.deck:not(.known)::after { display: none; } .board .zrow > .zone:nth-child(2) > .res-line { text-align: left; } }

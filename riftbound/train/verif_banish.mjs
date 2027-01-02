@@ -32,6 +32,7 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
     else await el.click();
     await pg.waitForTimeout(300); };
   const playVia = async re => { await ev(`(()=>{ const b = [...document.querySelectorAll('#pop button[data-i]')].find(b => ${re}.test(b.textContent)); if (b) b.click(); })()`);
+    if (mob && await ev("!$('pop').hidden")) { const z = await pg.locator("#board .half.p0 .zbase").boundingBox(); await pg.touchscreen.tap(z.x + 12, z.y + z.height / 2); }   // téléphone : la base allumée
     await pg.waitForTimeout(500); await waitFor("!!(V && !working)");
     for (let i = 0; i < 10; i++) { if (await ev("!!(V.dec && V.dec.kind !== 'main' && V.dec.options.some(o => o.k === 'pass'))")) { await ev("(async()=>{ await pump(J(T.act(V.dec.options.findIndex(o => o.k === 'pass')))) })()"); await waitFor("!!(V && !working)"); } else break; } };
   ok(`${w} px : pas de pile de bannies tant qu'elle est vide`, await ev("!document.querySelector('#board .half.p0 .pl.ban:not(.empty)')"));

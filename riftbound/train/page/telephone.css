@@ -101,10 +101,14 @@
   /* battlefield chargé : toutes les unités entières, sur deux rangées ; épuisée = assombrie au lieu d'être couchée */
   .bf .side.tuiles { flex-wrap: wrap; align-content: center; gap: 2px; }
   .bf .side.tuiles > .slot, .bf .side.tuiles > .slot.x { --cw: calc((100cqw - 2px * var(--tc)) / var(--tc)); --chh: min(calc((100cqh - 4px) / var(--tl, 2)), var(--cw) * 1.4); width: var(--cw); height: var(--chh); margin: 0 !important; }
-  .bf .side.tuiles > .slot > .card:not(.behind) { background-size: cover; background-position: center 18% !important; }
+  /* recadrée sur le haut de l'illustration. Une image seule (img/, alt/, hd/) se recadre en « cover » ; une carte de planche (atlas/, 10 x 6 cartes) se recadre
+     avec sa place dans la planche (--ax, --ay, posés par art()), sinon on voit des morceaux d'autres cartes (Vilemaw, 2027-01-02) */
+  .bf .side.tuiles > .slot > .card { --hc: calc(var(--cw) * 1.4); --py: calc(-1 * var(--ay, 0) * var(--hc) - .18 * (var(--hc) - var(--chh))); background-size: cover !important; background-position: center 18% !important; }
+  .bf .side.tuiles > .slot > .card[style*="--ay"] { background-size: 1000% calc(6 * var(--hc)) !important; background-position: var(--ax) var(--py) !important; }
+  .bf .side.tuiles > .slot > .card[style*="--ay"][style*="hd/"] { background-size: cover, 1000% calc(6 * var(--hc)) !important; background-position: center 18%, var(--ax) var(--py) !important; }
   .bf .side.tuiles > .slot.x > .card:not(.behind) { position: relative; left: 0; top: 0; transform: none !important; }
   .bf .side.tuiles > .slot.x > .card:not(.behind)::before { content: ""; position: absolute; inset: 0; background: rgba(8,12,34,.62); }
-  .bf .side.tuiles > .slot > .card.behind { left: calc((var(--gk) - 1) * 12px - 2px); top: auto; bottom: -2px; width: 18px; height: 18px; border-radius: 9px; z-index: 3; transform: none; filter: none; }
+  .bf .side.tuiles > .slot > .card.behind { left: calc((var(--gk) - 1) * 12px - 2px); top: auto; bottom: -2px; --cw: 18px; --chh: 18px; width: 18px; height: 18px; border-radius: 9px; z-index: 3; transform: none; filter: none; }
   .bf .side.tuiles .dupn { left: 50%; transform: translateX(-50%); }
   .bf .side.tuiles .role { top: -2px; left: -2px; transform: none; }
   /* chiffres et étiquettes lisibles */
@@ -118,7 +122,7 @@
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border: 0 !important; border-top: 1px solid var(--gold) !important; border-radius: 0 !important; box-shadow: none !important; animation: none; overflow: visible; }
   #pop { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; padding-right: 58px; }
   #pop[hidden] { display: none; }
-  #pop .pt { display: none; } #pop .pg { flex: none; margin: 0; } #pop button { flex: none; max-width: 46vw; min-height: 46px; font-size: 13px; line-height: 1.15; text-align: center; }
+  #pop .pt { display: none; } #pop .pg { flex: none; margin: 0; } #pop .ph { flex: 1 0 auto; max-width: 42vw; font-size: 13px; line-height: 1.2; } #pop button { flex: none; max-width: 46vw; min-height: 46px; font-size: 13px; line-height: 1.15; text-align: center; }
   #pop button[data-x] { position: fixed; right: 0; bottom: env(safe-area-inset-bottom, 0px); width: 52px; height: 60px; border-radius: 0; background: var(--deep) !important; }
   #pop [data-mv] { display: none; }
   #fbar.ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; } #fbar.ligne[hidden] { display: none; }
@@ -154,4 +158,17 @@
   #pop button[data-x] { position: static; width: auto; height: auto; }
   #fbar.ligne { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } #fbar.ligne .prow { flex-wrap: wrap; } #fbar.ligne .prow button { flex: 1 1 auto; }
   #fbar.tiroir { right: var(--lcol) !important; max-height: 58dvh; }
+}
+/* portrait : plus aucun choix hors de l'écran, la ligne passe à deux ou trois rangs (2027-01-02, Kai'Sa et Meditation) */
+@media (max-width: 820px) and (orientation: portrait) {
+  #pop { flex-wrap: wrap; overflow: hidden auto; touch-action: pan-y; max-height: 42dvh; } #pop .pg { flex-basis: 100%; } #pop button:not([data-x]) { flex: 1 1 28%; max-width: none; }
+}
+@media (max-width: 820px), (max-height: 520px) and (max-width: 999px) {
+  .zoom:not([hidden]) { pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  #fbar.tiroir { overflow-anchor: none; } #fbar.tiroir .mull.seen .card { --cw: 54px; --chh: 75px; width: 54px; height: 75px; } #fbar.tiroir .mull.seen.pk { flex-wrap: nowrap; gap: 4px; }
+  #fbar.tiroir .prow:not(.col):last-child { position: sticky; bottom: -8px; background: var(--deep); padding: 6px 0; z-index: 2; }
+  #fbar.ligne .pick-strip .card { --cw: 34px; --chh: 48px; width: 34px; height: 48px; } #fbar.ligne .pick-strip .pkw { display: none; } #fbar.ligne .pick-strip .pk { min-height: 48px; }
+  #fbar.ligne:has(.prow > [data-i]) > :is(.ft, .prow) { grid-column: 1 / -1; }
+  /* un seul bouton peint : quand tous les choix se valent, aucun ne l'est */
+  #fbar:is(.tiroir, .ligne) .prow:has(> .go ~ .go) > .go { background: var(--bloc) !important; color: var(--moon) !important; }
 }

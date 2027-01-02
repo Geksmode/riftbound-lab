@@ -15,7 +15,8 @@ for (const [w, h, mob] of [[1400, 900, false], [393, 851, true]]) {
   const errs = []; pg.on("pageerror", e => errs.push(String(e)));
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 240000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error("attente : " + s); };
-  const tap = async sel => { await ouvrePlus(pg, sel, mob); const l = pg.locator(sel).first(); if (mob) { await l.scrollIntoViewIfNeeded(); const bb = await l.boundingBox(); await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); } else await l.click(); await pg.waitForTimeout(200); };
+  const tap = async sel => { await ev(`(() => { const e = ${/^[#.\[]/.test(sel) && !/>>/.test(sel) ? `document.querySelector(${JSON.stringify(sel)})` : "null"}; if (window.innerWidth <= 820 && typeof RP !== "undefined" && RP && RP.fold && e && e.id !== "rpFold" && e.closest("#rpbar") && !e.getClientRects().length) document.getElementById("rpFold").click(); })()`);   // téléphone : replay replié d'office, le détail se déplie
+    await ouvrePlus(pg, sel, mob); const l = pg.locator(sel).first(); if (mob) { await l.scrollIntoViewIfNeeded(); const bb = await l.boundingBox(); await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); } else await l.click(); await pg.waitForTimeout(200); };
   const game = async (seed, n) => {   // une partie par vrais appels de la page (choose / answer enregistrent les coups)
     await pg.click("#bNew").catch(async () => { await ev("showMenu('main')"); await pg.click("[data-m=new]"); }); await waitFor("!!document.getElementById('bStart')");
     await ev(`document.querySelector('.vopt').open = true; document.getElementById('sSeed').value='${seed}'; document.getElementById('sFirst').value='0'`); await pg.click("#bStart");

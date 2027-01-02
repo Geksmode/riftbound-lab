@@ -5,7 +5,9 @@ const ouJouer = o => o.loc === null || o.loc === undefined ? "Jouer" : `Jouer �
 let popLists = {};   // menu de la carte → variantes à choisir dans la bulle ([Show Off])
 function popHTML(sel0 = sel) {
   const sel = sel0; popLists = {};
-  const ops = optsFor(sel).filter(o => o.k !== "move" || false);
+  // téléphone : une zone allumée se touche ; ses boutons « Jouer → … » seraient en double (plusieurs façons de jouer : la question vient ensuite)
+  const zone = o => MOBILE.matches && o.k === "play" && !needs(o) && o.loc !== null && o.loc !== undefined && !!zoneEl(o.loc);
+  const tout = optsFor(sel).filter(o => o.k !== "move"), ops = tout.filter(o => !zone(o));
   const name = (srcEl(sel) || {}).dataset ? srcEl(sel).dataset.card : "";
   let h = `<div class="pt">${esc(name || "Carte")}</div>`;
   const groups = new Map();
@@ -46,7 +48,7 @@ function popHTML(sel0 = sel) {
   }
   if (canMove(sel)) h += `<button data-mv="1">Déplacer… (puis choisir la destination)</button>`;
   h += `<button data-read="1">Lire la carte</button>`;
-  return h + (MOBILE.matches ? `<button data-x="1" aria-label="Annuler">✕</button>` : "");
+  return (ops.length < tout.length ? `<span class="ph">Touche où la jouer${tout.some(o => o.from_ === "banish") ? " (bannie)" : tout.some(o => o.from_ === "trash") ? " (Flow)" : ""}</span>` : "") + h + (MOBILE.matches ? `<button data-x="1" aria-label="Annuler">✕</button>` : "");
 }
 function placePop() {
   const P = $("pop"), el = srcEl(sel);
@@ -311,7 +313,7 @@ function fbarHTML() {
     if (MOBILE.matches) {
       const seul = mode.units.length === 1 && !moveOnly(mode.units[0]) ? mode.units[0] : null, plus = ajoutables().length;
       return `${enemy && o ? `<div id="pvMove">${pvHTML()}</div>` : ""}<span class="ft">${mode.units.length} unité${mode.units.length > 1 ? "s" : ""} → ${d === null ? "touche la destination" : esc(locName(d))}</span>
-        <div class="prow">${seul !== null ? `<button id="fActs">Actions</button>` : ""}${plus ? `<button id="fAll">Toutes (${mode.units.length + plus})</button>` : ""}${d !== null ? `<button class="${enemy ? "fight" : "go"}" id="fOk" ${o ? "" : "disabled"}>${enemy ? "⚔ Combat" : "Lancer"}</button>` : ""}<button id="fNo" aria-label="Annuler">✕</button></div>`;
+        <div class="prow">${seul !== null ? `<button id="fActs">Actions</button>` : ""}${plus ? `<button id="fAll">Toutes (${mode.units.length + plus})</button>` : ""}${d !== null ? `<button class="${enemy ? "fight" : "go"}" id="fOk" ${o ? "" : "disabled"}>${enemy ? "⚔ Combat" : "Lancer"}</button>` : ""}${d !== "base" && moveDests(mode.units).has("base") ? `<button id="fBase">Base</button>` : ""}<button id="fNo" aria-label="Annuler">✕</button></div>`;
     }
     const why = d !== null && !o ? `<span class="ft flash">Ces unités ne peuvent pas partir ensemble vers cette zone.</span>` : "";
     return `<span class="ft">${esc(txt)}. Touche d'autres unités pour les ajouter.</span>${why}${enemy && o ? `<div id="pvMove">${pvHTML()}</div>` : ""}
@@ -357,6 +359,7 @@ $("fbar").addEventListener("click", e => {
   if (b.id === "bAnalyse") return working ? null : recGame().then(g => rvPartie(g));
   if (b.id === "bReview") return working ? null : recGame().then(g => startReplay(g));
   if (b.id === "bMistakes") return working ? null : recGame().then(g => { showMenu("puz"); pzScan(g); });
+  if (b.id === "fBase" && mode && mode.type === "move") return moveTap("base");
   if (b.id === "fAll" && mode && mode.type === "move") return moveAll();
   if (b.id === "fActs" && mode && mode.type === "move") { sel = mode.units[0]; mode = null; return decorate(); }   // ses autres actions, à la place de la barre
   if (b.id === "fRead" && mode && mode.type === "move") { const el = srcEl(mode.units[mode.units.length - 1]); if (el) showZoom(el); return; }
