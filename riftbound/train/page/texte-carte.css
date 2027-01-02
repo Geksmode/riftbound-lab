@@ -28,3 +28,6 @@
   .csheet { grid-template-columns: minmax(0, 1fr) 36%; gap: 12px; } .csheet .csimg { max-width: none; margin: 0; }
   .csheet:has(.lieu) { grid-template-columns: minmax(0, 1fr); } .csheet:has(.lieu) .csimg { grid-column: 1; grid-row: 2; }
 }
+/* états d'une carte en jeu : lettres sur ordinateur, icônes au téléphone (mobile.css) */
+.tags b svg { display: none; }
+.zet { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--gold); } .zet > span { display: inline-flex; align-items: center; gap: 4px; } .zet svg { width: 15px; height: 15px; }

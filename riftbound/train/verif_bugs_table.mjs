@@ -178,7 +178,7 @@ for (const [w, h] of [[360, 740], [393, 851]]) {
   const titre = () => P.ev("(() => { const b = $('mTurn').querySelector('b'); return [b.textContent, b.scrollWidth, b.clientWidth, document.documentElement.scrollWidth, [...document.querySelectorAll('.topbar button, .topbar .res')].filter(x => x.getClientRects().length).every(x => x.getBoundingClientRect().right <= innerWidth)]; })()");
   await P.tap("#rail [data-rail=train]"); await P.tap("#menu [data-m=learn]"); await P.tap("#tSkip");
   await P.waitFor("!!(V && !working && !$('coach').hidden)"); await P.pg.waitForTimeout(800);
-  const vu = await P.ev("(() => { const z = document.querySelector('#board .bfrow'), r = z.getBoundingClientRect(), c = $('coach').getBoundingClientRect(), y = Math.min(r.bottom - 6, Math.max(r.top + 6, c.bottom + 6)), e = document.elementFromPoint(r.left + r.width / 2, y); return [!!e && z.contains(e), e && (e.id || e.className)]; })()");
+  const vu = await P.ev("(() => { const z = document.querySelector('#board .bfrow'), r = z.getBoundingClientRect(), c = $('coach').getBoundingClientRect(), y = c.top > r.top + r.height / 2 ? r.top + r.height / 3 : Math.min(r.bottom - 6, Math.max(r.top + 6, c.bottom + 6)), e = document.elementFromPoint(r.left + r.width / 4, y); return [!!e && z.contains(e), e && (e.id || e.className)]; })()");
   ok(`15 : ${w} px : à l'étape 1 du tutoriel, les battlefields surlignés sont visibles (${JSON.stringify(vu)})`, vu[0]);
   await P.shot("15-tuto-" + w);
   let t = await titre();

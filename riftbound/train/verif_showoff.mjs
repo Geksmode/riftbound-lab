@@ -57,8 +57,9 @@ for (const withShow of [true, false]) {
   const cc = String(await ev("pyGet('CC')"));
   await tapSel(`#board [data-uid="${cc}"]`);
   const pop = await ev("$('pop').hidden ? '' : $('pop').innerText");
-  ok(`Incorrigible Construct touché : le menu propose « Show Off… » (${JSON.stringify(pop.replace(/\n/g, " | "))})`, /Show Off…/.test(pop));
-  await tapSel("#pop button[data-sl]");
+  const tel = await ev("MOBILE.matches");   // téléphone : toucher la base allumée, la question Show Off vient ensuite
+  ok(`Incorrigible Construct touché : le menu propose « Show Off… », ou la zone au téléphone (${JSON.stringify(pop.replace(/\n/g, " | "))})`, (tel ? /Touche où la jouer/ : /Show Off…/).test(pop));
+  await tapSel(tel ? "#board .half.p0 .zbase" : "#pop button[data-sl]");
   const bub = await ev(BUBBLE);
   ok(`la bulle montre les cartes montrables en images et « Sans Show Off » (${JSON.stringify(bub)})`,
     bub.cards.includes("Mega-Mech") && bub.cards.every(n => n !== "Incorrigible Construct") && bub.text.some(t => /Sans Show Off/.test(t)));

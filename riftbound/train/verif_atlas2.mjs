@@ -270,6 +270,7 @@ const tgM = await ev("REC.id");
 await ev("showMenu('games')"); await waitFor(`!!document.querySelector('[data-rp="${tgM}"]')`);
 ok("téléphone : carte « Rouvrir une partie téléchargée » sans débordement", await ev("(() => { const r = $('gamesDrop').getBoundingClientRect(); return r.right <= innerWidth + 1 && $('bImpGames').getBoundingClientRect().height >= 36; })()"));
 await tap(`[data-rp="${tgM}"]`); await waitFor("!!(RP && RP.shown === 0)", 240000);
+if (await ev("RP.fold")) await tap("#rpFold");   // téléphone : replié d'office (2027-01-02), le détail sur demande
 ok("téléphone : boutons de saut de 40 px au moins, dans l'écran", await ev("[...document.querySelectorAll('#rpbar .rpjump button')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 40 && r.left >= 0 && r.right <= innerWidth + 1; })"));
 const km = await ev("+document.querySelector('#rpbar [data-rpj=\"turns+\"]').dataset.rpg");
 await tap('#rpbar [data-rpj="turns+"]'); await waitFor(`RP.shown === ${km}`);

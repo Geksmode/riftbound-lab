@@ -20,7 +20,7 @@ async function startReplay(g, pz) {
   catch (err) { working = false; closeModal(); toast("Rejeu impossible : " + String(err.message || err).split("\n").filter(Boolean).slice(-1)[0], "flash"); return; }
   working = false;
   closeModal(); hideMenu(); setHandOpen(false); setBaseOpen(null); toast("");
-  RP = { g, r, k: 0, timer: null, hint: {}, busy: false,
+  RP = { g, r, k: 0, timer: null, hint: {}, busy: false, fold: MOBILE.matches && !LAND.matches,   // téléphone : le plateau d'abord, le détail sur demande
     keep: { V, LOG, LOGSTACK, META, PN, MEP, lastAI, CARDS, seenLog, gmeta: $("gmeta").textContent, gres: $("gres").hidden } };
   MEP = 0; META = r.meta; PARTIES.set(META, artsPartie(g.mk, g.mine, g.opp)); PN = r.meta.names; CARDS = cards; LOGSTACK = [];
   RP.warn = []; RP.pz = pz ? { ...pz, ans: null } : null; RP.pzmode = !!pz;
@@ -79,7 +79,7 @@ function rpCtrl(v) {
   const end = v.winner !== null && v.winner !== undefined ? `<div class="rpend ${v.winner === 0 ? "w" : "l"}">${v.winner === 0 ? "Victoire" : v.winner === 1 ? "Défaite" : "Partie nulle"} ${v.st.pts[0]}-${v.st.pts[1]}</div>` : "";
   const gave = RP.g.result && RP.g.result.conceded && k >= n - 1 ? `<div class="rpend l">Partie concédée ${esc((RP.g.result.pts || []).join("-"))}</div>` : "";
   bar.classList.toggle("fold", !!RP.fold);
-  bar.innerHTML = `<button class="rpfold" id="rpFold" aria-expanded="${!RP.fold}">${RP.fold ? "▴ Afficher le détail" : "▾ Réduire pour voir le plateau"}</button><div class="rpnav" role="group" aria-label="Navigation du replay">
+  bar.innerHTML = `<button class="rpfold" id="rpFold" aria-expanded="${!RP.fold}">${RP.fold ? "Afficher le détail" : "▾ Réduire pour voir le plateau"}</button><div class="rpnav" role="group" aria-label="Navigation du replay">
       <button data-rpg="0" title="Début" aria-label="Début">⏮︎</button><button data-rpg="${pv ? pv[0] : 0}" title="Ta décision précédente" aria-label="Ta décision précédente">⇤</button><button data-rpg="${k - 1}" title="Étape précédente" aria-label="Étape précédente">◀</button><button data-rpg="${k + 1}" title="Étape suivante" aria-label="Étape suivante">▶</button><button data-rpg="${nx ? nx[0] : n - 1}" title="Ta décision suivante" aria-label="Ta décision suivante">⇥</button><button data-rpg="${n - 1}" title="Fin" aria-label="Fin">⏭︎</button></div>
     <div class="rpnav rpjump" role="group" aria-label="Sauts du replay">${[["turns", -1, "◀ Tour", "Tour précédent"], ["turns", 1, "Tour ▶", "Tour suivant"], ["pts", -1, "◀ Point", "Point marqué précédent"], ["pts", 1, "Point ▶", "Point marqué suivant"]].map(([w, d, lab, tt]) => {
       const to = d < 0 ? [...RP[w]].reverse().find(x => x < k) : RP[w].find(x => x > k);
@@ -98,7 +98,12 @@ function rpCtrl(v) {
 // Téléphone : le panneau du replay se pose juste au-dessus de la barre de commande (#ctrl), sans la recouvrir.
 function rpPlace() {
   const bar = $("rpbar"); if (!bar) return;
-  if (!MOBILE.matches || LAND.matches) { bar.style.bottom = ""; return; }
+  if (!MOBILE.matches || LAND.matches) { bar.style.bottom = bar.style.top = ""; return; }
+  // replié, ou exercice à jouer : une ligne en haut, sur la main adverse ; ta main, ta base et les battlefields restent à toi
+  const haut = bar.classList.contains("fold") || !!bar.querySelector("#pzAsk");
+  bar.classList.toggle("haut", haut);
+  if (haut) { bar.style.bottom = "auto"; bar.style.top = Math.round(document.querySelector(".topbar").getBoundingClientRect().bottom + 2) + "px"; return; }
+  bar.style.top = "auto";
   const c = $("ctrl").getBoundingClientRect();
   bar.style.bottom = Math.max(8, innerHeight - c.top + 6) + "px";
 }

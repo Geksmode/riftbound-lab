@@ -4,7 +4,7 @@
 let RECAP = [];
 function recapReset() { RECAP = []; const p = $("recapPop"); if (p) p.hidden = true; recapRender(V); }
 function recapAdd(x) {
-  if (x.auto) { RECAP.push({ k: "auto", t: "Passé tout seul : rien d'autre à jouer." }); return; }
+  if (x.auto) { if (!RECAP.length || RECAP[RECAP.length - 1].k !== "auto") RECAP.push({ k: "auto", t: "Passé tout seul : rien d'autre à jouer." }); return; }
   if (RP || x.recapped) return;
   x.recapped = true;
   if (x.ai) RECAP.push({ k: "ai", t: foe() + " " + x.ai });
@@ -23,7 +23,7 @@ function recapRender(v) {
   const chip = $("recapChip"), pop = $("recapPop");
   const on = !!(v && v.st && RECAP.length && !RP && !(TUTO && TUTO.meta === META));
   const phone = MOBILE.matches;
-  chip.hidden = !(on && phone);
+  chip.hidden = !(on && phone && RECAP.some(r => r.k === "ai"));   // « 0 » ne disait rien
   if (!on || !phone) pop.hidden = true;
   if (!on) return;
   if (phone) {

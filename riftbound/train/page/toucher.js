@@ -36,6 +36,7 @@ function decorate() {
   const ask = MOBILE.matches && active && !paie && mode && (mode.type === "ask" && mode.a.kind !== "mulligan" || mode.type === "list"), fb0 = fbarHTML();
   const fb = ask && fb0 ? tiroirHTML(fb0, undo) : fb0 && paie && MOBILE.matches ? fb0 + undo : fb0; $("fbar").innerHTML = fb; $("fbar").hidden = !fb; kbTag();
   $("fbar").classList.toggle("tiroir", !!(ask && fb)); $("fbar").classList.toggle("plie", !!(ask && fb && PLIE === V));
+  if (ask && fb) $("fbar").scrollTop = 0;
   // téléphone : une seule ligne à la place de la barre de commande, rien du plateau n'est couvert
   $("fbar").classList.toggle("ligne", !!(fb && MOBILE.matches && mode && (["move", "target", "bf"].includes(mode.type) || paie)));
   document.body.classList.toggle("mainde", !!(fb && mode && mode.type === "ask" && mode.a.kind === "mulligan"));
@@ -94,9 +95,11 @@ document.addEventListener("click", e => {
     if (!inHand && HANDOPEN && !(mode && mode.type === "target")) setHandOpen(false);
     const inBase = e.target.closest("#board [data-bz]");
     if (e.target.closest("#board [data-bclose]")) { setBaseOpen(null); Z.hidden = true; return; }
-    if (inBase && baseDense(inBase)) { setBaseOpen(+inBase.dataset.bz); Z.hidden = true; return; }
+    if (inBase && !inBase.classList.contains("drop-ok") && baseDense(inBase)) {   // allumée comme destination : la toucher y va, elle ne s'ouvre pas
+       setBaseOpen(+inBase.dataset.bz); Z.hidden = true; return; }
     if (!inBase && BASEOPEN !== null && !(mode && ["target", "move", "ask"].includes(mode.type))) setBaseOpen(null);
   }
+  if (e.target.closest("#zoom") && MOBILE.matches) { Z.hidden = true; return; }   // l'agrandi défile au doigt ; un toucher dessus le ferme
   if (e.target.closest("#pop, #fbar, #zoom, #hpop, #fpop")) return;
   if (!$("hpop").hidden && !e.target.closest("#bHint")) $("hpop").hidden = true;
   if (!$("fpop").hidden && !e.target.closest("#bFlag")) $("fpop").hidden = true;
@@ -124,7 +127,7 @@ document.addEventListener("click", e => {
       const cible = k && optsFor(sel).some(o => hasT(o) && o.t1.map(String).includes(k.dataset.uid));
       if (k && k.dataset.uid === sel) { sel = null; SFX.play("untick"); decorate(); return; }
       if (cible) return dropAt(sel, k);
-      if (z && z.classList.contains("drop-ok") && !(u && u.classList.contains("can"))) return dropAt(sel, z);
+      if (z && z.classList.contains("drop-ok") && (!(u && u.classList.contains("can")) || baseDense(z) || !!srcEl(sel).closest(".hand") && !u.closest(".hand"))) return dropAt(sel, z);   // carte de ta main : la zone allumée l'emporte sur l'unité qui s'y trouve
     }
     if (mode && mode.type === "bf") { if (z && bfSet().has(z.dataset.drop)) pickBf(z.dataset.drop); return; }
     // déplacement ouvert d'un toucher : toucher une carte qui ne part pas avec (main, équipement, légende) passe à elle
@@ -141,7 +144,7 @@ document.addEventListener("click", e => {
     } else if (mode && mode.type === "move") {
       // unité déjà posée là où va le groupe : c'est la destination, sauf si elle peut partir avec lui
       const id = u && u.dataset.uid, seule = MOBILE.matches && id && z && z.classList.contains("drop-ok") && !mode.units.includes(id) && !moveDests([...mode.units, id]).size;
-      if (seule && canMove(id) && z.dataset.drop === "base") { SFX.play("tick"); mode = null; startMove(id); mode.quick = true; return; }   // une unité de la base qui ne peut pas l'accompagner : c'est elle qu'on choisit
+      if (seule && canMove(id) && z.dataset.drop === "base" && !baseDense(z)) { SFX.play("tick"); mode = null; startMove(id); mode.quick = true; return; }   // une unité de la base qui ne peut pas l'accompagner : c'est elle qu'on choisit
       if (u && !seule && u.classList.contains("can") && canMove(id) && !u.closest(".hand")) {
         SFX.play(mode.units.includes(id) ? "untick" : "tick");
         mode.units = mode.units.includes(id) ? mode.units.filter(x => x !== id) : [...mode.units, id];
@@ -201,11 +204,13 @@ document.addEventListener("pointermove", e => {
     if (drag.dead) { if (sel !== null) { sel = null; decorate(); } }
     else if (!(mode && mode.type === "move")) { mode = null; sel = drag.src; }
     const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
-    g.classList.add("ghost"); g.classList.remove("isel"); g.style.width = r.width + "px"; g.style.height = r.height + "px";
+    g.classList.add("ghost"); g.classList.remove("isel");
+    const w = Math.min(r.width, r.height * 1.4), h = w * 1.397;   // toujours une carte entière et droite, même prise depuis une tuile ou épuisée
+    g.style.width = w + "px"; g.style.height = h + "px"; g.style.setProperty("--cw", w + "px"); g.style.setProperty("--chh", h + "px");
     const nu = mode && mode.type === "move" ? new Set([...mode.units, drag.src]).size : 1;   // unités déjà choisies : elles partent avec celle-ci
     if (nu > 1) g.insertAdjacentHTML("beforeend", `<span class="gn">×${nu}</span>`);
     document.body.classList.add("glisse");   // téléphone : la main ou la base ouverte en grand s'efface, pour voir et viser ce qu'elle couvre
-    document.body.appendChild(g); drag.g = g; drag.w = r.width; drag.h = r.height;
+    document.body.appendChild(g); drag.g = g; drag.w = w; drag.h = h;
     // surbrillance pendant le glisser : cibles possibles, zones de jeu ou de déplacement
     const ops = optsFor(drag.src);
     ops.forEach(o => { if (hasT(o)) o.t1.forEach(u => { const x = unitEl(u); if (x) x.classList.add("drop-ok"); });

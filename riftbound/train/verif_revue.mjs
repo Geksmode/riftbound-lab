@@ -197,7 +197,8 @@ async function run(W, H, mobile) {
   const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e))); pg.on("dialog", d => d.accept());
   const ev = s => pg.evaluate(s), T = `${W} px :`;
   const waitFor = async (s, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(50); } throw new Error("attente : " + s); };
-  const tap = async sel => { await ouvrePlus(pg, sel, mobile); const l = pg.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await pg.waitForTimeout(60); const r = await l.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
+  const tap = async sel => { await ev(`(() => { const e = ${/^[#.\[]/.test(sel) && !/>>/.test(sel) ? `document.querySelector(${JSON.stringify(sel)})` : "null"}; if (window.innerWidth <= 820 && typeof RP !== "undefined" && RP && RP.fold && e && e.id !== "rpFold" && e.closest("#rpbar") && !e.getClientRects().length) document.getElementById("rpFold").click(); })()`);   // téléphone : replay replié d'office, le détail se déplie
+    await ouvrePlus(pg, sel, mobile); const l = pg.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await pg.waitForTimeout(60); const r = await l.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (mobile) await pg.touchscreen.tap(x, y); else await pg.mouse.click(x, y); };
   const quitter = async () => { if (mobile && await ev("duoOn()")) { await tap("#duoNon"); await waitFor("!duoOn()"); } await tap("#rpQuit"); };   // au téléphone, l'écran partagé prend tout l'écran
   const shot = n => pg.screenshot({ path: `${OUT}/revue-${n}-${W}.png` });
   const noH = () => ev("document.documentElement.scrollWidth <= innerWidth + 1");

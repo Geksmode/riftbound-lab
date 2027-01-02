@@ -88,4 +88,5 @@ function tutoEnd(v) {
   $("tReal").onclick = () => { closeModal(); setupForm(); };
 }
 $("gtuto").onclick = () => { if (!TUTO) return; TUTO.open = !TUTO.open; if (!TUTO.open) { TUTO.fresh = -1; TUTO.tip = null; } tutoDraw(); };
-
+// Main de départ au téléphone : les cartes commencent sous le coach, quelle que soit sa hauteur (mobile.css, --coach).
+new ResizeObserver(() => { const h = $("coach").offsetHeight; if (h) document.body.style.setProperty("--coach", h + "px"); }).observe($("coach"));

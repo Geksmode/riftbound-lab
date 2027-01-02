@@ -107,9 +107,20 @@ const cas = {
     for (let i = 0; i < 12 && !(await T.ev("!!(mode && mode.multi)")); i++) { if (await T.ev("!!(V.ask)")) await T.tap("#fbar [data-a]"); else if (await T.ev("!!(V.dec && V.dec.options.some(o => o.k === 'pass'))")) await T.tap("#bMain"); await T.pret(); }
     ok("question « jusqu'à 2 unités » posée", await T.ev("!!(mode && mode.multi)"), J(await T.etat()).slice(0, 300)); await T.tap('#board .half.p1 .zbase [data-card="Noxus Hopeful"]');
     await T.pg.goBack(); await T.wait(300); const e = await T.etat(); ok("retour vide le choix, la question reste", !!e.fbar && e.mode?.P?.length === 0 && await T.ev("$('menu').hidden"), J(e).slice(0, 300)); },
+  // images (2027-01-02, « regarde mon Vilemaw ») : une carte de planche (atlas/) recadrée en tuile doit montrer SA case, pas ses voisines
+  async tuiles(T) { const N = ["Vilemaw", "The Empyrean", "Mech", "Lecturing Yordle", "Scuttle Crab"]; await T.poser([["clear_base","me"],["bf_ctrl",0,"me"],["bf_ctrl",1,"op"],...N.slice(0, 3).map((n, i) => ["board","me",n,0,i !== 1]),...N.map((n, i) => ["board","op",n,1,i % 2 === 0]),["board","me","Noxus Hopeful","base",false]]); await T.photo("tuiles");
+    const r = await T.ev(`[...document.querySelectorAll('#board .tuiles > .slot > .card:not(.behind)')].map(e => { const n = e.dataset.card, s = getComputedStyle(e), a = ATL[n]; if (!/atlas\\//.test(s.backgroundImage)) return [n, 'img', true];
+      const w = e.offsetWidth, h = e.offsetHeight, k = a[1], px = (v, d) => { let t = 0; for (const m of v.replace(/^calc\\(|\\)$/g, '').matchAll(/([+-]?\\s*[\\d.]+)(px|%)/g)) t += +m[1].replace(/\\s/g, '') * (m[2] === '%' ? d / 100 : 1); return t; }, [sx, sy] = s.backgroundSize.split(' ').map(parseFloat);
+      const cw = (/%/.test(s.backgroundSize.split(' ')[0]) ? sx / 100 * e.clientWidth : sx) / 10, ch = sy / 6, p = s.backgroundPosition.match(/calc\\([^)]*\\)|\\S+/g), x = -px(p[0], e.clientWidth - cw * 10), y = -px(p[1], e.clientHeight - ch * 6);
+      return [n, [x / cw, y / ch, (y + e.clientHeight) / ch].map(v => +v.toFixed(2)).join(' '), a[0] === +/a(\\d+)\\.jpg/.exec(s.backgroundImage)[1] && Math.abs(x / cw - k % 10) < .06 && y / ch > Math.floor(k / 10) - .04 && (y + e.clientHeight) / ch < Math.floor(k / 10) + 1.04 && Math.abs(ch / cw - 1.395) < .06]; })`);
+    ok(`tuiles : chaque carte montre son illustration, à ses proportions (${r.length} cartes)`, r.length === 8 && r.every(x => x[2]), J(r));
+    ok("total de Might dans la bande du nom, sur aucune unité", await T.ev("[...document.querySelectorAll('#board .bfsum')].every(s => { const a = s.getBoundingClientRect(), m = s.closest('.bf').querySelector('.mid').getBoundingClientRect(); return a.top >= m.top - 3 && a.bottom <= m.bottom + 3; })"));
+    ok("épuisée : droite, voilée, comme en tuile", await T.ev(`(() => { const r = document.querySelector('${B("Noxus Hopeful")}').getBoundingClientRect(); return r.height > r.width; })()`)); },
   async jouer(T) { await T.poser([["hand_clear","me"],["card","me","Stellacorn Herder","hand"],["card","me","Back Off","hand"],["bf_ctrl",0,"me"],["board","me","Mournful Witness",0,true]]);
-    await T.tap(M("Stellacorn Herder")); const e = await T.etat(); await T.photo("jouer"); ok("unité : zones allumées", await T.ev("document.querySelectorAll('#board [data-drop].drop-ok').length") >= 1, J([e.sel, e.pop]));
-    await T.tap(M("Back Off")); ok("passer à une autre carte en 1 toucher", (await T.ev(`sel === document.querySelector('${M("Back Off")}').dataset.uid`)), J(await T.etat()).slice(0, 200)); },
+    await T.tap(M("Stellacorn Herder")); const e = await T.etat(); await T.photo("jouer"); ok("unité : zones allumées, et c'est tout ce qu'on demande", await T.ev("document.querySelectorAll('#board [data-drop].drop-ok').length") >= 1 && /Touche où la jouer/.test(e.pop), J([e.sel, e.pop]));
+    await T.tap(M("Back Off")); ok("passer à une autre carte en 1 toucher", (await T.ev(`sel === document.querySelector('${M("Back Off")}').dataset.uid`)), J(await T.etat()).slice(0, 200)); 
+    await T.poser([["hand_clear","me"],["card","me","Stellacorn Herder","hand"],["board","me","Noxus Hopeful","base",true]]); const n = await T.ev("V.st.p[MEP].base.length"); await T.tap(M("Stellacorn Herder")); await T.tap(B("Noxus Hopeful")); await T.pret();
+    ok("base allumée : toucher une unité qui s'y trouve y joue la carte", (await T.ev("V.st.p[MEP].base.length")) === n + 1); },
 };
 for (const t of TAILLES) {
   [w, h] = t.split("x").map(Number);

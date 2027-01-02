@@ -21,7 +21,7 @@ const ARR = `(()=>{
   const its = [...document.querySelectorAll('#stack .sitem')].filter(x => x.getClientRects().length).map(x => [x.dataset.ch, V2(x.querySelector('.card'))]);
   return [...document.querySelectorAll('#arrowsG path')].map(p => { const m = p.getAttribute('d').match(/M([\\d.-]+),([\\d.-]+) Q[\\d.,-]+ ([\\d.-]+),([\\d.-]+)/).slice(1).map(Number);
     const it = its.find(([, c]) => m[0] >= c[0] - 1 && m[0] <= c[2] + 1 && m[1] >= c[1] - 1 && m[1] <= c[3] + 1);
-    const u = [...document.querySelectorAll('#board .bf [data-uid], #board .zone [data-uid]')].filter(e => window.__AB.includes(e.dataset.uid)).find(e => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width/2 - m[2]) < 20 + r.width/2 && Math.abs(r.top + r.height/2 - m[3]) < 20 + r.height/2; });
+    const u = [...document.querySelectorAll('#board .bf [data-uid], #board .zone [data-uid]')].filter(e => window.__AB.includes(e.dataset.uid)).map(e => { const r = e.getBoundingClientRect(), dx = Math.abs(r.left + r.width/2 - m[2]), dy = Math.abs(r.top + r.height/2 - m[3]); return { dataset: e.dataset, d: dx < 20 + r.width/2 && dy < 20 + r.height/2 ? dx + dy : 1e9 }; }).sort((x, y) => x.d - y.d).find(x => x.d < 1e9);
     return (it ? it[0] : '?') + '>' + (u ? (u.dataset.uid === window.__AB[0] ? 'A' : 'B') : '?'); }).sort().join(',');
 })()`;
 const CAN = `(()=>{ if (!V || working || mode || sel !== null || (V.st.chain||[]).length) return false;

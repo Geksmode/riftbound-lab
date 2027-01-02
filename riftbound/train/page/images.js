@@ -39,7 +39,7 @@ function art(n, v) {   // v : art de cet exemplaire (artEx), "" = le dessin d'or
   if (im) return `background-image:url('${im}');`;
   const a = ATL[n]; if (!a) return "";
   const k = a[1];
-  return `background-image:url('atlas/a${a[0]}.jpg');background-size:1000% 600%;background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 5 * 100}%;`;
+  return `background-image:url('atlas/a${a[0]}.jpg');background-size:1000% 600%;background-position:${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 5 * 100}%;--ax:${(k % 10) / 9 * 100}%;--ay:${Math.floor(k / 10)};`;   // --ax, --ay : place dans la planche, pour recadrer (tuiles du téléphone)
 }
 
 // Même image en HD (hd/<nom>.webp, hd.py : 520 px, 744 pour les légendes) pour tout ce qui s'affiche en grand : scènes, sorts, fin de
@@ -99,5 +99,5 @@ async function hdPrecharge(noms) {
 }
 
 // Miniature d'une carte dans une liste (éditeur, sideboard) : la bande de l'illustration, comme les listes de RiftAtlas.
-const thumb = (n, v) => `<span class="th${(CAT.by[n] || {}).t === "Battlefield" ? " bf" : ""}" aria-hidden="true"><span style="${art(n, v)}"></span></span>`;
+const thumb = (n, v) => { const bf = (CAT.by[n] || {}).t === "Battlefield"; return `<span class="th${bf ? " bf" : ""}" aria-hidden="true"><span style="${bf ? `background-image:url('${decor(n, v)}');` : art(n, v)}"></span></span>`; };
 

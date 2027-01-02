@@ -17,7 +17,8 @@ async function run(w, h, mob) {
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(60); } throw new Error("attente : " + s); };
   const ready = () => waitFor("(()=>{const b=document.querySelector('#menu .mitem[data-m=new]');return b&&!b.disabled&&!!CAT&&!CHKLATER})()");
-  const tap = async sel => { const l = pg.locator(sel).first(); await l.scrollIntoViewIfNeeded(); return mob ? l.tap() : l.click(); };
+  const tap = async sel => { if (sel === "#rpFrom" && await ev("!!(RP && RP.fold)")) await ev("$('rpFold').click()");   // téléphone : replay replié d'office
+    const l = pg.locator(sel).first(); await l.scrollIntoViewIfNeeded(); return mob ? l.tap() : l.click(); };
   const idle = () => waitFor("!!(V && !working)");
   // onglet tué : le stockage est figé à cet instant (rien de ce que la page écrirait en se fermant), puis la page est rouverte
   const kill = async () => {

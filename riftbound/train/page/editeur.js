@@ -36,7 +36,7 @@ function dkOrder(q, sort) {
 function dkCard(c) {
   const n = copies(c.n) + (DK.legend === c.n ? 1 : 0) + (DK.battlefields.includes(c.n) ? 1 : 0) + (c.t === "Rune" ? DK.runes[c.d[0]] || 0 : 0);
   return `<button class="dkc ${c.m ? "" : "todo"} ${c.ban ? "ban" : ""}" data-add="${esc(c.n)}" data-card="${esc(c.n)}" title="${esc(c.n)}${c.m ? "" : " (pas encore modélisée)"}">
-    <span class="dkimg" style="${art(c.n)}"></span>${n ? `<b class="dkn">${n}</b>` : ""}${c.m ? "" : `<i class="dktodo">à modéliser</i>`}${c.ban ? `<i class="dkban">bannie</i>` : ""}</button>`;
+    <span class="dkimg${c.t === "Battlefield" ? " lieu" : ""}" style="${c.t === "Battlefield" ? `background-image:url('${decor(c.n)}')` : art(c.n)}"></span>${c.t === "Battlefield" ? `<span class="dkln">${esc(c.n)}</span>` : ""}${n ? `<b class="dkn">${n}</b>` : ""}${c.m ? "" : `<i class="dktodo">à modéliser</i>`}${c.ban ? `<i class="dkban">bannie</i>` : ""}</button>`;
 }
 // Exemplaires d'une carte du deck ouvert, dans l'ordre des places : champion choisi, deck principal, sideboard.
 const exZones = n => [DK.champion === n ? 1 : 0, DK.main[n] || 0, (DK.sideboard || {})[n] || 0], EXZ = ["champ", "main", "side"];
@@ -90,7 +90,7 @@ function dkRunes() {
 function dkVisual() {
   const C = n => CAT.by[n] || {};
   const ord = (a, b) => ((+C(a[0]).e || 0) - (+C(b[0]).e || 0)) || (TRANK(C(a[0])) - TRANK(C(b[0]))) || a[0].localeCompare(b[0]);
-  const tile = (n, z, cls = "", i = 0) => { const c = C(n), ex = exDk(n, z, i); return `<button class="dkv ${cls} ${c.m ? "" : "todo"}" data-vz="${z}" data-vn="${esc(n)}" data-card="${esc(n)}"${exAttr(ex)} title="${esc(n)}${c.m ? "" : " (pas encore modélisée)"}" aria-label="${esc(n)}"><span class="dkimg" style="${art(n, artEx(n, ex))}"></span>${z === "champ" ? `<i class="dkchamp">Champion</i>` : ""}${c.m ? "" : `<i class="dktodo">à modéliser</i>`}</button>`; };
+  const tile = (n, z, cls = "", i = 0) => { const c = C(n), ex = exDk(n, z, i); return `<button class="dkv ${cls} ${c.m ? "" : "todo"}" data-vz="${z}" data-vn="${esc(n)}" data-card="${esc(n)}"${exAttr(ex)} title="${esc(n)}${c.m ? "" : " (pas encore modélisée)"}" aria-label="${esc(n)}"><span class="dkimg${z === "bf" ? " lieu" : ""}" style="${z === "bf" ? `background-image:url('${decor(n, artEx(n, ex))}')` : art(n, artEx(n, ex))}"></span>${z === "bf" ? `<span class="dkln">${esc(n)}</span>` : ""}${z === "champ" ? `<i class="dkchamp">Champion</i>` : ""}${c.m ? "" : `<i class="dktodo">à modéliser</i>`}</button>`; };
   const many = (o, z) => Object.entries(o).sort(ord).map(([n, q]) => Array.from({ length: q }, (_, i) => tile(n, z, "", i)).join("")).join("");
   let h = `<div class="dkh">Légende</div>${DK.legend ? `<div class="dkvg">${tile(DK.legend, "leg")}</div>` : `<div class="small">Touche une légende dans la liste.</div>`}`;
   h += `<div class="dkh">Deck principal <b>${cnt(DK.main) + (DK.champion ? 1 : 0)}</b>/40</div>`;

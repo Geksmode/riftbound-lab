@@ -68,14 +68,13 @@ for (const [w, h] of [[740, 360], [851, 393]]) {
     c=[...document.querySelectorAll('#board .half.p0 .hand .card')];
     return { bf: f.top >= R.top - 4 && f.bottom <= R.bottom + 4, bfh: Math.round(f.height), hand: c.length, seen: c.filter(x=>{const q=x.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return q.bottom<=innerHeight+2&&q.top>=0&&(x===e||x.contains(e))}).length,
       scroll: W.scrollHeight > W.clientHeight, main: Math.round(document.getElementById('bMain').getBoundingClientRect().height), x: document.documentElement.scrollWidth <= innerWidth + 1 } })()`);
-  ok(`${w}×${h} : les battlefields entiers à l'écran (${g.bfh} px de haut)`, g.bf && g.bfh >= 180);
+  ok(`${w}×${h} : les battlefields entiers à l'écran (${g.bfh} px de haut)`, g.bf && g.bfh >= 120);
   ok(`${w}×${h} : ma main visible et touchable (${g.seen}/${g.hand} cartes)`, g.hand > 0 && g.seen === g.hand);
   ok(`${w}×${h} : gros bouton accessible (${g.main} px), pas de défilement horizontal`, g.main >= 44 && g.x && await T.ev(reach("#bMain")));
   await T.pg.screenshot({ path: `${OUT}/tel-paysage-${w}.png` });
-  await T.ev("document.querySelector('.boardwrap').scrollTop = 0"); await T.pg.waitForTimeout(150);
-  const top = await T.ev("(()=>{const s=document.querySelector('#board .half.p1 .score');const q=s.getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight})()");
-  await T.ev("document.querySelector('.boardwrap').scrollTop = 9999"); await T.pg.waitForTimeout(150);
-  ok(`${w}×${h} : on atteint en défilant le haut (score adverse) et le bas (ma base)`, g.scroll && top && await T.ev("(()=>{const q=document.querySelector('#board .half.p0 .score').getBoundingClientRect(),R=document.querySelector('.boardwrap').getBoundingClientRect();return q.top>=R.top&&q.bottom<=R.bottom+1})()"));
+  // (2027-01-02) tout le plateau tient à l'écran, sans défiler : avant, la base et les runes étaient hors de l'écran
+  const tout = await T.ev(`(()=>{ const R=document.querySelector('.boardwrap').getBoundingClientRect(); return ['.half.p1 .score','.half.p0 .score','.half.p0 .zbase','.half.p0 .zrunes','.half.p0 .legend'].filter(s => { const q=document.querySelector('#board '+s).getBoundingClientRect(); return !(q.top>=R.top-1&&q.bottom<=R.bottom+1); }) })()`);
+  ok(`${w}×${h} : scores, base, runes et légende à l'écran sans défiler (dehors : ${tout.join(", ") || "rien"})`, !g.scroll && tout.length === 0);
   if (w === 851) {   // replay de cette partie
     await T.ev("recSave(true)"); await T.pg.waitForTimeout(300); await T.ev("showMenu('games')"); await T.waitFor("!!document.querySelector('[data-rp]')");
     await T.press("[data-rp]"); await T.waitFor("!!(RP && document.getElementById('rpbar'))"); await T.pg.waitForTimeout(400);

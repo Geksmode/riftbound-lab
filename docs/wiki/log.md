@@ -855,3 +855,6 @@ Retour de l'utilisateur : envoi de plusieurs unités, sélection et énergie flo
 
 ## [2027-01-02] decision | Texte des cartes à gauche, runes en images
 Décisions de l'utilisateur : texte d'une carte à gauche de son image avec des icônes (`texte-carte.js`) ; rune à recycler choisie en images, jamais en texte. `pages/design.md`, `pages/telephone.md`. (Claude)
+
+## [2027-01-02] ingest | Téléphone, deuxième passe : affichage
+Retour de l'utilisateur (« regarde mon Vilemaw ») : 1 048 cartes sur 1 111 mal recadrées en tuile, cause et règle notées ; sept agents, une quarantaine de défauts corrigés (plateau, tiroirs, replay, exercices, éditeur, paysage). `pages/telephone.md`. (Claude)

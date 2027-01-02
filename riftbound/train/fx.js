@@ -36,7 +36,8 @@ const FX = (() => {
       if (el.closest(".hand")) { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); rot = Math.round(Math.atan2(m.b, m.a) * 1800 / Math.PI) / 10; }
       else if (r.width > r.height * 1.12 && h > w) rot = 90;
     }
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w, h, rot };
+    // unité en tuile (téléphone, image recadrée) : la carte qui vole garde ses proportions
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w, h: el.closest && el.closest(".side.tuiles") && MOBILE.matches ? w * 1.397 : h, rot };
   }
   const E = u => CSS.escape(String(u));
   const unit = u => document.querySelector(`#board .bf [data-uid="${E(u)}"], #board .zone [data-uid="${E(u)}"]`);
