@@ -143,7 +143,7 @@ function payHTML(a) {
 // Texte de la carte sous une question oui / non : on sait à quoi on répond.
 function effetTxt(n) {
   const k = n && cardFor(n), t = k && (CARDS[k] || {}).tx;
-  return t ? `<span class="ft sub efx">${esc(t.replace(/:rb_(\w+):/g, "[$1]"))}</span>` : "";
+  return t ? `<div class="efx2"><div class="efx">${cardText(t, true)}</div>${(CARDS[k] || {}).t === "Battlefield" ? "" : card(k, { raw: true })}</div>` : "";
 }
 // Libellé court d'un coup quand plusieurs variantes existent : Accelerate / Normal, Repeat, zone…
 function variantLabel(o, cands) {

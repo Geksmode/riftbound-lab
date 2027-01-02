@@ -196,16 +196,14 @@ const heldGear = el => el.matches(".slot.geared > .card:not(.behind)") ? [...el.
 function zoomGear(el) {
   const gs = heldGear(el); if (!gs.length) return "";
   return `<div class="zgear"><div class="zgh">Équipements (${gs.length})</div>${gs.map(x => { const n = x.dataset.card, c = CARDS[n] || {};
-    return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>`; }).join("")}</div>`;
+    return `<div class="zgi"><div class="zspr" style="${artHD(n, artEx(n, x.dataset.ex))}"></div><b>${esc(n)}${c.eb ? ` <i>+${c.eb}</i>` : ""}</b><div class="zt">${cardText(c.tx, true)}</div></div>`; }).join("")}</div>`;
 }
 function showZoom(el) {
   const n = el.dataset.card; if (!n) return;
   const a = artEx(n, el.dataset.ex);
   zoomOf = el;
   const c = CARDS[n] || {};
-  const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d && c.d.length ? " · " + c.d.join("/") : "");
-  const cost = c.t === "Battlefield" || c.t === "Legend" || c.e === undefined ? "" : ` · coût ${c.e}${c.p ? " + " + c.p + " power" : ""}${c.m != null ? " · might " + c.m : ""}${c.eb ? " · bonus +" + c.eb : ""}`;
-  Z.innerHTML = `${agrandi(n, a)}<div class="zhd"><h4>${esc(n)}</h4><div class="small">${esc(typ)}${esc(cost)}</div><div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div></div>${(() => { const ks = glossFor(c.tx); return ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""; })()}${zoomGear(el)}`;
+  Z.innerHTML = `${agrandi(n, a)}<div class="zcol">${carteTxt(n, c)}${zoomGear(el)}</div>`;   // le texte à gauche, l'image à droite (texte-carte.js)
   Z.classList.toggle("wg", heldGear(el).length > 0);
   Z.hidden = false;
   const r = el.getBoundingClientRect(), w = Z.offsetWidth, h = Z.offsetHeight;

@@ -83,7 +83,7 @@ async function gearCase(pg, tap, lab) {
   const zu = pg.locator(`#board [data-uid="${u2}"]`);
   if (tap) await zu.tap(); else await zu.hover();
   await pg.waitForTimeout(300);
-  const z = await ev(`(() => { const r = $('zoom').getBoundingClientRect(); return { hidden: $('zoom').hidden, names: [...document.querySelectorAll('#zoom .zgi b')].map(x => x.textContent), top: r.top, bottom: r.bottom, right: r.right, h: innerHeight, w: innerWidth, sh: $('zoom').scrollHeight - $('zoom').clientHeight }; })()`);
+  const z = await ev(`(() => { const r = $('zoom').getBoundingClientRect(); return { hidden: $('zoom').hidden, names: [...document.querySelectorAll('#zoom .zgi > b')].map(x => x.textContent), top: r.top, bottom: r.bottom, right: r.right, h: innerHeight, w: innerWidth, sh: $('zoom').scrollHeight - $('zoom').clientHeight }; })()`);
   ok(`${lab} : l'agrandi de l'unité montre ses 2 équipements (${JSON.stringify(z)})`, !z.hidden && z.names.length === 2 && /Soul Sword/.test(z.names.join()) && /Long Sword/.test(z.names.join()));
   ok(`${lab} : cet agrandi tient dans l'écran`, z.top >= 0 && z.bottom <= z.h && z.right <= z.w);
   ok(`${lab} : texte et bonus de l'équipement affichés`, await ev("/Long Sword \\+2/.test($('zoom').textContent) && /test du texte/.test($('zoom').textContent)"));

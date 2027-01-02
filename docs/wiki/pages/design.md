@@ -56,6 +56,9 @@ Images `lavis-*.webp` étirées à la taille du bouton : leur bord est peu ondul
   Nouvelle extension : `python3 riftbound/train/decors.py` ajoute les manquantes ; `--verifier` dit ce qui manque.
 - Artefact claude.ai : 77 fichiers de plus à publier (`decors/`), voir [publication](publication.md).
 
+## Texte d'une carte (2027-01-02)
+Décision de l'utilisateur : **le texte est à gauche de l'image, jamais en bas**, « clair et précis », avec des icônes ; une capacité par ligne, mot pour mot.
+Un seul rendu (`page/texte-carte.js`) pour l'agrandi, la fiche, la page Cartes, les questions. Battlefield au téléphone : texte au-dessus (image en paysage).
 ## Téléphone
 Menu sans défilement, table jouable au doigt, règles des encarts : [téléphone](telephone.md).
 

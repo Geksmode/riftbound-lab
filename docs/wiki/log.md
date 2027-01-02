@@ -852,3 +852,6 @@ Tags `v0.5.0` et `v0.5.1`, releases, site et images Docker. `verif_hd` mesurait 
 
 ## [2027-01-02] ingest | Jouer au doigt
 Retour de l'utilisateur : envoi de plusieurs unités, sélection et énergie flottante au téléphone. Cinq agents, corrections, robot `verif_doigt`. `pages/telephone.md`. (Claude)
+
+## [2027-01-02] decision | Texte des cartes à gauche, runes en images
+Décisions de l'utilisateur : texte d'une carte à gauche de son image avec des icônes (`texte-carte.js`) ; rune à recycler choisie en images, jamais en texte. `pages/design.md`, `pages/telephone.md`. (Claude)

@@ -18,6 +18,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions :
 - Téléphone : à partir de trois unités d'un camp, un battlefield les montre toutes entières, sur deux rangées ; une unité épuisée y est assombrie au lieu d'être couchée
 - Rune à recycler : les runes se choisissent en images, sans texte, et en toucher une (dans la bulle ou sur la table) paie tout de suite, sur ordinateur aussi
 - Téléphone : une question oui / non montre le texte de la carte. Payer une rune ne dessine plus de flèches
+- Texte des cartes : à gauche de l'image et plus dessous (survol, fiche, page Cartes, téléphone), une capacité par ligne, avec des icônes pour l'énergie, les runes, la Might, Action, Reaction et les autres mots-clés ; seuls les mots-clés de la carte sont expliqués
 
 ### Corrigé
 

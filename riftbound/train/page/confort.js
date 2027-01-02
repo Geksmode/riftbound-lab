@@ -21,13 +21,8 @@ function sheetHTML(n, ex) {
   if (ex && ex[0] === "=") ex = undefined;
   const a = artEx(n, ex);
   const c = cardInfo(n) || { d: [] };
-  const has = v => v !== "" && v !== undefined && v !== null;
-  const typ = [c.s, c.t].filter(Boolean).join(" ") + (c.d.length ? " · " + c.d.join("/") : "");
-  const cost = c.t === "Battlefield" || c.t === "Legend" || !has(c.e) ? "" : ` · coût ${c.e}${+c.p ? " + " + c.p + " power" : ""}${has(c.mi) ? " · might " + c.mi : ""}`;
-  const ks = glossFor(c.tx);
-  return `<div class="csheet" data-sheet="${esc(n)}"${exAttr(ex)}><div class="csimg">${agrandi(n, a)}</div>
-    <div><h3>${esc(n)}</h3><div class="small">${esc(typ)}${esc(cost)}</div>${c.todo ? `<div class="small">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>` : ""}${c.ban ? `<div class="small">Bannie en Standard.</div>` : ""}
-    <div class="zt">${esc((c.tx || "").replace(/:rb_(\w+):/g, "[$1]"))}</div>${ks.length ? `<div class="zkw">${ks.map(glossRow).join("")}</div>` : ""}</div>${artsHTML(n, ex)}</div>`;
+  return `<div class="csheet" data-sheet="${esc(n)}"${exAttr(ex)}><div class="ctx1">${carteTxt(n, c, "h3")}${c.todo ? `<div class="small">Pas encore modélisée : bloquée dans l'éditeur de deck.</div>` : ""}${c.ban ? `<div class="small">Bannie en Standard.</div>` : ""}</div>
+    <div class="csimg">${agrandi(n, a)}</div>${artsHTML(n, ex)}</div>`;
 }
 function openCard(n, ex) { if (!n || !$("modal").hidden) return false; Z.hidden = true; openModal(sheetHTML(n, ex)); return true; }
 let FD = { res: [], i: 0 };

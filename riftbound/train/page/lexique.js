@@ -73,7 +73,7 @@ function glossFor(tx, max = 5) {
   for (const [re, k] of GLOSS_TXT) if (re.test(tx || "") && !out.includes(k)) out.push(k);
   return out.slice(0, max);
 }
-const glossRow = k => `<div class="gl"><b>${esc(GLOSS[k][0])}</b><span>${esc(GLOSS[k][1])}</span></div>`;
+const glossRow = (k, ic) => `<div class="gl"><b>${ic === true && KWICO[k] ? ICO[KWICO[k]] : ""}${esc(GLOSS[k][0])}</b><span>${esc(GLOSS[k][1])}</span></div>`;
 function openGlossary() {
   const ks = Object.keys(GLOSS), basics = ks.filter(k => !GLOSS[k][2]), kws = ks.filter(k => GLOSS[k][2]);
   openModal(`<h3>Lexique</h3><div class="small">Les mots du jeu, puis les mots-clés écrits [ainsi] sur les cartes. Sur la table, touche une carte (ou passe la souris dessus) : ses mots-clés sont expliqués sous son texte.</div>

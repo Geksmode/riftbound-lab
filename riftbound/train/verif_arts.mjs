@@ -31,7 +31,7 @@ async function run(mob) {
   await wait("document.querySelectorAll('[data-artn]').length === 5"); ok("la fiche d'Akali propose l'art d'origine et 4 autres", true);
   await clic(`[data-artv="${KDA}"]`); await pg.waitForTimeout(400);
   ok("art K/DA choisi : catalogue et grande image changés", (await fond("[data-cc] span")).includes(KDA) && (await fond(mob ? ".csimg .zspr" : ".cbig")).includes(KDA) && await ev(`document.querySelector('[data-artv="${KDA}"]').getAttribute('aria-pressed') === 'true'`));
-  if (mob) ok("le choix est juste sous l'image, avant le texte", await ev("document.querySelector('.csheet .arts').getBoundingClientRect().top < document.querySelector('.csheet h3').getBoundingClientRect().top"));
+  if (mob) ok("le choix est sous le texte et l'image, visible sans défiler", await ev("(() => { const a = document.querySelector('.csheet .arts').getBoundingClientRect(), i = document.querySelector('.csheet .csimg').getBoundingClientRect(); return a.top >= i.bottom - 1 && a.top + 60 < innerHeight; })()"));
   ok("aucun débordement horizontal de la page", await ev("document.documentElement.scrollWidth <= innerWidth + 1"));
   await ev("Promise.all([...document.querySelectorAll('.artl .ai')].map(e => { const i = new Image(); i.src = /url\\(\"(.*?)\"/.exec(getComputedStyle(e).backgroundImage)[1]; return i.decode(); })).then(() => 1)"); await pg.waitForTimeout(200); await shot("fiche");
   // battlefield : la vignette de la page Cartes et le décor suivent
