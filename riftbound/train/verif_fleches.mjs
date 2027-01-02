@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { passeMain } from "./robot_plus.mjs";
 // Robot des flèches (table, ordinateur 1893x899) : une partie jouée au hasard ; après chaque coup, chaque flèche doit partir
 // d'une carte VISIBLE (sort de la chaîne : sa partie non rognée ; main adverse ; carte du plateau) et arriver sur une carte
 // ou une zone du plateau. Retour utilisateur 2026-10-09 : les flèches des sorts de la chaîne partaient du vide sous la carte
@@ -73,7 +74,7 @@ async function step(pg, ev) {
 }
 let multiTot = 0;
 for (const seed of SEEDS) {
-  const pg = await (await b.newContext({ viewport: { width: 1893, height: 899 } })).newPage();
+  const pg = await (await b.newContext({ viewport: { width: 1893, height: 899 } })).newPage(); await passeMain(pg);
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error(s); };
   await pg.goto(`http://localhost:${PORT}/train.html`);
@@ -114,7 +115,7 @@ for (const seed of SEEDS) {
 }
 console.log("info : états de la partie au hasard avec ≥ 2 éléments ciblants dans la chaîne : " + multiTot);
 { // téléphone 360x740, toucher simulé
-  const pg = await (await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+  const pg = await (await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage(); await passeMain(pg);
   const ev = s => pg.evaluate(s);
   const waitFor = async (s, ms = 180000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(s)) return; } catch (e) {} await pg.waitForTimeout(100); } throw new Error(s); };
   await pg.goto(`http://localhost:${PORT}/train.html`);
